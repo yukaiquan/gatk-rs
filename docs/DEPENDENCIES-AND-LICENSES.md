@@ -140,3 +140,7 @@ No Cargo dependency or lockfile change. The existing flate2 1.1.11 pure-Rust Def
 ## Milestone 59: native TBI indexing
 
 No Cargo dependency change. IndexFeatureFile behavioral reference is pinned Apache-2.0 GATK; HTSJDK TabixIndexCreator carries its own MIT/Broad Institute 2014 header, retained verbatim under third-party-notices. Source and notice hashes are in vcf-index-source.json. Tabix specification format facts informed independently authored serialization; specification text and upstream implementation are not copied or redistributed. Existing flate2 pure-Rust compression and existing native BGZF decoder are reused. Test-only GATK/pysam and original datasets remain ignored with their existing provenance restrictions.
+
+## Milestone 60: PairHMM likelihood core
+
+No new Cargo dependency. Pinned GATK Log10PairHMM, PairHMMModel, PairHMM, MathUtils, QualityUtils and PairHMMLikelihoodCalculationEngine are Apache-2.0 behavioral references; immutable URLs/hashes are in pairhmm-source.json. Existing Broad Institute LICENSE and notices are retained. Independent Rust rolling-row implementation and test-only Java API adapter do not copy or link upstream implementation into the Rust binary. The original JAR, runtime-generated adapter classes and original BAM data remain ignored. The original BAM fixture's separate unresolved data-license scope still applies; no genomic input is redistributed.

@@ -1,0 +1,24 @@
+{
+  "source_sha256": "3fbde045507ba21b41a4e1c43dd723050ccd47e9cd5b9c15c09e883644f4b7aa",
+  "scope": "PairHMM differential and two adjacent workflow regressions, not a full-command audit",
+  "results": [
+    {
+      "runner": "pairhmm_differential",
+      "exit": 0,
+      "seconds": 27.72,
+      "sha256": "1cc2a8a185c546e8b0dc879bb0a13010d070d67a0d6dcbae0d4399fc6ff70045"
+    },
+    {
+      "runner": "pileup_indexed_real",
+      "exit": 0,
+      "seconds": 61.19,
+      "sha256": "9911ea33c2b3419edb6e38dc925ade3dadb055e2ec08475a76c831931699194e"
+    },
+    {
+      "runner": "vcf_index_differential",
+      "exit": 0,
+      "seconds": 90.58,
+      "sha256": "bc4a40171d7c18a7fe0a9a2a7d63f91d0d2fe8685903c036fd2fc337537dd252"
+    }
+  ]
+}

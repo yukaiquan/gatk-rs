@@ -45,3 +45,7 @@ Selection, scalar filtering and gathering now produce BGZF `.vcf.gz`/`.g.vcf.gz`
 ## Native indexing checkpoint
 
 Milestone 59 adds a separate native `IndexFeatureFile` step for bounded sorted BGZF VCF/gVCF. Selection/filtering/gathering can now produce BGZF and then native TBI without runtime Java/Python. Automatic paired output/index publication remains disabled. Native writer -> native index -> original GATK/HTSlib region queries is tested alongside real data. VCF CSI, large-genome indexing beyond the documented budgets, caller/assembly and joint genotyping remain outstanding; the complete user pipelines are not yet validated.
+
+## PairHMM foundation checkpoint
+
+Milestone 60 adds raw read/haplotype log10 likelihood evaluation with direct original EXACT-engine comparisons. Real BAM sequences/qualities are tested against synthetic candidate haplotypes; this is not a validated HaplotypeCaller workflow. A future integration must correctly perform caller-specific clipping and quality adjustments, candidate assembly, normalization and genotyping before exposing variant calls. Existing BAI/CSI pileup and native VCF TBI workflows remain independent.

@@ -1,5 +1,7 @@
 # gatk-rust
 
+A new reusable [PairHMM likelihood foundation](docs/PAIRHMM.md) matches the pinned exact-log reference engine on a documented bounded input domain. It is exposed as a Rust library and developer example, not an implemented HaplotypeCaller. Assembly, caller-specific quality preprocessing and genotyping remain outstanding.
+
 Independent experimental Rust compatibility project targeting GATK 4.7.0.0. **Not a complete or perfect replica.** Also includes header-only MakeVcfSampleNameMap and SAM/BAM GetSampleName slices. Implements a restricted VariantsToTable standard-field/INFO export and CountVariants for local plain/indexed-BGZF VCF (plus an explicit unindexed gzip counting extension), with differential coverage for allele, quality and END boundaries.
 
 `SelectVariants`, `VariantFiltration` and `GatherVcfs` write native standard BGZF when the output ends in `.vcf.gz` (including `.g.vcf.gz`). Compression uses the existing pure-Rust backend and retains the same 64 MiB **uncompressed** output limit and atomic replacement protections. Keep automatic output indexing explicitly disabled. Native `IndexFeatureFile` now builds TBI separately for sorted standard-BGZF VCF/gVCF; CSI generation remains unsupported. HTSlib and GATK indexed queries validate these TBI files.

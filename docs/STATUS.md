@@ -1,3 +1,17 @@
+# Milestone 60 — Exact-log PairHMM likelihood foundation — 2026-11-19 (Asia/Singapore)
+
+Added a reusable `gatk_rust::pairhmm` library and bounded stdin developer probe. The independently authored rolling-row algorithm computes raw read/haplotype log10 likelihoods against pinned GATK 4.7.0.0 `Log10PairHMM(true)` (EXACT reference). It preserves standard tristate emissions, free-leading-deletion initialization, final match/insertion summation, integer-quality transition cutoff behavior and zero-probability negative infinity. No GATK command is added; HaplotypeCaller remains unavailable.
+
+17892 paired original-JAR/Rust calculations pass with absolute log10 tolerance 1e-10; maximum observed error is 1.4210854715202004e-14. Coverage includes all 16384 legal insertion/deletion quality combinations, all base and continuation qualities, variable per-base qualities, indels, long unfavorable sequences and maximum sequence/cell boundaries. Twenty original BAM reads with unchanged base qualities supply 100 synthetic candidate comparisons, not assembled truth haplotypes or validated variant calls. Seventeen error/resource/no-partial-output cases pass; original exception behavior and stricter supported alphabet are explicitly recorded.
+
+All 46 unit tests (44 existing plus two new), formatting, strict Clippy and release builds pass. `pairhmm-verification.json` records the new differential and adjacent real BAI/CSI Pileup and native VCF TBI regressions with source/runner hashes. This is targeted validation, not a rerun of the historical full-command audit. Limits and reproducible invocation are in PAIRHMM.md. No runtime or Cargo dependency was added, and existing binary command source is unchanged.
+
+GATK Apache-2.0 provenance/hashes are recorded in pairhmm-source.json; original license/notices remain intact. Rust and the Java test adapter are independently authored. Downloaded implementation references, original BAM and generated classes/data remain ignored. The private remote was verified at 1408fe3 before publication; update preserves remote ancestry with an expected-head check and no force.
+
+Still outstanding: caller-specific read clipping and quality adjustment, PCR/DRAGstr models, active-region detection, assembly, realignment, likelihood normalization, allele marginalization, genotyping and reference-confidence output. The core matches the EXACT reference within measured floating tolerance; default AVX engine parity and complete HaplotypeCaller behavior are not claimed. Existing native BAM BAI/CSI and bounded VCF TBI support remain separate foundations.
+
+---
+
 # Milestone 59 — Native VCF/gVCF TBI indexing — 2026-11-19 (Asia/Singapore)
 
 The eleventh partial command, `IndexFeatureFile`, builds native TBI for bounded sorted standard-BGZF `.vcf.gz`/`.g.vcf.gz`, optionally to a custom `.tbi`. This completes a separate native compressed-output -> index stage without runtime Java/Python. Contiguous contigs, nondecreasing positions, REF/END spans and duplicate records are handled; source and existing index are protected by same-directory staged publication and a final source-byte recheck. There is no concurrent-writer lock or combined data/index transaction.

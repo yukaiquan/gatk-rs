@@ -1,0 +1,32 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/pairhmm/Log10PairHMM.java",
+    "sha256": "8cec8ed6395aa510abc336d0972d6b2bec50ff46f7809b30d9a6a3e2e35704b8",
+    "license": "Apache-2.0; GATK repository LICENSE retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/pairhmm/PairHMMModel.java",
+    "sha256": "b5220f60bfd54c9cbcda9aca668677aaddbf7d509d5455423d849aeb5446c07a",
+    "license": "Apache-2.0; GATK repository LICENSE retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/pairhmm/PairHMM.java",
+    "sha256": "88986c641929f3be7eef319568305fb45367b843ddf4bff0f06a032946e07af1",
+    "license": "Apache-2.0; GATK repository LICENSE retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/QualityUtils.java",
+    "sha256": "8c1776c16f7c4d026e68f053dcf3cb65c4714e0301abbf9eb4cd09c436293303",
+    "license": "Apache-2.0; GATK repository LICENSE retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/MathUtils.java",
+    "sha256": "e93929598f62079ff761945450d1d43524e4870e6b612ddaed1469323b0d93c3",
+    "license": "Apache-2.0; GATK repository LICENSE retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/PairHMMLikelihoodCalculationEngine.java",
+    "sha256": "8ce570a11695d06dadd3226cc50ac4d1c1dcb32e9758949751ecac2e2c4aaf6b",
+    "license": "Apache-2.0; GATK repository LICENSE retained"
+  }
+]
