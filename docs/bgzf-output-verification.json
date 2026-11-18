@@ -1,0 +1,18 @@
+{
+  "base_local_commit": "c6f08205b24eb69c15b69ee1f5f63cca64a41087",
+  "source_sha256": "8f8dede9d857387d6067aaf0ea16b75d606c49a958625cf030a41ef99af4da21",
+  "checks": {
+    "bgzf-output-results.json": 18,
+    "bgzf-output-safety-results.json": 33,
+    "bgzf-gather-copy-results.json": 3
+  },
+  "targeted_regression_runners_passed": 14,
+  "rust_unit_tests_passed": 43,
+  "reports": {
+    "bgzf-output-results.json": "3c07edc2e91aaa673e1036e378af21bb2f8a78108230865dcd54778deff34ba7",
+    "bgzf-output-safety-results.json": "e8732a6a2791205c9659e131b8d2118d585e7357388a954ea96e70ef7741a976",
+    "bgzf-gather-copy-results.json": "726402c922da70ece390c7e017f98a3fbeef4117da16b876dcebe2e6154b0212",
+    "bgzf-output-regression-results.json": "5dd4351feda46186cfba55abe6836d2cc74bb766dd46bc4bc858d9d82fdef9d4"
+  },
+  "scope": "Affected VCF regression audit, not a new full-project audit; external TBI/CSI creation only, native index writing still unsupported."
+}

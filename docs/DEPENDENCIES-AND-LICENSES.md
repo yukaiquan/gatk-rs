@@ -132,3 +132,7 @@ The user-authorized private repository is https://github.com/yukaiquan/gatk-rs. 
 ## GatherVcfs — 2026-11-19 (Asia/Singapore)
 
 The pinned Picard 3.5.0 GatherVcfs.java was consulted as a behavioral reference (gather-source.json). Its MIT license is already retained, and NOTICE now identifies this additional use. The implementation and synthetic VCF/gVCF fixtures are independently authored, with no new dependency or external implementation reuse. Real testing splits the existing hash-checked tetraploid fixture locally; original data/output remain ignored and are not redistributed. The SynapticFour implementation was not used.
+
+## Native BGZF output — 2026-11-19 (Asia/Singapore)
+
+No Cargo dependency or lockfile change. The existing flate2 1.1.11 pure-Rust DeflateEncoder and Crc APIs provide compression/checksums; their retained license and transitive notices remain applicable. The BGZF framing code is independently authored from format facts in the previously pinned SAMv1 specification, rehashed in bgzf-output-source.json. Specification redistribution rights remain unestablished, so only its URL/hash and format facts are retained, not its text. The independently installed ignored pysam/HTSlib/samtools tools are reused solely for interoperability, under the recorded csi-source.json notice boundaries. Original genomic fixtures and generated outputs remain excluded from distribution. No SynapticFour implementation was reused.

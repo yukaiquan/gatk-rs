@@ -1,0 +1,200 @@
+[
+  {
+    "tool": "SelectVariants",
+    "case": "late_error",
+    "exit": 3,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "idx",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "tbi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "csi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "directory",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "missing_parent",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "same",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "symlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "hardlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "uncompressed_budget",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "case": "wrong_suffix",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "late_error",
+    "exit": 3,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "idx",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "tbi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "csi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "directory",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "missing_parent",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "same",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "symlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "hardlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "uncompressed_budget",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "case": "wrong_suffix",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "late_error",
+    "exit": 3,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "idx",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "tbi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "csi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "directory",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "missing_parent",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "same",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "symlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "hardlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "uncompressed_budget",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "case": "wrong_suffix",
+    "exit": 1,
+    "pass": true
+  }
+]

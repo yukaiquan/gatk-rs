@@ -17,8 +17,8 @@ for name,text,args,code,oracle in cases:
  good=all(r['exit']==code and r['error'] for r in results) and results[-1]['preserved']
  report.append(dict(case=name,results=results,classification='same_exit_rust_preserves_output' if oracle else 'explicit_unsupported_scope',**{'pass':good}));print(name,good,flush=True)
 source=work/'good.vcf';source.write_text(header+row)
-for name in ['same_path','symlink','sidecar_idx','sidecar_csi','sidecar_tbi','compressed_output','publish_directory','missing_explicit_flags']:
- output=work/(name+('.vcf.gz' if name=='compressed_output' else '.vcf'));output.unlink(missing_ok=True) if output.is_symlink() or output.is_file() else None
+for name in ['same_path','symlink','sidecar_idx','sidecar_csi','sidecar_tbi','unsupported_output','publish_directory','missing_explicit_flags']:
+ output=work/(name+('.bcf' if name=='unsupported_output' else '.vcf'));output.unlink(missing_ok=True) if output.is_symlink() or output.is_file() else None
  if name=='same_path':output=source
  elif name=='symlink':output.symlink_to(source)
  elif name=='publish_directory':output.mkdir(exist_ok=True)

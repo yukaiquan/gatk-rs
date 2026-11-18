@@ -1,0 +1,452 @@
+[
+  {
+    "tool": "SelectVariants",
+    "input": "small",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "d68b88cdf559a8c683e1dd76fa114411e0ce49b7bd8a9b675fe4c805a4aa3262",
+        "decoded_sha256": "9da01e0a3925d450370ff31c3596ff87c7f66bba606e1a2de675e564fb28024b"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "3da9e9ac5dceb7e294f6d272e893b6cc552a775cadae9a0b92d8a33c637e4d84",
+        "decoded_sha256": "8240985a968127c2b0b7ecc90964e6df0a93041785392ebbccf34920730af552"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 10,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "input": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "c845f4206617aae60272046d5c3e483f61266b14b1dec10a6ef94187fdad1eda",
+        "decoded_sha256": "f68ea27c3b7b92fd67ed1fbc13e13a2ba2961c3c678cd616dc1c6882b743dbad"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "e06c883e19d2eead736aae40882df3e54c4c92fa479834b58a66a811eb3793a3",
+        "decoded_sha256": "05c50bae6db42e68537afaeca03622080580723c7454c36cc9cc13bba427effe"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 0,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "input": "large",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "01a1b5fcbcc0f24bd271605cb2efec7267e20f3131a6714c1f868406b9c3fdd1",
+        "decoded_sha256": "455376a50f9f7f986bbfebd31f6da69994a9ebf173c4fda9058b39a690bab18a"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "f12e3a0ac3147b79ea5159886a7361fb97d1afd3efc8f459f8eb2f2c60497ad4",
+        "decoded_sha256": "51fc329ca5ded35fcaadb1f4259c2998f508a9be7b42426273cf1f766159f78e"
+      }
+    ],
+    "native_blocks": 9,
+    "records": 5000,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "input": "long",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "d6cf02569633e2c7c074f3f5fed9a6cbf8fd90ff85ada570114b31c17a3fbed2",
+        "decoded_sha256": "b40609b7b17b0997cb95ac6403112d8423a60c3228445d6eedc5fdb555521ff7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "329b70197e2a35f3835653770250bf486419c818a8e04ed75e046493b0b67c7b",
+        "decoded_sha256": "3d47ebc9e0cfcf046d48899b7304c654f2c987dd72dc55c3fb0282553b08df18"
+      }
+    ],
+    "native_blocks": 5,
+    "records": 1,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "input": "real",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "bbaea4b1a57c845744d63620311cfb7afd7f96275625036d18cf0d555e69dfb9",
+        "decoded_sha256": "a0dc6d6e6c2ba5143975bdf820d4cd9c41e6b7d9b063cf47390259489a3cf606"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "b98496ad09fe19e404161588bec85211215c619e7acd798ddfce73fc8b292ffd",
+        "decoded_sha256": "eb550038d83208eb4ce4823c9b67060cb4abf2893ec37c2ea470e50d764d68b6"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 7,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "SelectVariants",
+    "input": "gvcf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "874c12f5d4c7c5e42d8db64f19b489c37d6144988a2bc53c765470b2214787a7",
+        "decoded_sha256": "65de006f1b9fd6c529b3d2723abab5ac4d5c896e68fbca6fdddbdfea7760c9f1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "264b7b3ccd057353a7978ed26699b95f7a5d70f3a39e9e7ce379e79663015a97",
+        "decoded_sha256": "b63170b34073dc00dbd5c083e3e2090dbcbd81c6cfb6a56a1d4b459a487e3575"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 2,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "input": "small",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "e5931c442f5d0bceb3dcc9acc8bc1e396bc79683d437896b7da4ec80f905b191",
+        "decoded_sha256": "10645442495faf5efe4686e65aa799d97c173a8a57257cd060c904b408ed29e5"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "4c22d2af52ab10043a3a3f233bf41273df2d3b5f0ef1d0593c66410aed1c107a",
+        "decoded_sha256": "2cef0198b467814da71de908ccc1a56b4b989761a8e777b4ba049eceac1078dc"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 10,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "input": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "2a319e71fa24b2bcef686c41ecbf25d4e007555c9a7c5616d01397ff3d9b7767",
+        "decoded_sha256": "a140ec4cf25bca54c651b27abb2ea7988877b84099547e0f54de0c76744a9a8a"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "0cb59befe72c667bce98db17c3a4cbc8b131e2f23040693eed1bc0d5aa3e06a2",
+        "decoded_sha256": "690397c6aa7bfff2bf207d575164573131aadb6f7c35ac8a0d9c0c4fb2b38d60"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 0,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "input": "large",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "34d87cc1c33ee0ccf758a6d3b398f18e8601cddd5b7f8e802f587a373b583cff",
+        "decoded_sha256": "28ca2dc42c9b30f5d1d48d678aaadb85c3ca8bc78b620e79aa55bf5cde8611be"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "31a58035ad3a43945343a677c14352c9bbc613a4372092d6f2af3a8954e4dfe4",
+        "decoded_sha256": "cfc22578bf11749e9dbfc554c5e03ff77d0576a752c83d3e659689e6ff449cb3"
+      }
+    ],
+    "native_blocks": 8,
+    "records": 5000,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "input": "long",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "1cfae201f827aa35c478c231fd105487c722684966128f18027cb6d9f9aa92ce",
+        "decoded_sha256": "c77fca6536edb889c577d1b827ca1326ef5f4346389334edfdfdcdc08c2c9cbb"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "1e727c8b990579f85a1b218179f429ea8090757c6fac0f5527bd50064795a9c2",
+        "decoded_sha256": "3d906f9dcc627e86bc76c1c7f63a2c32795ed76ad42c3aeab6672fbc7badd633"
+      }
+    ],
+    "native_blocks": 5,
+    "records": 1,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "input": "real",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "3b59041c8068a3cbe1821f3c53dfd0b20e615f3d2000305154bbedd3989fb8ef",
+        "decoded_sha256": "0e1b0b3235b43c0873e5d82b2d089357ba1eb1cc84bbec5cbaa094f519db956b"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "6926b5ede69302e567fda0409ad33f5ecc11e0e4055c6747165bcd1bd047bcd5",
+        "decoded_sha256": "6b3ee9d4214addc3ef00994867093d4522c4942294037c23970fc5e07f5b6b92"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 7,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "VariantFiltration",
+    "input": "gvcf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "09c37e910ac90407ad1680b4003f0646ad89bc4803a5d7f7de5ec4297d6c39c3",
+        "decoded_sha256": "15b4f0bcc20e801bc48c30659600aae9d1571af1116b780ceef28a5ef7e8e36c"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "93492252ac1bf1fab5bcd5ff9e231b0de2df57046696b85d574d835db877fd7a",
+        "decoded_sha256": "0e5564b8a9d7df3d363977fd474f9ced557bd5d18815c9731fc1e8504762d6bd"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 2,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "input": "small",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "c93854358aa6f053a29d4553d8feb26277e45295f55ab2ae33d7a912b7500206",
+        "decoded_sha256": "ea4dc6cff03e110da8ded95ad600e8d44dff04e30196eab73a6bef599afbaba8"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "3da9e9ac5dceb7e294f6d272e893b6cc552a775cadae9a0b92d8a33c637e4d84",
+        "decoded_sha256": "8240985a968127c2b0b7ecc90964e6df0a93041785392ebbccf34920730af552"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 10,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "input": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "ccd8b1010e9730ed52a4b0e0a2715745f59bf41e74d4df73c901312d7ff19fe9",
+        "decoded_sha256": "54b8190a0c68fda604dd8635c2c569afc2ea3ad762b1bbc57fe334ebb87a9e9a"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "e06c883e19d2eead736aae40882df3e54c4c92fa479834b58a66a811eb3793a3",
+        "decoded_sha256": "05c50bae6db42e68537afaeca03622080580723c7454c36cc9cc13bba427effe"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 0,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "input": "large",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "804bc5f5c4df8f1fb37356cab224a5da7c6b012f40ba0da61a06754d701d32cf",
+        "decoded_sha256": "521b55d285157a5fb737a775c047e465bba53df11fdb8f1abcc28464cdb04091"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "f12e3a0ac3147b79ea5159886a7361fb97d1afd3efc8f459f8eb2f2c60497ad4",
+        "decoded_sha256": "51fc329ca5ded35fcaadb1f4259c2998f508a9be7b42426273cf1f766159f78e"
+      }
+    ],
+    "native_blocks": 9,
+    "records": 5000,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "input": "long",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "750fe389c8f05a9aa99b05ed8e43ef9eecb47c0a9a8851cee42bef5034c328df",
+        "decoded_sha256": "dae243a0a6e6c6e664d4f469b788a73b0c2e71b7ef0c9839e3cb39ac02e5b676"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "329b70197e2a35f3835653770250bf486419c818a8e04ed75e046493b0b67c7b",
+        "decoded_sha256": "3d47ebc9e0cfcf046d48899b7304c654f2c987dd72dc55c3fb0282553b08df18"
+      }
+    ],
+    "native_blocks": 5,
+    "records": 1,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "input": "real",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "4384972048a929eaff021d31b30802019fa152ad8d258249e5e3eae0d5893740",
+        "decoded_sha256": "7b2be0a34885173016e20bc18182bb5d0e0a3ece663fdbcaa245f55bb2f27dba"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "b98496ad09fe19e404161588bec85211215c619e7acd798ddfce73fc8b292ffd",
+        "decoded_sha256": "eb550038d83208eb4ce4823c9b67060cb4abf2893ec37c2ea470e50d764d68b6"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 7,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  },
+  {
+    "tool": "GatherVcfs",
+    "input": "gvcf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "compressed_sha256": "22a6d8a01436ceb3f31709e9f815466faa08d4477ccc9e51649c072fff2289d8",
+        "decoded_sha256": "95d21955f18e35773be6323be1a7e6ceba5ea4278e160ae43b86c1566f3a93a4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "compressed_sha256": "264b7b3ccd057353a7978ed26699b95f7a5d70f3a39e9e7ce379e79663015a97",
+        "decoded_sha256": "b63170b34073dc00dbd5c083e3e2090dbcbd81c6cfb6a56a1d4b459a487e3575"
+      }
+    ],
+    "native_blocks": 2,
+    "records": 2,
+    "htslib_tbi_csi_seek": true,
+    "htsjdk_index_and_read": true,
+    "plain_decoded_exact": true,
+    "classification": "semantic_records_original_metadata_differences_compressed_bytes_not_equal",
+    "pass": true
+  }
+]

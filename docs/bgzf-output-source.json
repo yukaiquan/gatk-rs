@@ -1,0 +1,10 @@
+{
+  "format_reference": {
+    "url": "https://raw.githubusercontent.com/samtools/hts-specs/510c107ba89aa13113818c9e4fa3071283cb7f7b/SAMv1.tex",
+    "sha256": "5f1326a2298b37e9e6f375456189dfb5646a285dd0adf023c6a9344fd4fbc35a",
+    "license": "Not established: no LICENSE or declaration found in inspected specification/README; consulted for format facts only; not redistributed"
+  },
+  "implementation": "Independently authored framing; existing flate2 1.1.11 pure-Rust DeflateEncoder and Crc API, no copied implementation or new Cargo dependency.",
+  "dependency_notices": "docs/rust-dependencies.json and docs/rust-dependency-notices/",
+  "independent_test_tool_provenance": "docs/csi-source.json; ignored pysam 0.23.3 / samtools 1.21 installation"
+}

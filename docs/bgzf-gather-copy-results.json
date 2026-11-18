@@ -1,0 +1,53 @@
+[
+  {
+    "case": "valid",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false
+      }
+    ],
+    "classification": "exact_decoded_gvcf",
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false
+      }
+    ],
+    "classification": "exact_decoded_gvcf",
+    "pass": true
+  },
+  {
+    "case": "overlapping_boundary",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 4,
+        "preserved": true
+      }
+    ],
+    "classification": "stricter_boundary_validation_than_block_copy",
+    "pass": true
+  }
+]

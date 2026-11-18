@@ -6,9 +6,14 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
 };
+fn compressed(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|s| s.to_str())
+        .is_some_and(|s| s.ends_with(".vcf.gz"))
+}
 pub fn validate(input: &Path, output: &Path) -> Result<(), Failure> {
-    if output.extension().is_none_or(|x| x != "vcf") {
-        return Err(Failure::cli("only plain .vcf output is supported"));
+    if output.extension().is_none_or(|x| x != "vcf") && !compressed(output) {
+        return Err(Failure::cli("output must end in .vcf or .vcf.gz"));
     }
     if input == output
         || (output.exists() && fs::canonicalize(input).ok() == fs::canonicalize(output).ok())
@@ -71,7 +76,11 @@ pub fn publish(output: &Path, result: &str) -> Result<(), Failure> {
         .open(&temporary)
         .map_err(|e| Failure::from(e.to_string()))?;
     let publish = (|| {
-        file.write_all(result.as_bytes())?;
+        if compressed(output) {
+            crate::bgzf_output::write(&mut file, result.as_bytes())?;
+        } else {
+            file.write_all(result.as_bytes())?;
+        }
         file.sync_all()?;
         fs::rename(&temporary, output)
     })();

@@ -1,3 +1,15 @@
+# Milestone 58 — Native BGZF VCF/gVCF output — 2026-11-19 (Asia/Singapore)
+
+SelectVariants, VariantFiltration and GatherVcfs now write standard BGZF for `.vcf.gz` / `.g.vcf.gz` outputs. An independently authored framer uses the existing pure-Rust flate2 DEFLATE/CRC APIs with 32 KiB input chunks, checked block sizes, deterministic headers and the standard EOF marker. No runtime Python/Java dependency or new Cargo dependency is introduced. Plain-output behavior remains covered; the existing 64 MiB uncompressed staging limit, alias/sidecar rejection and atomic replacement protection also apply to compressed output.
+
+54 new scenarios pass: 18 original-output and independent indexing/readback cases, 33 compressed-output failure protections and three compressed-gather comparisons. Coverage includes empty headers, 5000 records, 100000-character IDs crossing blocks, original tetraploid data and synthetic gVCF reference blocks/likelihoods. HTSlib creates TBI/CSI without recompression and retrieves full contigs plus point queries; original GATK reads the data and creates TBI accepted by Rust. Decompressed Rust compressed output exactly matches its plain output. Original compressed byte identity is not claimed.
+
+All 43 Rust unit tests, formatting, strict Clippy and release build pass. All 14 targeted affected-command regression scripts pass on the frozen source, with per-runner/source hashes verified in bgzf-output-verification.json. The milestone-56 complete 117-runner audit remains historical, not a full audit of this new code. Test data/generated genomic outputs and test-only tool installations remain ignored.
+
+Output index creation must still be explicitly disabled. TBI/CSI creation is performed by external tools in these tests; native VCF index writing, VCF CSI input, combined data/index transactions, caller/assembly and joint genotyping remain outstanding. Gather retains stricter shard-boundary validation than GATK's compressed block-copy path, documented and tested separately. Existing VCF text/header/QUAL differences remain unchanged.
+
+Original license/dependency notices are retained. BGZF format provenance is pinned in bgzf-output-source.json; only format facts were used and no specification text or external implementation was copied. Private remote verification found main at 540aacd with no concurrent changes. Publication preserves that ancestry using an expected-head check and no force push.
+
 # Milestone 57 — Ordered VCF/gVCF shard gathering — 2026-11-19 (Asia/Singapore)
 
 Added a tenth bounded command, GatherVcfs, for chromosome/interval-scattered same-sample VCF and gVCF shards. Plain and standard-BGZF input can be mixed, input indices are optional, and existing TBI sidecars are validated. Contig/sample order and metadata consistency are checked before bounded atomic plain-VCF publication. Modern and fully legacy Picard argument forms are supported with index creation explicitly disabled. Genotype and likelihood payloads remain unchanged.

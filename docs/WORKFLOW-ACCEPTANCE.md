@@ -37,3 +37,7 @@ The user explicitly requested creation of a new `gatk-rs` repository after the d
 Private publishing is established at https://github.com/yukaiquan/gatk-rs; the earlier authentication/destination notes are historical. Updates preserve remote snapshot ancestry with a checked expected head and no force push.
 
 GatherVcfs joins ordered same-sample VCF/gVCF shards, including unindexed standard BGZF input, into bounded plain output with index creation explicitly disabled. Synthetic reference blocks and multi-allelic `<NON_REF>` likelihoods, plus split original tetraploid VCF data, are checked against the fixed oracle. A gather -> scalar hard filter -> table pipeline also passes. Header/schema reconciliation, compressed/indexed gathered output and the user's complete BSR pipeline remain unverified or unsupported. Caller, assembly, CombineGVCFs, GenotypeGVCFs, duplicate marking and read-group rewriting are still major outstanding work; gathering existing gVCFs does not implement any of those algorithms.
+
+## Native compressed output — milestone 58
+
+Selection, scalar filtering and gathering now produce BGZF `.vcf.gz`/`.g.vcf.gz`. Real and synthetic data are accepted by external HTSlib TBI/CSI indexers and original GATK IndexFeatureFile, and indexed retrieval is checked. Native index creation remains a separate outstanding stage; commands still require index creation explicitly disabled, and subsequent Rust VCF tools generally require an external TBI. This does not add HaplotypeCaller or joint genotyping, nor validate the full user workflow.

@@ -2,14 +2,23 @@
 
 Independent experimental Rust compatibility project targeting GATK 4.7.0.0. **Not a complete or perfect replica.** Also includes header-only MakeVcfSampleNameMap and SAM/BAM GetSampleName slices. Implements a restricted VariantsToTable standard-field/INFO export and CountVariants for local plain/indexed-BGZF VCF (plus an explicit unindexed gzip counting extension), with differential coverage for allele, quality and END boundaries.
 
-`GatherVcfs` now joins already ordered same-sample VCF/gVCF shards (plain or standard BGZF) into one plain VCF. It retains genotypes/likelihoods and uses atomic publication; it does not sort, jointly genotype or combine overlapping samples. Missing input indexes are allowed; an existing TBI is checked. The output is capped at 64 MiB.
+`SelectVariants`, `VariantFiltration` and `GatherVcfs` write native standard BGZF when the output ends in `.vcf.gz` (including `.g.vcf.gz`). Compression uses the existing pure-Rust backend and retains the same 64 MiB **uncompressed** output limit and atomic replacement protections. Keep output indexing explicitly disabled; Rust does not yet generate TBI/CSI files. External HTSlib and GATK indexers have been validated on these outputs.
+
+```sh
+./target/release/gatk-rust SelectVariants -V input.vcf -O selected.vcf.gz \
+  -OVI false --add-output-vcf-command-line false
+# Create a TBI with an external GATK installation before tools that require it:
+gatk IndexFeatureFile -I selected.vcf.gz
+```
+
+`GatherVcfs` now joins already ordered same-sample VCF/gVCF shards (plain or standard BGZF) into one VCF (plain or BGZF). It retains genotypes/likelihoods and uses atomic publication; it does not sort, jointly genotype or combine overlapping samples. Missing input indexes are allowed; an existing TBI is checked. The output is capped at 64 MiB.
 
 ```sh
 ./target/release/gatk-rust GatherVcfs -I chr1.g.vcf.gz -I chr2.g.vcf.gz \
   -O gathered.g.vcf --CREATE_INDEX false
 ```
 
-Supply shards in their header dictionary's contig order. Headers must agree except GATK command-line provenance, and sample names must already be sorted ASCII. Compressed output, output indexes, input lists and automatic reordering remain unsupported. See the detailed compatibility contract and `scripts/gather_*` validation runners.
+Supply shards in their header dictionary's contig order. Headers must agree except GATK command-line provenance, and sample names must already be sorted ASCII. Output index generation, input lists and automatic reordering remain unsupported. See the detailed compatibility contract and `scripts/gather_*` validation runners.
 
 The ninth command slice, `VariantFiltration`, supports common scalar hard-filter thresholds on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum and DP. It changes FILTER while retaining all records and sample payloads. It is a restricted numeric evaluator, not general JEXL; see the compatibility contract for explicit differences and limits.
 
