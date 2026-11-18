@@ -1,0 +1,170 @@
+{
+  "cases": [
+    {
+      "case": "bai_1_valid",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        }
+      ],
+      "whole_scan_correct": true,
+      "pass": true
+    },
+    {
+      "case": "bai_1_corrupt_next",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        }
+      ],
+      "whole_scan_correct": true,
+      "pass": true
+    },
+    {
+      "case": "bai_3_valid",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        }
+      ],
+      "whole_scan_correct": true,
+      "pass": true
+    },
+    {
+      "case": "bai_3_corrupt_next",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        }
+      ],
+      "whole_scan_correct": true,
+      "pass": true
+    },
+    {
+      "case": "csi_1_valid",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        }
+      ],
+      "whole_scan_correct": true,
+      "pass": true
+    },
+    {
+      "case": "csi_1_corrupt_next",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        }
+      ],
+      "whole_scan_correct": true,
+      "pass": true
+    },
+    {
+      "case": "csi_3_valid",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        }
+      ],
+      "whole_scan_correct": true,
+      "pass": true
+    },
+    {
+      "case": "csi_3_corrupt_next",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n1\n",
+          "output": "1"
+        }
+      ],
+      "whole_scan_correct": true,
+      "pass": true
+    }
+  ],
+  "safety": [
+    {
+      "case": "bai_end_inside_empty_member",
+      "exit": 2,
+      "output_preserved": true,
+      "pass": true
+    },
+    {
+      "case": "csi_end_inside_empty_member",
+      "exit": 2,
+      "output_preserved": true,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "case": "gzip",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bam_magic",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "cram_magic",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "header_limit",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_utf8",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_tag",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_sq",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "unknown_header",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  }
+]

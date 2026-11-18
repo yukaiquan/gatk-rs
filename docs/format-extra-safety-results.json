@@ -1,0 +1,20 @@
+[
+  {
+    "case": "tokens_10000",
+    "exit": 0,
+    "output_preserved": false,
+    "pass": true
+  },
+  {
+    "case": "tokens_10001",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "late_invalid_ft",
+    "exit": 3,
+    "output_preserved": true,
+    "pass": true
+  }
+]

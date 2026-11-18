@@ -1,0 +1,244 @@
+[
+  {
+    "case": "direct",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GL\nNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GL\nNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "direct_emd",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "s.GL\n",
+        "error": "A USER ERROR has occurred: Missing field GL in vc Unknown at [VC Unknown @ 1:1 Q2.00 of type=SNP alleles=[A*, C] attr={} GT=[[s A*/C PL 0,10,20]] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing genotype field GL at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "gl_pl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GL\ts.PL\nNA\t0,10,20\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GL\ts.PL\nNA\t0,10,20\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "automatic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.GL\ts.PL\n1\t1\t.\tA\tC\t2.0\tPASS\tNA\t0,10,20\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.GL\ts.PL\n1\t1\t.\tA\tC\t2.0\tPASS\tNA\t0,10,20\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "automatic_emd",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.GL\ts.PL\n",
+        "error": "A USER ERROR has occurred: Missing field GL in vc Unknown at [VC Unknown @ 1:1 Q2.00 of type=SNP alleles=[A*, C] attr={} GT=[[s A*/C PL 0,10,20]] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing genotype field GL at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "absent",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GL\nNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GL\nNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bad_gl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.GL\n",
+        "error": "java.lang.NumberFormatException: For input string: \"bad\""
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid genotype GL"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "prior_pl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GL\ts.PL\nNA\t1,2,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GL\ts.PL\nNA\t1,2,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "explicit_pl_header",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.PL\ts.GL\n1\t1\t.\tA\tC\t2.0\tPASS\t0,10,20\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.PL\ts.GL\n1\t1\t.\tA\tC\t2.0\tPASS\t0,10,20\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "no_samples",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC\t2.0\tPASS\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC\t2.0\tPASS\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "implicit_pl_after_later_declarations",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.GT\ts.GL\ts.X\ts.PL\n1\t1\t.\tA\tC\t2.0\tPASS\tA/C\tNA\tx\t0,10,20\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.GT\ts.GL\ts.X\ts.PL\n1\t1\t.\tA\tC\t2.0\tPASS\tA/C\tNA\tx\t0,10,20\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

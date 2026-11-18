@@ -1,0 +1,47 @@
+{
+  "implementation": "Independent native Rust CSI parsing and shared BAM virtual-offset traversal; no C/Java copied or linked; no runtime dependency added",
+  "specification": {
+    "url": "https://raw.githubusercontent.com/samtools/hts-specs/510c107ba89aa13113818c9e4fa3071283cb7f7b/CSIv1.tex",
+    "sha256": "f91a2a7b6c866c2bc6b7ec89919cf52f2adcd48eb8903e11d5415c355350f396",
+    "license": "Not established in inspected specification/README; factual format use only; ignored document not redistributed"
+  },
+  "oracle": {
+    "repository": "https://github.com/broadinstitute/gatk",
+    "tag": "4.7.0.0",
+    "commit": "0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8",
+    "release_zip_sha256": "d093d2693b1626361a413ca59d6d4a0bf968717f280a8fd9ce060b25eb2ed1db",
+    "local_jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365"
+  },
+  "test_generator": {
+    "package": "pysam",
+    "version": "0.23.3",
+    "samtools_version": "1.21",
+    "wheel_url": "https://files.pythonhosted.org/packages/df/a6/c100df6c8118b4ce1f9c086bb9cf5bccd4f71d05ceb2ecf474f3b0ea87b8/pysam-0.23.3-cp312-cp312-manylinux_2_28_x86_64.whl",
+    "wheel_sha256": "4099393fc5097b5081c7efaf46b0109e4f0a8ed18f86d497219a8bf739c73992",
+    "license_scope": "Test-only isolated ignored installation. Retained upstream notices listed below; no wheel or bundled native libraries redistributed. Pysam MIT, samtools MIT, HTSlib file-specific MIT/BSD notices; not a license audit of all bundled binary dependencies.",
+    "retained_notices": [
+      {
+        "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam-0.23.3.dist-info/licenses/COPYING",
+        "sha256": "64f15672e35aa875518e6408e2ff858d64bbb83d0a32a2c66f3aef797e6eed4e"
+      },
+      {
+        "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam/include/htslib/LICENSE",
+        "sha256": "36f9f7462cec2461a6b60c058792f6b5e8828db9c1e91a98ee64e2e58fc3d080"
+      },
+      {
+        "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam/include/samtools/LICENSE",
+        "sha256": "f789a6a4a3683afd368945d46bb3f6b6101e81a3d805036b5c8f43add68b5650"
+      },
+      {
+        "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam/include/bcftools/LICENSE",
+        "sha256": "100dc370e44ccfecd7644d74f983e7cdf1c527bb99a5f8b6c1e0be1a6fcc78f7"
+      },
+      {
+        "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam/include/samtools/lz4/LICENSE",
+        "sha256": "d15d99c8dc6b0ec22174c0e563a95bc40f9363ca7f9d9d793bb5c5a8e8d0af71"
+      }
+    ],
+    "download_verified": true
+  },
+  "container_scope": "Raw BAI; raw or standard-BGZF CSI. Ordinary gzip CSI and compressed BAI rejected. Container and empty-BGZF-member behaviors verified by dedicated GATK differentials."
+}

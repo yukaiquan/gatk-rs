@@ -1,0 +1,506 @@
+[
+  {
+    "case": "small_blocks_first",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_deletion_overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_window_cross",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_window_after",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_long_middle",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_long_both_ends",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_overlap_union",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output": "5"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output": "5"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_duplicate",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_whole",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n7\n",
+        "output": "7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n7\n",
+        "output": "7"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_second",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_bed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "0"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "0"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_placed_unmapped",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "small_blocks_reverse_order",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_first",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_deletion_overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_window_cross",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_window_after",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_long_middle",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_long_both_ends",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_overlap_union",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output": "5"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output": "5"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_duplicate",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_whole",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n7\n",
+        "output": "7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n7\n",
+        "output": "7"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_second",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_bed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "0"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "0"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_placed_unmapped",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "large_blocks_reverse_order",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "pass": true
+  }
+]

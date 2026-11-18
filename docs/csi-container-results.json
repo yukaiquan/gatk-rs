@@ -1,0 +1,78 @@
+[
+  {
+    "case": "raw",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n7\n",
+        "output": "7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n7\n",
+        "output": "7"
+      }
+    ],
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bgzf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n7\n",
+        "output": "7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n7\n",
+        "output": "7"
+      }
+    ],
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "ordinary_gzip",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n"
+      }
+    ],
+    "classification": "rejected_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "compressed_bai",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n"
+      }
+    ],
+    "classification": "rejected_error_code_difference",
+    "pass": true
+  }
+]

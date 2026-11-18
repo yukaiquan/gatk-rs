@@ -1,0 +1,244 @@
+[
+  {
+    "case": "reordered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.X\ta.DP\tz.GT\tz.X\tz.DP\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\ty\t3\tA/C\tx\t2\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.X\ta.DP\tz.GT\tz.X\tz.DP\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\ty\t3\tA/C\tx\t2\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "no_gt_declaration",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.DP\ta.X\tz.DP\tz.X\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\t3\ty\t2\tx\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.DP\ta.X\tz.DP\tz.X\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\t3\ty\t2\tx\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_genotype",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.X\tz.GT\tz.DP\tz.X\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\tNA\tNA\tA/C\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.X\tz.GT\tz.DP\tz.X\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\tNA\tNA\tA/C\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_emd",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.X\tz.GT\tz.DP\tz.X\n",
+        "error": "A USER ERROR has occurred: Missing field DP in vc Unknown at [VC Unknown @ 1:1 Q2.50 of type=SNP alleles=[A*, C, G] attr={A=a, UNDECLARED=u, Z=z} GT=[[a C/C],[z A*/C]] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing genotype field DP at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "gl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.GL\ta.PL\tz.GT\tz.DP\tz.GL\tz.PL\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\t3\tNA\t10,0,20\tA/C\t2\tNA\t0,10,20\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.GL\ta.PL\tz.GT\tz.DP\tz.GL\tz.PL\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\t3\tNA\t10,0,20\tA/C\t2\tNA\t0,10,20\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "duplicate_format",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.X\tz.GT\tz.DP\tz.X\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\t3\ty\tA/C\t2\tx\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: duplicate FORMAT header definitions are unsupported"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "explicit_auto_format_boundary",
+    "pass": true
+  },
+  {
+    "case": "bad_number",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "org.broadinstitute.hellbender.exceptions.GATKException: Error initializing feature reader for path /workspace/scratch/d19527c3d183/gatk-rust/tests/work/automatic-format/bad_number.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: unsupported or malformed FORMAT header"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "explicit_auto_format_boundary",
+    "pass": true
+  },
+  {
+    "case": "flag_format",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "org.broadinstitute.hellbender.exceptions.GATKException: Error initializing feature reader for path /workspace/scratch/d19527c3d183/gatk-rust/tests/work/automatic-format/flag_format.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: unsupported or malformed FORMAT header"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "explicit_auto_format_boundary",
+    "pass": true
+  },
+  {
+    "case": "split_molten",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tCHROM\t1\n1\tsite\tPOS\t1\n1\tsite\tID\t.\n1\tsite\tREF\tA\n1\tsite\tALT\tC\n1\tsite\tQUAL\t2.5\n1\tsite\tFILTER\tPASS\n1\tsite\tZ\tz\n1\tsite\tA\ta\n1\ta\tGT\tC/C\n1\ta\tDP\t3\n1\ta\tX\ty\n1\tz\tGT\tA/C\n1\tz\tDP\t2\n1\tz\tX\tx\n1\tsite\tCHROM\t1\n1\tsite\tPOS\t1\n1\tsite\tID\t.\n1\tsite\tREF\tA\n1\tsite\tALT\tG\n1\tsite\tQUAL\t2.5\n1\tsite\tFILTER\tPASS\n1\tsite\tZ\tz\n1\tsite\tA\ta\n1\ta\tGT\tC/C\n1\ta\tDP\t3\n1\ta\tX\ty\n1\tz\tGT\tA/C\n1\tz\tDP\t2\n1\tz\tX\tx\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tCHROM\t1\n1\tsite\tPOS\t1\n1\tsite\tID\t.\n1\tsite\tREF\tA\n1\tsite\tALT\tC\n1\tsite\tQUAL\t2.5\n1\tsite\tFILTER\tPASS\n1\tsite\tZ\tz\n1\tsite\tA\ta\n1\ta\tGT\tC/C\n1\ta\tDP\t3\n1\ta\tX\ty\n1\tz\tGT\tA/C\n1\tz\tDP\t2\n1\tz\tX\tx\n1\tsite\tCHROM\t1\n1\tsite\tPOS\t1\n1\tsite\tID\t.\n1\tsite\tREF\tA\n1\tsite\tALT\tG\n1\tsite\tQUAL\t2.5\n1\tsite\tFILTER\tPASS\n1\tsite\tZ\tz\n1\tsite\tA\ta\n1\ta\tGT\tC/C\n1\ta\tDP\t3\n1\ta\tX\ty\n1\tz\tGT\tA/C\n1\tz\tDP\t2\n1\tz\tX\tx\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "explicit_site",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "explicit_genotype",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.DP\tz.DP\n3\t2\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.DP\tz.DP\n3\t2\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

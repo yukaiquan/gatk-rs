@@ -1,0 +1,20 @@
+[
+  {
+    "case": "mixed_missing_alt",
+    "exit": 2,
+    "error": "ERROR: mixed missing ALT alleles are unsupported for split output",
+    "pass": true
+  },
+  {
+    "case": "unsupported_allele_specific",
+    "exit": 1,
+    "error": "ERROR: unsupported VariantsToTable argument: -ASF",
+    "pass": true
+  },
+  {
+    "case": "expansion_limit",
+    "exit": 2,
+    "error": "ERROR: table exceeds supported 64 MiB output limit",
+    "pass": true
+  }
+]

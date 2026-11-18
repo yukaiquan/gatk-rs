@@ -1,0 +1,7 @@
+{
+  "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/filters/VariantIDsVariantFilter.java",
+  "sha256": "8d4a52c79a69ec3ca950cb0dcb0b76e6926a55313123f151715e3f212cc4c1dd",
+  "license": "GATK Apache-2.0 root license and notices retained; independent implementation",
+  "argument_source": "select-variants-source.json",
+  "list_expansion": "Characterized against pinned original runtime; no parser code imported"
+}

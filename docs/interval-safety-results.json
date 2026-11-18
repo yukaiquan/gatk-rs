@@ -1,0 +1,110 @@
+[
+  {
+    "case": "unsupported_intersection",
+    "additional_interval": "1:50-50",
+    "exit": 1,
+    "expected_exit": 1,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "extension",
+    "additional_interval": "1:50-50",
+    "exit": 2,
+    "expected_exit": 2,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "single_position_shorthand",
+    "additional_interval": "1:50-50",
+    "exit": 2,
+    "expected_exit": 2,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "missing_bed_file",
+    "additional_interval": "1:50-50",
+    "exit": 2,
+    "expected_exit": 2,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "plain_missing_index",
+    "additional_interval": "1:50-50",
+    "exit": 2,
+    "expected_exit": 2,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "ordinary_gzip",
+    "additional_interval": "1:50-50",
+    "exit": 2,
+    "expected_exit": 2,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "missing_index",
+    "additional_interval": "1:50-50",
+    "exit": 2,
+    "expected_exit": 2,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "corrupt_index",
+    "additional_interval": "1:50-50",
+    "exit": 3,
+    "expected_exit": 3,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "truncated_stream",
+    "additional_interval": "1:50-50",
+    "exit": 3,
+    "expected_exit": 3,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate_end",
+    "additional_interval": "1:50-50",
+    "exit": 3,
+    "expected_exit": 3,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_outside_interval",
+    "additional_interval": "1:50-50",
+    "exit": 3,
+    "expected_exit": 3,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  },
+  {
+    "case": "missing_dictionary",
+    "additional_interval": "1:50-50",
+    "exit": 2,
+    "expected_exit": 2,
+    "output_unchanged": true,
+    "no_stdout": true,
+    "pass": true
+  }
+]

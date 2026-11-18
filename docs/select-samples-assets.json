@@ -1,0 +1,15 @@
+{
+  "files": [
+    {
+      "path": "upstream/select-samples/vcfexample2.vcf",
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/test/resources/org/broadinstitute/hellbender/tools/walkers/variantutils/SelectVariants/vcfexample2.vcf",
+      "sha256": "fe5a5f9b673fc6c0e52782d7f953966e0797ceb0fe15afd3948627010839b0cf"
+    },
+    {
+      "path": "upstream/select-samples/tetraploid-multisample.vcf",
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/test/resources/org/broadinstitute/hellbender/tools/walkers/variantutils/SelectVariants/tetraploid-multisample.vcf",
+      "sha256": "eb550038d83208eb4ce4823c9b67060cb4abf2893ec37c2ea470e50d764d68b6"
+    }
+  ],
+  "license_scope": "Pinned GATK test assets; root Apache-2.0 retained, independent dataset rights not established. Inputs/outputs remain ignored; metadata and hashes only redistributed."
+}

@@ -1,0 +1,108 @@
+//! Shared sequential VCF input; structural indices do not prove data association.
+use crate::{Failure, tabix};
+use std::{
+    fs::File,
+    io::{self, BufRead, BufReader, Read},
+    path::Path,
+};
+
+pub fn open(path: &Path) -> Result<(BufReader<File>, bool), Failure> {
+    let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut reader = BufReader::new(file);
+    let compressed = reader
+        .fill_buf()
+        .map_err(|e| e.to_string())?
+        .starts_with(&[0x1f, 0x8b]);
+    Ok((reader, compressed))
+}
+
+pub fn require_compressed_index(path: &Path) -> Result<(), Failure> {
+    // Preserve the tested CountVariants error precedence: inspect at most 64 KiB
+    // of the first member before index validation, then fully decode on traversal.
+    let mut preflight = BufReader::new(File::open(path).map_err(|e| e.to_string())?);
+    let magic = preflight
+        .fill_buf()
+        .map_err(|e| Failure::malformed(e.to_string()))?;
+    let standard_bgzf =
+        magic.starts_with(&[31, 139, 8, 4]) && magic.get(12..16) == Some(&[66, 67, 2, 0]);
+    let decoder = flate2::read::GzDecoder::new(preflight);
+    io::copy(&mut decoder.take(65536), &mut io::sink())
+        .map_err(|e| Failure::malformed(e.to_string()))?;
+    let mut index_path = path.as_os_str().to_os_string();
+    index_path.push(".tbi");
+    let index = File::open(&index_path).map_err(|e| {
+        Failure::from(format!(
+            "a readable .tbi index is required for compressed input: {e}"
+        ))
+    })?;
+    if !standard_bgzf {
+        return Err(Failure::malformed(
+            "indexed compressed input requires standard BGZF framing",
+        ));
+    }
+    tabix::validate(flate2::read::MultiGzDecoder::new(index)).map_err(Failure::malformed)
+}
+
+pub fn decode(reader: BufReader<File>, compressed: bool) -> Box<dyn BufRead> {
+    if compressed {
+        // Traversal callers must consume every member/trailer before publishing output.
+        // Header-only consumers intentionally stop early and do not validate the body.
+        Box::new(BufReader::new(flate2::bufread::MultiGzDecoder::new(reader)))
+    } else {
+        Box::new(reader)
+    }
+}
+
+/// Shared interval-aware opening; still a sequential scan, never indexed seeking.
+pub struct Prepared {
+    pub reader: Box<dyn BufRead>,
+    pub plain_counts: Option<std::collections::HashMap<String, u64>>,
+}
+pub fn prepare(
+    input: &Path,
+    has_intervals: bool,
+    allow_unindexed: bool,
+) -> Result<Prepared, Failure> {
+    let (mut reader, compressed) = open(input)?;
+    let mut plain_counts = None;
+    if has_intervals {
+        let magic = reader.fill_buf().map_err(|e| e.to_string())?;
+        if allow_unindexed
+            || (compressed
+                && (!magic.starts_with(&[31, 139, 8, 4])
+                    || magic.get(12..16) != Some(&[66, 67, 2, 0])))
+        {
+            return Err("interval scans require plain VCF with supported .idx or standard BGZF with .tbi; ordinary gzip/unindexed modes are unsupported".into());
+        }
+        if !compressed {
+            let mut path = input.as_os_str().to_os_string();
+            path.push(".idx");
+            let index = File::open(path).map_err(|e| {
+                format!("readable supported .idx required for plain VCF intervals: {e}")
+            })?;
+            let size = reader
+                .get_ref()
+                .metadata()
+                .map_err(|e| e.to_string())?
+                .len();
+            plain_counts = crate::tribble::validate(index, size).map_err(Failure::malformed)?;
+            if plain_counts.is_none() {
+                eprintln!(
+                    "INFO: interval-tree index has no feature counts; only structure and file-size/block bounds checked"
+                );
+            }
+        }
+    }
+    if compressed && !allow_unindexed {
+        require_compressed_index(input)?;
+    }
+    if has_intervals {
+        eprintln!(
+            "INFO: intervals use a full-file scan; index offsets are not used or checked against data"
+        );
+    }
+    Ok(Prepared {
+        reader: decode(reader, compressed),
+        plain_counts,
+    })
+}

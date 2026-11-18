@@ -1,0 +1,662 @@
+[
+  {
+    "case": "basic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n9,0,19\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n9,0,19\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "positive",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n20,10,0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n20,10,0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "dot",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\nNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\nNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.PL\n",
+        "error": "java.lang.NumberFormatException: empty String"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid genotype GL"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "trailing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "leading",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.PL\n",
+        "error": "java.lang.NumberFormatException: empty String"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid genotype GL"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "bad",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.PL\n",
+        "error": "java.lang.NumberFormatException: For input string: \"x\""
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid genotype GL"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "nan",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,0,0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,0,0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "inf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,2147483647,2147483647\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,2147483647,2147483647\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "negative_inf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n2147483647,0,10\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n2147483647,0,10\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "half",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,1,2\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,1,2\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "huge",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,2147483647\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,2147483647\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "prior_pl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n5,6,7\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n5,6,7\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "later_pl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n5,6,7\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n5,6,7\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "later_pl_bad_gl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.PL\n",
+        "error": "java.lang.NumberFormatException: For input string: \"bad\""
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid genotype GL"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "dot_pl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10,20\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10,20\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "invalid_pl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\nNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\nNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "duplicate_gl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n20,10,0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n20,10,0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "duplicate_dot",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10,20\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10,20\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "extra_dots",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.PL\n",
+        "error": "htsjdk.tribble.TribbleException: partial missing values for GL field"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: partial missing GL values"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "no_gt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10,20\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10,20\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "all_missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\nNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\nNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "comma_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "all_neg_inf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "lower_inf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,2147483647\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,2147483647\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split_molten",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\ts\tPL\t0\n1\ts\tPL\t10\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\ts\tPL\t0\n1\ts\tPL\t10\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_emd",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "s.PL\n",
+        "error": "A USER ERROR has occurred: Missing field PL in vc Unknown at [VC Unknown @ 1:1 Q. of type=SNP alleles=[A*, C] attr={} GT=[[s A*/C]] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing genotype field PL at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "hex_boundary",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n0,10\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: hexadecimal GL is unsupported"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "explicit_unsupported_hexadecimal",
+    "pass": true
+  },
+  {
+    "case": "all_missing_clears",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\nNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\nNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "summary_with_gl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "HET\tNCALLED\n1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "HET\tNCALLED\n1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

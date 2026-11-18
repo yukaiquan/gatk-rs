@@ -1,0 +1,327 @@
+[
+  {
+    "case": "normal",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:001,02,3:00,010,20,30,40,50\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\t1,2,3\t0,10,20,30,40,50\n"
+  },
+  {
+    "case": "missing",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:.:.\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\tNA\n"
+  },
+  {
+    "case": "partial_dot",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:1,.,3:0,.,20\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\tNA\n"
+  },
+  {
+    "case": "negative",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:-1,2,-3:-1,-2,3\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\t-1,2,-3\t-1,-2,3\n"
+  },
+  {
+    "case": "wrong_length",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:4:2,3\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\t4\t2,3\n"
+  },
+  {
+    "case": "trailing_comma",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:1,2,:0,3,\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\tNA\n"
+  },
+  {
+    "case": "leading_comma",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:,2:0,1\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\t0,1\n"
+  },
+  {
+    "case": "double_comma",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:1,,2:0,1\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\t0,1\n"
+  },
+  {
+    "case": "empty",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1::\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\tNA\n"
+  },
+  {
+    "case": "overflow",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:2147483648:0,1\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\t0,1\n"
+  },
+  {
+    "case": "bad_pl",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:1,2:0,no,3\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\t1,2\tNA\n"
+  },
+  {
+    "case": "float",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:1.5,2:0,1\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\t0,1\n"
+  },
+  {
+    "case": "missing_error",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:.:.\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n"
+  },
+  {
+    "case": "no_call",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t./.:1,2:0,1\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\t1,2\t0,1\n"
+  },
+  {
+    "case": "short",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t7,8,9\t0,2,4,6,8,10\tNA\tNA\n"
+  },
+  {
+    "case": "dup_bad",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:AD:PL\t0/1:1,2:x:0,1\t0/1:1,2:x:0,1\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\tNA\t0,1\tNA\t0,1\n"
+  },
+  {
+    "case": "dup_dot",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:AD:PL\t0/1:1,2:.:0,1\t0/1:1,2:.:0,1\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t1,2\t0,1\t1,2\t0,1\n"
+  },
+  {
+    "case": "dup_empty",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:AD:PL\t0/1:1,2::0,1\t0/1:1,2::0,1\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\tNA\t0,1\tNA\t0,1\n"
+  },
+  {
+    "case": "signed",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:+1,-0:+0,0002\t0/1:+1,-0:+0,0002\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\t1,0\t0,2\t1,0\t0,2\n"
+  },
+  {
+    "case": "spaces",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:1, 2:0,1\t0/1:1, 2:0,1\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n1\tNA\t0,1\tNA\t0,1\n"
+  },
+  {
+    "case": "invalid_error",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:x:0,1\t0/1:x:0,1\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n"
+  },
+  {
+    "case": "reordered_duplicates",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:AD:PL\t0/1:001,02,3:00,010,20,30,40,50\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-GF",
+      "PL",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "a.PL\ta.AD\ta.PL\tz.PL\tz.AD\tz.PL\n0,2,4,6,8,10\t7,8,9\t0,2,4,6,8,10\t0,10,20,30,40,50\t1,2,3\t0,10,20,30,40,50\n"
+  },
+  {
+    "case": "filtered_missing",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tLow\t.\tGT:AD:PL\t0/1:x:00,010,20,30,40,50\t1/2:7,8,9:0,2,4,6,8,10\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "AD",
+      "-GF",
+      "PL",
+      "-EMD"
+    ],
+    "exit": 0,
+    "output": "POS\ta.AD\ta.PL\tz.AD\tz.PL\n"
+  }
+]

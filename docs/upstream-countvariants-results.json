@@ -1,0 +1,107 @@
+[
+  {
+    "case": "original_vcf",
+    "expected_count": 26,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n26\n",
+        "output_hex": "3236"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n26\n",
+        "output_hex": "3236"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "original_bgzf",
+    "expected_count": 26,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n26\n",
+        "output_hex": "3236"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n26\n",
+        "output_hex": "3236"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "original_dictionary",
+    "expected_count": 26,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n26\n",
+        "output_hex": "3236"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n26\n",
+        "output_hex": "3236"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "original_plain_interval",
+    "expected_count": 14,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n14\n",
+        "output_hex": "3134"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n14\n",
+        "output_hex": "3134"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "converted_dictionary_bgzf_interval",
+    "expected_count": 14,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n14\n",
+        "output_hex": "3134"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n14\n",
+        "output_hex": "3134"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "pass": true
+  }
+]

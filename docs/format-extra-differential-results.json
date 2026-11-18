@@ -1,0 +1,596 @@
+[
+  {
+    "case": "probe_0",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_1",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t0004\tblock\t0|1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t0004\tblock\t0|1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_2",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_3",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nBad;Low;Low\t-2\tx,y\t1|0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nBad;Low;Low\t-2\tx,y\t1|0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_4",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n",
+        "error": "htsjdk.tribble.TribbleException: The provided VCF file is malformed at approximately line number 8: The VCF specification requires a valid filter status: filter was "
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid VCFv4 genotype filter status"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "probe_5",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow;PASS\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow;PASS\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_6",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow;PASS\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow;PASS\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_7",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_8",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t2\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t2\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_9",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t3,4\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t3,4\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_10",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_11",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n;Low\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n;Low\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_12",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n;Bad;Low\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n;Bad;Low\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_13",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tx\t\t\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tx\t\t\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_14",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "probe_15",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n",
+        "error": "htsjdk.tribble.TribbleException: The provided VCF file is malformed at approximately line number 8: 0 is an invalid filter name in vcf4"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid VCFv4 genotype filter status"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "probe_16",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow Bad\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow Bad\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "all_semicolons",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "utf16_order",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nZ;\ud800\udc00;\ud83d\ude00;\uff21\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nZ;\ud800\udc00;\ud83d\ude00;\uff21\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split_strings",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nBad;Low;Low\t-2\tx,y\t1|0\nBad;Low;Low\t-2\tx,y\t1|0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nBad;Low;Low\t-2\tx,y\t1|0\nBad;Low;Low\t-2\tx,y\t1|0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split_molten",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\ts\tFT\tBad;Low;Low\n1\ts\tPS\t-2\n1\ts\tPID\tx,y\n1\ts\tPGT\t1|0\n1\ts\tFT\tBad;Low;Low\n1\ts\tPS\t-2\n1\ts\tPID\tx,y\n1\ts\tPGT\t1|0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\ts\tFT\tBad;Low;Low\n1\ts\tPS\t-2\n1\ts\tPID\tx,y\n1\ts\tPGT\t1|0\n1\ts\tFT\tBad;Low;Low\n1\ts\tPS\t-2\n1\ts\tPID\tx,y\n1\ts\tPGT\t1|0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "emd_pass_filter",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n",
+        "error": "A USER ERROR has occurred: Missing field FT in vc Unknown at [VC Unknown @ 1:1 Q. of type=SNP alleles=[A*, C, G] attr={} GT=[[s A*/C {PGT=0|1, PID=block, PS=0004}]] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing genotype field FT at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "emd_empty_strings",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PS\ts.PID\ts.PGT\nx\t\t\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PS\ts.PID\ts.PGT\nx\t\t\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "filtered_invalid_ft",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_phase",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "s.PS\n",
+        "error": "A USER ERROR has occurred: Missing field PS in vc Unknown at [VC Unknown @ 1:1 Q. of type=SNP alleles=[A*, C, G] attr={} GT=[[s A*/C]] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing genotype field PS at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "short_fields",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "multi_samples",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.FT\ta.PS\ta.PID\ta.PGT\tz.FT\tz.PS\tz.PID\tz.PGT\nLow\t7\ta\t1|2\tNA\t4\tz\t0|1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.FT\ta.PS\ta.PID\ta.PGT\tz.FT\tz.PS\tz.PID\tz.PGT\nLow\t7\ta\t1|2\tNA\t4\tz\t0|1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

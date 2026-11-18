@@ -1,0 +1,33 @@
+# User workflow references and future acceptance
+
+Static review on 2026-11-18 pinned both public scripts to biotools commit `755bf32484b1065f355f25653d2dfd99ec37e40c`. Exact URLs, hashes and command line locations are recorded in [workflow-reference.json](workflow-reference.json). These scripts were not executed; their current use, correctness and compatibility with GATK 4.7.0.0 are not established.
+
+[BSR/bsrSeq.py](https://github.com/yukaiquan/biotools/blob/755bf32484b1065f355f25653d2dfd99ec37e40c/BSR/bsrSeq.py) invokes MarkDuplicates, AddOrReplaceReadGroups, chromosome-scoped HaplotypeCaller producing GVCF, GatherVcfs, CombineGVCFs and GenotypeGVCFs. It also uses samtools CSI indexing. Those six GATK commands remain unimplemented here. Existing native BAM BAI/CSI queries provide useful foundations but do not establish compatibility with this pipeline, index generation or gVCF calling.
+
+[gatk/gatk_vcf_filter.py](https://github.com/yukaiquan/biotools/blob/755bf32484b1065f355f25653d2dfd99ec37e40c/gatk/gatk_vcf_filter.py) selects SNP/INDEL records, applies named quality expressions, and exports variant fields to tables. SelectVariants now has a bounded type-selection slice for sites-only or already-sorted ASCII sample headers; VariantFiltration remains unimplemented; VariantsToTable has a documented partial implementation. All-sample preservation is supported in this limited scope; sample subsetting and unsorted-header re-encoding remain outstanding. The script also relies on bcftools CSI indexing. Its end-to-end behavior, VCF CSI handling and all invoked command options are not validated by current table tests.
+
+## Proposed acceptance sequence
+
+This is a prioritization inference from source inspection, not a reduced replication scope:
+
+1. Build a bounded SelectVariants/VariantFiltration slice with correct VCF writing, type selection, missing annotation behavior, named expressions and filter propagation; compare full records, headers, table results and failures with pinned GATK. Verify the actual `-OVI False` usage and external indexing requirements separately.
+2. Extend BAM writing/read-group handling and duplicate marking with ordering, metrics, mate and BAI/CSI interoperability checks before claiming the preprocessing stage.
+3. Implement and validate caller/assembly/reference-confidence foundations, then chromosome gathering, gVCF combination and genotyping. Test real and synthetic multi-sample data, boundary records and malformed inputs before end-to-end claims.
+
+The broader full-replication objective remains unchanged. These two examples are acceptance candidates, not an exhaustive command list. Native BAI and CSI support remains a shared requirement across applicable BAM tools; VCF CSI and index generation are separate outstanding capabilities.
+
+## Licensing and evidence limits
+
+The GitHub license endpoint did not establish a license for these reference scripts (HTTP error); this is not evidence that no license exists. Only links, hashes and behavioral summaries are retained in tracked documentation. Downloaded scripts remain ignored, were not executed, copied into implementation or redistributed. No other user Rust project was used. Any future code reuse requires an independent license and pinned-GATK behavior review. Existing GATK source notices and dependency licensing records are unchanged.
+
+## Additional Rust reference requested by the user — 2026-11-18
+
+User-supplied reference: https://github.com/SynapticFour/gatk-rs . The public README, LICENSE and NOTICE.md were reviewed on this date (main branch, not yet pinned for implementation reuse). Root license is Apache-2.0; NOTICE identifies independent authorship and separate terms for dependencies, oracle binaries and test datasets. This review imported no implementation or fixtures.
+
+Its documented baseline is GATK 4.4.0.0, whereas this project targets 4.7.0.0. Its scoped germline-calling claims are not evidence of full compatibility with either version. If a difficult implementation issue benefits from this reference, first pin a commit, inspect the relevant file and dependency licenses, retain applicable copyright/LICENSE/NOTICE text and modification notices for any reused code, and independently test the resulting behavior against this project's fixed oracle. Native BAI/CSI requirements remain unchanged.
+
+The user has now explicitly requested pushing validated code to their private remote, superseding earlier local-only instructions. No remote is configured in this checkout and the destination remains unresolved; the repository URL has been requested. Do not infer the reference repository is the push destination. Existing LICENSE, NOTICE and dependency notices are tracked; ignored oracle binaries, downloaded source, external genomic data and build outputs are absent from tracked history under upstream/, target/ and tests/work/.
+
+## Private repository destination update — 2026-11-18
+
+The user explicitly requested creation of a new `gatk-rs` repository after the destination question; private visibility remains required from the earlier instruction. This supersedes the unresolved-name restriction. Creation/upload is pending GitHub authentication, not a missing authorization. Do not claim the remote exists until creation and private visibility are verified. Preserve local history, source licensing and notices; do not include ignored original binaries/data.

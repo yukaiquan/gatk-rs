@@ -1,0 +1,380 @@
+[
+  {
+    "case": "left",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "right",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "deletion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "end",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "zero",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output_hex": "30"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output_hex": "30"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "clip",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output_hex": "34"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output_hex": "34"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "union",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "negative",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "outside",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "without",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "pad_-100",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "pad_2147483647",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": false,
+    "classification": "explicit_coordinate_overflow_rejection",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "pad_2147483648",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bed_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "empty_bed_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "whole_contig_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output_hex": "34"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output_hex": "34"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  }
+]

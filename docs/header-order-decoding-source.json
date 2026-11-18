@@ -1,0 +1,8 @@
+{
+  "version": "HTSJDK 5.0.0",
+  "commit": "fb578787cd8aa2f5b3900b0f3150993d5841e013",
+  "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/AbstractVCFCodec.java",
+  "sha256": "6619cb76194edc81dfc6a8a4b2dc9f90c6f900401efcf6e67f6fd73896c3ffe6",
+  "file_license": "MIT; copyright 2012 The Broad Institute",
+  "scope": "Behavior research only; existing independently authored Rust decoder shared between commands; no Java implementation copied or linked."
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "case": "magic",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "negative_shift",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "depth_bomb",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "aux_nonzero",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "references",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bins_bomb",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "reserved_bin",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_bin",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "loffset_outside",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "chunks_bomb",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "chunk_outside",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "compressed_midblock",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "inner_overrun",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "header_chunk",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "reversed_chunk",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "midrecord_end",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "truncation",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "trailing",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate_bin",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_shape",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_crc",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_truncated",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_corrupt",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "inflation_budget",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "ordinary_gzip",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "both_formats",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "both_csi_names",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  }
+]

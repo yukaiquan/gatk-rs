@@ -1,0 +1,18 @@
+[
+  {
+    "script": "differential.py",
+    "exit": 0
+  },
+  {
+    "script": "compressed_differential.py",
+    "exit": 0
+  },
+  {
+    "script": "variant_properties_differential.py",
+    "exit": 0
+  },
+  {
+    "script": "table_differential.py",
+    "exit": 0
+  }
+]

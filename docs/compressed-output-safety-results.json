@@ -1,0 +1,66 @@
+[
+  {
+    "case": "gzip_bad_crc",
+    "extension": false,
+    "exit": 3,
+    "no_stdout": true,
+    "existing_output_unchanged": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_bad_crc",
+    "extension": true,
+    "exit": 3,
+    "no_stdout": true,
+    "existing_output_unchanged": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_truncated",
+    "extension": false,
+    "exit": 3,
+    "no_stdout": true,
+    "existing_output_unchanged": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_truncated",
+    "extension": true,
+    "exit": 3,
+    "no_stdout": true,
+    "existing_output_unchanged": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_truncated",
+    "extension": false,
+    "exit": 3,
+    "no_stdout": true,
+    "existing_output_unchanged": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_truncated",
+    "extension": true,
+    "exit": 3,
+    "no_stdout": true,
+    "existing_output_unchanged": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_trailing_junk",
+    "extension": false,
+    "exit": 2,
+    "no_stdout": true,
+    "existing_output_unchanged": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_trailing_junk",
+    "extension": true,
+    "exit": 3,
+    "no_stdout": true,
+    "existing_output_unchanged": true,
+    "pass": true
+  }
+]

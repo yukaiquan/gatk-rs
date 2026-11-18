@@ -1,0 +1,95 @@
+{
+  "source_sha256": "07a37d4487b3944c7a5b82ce23ebf7318a03358b78cd3aa4c2512ec63206f358",
+  "cases": [
+    {
+      "case": "whole",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n20\n",
+          "output": "20"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n20\n",
+          "output": "20"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "overlap",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n20\n",
+          "output": "20"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n20\n",
+          "output": "20"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "empty_contig",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n0\n",
+          "output": "0"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n0\n",
+          "output": "0"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "point",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n8\n",
+          "output": "8"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n8\n",
+          "output": "8"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "case": "duplicate",
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 0,
+          "stdout": "Tool returned:\n20\n",
+          "output": "20"
+        },
+        {
+          "engine": "rust",
+          "exit": 0,
+          "stdout": "Tool returned:\n20\n",
+          "output": "20"
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

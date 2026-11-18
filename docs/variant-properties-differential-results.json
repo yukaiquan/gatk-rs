@@ -1,0 +1,640 @@
+[
+  {
+    "case": "alleles_0",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_1",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_2",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nC\tT\tSNP\t0\t1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nC\tT\tSNP\t0\t1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_3",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nG\tT\tSNP\t0\t0\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nG\tT\tSNP\t0\t0\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_4",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tN\tSNP\t0\t0\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tN\tSNP\t0\t0\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_5",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nN\tA\tSNP\t0\t0\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nN\tA\tSNP\t0\t0\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_6",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tGC\tMNP\t0\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tGC\tMNP\t0\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_7",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tAT\tINDEL\t1\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tAT\tINDEL\t1\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_8",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tA\tINDEL\t-1\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tA\tINDEL\t-1\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_9",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tG\tINDEL\t-1\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tG\tINDEL\t-1\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_10",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,G\tSNP\t0\t-1\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,G\tSNP\t0\t-1\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_11",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,AT\tMIXED\t1\t-1\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,AT\tMIXED\t1\t-1\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_12",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_13",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_14",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t*\tSNP\t0\t0\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t*\tSNP\t0\t0\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_15",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\t*\tINDEL\t-1\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\t*\tINDEL\t-1\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_16",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,*\tSNP\t0\t-1\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,*\tSNP\t0\t-1\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_17",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_18",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alleles_19",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "matrix",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC,G\tSNP\t0\t-1\ttrue\nA\tC,AT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC,*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC,G\tSNP\t0\t-1\ttrue\nA\tC,AT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC,*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC\tSNP\t0\t-1\ttrue\nA\tG\tSNP\t0\t-1\ttrue\nA\tC\tMIXED\t1\t-1\ttrue\nA\tAT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC\tSNP\t0\t-1\ttrue\nA\t*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\ttrue\nAT\tATG\tINDEL\t-1\t-1\ttrue\nAT\tATG\tINDEL\t1\t-1\ttrue\nAT\tA\tINDEL\t1\t-1\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC\tSNP\t0\t-1\ttrue\nA\tG\tSNP\t0\t-1\ttrue\nA\tC\tMIXED\t1\t-1\ttrue\nA\tAT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC\tSNP\t0\t-1\ttrue\nA\t*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\ttrue\nAT\tATG\tINDEL\t-1\t-1\ttrue\nAT\tATG\tINDEL\t1\t-1\ttrue\nAT\tA\tINDEL\t1\t-1\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split_molten",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n2\tsite\tREF\tA\n2\tsite\tALT\tG\n2\tsite\tTYPE\tSNP\n2\tsite\tEVENTLENGTH\t0\n2\tsite\tTRANSITION\t1\n2\tsite\tMULTI-ALLELIC\tfalse\n3\tsite\tREF\tC\n3\tsite\tALT\tT\n3\tsite\tTYPE\tSNP\n3\tsite\tEVENTLENGTH\t0\n3\tsite\tTRANSITION\t1\n3\tsite\tMULTI-ALLELIC\tfalse\n4\tsite\tREF\tG\n4\tsite\tALT\tT\n4\tsite\tTYPE\tSNP\n4\tsite\tEVENTLENGTH\t0\n4\tsite\tTRANSITION\t0\n4\tsite\tMULTI-ALLELIC\tfalse\n5\tsite\tREF\tA\n5\tsite\tALT\tN\n5\tsite\tTYPE\tSNP\n5\tsite\tEVENTLENGTH\t0\n5\tsite\tTRANSITION\t0\n5\tsite\tMULTI-ALLELIC\tfalse\n6\tsite\tREF\tN\n6\tsite\tALT\tA\n6\tsite\tTYPE\tSNP\n6\tsite\tEVENTLENGTH\t0\n6\tsite\tTRANSITION\t0\n6\tsite\tMULTI-ALLELIC\tfalse\n7\tsite\tREF\tAT\n7\tsite\tALT\tGC\n7\tsite\tTYPE\tMNP\n7\tsite\tEVENTLENGTH\t0\n7\tsite\tTRANSITION\t-1\n7\tsite\tMULTI-ALLELIC\tfalse\n8\tsite\tREF\tA\n8\tsite\tALT\tAT\n8\tsite\tTYPE\tINDEL\n8\tsite\tEVENTLENGTH\t1\n8\tsite\tTRANSITION\t-1\n8\tsite\tMULTI-ALLELIC\tfalse\n9\tsite\tREF\tAT\n9\tsite\tALT\tA\n9\tsite\tTYPE\tINDEL\n9\tsite\tEVENTLENGTH\t-1\n9\tsite\tTRANSITION\t-1\n9\tsite\tMULTI-ALLELIC\tfalse\n10\tsite\tREF\tAT\n10\tsite\tALT\tG\n10\tsite\tTYPE\tINDEL\n10\tsite\tEVENTLENGTH\t-1\n10\tsite\tTRANSITION\t-1\n10\tsite\tMULTI-ALLELIC\tfalse\n11\tsite\tREF\tA\n11\tsite\tALT\tC\n11\tsite\tTYPE\tSNP\n11\tsite\tEVENTLENGTH\t0\n11\tsite\tTRANSITION\t-1\n11\tsite\tMULTI-ALLELIC\ttrue\n11\tsite\tREF\tA\n11\tsite\tALT\tG\n11\tsite\tTYPE\tSNP\n11\tsite\tEVENTLENGTH\t0\n11\tsite\tTRANSITION\t-1\n11\tsite\tMULTI-ALLELIC\ttrue\n12\tsite\tREF\tA\n12\tsite\tALT\tC\n12\tsite\tTYPE\tMIXED\n12\tsite\tEVENTLENGTH\t1\n12\tsite\tTRANSITION\t-1\n12\tsite\tMULTI-ALLELIC\ttrue\n12\tsite\tREF\tA\n12\tsite\tALT\tAT\n12\tsite\tTYPE\tMIXED\n12\tsite\tEVENTLENGTH\t1\n12\tsite\tTRANSITION\t-1\n12\tsite\tMULTI-ALLELIC\ttrue\n13\tsite\tREF\tA\n13\tsite\tALT\t<DEL>\n13\tsite\tTYPE\tSYMBOLIC\n13\tsite\tEVENTLENGTH\t-1\n13\tsite\tTRANSITION\t-1\n13\tsite\tMULTI-ALLELIC\tfalse\n14\tsite\tREF\tAT\n14\tsite\tALT\t<DEL>\n14\tsite\tTYPE\tSYMBOLIC\n14\tsite\tEVENTLENGTH\t-2\n14\tsite\tTRANSITION\t-1\n14\tsite\tMULTI-ALLELIC\tfalse\n15\tsite\tREF\tA\n15\tsite\tALT\t*\n15\tsite\tTYPE\tSNP\n15\tsite\tEVENTLENGTH\t0\n15\tsite\tTRANSITION\t0\n15\tsite\tMULTI-ALLELIC\tfalse\n16\tsite\tREF\tAT\n16\tsite\tALT\t*\n16\tsite\tTYPE\tINDEL\n16\tsite\tEVENTLENGTH\t-1\n16\tsite\tTRANSITION\t-1\n16\tsite\tMULTI-ALLELIC\tfalse\n17\tsite\tREF\tA\n17\tsite\tALT\tC\n17\tsite\tTYPE\tSNP\n17\tsite\tEVENTLENGTH\t0\n17\tsite\tTRANSITION\t-1\n17\tsite\tMULTI-ALLELIC\ttrue\n17\tsite\tREF\tA\n17\tsite\tALT\t*\n17\tsite\tTYPE\tSNP\n17\tsite\tEVENTLENGTH\t0\n17\tsite\tTRANSITION\t-1\n17\tsite\tMULTI-ALLELIC\ttrue\n18\tsite\tREF\tA\n18\tsite\tALT\t<NON_REF>\n18\tsite\tTYPE\tSYMBOLIC\n18\tsite\tEVENTLENGTH\t-1\n18\tsite\tTRANSITION\t-1\n18\tsite\tMULTI-ALLELIC\tfalse\n19\tsite\tREF\tAT\n19\tsite\tALT\tA\n19\tsite\tTYPE\tINDEL\n19\tsite\tEVENTLENGTH\t-1\n19\tsite\tTRANSITION\t-1\n19\tsite\tMULTI-ALLELIC\ttrue\n19\tsite\tREF\tAT\n19\tsite\tALT\tATG\n19\tsite\tTYPE\tINDEL\n19\tsite\tEVENTLENGTH\t-1\n19\tsite\tTRANSITION\t-1\n19\tsite\tMULTI-ALLELIC\ttrue\n20\tsite\tREF\tAT\n20\tsite\tALT\tATG\n20\tsite\tTYPE\tINDEL\n20\tsite\tEVENTLENGTH\t1\n20\tsite\tTRANSITION\t-1\n20\tsite\tMULTI-ALLELIC\ttrue\n20\tsite\tREF\tAT\n20\tsite\tALT\tA\n20\tsite\tTYPE\tINDEL\n20\tsite\tEVENTLENGTH\t1\n20\tsite\tTRANSITION\t-1\n20\tsite\tMULTI-ALLELIC\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n2\tsite\tREF\tA\n2\tsite\tALT\tG\n2\tsite\tTYPE\tSNP\n2\tsite\tEVENTLENGTH\t0\n2\tsite\tTRANSITION\t1\n2\tsite\tMULTI-ALLELIC\tfalse\n3\tsite\tREF\tC\n3\tsite\tALT\tT\n3\tsite\tTYPE\tSNP\n3\tsite\tEVENTLENGTH\t0\n3\tsite\tTRANSITION\t1\n3\tsite\tMULTI-ALLELIC\tfalse\n4\tsite\tREF\tG\n4\tsite\tALT\tT\n4\tsite\tTYPE\tSNP\n4\tsite\tEVENTLENGTH\t0\n4\tsite\tTRANSITION\t0\n4\tsite\tMULTI-ALLELIC\tfalse\n5\tsite\tREF\tA\n5\tsite\tALT\tN\n5\tsite\tTYPE\tSNP\n5\tsite\tEVENTLENGTH\t0\n5\tsite\tTRANSITION\t0\n5\tsite\tMULTI-ALLELIC\tfalse\n6\tsite\tREF\tN\n6\tsite\tALT\tA\n6\tsite\tTYPE\tSNP\n6\tsite\tEVENTLENGTH\t0\n6\tsite\tTRANSITION\t0\n6\tsite\tMULTI-ALLELIC\tfalse\n7\tsite\tREF\tAT\n7\tsite\tALT\tGC\n7\tsite\tTYPE\tMNP\n7\tsite\tEVENTLENGTH\t0\n7\tsite\tTRANSITION\t-1\n7\tsite\tMULTI-ALLELIC\tfalse\n8\tsite\tREF\tA\n8\tsite\tALT\tAT\n8\tsite\tTYPE\tINDEL\n8\tsite\tEVENTLENGTH\t1\n8\tsite\tTRANSITION\t-1\n8\tsite\tMULTI-ALLELIC\tfalse\n9\tsite\tREF\tAT\n9\tsite\tALT\tA\n9\tsite\tTYPE\tINDEL\n9\tsite\tEVENTLENGTH\t-1\n9\tsite\tTRANSITION\t-1\n9\tsite\tMULTI-ALLELIC\tfalse\n10\tsite\tREF\tAT\n10\tsite\tALT\tG\n10\tsite\tTYPE\tINDEL\n10\tsite\tEVENTLENGTH\t-1\n10\tsite\tTRANSITION\t-1\n10\tsite\tMULTI-ALLELIC\tfalse\n11\tsite\tREF\tA\n11\tsite\tALT\tC\n11\tsite\tTYPE\tSNP\n11\tsite\tEVENTLENGTH\t0\n11\tsite\tTRANSITION\t-1\n11\tsite\tMULTI-ALLELIC\ttrue\n11\tsite\tREF\tA\n11\tsite\tALT\tG\n11\tsite\tTYPE\tSNP\n11\tsite\tEVENTLENGTH\t0\n11\tsite\tTRANSITION\t-1\n11\tsite\tMULTI-ALLELIC\ttrue\n12\tsite\tREF\tA\n12\tsite\tALT\tC\n12\tsite\tTYPE\tMIXED\n12\tsite\tEVENTLENGTH\t1\n12\tsite\tTRANSITION\t-1\n12\tsite\tMULTI-ALLELIC\ttrue\n12\tsite\tREF\tA\n12\tsite\tALT\tAT\n12\tsite\tTYPE\tMIXED\n12\tsite\tEVENTLENGTH\t1\n12\tsite\tTRANSITION\t-1\n12\tsite\tMULTI-ALLELIC\ttrue\n13\tsite\tREF\tA\n13\tsite\tALT\t<DEL>\n13\tsite\tTYPE\tSYMBOLIC\n13\tsite\tEVENTLENGTH\t-1\n13\tsite\tTRANSITION\t-1\n13\tsite\tMULTI-ALLELIC\tfalse\n14\tsite\tREF\tAT\n14\tsite\tALT\t<DEL>\n14\tsite\tTYPE\tSYMBOLIC\n14\tsite\tEVENTLENGTH\t-2\n14\tsite\tTRANSITION\t-1\n14\tsite\tMULTI-ALLELIC\tfalse\n15\tsite\tREF\tA\n15\tsite\tALT\t*\n15\tsite\tTYPE\tSNP\n15\tsite\tEVENTLENGTH\t0\n15\tsite\tTRANSITION\t0\n15\tsite\tMULTI-ALLELIC\tfalse\n16\tsite\tREF\tAT\n16\tsite\tALT\t*\n16\tsite\tTYPE\tINDEL\n16\tsite\tEVENTLENGTH\t-1\n16\tsite\tTRANSITION\t-1\n16\tsite\tMULTI-ALLELIC\tfalse\n17\tsite\tREF\tA\n17\tsite\tALT\tC\n17\tsite\tTYPE\tSNP\n17\tsite\tEVENTLENGTH\t0\n17\tsite\tTRANSITION\t-1\n17\tsite\tMULTI-ALLELIC\ttrue\n17\tsite\tREF\tA\n17\tsite\tALT\t*\n17\tsite\tTYPE\tSNP\n17\tsite\tEVENTLENGTH\t0\n17\tsite\tTRANSITION\t-1\n17\tsite\tMULTI-ALLELIC\ttrue\n18\tsite\tREF\tA\n18\tsite\tALT\t<NON_REF>\n18\tsite\tTYPE\tSYMBOLIC\n18\tsite\tEVENTLENGTH\t-1\n18\tsite\tTRANSITION\t-1\n18\tsite\tMULTI-ALLELIC\tfalse\n19\tsite\tREF\tAT\n19\tsite\tALT\tA\n19\tsite\tTYPE\tINDEL\n19\tsite\tEVENTLENGTH\t-1\n19\tsite\tTRANSITION\t-1\n19\tsite\tMULTI-ALLELIC\ttrue\n19\tsite\tREF\tAT\n19\tsite\tALT\tATG\n19\tsite\tTYPE\tINDEL\n19\tsite\tEVENTLENGTH\t-1\n19\tsite\tTRANSITION\t-1\n19\tsite\tMULTI-ALLELIC\ttrue\n20\tsite\tREF\tAT\n20\tsite\tALT\tATG\n20\tsite\tTYPE\tINDEL\n20\tsite\tEVENTLENGTH\t1\n20\tsite\tTRANSITION\t-1\n20\tsite\tMULTI-ALLELIC\ttrue\n20\tsite\tREF\tAT\n20\tsite\tALT\tA\n20\tsite\tTYPE\tINDEL\n20\tsite\tEVENTLENGTH\t1\n20\tsite\tTRANSITION\t-1\n20\tsite\tMULTI-ALLELIC\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "error_missing_switch",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC,G\tSNP\t0\t-1\ttrue\nA\tC,AT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC,*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC,G\tSNP\t0\t-1\ttrue\nA\tC,AT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC,*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "lowercase",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "info_shadow",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "show_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "late_missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\tX\nA\tG\tSNP\t0\t1\tfalse\tok\n",
+        "error": "A USER ERROR has occurred: Missing field X in vc Unknown at [VC Unknown @ 1:2 Q. of type=SNP alleles=[A*, T] attr={} GT=[] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing field X at 1:2"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  }
+]

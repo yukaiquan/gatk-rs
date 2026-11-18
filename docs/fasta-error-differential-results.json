@@ -1,0 +1,132 @@
+[
+  {
+    "case": "unknown",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "out_of_bounds",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "missing_fai",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "missing_dict",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "duplicate_width",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "outputs": [
+          null,
+          null,
+          null
+        ]
+      }
+    ],
+    "pass": true
+  }
+]

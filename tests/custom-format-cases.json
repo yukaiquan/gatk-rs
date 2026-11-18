@@ -1,0 +1,370 @@
+[
+  {
+    "case": "row_0",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:0005:02:01,02,03,04:0.10,0.20,0.70:a,b\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n"
+  },
+  {
+    "case": "row_1",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t2\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:.:.:.:.:.\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n2\tNA\tNA\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "row_2",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t3\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:x:-2:broken:NaN,Infinity,0:hello world\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n"
+  },
+  {
+    "case": "row_3",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t4\t.\tA\tC,G\t.\tPASS\t.\tGT:X:X\t0/1:a:.\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n4\tNA\tNA\tNA\tNA\ta\n"
+  },
+  {
+    "case": "row_4",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t5\t.\tA\tC,G\t.\tPASS\t.\tGT:X:X\t0/1:a:\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n5\tNA\tNA\tNA\tNA\t\n"
+  },
+  {
+    "case": "row_5",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t6\t.\tA\tC,G\t.\tPASS\t.\tGT:X\t0/1:NA\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n6\tNA\tNA\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "row_6",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t7\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:::::\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n7\t\t\t\t\t\n"
+  },
+  {
+    "case": "row_7",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t8\t.\tA\tC,G\t.\tPASS\t.\tX\ta,b\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n8\tNA\tNA\tNA\tNA\ta,b\n"
+  },
+  {
+    "case": "wide_matrix",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:0005:02:01,02,03,04:0.10,0.20,0.70:a,b\n1\t2\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:.:.:.:.:.\n1\t3\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:x:-2:broken:NaN,Infinity,0:hello world\n1\t4\t.\tA\tC,G\t.\tPASS\t.\tGT:X:X\t0/1:a:.\n1\t5\t.\tA\tC,G\t.\tPASS\t.\tGT:X:X\t0/1:a:\n1\t6\t.\tA\tC,G\t.\tPASS\t.\tGT:X\t0/1:NA\n1\t7\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:::::\n1\t8\t.\tA\tC,G\t.\tPASS\t.\tX\ta,b\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n2\tNA\tNA\tNA\tNA\tNA\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n4\tNA\tNA\tNA\tNA\ta\n5\tNA\tNA\tNA\tNA\t\n6\tNA\tNA\tNA\tNA\tNA\n7\t\t\t\t\t\n8\tNA\tNA\tNA\tNA\ta,b\n"
+  },
+  {
+    "case": "split_matrix",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:0005:02:01,02,03,04:0.10,0.20,0.70:a,b\n1\t2\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:.:.:.:.:.\n1\t3\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:x:-2:broken:NaN,Infinity,0:hello world\n1\t4\t.\tA\tC,G\t.\tPASS\t.\tGT:X:X\t0/1:a:.\n1\t5\t.\tA\tC,G\t.\tPASS\t.\tGT:X:X\t0/1:a:\n1\t6\t.\tA\tC,G\t.\tPASS\t.\tGT:X\t0/1:NA\n1\t7\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:::::\n1\t8\t.\tA\tC,G\t.\tPASS\t.\tX\ta,b\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X",
+      "-SMA"
+    ],
+    "exit": 0,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n2\tNA\tNA\tNA\tNA\tNA\n2\tNA\tNA\tNA\tNA\tNA\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n4\tNA\tNA\tNA\tNA\ta\n4\tNA\tNA\tNA\tNA\ta\n5\tNA\tNA\tNA\tNA\t\n5\tNA\tNA\tNA\tNA\t\n6\tNA\tNA\tNA\tNA\tNA\n6\tNA\tNA\tNA\tNA\tNA\n7\t\t\t\t\t\n7\t\t\t\t\t\n8\tNA\tNA\tNA\tNA\ta,b\n8\tNA\tNA\tNA\tNA\ta,b\n"
+  },
+  {
+    "case": "missing_error",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t2\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:.:.:.:.:.\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "RGQ",
+      "-GF",
+      "SB",
+      "-GF",
+      "GP",
+      "-GF",
+      "X",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n"
+  },
+  {
+    "case": "literal_na_emd",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t6\t.\tA\tC,G\t.\tPASS\t.\tGT:X\t0/1:NA\n",
+    "args": [
+      "-GF",
+      "X",
+      "-EMD"
+    ],
+    "exit": 0,
+    "output": "s.X\nNA\n"
+  },
+  {
+    "case": "empty_emd",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t7\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:::::\n",
+    "args": [
+      "-GF",
+      "X",
+      "-EMD"
+    ],
+    "exit": 0,
+    "output": "s.X\n\n"
+  },
+  {
+    "case": "case_sensitive",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:0005:02:01,02,03,04:0.10,0.20,0.70:a,b\n",
+    "args": [
+      "-GF",
+      "x"
+    ],
+    "exit": 0,
+    "output": "s.x\nNA\n"
+  },
+  {
+    "case": "duplicate_request",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:MIN_DP:RGQ:SB:GP:X\t0/1:0005:02:01,02,03,04:0.10,0.20,0.70:a,b\n",
+    "args": [
+      "-GF",
+      "X",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "s.X\ts.X\na,b\ta,b\n"
+  },
+  {
+    "case": "custom_names",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:caller.tag:foo-bar:ZZ_1\t0/1:raw:word:007\n",
+    "args": [
+      "-GF",
+      "caller.tag",
+      "-GF",
+      "foo-bar",
+      "-GF",
+      "ZZ_1"
+    ],
+    "exit": 0,
+    "output": "s.caller.tag\ts.foo-bar\ts.ZZ_1\nraw\tword\t007\n"
+  },
+  {
+    "case": "special_and_raw",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GQ:MIN_DP:GQX\t0/1:2.5:0001:2.50\n",
+    "args": [
+      "-GF",
+      "GQ",
+      "-GF",
+      "MIN_DP",
+      "-GF",
+      "GQX"
+    ],
+    "exit": 0,
+    "output": "s.GQ\ts.MIN_DP\ts.GQX\n3\t0001\t2.50\n"
+  },
+  {
+    "case": "info_not_format",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\tX=site\tGT\t0/1\n",
+    "args": [
+      "-F",
+      "X",
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "X\ts.X\nsite\tNA\n"
+  },
+  {
+    "case": "large_integer_raw",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:MIN_DP\t0/1:2147483648\n",
+    "args": [
+      "-GF",
+      "MIN_DP"
+    ],
+    "exit": 0,
+    "output": "s.MIN_DP\n2147483648\n"
+  },
+  {
+    "case": "bad_gt_order",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tX:GT\ta:0/1\n",
+    "args": [
+      "-GF",
+      "X"
+    ],
+    "exit": 3,
+    "output": "s.X\n"
+  },
+  {
+    "case": "extra_sample_values",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:X\t0/1:a:b\n",
+    "args": [
+      "-GF",
+      "X"
+    ],
+    "exit": 3,
+    "output": "s.X\n"
+  },
+  {
+    "case": "filtered_invalid",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:X\t0/1:a:b\n",
+    "args": [
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "s.X\n"
+  },
+  {
+    "case": "multi",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:X\t0/1:z,1\t1/2:a,2\n",
+    "args": [
+      "-GF",
+      "X"
+    ],
+    "exit": 0,
+    "output": "a.X\tz.X\na,2\tz,1\n"
+  },
+  {
+    "case": "molten_split",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"depth\">\n##FORMAT=<ID=RGQ,Number=1,Type=Integer,Description=\"rgq\">\n##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"sb\">\n##FORMAT=<ID=GP,Number=G,Type=Float,Description=\"gp\">\n##FORMAT=<ID=X,Number=A,Type=String,Description=\"custom\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:X\t0/1:z,1\t1/2:a,2\n",
+    "args": [
+      "-GF",
+      "X",
+      "-SMA",
+      "--moltenize"
+    ],
+    "exit": 0,
+    "output": "RecordID\tSample\tVariable\tValue\n1\ta\tX\ta,2\n1\tz\tX\tz,1\n1\ta\tX\ta,2\n1\tz\tX\tz,1\n"
+  }
+]

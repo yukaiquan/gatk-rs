@@ -1,0 +1,296 @@
+[
+  {
+    "case": "sorted_CountVariants_GT",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tz\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t9/1\n",
+    "args": [],
+    "exit": 0,
+    "output": "1",
+    "stdout": "Tool returned:\n1\n"
+  },
+  {
+    "case": "sorted_CountVariants_GT_DP",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tz\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:DP\t0/1:2\t0/1:x\n",
+    "args": [],
+    "exit": 0,
+    "output": "1",
+    "stdout": "Tool returned:\n1\n"
+  },
+  {
+    "case": "sorted_CountVariants_GT_X",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tz\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:X\t0/1:a:b\t0/1:x\n",
+    "args": [],
+    "exit": 0,
+    "output": "1",
+    "stdout": "Tool returned:\n1\n"
+  },
+  {
+    "case": "sorted_VariantsToTable_GT",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tz\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t9/1\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 0,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "sorted_VariantsToTable_GT_DP",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tz\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:DP\t0/1:2\t0/1:x\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 0,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "sorted_VariantsToTable_GT_X",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tz\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:X\t0/1:a:b\t0/1:x\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 0,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "unsorted_CountVariants_GT",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t9/1\n",
+    "args": [],
+    "exit": 3,
+    "output": null,
+    "stdout": ""
+  },
+  {
+    "case": "unsorted_CountVariants_GT_DP",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:DP\t0/1:2\t0/1:x\n",
+    "args": [],
+    "exit": 3,
+    "output": null,
+    "stdout": ""
+  },
+  {
+    "case": "unsorted_CountVariants_GT_X",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:X\t0/1:a:b\t0/1:x\n",
+    "args": [],
+    "exit": 3,
+    "output": null,
+    "stdout": ""
+  },
+  {
+    "case": "unsorted_VariantsToTable_GT",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t9/1\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 3,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "unsorted_VariantsToTable_GT_DP",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:DP\t0/1:2\t0/1:x\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 3,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "unsorted_VariantsToTable_GT_X",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:X\t0/1:a:b\t0/1:x\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 3,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "valid_CountVariants",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t0/1\n",
+    "args": [],
+    "exit": 0,
+    "output": "1",
+    "stdout": "Tool returned:\n1\n"
+  },
+  {
+    "case": "valid_VariantsToTable",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t0/1\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 0,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "no_gt_CountVariants",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tDP\t3\t4\n",
+    "args": [],
+    "exit": 0,
+    "output": "1",
+    "stdout": "Tool returned:\n1\n"
+  },
+  {
+    "case": "no_gt_VariantsToTable",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tDP\t3\t4\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 0,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "bad_ft_CountVariants",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:FT\t0/1:PASS\t0/1:0\n",
+    "args": [],
+    "exit": 3,
+    "output": null,
+    "stdout": ""
+  },
+  {
+    "case": "bad_ft_VariantsToTable",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:FT\t0/1:PASS\t0/1:0\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 3,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "gt_order_CountVariants",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tDP:GT\t3:0/1\t4:0/1\n",
+    "args": [],
+    "exit": 3,
+    "output": null,
+    "stdout": ""
+  },
+  {
+    "case": "gt_order_VariantsToTable",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tDP:GT\t3:0/1\t4:0/1\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 3,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "unicode_java_sorted_CountVariants",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t😀\t\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t9/1\n",
+    "args": [],
+    "exit": 0,
+    "output": "1",
+    "stdout": "Tool returned:\n1\n"
+  },
+  {
+    "case": "unicode_java_sorted_VariantsToTable",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t😀\t\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t9/1\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 0,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "unicode_java_unsorted_CountVariants",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t\t😀\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t9/1\n",
+    "args": [],
+    "exit": 3,
+    "output": null,
+    "stdout": ""
+  },
+  {
+    "case": "unicode_java_unsorted_VariantsToTable",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t\t😀\n1\t1\t.\tA\tC\t.\tLow\t.\tGT\t0/1\t9/1\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 3,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "gl_boundary_CountVariants",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:GL\t0/1:-1,-0.1,-2\t0/1:-1,-0.1,-2\n",
+    "args": [],
+    "exit": 0,
+    "output": "1",
+    "stdout": "Tool returned:\n1\n"
+  },
+  {
+    "case": "gl_boundary_VariantsToTable",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:GL\t0/1:-1,-0.1,-2\t0/1:-1,-0.1,-2\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 0,
+    "output": "POS\n",
+    "stdout": ""
+  },
+  {
+    "case": "gq_nan_boundary_CountVariants",
+    "tool": "CountVariants",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:GQ\t0/1:NaN\t0/1:2\n",
+    "args": [],
+    "exit": 0,
+    "output": "1",
+    "stdout": "Tool returned:\n1\n"
+  },
+  {
+    "case": "gq_nan_boundary_VariantsToTable",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC\t.\tLow\t.\tGT:GQ\t0/1:NaN\t0/1:2\n",
+    "args": [
+      "-F",
+      "POS"
+    ],
+    "exit": 0,
+    "output": "POS\n",
+    "stdout": ""
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "case": "synthetic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output_sha256": "493a30baae532ea5fc08caed3c66e1c8c6320af81cae3a6ff7c491859bb3ceeb",
+        "bytes": 337
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output_sha256": "493a30baae532ea5fc08caed3c66e1c8c6320af81cae3a6ff7c491859bb3ceeb",
+        "bytes": 337
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output_sha256": "d5de0627a29a8316c426d5f7f1d565ab21009db16564323fb6f9d50e62e458d0",
+        "bytes": 837
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output_sha256": "d5de0627a29a8316c426d5f7f1d565ab21009db16564323fb6f9d50e62e458d0",
+        "bytes": 837
+      }
+    ],
+    "pass": true
+  }
+]

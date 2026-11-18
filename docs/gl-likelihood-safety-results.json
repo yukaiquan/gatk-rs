@@ -1,0 +1,32 @@
+[
+  {
+    "case": "at_limit",
+    "exit": 0,
+    "output_bytes": 200005,
+    "pass": true
+  },
+  {
+    "case": "over_limit",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "invalid_gl_selector",
+    "exit": 1,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "late_invalid",
+    "exit": 3,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "prior_pl_skips_large_gl",
+    "exit": 0,
+    "output_bytes": 9,
+    "pass": true
+  }
+]

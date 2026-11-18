@@ -1,0 +1,59 @@
+[
+  {
+    "tool": "CountReads",
+    "output_requested": true,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "2",
+        "stdout": "Tool returned:\n2\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "2",
+        "stdout": "Tool returned:\n2\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "tool": "GetSampleName",
+    "output_requested": true,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "tool": "CountReads",
+    "output_requested": false,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": null,
+        "stdout": "Tool returned:\n2\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": null,
+        "stdout": "Tool returned:\n2\n"
+      }
+    ],
+    "pass": true
+  }
+]

@@ -1,0 +1,322 @@
+[
+  {
+    "case": "basic",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1:003:02\t1|0:12:99\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A\t12\t99\tA/C\t3\t2\n"
+  },
+  {
+    "case": "multi",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t2/1:0:0\t1|2:.:.\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|G\tNA\tNA\tG/C\t0\t0\n"
+  },
+  {
+    "case": "missing",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t./.:.:.\t.:.:.\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n.\tNA\tNA\t./.\tNA\tNA\n"
+  },
+  {
+    "case": "partial",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t./1:2:3\t1/.:4:5\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC/.\t4\t5\t./C\t2\t3\n"
+  },
+  {
+    "case": "poly",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT\t2/0/1\t1|0|2\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A|G\tNA\tNA\tG/A/C\tNA\tNA\n"
+  },
+  {
+    "case": "haploid",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT\t2\t0\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA\tNA\tNA\tG\tNA\tNA\n"
+  },
+  {
+    "case": "absent_gt",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tDP:GQ\t3:4\t5:6\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nNA\t5\t6\tNA\t3\t4\n"
+  },
+  {
+    "case": "short",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1\t1/1:4\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC/C\t4\tNA\tA/C\tNA\tNA\n"
+  },
+  {
+    "case": "negative",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1:-1:-1\t0/1:-2:-2\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t-2\t-2\tA/C\tNA\tNA\n"
+  },
+  {
+    "case": "decimal",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1:2:2.5\t0/1:3:3.9\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t3\t4\tA/C\t2\t3\n"
+  },
+  {
+    "case": "bad_dp",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1:x:4\t0/1:3:4\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 3,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n"
+  },
+  {
+    "case": "bad_gt",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT\t3/0\t0/1\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 3,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n"
+  },
+  {
+    "case": "mixed_phase",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT\t0/1|2\t0|1/2\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA|C|G\tNA\tNA\tA|C|G\tNA\tNA\n"
+  },
+  {
+    "case": "duplicate_format",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:DP\t0/1:2:3\t0/1:4:5\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t5\tNA\tA/C\t3\tNA\n"
+  },
+  {
+    "case": "too_many",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP\t0/1:2:3\t0/1:4\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 3,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n"
+  },
+  {
+    "case": "missing_error",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1:.:.\t0/1:2:3\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n"
+  },
+  {
+    "case": "mixed_repeat",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1:003:02\t1|0:12:99\n",
+    "args": [
+      "-F",
+      "POS",
+      "--genotype-fields",
+      "DP",
+      "-GF",
+      "GT",
+      "-GF",
+      "DP"
+    ],
+    "exit": 0,
+    "output": "POS\ta.DP\ta.GT\ta.DP\tz_sample.DP\tz_sample.GT\tz_sample.DP\n1\t12\tC|A\t12\t3\tA/C\t3\n"
+  },
+  {
+    "case": "empty",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n"
+  },
+  {
+    "case": "filtered",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tLow\t.\tGT:DP:GQ\t0/1:003:02\t1|0:12:99\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n"
+  },
+  {
+    "case": "show_filtered",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tLow\t.\tGT:DP:GQ\t0/1:003:02\t1|0:12:99\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ",
+      "--show-filtered"
+    ],
+    "exit": 0,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A\t12\t99\tA/C\t3\t2\n"
+  },
+  {
+    "case": "no_samples_mixed",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "POS",
+      "-GF",
+      "GT"
+    ],
+    "exit": 0,
+    "output": "POS\n1\n"
+  },
+  {
+    "case": "no_samples_only",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\t.\n",
+    "args": [
+      "-GF",
+      "GT"
+    ],
+    "exit": 2,
+    "output": ""
+  },
+  {
+    "case": "late_bad_dp",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"test\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"test\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz sample\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1:003:02\t1|0:12:99\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:DP:GQ\t0/1:x:02\t1|0:12:99\n",
+    "args": [
+      "-GF",
+      "GT",
+      "-GF",
+      "DP",
+      "-GF",
+      "GQ"
+    ],
+    "exit": 3,
+    "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n"
+  }
+]

@@ -1,0 +1,339 @@
+[
+  {
+    "case": "basic",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:-1,-0.1,-2\n",
+    "exit": 0,
+    "output": "s.PL\n9,0,19\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "positive",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:1,2,3\n",
+    "exit": 0,
+    "output": "s.PL\n20,10,0\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "dot",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:.\n",
+    "exit": 0,
+    "output": "s.PL\nNA\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "empty",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:\n",
+    "exit": 3,
+    "output": "s.PL\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "trailing",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:-1,-2,\n",
+    "exit": 0,
+    "output": "s.PL\n0,10\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "leading",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:,-1,-2\n",
+    "exit": 3,
+    "output": "s.PL\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "bad",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:x,0\n",
+    "exit": 3,
+    "output": "s.PL\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "nan",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:NaN,0,-1\n",
+    "exit": 0,
+    "output": "s.PL\n0,0,0\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "inf",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:Infinity,0,-1\n",
+    "exit": 0,
+    "output": "s.PL\n0,2147483647,2147483647\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "negative_inf",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:-Infinity,0,-1\n",
+    "exit": 0,
+    "output": "s.PL\n2147483647,0,10\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "half",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:0,-0.05,-0.15\n",
+    "exit": 0,
+    "output": "s.PL\n0,1,2\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "huge",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:0,-1e20\n",
+    "exit": 0,
+    "output": "s.PL\n0,2147483647\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "prior_pl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:PL:GL\t0/1:5,6,7:bad\n",
+    "exit": 0,
+    "output": "s.PL\n5,6,7\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "later_pl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL:PL\t0/1:-1,0,-2:5,6,7\n",
+    "exit": 0,
+    "output": "s.PL\n5,6,7\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "later_pl_bad_gl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL:PL\t0/1:bad:5,6,7\n",
+    "exit": 3,
+    "output": "s.PL\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "dot_pl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:PL:GL\t0/1:.:0,-1,-2\n",
+    "exit": 0,
+    "output": "s.PL\n0,10,20\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "invalid_pl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:PL:GL\t0/1:x:bad\n",
+    "exit": 0,
+    "output": "s.PL\nNA\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "duplicate_gl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL:GL\t0/1:0,-1,-2:-2,-1,0\n",
+    "exit": 0,
+    "output": "s.PL\n20,10,0\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "duplicate_dot",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL:GL\t0/1:0,-1,-2:.\n",
+    "exit": 0,
+    "output": "s.PL\n0,10,20\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "extra_dots",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:.,0,.\n",
+    "exit": 3,
+    "output": "s.PL\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "no_gt",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGL\t0,-1,-2\n",
+    "exit": 0,
+    "output": "s.PL\n0,10,20\n",
+    "tool": "VariantsToTable",
+    "args": [
+      "-GF",
+      "PL"
+    ]
+  },
+  {
+    "case": "all_missing",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:.,.\n",
+    "args": [
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "s.PL\nNA\n"
+  },
+  {
+    "case": "comma_only",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:,\n",
+    "args": [
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "s.PL\n\n"
+  },
+  {
+    "case": "all_neg_inf",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:-Infinity,-Infinity\n",
+    "args": [
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "s.PL\n0,0\n"
+  },
+  {
+    "case": "lower_inf",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:0,-inf\n",
+    "args": [
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "s.PL\n0,2147483647\n"
+  },
+  {
+    "case": "split_molten",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:GL\t0/1:0,-1\n",
+    "args": [
+      "-GF",
+      "PL",
+      "-SMA",
+      "--moltenize"
+    ],
+    "exit": 0,
+    "output": "RecordID\tSample\tVariable\tValue\n1\ts\tPL\t0\n1\ts\tPL\t10\n"
+  },
+  {
+    "case": "missing_emd",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:.,.\n",
+    "args": [
+      "-GF",
+      "PL",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "s.PL\n"
+  },
+  {
+    "case": "hex_boundary",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:0x0p0,-0x1p0\n",
+    "args": [
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "rust_exit": 2,
+    "classification": "explicit_unsupported_hexadecimal",
+    "output": "s.PL\n0,10\n"
+  },
+  {
+    "case": "all_missing_clears",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL:GL\t0/1:0,-1:.,.\n",
+    "args": [
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "s.PL\nNA\n"
+  },
+  {
+    "case": "summary_with_gl",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT:GL\t0/1:-1,-0.1,-2\n",
+    "args": [
+      "-F",
+      "HET",
+      "-F",
+      "NCALLED"
+    ],
+    "exit": 0,
+    "output": "HET\tNCALLED\n1\t1\n"
+  }
+]

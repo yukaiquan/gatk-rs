@@ -1,0 +1,255 @@
+{
+  "fixtures": {
+    "two.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\tS2\n",
+    "b.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS2\n",
+    "badbody.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\nbroken record\n",
+    "a.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n",
+    "space.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tsample name\n",
+    "same.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n",
+    "duplicate.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\tS1\n",
+    "empty_sample.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t\n",
+    "bad.vcf": "bad\n",
+    "none.vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+  },
+  "cases": [
+    {
+      "case": "one",
+      "inputs": [
+        "a.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/a.vcf\tS1\n"
+    },
+    {
+      "case": "multiple",
+      "inputs": [
+        "b.vcf",
+        "a.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/b.vcf\tS2\n"
+    },
+    {
+      "case": "same_sample",
+      "inputs": [
+        "a.vcf",
+        "same.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/same.vcf\tS1\n"
+    },
+    {
+      "case": "repeat_path",
+      "inputs": [
+        "a.vcf",
+        "a.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/a.vcf\tS1\n"
+    },
+    {
+      "case": "none",
+      "inputs": [
+        "none.vcf"
+      ],
+      "exit": 3,
+      "stdout": "",
+      "output": null
+    },
+    {
+      "case": "two",
+      "inputs": [
+        "two.vcf"
+      ],
+      "exit": 3,
+      "stdout": "",
+      "output": null
+    },
+    {
+      "case": "bad",
+      "inputs": [
+        "bad.vcf"
+      ],
+      "exit": 3,
+      "stdout": "",
+      "output": null
+    },
+    {
+      "case": "missing",
+      "inputs": [
+        "absent.vcf"
+      ],
+      "exit": 3,
+      "stdout": "",
+      "output": null
+    },
+    {
+      "case": "badbody",
+      "inputs": [
+        "badbody.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/badbody.vcf\tS1\n"
+    },
+    {
+      "case": "spaces",
+      "inputs": [
+        "space.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/space.vcf\tsample name\n"
+    },
+    {
+      "case": "empty_sample",
+      "inputs": [
+        "empty_sample.vcf"
+      ],
+      "exit": 3,
+      "stdout": "",
+      "output": null
+    },
+    {
+      "case": "duplicate_samples",
+      "inputs": [
+        "duplicate.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/duplicate.vcf\tS1\n"
+    },
+    {
+      "case": "gzip",
+      "inputs": [
+        "a.vcf.gz"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/a.vcf.gz\tS1\n"
+    },
+    {
+      "case": "bgzf",
+      "inputs": [
+        "b.vcf.gz"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/b.vcf.gz\tS1\n"
+    },
+    {
+      "case": "no_input",
+      "inputs": [],
+      "exit": 4,
+      "stdout": "Tool returned:\n1\n",
+      "output": null
+    },
+    {
+      "case": "legacy",
+      "inputs": [
+        "a.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/a.vcf\tS1\n",
+      "style": "legacy"
+    },
+    {
+      "case": "long_flags",
+      "inputs": [
+        "a.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/a.vcf\tS1\n",
+      "style": "long"
+    },
+    {
+      "case": "many_paths",
+      "inputs": [
+        "space.vcf",
+        "b.vcf.gz",
+        "a.vcf.gz",
+        "badbody.vcf",
+        "a.vcf",
+        "same.vcf",
+        "b.vcf",
+        "duplicate.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/space.vcf\tsample name\ntests/work/sample-map/b.vcf.gz\tS1\ntests/work/sample-map/a.vcf.gz\tS1\ntests/work/sample-map/badbody.vcf\tS1\ntests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/same.vcf\tS1\ntests/work/sample-map/b.vcf\tS2\ntests/work/sample-map/duplicate.vcf\tS1\n"
+    },
+    {
+      "case": "missing_output",
+      "inputs": [
+        "a.vcf"
+      ],
+      "exit": 4,
+      "stdout": "Tool returned:\n1\n",
+      "output": null
+    },
+    {
+      "case": "unknown_option",
+      "inputs": [
+        "a.vcf"
+      ],
+      "extra": [
+        "--unknown-option"
+      ],
+      "exit": 4,
+      "stdout": "Tool returned:\n1\n",
+      "output": null
+    },
+    {
+      "case": "late_invalid",
+      "inputs": [
+        "a.vcf",
+        "two.vcf"
+      ],
+      "exit": 3,
+      "stdout": "",
+      "output": null
+    },
+    {
+      "case": "index-plain",
+      "inputs": [
+        "index-plain.vcf"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/index-plain.vcf\tS1\n"
+    },
+    {
+      "case": "index-gzip",
+      "inputs": [
+        "index-gzip.vcf.gz"
+      ],
+      "exit": 3,
+      "stdout": "",
+      "output": null
+    },
+    {
+      "case": "index-bgzf",
+      "inputs": [
+        "index-bgzf.vcf.gz"
+      ],
+      "exit": 3,
+      "stdout": "",
+      "output": null
+    },
+    {
+      "case": "indexed",
+      "inputs": [
+        "indexed.vcf.gz"
+      ],
+      "exit": 0,
+      "stdout": "Tool returned:\n0\n",
+      "output": "tests/work/sample-map/indexed.vcf.gz\tS1\n"
+    }
+  ]
+}

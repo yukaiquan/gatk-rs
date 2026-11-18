@@ -1,0 +1,32 @@
+[
+  {
+    "case": "header_limit",
+    "exit": 3,
+    "error": "ERROR: VCF header exceeds supported 8 MiB limit",
+    "pass": true
+  },
+  {
+    "case": "version_subset",
+    "exit": 3,
+    "error": "ERROR: supported sample-map input requires VCF 4.0-4.2",
+    "pass": true
+  },
+  {
+    "case": "uri_unsupported",
+    "exit": 3,
+    "error": "ERROR: sample-map input must be a local path without TSV control characters",
+    "pass": true
+  },
+  {
+    "case": "control_path",
+    "exit": 3,
+    "error": "ERROR: sample-map input must be a local path without TSV control characters",
+    "pass": true
+  },
+  {
+    "case": "invalid_utf8",
+    "exit": 3,
+    "error": "ERROR: stream did not contain valid UTF-8",
+    "pass": true
+  }
+]

@@ -1,0 +1,165 @@
+[
+  {
+    "case": "basic",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t24\t24\t+\tx\n",
+    "positions": [
+      20
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "minus",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t24\t24\t-\tx\n",
+    "positions": [
+      20
+    ],
+    "exit": 0
+  },
+  {
+    "case": "different_lengths",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:50\n@SQ\tSN:2\tLN:50\n1\t24\t24\t+\tx\n",
+    "positions": [
+      20
+    ],
+    "exit": 0
+  },
+  {
+    "case": "missing_contig",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n3\t1\t10\t+\tx\n",
+    "positions": [
+      10,
+      20,
+      30,
+      50,
+      10
+    ],
+    "exit": 0,
+    "rust_exit": 2
+  },
+  {
+    "case": "no_header",
+    "data": "1\t24\t24\t+\tx\n",
+    "positions": [
+      10,
+      20,
+      30,
+      50,
+      10
+    ],
+    "exit": 0,
+    "rust_exit": 2
+  },
+  {
+    "case": "empty",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n",
+    "positions": [
+      10,
+      20,
+      30,
+      50,
+      10
+    ],
+    "exit": 0
+  },
+  {
+    "case": "zero",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t0\t1\t+\tx\n",
+    "positions": [],
+    "exit": 2
+  },
+  {
+    "case": "reverse",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t25\t24\t+\tx\n",
+    "positions": [],
+    "exit": 2
+  },
+  {
+    "case": "bad_strand",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t24\t24\t.\tx\n",
+    "positions": [],
+    "exit": 2
+  },
+  {
+    "case": "four_columns",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t24\t24\t+\n",
+    "positions": [],
+    "exit": 3
+  },
+  {
+    "case": "unknown_header",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n@XX\tID:x\n1\t24\t24\t+\tx\n",
+    "positions": [
+      20
+    ],
+    "exit": 0,
+    "rust_exit": 2
+  },
+  {
+    "case": "over_file_length",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:20\n@SQ\tSN:2\tLN:20\n1\t24\t24\t+\tx\n",
+    "positions": [],
+    "exit": 2
+  },
+  {
+    "case": "blank",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n\n1\t24\t24\t+\tx\n",
+    "positions": [],
+    "exit": 3
+  },
+  {
+    "case": "comment",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n#comment\n1\t24\t24\t+\tx\n",
+    "positions": [],
+    "exit": 3
+  },
+  {
+    "case": "crlf",
+    "data": "@HD\tVN:1.6\tSO:coordinate\r\n@SQ\tSN:1\tLN:100\r\n@SQ\tSN:2\tLN:100\r\n1\t24\t24\t+\tx\r\n",
+    "positions": [
+      20
+    ],
+    "exit": 0
+  },
+  {
+    "case": "union",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t40\t40\t-\tx\n1\t24\t24\t+\tx\n1\t24\t24\t+\tx\n1\t10\t10\t+\ty\n",
+    "positions": [
+      10,
+      20,
+      30
+    ],
+    "exit": 0
+  },
+  {
+    "case": "exclude",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t20\t24\t+\tx\n",
+    "positions": [
+      10,
+      30,
+      50,
+      10
+    ],
+    "exit": 0,
+    "flag": "-XL",
+    "plain": true
+  },
+  {
+    "case": "padding",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\t11\t11\t+\tx\n",
+    "positions": [
+      10
+    ],
+    "exit": 0,
+    "extra": [
+      "-ip",
+      "1"
+    ]
+  },
+  {
+    "case": "bad_number",
+    "data": "@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:1\tLN:100\n@SQ\tSN:2\tLN:100\n1\tx\t24\t+\tx\n",
+    "positions": [],
+    "exit": 3
+  }
+]

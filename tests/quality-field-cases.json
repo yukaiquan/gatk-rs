@@ -1,0 +1,306 @@
+[
+  {
+    "case": "quality_0",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n-10.0\n"
+  },
+  {
+    "case": "quality_1",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-1\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n-10.0\n"
+  },
+  {
+    "case": "quality_2",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-1.0\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n-10.0\n"
+  },
+  {
+    "case": "quality_3",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t0\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n0.0\n"
+  },
+  {
+    "case": "quality_4",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-0\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n0.0\n"
+  },
+  {
+    "case": "quality_5",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t2\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n2.0\n"
+  },
+  {
+    "case": "quality_6",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t2.5\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n2.5\n"
+  },
+  {
+    "case": "quality_7",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t20.1\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n20.1\n"
+  },
+  {
+    "case": "quality_8",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t99.9\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n99.9\n"
+  },
+  {
+    "case": "quality_9",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t1e-3\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n0.001\n"
+  },
+  {
+    "case": "quality_10",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t1e-4\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n1.0E-4\n"
+  },
+  {
+    "case": "quality_11",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t1e7\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n1.0E7\n"
+  },
+  {
+    "case": "quality_12",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t1e20\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n1.0E20\n"
+  },
+  {
+    "case": "quality_13",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\tNaN\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\nNaN\n"
+  },
+  {
+    "case": "quality_14",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\tInfinity\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\nInfinity\n"
+  },
+  {
+    "case": "quality_15",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t5e-324\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n0.0\n"
+  },
+  {
+    "case": "quality_16",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t1e-320\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n9.98E-321\n",
+    "rust_exit": 2,
+    "classification": "explicit_unsupported_subnormal"
+  },
+  {
+    "case": "quality_17",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t1.7976931348623157e308\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n1.7976931348623157E308\n"
+  },
+  {
+    "case": "quality_18",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t1e-300\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n1.0E-300\n"
+  },
+  {
+    "case": "invalid",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\tbroken\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 3,
+    "output": "QUAL\n"
+  },
+  {
+    "case": "negative",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-2\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 3,
+    "output": "QUAL\n"
+  },
+  {
+    "case": "negative_inf",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-Infinity\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 3,
+    "output": "QUAL\n"
+  },
+  {
+    "case": "emd_missing",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL",
+      "-EMD"
+    ],
+    "exit": 0,
+    "output": "QUAL\n-10.0\n"
+  },
+  {
+    "case": "info_shadow",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t2\tPASS\tQUAL=wrong\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n2.0\n"
+  },
+  {
+    "case": "split_molten",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL",
+      "-SMA",
+      "--moltenize"
+    ],
+    "exit": 0,
+    "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tQUAL\t-10.0\n1\tsite\tQUAL\t-10.0\n"
+  },
+  {
+    "case": "filtered_subnormal",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t1e-320\tLow\t.\n",
+    "args": [
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\n"
+  },
+  {
+    "case": "repeat",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t2.5\tPASS\t.\n",
+    "args": [
+      "-F",
+      "QUAL",
+      "-F",
+      "QUAL"
+    ],
+    "exit": 0,
+    "output": "QUAL\tQUAL\n2.5\t2.5\n"
+  }
+]

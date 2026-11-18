@@ -1,0 +1,32 @@
+[
+  {
+    "case": "at_schema_limit",
+    "exit": 0,
+    "output_bytes": 43998,
+    "pass": true
+  },
+  {
+    "case": "over_schema_limit",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "unicode_sample",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "missing_description",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "implicit_pl_at_schema_limit",
+    "exit": 0,
+    "output_bytes": 44005,
+    "pass": true
+  }
+]

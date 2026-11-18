@@ -1,0 +1,18 @@
+{
+  "implementation": "Independent indexed Pileup integration: shared native BAM index traversal, dictionary-resolved interval union, per-locus clipping; no copied/linked upstream implementation and no new dependency",
+  "baseline": {
+    "repository": "https://github.com/broadinstitute/gatk",
+    "tag": "4.7.0.0",
+    "commit": "0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8",
+    "release_zip_sha256": "d093d2693b1626361a413ca59d6d4a0bf968717f280a8fd9ce060b25eb2ed1db",
+    "local_jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365"
+  },
+  "behavior_sources": "Existing pinned Apache-2.0 sources and SHA-256 values in pileup-source.json, notably LocusWalker and locus iterator sources retained under ignored upstream/",
+  "index_sources": "bai-source.json and csi-source.json; unchanged format/test-tool license scope",
+  "real_data": "pileup-real-source.json and pileup-real-results.json: GATK-converted single-sample subset of six of twenty reads. Original and derived genomic inputs/outputs remain ignored; no independent data license inferred.",
+  "differences": [
+    "Explicit empty locus interval collection exits 3; Rust preserves output unlike upstream creation/truncation",
+    "Selected terminal-deletion reads remain explicitly unsupported even when GATK emits a prefix",
+    "Existing stricter malformed-index validation and error codes remain; no stale-index identity proof"
+  ]
+}

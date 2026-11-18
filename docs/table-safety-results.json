@@ -1,0 +1,50 @@
+[
+  {
+    "case": "unsupported_option",
+    "exit": 1,
+    "error": "ERROR: unsupported VariantsToTable argument: --unknown",
+    "pass": true
+  },
+  {
+    "case": "wildcard",
+    "exit": 1,
+    "error": "ERROR: unsupported table field: AC*X",
+    "pass": true
+  },
+  {
+    "case": "invalid_field",
+    "exit": 1,
+    "error": "ERROR: unsupported table field: QUAL?",
+    "pass": true
+  },
+  {
+    "case": "invalid_genotype_selector",
+    "exit": 1,
+    "error": "ERROR: unsupported genotype field: GL?",
+    "pass": true
+  },
+  {
+    "case": "invalid_set_rule",
+    "exit": 1,
+    "error": "ERROR: interval set rule must be UNION or INTERSECTION",
+    "pass": true
+  },
+  {
+    "case": "compressed_missing_index",
+    "exit": 2,
+    "error": "ERROR: a readable .tbi index is required for compressed input: No such file or directory (os error 2)",
+    "pass": true
+  },
+  {
+    "case": "breakend",
+    "exit": 2,
+    "error": "ERROR: VariantsToTable breakend alleles are unsupported",
+    "pass": true
+  },
+  {
+    "case": "output_limit",
+    "exit": 2,
+    "error": "ERROR: table exceeds supported 64 MiB output limit",
+    "pass": true
+  }
+]

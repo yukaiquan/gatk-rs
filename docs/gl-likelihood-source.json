@@ -1,0 +1,18 @@
+{
+  "version": "HTSJDK 5.0.0",
+  "commit": "fb578787cd8aa2f5b3900b0f3150993d5841e013",
+  "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/AbstractVCFCodec.java",
+  "sha256": "6619cb76194edc81dfc6a8a4b2dc9f90c6f900401efcf6e67f6fd73896c3ffe6",
+  "file_license": "MIT; copyright 2012 The Broad Institute",
+  "scope": "GL-to-PL behavior research only; independent bounded Rust implementation, no Java copy or linkage.",
+  "additional_source": {
+    "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/VCFUtils.java",
+    "sha256": "22c6df1b30b1dbfa36e90bf38a35ed3be97fc4a0b730003ecee7fd10e00a1d36",
+    "file_license": "MIT; copyright 2012 The Broad Institute"
+  },
+  "likelihood_source": {
+    "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/variantcontext/GenotypeLikelihoods.java",
+    "sha256": "8e2039559d025cecd26abb2ed7bd190f5641c0736297cac10cf3aeed3a591b77",
+    "file_license": "MIT; copyright 2012 The Broad Institute"
+  }
+}

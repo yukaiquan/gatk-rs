@@ -1,0 +1,129 @@
+[
+  {
+    "case": "magic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      }
+    ],
+    "classification": "different_error_code",
+    "pass": true
+  },
+  {
+    "case": "negative_shift",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      }
+    ],
+    "classification": "different_error_code",
+    "pass": true
+  },
+  {
+    "case": "depth_bomb",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      }
+    ],
+    "classification": "different_error_code",
+    "pass": true
+  },
+  {
+    "case": "compressed_midblock",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output": "4",
+        "output_preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      }
+    ],
+    "classification": "stricter_invalid_offset_rejection_upstream_undercount",
+    "pass": true,
+    "valid_index_count": 7
+  },
+  {
+    "case": "gzip_corrupt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      }
+    ],
+    "classification": "different_error_code",
+    "pass": true
+  },
+  {
+    "case": "ordinary_gzip",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "output_preserved": true
+      }
+    ],
+    "classification": "different_error_code",
+    "pass": true
+  }
+]

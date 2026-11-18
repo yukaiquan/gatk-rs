@@ -1,0 +1,819 @@
+[
+  {
+    "case": "samples_sites_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_nonvariant",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "ad9173028d704c63b1bc4519567ab6eef20347b8584997957f2606b11bbcc780"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "ad9173028d704c63b1bc4519567ab6eef20347b8584997957f2606b11bbcc780"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "4a424f9f1e93d36df0951e23132b11ab5303472d5aa8a1bcb1bcc85c5ba654d9"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "4a424f9f1e93d36df0951e23132b11ab5303472d5aa8a1bcb1bcc85c5ba654d9"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_false",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "ba656b53ca4704e6a3a3b8eaa4fe01836881cffaba265c095ef1087f4173d577"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "ba656b53ca4704e6a3a3b8eaa4fe01836881cffaba265c095ef1087f4173d577"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "34b0594f2504f61e057e32826a7ee89b6a9bf14309c05a116c17c17c038cccd6"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "34b0594f2504f61e057e32826a7ee89b6a9bf14309c05a116c17c17c038cccd6"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "sites_sites_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "sites_nonvariant",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "a2927bb9564c617daab4efea71268b69f5a0a8211db6f18d9f886ecccc8cd90d"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "a2927bb9564c617daab4efea71268b69f5a0a8211db6f18d9f886ecccc8cd90d"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "sites_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "8f87ae840caa2327f305f922160a173c32a3d5e1889fe2fd7473759f2f4cab2a"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "8f87ae840caa2327f305f922160a173c32a3d5e1889fe2fd7473759f2f4cab2a"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "sites_false",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "sites_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "43aff8f009bb70d014b8b50bafe1e6d4ba7d2af614c2b33c92c2c9f3cb1b90fd"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "43aff8f009bb70d014b8b50bafe1e6d4ba7d2af614c2b33c92c2c9f3cb1b90fd"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "sites_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "34b0594f2504f61e057e32826a7ee89b6a9bf14309c05a116c17c17c038cccd6"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "34b0594f2504f61e057e32826a7ee89b6a9bf14309c05a116c17c17c038cccd6"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "empty_sites_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "empty_nonvariant",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "empty_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "empty_false",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "empty_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "empty_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_sites_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_nonvariant",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_false",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_bgzf_sites_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_bgzf_nonvariant",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "ad9173028d704c63b1bc4519567ab6eef20347b8584997957f2606b11bbcc780"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "ad9173028d704c63b1bc4519567ab6eef20347b8584997957f2606b11bbcc780"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_bgzf_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "4a424f9f1e93d36df0951e23132b11ab5303472d5aa8a1bcb1bcc85c5ba654d9"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "4a424f9f1e93d36df0951e23132b11ab5303472d5aa8a1bcb1bcc85c5ba654d9"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_bgzf_false",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "e120e3cef7a1267a5774ec0123afdb3100013b5c22de0a7963ca2e0db1d40adc"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_bgzf_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "ba656b53ca4704e6a3a3b8eaa4fe01836881cffaba265c095ef1087f4173d577"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "ba656b53ca4704e6a3a3b8eaa4fe01836881cffaba265c095ef1087f4173d577"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "samples_bgzf_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "34b0594f2504f61e057e32826a7ee89b6a9bf14309c05a116c17c17c038cccd6"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "34b0594f2504f61e057e32826a7ee89b6a9bf14309c05a116c17c17c038cccd6"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_bgzf_sites_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_bgzf_nonvariant",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_bgzf_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_bgzf_false",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_bgzf_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d50cedd6966a3982df51fdffb7f00057e7b4f75a8f15d0f15811709a5c055911"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_bgzf_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "bad_gt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "record_sha256": "6da0633528deaa0144e7b058315f0b753ec0b945163a72bf96a0d18180f9de0d"
+      }
+    ],
+    "classification": "same_exit_output_protection",
+    "pass": true
+  },
+  {
+    "case": "bad_dp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "record_sha256": "6da0633528deaa0144e7b058315f0b753ec0b945163a72bf96a0d18180f9de0d"
+      }
+    ],
+    "classification": "same_exit_output_protection",
+    "pass": true
+  },
+  {
+    "case": "filtered_bad_dp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "record_sha256": "6da0633528deaa0144e7b058315f0b753ec0b945163a72bf96a0d18180f9de0d"
+      }
+    ],
+    "classification": "same_exit_output_protection",
+    "pass": true
+  },
+  {
+    "case": "type_excluded_bad_gt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "disabled_lazy_bad_gt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "c49ad52dd57a1730eacd5776b6eb1d53036ad2affeee10bfe38c3f22887610fd"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "c49ad52dd57a1730eacd5776b6eb1d53036ad2affeee10bfe38c3f22887610fd"
+      }
+    ],
+    "classification": "exact_records_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "requires_sites",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "d62d0be6f906905b9a454306f4c4f253d37f5b1b52d2659e94d486af066822be"
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "preserved": true,
+        "record_sha256": "6da0633528deaa0144e7b058315f0b753ec0b945163a72bf96a0d18180f9de0d"
+      }
+    ],
+    "classification": "explicit_unsupported_scope",
+    "pass": true
+  },
+  {
+    "case": "duplicate_format",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "record_sha256": "36e9672e867dc0bb8e28d84832fc1d625cf9c4e066edf02c1017f731f636dfb3"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "record_sha256": "6da0633528deaa0144e7b058315f0b753ec0b945163a72bf96a0d18180f9de0d"
+      }
+    ],
+    "classification": "explicit_unsupported_scope",
+    "pass": true
+  }
+]

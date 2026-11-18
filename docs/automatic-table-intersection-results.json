@@ -1,0 +1,46 @@
+[
+  {
+    "case": "count_variants_withSequenceDict.vcf.intersection",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output_bytes": 142,
+        "output_sha256": "1fc028e0c5cf892602e3f6c0dc17f8641039fc1e1d57039b94ae7b80919215e2",
+        "lines": 4
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output_bytes": 142,
+        "output_sha256": "1fc028e0c5cf892602e3f6c0dc17f8641039fc1e1d57039b94ae7b80919215e2",
+        "lines": 4
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "count_variants_withSequenceDict.vcf.intersection_exclusion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output_bytes": 142,
+        "output_sha256": "1fc028e0c5cf892602e3f6c0dc17f8641039fc1e1d57039b94ae7b80919215e2",
+        "lines": 4
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output_bytes": 142,
+        "output_sha256": "1fc028e0c5cf892602e3f6c0dc17f8641039fc1e1d57039b94ae7b80919215e2",
+        "lines": 4
+      }
+    ],
+    "pass": true
+  }
+]

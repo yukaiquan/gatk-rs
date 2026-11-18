@@ -1,0 +1,19 @@
+{
+  "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/variantutils/VariantsToTable.java",
+  "sha256": "2c605b4d0118cf6755028e0a70b141db2dd1c8200f59d0517932a2eb11a7c94a",
+  "scope": "Direct GL attribute absence and implicit PL automatic selection; independent Rust implementation, no Java source copied or linked.",
+  "htsjdk_sources": [
+    {
+      "file": "VCFHeader.java",
+      "sha256": "c393e07768dd95c19d6ad8cb14dacd07811c7ef12f4a0d8071bbef8d091bbcbb",
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/VCFHeader.java",
+      "file_license": "MIT; copyright 2012 The Broad Institute"
+    },
+    {
+      "file": "Genotype.java",
+      "sha256": "bf0287406aedbf2e59581dc037ad1cc03b294d63f2d60f2e4f74a59dfb2883ad",
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/variantcontext/Genotype.java",
+      "file_license": "MIT; copyright 2012 The Broad Institute"
+    }
+  ]
+}

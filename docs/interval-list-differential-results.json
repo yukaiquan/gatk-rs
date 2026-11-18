@@ -1,0 +1,842 @@
+[
+  {
+    "case": "basic_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "basic_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "basic_plain_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "basic_plain_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "minus_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "minus_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "different_lengths_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "different_lengths_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "missing_contig_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output": "5"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "explicit_stricter_rejection",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "missing_contig_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n50\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "explicit_stricter_rejection",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "no_header_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output": "5"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "explicit_stricter_rejection",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "no_header_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n50\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "explicit_stricter_rejection",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "empty_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output": "5"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output": "5"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "empty_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n50\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n50\n10\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "zero_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "zero_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "reverse_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "reverse_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_strand_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_strand_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "four_columns_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "four_columns_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "unknown_header_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "explicit_stricter_rejection",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "unknown_header_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "explicit_stricter_rejection",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "over_file_length_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "over_file_length_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "blank_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "blank_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "comment_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "comment_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "crlf_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "crlf_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "union_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n3\n",
+        "output": "3"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n3\n",
+        "output": "3"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "union_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "exclude_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output": "4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output": "4"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "exclude_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n30\n50\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n30\n50\n10\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "exclude_plain_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output": "4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output": "4"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "exclude_plain_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n30\n50\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n30\n50\n10\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "padding_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "padding_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n"
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bad_number_bgzf_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_number_bgzf_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  }
+]

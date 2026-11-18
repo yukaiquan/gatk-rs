@@ -1,0 +1,370 @@
+[
+  {
+    "case": "standard",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n1\t3\ty\tG\tT\tLow,Other\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n1\t3\ty\tG\tT\tLow,Other\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "filtered_false",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "raw_true",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n1\t3\ty\tG\tT\tLow,Other\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n1\t3\ty\tG\tT\tLow,Other\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "order_duplicates",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ALT\tPOS\tPOS\nC,G\t1\t1\n.\t2\t2\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ALT\tPOS\tPOS\nC,G\t1\t1\n.\t2\t2\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "all_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "symbolic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t4\tsv\tA\t<DEL>,*\tPASS\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t4\tsv\tA\t<DEL>,*\tPASS\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "duplicate_filters",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t4\tx\tA\tT\tLow,Other\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t4\tx\tA\tT\tLow,Other\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "sample_columns",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "crlf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bad_position",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": "htsjdk.tribble.TribbleException: The provided VCF file is malformed at approximately line number 9: bad is not a valid start position in the VCF format, for input source: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/table/bad_position.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error_diagnostic": "ERROR: line 9: invalid positive VCF position"
+      }
+    ],
+    "exact_match": false,
+    "classification": "failure_output_preservation_difference",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_ref",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": "htsjdk.tribble.TribbleException: The provided VCF file is malformed at approximately line number 9: unparsable vcf record with allele Z, for input source: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/table/bad_ref.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error_diagnostic": "ERROR: line 9: invalid REF allele"
+      }
+    ],
+    "exact_match": false,
+    "classification": "failure_output_preservation_difference",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "truncated",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tFILTER\n1\t1\t.\tA\tC,G\tPASS\n1\t2\tx\tA\t.\tPASS\n",
+        "error_diagnostic": "htsjdk.tribble.TribbleException: Line 8: there aren't enough columns for line 1\t4\t.\tA (we expected 9 tokens, and saw 4 ), for input source: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/table/truncated.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error_diagnostic": "ERROR: line 9: record column count differs from header"
+      }
+    ],
+    "exact_match": false,
+    "classification": "failure_output_preservation_difference",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "missing_input",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error_diagnostic": "A USER ERROR has occurred: Couldn't read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/table/missing_input.vcf. Error was: It doesn't exist."
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error_diagnostic": "ERROR: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/table/missing_input.vcf: No such file or directory (os error 2)"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "missing_output",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null,
+        "error_diagnostic": "A USER ERROR has occurred: Argument output was missing: Argument 'output' is required"
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null,
+        "error_diagnostic": "ERROR: missing required argument: --output / -O"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  }
+]

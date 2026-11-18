@@ -1,0 +1,18 @@
+{
+  "case": "gatk_generated_inputs_reference_cache_boundary",
+  "results": [
+    {
+      "engine": "gatk",
+      "exit": 0,
+      "stdout": "",
+      "output": "1 11 G A I \n1 12 T C I \n1 13 A G I \n1 14 C T I \n1 65545 A T J \n1 65546 C G J \n1 65547 G C J \n1 65548 T A J \n"
+    },
+    {
+      "engine": "rust",
+      "exit": 0,
+      "stdout": "",
+      "output": "1 11 G A I \n1 12 T C I \n1 13 A G I \n1 14 C T I \n1 65545 A T J \n1 65546 C G J \n1 65547 G C J \n1 65548 T A J \n"
+    }
+  ],
+  "pass": true
+}

@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""BAM structural/resource restrictions and no partial output on late failure."""
+import json,pathlib,struct,subprocess
+from bam_fixtures import I,header,bgzf,TEXT,record,block
+root=pathlib.Path(__file__).resolve().parents[1];work=root/'tests/work/bam-count-safety';work.mkdir(parents=True,exist_ok=True)
+b=subprocess.run([str(root/'scripts/cargo-local'),'build','--locked','--message-format=json'],capture_output=True,text=True,check=True);binary=next(json.loads(l)['executable'] for l in b.stdout.splitlines() if json.loads(l).get('executable'))
+prefix=header(TEXT);r=record()
+cases={'short_record_size':bgzf(prefix+I(31)),'huge_record_size':bgzf(prefix+I(16*1024*1024+1)),'negative_size':bgzf(prefix+I(-1)),'truncated_size':bgzf(prefix+b'\1\0'),'truncated_record':bgzf(prefix+r[:-1]),'late_record_error':bgzf(prefix+r+r[:-1]),'bad_ref':bgzf(prefix+record(ref=1)),'bad_pos':bgzf(prefix+record(pos=-2)),'invalid_cigar':bgzf(prefix+record(cigar=((4,15),))),'zero_cigar':bgzf(prefix+record(cigar=((0,0),))),'quality_mixed_missing':bgzf(prefix+record(qual=bytes([255,1,2,3]))),'quality_range':bgzf(prefix+record(qual=bytes([94]*4))),'duplicate_aux':bgzf(prefix+record(aux=b'RGZr\0RGZs\0')),'wrong_rg_type':bgzf(prefix+record(aux=b'RGi'+I(1))),'long_cigar':bgzf(prefix+record(aux=b'CGBI'+I(1)+I(64))),'unterminated_aux':bgzf(prefix+record(aux=b'RGZr')),'bad_hex':bgzf(prefix+record(aux=b'XXHxyz\0')),'array_overrun':bgzf(prefix+record(aux=b'XXBi'+I(2147483647))),'array_negative':bgzf(prefix+record(aux=b'XXBi'+I(-1))),'array_type':bgzf(prefix+record(aux=b'XXBZ'+I(1)+b'x')),'unknown_aux_type':bgzf(prefix+record(aux=b'XXd'+b'\0'*8)),'trailing_compressed_garbage':bgzf(prefix+r)+b'x','late_crc':block(prefix+r)+bytes(bytearray(block(r))[:-8])+b'\0'*8}
+report=[]
+for name,data in cases.items():
+ inp=work/(name+'.bam');inp.write_bytes(data);out=work/(name+'.out');out.write_bytes(b'old\n');p=subprocess.run([binary,'CountReads','-I',str(inp),'-O',str(out)],capture_output=True,timeout=15);expected=3 if name in ['truncated_size','truncated_record','late_record_error','bad_ref','bad_pos','invalid_cigar'] else 2;assert p.returncode==expected and out.read_bytes()==b'old\n' and not p.stdout,(name,p.returncode,p.stderr);report.append(dict(case=name,exit=p.returncode,output_preserved=True))
+for name,args in [('exclude_interval',['-XL','chr1']),('reference',['-R','ref.fa']),('disable_filter',['--disable-tool-default-read-filters','true']),('duplicate_input',['-I',str(inp)]),('missing_value',['-O'])]:
+ out=work/(name+'.out');out.write_bytes(b'old\n');p=subprocess.run([binary,'CountReads','-I',str(inp),'-O',str(out)]+args,capture_output=True);assert p.returncode==1 and out.read_bytes()==b'old\n';report.append(dict(case=name,exit=p.returncode,output_preserved=True))
+(root/'docs/bam-count-safety-results.json').write_text(json.dumps(report,indent=2)+'\n');print(len(report),'checks passed')

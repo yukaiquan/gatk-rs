@@ -1,0 +1,115 @@
+[
+  {
+    "case": "direct",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:GL\t0/1:0,-1,-2\n",
+    "args": [
+      "-GF",
+      "GL"
+    ],
+    "exit": 0,
+    "output": "s.GL\nNA\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "direct_emd",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:GL\t0/1:0,-1,-2\n",
+    "args": [
+      "-GF",
+      "GL",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "s.GL\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "gl_pl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:GL\t0/1:0,-1,-2\n",
+    "args": [
+      "-GF",
+      "GL",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "s.GL\ts.PL\nNA\t0,10,20\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "automatic",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:GL\t0/1:0,-1,-2\n",
+    "args": [],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.GL\ts.PL\n1\t1\t.\tA\tC\t2.0\tPASS\tNA\t0,10,20\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "automatic_emd",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:GL\t0/1:0,-1,-2\n",
+    "args": [
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.GL\ts.PL\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "absent",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT\t0/1\n",
+    "args": [
+      "-GF",
+      "GL"
+    ],
+    "exit": 0,
+    "output": "s.GL\nNA\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "bad_gl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:GL\t0/1:bad\n",
+    "args": [
+      "-GF",
+      "GL"
+    ],
+    "exit": 3,
+    "output": "s.GL\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "prior_pl",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:PL:GL\t0/1:1,2,3:bad\n",
+    "args": [
+      "-GF",
+      "GL",
+      "-GF",
+      "PL"
+    ],
+    "exit": 0,
+    "output": "s.GL\ts.PL\nNA\t1,2,3\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "explicit_pl_header",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"pl\">\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:GL\t0/1:0,-1,-2\n",
+    "args": [],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.PL\ts.GL\n1\t1\t.\tA\tC\t2.0\tPASS\t0,10,20\tNA\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "no_samples",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t2\tPASS\t.\n",
+    "args": [],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC\t2.0\tPASS\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "implicit_pl_after_later_declarations",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GL,Number=G,Type=Float,Description=\"gl\">\n##FORMAT=<ID=X,Number=1,Type=String,Description=\"x\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"gt\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC\t2\tPASS\t.\tGT:GL:X\t0/1:0,-1,-2:x\n",
+    "args": [],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\ts.GT\ts.GL\ts.X\ts.PL\n1\t1\t.\tA\tC\t2.0\tPASS\tA/C\tNA\tx\t0,10,20\n"
+  }
+]

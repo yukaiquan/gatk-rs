@@ -1,0 +1,1893 @@
+[
+  {
+    "tool": "CheckIlluminaDirectory",
+    "origin": "Picard",
+    "description": "Asserts the validity for specified Illumina basecalling data.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectIlluminaBasecallingMetrics",
+    "origin": "Picard",
+    "description": "Collects Illumina Basecalling metrics for a sequencing run.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectIlluminaLaneMetrics",
+    "origin": "Picard",
+    "description": "Collects Illumina lane metrics for the given BaseCalling analysis directory.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ExtractIlluminaBarcodes",
+    "origin": "Picard",
+    "description": "Tool determines the barcode for each read in an Illumina lane.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "IlluminaBasecallsToFastq",
+    "origin": "Picard",
+    "description": "Generate FASTQ file(s) from Illumina basecall read data.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "IlluminaBasecallsToSam",
+    "origin": "Picard",
+    "description": "Transforms raw Illumina sequencing data into an unmapped SAM, BAM or CRAM file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MarkIlluminaAdapters",
+    "origin": "Picard",
+    "description": "Reads a SAM/BAM/CRAM file and rewrites it with new adapter-trimming tags.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AnnotateIntervals",
+    "origin": "GATK",
+    "description": "Annotates intervals with GC content, mappability, and segmental-duplication content",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CallCopyRatioSegments",
+    "origin": "GATK",
+    "description": "Calls copy-ratio segments as amplified, deleted, or copy-number neutral",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CombineSegmentBreakpoints",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Combine the breakpoints of two segment files and annotate the resulting intervals with chosen columns from each file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CreateReadCountPanelOfNormals",
+    "origin": "GATK",
+    "description": "Creates a panel of normals for read-count denoising",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "DenoiseReadCounts",
+    "origin": "GATK",
+    "description": "Denoises read counts to produce denoised copy ratios",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "DetermineGermlineContigPloidy",
+    "origin": "GATK",
+    "description": "Determines the baseline contig ploidy for germline samples given counts data",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FilterIntervals",
+    "origin": "GATK",
+    "description": "Filters intervals based on annotations and/or count statistics",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GermlineCNVCaller",
+    "origin": "GATK",
+    "description": "Calls copy-number variants in germline samples given their counts and the output of DetermineGermlineContigPloidy",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MergeAnnotatedRegions",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Merge annotated genomic regions based entirely on touching/overlapping intervals.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MergeAnnotatedRegionsByAnnotation",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Merge annotated genomic regions within specified distance if annotation value(s) are exactly the same.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ModelSegments",
+    "origin": "GATK",
+    "description": "Models segmented copy ratios from denoised copy ratios and segmented minor-allele fractions from allelic counts",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PlotDenoisedCopyRatios",
+    "origin": "GATK",
+    "description": "Creates plots of denoised copy ratios",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PlotModeledSegments",
+    "origin": "GATK",
+    "description": "Creates plots of denoised and segmented copy-ratio and minor-allele-fraction estimates",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PostprocessGermlineCNVCalls",
+    "origin": "GATK",
+    "description": "Postprocesses the output of GermlineCNVCaller and generates VCFs and denoised copy ratios",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "TagGermlineEvents",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Do a simplistic tagging of germline events in a tumor segment file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ASEReadCounter",
+    "origin": "GATK",
+    "description": "Generates table of filtered base counts at het sites for allele specific expression",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AnalyzeSaturationMutagenesis",
+    "origin": "GATK",
+    "description": "(BETA Tool) (EXPERIMENTAL) Processes reads from a MITESeq or other saturation mutagenesis experiment.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CallableLoci",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Determine callable status of loci",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectAllelicCounts",
+    "origin": "GATK",
+    "description": "Collects reference and alternate allele counts at specified sites",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectAllelicCountsSpark",
+    "origin": "GATK",
+    "description": "Collects reference and alternate allele counts at specified sites",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectF1R2Counts",
+    "origin": "GATK",
+    "description": "Collect F1R2 read counts for the Mutect2 orientation bias mixture model filter",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectReadCounts",
+    "origin": "GATK",
+    "description": "Collects read counts at specified intervals",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CountBases",
+    "origin": "GATK",
+    "description": "Count bases in a SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CountBasesSpark",
+    "origin": "GATK",
+    "description": "Counts bases in the input SAM/BAM",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CountReads",
+    "origin": "GATK",
+    "description": "Count reads in a SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CountReadsSpark",
+    "origin": "GATK",
+    "description": "Counts reads in the input SAM/BAM",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "DepthOfCoverage",
+    "origin": "GATK",
+    "description": "(BETA Tool) Generate coverage summary information for reads data",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GatherNormalArtifactData",
+    "origin": "GATK",
+    "description": "Combine output files from GetNormalArtifactData in the order defined by a sequence dictionary",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GeneExpressionEvaluation",
+    "origin": "GATK",
+    "description": "(BETA Tool) Evaluate gene expression from RNA-seq reads aligned to genome.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GetNormalArtifactData",
+    "origin": "GATK",
+    "description": "Collects data for training normal artifact filter",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GetPileupSummaries",
+    "origin": "GATK",
+    "description": "Tabulates pileup metrics for inferring contamination",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "LocalAssembler",
+    "origin": "GATK",
+    "description": "(BETA Tool) Local assembler for SVs",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "Pileup",
+    "origin": "GATK",
+    "description": "Prints read alignments in samtools pileup format",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PileupSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Prints read alignments in samtools pileup format",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AccumulateQualityYieldMetrics",
+    "origin": "Picard",
+    "description": "Combines multiple QualityYieldMetrics files into a single file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AccumulateVariantCallingMetrics",
+    "origin": "Picard",
+    "description": "Combines multiple Variant Calling Metrics files into a single file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AnalyzeCovariates",
+    "origin": "GATK",
+    "description": "Evaluate and compare base quality score recalibration (BQSR) tables",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BamIndexStats",
+    "origin": "Picard",
+    "description": "Generate index statistics from a BAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CalcMetadataSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) (Internal) Collects read metrics relevant to structural variant discovery",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CalculateContamination",
+    "origin": "GATK",
+    "description": "Calculate the fraction of reads coming from cross-sample contamination",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CalculateFingerprintMetrics",
+    "origin": "Picard",
+    "description": "Calculate statistics on fingerprints, checking their viability",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CalculateReadGroupChecksum",
+    "origin": "Picard",
+    "description": "Creates a hash code based on the read groups (RG).  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CheckDuplicateMarking",
+    "origin": "Picard",
+    "description": "Checks the consistency of duplicate markings.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CheckFingerprint",
+    "origin": "Picard",
+    "description": "Computes a fingerprint from the supplied input (SAM/BAM/CRAM or VCF) file and compares it to the provided genotypes",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CheckPileup",
+    "origin": "GATK",
+    "description": "Compare GATK's internal pileup to a reference Samtools mpileup",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CheckTerminatorBlock",
+    "origin": "Picard",
+    "description": "Asserts the provided gzip file's (e.g., BAM) last block is well-formed; RC 100 otherwise",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ClusterCrosscheckMetrics",
+    "origin": "Picard",
+    "description": "Clusters the results of a CrosscheckFingerprints run by LOD score",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectAlignmentSummaryMetrics",
+    "origin": "Picard",
+    "description": "<b>Produces a summary of alignment metrics from a SAM or BAM file.</b>  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectArraysVariantCallingMetrics",
+    "origin": "Picard",
+    "description": "Collects summary and per-sample from the provided arrays VCF file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectBaseDistributionByCycle",
+    "origin": "Picard",
+    "description": "Chart the nucleotide distribution per cycle in a SAM or BAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectBaseDistributionByCycleSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Collects base distribution per cycle in SAM/BAM/CRAM file(s).",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectGcBiasMetrics",
+    "origin": "Picard",
+    "description": "Collect metrics regarding GC bias. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectHiSeqXPfFailMetrics",
+    "origin": "Picard",
+    "description": "Classify PF-Failing reads in a HiSeqX Illumina Basecalling directory into various categories.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectHsMetrics",
+    "origin": "Picard",
+    "description": "Collects hybrid-selection (HS) metrics for a SAM or BAM file.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectIndependentReplicateMetrics",
+    "origin": "Picard",
+    "description": "(EXPERIMENTAL Tool) Estimates the rate of independent replication rate of reads within a bam. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectInsertSizeMetrics",
+    "origin": "Picard",
+    "description": "Collect metrics about the insert size distribution of a paired-end library. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectInsertSizeMetricsSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Collects insert size distribution information on alignment data",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectJumpingLibraryMetrics",
+    "origin": "Picard",
+    "description": "Collect jumping library metrics. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectMultipleMetrics",
+    "origin": "Picard",
+    "description": "Collect multiple classes of metrics. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectMultipleMetricsSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Runs multiple metrics collection modules for a given alignment file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectOxoGMetrics",
+    "origin": "Picard",
+    "description": "Collect metrics to assess oxidative artifacts.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectQualityYieldMetrics",
+    "origin": "Picard",
+    "description": "Collect metrics about reads that pass quality thresholds and Illumina-specific filters.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectQualityYieldMetricsFlow",
+    "origin": "Picard",
+    "description": "(EXPERIMENTAL Tool) Collect metrics about reads that pass quality thresholds from flow based read files.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectQualityYieldMetricsSNVQ",
+    "origin": "Picard",
+    "description": "Collect SNVQ metrics about reads that pass quality thresholds and other filters (such as vendor fail, etc).  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectQualityYieldMetricsSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Collects quality yield metrics from SAM/BAM/CRAM file(s).",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectRawWgsMetrics",
+    "origin": "Picard",
+    "description": "Collect whole genome sequencing-related metrics.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectRnaSeqMetrics",
+    "origin": "Picard",
+    "description": "Produces RNA alignment metrics for a SAM or BAM file.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectRrbsMetrics",
+    "origin": "Picard",
+    "description": "<b>Collects metrics from reduced representation bisulfite sequencing (Rrbs) data.</b>  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectSamErrorMetrics",
+    "origin": "Picard",
+    "description": "Program to collect error metrics on bases stratified in various ways.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectSequencingArtifactMetrics",
+    "origin": "Picard",
+    "description": "Collect metrics to quantify single-base sequencing artifacts.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectTargetedPcrMetrics",
+    "origin": "Picard",
+    "description": "Calculate PCR-related metrics from targeted sequencing data. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectUmiPrevalenceMetrics",
+    "origin": "Picard",
+    "description": "(EXPERIMENTAL Tool) Tally the counts of UMIs in duplicate sets within a bam. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectVariantCallingMetrics",
+    "origin": "Picard",
+    "description": "Collects per-sample and aggregate (spanning all samples) metrics from the provided VCF file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectWgsMetrics",
+    "origin": "Picard",
+    "description": "Collect metrics about coverage and performance of whole genome sequencing (WGS) experiments.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CompareBaseQualities",
+    "origin": "GATK",
+    "description": "Compares the base qualities of two SAM/BAM/CRAM files",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CompareDuplicatesSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Determine if two potentially identical BAMs have the same duplicate reads",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CompareMetrics",
+    "origin": "Picard",
+    "description": "Compare two metrics files.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CompareSAMs",
+    "origin": "Picard",
+    "description": "Compare two input SAM/BAM/CRAM files.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ConvertHaplotypeDatabaseToVcf",
+    "origin": "Picard",
+    "description": "Convert Haplotype database file to vcf",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ConvertSequencingArtifactToOxoG",
+    "origin": "Picard",
+    "description": "Extract OxoG metrics from generalized artifacts metrics.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CrosscheckFingerprints",
+    "origin": "Picard",
+    "description": "Checks that all data in the input files appear to have come from the same individual",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CrosscheckReadGroupFingerprints",
+    "origin": "Picard",
+    "description": "DEPRECATED: USE CrosscheckFingerprints. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "DumpTabixIndex",
+    "origin": "GATK",
+    "description": "Dumps a tabix index file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "EstimateLibraryComplexity",
+    "origin": "Picard",
+    "description": "Estimates the numbers of unique molecules in a sequencing library.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ExtractFingerprint",
+    "origin": "Picard",
+    "description": "Computes a fingerprint from the input file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FlagStat",
+    "origin": "GATK",
+    "description": "Accumulate flag statistics given a BAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FlagStatSpark",
+    "origin": "GATK",
+    "description": "Spark tool to accumulate flag statistics",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GatherPileupSummaries",
+    "origin": "GATK",
+    "description": "Combine output files from GetPileupSummary in the order defined by a sequence dictionary",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GetSampleName",
+    "origin": "GATK",
+    "description": "Emit a single sample name",
+    "status": "partial",
+    "scope": "Single local uncompressed UTF-8 SAM header; ordered distinct RG/SM names and optional URL encoding; no BAM/CRAM/multi-input/header merge."
+  },
+  {
+    "tool": "IdentifyContaminant",
+    "origin": "Picard",
+    "description": "Computes a fingerprint from the supplied SAM/BAM file, given a contamination estimate.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "LiftOverHaplotypeMap",
+    "origin": "Picard",
+    "description": "Lifts over a haplotype database from one reference to another",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MeanQualityByCycle",
+    "origin": "Picard",
+    "description": "Collect mean quality by cycle.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MeanQualityByCycleSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) MeanQualityByCycle on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "QualityScoreDistribution",
+    "origin": "Picard",
+    "description": "Chart the distribution of quality scores.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "QualityScoreDistributionSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) QualityScoreDistribution on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ValidateSamFile",
+    "origin": "Picard",
+    "description": "Validates a SAM/BAM/CRAM file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ViewSam",
+    "origin": "Picard",
+    "description": "Prints a SAM or BAM file to the screen",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ExampleMultiFeatureWalker",
+    "origin": "GATK",
+    "description": "Example of a MultiFeatureWalker subclass.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "HtsgetReader",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Download a file using htsget",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AddFlowBaseQuality",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Add base quality attribute to reads in in the SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AddFlowSNVQuality",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Add SNV Quality to the flow-based CRAM",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CalculateAverageCombinedAnnotations",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Divides annotations that were summed by genomicsDB by number of samples to calculate average.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FlowFeatureMapper",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Map/find features in BAM file, output VCF. Initially mapping SNVs",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FlowPairHMMAlignReadsToHaplotypes",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Produces readxhaplotype matrix with likelihoods of read / haplotype",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GroundTruthReadsBuilder",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Produces a flexible and robust ground truth set for base calling training",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GroundTruthScorer",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Score reads against a reference/ground truth",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SplitCRAM",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Split CRAM files to smaller files efficiently",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BpmToNormalizationManifestCsv",
+    "origin": "Picard",
+    "description": "Program to convert an Illumina bpm file into a bpm.csv file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CombineGenotypingArrayVcfs",
+    "origin": "Picard",
+    "description": "Program to combine multiple genotyping array VCF files into one VCF.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CompareGtcFiles",
+    "origin": "Picard",
+    "description": "Compares two GTC files.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CreateBafRegressMetricsFile",
+    "origin": "Picard",
+    "description": "Program to generate a picard metrics file from the output of the bafRegress tool.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CreateExtendedIlluminaManifest",
+    "origin": "Picard",
+    "description": "Create an Extended Illumina Manifest for usage by the Picard tool GtcToVcf",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CreateVerifyIDIntensityContaminationMetricsFile",
+    "origin": "Picard",
+    "description": "Program to generate a picard metrics file from the output of the VerifyIDIntensity tool.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GtcToVcf",
+    "origin": "Picard",
+    "description": "Program to convert an Illumina GTC file to a VCF",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MergePedIntoVcf",
+    "origin": "Picard",
+    "description": "Program to merge a single-sample ped file from zCall into a single-sample VCF.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VcfToAdpc",
+    "origin": "Picard",
+    "description": "Program to convert an Arrays VCF to an ADPC file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BedToIntervalList",
+    "origin": "Picard",
+    "description": "Converts a BED file to a Picard Interval List.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CompareIntervalLists",
+    "origin": "GATK",
+    "description": "Compare two interval lists for equality",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "IntervalListToBed",
+    "origin": "Picard",
+    "description": "Converts an Picard IntervalList file to a BED file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "IntervalListTools",
+    "origin": "Picard",
+    "description": "A tool for performing various IntervalList manipulations",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "LiftOverIntervalList",
+    "origin": "Picard",
+    "description": "Lifts over an interval list from one reference build to another. ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PreprocessIntervals",
+    "origin": "GATK",
+    "description": "Prepares bins for coverage collection",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SplitIntervals",
+    "origin": "GATK",
+    "description": "Split intervals into sub-interval files.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PathSeqBuildKmers",
+    "origin": "GATK",
+    "description": "Builds set of host reference k-mers",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PathSeqBuildReferenceTaxonomy",
+    "origin": "GATK",
+    "description": "Builds a taxonomy datafile of the microbe reference",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PathSeqBwaSpark",
+    "origin": "GATK",
+    "description": "Step 2: Aligns reads to the microbe reference",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PathSeqFilterSpark",
+    "origin": "GATK",
+    "description": "Step 1: Filters low quality, low complexity, duplicate, and host reads",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PathSeqPipelineSpark",
+    "origin": "GATK",
+    "description": "Combined tool that performs all steps: read filtering, microbe reference alignment, and abundance scoring",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PathSeqScoreSpark",
+    "origin": "GATK",
+    "description": "Step 3: Classifies pathogen-aligned reads and generates abundance scores",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MethylationTypeCaller",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Identify methylated bases from bisulfite sequenced, methylation-aware BAMs",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CRAMIssue8768Detector",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Analyze a CRAM file to check for base corruption caused by GATK issue 8768",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CreateHadoopBamSplittingIndex",
+    "origin": "GATK",
+    "description": "(BETA Tool) Create a Hadoop BAM splitting index",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FifoBuffer",
+    "origin": "Picard",
+    "description": "Provides a large, FIFO buffer that can be used to buffer input and output streams between programs.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GatherBQSRReports",
+    "origin": "GATK",
+    "description": "Gathers scattered BQSR recalibration reports into a single file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GatherTranches",
+    "origin": "GATK",
+    "description": "(BETA Tool) Gathers scattered VQSLOD tranches into a single file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "IndexFeatureFile",
+    "origin": "GATK",
+    "description": "Creates an index for a feature file, e.g. VCF or BED file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ParallelCopyGCSDirectoryIntoHDFSSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Parallel copy a file or directory from Google Cloud Storage into the HDFS file system used by Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintBGZFBlockInformation",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Print information about the compressed blocks in a BGZF format file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintFileDiagnostics",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Print diagnostic information about a genomics file to stdout",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ReadAnonymizer",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Replace bases in reads with reference bases.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ReblockGVCF",
+    "origin": "GATK",
+    "description": "Condenses homRef blocks in a single-sample GVCF",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SortGff",
+    "origin": "Picard",
+    "description": "Sorts a gff3 file, and adds flush directives",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AddCommentsToBam",
+    "origin": "Picard",
+    "description": "Adds comments to the header of a BAM file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AddOATag",
+    "origin": "Picard",
+    "description": "Record current alignment information to OA tag.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AddOrReplaceReadGroups",
+    "origin": "Picard",
+    "description": "Assigns all the reads in a file to a single new read-group.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AddOriginalAlignmentTags",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Adds Original Alignment tag and original mate contig tag",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ApplyBQSR",
+    "origin": "GATK",
+    "description": "Apply base quality score recalibration",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ApplyBQSRSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Apply base quality score recalibration on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BQSRPipelineSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Both steps of BQSR (BaseRecalibrator and ApplyBQSR) on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BamToBfq",
+    "origin": "Picard",
+    "description": "Converts a BAM file into a BFQ (binary fastq formatted) file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BaseRecalibrator",
+    "origin": "GATK",
+    "description": "Generates recalibration table for Base Quality Score Recalibration (BQSR)",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BaseRecalibratorSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Generate recalibration table for Base Quality Score Recalibration (BQSR) on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BuildBamIndex",
+    "origin": "Picard",
+    "description": "Generates a BAM index \".bai\" file.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BwaAndMarkDuplicatesPipelineSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Takes name-sorted file and runs BWA and MarkDuplicates.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BwaSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Align reads to a given reference using BWA on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CleanSam",
+    "origin": "Picard",
+    "description": "Cleans a SAM/BAM/CRAM files, soft-clipping beyond-end-of-reference alignments and setting MAPQ to 0 for unmapped reads",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ClipReads",
+    "origin": "GATK",
+    "description": "Clip reads in a SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectDuplicateMetrics",
+    "origin": "Picard",
+    "description": "Collect Duplicate metrics from marked file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ConvertHeaderlessHadoopBamShardToBam",
+    "origin": "GATK",
+    "description": "(BETA Tool) Convert a headerless BAM shard into a readable BAM",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "DownsampleByDuplicateSet",
+    "origin": "GATK",
+    "description": "(BETA Tool) Discard a set fraction of duplicate sets from a UMI-grouped bam",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "DownsampleSam",
+    "origin": "Picard",
+    "description": "Downsample a SAM or BAM file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ExtractOriginalAlignmentRecordsByNameSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Subsets reads by name",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FastqToSam",
+    "origin": "Picard",
+    "description": "Converts a FASTQ file to an unaligned BAM or SAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FilterSamReads",
+    "origin": "Picard",
+    "description": "Subsets reads from a SAM/BAM/CRAM file by applying one of several filters.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FixMateInformation",
+    "origin": "Picard",
+    "description": "Verify mate-pair information between mates and fix if needed.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FixMisencodedBaseQualityReads",
+    "origin": "GATK",
+    "description": "Fix Illumina base quality scores in a SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GatherBamFiles",
+    "origin": "Picard",
+    "description": "Concatenate efficiently BAM files that resulted from a scattered parallel analysis",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "LeftAlignIndels",
+    "origin": "GATK",
+    "description": "Left-aligns indels from reads in a SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MarkDuplicates",
+    "origin": "Picard",
+    "description": "Identifies duplicate reads.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MarkDuplicatesSpark",
+    "origin": "GATK",
+    "description": "MarkDuplicates on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MarkDuplicatesWithMateCigar",
+    "origin": "Picard",
+    "description": "Identifies duplicate reads, accounting for mate CIGAR.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MergeBamAlignment",
+    "origin": "Picard",
+    "description": "Merge alignment data from a SAM or BAM with data in an unmapped BAM file.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MergeSamFiles",
+    "origin": "Picard",
+    "description": "Merges multiple SAM/BAM/CRAM (and/or) files into a single file.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PositionBasedDownsampleSam",
+    "origin": "Picard",
+    "description": "Downsample a SAM or BAM file to retain a subset of the reads based on the reads location in each tile in the flowcell.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PostProcessReadsForRSEM",
+    "origin": "GATK",
+    "description": "(BETA Tool) Reorder reads before running RSEM",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintDistantMates",
+    "origin": "GATK",
+    "description": "Unmaps reads with distant mates.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintReads",
+    "origin": "GATK",
+    "description": "Print reads in the SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintReadsHeader",
+    "origin": "GATK",
+    "description": "Print the header from a SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintReadsSpark",
+    "origin": "GATK",
+    "description": "PrintReads on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ReorderSam",
+    "origin": "Picard",
+    "description": "Reorders reads in a SAM or BAM file to match ordering in a second reference file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ReplaceSamHeader",
+    "origin": "Picard",
+    "description": "Replaces the SAMFileHeader in a SAM/BAM/CRAM file.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "RevertBaseQualityScores",
+    "origin": "GATK",
+    "description": "Revert Quality Scores in a SAM/BAM/CRAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "RevertSam",
+    "origin": "Picard",
+    "description": "Reverts SAM/BAM/CRAM files to a previous state.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "RevertSamSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Reverts SAM, BAM or CRAM files to a previous state.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SamFormatConverter",
+    "origin": "Picard",
+    "description": "Convert a BAM file to a SAM file, or a SAM to a BAM",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SamToFastq",
+    "origin": "Picard",
+    "description": "Converts a SAM/BAM/CRAM file to FASTQ.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SamToFastqWithTags",
+    "origin": "Picard",
+    "description": "Converts a SAM or BAM file to FASTQ alongside FASTQs created from tags.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SetNmAndUqTags",
+    "origin": "Picard",
+    "description": "DEPRECATED: Use SetNmMdAndUqTags instead.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SetNmMdAndUqTags",
+    "origin": "Picard",
+    "description": "Fixes the NM, MD, and UQ tags in a SAM/BAM/CRAM file ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SimpleMarkDuplicatesWithMateCigar",
+    "origin": "Picard",
+    "description": "(EXPERIMENTAL Tool) Examines aligned records in the supplied SAM or BAM file to locate duplicate molecules.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SortSam",
+    "origin": "Picard",
+    "description": "Sorts a SAM, BAM or CRAM file.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SortSamSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) SortSam on Spark (works on SAM/BAM/CRAM)",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SplitNCigarReads",
+    "origin": "GATK",
+    "description": "Split Reads with N in Cigar",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SplitReads",
+    "origin": "GATK",
+    "description": "Outputs reads from a SAM/BAM/CRAM by read group, sample and library name",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SplitSamByLibrary",
+    "origin": "Picard",
+    "description": "Splits a SAM/BAM/CRAM file into individual files by library",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SplitSamByNumberOfReads",
+    "origin": "Picard",
+    "description": "Splits a SAM/BAM/CRAM file to multiple files.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "TransferReadTags",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Incorporate read tags in a SAM file to that of a matching SAM file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "UnmarkDuplicates",
+    "origin": "GATK",
+    "description": "Clears the 0x400 duplicate SAM flag",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BaitDesigner",
+    "origin": "Picard",
+    "description": "Designs oligonucleotide baits for hybrid selection reactions.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "BwaMemIndexImageCreator",
+    "origin": "GATK",
+    "description": "Create a BWA-MEM index image file for use with GATK BWA tools",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CheckReferenceCompatibility",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Check a BAM/VCF for compatibility against specified references.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CompareReferences",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Display reference comparison as a tab-delimited table and summarize reference differences.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ComposeSTRTableFile",
+    "origin": "GATK",
+    "description": "Composes a genome-wide STR location table used for DragSTR model auto-calibration",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CountBasesInReference",
+    "origin": "GATK",
+    "description": "Count the numbers of each base in a reference file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CreateSequenceDictionary",
+    "origin": "Picard",
+    "description": "Creates a sequence dictionary for a reference sequence.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ExtractSequences",
+    "origin": "Picard",
+    "description": "Subsets intervals from a reference sequence to a new FASTA file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FastaAlternateReferenceMaker",
+    "origin": "GATK",
+    "description": "Create an alternative reference by combining a fasta with a vcf.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FastaReferenceMaker",
+    "origin": "GATK",
+    "description": "Create snippets of a fasta file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FindBadGenomicKmersSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Identifies sequences that occur at high frequency in a reference",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "NonNFastaSize",
+    "origin": "Picard",
+    "description": "Counts the number of non-N bases in a fasta file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "NormalizeFasta",
+    "origin": "Picard",
+    "description": "Normalizes lines of sequence in a FASTA file to be of the same length.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ScatterIntervalsByNs",
+    "origin": "Picard",
+    "description": "Writes an interval list created by splitting a reference at Ns.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ShiftFasta",
+    "origin": "GATK",
+    "description": "(BETA Tool) Creates a shifted fasta file and shift_back file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CalibrateDragstrModel",
+    "origin": "GATK",
+    "description": "estimates the parameters for the DRAGstr model",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CombineGVCFs",
+    "origin": "GATK",
+    "description": "Merges one or more HaplotypeCaller GVCF files into a single GVCF with appropriate annotations",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GenomicsDBImport",
+    "origin": "GATK",
+    "description": "Import VCFs to GenomicsDB",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GenotypeGVCFs",
+    "origin": "GATK",
+    "description": "Perform joint genotyping on one or more samples pre-called with HaplotypeCaller",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GnarlyGenotyper",
+    "origin": "GATK",
+    "description": "(BETA Tool) Perform \"quick and dirty\" joint genotyping on one or more samples pre-called with HaplotypeCaller",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GtfToBed",
+    "origin": "GATK",
+    "description": "Gencode GTF to BED",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "HaplotypeBasedVariantRecaller",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Calculate likelihood matrix for each Allele in VCF against a set of Reads limited by a set of Haplotypes",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "HaplotypeCaller",
+    "origin": "GATK",
+    "description": "Call germline SNPs and indels via local re-assembly of haplotypes",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "HaplotypeCallerSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) HaplotypeCaller on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "LearnReadOrientationModel",
+    "origin": "GATK",
+    "description": "Get the maximum likelihood estimates of artifact prior probabilities in the orientation bias mixture model filter",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MergeMutectStats",
+    "origin": "GATK",
+    "description": "Merge the stats output by scatters of a single Mutect2 job",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "Mutect2",
+    "origin": "GATK",
+    "description": "Call somatic SNVs and indels via local assembly of haplotypes",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "RampedHaplotypeCaller",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Call germline SNPs and indels via local re-assembly of haplotypes (ramped version)",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ReadsPipelineSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Runs BWA (if specified), MarkDuplicates, BQSR, and HaplotypeCaller on unaligned or aligned reads to generate a VCF.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CollectSVEvidence",
+    "origin": "GATK",
+    "description": "(BETA Tool) Gathers paired-end and split read evidence files for use in the GATK-SV pipeline.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CondenseDepthEvidence",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Merges adjacent DepthEvidence records.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ConvertCountsToDepthFile",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Converts *.counts.tsv to .rd.txt",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CpxVariantReInterpreterSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) (Internal) Tries to extract simple variants from a provided GATK-SV CPX.vcf",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ExtractSVEvidenceSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) (Internal) Extracts evidence of structural variations from reads",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FindBreakpointEvidenceSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) (Internal) Produces local assemblies of genomic regions that may harbor structural variants",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GroupedSVCluster",
+    "origin": "GATK",
+    "description": "(BETA Tool) Clusters structural variants grouping by type, size, and track overlap",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "JointGermlineCNVSegmentation",
+    "origin": "GATK",
+    "description": "(BETA Tool) Combine segmented gCNV VCFs.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintReadCounts",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Prints count files for CNV determination.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintSVEvidence",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Merges SV evidence records.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SVAnnotate",
+    "origin": "GATK",
+    "description": "Adds gene overlap and variant consequence annotations to SV VCF from GATK-SV pipeline",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SVCluster",
+    "origin": "GATK",
+    "description": "(BETA Tool) Clusters structural variants",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SVConcordance",
+    "origin": "GATK",
+    "description": "(BETA Tool) Annotates structural variant genotype concordance",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SVStratify",
+    "origin": "GATK",
+    "description": "(BETA Tool) Annotates variants by SV type, size, and reference tracks",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SiteDepthtoBAF",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Convert SiteDepth to BafEvidence",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "StructuralVariantDiscoverer",
+    "origin": "GATK",
+    "description": "(BETA Tool) (Internal) Examines aligned contigs from local assemblies and calls structural variants or their breakpoints",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "StructuralVariationDiscoveryPipelineSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) Runs the structural variation discovery workflow on a single sample",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SvDiscoverFromLocalAssemblyContigAlignmentsSpark",
+    "origin": "GATK",
+    "description": "(BETA Tool) (Internal) Examines aligned contigs from local assemblies and calls structural variants or their breakpoints",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AlleleFrequencyQC",
+    "origin": "GATK",
+    "description": "(BETA Tool) General-purpose tool for variant evaluation (% in dbSNP, genotype concordance, Ti/Tv ratios, and a lot more)",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AnnotateVcfWithBamDepth",
+    "origin": "GATK",
+    "description": "(Internal) Annotate a vcf with a bam's read depth at each variant locus",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "AnnotateVcfWithExpectedAlleleFraction",
+    "origin": "GATK",
+    "description": "(Internal) Annotate a vcf with expected allele fractions in pooled sequencing",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CalculateGenotypePosteriors",
+    "origin": "GATK",
+    "description": "Calculate genotype posterior probabilities given family and/or known population genotypes",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CalculateMixingFractions",
+    "origin": "GATK",
+    "description": "(Internal) Calculate proportions of different samples in a pooled bam",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "Concordance",
+    "origin": "GATK",
+    "description": "Evaluate concordance of an input VCF against a validated truth VCF",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CountFalsePositives",
+    "origin": "GATK",
+    "description": "(BETA Tool) Count PASS variants",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CountVariants",
+    "origin": "GATK",
+    "description": "Counts variant records in a VCF file, regardless of filter status.",
+    "status": "partial",
+    "exclusion_scope": "Repeated -XL/--exclude-intervals literal/local BED with independent -ixp padding; coordinate subtraction; exclusion-only uses VCF dictionary; indexed full-file scan.",
+    "interval_list_scope": "Local uncompressed UTF-8 canonical SAM-header/five-column interval_list; include/exclude; 8 MiB and 100000 intervals/sequences per file; explicit strict header/dictionary rejection.",
+    "eager_genotype_scope": "Unsorted VCF sample names under Java UTF-16 order trigger shared genotype validation before filtering/interval selection; GL array-size/hexadecimal numeric/token-budget restrictions apply.",
+    "gq_scope": "Java round-to-long then narrow-to-int decimal GQ, including NaN/infinity/overflow and missing sentinel clearing; hexadecimal floats unsupported.",
+    "gl_scope": "Bounded GL-to-PL normalization and explicit PL precedence; maximum 100000 decoded likelihoods, no hexadecimal syntax. Shared eager-decoding limits apply; table selection semantics are recorded under VariantsToTable."
+  },
+  {
+    "tool": "CountVariantsSpark",
+    "origin": "GATK",
+    "description": "CountVariants on Spark",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "EvaluateInfoFieldConcordance",
+    "origin": "GATK",
+    "description": "(BETA Tool) Evaluate concordance of info fields in an input VCF against a validated truth VCF",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FilterFuncotations",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Filter variants based on clinically-significant Funcotations.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FindMendelianViolations",
+    "origin": "Picard",
+    "description": "Finds mendelian violations of all types within a VCF",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FuncotateSegments",
+    "origin": "GATK",
+    "description": "(BETA Tool) Functional annotation for segment files.  The output formats are not well-defined and subject to change.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "Funcotator",
+    "origin": "GATK",
+    "description": "Functional Annotator",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FuncotatorDataSourceDownloader",
+    "origin": "GATK",
+    "description": "Data source downloader for Funcotator.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GenotypeConcordance",
+    "origin": "Picard",
+    "description": "Calculates the concordance between genotype data of one sample in each of two VCFs - truth (or reference) vs. calls.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MergeMutect2CallsWithMC3",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) UNSUPPORTED.  FOR EVALUATION ONLY. Merge M2 calls with MC",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ReferenceBlockConcordance",
+    "origin": "GATK",
+    "description": "Evaluate GVCF reference block concordance of an input GVCF against a truth GVCF",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VCFComparator",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Compare two VCFs",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ValidateBasicSomaticShortMutations",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Check variants against tumor-normal bams representing the same samples, though not the ones from the actual calls.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ValidateVariants",
+    "origin": "GATK",
+    "description": "Validate VCF",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VariantEval",
+    "origin": "GATK",
+    "description": "(BETA Tool) General-purpose tool for variant evaluation (% in dbSNP, genotype concordance, Ti/Tv ratios, and a lot more)",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VariantsToTable",
+    "origin": "GATK",
+    "description": "Extract fields from a VCF file to a tab-delimited table",
+    "status": "partial",
+    "derived_fields": [
+      "TYPE",
+      "EVENTLENGTH",
+      "TRANSITION",
+      "MULTI-ALLELIC"
+    ],
+    "genotype_summary_fields": [
+      "HET",
+      "HOM-REF",
+      "HOM-VAR",
+      "NO-CALL",
+      "VAR",
+      "NSAMPLES",
+      "NCALLED"
+    ],
+    "interval_scope": "Repeated -L/--intervals literal or local BED union with -ip padding; plain TIDX v3 linear or interval-tree or standard BGZF/TBI; full scan, no indexed seeking.",
+    "exclusion_scope": "Repeated -XL/--exclude-intervals literal/local BED with independent -ixp padding; coordinate subtraction; exclusion-only uses VCF dictionary; indexed full-file scan.",
+    "interval_list_scope": "Local uncompressed UTF-8 canonical SAM-header/five-column interval_list; include/exclude; 8 MiB and 100000 intervals/sequences per file; explicit strict header/dictionary rejection.",
+    "genotype_fields": [
+      "GT",
+      "DP",
+      "GQ",
+      "AD",
+      "PL",
+      "FT",
+      "PS",
+      "PID",
+      "PGT"
+    ],
+    "custom_format_scope": "Exact ASCII alphanumeric/underscore/dot/hyphen selectors; extended attributes as scalar text; special GT/DP/GQ/AD/PL/FT semantics preserved; legacy GL inputs convert to PL within the documented limits; GL selection follows original missing-attribute behavior.",
+    "sample_name_scope": "First header-order sample, scalar preserved text; shared genotype checks; no-sample exit 3; duplicate samples unsupported; bounded GL decoding; unsorted-header filtered-decode difference resolved.",
+    "eager_genotype_scope": "Unsorted VCF sample names under Java UTF-16 order trigger shared genotype validation before filtering/interval selection; GL array-size/hexadecimal numeric/token-budget restrictions apply.",
+    "gq_scope": "Java round-to-long then narrow-to-int decimal GQ, including NaN/infinity/overflow and missing sentinel clearing; hexadecimal floats unsupported.",
+    "gl_scope": "Bounded GL-to-PL normalization and PL precedence; direct GL selection is missing (NA or EMD error); automatic GL headers append PL if absent; numeric/100000-value limits remain.",
+    "info_wildcard_scope": "Single terminal-star INFO prefix (or *): one sorted deduplicated Java-string value column, scalar in split output, NA for no match; 100000 matching-key cap; no GF or embedded wildcards.",
+    "quality_scope": "QUAL getter round-trip scaling and normal decimal/scientific output, missing -10.0, NaN/Infinity; nonzero subnormal results explicitly rejected; existing raw numeric grammar unchanged.",
+    "automatic_scope": "No selectors: standard fields then declared INFO; FORMAT with GT first and sorted samples; GL adds PL if absent. Header <=8 MiB; <=4096 declared definitions per INFO/FORMAT class plus at most one implicit PL selector."
+  },
+  {
+    "tool": "ApplyVQSR",
+    "origin": "GATK",
+    "description": "Apply a score cutoff to filter variants based on a recalibration table",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "CreateSomaticPanelOfNormals",
+    "origin": "GATK",
+    "description": "(BETA Tool) Make a panel of normals for use with Mutect2",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ExtractVariantAnnotations",
+    "origin": "GATK",
+    "description": "(BETA Tool) Extracts site-level variant annotations, labels, and other metadata from a VCF file to HDF5 files",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FilterAlignmentArtifacts",
+    "origin": "GATK",
+    "description": "(EXPERIMENTAL Tool) Filter alignment artifacts from a vcf callset.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FilterMutectCalls",
+    "origin": "GATK",
+    "description": "Filter somatic SNVs and indels called by Mutect2",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FilterVariantTranches",
+    "origin": "GATK",
+    "description": "Apply tranche filtering",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FilterVcf",
+    "origin": "Picard",
+    "description": "Hard filters a VCF.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MTLowHeteroplasmyFilterTool",
+    "origin": "GATK",
+    "description": "If too many low het sites, filter all low het sites",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "NVScoreVariants",
+    "origin": "GATK",
+    "description": "(BETA Tool) Annotate a VCF with scores from a PyTorch-based Convolutional Neural Network (CNN)",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "NuMTFilterTool",
+    "origin": "GATK",
+    "description": "Uses the median autosomal coverage and the allele depth to determine whether the allele might be a NuMT",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "ScoreVariantAnnotations",
+    "origin": "GATK",
+    "description": "(BETA Tool) Scores variant calls in a VCF file based on site-level annotations using a previously trained model",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "TrainVariantAnnotationsModel",
+    "origin": "GATK",
+    "description": "(BETA Tool) Trains a model for scoring variant calls based on site-level annotations",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VariantFiltration",
+    "origin": "GATK",
+    "description": "Filter variant calls based on INFO and/or FORMAT annotations",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VariantRecalibrator",
+    "origin": "GATK",
+    "description": "Build a recalibration model to score variant quality for filtering purposes",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "FixVcfHeader",
+    "origin": "Picard",
+    "description": "Replaces or fixes a VCF header.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GatherVcfs",
+    "origin": "Picard",
+    "description": "Gathers multiple VCF files from a scatter operation into a single VCF file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "GatherVcfsCloud",
+    "origin": "GATK",
+    "description": "Gathers multiple VCF files from a scatter operation into a single VCF file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "LeftAlignAndTrimVariants",
+    "origin": "GATK",
+    "description": "Left align and trim vairants",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "LiftoverVcf",
+    "origin": "Picard",
+    "description": "Lifts over a VCF file from one reference build to another.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MakeSitesOnlyVcf",
+    "origin": "Picard",
+    "description": "Creates a VCF that contains all the site-level information for all records in the input VCF but no genotype information.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "MakeVcfSampleNameMap",
+    "origin": "Picard",
+    "description": "Creates a TSV from sample name to VCF/GVCF path, with one line per input.",
+    "status": "partial"
+  },
+  {
+    "tool": "MergeVcfs",
+    "origin": "Picard",
+    "description": "Combines multiple variant files into a single variant file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "PrintVariantsSpark",
+    "origin": "GATK",
+    "description": "Prints out variants from the input VCF.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "RemoveNearbyIndels",
+    "origin": "GATK",
+    "description": "(Internal) Remove indels from the VCF file that are close to each other.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "RenameSampleInVcf",
+    "origin": "Picard",
+    "description": "Renames a sample within a VCF or BCF.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SelectVariants",
+    "origin": "GATK",
+    "description": "Select a subset of variants from a VCF file",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SortVcf",
+    "origin": "Picard",
+    "description": "Sorts one or more VCF files.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "SplitVcfs",
+    "origin": "Picard",
+    "description": "Splits SNPs and INDELs into separate files.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "UpdateVCFSequenceDictionary",
+    "origin": "GATK",
+    "description": "Updates the sequence dictionary in a variant file.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "UpdateVcfSequenceDictionary",
+    "origin": "Picard",
+    "description": "Takes a VCF and a second file that contains a sequence dictionary and updates the VCF with the new sequence dictionary.",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VariantAnnotator",
+    "origin": "GATK",
+    "description": "Tool for adding annotations to VCF files",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VcfFormatConverter",
+    "origin": "Picard",
+    "description": "Converts VCF to BCF or BCF to VCF.  ",
+    "status": "not_implemented"
+  },
+  {
+    "tool": "VcfToIntervalList",
+    "origin": "Picard",
+    "description": "Converts a VCF or BCF file to a Picard Interval List",
+    "status": "not_implemented"
+  }
+]

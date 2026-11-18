@@ -1,0 +1,7 @@
+{
+  "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+  "java": "openjdk version \"21.0.13\" 2026-10-20\nOpenJDK Runtime Environment (build 21.0.13+9-1-deb13u2-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13+9-1-deb13u2-Debian, mixed mode, sharing)",
+  "os": "Linux 6.18.57 x86_64",
+  "test_date_utc": "2026-11-18",
+  "external_cargo_dependencies": 6
+}

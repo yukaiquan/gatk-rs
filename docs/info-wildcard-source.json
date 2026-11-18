@@ -1,0 +1,13 @@
+{
+  "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/variantutils/VariantsToTable.java",
+  "sha256": "2c605b4d0118cf6755028e0a70b141db2dd1c8200f59d0517932a2eb11a7c94a",
+  "scope": "INFO prefix wildcard behavior research; independently authored Rust and synthetic fixtures; no copied Java implementation or dependency addition.",
+  "info_parser_source": {
+    "version": "HTSJDK 5.0.0",
+    "commit": "fb578787cd8aa2f5b3900b0f3150993d5841e013",
+    "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/AbstractVCFCodec.java",
+    "sha256": "6619cb76194edc81dfc6a8a4b2dc9f90c6f900401efcf6e67f6fd73896c3ffe6",
+    "file_license": "MIT; copyright 2012 The Broad Institute",
+    "scope": "Behavior research only; existing independently authored Rust decoder shared between commands; no Java implementation copied or linked."
+  }
+}

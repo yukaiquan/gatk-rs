@@ -1,0 +1,310 @@
+[
+  {
+    "case": "whole",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-87\nACGTNNNNNNNNNNNACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTA\nCGTACGTACGTACGTACGTACGTACGT\n>2 chr1:1-15\nTTGCAACGTAGCTAG\n",
+        "fai": "1\t87\t13\t60\t61\n2\t15\t115\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:87\tM5:b04bad8f60fd8929eeef7da47d760909\n@SQ\tSN:2\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-87\nACGTNNNNNNNNNNNACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTA\nCGTACGTACGTACGTACGTACGTACGT\n>2 chr1:1-15\nTTGCAACGTAGCTAG\n",
+        "fai": "1\t87\t13\t60\t61\n2\t15\t115\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:87\tM5:b04bad8f60fd8929eeef7da47d760909\n@SQ\tSN:2\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "point",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:8-8\nN\n",
+        "fai": "1\t1\t12\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:1\tM5:8d9c307cb7f3c4a32822a51922d1ceaa\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:8-8\nN\n",
+        "fai": "1\t1\t12\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:1\tM5:8d9c307cb7f3c4a32822a51922d1ceaa\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "boundary",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:6-10\nNNNNN\n",
+        "fai": "1\t5\t13\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:5\tM5:8fb1eb16d070fc37ea129112ddb40295\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:6-10\nNNNNN\n",
+        "fai": "1\t5\t13\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:5\tM5:8fb1eb16d070fc37ea129112ddb40295\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "edges",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-1\nA\n>2 chr2:87-87\nT\n",
+        "fai": "1\t1\t12\t60\t61\n2\t1\t28\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:1\tM5:7fc56270e7a70fa81a5935b72eacbe29\n@SQ\tSN:2\tLN:1\tM5:b9ece18c950afbfa6b0fdbfa4ff731d3\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-1\nA\n>2 chr2:87-87\nT\n",
+        "fai": "1\t1\t12\t60\t61\n2\t1\t28\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:1\tM5:7fc56270e7a70fa81a5935b72eacbe29\n@SQ\tSN:2\tLN:1\tM5:b9ece18c950afbfa6b0fdbfa4ff731d3\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:2-15\nCGTNNNNNNNNNNN\n",
+        "fai": "1\t14\t13\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:14\tM5:677af4ad489da553c563b6648a1a9187\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:2-15\nCGTNNNNNNNNNNN\n",
+        "fai": "1\t14\t13\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:14\tM5:677af4ad489da553c563b6648a1a9187\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "adjacent",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:2-10\nCGTNNNNNN\n",
+        "fai": "1\t9\t13\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:9\tM5:9af6d69d23a76f4caf7619e19e66551f\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:2-10\nCGTNNNNNN\n",
+        "fai": "1\t9\t13\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:9\tM5:9af6d69d23a76f4caf7619e19e66551f\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "disjoint",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-4\nACGT\n>2 chr2:20-27\nACGTACGT\n",
+        "fai": "1\t4\t12\t60\t61\n2\t8\t31\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:4\tM5:f1f8f4bf413b16ad135722aa4591043e\n@SQ\tSN:2\tLN:8\tM5:cc0af3a4fedb18378b4b57b98068e69f\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-4\nACGT\n>2 chr2:20-27\nACGTACGT\n",
+        "fai": "1\t4\t12\t60\t61\n2\t8\t31\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:4\tM5:f1f8f4bf413b16ad135722aa4591043e\n@SQ\tSN:2\tLN:8\tM5:cc0af3a4fedb18378b4b57b98068e69f\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "dictionary_order",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:2-8\nCGTNNNN\n>2 chr1:1-15\nTTGCAACGTAGCTAG\n",
+        "fai": "1\t7\t12\t60\t61\n2\t15\t33\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:7\tM5:8794683c84ef2a825336f35f3eadf65a\n@SQ\tSN:2\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:2-8\nCGTNNNN\n>2 chr1:1-15\nTTGCAACGTAGCTAG\n",
+        "fai": "1\t7\t12\t60\t61\n2\t15\t33\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:7\tM5:8794683c84ef2a825336f35f3eadf65a\n@SQ\tSN:2\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "wrap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-87\nACGTN\nNNNNN\nNNNNN\nACGTA\nCGTAC\nGTACG\nTACGT\nACGTA\nCGTAC\nGTACG\nTACGT\nACGTA\nCGTAC\nGTACG\nTACGT\nACGTA\nCGTAC\nGT\n>2 chr1:1-15\nTTGCA\nACGTA\nGCTAG\n",
+        "fai": "1\t87\t13\t5\t6\n2\t15\t131\t5\t6\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:87\tM5:b04bad8f60fd8929eeef7da47d760909\n@SQ\tSN:2\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-87\nACGTN\nNNNNN\nNNNNN\nACGTA\nCGTAC\nGTACG\nTACGT\nACGTA\nCGTAC\nGTACG\nTACGT\nACGTA\nCGTAC\nGTACG\nTACGT\nACGTA\nCGTAC\nGT\n>2 chr1:1-15\nTTGCA\nACGTA\nGCTAG\n",
+        "fai": "1\t87\t13\t5\t6\n2\t15\t131\t5\t6\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:87\tM5:b04bad8f60fd8929eeef7da47d760909\n@SQ\tSN:2\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "one_column",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr1:1-15\nT\nT\nG\nC\nA\nA\nC\nG\nT\nA\nG\nC\nT\nA\nG\n",
+        "fai": "1\t15\t13\t1\t2\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr1:1-15\nT\nT\nG\nC\nA\nA\nC\nG\nT\nA\nG\nC\nT\nA\nG\n",
+        "fai": "1\t15\t13\t1\t2\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "crlf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:6-17\nNNNNNNNNNNAC\n",
+        "fai": "1\t12\t13\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:12\tM5:a4b0dae3e2ef40a562a9bdad4845effe\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:6-17\nNNNNNNNNNNAC\n",
+        "fai": "1\t12\t13\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:12\tM5:a4b0dae3e2ef40a562a9bdad4845effe\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "no_final_newline",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr1:13-15\nTAG\n",
+        "fai": "1\t3\t14\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:3\tM5:e444f73956e5b2a401eb9471db89e7c9\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr1:13-15\nTAG\n",
+        "fai": "1\t3\t14\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:3\tM5:e444f73956e5b2a401eb9471db89e7c9\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "bed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:3-10\nGTNNNNNN\n>2 chr1:1-3\nTTG\n",
+        "fai": "1\t8\t13\t60\t61\n2\t3\t34\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:8\tM5:9edc923a3e9351d93d502c725452ac14\n@SQ\tSN:2\tLN:3\tM5:e7699f53fa1f42fab59bbe5880be1988\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:3-10\nGTNNNNNN\n>2 chr1:1-3\nTTG\n",
+        "fai": "1\t8\t13\t60\t61\n2\t3\t34\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:8\tM5:9edc923a3e9351d93d502c725452ac14\n@SQ\tSN:2\tLN:3\tM5:e7699f53fa1f42fab59bbe5880be1988\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "no_m5",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-87\nACGTNNNNNNNNNNNACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTA\nCGTACGTACGTACGTACGTACGTACGT\n>2 chr1:1-15\nTTGCAACGTAGCTAG\n",
+        "fai": "1\t87\t13\t60\t61\n2\t15\t115\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:87\tM5:b04bad8f60fd8929eeef7da47d760909\n@SQ\tSN:2\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "fasta": ">1 chr2:1-87\nACGTNNNNNNNNNNNACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTA\nCGTACGTACGTACGTACGTACGTACGT\n>2 chr1:1-15\nTTGCAACGTAGCTAG\n",
+        "fai": "1\t87\t13\t60\t61\n2\t15\t115\t60\t61\n",
+        "dictionary": "@HD\tVN:1.6\n@SQ\tSN:1\tLN:87\tM5:b04bad8f60fd8929eeef7da47d760909\n@SQ\tSN:2\tLN:15\tM5:df5337641742959c22666a811b728372\n"
+      }
+    ],
+    "pass": true
+  }
+]

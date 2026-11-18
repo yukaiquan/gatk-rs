@@ -1,0 +1,591 @@
+# Milestone 55 — ID-list-driven variant selection — 2026-11-18
+
+Added repeated -ids/--keep-ids and -xl-ids/--exclude-ids to SelectVariants. Literal IDs and bounded flat .list/.args files select or exclude semicolon-separated record-ID tokens, case-sensitively. Combined keep/exclude filtering preserves record order, samples, alleles and INFO; exclusion wins. ID filtering precedes genotype-based nonvariant decoding. No sample subset, allele remapping or AC/AF/AN recomputation is introduced.
+
+Characterized and implemented exact list details: ASCII trim and comments, CR/LF/CRLF, literal BOM/non-ASCII whitespace, no recursive expansion, empty-set disabling, and CLI null resetting versus literal null inside files. Per-file and per-collection limits are explicit, and failures preserve output.
+
+All 49 new comparisons/protection checks pass across synthetic plain/BGZF, original CountVariants data, list parsing, genotype-filter ordering, missing files and resource/encoding limits. All six existing SelectVariants differential/safety/workflow runners pass. All 41 unit tests, formatting, strict Clippy and release build pass. Current hashes are in select-ids-verification.json; the preceding 114-runner audit remains historical rather than being claimed for this new implementation.
+
+No dependencies or imported third-party implementation were added. Fixed source provenance and retained Apache notices are documented; original genomic data and generated outputs remain ignored. Work is locally committed only. Creation of the authorized private gatk-rs repository and upload still await GitHub two-factor authentication; neither is claimed complete.
+
+# Milestone 54 — Complete 114-runner regression audit — 2026-11-18
+
+All 114 standalone verification runners passed freshly on implementation commit ab863a3. Every source, script and verification-input fingerprint matches the frozen checkout. This audit includes all earlier BAM/BAI/CSI, reference, VCF/index/interval, genotype/table and SelectVariants capabilities, including the new 43-case polymorphic-sites slice. The 41 Rust unit tests, formatting, strict Clippy and release build also pass. Historical attempts remain recorded separately; no old-source result was counted as final verification.
+
+This verifies the bounded, documented implementations and their intentionally classified differences, not complete GATK equivalence. Genotype-based nonvariant filtering currently requires sites-only output; sample subsetting, canonical genotype rewriting, allele remapping/statistic recalculation, VariantFiltration and calling remain outstanding. Original licenses/notices and immutable behavioral/data provenance are retained; ignored binaries, downloaded implementation and original genomic fixtures are not tracked.
+
+The user has now explicitly requested a new private repository named gatk-rs. This supersedes the earlier wait-for-target restriction. Creation and code transfer are not complete: the connected GitHub tools lack repository creation, the CLI is unauthenticated, and browser login is awaiting the user's authenticator code. No repository was created or pushed. Local source and audit commits remain available and ready for the authorized private destination after authentication.
+
+# Milestone 53 — Genotype-based polymorphic site selection — 2026-11-18
+
+Implemented --sites-only-vcf-output and bounded --exclude-non-variants in SelectVariants. The latter requires sites-only output so the feature does not silently bypass GATK genotype re-encoding. Every selected sample is decoded; called alternate alleles from unfiltered genotypes determine polymorphism. Partial calls and arbitrary ploidy participate. No-ALT and sole spanning-deletion sites are excluded; mixed spanning-deletion sites retain the original predicate semantics. Site/type filtering runs first.
+
+Alleles, INFO/AC/AF/AN and other annotations are preserved: no sample subset, allele removal/remapping, trimming or statistics recalculation is attempted. This scope avoids producing false annotations. Duplicate FORMAT keys and genotype-emitting nonvariant selection are explicitly rejected; existing unsupported sample orders/encodings remain.
+
+43 pinned-original comparisons pass across synthetic plain/BGZF, sites-only/empty input, the original tetraploid fixture, FT/partial calls, spanning deletions, lazy-disabled selection and malformed genotypes. Errors preserve prior Rust output; intentional unsupported differences are classified. All 41 unit tests, formatting and strict Clippy pass. Full regression is being run on frozen implementation/runner inputs; completion will be recorded separately.
+
+No new dependencies or reused external implementation. Pinned GATK and HTSJDK behavior sources and retained Apache/MIT notices are documented; original fixtures remain ignored. Local work only; no repository creation or push.
+
+# Milestone 52 — SelectVariants preserves sorted sample payloads — 2026-11-18
+
+Extended SelectVariants from sites-only input to one or many samples whose names are unique, nonempty, ASCII and already sorted. Type/site filtering retains every sample and its original FORMAT payload without allele trimming, genotype rewriting or AC/AF/AN recalculation. This is a measured implementation of the original lazy no-subsetting path, not a sample subset or genotype validator.
+
+32 comparisons passed across mixed-ploidy synthetic input and the original upstream tetraploid-multisample fixture, each plain and cross-block indexed BGZF. Selected record bytes and sample column headers match GATK; previously documented metadata differences remain. 14 edge comparisons cover phased/missing/lazy-invalid data, sample order, Unicode names, duplicate/truncated columns and explicit rejection paths. Two complete selection-to-table comparisons pass for CHROM/POS/REF/ALT/FILTER/QUAL plus GT/DP/GQ/AD/PL.
+
+Observed safety differences are explicit: original GATK replaces the tested non-ASCII names with question marks and can emit duplicate/truncated sample payloads; Rust rejects these cases and preserves old output. Unsorted samples require unimplemented decoding/re-encoding and are rejected. Unknown options, sample selection and unsupported engine behavior remain explicit errors.
+
+Existing sites-only selection (45 cases), selection safety (20 cases, old sample rejection replaced with unsorted-sample rejection), header-order decoding and genotype-table runners passed. All 41 Rust unit tests, formatting, strict Clippy and release build pass. Current source/runner/report hashes are in select-samples-verification.json; earlier milestone manifests and the 108-runner audit are historical, not full-current-checkout verification.
+
+No dependency or third-party implementation code was added. Two immutable original fixtures remain ignored with URLs/hashes and licensing limits recorded in select-samples-assets.json. BAM BAI/CSI code is unchanged. Workflow gaps include sample subsetting, unsorted header normalization, expression filtering/VariantFiltration, output indexing and variant calling. Work remains local; no repository created or pushed while the private destination is unresolved.
+
+# Milestone 51 — Sites-only SelectVariants and bounded VCF publication — 2026-11-18
+
+Added a usable, explicitly bounded eighth command slice: type inclusion/exclusion, filtered-record exclusion and allele-count restrictions for sites-only VCF. Plain and indexed standard-BGZF input reuse existing validation; output preserves metadata/record text and uses a same-directory temporary file with deferred replacement. Output index creation and GATK command-line header generation must be explicitly disabled. Existing output indices, alias paths, sample-bearing input, breakends and unsupported options are rejected.
+
+45 comparisons across synthetic plain/cross-block BGZF and pinned real VCF pass with exact selected record bytes. GATK header rewriting differs by design and is separately documented. 20 CLI/corruption/scope/output/resource protection checks pass. Observed GATK quirks are retained: an empty final type set disables type filtering, and MULTIALLELIC includes no-variation records. Output is limited to 64 MiB.
+
+All 41 Rust unit tests, formatting, strict Clippy and release build pass. Existing differential.py, compressed_differential.py, variant_properties_differential.py and table_differential.py passed; hashes are recorded in select-variants-verification.json. The historical complete 108-runner audit belongs to the preceding read-filter implementation and is not represented as a full audit of this new command. Shared BAM/BAI/CSI code is unchanged.
+
+No dependencies or external implementation code were added. Original license notices and pinned source/data provenance are retained; downloaded original fixtures and oracle remain ignored. Full sample-bearing selection, expression filtration, VCF normalization/indexing, caller/assembly/genotyping and the broader command surface remain outstanding. Private push is authorized in principle but still awaits an identified destination; no repository was created or pushed.
+
+# Milestone 50 — Shared read filters full regression checkpoint — 2026-11-18
+
+All 108 standalone verification runners passed freshly on implementation commit f677e43. Source, runner and verification-input fingerprints for every result were checked against the final checkout. All 41 Rust unit tests, formatting, Clippy with warnings denied and release build also pass. Earlier audit attempts remain traceable; no old-source result was reused as final verification.
+
+The new shared additive MAPQ/availability/read-length filtering passes 102 exact synthetic comparisons and 24 real-data comparisons across CountReads/Pileup and sequential/BAI/CSI paths. All 29 CLI, corruption, unsupported-scope and filtered-terminal-deletion checks pass with their explicit classifications. Existing indexed/full-file pileup, counting, reference, VCF and table capabilities passed the same complete audit.
+
+This is a verified core read-selection increment. Full calling/assembly/genotyping, multi-sample Pileup, arbitrary read-filter plugins and other command families remain outstanding; no complete-replica claim is made. Existing default filters stay active, and existing parsing/resource/index-association limitations remain. Dependencies, retained licenses and source/data provenance are unchanged. Local commits only; no remote push or other-project modifications.
+
+# Milestone 49 — Shared quality and length read filters — 2026-11-18
+
+Assessment: numerical variant calling/assembly/genotyping, multi-sample pileup and broad VCF transformation remain major workflow gaps. This stage selects shared read filtering because it immediately enables quality-controlled counting and regional pileup, reuses verified BAM/reference/index paths, and has precise pinned-oracle predicates and boundary tests. It is a functional data-selection capability, not a placeholder caller or a claim of complete engine/plugin compatibility.
+
+Implemented additive -RF/--read-filter for MappingQualityReadFilter, MappingQualityAvailableReadFilter and ReadLengthReadFilter in CountReads and Pileup, shared across sequential, BAI and CSI traversal. Inclusive MAPQ bounds default to minimum 10/no maximum; 255 remains numeric unless availability filtering is enabled. Stored read length includes soft-clipped/inserted bases rather than reference span; minimum defaults to 1 and maximum is required. Signed bounds, reversed ranges, parameter dependencies and duplicate rejection follow the tested original behavior. Existing tool defaults remain enabled and all selected predicates combine with AND.
+
+Targeted validation: 102 exact synthetic comparisons across both tools and three traversal paths; 24 real-data comparisons using the original full BAM for counting and existing single-sample derivation for pileup. The 29 error/boundary checks comprise 22 CLI comparisons, two corrupt-read comparisons, four explicit unsupported-scope protections and one exact filtered-terminal-deletion success. Structural BAM decoding still detects truncated low-quality reads even when the filter rejects all reads. All 41 unit tests, formatting, Clippy and release build pass. The full 108-runner regression audit is the next checkpoint.
+
+Scope: three named additive filters only. No disabling/inverting default filters, arbitrary plugin discovery, multi-sample pileup, CRAM or numerical calling. Existing strict parsing, terminal-deletion behavior for retained reads, contribution/output budgets and index identity/completeness limitations remain. No new runtime/test dependency; pinned Apache-2.0 behavior-source hashes and retained notices are recorded in read-filter-source.json. Original/derived biological inputs and outputs stay ignored. Local commits only; no push or other-project changes.
+
+# Milestone 48 — Indexed Pileup full regression checkpoint — 2026-11-18
+
+All 105 standalone verification runners passed freshly on implementation commit 3f97bd9. Every recorded source, runner and verification-input fingerprint was checked against the final checkout. Previous attempts remain in full-regression-results.json; no earlier implementation result was silently reused. All 37 Rust unit tests, formatting, Clippy with denied warnings and release build also pass.
+
+The completed workflow is native BAI/CSI regional Pileup with optional verified reference and per-position clipping to a normalized interval union. Its 66 synthetic cases include 62 exact successes and four matching empty-collection errors with deliberate output protection; 14 real-data subset queries match byte hashes; 14 index/argument protection checks, eight actual-seek comparisons and two bad-end checks pass. Eight terminal-deletion boundary cases retain their explicit strict-unsupported/error-output classifications. Whole-file Pileup, CountReads, shared BAM/reference/index facilities and all existing VCF/table commands passed the same audit.
+
+Scope and limitations remain those in milestone 47 and COMPATIBILITY.md: single named sample, conservative complete-selected-read contribution budget, buffered bounded output, no multi-sample/custom-downsampling/CRAM/variant-calling expansion, and no index identity/completeness proof. Selected terminal-deletion reads may be rejected more strictly than GATK even when only an earlier prefix was requested. These limitations are documented, not hidden as successful exact comparisons.
+
+Dependencies, retained license notices and source/data provenance are unchanged. No external blocker remains. Local commits only, with no remote push or other-project modification.
+
+# Milestone 47 — Native BAI/CSI indexed Pileup — 2026-11-18
+
+Implemented a practical reference-aware regional pileup workflow. Pileup accepts repeated -L/--intervals with literals, BED and canonical interval_list, resolves their union against the BAM dictionary, seeks through the shared native BAI/CSI reader, and clips emitted loci to selected positions. Read selection alone is not used as a substitute for locus clipping. Physical chunk merging prevents repeated/overlapping intervals from duplicating observations. CountReads and Pileup now share sidecar discovery/ambiguity handling.
+
+Targeted validation passes: 66 synthetic BAI/CSI comparisons (62 exact successes and four matching empty-collection exit-3 errors with deliberate output protection), 14 queries on the documented real six-read single-sample subset, 14 index/argument protection checks, eight actual-seek comparisons across empty BGZF members and excluded corruption plus two bad-end protection checks. Eight terminal-deletion boundary cases explicitly retain four same-error/output-protection differences, two stricter unsupported cases and two exact empty results. All 37 unit tests, formatting, Clippy and release build pass. The complete 105-runner regression audit is the next separate checkpoint.
+
+An important discovered semantic difference is handled explicitly: GATK Pileup rejects an explicitly empty interval collection, unlike CountReads' unbounded empty-list traversal. Rust matches exit 3 while preserving prior output. Shared empty-file diagnostics were made neutral so they no longer falsely promise unbounded traversal for every command. Selected terminal-deletion reads remain unsupported even when GATK can emit an interval before the deletion; that limitation is tested and documented rather than labeled compatible.
+
+Scope remains one named sample, bounded selected-read projection and buffered output, existing default filters/adapter logic, optional verified plain reference, and documented BAM/index limits. The contribution budget covers complete selected-read spans, not only emitted positions. No multi-sample output, exclusions/padding/intersection, unmapped selector, custom downsampling, CRAM, index creation or variant calling. Stale-index identity/completeness cannot be established by structural validation alone.
+
+No dependency change or copied/linked upstream implementation. Existing pinned GATK Apache-2.0 sources and index/test-tool notices are retained; real inputs and outputs remain ignored, with hashes/counts only committed. Local work only; no push or other-project changes.
+
+# Milestone 46 — Final BAI/CSI full regression checkpoint — 2026-11-18
+
+All 100 standalone verification runners pass on the fixed implementation in commit 43b992c. Every result was freshly rerun after the empty-BGZF-member and CSI-container repairs, and every recorded source, runner and verification-input fingerprint was checked against the final checkout. Earlier attempts, including the four obsolete historical assertions and the deliberately interrupted pre-fix audit, remain traceable in full-regression-results.json and prior commits. No result from an earlier implementation was treated as final verification.
+
+The final implementation also passes all 37 Rust unit tests, formatting, Clippy with warnings denied and release build. Targeted evidence includes 28 BAI synthetic and five real-BAM query comparisons, 49 CSI synthetic/long-contig/real-BAM comparisons, 16 BAI and 27 CSI protection checks, eight empty-member boundary comparisons plus two invalid-end checks, four container comparisons, and the exclusive-end seek tests. CSI error differences remain explicit: five tested rejected inputs use GATK exit 3 versus Rust 2; a deliberately damaged chunk address causes upstream to count four instead of seven, while Rust rejects it and preserves the old output. These are not labeled exact compatibility.
+
+Native BAI and CSI BAM interval reading is implemented and verified for the documented CountReads slice. CSI for VCF/BCF, index creation, indexed Pileup, CRAM and full GATK reproduction remain unimplemented. Structural index checks do not prove stale-index identity/completeness. Runtime dependencies and license scope are unchanged; pinned test-tool/specification evidence and existing notices are retained, and biological fixtures remain ignored.
+
+No external blocker remains for this checkpoint. Local commits only; no remote push or other-project changes. See COMPATIBILITY.md for the complete scope and full-regression-results.json for reproducible audit evidence.
+
+# Milestone 45 — Empty-member boundary repair and CSI container audit — 2026-11-18
+
+A focused probe during the post-CSI audit exposed a real shared-reader bug: a valid chunk ending after empty BGZF members could decode the next excluded corrupt member. GATK counted one; Rust failed. The audit was deliberately interrupted after 63 completed suites, and prior results were retained. The reader now rechecks the exclusive end before each member and rejects endpoints that fall inside empty compressed members. No error was suppressed or converted into an unverified count.
+
+Validation: eight BAI/CSI GATK comparisons with one/three empty members, intact/corrupt next members, and whole-file scan controls all pass; two invalid-end cases preserve output. A dedicated unit test proves the following corrupt member is untouched until an unbounded read explicitly asks for it. All 37 unit tests, formatting, Clippy and release build pass. Before-fix evidence is in index-empty-block-before-fix.json.
+
+The CSI audit also corrected test packaging: ordinary gzip is not a GATK-compatible CSI container. Earlier content-error fixtures inadvertently tested that packaging error. Malformed CSI fixtures now use real BGZF and exercise their intended contents. Five corrected malformed/container cases reject in both engines with GATK exit 3 versus Rust 2; one invalid compressed address makes GATK undercount seven reads as four, while Rust rejects and preserves the old output. This stricter behavior is explicit, not classified as exact parity. All 27 safety cases pass. Four container comparisons confirm raw/BGZF CSI success and ordinary-gzip CSI/compressed-BAI rejection. Runtime decoding now enforces those format boundaries using the existing strict BGZF reader.
+
+The final 100-runner audit will rerun all suites on this fixed implementation; no result from the interrupted source version is silently reused. No dependency/license change, remote push or other-project modification. Existing CSI geometry, BAM/interval scope and index identity/completeness limits remain.
+
+# Milestone 44 — Native BAM CSI alongside BAI — 2026-11-18
+
+Implemented native CSI-v1 parsing and automatic BAI/CSI sidecar discovery for CountReads. Both formats now share one bounded index representation and BGZF virtual-offset visitor. CSI supports variable bin geometry, compressed/raw index input, and positions beyond BAI's 2^29 range within BAM's signed-i32 limits. Ordered populated-bin lookup avoids huge empty-bin loops. No external process or new runtime dependency is used by the Rust executable.
+
+Validated 49 exact GATK differentials across min_shift 10/14/17, depths 0/1/3/5/6, small/large BGZF blocks, crossing records, repeated/overlapping intervals, distinct identical physical reads, placed-unmapped reads, >512 MiB positions and the original real BAM. All 26 corruption/resource/ambiguity protection cases pass. Five malformed-index comparisons reject in both engines and preserve output, but GATK exit 3 versus Rust exit 2 remains an explicit mismatch. The exclusive-end corruption test proves CSI seeking can skip an unselected damaged block, while a full scan rejects it. All 36 Rust unit tests, formatting, Clippy and release build pass.
+
+The full 98-runner post-CSI audit is now running from scratch. Its runner rebuilds release binaries, fingerprints sources/manifests/runner code/fixture definitions, and retains previous attempts; source changes cannot silently reuse old successes. Final full-audit results will be committed separately.
+
+Scope: BAM CSI only, bounded geometry/counts/size and empty auxiliary payload; no VCF/BCF CSI, index creation, indexed Pileup, CRAM or new interval operations. CSI loffsets are checked but not used for pruning. Multiple BAI/CSI sidecars are rejected explicitly. Structural checks cannot establish index identity/freshness/completeness, and unvisited BAM corruption remains outside validation. No full-file audit or performance claim.
+
+No new runtime dependency or copied/linked C/Java. The ignored test-only pysam 0.23.3 / samtools 1.21 wheel has a verified SHA-256 and retained notices; CSI specification and test-tool license scope are in csi-source.json. No biological input/output redistribution, push, or other-project changes.
+
+# Milestone 43 — Comprehensive historical regression audit — 2026-11-18
+
+All 94 standalone verification runners pass against the milestone-42 implementation. The serial audit avoids shared-fixture races and records per-run exit status, duration, logs and retained previous attempts in full-regression-results.json. Original/derived inputs and detailed stderr logs stay ignored. The final BAI differentials, real-input queries, corruption/protection and exclusive-boundary suites were rerun after the final implementation changes.
+
+Four historical rejection assertions had become obsolete: CountReads -L is now implemented (unsupported -XL remains protected); malformed three-column interval_list exits 3; NaN GQ is supported (hex GQ remains explicitly unsupported); exclusion padding is implemented (duplicate exclusion-padding arguments remain rejected). The corrected tests retain rejection/output-protection checks, and a new summary_nan_gq official differential proves the formerly rejected input now matches GATK HET output. All first failures remain in the audit history; no parser change or weakened protection was used to make them pass.
+
+This audit does not enlarge the milestone-42 compatibility scope. CSI work requested subsequently is prepared separately and has not been applied to this baseline. No dependency change, push, or other-project modification.
+
+# Milestone 42 — BAI indexed interval counting — 2026-11-18
+
+Implemented tracked BGZF virtual offsets/seeking and bounded BAI bin/chunk/linear-index parsing. CountReads now supports nonempty repeated -L unions over BAI-indexed BAM, merging candidate chunks before coordinate filtering so overlapping intervals do not duplicate reads. Identical names/coordinates at different physical record offsets still count separately. Both standard index naming conventions are supported individually; ambiguity is explicitly rejected.
+
+Validated 28 GATK-built-index differentials on small/large BGZF blocks, long records crossing blocks/windows, deletion overlap, repeated/overlapping intervals, distinct identical-coordinate reads and placed-unmapped spans; five queries on the original full real BAM; 16 corrupt-index/output-protection checks. An exclusive-end bug was fixed: the next unselected BGZF block must not be decoded. The dedicated corruption-outside-query case now matches GATK success while whole-file traversal rejects the same corruption. All 34 unit tests, formatting, Clippy and release build pass. The comprehensive historical regression audit is running separately and will receive its own checkpoint.
+
+Scope: BAI coordinates <=2^29, bounded index counts/size, local standard-BGZF BAM, existing supported BAM records and default filters. No CSI, unmapped interval selector, alternate-index CLI, indexed Pileup or interval padding/exclusion/intersection. BAI lacks a BAM identity digest; structural and visited-chunk checks cannot prove stale-index association/completeness. Unvisited corruption is not validated. No full-file audit, global sortedness proof, concurrent-input snapshot or performance claim. Existing old-output protection remains.
+
+No new dependency or imported Java implementation. Pinned format/oracle evidence in bai-source.json, with specification license uncertainty explicitly retained. Original genomic fixtures remain ignored; only their established provenance/hashes and counts are tracked. Local commits only, no push or other-project change.
+
+# Milestone 41 — Reference-aware BAM Pileup — 2026-11-18
+
+Combined the BAM and indexed-reference foundations in a functional Pileup command. The BAM reader now exposes decoded bases/qualities, CIGAR and read-group/mate metadata. Pileup projects aligned bases and internal deletions to reference coordinates, applies the tested default filters and paired-read adapter masking, retrieves normalized reference bases through a 64 KiB cache, and renders the original base/quality format. Reference omission emits N. No new dependency.
+
+Validation: 27 synthetic GATK 4.7.0.0 comparisons (25 exact successes and two matching terminal-deletion errors with deliberate output-protection differences); 17 corruption/resource/scope protection checks. A single-sample subset of the immutable real upstream BAM selected six of twenty reads and matched all 101 output loci (2218 bytes, SHA-256 db6dc73ff35ac4ea25bc160ed44649c58be17321f4d0e1ac9a1f75c17ad0b5c0). GATK-generated BAM plus GATK-extracted FASTA/FAI/dictionary also matched, including a reference-cache boundary. Regressions: 27 CountReads and nine BAM-header differentials, 28 BAM-record and 17 BAM-header safety checks. All 31 unit tests, format, Clippy and release build pass.
+
+Scope: exactly one named sample (multiple RGs permitted), unique ASCII RG IDs, sorted passing reads and optional exact BAM/reference dictionary agreement. At most two million M/=/X/D position contributions and 64 MiB rendered output; the locus map is buffered, not a streaming active-read window. No BAI/-L queries, multi-sample support, custom filters/downsampling, metadata/verbose/insert columns, SAM-text/CRAM input or variant calling. Input failures preserve old output while successful output may overwrite; I/O failure can leave partial output. Other shared BAM/reference validation restrictions persist.
+
+Provenance: pinned Apache-2.0 GATK source hashes in pileup-source.json. The original real fixture is multi-sample; a documented single-sample derived subset is used, not claimed as multi-sample compatibility. Original/derived biological inputs and outputs remain ignored; only hashes/metrics are committed. No independent fixture-data license was established or inferred from source-code licensing. No new dependency or copied/linked Java implementation. Local-only work with no external blocker, push or changes to other projects.
+
+# Milestone 40 — Verified FASTA/FAI access and reference extraction — 2026-11-18
+
+Added a shared plain-reference reader that streams through FASTA to verify FAI offsets/line geometry, sequence names/lengths and matching dictionary metadata/M5, then serves bounded one-based closed queries with real FAI-based seeks. Added FastaReferenceMaker with repeated interval unions, existing BED/interval_list inputs, dictionary-order output, GATK-compatible normalization/wrapping, and all three FASTA/FAI/M5 dictionary outputs. This is functional reference access/extraction, not a framework-only change.
+
+Validation: 14 valid-data triple-output comparisons against pinned GATK 4.7.0.0, five matching error-code/no-output comparisons, three cross-engine second-pass reference extractions, and 23 corruption/index/resource/output-protection checks. All 30 unit tests pass, including exhaustive small-query endpoints across wrapped lines; format, Clippy and release build pass. Regressions: five original CountVariants fixtures and three GATK-converted BAM workflows. Dependency pin/checksum and all retained Rust notice hashes verified.
+
+Limits: only local plain .fa/.fasta/.fna plus .fai and .dict; fixed line geometry, positive i32 contig lengths, <=100000 contigs, 8 MiB metadata files and 1 MiB physical lines. Up-front validation costs a complete reference scan; no fast-open cache or concurrent-file snapshot. Output <=64 MiB selected bases/128 MiB rendered FASTA; existing output/sidecars are rejected, and filesystem write failures can leave partial new outputs. No compressed reference, reference index creation, interval exclusions/intersections/padding for this command, BAM reference integration, CRAM or variant calling. No full-replica claim.
+
+Licensing: added exact md5 0.8.0 (Apache-2.0 OR MIT, no transitive dependencies) for legacy M5 compatibility; LICENSE.md retained. Pinned GATK Apache-2.0 and HTSJDK file-specific MIT-2018 evidence/notices are in fasta-source.json and third-party notices. Independent implementation and synthetic fixtures; no upstream Java implementation copied or linked. Local-only work, no remote push or other project changes; no external blocker.
+
+# Milestone 39 — Sequential BAM records and CountReads — 2026-11-18
+
+Built on the BAM header foundation with bounded record, CIGAR, packed sequence/quality-layout and auxiliary-tag decoding. Added CountReads for one local standard-BGZF BAM using the fixed default well-formed-read filtering behavior, with full sequential traversal before count/output publication. Header validation is shared without requiring sample names for counting. No new dependency.
+
+Validation: 27 valid-data comparisons against GATK 4.7.0.0; three workflows using BAM emitted by its SamFormatConverter (GetSampleName, CountReads with/without output); six malformed-record comparisons; 28 record/option/output-protection checks. Regressions: nine BAM header cases, 17 BAM header safety checks, 22 SAM cases and eight SAM safety checks, plus five original CountVariants fixtures. All 29 unit tests pass, including every truncation boundary and one-byte BGZF member splits; format, Clippy and release build pass.
+
+Scope: no CRAM/SAM counting, reference input, indexed or interval queries, multi-input merge, custom filters or long-CIGAR CG. 16 MiB per record, existing bounded header/dictionary/block limits; strict duplicate tags, invalid quality ranges and CRC rejection. Four tested malformed-record failures match exit 3; duplicate-tag and CRC probes are explicit stricter failures (exit 2 versus upstream success). Full record semantics, bin/sort/pairing validation and decoded-base APIs remain future work. See COMPATIBILITY.md and bam-source.json for exact coverage, source/license attribution and the non-redistributed specification license uncertainty. No variant-calling or full-replica claim. Local-only work; no remote push or other project changes.
+
+# Milestone 38 — Bounded BAM header foundation — 2026-11-18
+
+Added independent sequential BGZF framing/CRC/size validation and BAM text/binary dictionary parsing, then integrated local BAM into GetSampleName. Supports block-spanning headers and retains existing sample order/URL encoding. Explicit resource bounds, dictionary consistency checks and protected output failures; no new dependency.
+
+Validation: 27 unit tests, format, Clippy and release build pass; nine fixed-GATK BAM header comparisons; 17 malformed/resource protection checks; 22 SAM differential regressions and eight SAM safety checks. Header-only scope: no record/index validation, CRAM, nonstandard BGZF extras or uncompressed BAM. Pinned BAM byte-to-character header decoding differs from SAM UTF-8 and is preserved. See bam-source.json and COMPATIBILITY.md for provenance and restrictions. No remote operation.
+
+# Milestone 37 — Shared intersection for table workflows — 2026-11-18
+
+VariantsToTable now accepts the same grouped UNION/INTERSECTION options as CountVariants, including padding-before-intersection and unioned exclusions. Explicit and automatically discovered fields retain their existing output semantics. Updated current README/help/compatibility statements and replaced the obsolete intersection-rejection safety check with an invalid-rule check.
+
+Validation: 56 pinned-oracle intersection comparisons across both commands and plain/IDX plus BGZF/TBI; six strict-group output-protection checks; eight table safety checks; two original-fixture automatic intersection/exclusion exports (matching output bytes and hashes); 34 existing table interval comparisons and two original automatic inclusion/exclusion regressions. All 27 unit tests, formatting, Clippy and release build pass. Stage 36 also passed all 46 exclusion differential regressions. Evidence is in intersection-differential-results.json, intersection-safety-results.json and automatic-table-intersection-results.json plus their runners.
+
+Limits: intersection file groups remain sorted, non-overlapping and single-contig; unsupported groups return exit 2 before output mutation. Single-coordinate shorthand remains unsupported. Index identity/staleness, full-scan versus seeking, broader GATK commands, global input memory limits and existing output-I/O limitations remain unresolved. No complete-replica claim. Apache-2.0 source evidence, fixture hashes and prior component-specific notices retained; no dependency or licensing changes. Local commits only; no external blocker or remote operation.
+
+# Milestone 36 — CountVariants interval intersection — 2026-11-18
+
+Added grouped `-isr/--interval-set-rule UNION|INTERSECTION` to CountVariants with shared coordinate intersection. Padding precedes intersection, empty groups are neutral, disjoint nonempty groups fail with exit 1, and exclusions remain a union subtracted afterward. Original coordinate validation is retained. File groups in INTERSECTION must be sorted, disjoint and single-contig; other groups fail explicitly rather than normalizing away order-sensitive upstream behavior.
+
+Validation: 28 plain-IDX/BGZF-TBI fixed-oracle comparisons including output/error status and existing-output protection; three restriction checks; 27 unit tests including independent coordinate membership comparisons. The 46 existing exclusion differential cases, format, Clippy and release build pass. Source provenance and retained Apache-2.0 obligations are recorded in intersection-source.json; no new dependencies or Java implementation copying. Existing indexed full-scan, stale-index, format and memory limits remain. Local-only work.
+
+# Milestone 35 — Legacy GL selectors and implicit PL discovery — 2026-11-18
+
+Completed the automatic-export workflow's legacy GL path. Direct -GF GL now follows original missing-attribute semantics (NA or -EMD exit 2), while shared decoding still converts GL to PL and validates errors. Automatic discovery appends PL when GL is declared without PL, retains explicit PL declaration order, moves GT first and omits genotype columns for no-sample inputs. It does not rewrite VCF data. The declared FORMAT cap remains 4096; one synthesized PL selector may increase selected columns to 4097.
+
+Validation: 11 fixed-oracle selection/header cases (eight exact successes, three matching protected failures), two original indexed interval/exclusion automatic exports, and an implicit-PL check at the schema limit. Regressions: 11 automatic-FORMAT, 12 automatic-table, six original automatic fixtures, 30 GL likelihood, 24 custom-FORMAT, 24 SAMPLE_NAME and five original CountVariants cases (112 total). All 33 affected resource/selector/output-protection checks and 26 unit tests pass, as do format, Clippy and release build. Full unrelated interval/count-parser suites were not rerun; production changes are selector acceptance and implicit PL discovery.
+
+Remaining: duplicate/malformed FORMAT schemas retain stricter rejection/code differences; automatic headers <=8 MiB, <=4096 declared INFO/FORMAT definitions each; GL <=100000 values, hexadecimal numeric syntax, nonzero subnormal QUAL, Unicode genotype-column names and other documented parser/index limitations remain. Output is staged before input success, not atomic against later write failures. No global input-memory guarantee or indexed seeking added.
+
+Provenance: immutable Apache-2.0 GATK table source and MIT HTSJDK VCFHeader/Genotype hashes/URLs in gl-selection-source.json; Broad 2012 headers verified against retained notices. Independently authored code/tests; no dependency addition, Java implementation copy/linkage or tracked genomic data. No external blocker or remote operation. Evidence: scripts/gl_selection_differential.py, scripts/automatic_table_intervals.py, tests/gl-selection-cases.json and associated result reports.
+
+# Milestone 34 — Automatic FORMAT discovery — 2026-11-18
+
+Extended automatic table selection to declared FORMAT fields, moving GT first and preserving other declaration order while using existing sorted sample columns. Shared quoted-header schema parsing now serves INFO and FORMAT with independent 4096-definition caps. Explicit selectors continue to disable discovery; no-sample inputs omit genotype columns.
+
+Validation: 11 fixed-oracle cases (six exact successes, one protected missing-data failure, four explicit schema/GL boundaries), four FORMAT schema/Unicode protection checks; 12 previous automatic-table and six original fixture comparisons plus six header safety checks. Regressions: 24 custom-FORMAT, 23 genotype, 27 INFO, 15 molten and five original counts (94 cases), plus 16 INFO/table safety checks. All 26 unit tests, format, Clippy and release build pass.
+
+Limits: automatic GL still rejected in this stage pending the original implicit-PL header behavior; duplicate/malformed FORMAT schemas and non-ASCII genotype-export names retain explicit rejection differences. Header replay <=8 MiB, schema <=4096 each; no global input-memory bound. Existing quality, numeric, indexing and output-I/O limitations remain. No new dependency, imported Java implementation or licence change; source evidence stays in automatic-table-source.json. No external blockers or remote operations.
+
+# Milestone 33 — Automatic standard/INFO columns — 2026-11-18
+
+Added no-selector VariantsToTable export for the seven standard columns followed by declared INFO in header order. Header discovery is bounded to 8 MiB and replays original bytes into the existing validated reader. Undeclared body attributes are not inferred. FORMAT declarations without samples are ignored for selection; automatic FORMAT selection with samples is explicitly rejected in this first stage, to be implemented next.
+
+Validation: 12 fixed-oracle comparisons (ten exact successes, one matching missing-data error with protected output, one explicit FORMAT restriction); six original plain/BGZF/dictionary comparisons; six header-boundary/output-protection checks; 16 standard-table and 27 INFO regressions, plus eight table safety checks. All 26 unit tests, format, Clippy and release build pass. Explicit-field input/parser behavior and all existing index/quality/resource limits remain. No new dependency or imported Java implementation; immutable Apache-2.0 source evidence in automatic-table-source.json. No external blockers or remote operations.
+
+# Milestone 32 — QUAL table export — 2026-11-18
+
+Added -F QUAL with the pinned codec/getter's logarithmic round-trip scaling and Java-style decimal/scientific display, rather than raw lexical output. Missing dot/-1 exports -10.0 and does not trigger -EMD; signed zero becomes 0.0, NaN/Infinity use original spelling. Getter values override same-named INFO, repeat across split rows and integrate with molten/duplicate fields. A dedicated display module leaves shared VCF input grammar unchanged.
+
+Validation: 27 frozen comparisons (23 exact successes, three matching error statuses with output preservation, one explicit nonzero-subnormal rejection); six original hashed plain/BGZF/dictionary comparisons. A deterministic 2661-record normal-binary64/threshold sweep produces identical original/Rust output SHA-256 with zero mismatches. Regressions: 16 standard table, 27 INFO, 22 INFO wildcard, 18 split, 15 molten and five original CountVariants cases (103 total), plus 16 INFO/table safety checks. All 26 unit tests, formatting, Clippy with warnings denied and release build pass. Full count-parser/interval/genotype suites were not rerun; changes are isolated to QUAL rendering/selection and help. Previous QUAL rejection checks now use invalid selector QUAL?.
+
+Limits: nonzero subnormal getter results explicitly return exit 2 and preserve output because shortest-decimal representation can differ between runtimes; underflow-to-zero is supported. The numeric sweep is finite evidence against the Java 21 fixed oracle, not an exhaustive binary64 proof. Existing raw QUAL grammar, including exact -1-only negative acceptance and lack of hexadecimal syntax, remains unchanged. Automatic field discovery, index/data association, indexed seeking, global memory bounds and other documented table limits remain open.
+
+Provenance: immutable Apache-2.0 GATK VariantsToTable and MIT HTSJDK AbstractVCFCodec/VariantContext/CommonInfo hashes/URLs in quality-field-source.json; the identical Broad 2012 MIT headers were checked against retained notices. Independently authored Rust and synthetic fixtures; no new dependency, upstream Java implementation copy/linkage or genomic data redistribution. No external blocker or remote operation. Evidence: scripts/quality_field_*.py, tests/quality-field-cases.json and docs/quality-field-*-results.json.
+
+# Milestone 31 — INFO prefix wildcard export — 2026-11-18
+
+VariantsToTable now accepts a single terminal-star INFO prefix, including bare *. The requested selector produces one column of matched values, converted to original Java string representations, sorted by UTF-16 lexical order and deduplicated. Arrays display bracketed comma-space lists. Missing matches produce NA even under -EMD. Wildcard values remain scalar under -SMA and work in molten output, while exact INFO fields retain their ordinary split behavior. No column-name expansion or arbitrary glob matching is implied.
+
+Validation: 22 exact fixed-GATK synthetic comparisons; six original hashed plain/BGZF/dictionary wide/split-molten comparisons; six resource/syntax/output-preservation checks. Regressions: 27 INFO, 18 split, 16 standard table, 15 molten and five original count cases (81 total), plus eight INFO and eight table safety checks. All 26 unit tests, formatting, Clippy with warnings denied and release build pass. Full count-parser/interval/genotype suites were not rerun; production changes are confined to table selection/rendering and help. Obsolete suffix-wildcard rejection tests now target embedded stars, and the legacy reserved-TYPE safety test now uses still-unsupported QUAL.
+
+Limits: at most 100000 matching INFO keys per wildcard before value deduplication; over-limit requests fail with exit 2 and preserve output. INFO parsing precedes this budget, so input-map, line and aggregate memory are not globally bounded. Existing 64 MiB staged-output protection applies. Embedded/multiple stars, invalid ASCII prefixes and genotype wildcards remain unsupported. Existing schema, numeric, indexing, full-scan and output-I/O limitations are unchanged.
+
+Provenance: immutable Apache-2.0 GATK VariantsToTable.java and file-specific MIT HTSJDK AbstractVCFCodec.java were used for behavior research; hashes/URLs are in info-wildcard-source.json, with existing licence notices retained. Rust and synthetic fixtures independently authored; no new dependency, Java implementation import/linkage or tracked genomic data. No external blocker or remote operation. Evidence: scripts/info_wildcard_*.py, tests/info-wildcard-cases.json and docs/info-wildcard-*-results.json.
+
+# Milestone 30 — Legacy GL likelihood conversion — 2026-11-18
+
+Shared genotype decoding now converts legacy GL log10 likelihoods to normalized PL integers, including original NaN/infinity and saturation behavior. Explicit non-dot PL takes precedence over later GL; GL before PL is still decoded and can fail. Dot skips, all-missing lists clear derived PL, partial missing/invalid inputs fail, and trailing comma behavior follows the pinned converter. Direct -GF GL selection remains unsupported; -GF PL exports the converted representation. Previously rejected GL inputs now work for custom extraction, SAMPLE_NAME, summaries and unsorted-header eager validation.
+
+Validation: 30 frozen original-GATK comparisons (23 exact successes, six matching errors with output preservation, one explicit hexadecimal rejection); five resource/protection checks at/above the 100000-value bound, late failure, direct selector rejection and PL precedence. Regressions: 35 GQ numeric, 28 header-order, 24 SAMPLE_NAME, 23 array, 24 custom-FORMAT, two custom-X/PL GL and five original count cases (141 total), plus 13 genotype/table safety checks. All 26 unit tests, formatting, Clippy with warnings denied and release build pass. Full count-parser/interval and other table suites were not rerun; changes are confined to shared numeric/likelihood decoding and help.
+
+Limits: GL parsing caps each decoded likelihood list at 100000 elements, returning exit 2 above it; earlier explicit PL skips later GL parsing and its budget. Hexadecimal floats and direct GL field selection remain unsupported. Allele/ploidy Number=G cardinality is not validated. Existing input-line/global memory, staged-output, full-scan/index association, Unicode genotype-column and FT constraints remain. Tests reproduce original numeric behavior without implying biological validity of exceptional likelihood values.
+
+Provenance: fixed HTSJDK 5.0.0 GenotypeLikelihoods.java, AbstractVCFCodec.java and VCFUtils.java; hashes/URLs in gl-likelihood-source.json. Their identical MIT licence header (copyright 2012 The Broad Institute) was verified against the retained notice. Independently authored bounded Rust and synthetic tests; no dependency addition, Java implementation copy/linkage or tracked genomic input. Existing LGPL source-research records remain separate. No external blocker or remote operation. Evidence: scripts/gl_likelihood_*.py, tests/gl-likelihood-cases.json, docs/gl-likelihood-*-results.json and refreshed former GL rejection reports.
+
+# Milestone 29 — GQ numeric compatibility — 2026-11-18
+
+Shared GQ decoding now follows measured Java rounding to a saturated signed long followed by narrowing to signed int. Supports decimal/exponent values, floating suffixes, the pinned parser's nonfinite spellings and ASCII trimming. NaN becomes 0, positive infinity becomes missing (-1 after narrowing), negative infinity becomes 0, and values outside i32 follow original wrapping. The just-below-half rounding error from x+0.5 is removed. Repeated GQ values converting to -1 now clear an earlier value; dot continues to preserve it.
+
+Validation: 35 fixed-oracle comparisons (30 exact successful outputs, four matching error statuses with output preservation, one explicit unsupported hexadecimal case). Regressions: 28 header-order, 23 genotype, 24 custom-FORMAT, 27 genotype-summary and five original CountVariants cases (107 total), plus five genotype and eight table safety checks. Former NaN eager-decoding rejections now match original success. All 26 unit tests, formatting, Clippy with warnings denied and release build pass. Full interval/count-parser and other table suites were not rerun; changes are isolated to shared GQ conversion and its sentinel handling.
+
+Limits: hexadecimal floating GQ syntax remains explicitly unsupported (exit 2); malformed decimal/text syntax returns exit 3. Full Java lexical parsing parity is not claimed. GL conversion, FT token cap, Unicode names in genotype export, full-scan/index association limitations, partial-output differences and lack of global input-memory bounds remain unchanged. These results reproduce original conversion behavior, not biological validity of exceptional quality values.
+
+Provenance: pinned HTSJDK 5.0.0 AbstractVCFCodec.java and VCFUtils.java hashes/URLs in gq-numeric-source.json. Both carry the identical MIT header (copyright 2012 The Broad Institute), verified against the retained file-specific notice. Independently authored Rust/tests; no upstream implementation copy, dependency addition, Java linkage or tracked genomic input. Existing LGPL research notices remain intact. No external blocker or remote operation. Evidence: scripts/gq_numeric_differential.py, tests/gq-numeric-cases.json, docs/gq-numeric-differential-results.json and refreshed eager/safety evidence.
+
+# Milestone 28 — Header-order-dependent eager genotype validation — 2026-11-18
+
+Resolved the previous SAMPLE_NAME filtered-invalid-GT difference by tracing the pinned HTSJDK codec: sample names that are not already sorted trigger eager genotype decoding. Moved the existing independently authored decoder into src/genotype.rs and reused it in the shared VCF reader before interval selection or command filtering. Header ordering uses Java UTF-16 lexical comparison, including supplementary Unicode names. Sorted sample headers retain lazy decoding; SAMPLE_NAME still uses original header order and genotype export still uses its established ordering.
+
+Validation: 28 frozen original-GATK comparisons across CountVariants and VariantsToTable (12 exact success comparisons, 12 matching failure statuses with output preservation, four explicit unsupported GL/GQ boundaries). The former filtered SAMPLE_NAME case now matches exit 3. Regressions: 49 count parser, five original count fixtures, 24 SAMPLE_NAME, 24 custom-FORMAT and 27 genotype-summary cases (129 total), plus 13 genotype/table safety checks. All 26 unit tests (including eager validation before interval selection), format, Clippy with warnings denied and release build pass. Full interval and other table suites were not rerun; the shared decoding insertion and module move are the production changes.
+
+Limits: existing unsupported GL and nonfinite/out-of-range GQ now also reject unsorted-header CountVariants and site-only table inputs that trigger eager decoding. Existing FT token limit likewise applies. The reader scans all records, so invalid genotypes outside requested intervals can fail even if upstream indexed seeking would skip them. Exact upstream schema, malformed-genotype, indexing/read-ahead and partial-output parity remain incomplete. No global input-memory bound or indexed seeking was added.
+
+Source research: HTSJDK 5.0.0 AbstractVCFCodec.java at immutable commit fb578787cd8aa2f5b3900b0f3150993d5841e013; file-specific MIT header retained with copyright 2012 The Broad Institute, provenance/hash in header-order-decoding-source.json. No Java implementation copied or linked, no new dependency or tracked genomic input. Existing LGPL Tribble research attribution remains separate and unchanged. No external blocker or remote operation. Evidence: scripts/header_order_decoding_differential.py, tests/header-order-decoding-cases.json, docs/header-order-decoding-differential-results.json and refreshed SAMPLE_NAME evidence.
+
+# Milestone 27 — First-sample table field — 2026-11-18
+
+Added VariantsToTable -F SAMPLE_NAME: preserves the first VCF-header sample name independently of sorted genotype output columns, including spaces, Unicode and commas. It remains scalar across split ALT rows and works with molten/combined output and missing-data mode. Emitted rows validate every sample through the existing genotype decoder. Empty input emits a header; a sample-free record returns exit 3.
+
+Validation: 24 frozen original-GATK comparisons (16 exact; five matching failure statuses with output preservation; two explicit unsupported boundaries; one measured filtered-GT decoding difference). Six original plain/BGZF/dictionary tests verify no-sample error status and output preservation, not successful exports. Regression: 24 custom-FORMAT, 27 genotype-summary, 15 molten and five original CountVariants cases (71 total), plus five genotype and eight table safety checks. All 25 unit tests, formatting, Clippy with warnings denied and release build pass. Full count/interval suites were not rerun; shared input/index code is unchanged.
+
+Limits: duplicate samples and legacy GL decoding still return explicit unsupported errors; Unicode names with -GF retain their prior restriction. GATK can eagerly reject invalid GT in an already filtered record, while Rust skips genotype decoding there (measured original exit 3 versus Rust exit 0). This is recorded as a compatibility gap. Original codec read-ahead and partial output differ from Rust's input-error output preservation. Full genotype/schema parity, indexed seeking, index/data association and aggregate memory bounds remain incomplete.
+
+Provenance: independently authored Rust/tests; pinned Apache-2.0 source and licence hashes in sample-name-field-source.json. No new dependencies, upstream implementation import, Java linkage or tracked genomic inputs; existing file-specific LGPL research notices are retained. No external blocker or remote operation. Evidence: tests/sample-name-field-cases.json, scripts/sample_name_field_*.py and docs/sample-name-field-*-results.json.
+
+# Milestone 26 — Custom FORMAT extraction — 2026-11-18
+
+VariantsToTable now accepts exact textual FORMAT field names (ASCII letters/digits/underscore/dot/hyphen), including MIN_DP, RGQ, SB, GP and caller annotations. Existing GT/DP/GQ/AD/PL/FT getters retain their special decoding. Extended fields preserve spelling, leading zeros, empty strings and comma-separated text without schema-driven numeric conversion or per-ALT splitting. Dot values are missing; later dots preserve earlier duplicate values. Only requested extended attributes are copied, and wide, multisample, split and molten layouts share this behavior.
+
+Validation: 24 frozen GATK 4.7.0.0 comparisons (21 exact, three matching failure statuses with intentional output preservation); two explicit legacy-GL boundary comparisons; four argument/resource/output-preservation checks; six original plain/BGZF/dictionary VCF comparisons. Existing regression reports pass all 120 cases (27 filter/phasing, 23 genotype, 23 arrays, 27 genotype summaries, 15 molten, five original CountVariants), plus 13 genotype/table safety checks. All 25 unit tests, formatting, Clippy with warnings denied, release build and whitespace checks pass. Full count/interval suites were not rerun; input and index readers are unchanged.
+
+Limits: -GF GL remains unsupported (exit 1). Decoding a sample with a GL FORMAT key now explicitly fails (exit 2), rather than silently omitting the unimplemented legacy GL-to-PL conversion. This deliberately narrows previously ignored-GL inputs, even if another custom field is requested; filtered rows and requests not requiring sample decoding may bypass it. Automatic field discovery, full schema/malformed-input parity, Unicode field names, indexed seeking and complete index/data association checks remain unsupported. Extended comma values are scalar strings. Existing 64 MiB staged-output limit and lack of a global input-memory bound remain documented.
+
+Provenance: immutable GATK source and retained Apache-2.0 licence hashes recorded in custom-format-source.json; independently authored Rust and synthetic tests, no added dependency, source copy, Java linkage or tracked genomic data. Existing file-specific LGPL research notices remain intact. No external blockers or remote operations. Evidence: scripts/custom_format_*.py, tests/custom-format-cases.json and docs/custom-format-*-results.json.
+
+# Milestone 25 — Genotype filter and phasing export — 2026-11-18
+
+VariantsToTable now supports -GF FT/PS/PID/PGT. FT normalization follows measured GATK behavior: PASS/missing/all-semicolon values export NA, filter tokens sort in Java UTF-16 lexical order with duplicates/internal empty tokens retained and trailing empties removed, empty/exact-zero statuses fail with exit 3, and duplicate PASS clears while dot preserves prior state. Genotype FT does not independently filter site rows. PS/PID/PGT preserve textual spelling (including leading zeros, nonnumeric PS, empty strings, commas and phase separators); no phase inference or validation is implied. These fields remain scalar across split rows and integrate with sorted multisample and molten rendering.
+
+Validation: 27 frozen comparisons (23 exact, four matching failure statuses with intentional output preservation), three FT token-boundary/late-failure protection checks, and six original plain/BGZF/dictionary VCF wide/split-molten comparisons. Regressions: 23 genotype, 23 array, 27 genotype-summary, 15 molten and five original count cases (93 total), plus five genotype and eight table safety checks. Former unsupported-FT tests now target unsupported GL. All 25 existing unit tests, formatting, Clippy with warnings denied and release build pass. Full noninterval-count, interval and other table suites were not rerun wholesale; input/index readers are unchanged.
+
+Limits: FT sorting is capped at 10000 parsed tokens; input lines and aggregate memory remain outside a global budget, and existing 64 MiB output staging applies. Other FORMAT fields, automatic discovery and complete header/schema/malformed-genotype parity remain unsupported. Shared lazy genotype decoding means emitted/decoded samples get FT checks while filtered rows and NSAMPLES-only requests can bypass decoding. Existing full-scan/index-association limits and stricter error-output preservation remain unchanged.
+
+Provenance: rechecked immutable GATK 4.7.0.0 VariantsToTable source and retained Apache-2.0 licence hashes in format-extra-source.json. Independently authored code and synthetic tests; no new dependency, upstream implementation copy, Java linkage or tracked genomic input. Existing LGPL source-research records/notices are unchanged. No external blockers or remote operations. Evidence: format_extra_differential.py, format_extra_safety.py, format_extra_upstream.py and docs/format-extra-*-results.json.
+
+# Milestone 24 — Canonical interval_list input — 2026-11-18
+
+Added local uncompressed UTF-8 Picard-style .interval_list parsing to the shared interval-argument reader used by CountVariants/VariantsToTable inclusion and exclusion. Supports canonical HD/SQ/PG/CO headers and five tab-separated columns with 1-based closed coordinates; checks own-file dictionary bounds, then existing VCF dictionary bounds during selection. Strand/name do not change selection. Repeated/unsorted coordinates use existing union logic; padding and exclusion compose normally. Header-only valid lists add no intervals with an explicit unbounded-traversal warning.
+
+Resource safety: bounded 8 MiB + 1 read, 100000 intervals and 100000 sequence dictionary entries per file; record splitting stops after a sixth field to avoid a large field-vector allocation for hostile rows. These are not global multi-file or VCF memory bounds. Compressed lists, wider SAM grammar, duplicate tags/sequences and arbitrary header records remain unsupported.
+
+Validation: 42 fixed-GATK differential cases (36 exact; six explicit stricter rejections), 16 resource/format/output-preservation checks, and two original dictionary VCF/linear-index wide/split-molten comparisons. Regressions: 32 BED, 46 exclusion, 34 interval-table and five original count fixtures (117 total). All 25 existing unit tests, formatting, Clippy with warnings denied and release build pass. Other full noninterval-count/genotype suites were not rerun wholesale; changes are isolated to interval-file parsing and help. Initial shared temporary-index interference was corrected by isolating the new runner's inputs; numeric-coordinate errors were calibrated to original exit 3 and the final suite rerun with fixed expectations.
+
+Differences: GATK may drop missing-header/missing-dictionary-contig rows and thereby broaden an empty interval collection to all-record traversal; Rust rejects them with exit 2. Unknown header records accepted by original lenient parsing are likewise rejected. A valid empty list retains original behavior with disclosure. Dictionary length equality/reference identity is not verified: each requested coordinate must fit its own file dictionary and the VCF dictionary. Full-scan/index-association limitations and outside-region corruption behavior are unchanged.
+
+No new upstream code import, dependency, Java linkage or dataset redistribution. Existing project/dependency licence texts and LGPL file-specific research attribution remain unchanged. No external blockers or remote operations. Evidence: interval_list_differential.py, interval_list_safety.py, interval_list_upstream.py; tests/interval-list-cases.json; docs/interval-list-*-results.json.
+
+# Milestone 23 — Excluded interval sets — 2026-11-18
+
+Added repeated -XL/--exclude-intervals and independent -ixp/--interval-exclusion-padding to CountVariants and VariantsToTable. Shared coordinate-set resolution subtracts normalized padded exclusions from padded inclusions, then selects overlapping records once. Exclusion-only traversal begins with the validated VCF dictionary. Spanning REF/END variants survive when retained territory still overlaps; full removal of territory returns argument exit 1, while nonempty territory with zero variants succeeds. Negative exclusion padding, empty BED and padding without exclusions match measured original behavior. Existing literals, whole contigs and BED3–6 parsing are reused.
+
+Validation: 46 exact fixed-GATK comparisons across both commands and original-generated plain-tree/BGZF indices, including empty territory, separate padding, exclusion-only mode, BED, overlaps and invalid arguments. Three exclusion-only index/output-protection checks pass. Two original dictionary VCF/linear-index wide and split/molten comparisons pass. New unit tests compare subtraction to an independent per-base oracle over record ranges, and test max-i32 endpoints, unknown contigs and empty territory; all 25 unit tests pass. Regressions passed: 18 padding, 17 generated-tree table, 34 plain-linear/BGZF table interval, nine plain-index/count cases plus same-size scan check, five original count fixtures, and eight table safety cases (unsupported intersection replaces the former exclusion rejection). Format, Clippy with warnings denied and release build pass. Full 49 noninterval-count and unrelated genotype suites were not rerun wholesale.
+
+Limits: intersection and additional interval-file formats remain unsupported. Existing signed-coordinate overflow rejection, per-file BED caps and lack of aggregate memory bound remain. Subtraction stores interval fragments, not a per-base genome array. Full-file scanning and index/data association limitations are unchanged; exclusion-only selection still requires a supported index and rejects the unindexed compressed-count extension. Outside-selected-region malformed data can still fail a scan; stricter index checks and stale-index differences remain documented. Existing output is preserved on input/selection failures.
+
+No new dependency, upstream implementation import, Java linking or distribution. Existing LGPL file-specific research attribution, retained licence texts and notices remain unchanged; no blanket licence-compliance or full transitive-audit claim. No external blockers or remote operations. Evidence: exclusion_differential.py, exclusion_safety.py, exclusion_upstream.py and corresponding docs/exclusion-*-results.json reports.
+
+# Milestone 22 — Interval-tree index acceptance — 2026-11-18
+
+CountVariants and VariantsToTable now accept TIDX type 2/version 3 interval-tree indices for plain VCF interval scans, including fixed GATK IndexFeatureFile output. The bounded independent parser checks counts, unique/nonempty contigs, positive signed-i32 coordinates and block sizes, checked byte ranges, complete consumption and existing file-size/version/flags/MD5 restrictions. The 64 MiB index cap is unchanged. Linear per-contig feature-count validation remains intact; tree indices have no feature counts, so those checks are not invented and the limitation is explicitly logged.
+
+New validation: 17 exact original-generated-tree table comparisons, six exact synthetic multi-block comparisons across count/table, two measured stale-coordinate scan-versus-index differences, and 16 Rust malformed-index/output-protection checks. New parser unit coverage tests every truncated prefix plus negative/oversized counts, coordinate errors, offset overflow, trailing bytes and duplicate contigs; all 23 unit tests pass. Existing regressions: nine plain interval/index cases plus same-size scan check, 34 plain-linear/BGZF table interval cases, six index/output-protection cases, five original count fixtures and two original table interval fixtures. Former interval-tree rejection cases now succeed. Format, Clippy with warnings denied and release build pass. Full 49 noninterval count and unrelated genotype suites were not rerun this stage; the changed parser is used only for plain indexed interval input.
+
+Known differences: this adds structural acceptance, not seeking or index/data identity validation. Structurally valid stale coordinates produce zero matches in the tested original indexed query but one correct data-derived match in Rust's disclosed scan. Outside-region malformed data can still fail a Rust scan. Tree blocks do not provide record counts; contig/data correspondence and block-to-record association are unverified. Non-v3/unknown types, nonzero flags and MD5 verification remain unsupported, and validation is deliberately stricter for malformed indices.
+
+Licence/provenance: read immutable HTSJDK 5.0.0 IntervalTreeIndex.java at fb578787cd8aa2f5b3900b0f3150993d5841e013; its own header is LGPL-2.1 (Broad Institute/MIT), recorded in interval-tree-source.json and NOTICE. Independently authored Rust and synthetic fixtures; no upstream Java implementation copied, redistributed or linked, and no new dependency. A root metadata listing returned HTTP 403 and the guessed LICENSE.txt path 404; file-specific licence evidence was successfully retrieved and no root-wide licence assertion is made. These lookups do not block the implemented scope. Existing notices retained, no remote operations or other-project changes.
+
+Evidence: tree_interval_differential.py, tree_index_safety.py and docs/tree-*-results.json. Previous plain_interval_differential.py and table_interval_safety.py expectations now reflect successful type-2 acceptance.
+
+# Milestone 21 — Interval-selected table export and shared input preflight — 2026-11-18
+
+VariantsToTable now supports repeated -L/--intervals literal/BED unions and -ip/--interval-padding through the established interval implementation. Extracted CountVariants interval-aware input/index preparation into vcf_input::prepare and reused it for table traversal; existing CountVariants index checks and extension behavior are retained. Selected records integrate with filter, genotype summaries and split/molten rendering. Original interval overlap semantics include REF spans and END; empty BED and negative padding retain documented behavior.
+
+New evidence: 34 exact table interval comparisons across plain linear-index VCF and standard BGZF/TBI, six index/output-protection cases (four matching failure statuses, one explicit unsupported interval-tree difference, one actual outside-region scan-versus-seek difference), and two original dictionary VCF/linear-index comparisons in wide and split/molten modes. The first synthetic plain run exposed auto-generated interval-tree indices, which are unsupported; successful tests use an independently oracle-accepted synthetic linear index, with the generated interval-tree index retained as an explicit rejected case. Outside-corruption testing asserts the Rust REF-validation diagnostic, avoiding an unrelated index rejection as false evidence.
+
+Regression scope: 49 full CountVariants cases, nine plain-interval/index cases plus same-size scan check, 26 shared-input cases, 12 indexed count interval cases, 16 basic table cases and eight existing table safety checks (the formerly unsupported inclusion interval check now targets unsupported exclusion). Existing documented stricter index/CRC/output-protection differences remain. All 22 unit tests, formatting, Clippy with warnings denied and release build pass. Older complete BED/padding/genotype/sample-map suites were not rerun wholesale; new table cases directly cover BED/padding and combined genotype/split/molten behavior.
+
+Boundaries: this is full scanning, not indexed seeking. Plain TIDX v3 linear indices only; interval-tree types remain unsupported. Index metadata does not establish data identity. Corruption outside selected regions can fail Rust while GATK succeeds via seeking. Exclusions, intersections, other interval formats and unindexed table gzip remain unsupported. Existing output limits and parser restrictions remain documented. No new dependencies, imported implementation or tracked upstream genomic data; existing Apache-2.0 and dependency notices retained. No external blockers, remote operations or other-project modifications.
+
+Reproducible evidence: table_interval_differential.py, table_interval_safety.py, table_interval_upstream.py and their docs/table-interval-*-results.json reports. The original upstream input/linear-index hashes use the existing assets manifest.
+
+# Milestone 20 — Genotype summary fields — 2026-11-18
+
+Added VariantsToTable HET, HOM-REF, HOM-VAR, NO-CALL, VAR, NSAMPLES and NCALLED. Uses allele-index identity and the existing genotype validation path; supports haploid/polyploid, phased, symbolic and multisample calls. Counts describe the original site and repeat in split output, including molten rendering and combined per-sample exports. No-sample sites yield zeros. Partial and unavailable calls do not enter HET/HOM-REF/HOM-VAR/NO-CALL, while NCALLED is total minus fully uncalled; this measured behavior is explicitly documented. NSAMPLES alone preserves upstream lazy parsing without decoding invalid GT.
+
+New evidence: 27 frozen original-executable comparisons (24 exact, three matching failure codes with intentional output-preservation differences), three explicit duplicate-GT/sample and nonfinite-GQ rejection/protection cases, six original hash-verified VCF/indexed-BGZF wide and split/molten comparisons. Existing regressions: 23 genotype, 23 array, 16 basic table, 29 derived-property and five original count cases. All 22 existing Rust unit tests, formatting, Clippy with warnings denied and release build pass. Older full CountVariants, dedicated split/molten and sample-map suites were not rerun wholesale; new cases exercise summary split/molten paths. Reports and scripts use the genotype-summary / genotype_summary prefix.
+
+Limits remain: duplicate GT keys in decoded summaries and duplicate sample names are explicitly rejected; no full HTSJDK malformed-genotype/header or arbitrary FORMAT parity. QUAL and SAMPLE_NAME getters remain unimplemented, as do other documented unsupported formats/options. NCALLED is not a strict fully-called sample count. No new dependency, copied implementation or tracked genomic input data; fixed Apache-2.0 source/licence hashes rechecked in genotype-summary-source.json, existing notices retained. No external blockers or remote operations; work isolated to this project.
+
+# Milestone 19 — Derived variant properties — 2026-11-18
+
+Added reusable original-site allele property calculation and exposed VariantsToTable TYPE, EVENTLENGTH, TRANSITION and MULTI-ALLELIC. Supports SNP/MNP/indel/symbolic/mixed classification, signed maximum event length with first-ALT tie behavior, biallelic transition classification and multi-ALT status. Symbolic ALT length is zero and star length is one, matching the measured oracle. Built-in getters override same-name INFO; split and molten rows retain original-site properties.
+
+Validation: 29 frozen GATK 4.7.0.0 comparisons passed (28 exact output/stdout/exit matches, one intentional preservation of existing output on a late missing-field failure). Five explicit malformed/unsupported-input protection cases passed. Six original small-fixture comparisons passed byte-for-byte (ordinary VCF, original indexed BGZF and dictionary VCF, each in wide and split/molten mode); jar and input hashes checked, tracked real-output evidence contains hashes only. Regressions: 16 basic table, 18 split, 15 molten and five original count cases passed, plus eight existing table safety checks. All 22 existing unit tests, fmt, Clippy with warnings denied, and release build passed. Older full CountVariants, genotype-array and sample-map suites were not rerun wholesale; those implementations are unchanged.
+
+Boundaries: derived values describe the original site even when rows are split; symbolic EVENTLENGTH is not END/SVLEN or biological structural-variant size. Breakends and mixed missing ALT lists remain explicitly unsupported for these properties. QUAL, genotype summary counts, broader format validation and the remaining GATK commands are not implemented. Existing index-consistency and full-scan limitations remain.
+
+No new dependency or imported implementation. Rechecked pinned table source and retained Apache-2.0 licence hashes in variant-properties-source.json. Existing notices and fixture provenance retained. No external blockers, remote operations or other-project changes. Reports: variant-properties-differential-results.json, variant-properties-safety-results.json and variant-properties-upstream-results.json; scripts of corresponding names reproduce them.
+
+# Milestone 18 — GetSampleName SAM-header slice — 2026-11-18
+
+Added the fourth command, expanding into SAM input: single local uncompressed UTF-8 SAM header, ordered distinct RG/SM sample names, optional Java-compatible URL encoding, no trailing output newline and empty success stdout. Actual GATK behavior allows multiple distinct samples, missing SM rendered as null, and duplicate RG IDs; this behavior was measured rather than inferred from tool prose.
+
+New validation: 22 fixed-jar differential cases, 19 exact output/stdout/exit matches, one intentional error-output preservation difference for missing-SM URL encoding, and two explicit stricter malformed-header rejections (unknown header record and RG missing ID preceding a valid RG). Eight Rust-only unsupported-format, malformed-header, 8 MiB limit and output preservation tests pass. Recorded CLI failures, raw and encoded Unicode/special characters, missing/empty samples, duplicate tags/IDs/names, multiple samples, CRLF, program/comments and ignored malformed alignment body. Existing 22 unit tests pass; fmt, Clippy with warnings denied, and release build pass. Regressions passed: 16 table cases, five original upstream count fixtures and 25 VCF sample-map cases, retaining their previously documented differences. Full CountVariants and all older table feature suites were not rerun this stage; their implementation was unchanged. Evidence: docs/sam-sample-differential-results.json and docs/sam-sample-safety-results.json. No external blockers.
+
+Limits: no BAM/CRAM, gzip, URI, multi-input/header merging or complete HTSJDK validation. Header validation intentionally rejects some inputs its lenient parser recovers from. This is a bounded header-only slice, not whole-command compatibility. No new dependencies; immutable source and Apache-2.0 licence verified and recorded. No remote operations or other-project modifications.
+
+# Milestone 17 — MakeVcfSampleNameMap command slice — 2026-11-18
+
+Added a third real command, targeting Picard 3.5.0 bundled with fixed GATK 4.7.0.0. Reads single-distinct-sample VCF 4.0–4.2 headers from local plain/gzip/BGZF files and writes path-first TSV with no header. Repeated input paths collapse; duplicate samples on distinct paths remain and warn. Modern -I/--INPUT/-O/--OUTPUT and INPUT=/OUTPUT= forms are supported. Picard argument errors reproduce exit 4 and Tool returned: 1; data/header failures exit 3. Invalid variant body text is deliberately not parsed.
+
+New optional-index probes prevented an incorrect assumption: no index is required, but an existing compressed .tbi is consulted by upstream. Rust validates present TBI via the shared layer; ordinary plain .idx is ignored. Tests include valid BGZF/TBI and corrupt sidecars. Shared decoder documentation now distinguishes complete traversal from intentional header-only consumption; existing command logic is unchanged.
+
+Validation: 25 official comparisons pass (24 exact output/stdout/status, one explicitly classified path-order-only difference). Rust sorts paths; Java HashMap iteration is unspecified. Actual outputs are retained and the runner permits only complete-line permutations for this exception. Five resource/unsupported-input protection checks pass. Regressions passed: 26 shared-input cross-command cases with their existing CRC deviations, 16 table cases, five original CountVariants fixtures and 22 Rust unit tests. Format, Clippy with warnings denied and final release build pass. The full 49-case count suite was not rerun; count implementation was not changed.
+
+Scope: local UTF-8 headers only, 8 MiB per-header and 64 MiB output limits; no complete structured-header grammar, URI/BCF/file-list support, generic Picard options, full body/trailer integrity validation or global memory cap. Existing-index checks retain standard-BGZF and stricter-CRC limitations. Output-write failure can still leave partial output. Inventory marks all three commands partial.
+
+Licensing: discovered and retained Picard's separate MIT root licence (Broad Institute 2017–2021), rather than assuming GATK Apache applies to all components. Source and licence verified against immutable Picard commit a53d7ebd975606b79ca0eaddb7bf93f555ec4db4; URLs/hashes in sample-map-source.json and original notice in third-party-notices/PICARD-3.5.0-LICENSE.txt. Rust implementation/fixtures are independently authored; no Java implementation copied, new Rust dependencies, external datasets or binary redistribution. NOTICE updated. Existing project Apache licence and broader dependency-review limitations remain.
+
+Local-only commit; no remote operations, other-project modifications or external blockers. Evidence: tests/sample-map-cases.json, sample-map-differential-results.json and sample-map-safety-results.json; commands in tests/README.md.
+
+---
+
+# Milestone 16 — shared VCF input and compressed table export — 2026-11-18
+
+Extracted file opening/magic detection, bounded first-member preflight, structural TBI checks and full multi-member decoding into src/vcf_input.rs, used by both CountVariants and VariantsToTable. Table export now accepts indexed standard BGZF, including INFO/genotype, split and molten modes. Fixed a newly verified CountVariants acceptance gap: ordinary gzip with a readable index now exits 3 like GATK. The explicit CountVariants-only unindexed extension remains unchanged. Count interval metadata checks and full-scan semantics are retained.
+
+Validation passed: 26 new cross-command comparisons over 13 fixtures (20 exact, six deliberate stricter CRC rejections). Fixed GATK accepted the tested first/later BGZF CRC and TBI CRC mutations; Rust rejects them with exit 3 and preserves outputs. Other cases include plain/BGZF success, rich compressed genotype/INFO split+molten output, missing index, ordinary indexed gzip, compressed-empty/malformed indices and truncation. Actual output bytes/stdout/error codes and diagnostics are recorded. Every Rust failure checks prior output preservation.
+
+Regressions passed: full 49 CountVariants cases; 12 compression cases including explicit-extension expectations; seven index cases with their existing documented deviations; eight compressed output checks; 12 interval comparisons and 12 interval protection checks; 16 plain table and 15 molten comparisons; eight table protection cases; five original upstream small count fixtures; 22 Rust unit tests. Format, Clippy with warnings denied and release build pass. Prior table suites not listed here were not rerun wholesale; the new rich compressed fixture exercises combined field and rendering paths end-to-end.
+
+Remaining: TBI association/offset identity and indexed seeking are not implemented; only standard BGZF prefix layout is supported; table intervals, BCF/remote input and its unindexed extension remain unsupported. Existing strict-index differences and bounded preflight error-precedence limitations remain explicit. Per-line/decompression resource limits are not comprehensive. This does not imply full command or input-format compatibility.
+
+No new dependencies, imported upstream implementation, external genomic data or licence changes. Shared flate2/index logic uses the same locked crates and retained notices. Local-only stage, no remote operations or other-project changes; no external blockers.
+
+Evidence: scripts/shared_input_differential.py, tests/shared-input-cases.json and shared-input-differential-results.json. The former compressed table safety check now explicitly tests missing-index rejection.
+
+---
+
+# Milestone 15 — molten long-table output — 2026-11-18
+
+Added --moltenize/-moltenize with optional true/false: fixed RecordID/Sample/Variable/Value columns, site fields before sorted-sample genotype fields, duplicate requested fields and empty values preserved. Record IDs count records passing the filter, not emitted long rows. Split rows share IDs; reference-only records that produce no split rows still consume an ID. Default wide output and existing field extraction remain unchanged.
+
+Validation passed: 15 new official comparisons (13 exact outputs and two matching missing-data errors with deliberate destination preservation); three same-fixture resource checks (wide success, molten limit, molten+split limit). Regressions: 18 split, 23 genotype, 23 array, 27 INFO and 16 standard table comparisons; three split, five genotype, eight table and eight INFO protection checks; array output-limit protection; five original small CountVariants fixtures; 22 Rust unit tests. Format, Clippy with warnings denied and release build passed. CountVariants implementation is unchanged; its full 49-case report remains historical rather than newly rerun.
+
+Limits: 64 MiB staged output also applies to temporary wide/split rows; no full input/peak-memory budget or streaming commit. Signed-64 record-ID overflow is rejected rather than wrapped. Supported input formats, field subset, header/genotype parsing restrictions and earlier intentional error/output differences remain. Molten output does not add compression, intervals, allele-specific arguments or new annotations.
+
+No new dependencies, imported source implementation, external datasets or licence changes. Fixed-version source provenance and existing Apache/third-party notices retained. Local commit only; no remote operations, no other-project changes and no external blockers.
+
+Evidence: tests/molten-cases.json, molten-differential-results.json and molten-output-safety-results.json; reproduction commands in tests/README.md.
+
+---
+
+# Milestone 14 — multi-allelic table rows and symbolic GT correction — 2026-11-18
+
+Added --split-multi-allelic/-SMA with optional true/false. Each ALT becomes a table row; standard site fields/GT repeat, while INFO and AD/PL lists split only when actual element count equals ALT count. This deliberately follows the observed runtime list rule rather than inferring Number=A/R/G semantics or remapping genotypes. Reference-only ALT dot emits no rows after field validation. Corrected an independently observed GT rendering difference: symbolic alleles have empty base strings in genotype text while ALT retains symbolic display strings; spanning deletion * remains *.
+
+Validation passed: 18 new pinned-oracle comparisons (15 exact successes, three matching errors with explicit output-preservation differences), including empty list elements, AD/PL splitting, false/alias modes, valid/invalid no-ALT records, symbolic/default GT, empty input and late missing data. Three explicit mixed-missing-ALT/unsupported-option/expansion-limit protection checks pass. Regressions: 23 genotype, 23 array, 27 INFO, 16 standard table comparisons; five genotype, eight table and eight INFO protection checks; array output-limit protection; five original small CountVariants fixtures; 22 unit tests. Format, Clippy with warnings denied and release build pass. CountVariants implementation remains unchanged; the full 49-case report was not rerun in this table-only stage.
+
+Remaining: -ASF/-ASGF, molten output, FORMAT beyond the current five fields, full header/genotype/malformed-input parity, table compression/intervals and all previously recorded CountVariants index/format differences. Mixed missing ALT such as C,. is explicitly rejected in split mode. Input line/array memory is not globally bounded; output amplification is limited to 64 MiB. This is table extraction and not biallelic VCF/genotype decomposition. No complete compatibility claim.
+
+Existing fixed upstream source provenance and Apache/third-party notices retained; no new dependencies, imported implementation or external datasets. Local commit only; no remote repository operations, no external blockers, and no other-project changes.
+
+Evidence: tests/split-cases.json, split-differential-results.json, split-safety-results.json and reproducible scripts documented in tests/README.md.
+
+---
+
+# Milestone 13 — AD/PL genotype arrays — 2026-11-18
+
+Added -GF AD and -GF PL on the existing multi-sample table path. Signed i32 arrays normalize textual spelling and preserve element order. Official probes established that invalid/empty/partial-dot/overflow elements make the entire array missing; default output is NA and -EMD produces exit 2. Wrong-length arrays and negative values are accepted like the observed oracle. Duplicate invalid arrays clear the earlier value, while a whole dot skips the occurrence. These behaviors are documented as extraction semantics, not biological/data-validity guarantees.
+
+Validation passed: 23 new official array cases (21 exact successes and two matching missing-data errors with deliberate output protection); a separate actual array-output 64 MiB limit/protection test; 23 prior genotype cases; 27 INFO cases; 16 standard table cases; five genotype, eight table and eight INFO protection checks; five original upstream CountVariants fixtures; 22 Rust unit tests. Format, Clippy with warnings denied and release build passed. CountVariants implementation was untouched; its full 49-case report remains from milestone 12 and was not rerun this stage. Current count regression uses the original five fixtures plus unit tests.
+
+Remaining: FORMAT fields beyond GT/DP/GQ/AD/PL, genotype schema/cardinality validation, non-ASCII sample names, full malformed-input parity, compression/intervals for table export and all previously documented CountVariants differences. No configurable input-array/line memory bound; only output size is capped. Unsupported-field safety checks now target FT rather than AD.
+
+This is a local-only stage: existing history/work preserved, no remote lookup/creation/push or repository-link request. No external blockers. Earlier publication handoff history is retained with an explicit current-scope note. No dependencies, licences, imported implementations or external datasets changed.
+
+Evidence: tests/array-cases.json, array-differential-results.json and array-output-safety-results.json; runnable scripts and documented restrictions in tests/README.md and COMPATIBILITY.md.
+
+---
+
+# Milestone 12 — multi-sample GT/DP/GQ export — 2026-11-18
+
+Added -GF/--genotype-fields GT, DP and GQ, alone or alongside site/INFO columns. Samples sort by ASCII name, spaces normalize in headers, and requested genotype field order/duplicates are retained per sample. GT exports actual allele strings with phase/ploidy and allele order; DP/GQ normalize numeric values with observed missing and rounding behavior. Shared header events expose sample names without changing CountVariants counting/index behavior.
+
+Validation: 23 official genotype cases pass (17 exact table/stdout/status comparisons and six matching error codes with deliberate existing-output protection differences). Includes no-sample, late malformed DP and parser look-ahead output behavior, not just happy paths. Five explicit unsupported-limit protection checks pass. Regressions pass: 27 INFO, 16 standard table, eight table safety, eight INFO safety, all 49 CountVariants, 15 multi-interval plus stale-index check, five original upstream small cases and 22 Rust unit tests. Format, Clippy with warnings denied, release build and Python runner syntax checks pass. The temporary execution-server disconnect recovered; the failed implementation attempt was confirmed not to have executed before retry.
+
+Limits: genotype fields beyond GT/DP/GQ (including AD/PL/FT), non-ASCII/duplicate sample names and non-finite/out-of-i32-range GQ are explicitly unsupported. Other FORMAT attributes may be present but are not decoded/validated; full genotype/header malformed-input parity remains open. Filtered records are not genotype-decoded unless emitted. Existing INFO, breakend, compression, interval, output-buffer/memory and CountVariants index differences remain documented. No whole-command/full-project compatibility claim.
+
+User additionally requested pushing to a newly created private repository and retaining GATK licensing. LICENSE was verified byte-identical to the fixed upstream file; retained oracle-notice hashes were verified. No new dependencies or imported implementation; official binaries/downloaded source/data remain ignored and untracked. No remote push occurred: local remote is unset and the exact private repository URL is still required (asked the user; available GitHub lookup did not identify a destination). See PRIVATE-REPOSITORY.md. This missing destination is the only remaining handoff blocker; no approval denial occurred.
+
+Evidence: genotype-differential-results.json, genotype-safety-results.json and tests/genotype-cases.json. No other-project changes or repository creation.
+
+---
+
+# Milestone 11 — VariantsToTable INFO extraction and missing values — 2026-11-18
+
+Added exact INFO field selection with text-preserving values, comma lists, flags, undeclared attributes, duplicate-key behavior and --error-if-missing-data/-EMD. Actual official probes established that numeric spelling is retained; absent values, explicit dot and empty values are distinct; declared Flag =0 is skipped. Standard getters take precedence over INFO collisions. A shared metadata event exposes headers to the table exporter without changing CountVariants validation/index logic.
+
+Evidence: 27 INFO official differential cases pass (23 exact and four matching error codes with explicit output-preservation differences), including escaped header descriptions and late missing data. Eight new schema/key/resource rejection checks preserve existing output. Existing 16 table comparisons and eight table safety tests pass, with the former INFO rejection test updated to wildcard rejection. All 49 CountVariants comparisons, 15 multi-interval comparisons plus stale-index check, five original small upstream fixtures, and 22 Rust unit tests pass. Format, Clippy with warnings denied, Python runner syntax checks and release build pass. Oracle regression invocations disabled JVM perfdata files to prevent the previously recorded environmental stdout warning; no GATK processing options or actual stdout comparisons were altered.
+
+Scope remains partial: textual extraction rather than INFO type/cardinality validation; wildcard/derived fields, genotype extraction, automatic discovery, split/melt, breakends, compression and intervals remain unsupported in VariantsToTable. INFO schemas have explicit restrictions including no duplicate definitions and a 4096-definition limit. Output remains staged up to 64 MiB, but individual line lengths and overall memory are not comprehensively bounded; output I/O failures can leave partial data. Diagnostic messages and official partial-table side effects are not replicated. CountVariants index/data identity, seeking, unsupported-format and coordinate-overflow differences remain documented unchanged.
+
+No new dependencies, imported upstream implementation, redistributed datasets, other-project edits or remote changes. No external blockers. Evidence: info-differential-results.json, info-safety-results.json, tests/info-cases.json; reproduction commands and exact boundaries in tests/README.md and COMPATIBILITY.md.
+
+---
+
+# Milestone 10 — first VariantsToTable slice — 2026-11-18
+
+Expanded beyond CountVariants with a real TSV exporter: explicit CHROM, POS, ID, REF, ALT, FILTER fields, ordering/duplicates and filtered-record switch. Factored the existing validator into a shared streaming visitor without changing CountVariants selection/index logic. New table output is staged in memory (64 MiB limit) so parsing failures preserve existing destinations. No new dependencies or copied upstream implementation; fixed-source provenance recorded in table-source.json.
+
+Validation: 16 pinned GATK table comparisons, 13 exact output/status matches and three intentional failure-output-preservation differences with matching exit 3. Representative official/Rust error messages are recorded, not claimed identical. Eight Rust-only unsupported/limit protection checks pass. Existing 22 unit tests, 15 multi-interval comparisons plus stale-index scan check, and five original upstream small count fixtures pass. CountVariants full 49-case run had 48 exact matches and one official-JVM stdout perfdata lock warning; that same case passed an isolated retry. Both original failure and retry evidence are retained in differential-results.json and count-regression-retry-results.json, rather than hiding the environmental event. Format, Clippy with warnings denied and final release build pass.
+
+Limited to uncompressed local VCF and the six named fields. No QUAL/INFO/genotype extraction, automatic discovery, split/melt, breakends, compression or intervals in VariantsToTable. Shared parser malformed-input limitations remain; individual line lengths are unbounded and I/O write failures can leave partial output. CountVariants remains partial: indexed seeking, comprehensive index/data identity checks, unsupported index/interval types and the documented coordinate-overflow deviation are unresolved. Both commands are marked partial in the inventory.
+
+No external blockers, other-project modifications, new dependencies or remote repository changes. Next useful work: typed INFO extraction with missing-value behavior and dedicated parser tests, or shared compressed-input infrastructure, each characterized against the pinned oracle first.
+
+---
+
+# Milestone 9 — interval padding and misleading-input boundaries — 2026-11-18
+
+Added -ip/--interval-padding for literal and BED interval unions, including plain VCF/linear IDX and BGZF/TBI. Negative values are no-ops like the observed upstream; original interval validity is checked first. Selection remains per-record and does not double count padded overlaps.
+
+Observed important exception: GATK 4.7.0.0 counted all five records, including another contig, for -L 1:10-10 -ip 2147483647. Rust rejects padding+selected-contig-length overflow with exit 2 before output. This is an explicit correctness-oriented deviation, not exact compatibility. No attempt is made to reproduce that broadening.
+
+BED metadata review found no acceptance bug in the tested score/strand cases: upstream also ignores those malformed metadata fields during interval loading. Ten additional cases now preserve that behavior rather than imposing new restrictions.
+
+Validation passed: 22 unit tests; 18 padding expectation cases (17 exact/1 explicit overflow rejection); three padding argument/output protection cases; 32 exact BED comparisons; eight BED safety checks; 15 multi-interval regressions; five exact original small GATK 26/14 cases. Format, Clippy with warnings denied and release build passed. Cargo files unchanged; no dependency/licence changes or imported external code.
+
+Remaining: exclusion/intersection rules and exclusion padding; unsupported interval/index formats; full index/data identity checks and indexed seeking. Per-file resource limits are unchanged; there is no aggregate multi-file budget. No external blockers, other-project changes or remote repository changes.
+
+Evidence: padding-differential-results.json, padding-safety-results.json, expanded bed-differential-results.json; fixtures in tests/padding-cases.json and tests/bed-cases.json.
+
+---
+
+# Milestone 8 — local BED interval files — 2026-11-18
+
+-L/--intervals now accepts local uncompressed UTF-8 .bed files with 3–6 columns, zero-based/end-exclusive conversion, comment/track/browser lines, and union with other BED files or literals. Each file is limited to 8 MiB and 100,000 intervals. Empty BED contributes no intervals; with no other selection it counts all records like GATK, and explicitly explains that behavior on stderr.
+
+Validation passed: 21 unit tests; 22 exact official BED comparisons including ordinary VCF/linear IDX and BGZF/TBI; eight Rust-specific unsupported/corrupt/resource-limit output-protection cases; 15 literal/multi-interval regressions; five exact original small upstream cases (26/14); 12 existing interval rejection/output-protection checks. Format, Clippy with warnings denied and release build passed. No dependency or license-scope changes; all new fixtures and implementation are newly authored.
+
+Still unsupported: compressed BED, BED7–12 block semantics, other interval-file formats, remote sources, non-union interval rules. Optional BED name/score/strand metadata is ignored rather than fully validated. There is no global multi-file resource budget. All previous full-scan, partial index/data consistency, unsupported index-type and malformed-VCF restrictions remain in effect. No external blockers and no changes to other projects or remote repositories.
+
+Evidence: bed-differential-results.json, bed-safety-results.json, tests/bed-cases.json; reproduction commands and scope in tests/README.md and COMPATIBILITY.md.
+
+---
+
+# Milestone 7 — plain VCF linear indices and partial consistency checks — 2026-11-18
+
+Plain VCF interval unions/whole-contig selections now support adjacent TIDX v3 type-1 linear .idx files. The bounded parser validates structure, block monotonicity/file bounds and indexed file size. A full scan checks per-contig record totals against index metadata before publishing output. Nonempty MD5, nonzero flags, legacy blocks and other index types/versions are explicitly rejected. The automatic GATK index builder can choose interval-tree indices; those remain unsupported.
+
+Original small upstream cases now all match: VCF/BGZF/dictionary inputs return 26; original dictionary plain VCF with -L 1 returns 14; the BGZF conversion also returns 14. All output files are digit-only, without newline.
+
+Validation passed: 19 unit tests; nine new plain-index expectation cases (six exact, two stricter consistency rejections, one unsupported index type); output preservation on every Rust failure; same-size/same-count changed-content scan/disclosure check; five exact upstream small cases; 49 existing count regressions; 15 multi-interval BGZF comparisons; 12 interval rejection/protection checks. Format, Clippy with warnings denied and release build passed. No dependency changes.
+
+Limits: partial metadata consistency is not content identity. Equal-size/equal-count changes and plausible but wrong offsets can pass; actual counts come from the full data scan, not index seeking. Paths/timestamps are deliberately not binding. BGZF/TBI remains structurally checked without equivalent data-association checks. Indexed seeking, interval-tree/other Tribble variants, CSI and complete malformed-input parity remain open. Source-format references carry LGPL-2.1; URLs/hashes and scoped provenance are documented, with no upstream implementation copied or redistributed. No external blockers, other-project edits or remote changes.
+
+Evidence: plain-interval-differential-results.json, plain-scan-semantics-results.json, upstream-countvariants-results.json and tribble-format-sources.json.
+
+---
+
+# Milestone 6 — interval unions and upstream small fixtures — 2026-11-18
+
+Repeated -L/--intervals now selects a normalized union, with no double counting when one record intersects several ranges. Real duplicate records count separately. Whole-contig shorthand (-L 1) works in BGZF/TBI scan mode; all original members are validated so merging cannot hide an invalid explicit range. Each interval invocation discloses full scanning and the absence of index/data offset validation on stderr.
+
+Validation passed: 18 unit tests including exhaustive comparison of normalized union versus a naive union; 15 new exact official multi/whole-contig cases; 12 existing exact single-interval comparisons; 12 multi-interval rejection/output-preservation checks; a stale-index full-scan count/disclosure check; 49 original count-boundary regressions. Format, Clippy with warnings denied and release build passed. No dependency changes.
+
+Supplemental original upstream coverage: plain VCF, BGZF and dictionary VCF each return 26 with exact digit-only output files. Original dictionary plain VCF with -L 1 remains explicitly unsupported (Rust exit 2; official count 14). Converting that same dictionary data to BGZF with a newly generated official TBI yields exact count 14 in both. Report: five expectation checks, four exact and one explicit unsupported case, not five parity passes. Small fixture hashes/provenance recorded; contents remain ignored and undistributed. Large dbSNP case not run.
+
+Remaining: plain-VCF/Tribble interval path, interval files, intersection/exclusion/padding options, indexed seeking, index/data consistency detection, full malformed-input parity. Scanning prevents stale offsets from changing the scan count but does not detect all stale indices. No external blockers; no other project or remote repository changes.
+
+Evidence: multi-interval-differential-results.json, multi-interval-safety-results.json, upstream-countvariants-results.json; instructions and licence scope are in tests/README.md and DEPENDENCIES-AND-LICENSES.md.
+
+---
+
+# Milestone 5 — single interval scans — 2026-11-18
+
+Added one -L/--intervals contig:start-end on standard BGZF plus TBI. Closed-coordinate overlap includes deletion REF spans and INFO/END blocks. Intervals are checked against simple positive-length VCF contig dictionaries. Counting performs a complete scan, so it does not trust index chunk offsets for results; it does not provide indexed random access.
+
+Explicitly rejected: multi-interval arguments, interval files and shorthand, plain/ordinary gzip interval input, combining -L with the unindexed extension, unsupported/missing/duplicate contig metadata, duplicate END and records outside dictionary bounds. Full scanning may reject malformed records outside the selected interval; upstream index seeking may not visit them. This stricter behavior and other remaining parser limits are documented.
+
+Validation passed: 15 unit tests; 12 new exact official interval comparisons; 12 new Rust-specific rejection/output-preservation tests; 49 existing counter differential cases; 12 exact default compressed comparisons plus extension checks; seven index checks (five exact/two documented stricter) plus extensions; eight compressed-output protection checks. Format, Clippy with warnings denied, release build and diff whitespace checks passed. Cargo.toml and Cargo.lock unchanged; no new dependency or third-party code imported.
+
+Remaining: interval files/multiple ranges and standard interval set options; indexed seeking; index/data consistency; complete dictionary/header, genotype and allele semantics; broader damaged-input parity. Valid tested data produces reference-matching counts, but finite tests do not establish general GATK compatibility. No external blockers and no changes to other projects or remote repositories.
+
+Evidence: interval-differential-results.json and interval-safety-results.json. Commands, supported syntax and failure behavior: tests/README.md and COMPATIBILITY.md.
+
+---
+
+# Milestone 4 — default index compatibility — 2026-11-18
+
+Default compressed CountVariants now requires an adjacent readable TBI and validates its gzip integrity and standard VCF table structure. Missing index returns 2; tested malformed index returns 3. Bounded first-member preflight matches the tested small-file compressed error precedence. The previous six compressed-default differences are resolved: all 12 compressed default cases now match the fixed GATK oracle exactly.
+
+The former unindexed behavior requires explicit --rust-allow-unindexed-compressed, which bypasses index requirements and validation. Extension behavior is tested separately on 12 compressed and seven index cases. It is not a GATK argument.
+
+Validation: 13 unit tests; 49 existing official differential cases; 12 exact compressed default comparisons; seven index expectation checks (five exact, two explicitly stricter rejections for empty/bad-CRC indices); eight compressed-error output preservation checks. Index failures also preserve existing output. All passed. Format, Clippy with warnings denied, release build and diff whitespace checks passed. Cargo dependencies and license obligations are unchanged; the TBI parser is newly authored from the format specification.
+
+Remaining: no interval queries or indexed random access; no index/data freshness or virtual-offset consistency checks; no CSI/Tribble; no complete HTSJDK initialization/error parity. TBI decompressed data is capped at 64 MiB. The tested upstream accepts empty/bad-CRC indices whereas Rust rejects them; this remains an intentional stricter validation difference, not exact compatibility. No external blockers; other projects and remote repositories unchanged.
+
+Evidence: compressed-differential-results.json, index-differential-results.json, compressed-output-safety-results.json. Reproduction and limits are in tests/README.md and COMPATIBILITY.md.
+
+---
+
+# Milestone 3 — compressed VCF — 2026-11-18
+
+Implemented streaming gzip/multimember gzip and sequential BGZF CountVariants, with CRC/ISIZE trailer checks through EOF before output. flate2 1.1.11 uses its pure Rust backend; six external crates are locked, with license texts and hashes retained. Upstream GATK remains pinned to 4.7.0.0.
+
+Validation: 10/10 unit tests; 49/49 existing official differential cases; 12/12 compressed per-engine expectation checks (6 exact matches, 5 explicitly documented unindexed-reading extensions, 1 trailing-junk error-code difference); 4/4 existing-output preservation checks. Three indexed BGZF comparisons match exactly, including 10,000 records and cross-block records. Format, Clippy with warnings denied, release build and diff whitespace checks passed.
+
+Important compatibility boundary: GATK requires an index for .vcf.gz by default; Rust reads sequentially without consulting an index. This is an intentional extension, not full compressed-engine parity. BGZF BSIZE/virtual offsets, index validation, interval queries, BCF and resource budgets remain unimplemented. Dependency review is not an advisory/security scan. No external resource blockers remain for this stage; no other project or remote repository was changed.
+
+Evidence: compressed-differential-results.json, compressed-output-safety-results.json, rust-dependencies.json; reproduction commands are in tests/README.md.
+
+---
+
+# Milestone 2 — parser boundaries — 2026-11-18
+
+Completed and validated: reject invalid REF/ALT and duplicate concrete alleles (including REF); validate INFO/END integer range and END >= POS; match tested upstream QUAL sentinel/nonfinite acceptance; use upstream exit 3 for tested malformed record errors. No external Cargo dependencies were added; upstream hashes and license scope are unchanged.
+
+Evidence: 8/8 unit tests and 49/49 official differential cases passed, including 32 newly authored boundary fixtures. cargo fmt --check, Clippy with warnings denied, release build and git diff --check passed. Differential tests now compare fresh output-file bytes/presence for failures as well as successes. Fixed expected codes additionally guard the boundary fixtures. See differential-results.json and tests/boundary-cases.json.
+
+Remaining: gzip/BGZF, interval/index support, other commands, complete HTSJDK ALT/INFO/FORMAT/genotype semantics, lexical numeric edge cases, exact diagnostic messages, existing-output/I/O side effects and complete dependency license mapping. No external resources blocked this milestone. The next useful step is audited compressed input and interval infrastructure, with further parser cases alongside it.
+
+---
+
+# Milestone 1 — 2026-11-18
+
+Completed: isolated Rust project; GATK 4.7.0.0 pinned by commit and binary/archive hashes; 308-command public runtime inventory; initial dependency/license review with original embedded notices; independent streaming CountVariants implementation; local release executable; reproducible differential test runner.
+
+Validation: cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; 6/6 unit tests passed; 17/17 official GATK differential cases passed after correcting stdout and exit-code differences. Release binary smoke test returned the expected count. Detailed results: differential-results.json. Environment: Rust/Cargo 1.100.0; Java 21 (upstream tests its Java build on Java 17).
+
+This milestone is a tested functional slice, not a complete rewrite. Only CountVariants local uncompressed VCF subset is implemented. Compression, intervals, full parser parity, other tools and full dependency license mapping remain open. No remote git repository was created and no existing project was changed. There is no perpetual background worker; this is a saved, runnable project checkpoint.
+
+Next actionable milestone: expand parser/error/VCF-version coverage and adopt an audited BGZF/VCF/index implementation, then add interval traversal with oracle tests. See COMPATIBILITY.md for the broader sequence.

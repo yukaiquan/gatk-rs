@@ -1,0 +1,194 @@
+[
+  {
+    "name": "boundary_0_vcf40",
+    "vcf": "##fileformat=VCFv4.0\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t.\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_1_vcf41",
+    "vcf": "##fileformat=VCFv4.1\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t.\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_2_f1_0",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t0\t.\tA\tC\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_3_f1_-1",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t-1\t.\tA\tC\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_4_f1_2147483648",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t2147483648\t.\tA\tC\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_5_f3_.",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\t.\tC\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_6_f3_X",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tX\tC\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_7_f3_a",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\ta\tC\t.\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_8_f4_X",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tX\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_9_f4_*",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t*\t.\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_10_f4_A",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tA\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_11_f5_-1",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-1\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_12_f5_NaN",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\tNaN\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_13_f5_Infinity",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\tInfinity\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_14_f7_END=0",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t.\tPASS\tEND=0\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_15_f7_END=abc",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t.\tPASS\tEND=abc\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_16_truncated",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_17_duplicate_sample",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS\tS\n1\t1\t.\tA\tC\t.\tPASS\t.\tGT\t0/1\t0/1\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_18_f4_C,C",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,C\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_19_f4_c,C",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tc,C\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_20_f4_a",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\ta\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_21_f4_<DEL>",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t<DEL>\t.\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_22_f4_A]2:10]",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tA]2:10]\t.\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_23_f4_<",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t<\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_24_f4_.",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t.\t.\tPASS\t.\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_25_f4_,C",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t,C\t.\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_26_f5_-2",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-2\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_27_f5_-0.1",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-0.1\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_28_f5_-Infinity",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t-Infinity\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_29_f5_abc",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\tabc\tPASS\t.\n",
+    "expected_exit": 3,
+    "expected_count": null
+  },
+  {
+    "name": "boundary_30_f7_END=1",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t.\tPASS\tEND=1\n",
+    "expected_exit": 0,
+    "expected_count": 1
+  },
+  {
+    "name": "boundary_31_f7_END=2147483648",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000000>\n##FILTER=<ID=LowQual,Description=\"Low quality\">\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC\t.\tPASS\tEND=2147483648\n",
+    "expected_exit": 3,
+    "expected_count": null
+  }
+]

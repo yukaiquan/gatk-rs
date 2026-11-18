@@ -1,0 +1,257 @@
+[
+  {
+    "case": "partial",
+    "args": [
+      "-L",
+      "1:20-24",
+      "-XL",
+      "1:22-22"
+    ],
+    "positions": [
+      20
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "full",
+    "args": [
+      "-L",
+      "1:20-24",
+      "-XL",
+      "1:20-24"
+    ],
+    "positions": [],
+    "exit": 1,
+    "plain": true
+  },
+  {
+    "case": "only",
+    "args": [
+      "-XL",
+      "1"
+    ],
+    "positions": [
+      10
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "all",
+    "args": [
+      "-XL",
+      "1",
+      "-XL",
+      "2"
+    ],
+    "positions": [],
+    "exit": 1,
+    "plain": false
+  },
+  {
+    "case": "point",
+    "args": [
+      "-XL",
+      "1:10-10"
+    ],
+    "positions": [
+      20,
+      30,
+      50,
+      10
+    ],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "end_partial",
+    "args": [
+      "-L",
+      "1:30-40",
+      "-XL",
+      "1:30-35"
+    ],
+    "positions": [
+      30
+    ],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "empty_records",
+    "args": [
+      "-L",
+      "1:20-25",
+      "-XL",
+      "1:20-24"
+    ],
+    "positions": [],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "include_padding",
+    "args": [
+      "-L",
+      "1:25-25",
+      "-ip",
+      "1",
+      "-XL",
+      "1:24-24"
+    ],
+    "positions": [],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "exclude_padding",
+    "args": [
+      "-L",
+      "1",
+      "-XL",
+      "1:11-11",
+      "-ixp",
+      "1"
+    ],
+    "positions": [
+      20,
+      30,
+      50
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "negative_exclude_padding",
+    "args": [
+      "-L",
+      "1",
+      "-XL",
+      "1:10-10",
+      "-ixp",
+      "-1"
+    ],
+    "positions": [
+      20,
+      30,
+      50
+    ],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "long_flags",
+    "args": [
+      "--intervals",
+      "1",
+      "--exclude-intervals",
+      "1:11-11",
+      "--interval-exclusion-padding",
+      "1"
+    ],
+    "positions": [
+      20,
+      30,
+      50
+    ],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "bed",
+    "args": [
+      "-XL",
+      "{bed}"
+    ],
+    "positions": [
+      10,
+      50,
+      10
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "empty_bed",
+    "args": [
+      "-XL",
+      "{empty}"
+    ],
+    "positions": [
+      10,
+      20,
+      30,
+      50,
+      10
+    ],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "padding_alone",
+    "args": [
+      "-ixp",
+      "10"
+    ],
+    "positions": [
+      10,
+      20,
+      30,
+      50,
+      10
+    ],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "overlapping_exclusions",
+    "args": [
+      "-L",
+      "1",
+      "-XL",
+      "1:10-22",
+      "-XL",
+      "1:21-40"
+    ],
+    "positions": [
+      50
+    ],
+    "exit": 0,
+    "plain": false
+  },
+  {
+    "case": "unknown",
+    "args": [
+      "-XL",
+      "3"
+    ],
+    "positions": [],
+    "exit": 2,
+    "plain": false
+  },
+  {
+    "case": "reverse",
+    "args": [
+      "-XL",
+      "1:20-10"
+    ],
+    "positions": [],
+    "exit": 2,
+    "plain": false
+  },
+  {
+    "case": "duplicate_padding",
+    "args": [
+      "-XL",
+      "1",
+      "-ixp",
+      "1",
+      "-ixp",
+      "2"
+    ],
+    "positions": [],
+    "exit": 1,
+    "plain": false
+  }
+]

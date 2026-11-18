@@ -1,0 +1,39 @@
+[
+  {
+    "case": "boundary_5_f3_.",
+    "initial_result": {
+      "case": "boundary_5_f3_.",
+      "pass": false,
+      "results": [
+        {
+          "engine": "gatk",
+          "exit": 3,
+          "stdout": "[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_agent/614 because it is locked by another process (errno = 11)\n",
+          "output_hex": null
+        },
+        {
+          "engine": "rust",
+          "exit": 3,
+          "stdout": "",
+          "output_hex": null
+        }
+      ]
+    },
+    "retry_results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "pass": true,
+    "reason": "Official JVM stdout contained a perfdata lock warning from concurrent JVM startup; no application exit/output mismatch. Retried once with no concurrent oracle processes."
+  }
+]

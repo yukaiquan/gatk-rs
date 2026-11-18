@@ -1,0 +1,542 @@
+[
+  {
+    "case": "basic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "no_reference",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N GT ?! \nchr1 14 N TG ?\" \nchr1 15 N C 5 \nchr1 16 A A I \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N GT ?! \nchr1 14 N TG ?\" \nchr1 15 N C 5 \nchr1 16 A A I \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "ties",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N AN ?? \nchr1 12 N CN ?? \nchr1 13 N GN ?? \nchr1 14 N TN ?? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N AN ?? \nchr1 12 N CN ?? \nchr1 13 N GN ?? \nchr1 14 N TN ?? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "reverse",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N T ? \nchr1 12 N G ? \nchr1 13 N C ? \nchr1 14 N A ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N T ? \nchr1 12 N G ? \nchr1 13 N C ? \nchr1 14 N A ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "insertion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "deletion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N   \nchr1 14 N   \nchr1 15 N G ? \nchr1 16 A T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N   \nchr1 14 N   \nchr1 15 N G ? \nchr1 16 A T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "deletion_with_base",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N A ? \nchr1 14 N C ? \nchr1 15 N GG ?? \nchr1 16 A TT ?? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N A ? \nchr1 14 N C ? \nchr1 15 N GG ?? \nchr1 16 A TT ?? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "soft_clip",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N C ? \nchr1 12 N G ? \nchr1 13 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N C ? \nchr1 12 N G ? \nchr1 13 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "hard_pad",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "equal_mismatch",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "ambiguous",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N = ? \nchr1 12 N N ? \nchr1 13 N R ? \nchr1 14 N Y ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N = ? \nchr1 12 N N ? \nchr1 13 N R ? \nchr1 14 N Y ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "filters",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_qualities",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_rg",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "skip_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "forward_adapter",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "reverse_adapter",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 13 N G ? \nchr1 14 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 13 N G ? \nchr1 14 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "large_insert",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "negative_forward_insert",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "leading_insertion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N C ? \nchr1 12 N G ? \nchr1 13 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N C ? \nchr1 12 N G ? \nchr1 13 N T ? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "leading_deletion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "classification": "protected_error_output_difference",
+    "pass": true
+  },
+  {
+    "case": "trailing_deletion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \nchr1 13 N G ? \nchr1 14 N T ? \nchr1 15 N   \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "classification": "protected_error_output_difference",
+    "pass": true
+  },
+  {
+    "case": "two_read_groups",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N AA ?? \nchr1 12 N CC ?? \nchr1 13 N GG ?? \nchr1 14 N TT ?? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N AA ?? \nchr1 12 N CC ?? \nchr1 13 N GG ?? \nchr1 14 N TT ?? \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "soft_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "quality_extremes",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ! \nchr1 12 N C \" \nchr1 13 N G } \nchr1 14 N T ~ \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ! \nchr1 12 N C \" \nchr1 13 N G } \nchr1 14 N T ~ \n"
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

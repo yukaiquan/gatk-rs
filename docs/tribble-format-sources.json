@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://github.com/samtools/htsjdk/blob/5.0.0/src/main/java/htsjdk/tribble/index/AbstractIndex.java",
+    "sha256": "1672e458aaa7b67ee862b851296f5e4eff9f274adef7ce1908f398e26c4911a3",
+    "observed_license_header": "LGPL-2.1 (read for serialized field layout; source not included in this repository)"
+  },
+  {
+    "url": "https://github.com/samtools/htsjdk/blob/5.0.0/src/main/java/htsjdk/tribble/index/linear/LinearIndex.java",
+    "sha256": "29c8b398bb8321b7dd8903ebfbee22ad6596106146e853f709161210ea617fa1",
+    "observed_license_header": "LGPL-2.1 (read for serialized field layout; source not included in this repository)"
+  }
+]

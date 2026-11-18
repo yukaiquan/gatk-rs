@@ -1,0 +1,1066 @@
+[
+  {
+    "case": "bgzf_overlap_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_overlap_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_same_record_disjoint_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_same_record_disjoint_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_touching_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_touching_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_different_contigs_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_different_contigs_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_padding_before_intersection_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "0"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "0"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_padding_before_intersection_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_file_group_union_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_file_group_union_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_empty_neutral_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_empty_neutral_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_exclusions_union_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_exclusions_union_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_all_removed_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_all_removed_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_single_alias_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_single_alias_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_union_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_union_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n50\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n50\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_three_groups_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_three_groups_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_invalid_rule_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_invalid_rule_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_invalid_member_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_invalid_member_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_overlap_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_overlap_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_same_record_disjoint_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_same_record_disjoint_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_touching_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_touching_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_different_contigs_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_different_contigs_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_padding_before_intersection_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "0"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "0"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_padding_before_intersection_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_file_group_union_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_file_group_union_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_empty_neutral_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_empty_neutral_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_exclusions_union_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_exclusions_union_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_all_removed_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_all_removed_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_single_alias_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output": "1"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_single_alias_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_union_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_union_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n50\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n50\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_three_groups_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_three_groups_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n"
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_invalid_rule_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_invalid_rule_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_invalid_member_CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_invalid_member_VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  }
+]

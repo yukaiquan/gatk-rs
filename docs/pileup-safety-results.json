@@ -1,0 +1,87 @@
+[
+  {
+    "case": "multi_sample",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "missing_sample",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "unknown_group",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "duplicate_group",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "unsorted",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "late_truncation",
+    "exit": 3,
+    "output_preserved": true
+  },
+  {
+    "case": "late_bad_ref",
+    "exit": 3,
+    "output_preserved": true
+  },
+  {
+    "case": "start_deletion",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "end_deletion",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "beyond_contig",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "late_crc",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "budget",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "dictionary_mismatch",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "reference_m5",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "exclude_interval_option",
+    "exit": 1,
+    "output_preserved": true
+  },
+  {
+    "case": "verbose_option",
+    "exit": 1,
+    "output_preserved": true
+  },
+  {
+    "case": "downsample_option",
+    "exit": 1,
+    "output_preserved": true
+  }
+]

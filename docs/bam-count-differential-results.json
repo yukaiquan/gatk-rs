@@ -1,0 +1,488 @@
+[
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "mapped",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "many",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "500",
+        "stdout": "Tool returned:\n500\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "500",
+        "stdout": "Tool returned:\n500\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "unmapped",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "duplicate",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "secondary",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "supplementary",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "qcfail",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "no_rg",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "unknown_rg",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "no_qualities",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "no_sequence",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "cigar_mismatch",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "skipped_region",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "insertion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "deletion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "soft_clip",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "hard_clip_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "equals_mismatch",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "beyond_reference_start",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "0",
+        "stdout": "Tool returned:\n0\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "beyond_reference_end",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "position_missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "ref_missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "split_members",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "4",
+        "stdout": "Tool returned:\n4\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "4",
+        "stdout": "Tool returned:\n4\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "aux_types",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "missing_header_rg",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "empty_embedded_member",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "2",
+        "stdout": "Tool returned:\n2\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "2",
+        "stdout": "Tool returned:\n2\n"
+      }
+    ],
+    "pass": true
+  }
+]

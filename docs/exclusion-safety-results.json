@@ -1,0 +1,20 @@
+[
+  {
+    "case": "count_no_index",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "table_no_index",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "unindexed_extension",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  }
+]

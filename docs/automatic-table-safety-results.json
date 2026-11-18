@@ -1,0 +1,38 @@
+[
+  {
+    "case": "header_at_limit",
+    "exit": 0,
+    "output_bytes": 52,
+    "pass": true
+  },
+  {
+    "case": "header_over_limit",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "duplicate_info",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "missing_header",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "missing_emd",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "late_bad_record",
+    "exit": 3,
+    "output_bytes": 9,
+    "pass": true
+  }
+]

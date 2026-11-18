@@ -1,0 +1,508 @@
+[
+  {
+    "case": "one",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "Bob",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "Bob",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "multi",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "Z\nA",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "Z\nA",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "repeat",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "no_rg",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": true,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "missing_sm",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "null",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "null",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "empty_sm",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "null",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "null",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "no_id",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": true,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "duplicate_id",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X\nY",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "X\nY",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "bad_body",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "url_encode",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a+b%2B%C3%A9%2F%7E*",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a+b%2B%C3%A9%2F%7E*",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "raw_special",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a b+\u00e9/~*",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a b+\u00e9/~*",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "long_args",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "duplicate_tag",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "null_encoded",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      }
+    ],
+    "exact_match": false,
+    "output_preserved": true,
+    "pass": true,
+    "classification": "failure_output_preservation_difference"
+  },
+  {
+    "case": "null_and_literal",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "null\nnull",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "null\nnull",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "unknown_option",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": true,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "missing_output",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "missing_input",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": true,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "crlf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "comments_program",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": false
+      }
+    ],
+    "exact_match": true,
+    "output_preserved": null,
+    "pass": true,
+    "classification": "exact"
+  },
+  {
+    "case": "strict_unknown_record",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      }
+    ],
+    "exact_match": false,
+    "output_preserved": true,
+    "pass": true,
+    "classification": "strict_header_rejection"
+  },
+  {
+    "case": "strict_missing_rg_id",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X",
+        "has_diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "has_diagnostic": true
+      }
+    ],
+    "exact_match": false,
+    "output_preserved": true,
+    "pass": true,
+    "classification": "strict_header_rejection"
+  }
+]

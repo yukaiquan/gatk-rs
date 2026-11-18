@@ -1,0 +1,12 @@
+{
+  "picard_tag": "3.5.0",
+  "picard_commit": "a53d7ebd975606b79ca0eaddb7bf93f555ec4db4",
+  "source_url": "https://raw.githubusercontent.com/broadinstitute/picard/a53d7ebd975606b79ca0eaddb7bf93f555ec4db4/src/main/java/picard/vcf/MakeVcfSampleNameMap.java",
+  "source_sha256": "465b781bc67c09ad507d091e1081c3a8183ccd3f585a5de4bd20a59ab8172b01",
+  "license": "MIT",
+  "license_url": "https://raw.githubusercontent.com/broadinstitute/picard/a53d7ebd975606b79ca0eaddb7bf93f555ec4db4/LICENSE.txt",
+  "license_sha256": "c9eea75fadb411cd47b06afe1fb5834afbafc350fcb5583d924ac3ea54640ec2",
+  "retained_license": "docs/third-party-notices/PICARD-3.5.0-LICENSE.txt",
+  "runtime_baseline": "GATK 4.7.0.0, SHA-pinned local JAR in upstream-lock.json",
+  "scope": "Command behavior reference only; independent Rust implementation and synthetic fixtures, no upstream implementation copied."
+}

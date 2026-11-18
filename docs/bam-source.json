@@ -1,0 +1,45 @@
+{
+  "implementation": "Independent Rust; no upstream source copied or linked; synthetic fixtures; existing flate2 dependency only",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/CountReads.java",
+      "sha256": "cfd09c75013a58402649fea3b5e4829505148ae5204d0f1362acaf67edd6e2ba",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/ReadWalker.java",
+      "sha256": "67fb6c0c421e0556c5de934bd11ed9c524b1951ce476e7296fff2c320bb5348c",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/filters/WellformedReadFilter.java",
+      "sha256": "2cd5ba4ac2560b2a4c2ca9bbba17e3b574b92c4463b6a6429922ddd9d70254d3",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/filters/ReadFilterLibrary.java",
+      "sha256": "64f022d191f30e7905e0426591a136e0f1fbe8a4d22f68db43ff6c70c3955f98",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/filters/AlignmentAgreesWithHeaderReadFilter.java",
+      "sha256": "7b9a72ea4b905ca5947259304e5ab459da547341af2be8f8db9a92b66f042679",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/read/ReadUtils.java",
+      "sha256": "6d24c39a8d06bc51ca33f308e5c5f0ddf7d411551112840b53c39ea6eed594b5",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/read/SAMRecordToGATKReadAdapter.java",
+      "sha256": "f0c90f18692a6c191587332e11096ba89a6ea276d759152bdb23f0125bfa23b8",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samtools/hts-specs/510c107ba89aa13113818c9e4fa3071283cb7f7b/SAMv1.tex",
+      "sha256": "5f1326a2298b37e9e6f375456189dfb5646a285dd0adf023c6a9344fd4fbc35a",
+      "license": "Not established: no LICENSE or declaration found in inspected specification/README; consulted for format facts only; not redistributed"
+    }
+  ]
+}

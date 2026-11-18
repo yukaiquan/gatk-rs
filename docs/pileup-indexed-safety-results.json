@@ -1,0 +1,86 @@
+[
+  {
+    "case": "missing_index",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "ambiguous_index",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_bai",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_csi",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "unknown_contig",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "out_of_bounds",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "reversed",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "missing_interval",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "empty_collection",
+    "exit": 3,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "exclude_unsupported",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "padding_unsupported",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "intersection_unsupported",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "unmapped_unsupported",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_csi_offset",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  }
+]

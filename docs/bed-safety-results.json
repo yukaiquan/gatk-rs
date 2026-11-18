@@ -1,0 +1,58 @@
+[
+  {
+    "case": "missing.bed",
+    "exit": 2,
+    "no_stdout": true,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "compressed.bed.gz",
+    "exit": 2,
+    "no_stdout": true,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "utf8.bed",
+    "exit": 2,
+    "no_stdout": true,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "blocks.bed",
+    "exit": 2,
+    "no_stdout": true,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "list.interval_list",
+    "exit": 3,
+    "no_stdout": true,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "late_error.bed",
+    "exit": 2,
+    "no_stdout": true,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "large.bed",
+    "exit": 2,
+    "no_stdout": true,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "many.bed",
+    "exit": 2,
+    "no_stdout": true,
+    "output_preserved": true,
+    "pass": true
+  }
+]

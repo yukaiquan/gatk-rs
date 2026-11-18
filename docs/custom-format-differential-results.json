@@ -1,0 +1,530 @@
+[
+  {
+    "case": "row_0",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "row_1",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n2\tNA\tNA\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n2\tNA\tNA\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "row_2",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "row_3",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n4\tNA\tNA\tNA\tNA\ta\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n4\tNA\tNA\tNA\tNA\ta\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "row_4",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n5\tNA\tNA\tNA\tNA\t\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n5\tNA\tNA\tNA\tNA\t\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "row_5",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n6\tNA\tNA\tNA\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n6\tNA\tNA\tNA\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "row_6",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n7\t\t\t\t\t\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n7\t\t\t\t\t\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "row_7",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n8\tNA\tNA\tNA\tNA\ta,b\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n8\tNA\tNA\tNA\tNA\ta,b\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "wide_matrix",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n2\tNA\tNA\tNA\tNA\tNA\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n4\tNA\tNA\tNA\tNA\ta\n5\tNA\tNA\tNA\tNA\t\n6\tNA\tNA\tNA\tNA\tNA\n7\t\t\t\t\t\n8\tNA\tNA\tNA\tNA\ta,b\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n2\tNA\tNA\tNA\tNA\tNA\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n4\tNA\tNA\tNA\tNA\ta\n5\tNA\tNA\tNA\tNA\t\n6\tNA\tNA\tNA\tNA\tNA\n7\t\t\t\t\t\n8\tNA\tNA\tNA\tNA\ta,b\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split_matrix",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n2\tNA\tNA\tNA\tNA\tNA\n2\tNA\tNA\tNA\tNA\tNA\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n4\tNA\tNA\tNA\tNA\ta\n4\tNA\tNA\tNA\tNA\ta\n5\tNA\tNA\tNA\tNA\t\n5\tNA\tNA\tNA\tNA\t\n6\tNA\tNA\tNA\tNA\tNA\n6\tNA\tNA\tNA\tNA\tNA\n7\t\t\t\t\t\n7\t\t\t\t\t\n8\tNA\tNA\tNA\tNA\ta,b\n8\tNA\tNA\tNA\tNA\ta,b\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n1\t0005\t02\t01,02,03,04\t0.10,0.20,0.70\ta,b\n2\tNA\tNA\tNA\tNA\tNA\n2\tNA\tNA\tNA\tNA\tNA\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n3\tx\t-2\tbroken\tNaN,Infinity,0\thello world\n4\tNA\tNA\tNA\tNA\ta\n4\tNA\tNA\tNA\tNA\ta\n5\tNA\tNA\tNA\tNA\t\n5\tNA\tNA\tNA\tNA\t\n6\tNA\tNA\tNA\tNA\tNA\n6\tNA\tNA\tNA\tNA\tNA\n7\t\t\t\t\t\n7\t\t\t\t\t\n8\tNA\tNA\tNA\tNA\ta,b\n8\tNA\tNA\tNA\tNA\ta,b\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_error",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "POS\ts.MIN_DP\ts.RGQ\ts.SB\ts.GP\ts.X\n",
+        "error": "A USER ERROR has occurred: Missing field MIN_DP in vc Unknown at [VC Unknown @ 1:2 Q. of type=SNP alleles=[A*, C, G] attr={} GT=[[s A*/C]] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing genotype field MIN_DP at 1:2"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "literal_na_emd",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\nNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\nNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "empty_emd",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\n\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\n\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "case_sensitive",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.x\nNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.x\nNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "duplicate_request",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\ts.X\na,b\ta,b\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\ts.X\na,b\ta,b\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "custom_names",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.caller.tag\ts.foo-bar\ts.ZZ_1\nraw\tword\t007\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.caller.tag\ts.foo-bar\ts.ZZ_1\nraw\tword\t007\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "special_and_raw",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GQ\ts.MIN_DP\ts.GQX\n3\t0001\t2.50\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.GQ\ts.MIN_DP\ts.GQX\n3\t0001\t2.50\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "info_not_format",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "X\ts.X\nsite\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "X\ts.X\nsite\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "large_integer_raw",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.MIN_DP\n2147483648\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.MIN_DP\n2147483648\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bad_gt_order",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.X\n",
+        "error": "htsjdk.tribble.TribbleException: The provided VCF file is malformed at approximately line number 9: Saw GT field at position 1, but it must be at the first position for genotypes when present"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: GT must be the first FORMAT field"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "extra_sample_values",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "s.X\n",
+        "error": "htsjdk.tribble.TribbleException: The provided VCF file is malformed at approximately line number 9: There are too many keys for the sample s, keys = GT:X\t0/1:a:b, values = 1"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: too many genotype values"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "filtered_invalid",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "multi",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.X\tz.X\na,2\tz,1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.X\tz.X\na,2\tz,1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "molten_split",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\ta\tX\ta,2\n1\tz\tX\tz,1\n1\ta\tX\ta,2\n1\tz\tX\tz,1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\ta\tX\ta,2\n1\tz\tX\tz,1\n1\ta\tX\ta,2\n1\tz\tX\tz,1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

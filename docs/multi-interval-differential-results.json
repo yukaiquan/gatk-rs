@@ -1,0 +1,333 @@
+[
+  {
+    "case": "deletion_bridge",
+    "regions": [
+      "1:20-20",
+      "1:24-24"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "end_bridge",
+    "regions": [
+      "1:30-31",
+      "1:39-40"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "overlap",
+    "regions": [
+      "1:10-20",
+      "1:20-30"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n3\n",
+        "output_hex": "33"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n3\n",
+        "output_hex": "33"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "repeat",
+    "regions": [
+      "1:10-10",
+      "1:10-10"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "two_contigs",
+    "regions": [
+      "2:10-10",
+      "1:10-10"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "adjacent",
+    "regions": [
+      "1:1-10",
+      "1:11-20"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "nested",
+    "regions": [
+      "1:1-30",
+      "1:20-24"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n3\n",
+        "output_hex": "33"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n3\n",
+        "output_hex": "33"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "unsorted",
+    "regions": [
+      "1:50-50",
+      "1:10-10",
+      "1:20-24"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n3\n",
+        "output_hex": "33"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n3\n",
+        "output_hex": "33"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "empty_union",
+    "regions": [
+      "1:11-19",
+      "2:20-25"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output_hex": "30"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output_hex": "30"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "unknown_member",
+    "regions": [
+      "1:10-10",
+      "3:1-10"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "invalid_member",
+    "regions": [
+      "1:10-10",
+      "1:20-10"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "duplicate_records",
+    "regions": [
+      "1:10-10",
+      "1:10-10"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "whole_contigs",
+    "regions": [
+      "1",
+      "2"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "whole_nested",
+    "regions": [
+      "1",
+      "1:20-24"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output_hex": "34"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n4\n",
+        "output_hex": "34"
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "whole_invalid_member",
+    "regions": [
+      "1",
+      "1:90-101"
+    ],
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "pass": true
+  }
+]

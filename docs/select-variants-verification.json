@@ -1,0 +1,39 @@
+{
+  "baseline": "GATK 4.7.0.0",
+  "date": "2026-11-18",
+  "scope": "45 new exact-record comparisons with explicit header differences; 20 safety checks; four existing VCF regression runners; 41 Rust unit tests; fmt, clippy -D warnings and release build. Historical 108-runner full audit predates this implementation and was not rerun in this stage.",
+  "files": {
+    "src/bam.rs": "ebe80ecf2735716741b926b28e4d691a54aae9ce7d4ac30f0383e5fbaf66e416",
+    "src/bam_index.rs": "14d27132e772616dfe55d6a37f26254171060cdd49a3a7d21cb250072f9e033b",
+    "src/count_reads.rs": "5eda596bd3835d573bae49fcbdf0672e4921e5a1a5b040533d0dd9eb79198915",
+    "src/fasta_maker.rs": "60f7c1fc89f448bdc8a94dcd2b3424effb977bc83f7f12bd7dffd206be9a8b54",
+    "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
+    "src/interval.rs": "3cd062a62e01f268fcc2213c53bf4283c971a5198cc60dbf146d0c355dbd8423",
+    "src/main.rs": "005c573b0dcf8eca11eea9fcd554fbacfaa5d98ff0297e6a1007e337820259b9",
+    "src/pileup.rs": "904b6308bca56241f0aa75a47f1533112bbfb0b0d4b95490fdf11635ef0db959",
+    "src/quality.rs": "e698178a7518e17e71207d7d93bd450061b9d3cdcf17f8caed47d4e079bbc9e4",
+    "src/read_filters.rs": "bf4fc01630272dd3dfc332936af1154b67e6300bf39ab6fbe71819540b1711dc",
+    "src/reference.rs": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+    "src/sam_sample.rs": "70442eade30fb82bc268fa174d9c73f513377b14676769b6c3b6a06f8f266c82",
+    "src/sample_map.rs": "a8aeb3539ed0de7cc6ba1612eefd3bf1d2b674ae51dc55d57fe8e3807f4f598d",
+    "src/select_variants.rs": "765ec8282677b477fe7582b318fed4770b6718ebf9d8d0c80c19a7155ca7abdc",
+    "src/tabix.rs": "9f348fc74b155ef65f40e49cb52488139f2032641fc7079d1143e95351292259",
+    "src/table.rs": "ce9b9ce970135c3ce4e5536ae6b87d5d76b225ba0de1a133e2753bc5048a2ca8",
+    "src/tribble.rs": "e124703a3ca26a6c50faed5e466278ea6faae4779dd86266d242a848d8c47592",
+    "src/variant_properties.rs": "38408a5e5a3fb397ace474800bd7e429c968cbdbf59b49c637e978ec26588d4a",
+    "src/vcf_input.rs": "3d5bc3f72498efb7a6e316b009b5fa7d22fdf8191ef362aaba91b783596a1803",
+    "Cargo.toml": "d57890f41406f0020922cedd2316d838875ee6a1b5f0291643de9b4deb76a4ec",
+    "Cargo.lock": "393755b63c8f8ce948f98eb1ed3f4b311ba672a35441a2b550eb237d8cb25fa0",
+    "scripts/select_variants_differential.py": "83a03e194e32f885d14ff9ba17740e2d16addda47cc70aa6c900bedaf804af07",
+    "scripts/select_variants_safety.py": "632429a523971915dde0a8082f00fc16701cf6520c51f2d431a50140efed166f",
+    "scripts/differential.py": "1a576feb339d99ed509201ba674d55f4df75b6b572f7554006b653605715a8d7",
+    "scripts/compressed_differential.py": "5272fb8c66fabb75c9eb4811ef769bdf301e011d3af4e671770d100fb15c4029",
+    "scripts/variant_properties_differential.py": "198c1e3cc339c8deeed214d5abc9e1f2a489827956616d685b9cfd514b156b9e",
+    "scripts/table_differential.py": "573cdafb9d9fddc9f852bb9d7b4de3f35cd03ef9d92c3b23a916a2894f006f5b"
+  },
+  "reports": {
+    "select-variants-differential-results.json": "2896f2b76bf0ea7bae3d2d4656817085545bb9d7cca27b374d4bcf4b083cc1b6",
+    "select-variants-safety-results.json": "4a94fc1e7a3a173733c8a70623a7a8b24db4cee1bc2d5840157aab59b9901c6c",
+    "select-variants-regression-results.json": "98d47735851c6c7e46cc66fc3b415c15641c5fdbcaa115d72d13d1a1303c63a8"
+  }
+}

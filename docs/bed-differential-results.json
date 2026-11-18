@@ -1,0 +1,642 @@
+[
+  {
+    "case": "point",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "left_excluded",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output_hex": "30"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output_hex": "30"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "deletion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "block",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n5\n",
+        "output_hex": "35"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "zero_width",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "negative",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "reverse",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "unknown",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "extra",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "comments",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad_number",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "outside",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "crlf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "space",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "end_bridge",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "mixed_literal",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "empty_plus_literal",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "two_files",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_point",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_deletion",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_bad_score",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_missing_score",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_negative_score",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_large_score",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_nan_score",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_decimal_score",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_bad_strand",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_dot_strand",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_long_strand",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n1\n",
+        "output_hex": "31"
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "metadata_empty_start",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "empty_behavior_disclosed": true,
+    "failure_output_preserved": true,
+    "pass": true
+  }
+]

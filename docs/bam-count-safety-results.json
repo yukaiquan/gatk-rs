@@ -1,0 +1,142 @@
+[
+  {
+    "case": "short_record_size",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "huge_record_size",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "negative_size",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "truncated_size",
+    "exit": 3,
+    "output_preserved": true
+  },
+  {
+    "case": "truncated_record",
+    "exit": 3,
+    "output_preserved": true
+  },
+  {
+    "case": "late_record_error",
+    "exit": 3,
+    "output_preserved": true
+  },
+  {
+    "case": "bad_ref",
+    "exit": 3,
+    "output_preserved": true
+  },
+  {
+    "case": "bad_pos",
+    "exit": 3,
+    "output_preserved": true
+  },
+  {
+    "case": "invalid_cigar",
+    "exit": 3,
+    "output_preserved": true
+  },
+  {
+    "case": "zero_cigar",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "quality_mixed_missing",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "quality_range",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "duplicate_aux",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "wrong_rg_type",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "long_cigar",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "unterminated_aux",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "bad_hex",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "array_overrun",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "array_negative",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "array_type",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "unknown_aux_type",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "trailing_compressed_garbage",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "late_crc",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "exclude_interval",
+    "exit": 1,
+    "output_preserved": true
+  },
+  {
+    "case": "reference",
+    "exit": 1,
+    "output_preserved": true
+  },
+  {
+    "case": "disable_filter",
+    "exit": 1,
+    "output_preserved": true
+  },
+  {
+    "case": "duplicate_input",
+    "exit": 1,
+    "output_preserved": true
+  },
+  {
+    "case": "missing_value",
+    "exit": 1,
+    "output_preserved": true
+  }
+]

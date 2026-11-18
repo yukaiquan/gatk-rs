@@ -1,0 +1,350 @@
+[
+  {
+    "case": "gzip",
+    "input_sha256": "7e46c3bc354ccad8454b3273c97cc9955ef15db8a9352414a4cd95c2e0a2e8a8",
+    "expected_count": 2,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_empty_records",
+    "input_sha256": "862d8488b51d93d43d38ca410d1beeb8f385ac6c6ad655bb089b9dec8956d78a",
+    "expected_count": 0,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output_hex": "30"
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_members",
+    "input_sha256": "214a555aa7bb711158639b1cd37e17c1be2ad5e910b5fef77aebb5517fd217bd",
+    "expected_count": 2,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_split_record",
+    "input_sha256": "2e0783b06730406bee4513767daec67de7b0898cf41cc433a5e69aa16325f59f",
+    "expected_count": 2,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_no_eof",
+    "input_sha256": "01908228a11c5c7f464d5767e0a5b1a072d2e5664a0931329676b6952270f8ed",
+    "expected_count": 2,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_indexed",
+    "input_sha256": "2e0783b06730406bee4513767daec67de7b0898cf41cc433a5e69aa16325f59f",
+    "expected_count": 2,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_no_eof_indexed",
+    "input_sha256": "01908228a11c5c7f464d5767e0a5b1a072d2e5664a0931329676b6952270f8ed",
+    "expected_count": 2,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_bad_crc",
+    "input_sha256": "2a44e4b06b3694b29c91065dc23caa9845ea77952b207959514dbf965dcaa1c2",
+    "expected_count": null,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_truncated",
+    "input_sha256": "a042a0ca5181aacc6ffc697c4c183edd4ffff0e3ee4d601a60e9ada167cdce57",
+    "expected_count": null,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "gzip_trailing_junk",
+    "input_sha256": "54c007e939cd10ac80d5dda702ff8cd4ef25425522cd2f374e8ae8307a061964",
+    "expected_count": null,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_truncated",
+    "input_sha256": "c877afa274a348fbdde0795b3db9f7c1de812ca2087c178909aa9a2cb859a783",
+    "expected_count": null,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_large_indexed",
+    "input_sha256": "4f862d83cc184185da6e83cc54aaf7e6c6d92c2919afce2525b8e916f3610247",
+    "expected_count": 10000,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n10000\n",
+        "output_hex": "3130303030"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n10000\n",
+        "output_hex": "3130303030"
+      },
+      {
+        "engine": "rust_extension",
+        "exit": 0,
+        "stdout": "Tool returned:\n10000\n",
+        "output_hex": "3130303030"
+      }
+    ],
+    "exact_match": true,
+    "classification": "default_exact",
+    "extension_pass": true,
+    "pass": true
+  }
+]

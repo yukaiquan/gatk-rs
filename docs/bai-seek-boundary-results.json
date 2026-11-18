@@ -1,0 +1,18 @@
+{
+  "results": [
+    {
+      "engine": "gatk",
+      "exit": 0,
+      "stdout": "Tool returned:\n1\n",
+      "output": "1"
+    },
+    {
+      "engine": "rust",
+      "exit": 0,
+      "stdout": "Tool returned:\n1\n",
+      "output": "1"
+    }
+  ],
+  "full_scan_rejects_corruption": true,
+  "pass": true
+}

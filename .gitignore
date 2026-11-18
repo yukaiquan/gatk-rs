@@ -1,0 +1,7 @@
+/target/
+/.cargo/
+/.rustup/
+/upstream/
+/rustup-init.sh
+/tests/work/
+__pycache__/

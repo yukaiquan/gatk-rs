@@ -1,0 +1,209 @@
+[
+  {
+    "case": "unknown_type",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "preserved": true,
+        "error": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "same_exit_rust_preserves_output",
+    "pass": true
+  },
+  {
+    "case": "unknown_restriction",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "preserved": true,
+        "error": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "same_exit_rust_preserves_output",
+    "pass": true
+  },
+  {
+    "case": "bad_position",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "error": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "same_exit_rust_preserves_output",
+    "pass": true
+  },
+  {
+    "case": "bad_ref",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "error": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "same_exit_rust_preserves_output",
+    "pass": true
+  },
+  {
+    "case": "unsorted_samples",
+    "results": [
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "explicit_unsupported_scope",
+    "pass": true
+  },
+  {
+    "case": "breakend",
+    "results": [
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "explicit_unsupported_scope",
+    "pass": true
+  },
+  {
+    "case": "interval",
+    "results": [
+      {
+        "engine": "rust",
+        "exit": 1,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "explicit_unsupported_scope",
+    "pass": true
+  },
+  {
+    "case": "sample_selection",
+    "results": [
+      {
+        "engine": "rust",
+        "exit": 1,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "explicit_unsupported_scope",
+    "pass": true
+  },
+  {
+    "case": "index_enabled",
+    "results": [
+      {
+        "engine": "rust",
+        "exit": 1,
+        "preserved": true,
+        "error": true
+      }
+    ],
+    "classification": "explicit_unsupported_scope",
+    "pass": true
+  },
+  {
+    "case": "same_path",
+    "exit": 1,
+    "classification": "output_protection",
+    "pass": true
+  },
+  {
+    "case": "symlink",
+    "exit": 1,
+    "classification": "output_protection",
+    "pass": true
+  },
+  {
+    "case": "sidecar_idx",
+    "exit": 1,
+    "classification": "output_protection",
+    "pass": true
+  },
+  {
+    "case": "sidecar_csi",
+    "exit": 1,
+    "classification": "output_protection",
+    "pass": true
+  },
+  {
+    "case": "sidecar_tbi",
+    "exit": 1,
+    "classification": "output_protection",
+    "pass": true
+  },
+  {
+    "case": "compressed_output",
+    "exit": 1,
+    "classification": "output_protection",
+    "pass": true
+  },
+  {
+    "case": "publish_directory",
+    "exit": 2,
+    "classification": "output_protection",
+    "pass": true
+  },
+  {
+    "case": "missing_explicit_flags",
+    "exit": 1,
+    "classification": "output_protection",
+    "pass": true
+  },
+  {
+    "case": "output_limit",
+    "exit": 2,
+    "classification": "bounded_resource_or_corrupt_input_protection",
+    "pass": true
+  },
+  {
+    "case": "missing_index",
+    "exit": 2,
+    "classification": "bounded_resource_or_corrupt_input_protection",
+    "pass": true
+  },
+  {
+    "case": "bad_crc",
+    "exit": 3,
+    "classification": "bounded_resource_or_corrupt_input_protection",
+    "pass": true
+  }
+]

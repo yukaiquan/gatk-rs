@@ -1,0 +1,590 @@
+[
+  {
+    "case": "alleles_0",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t.\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_1",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tG\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n"
+  },
+  {
+    "case": "alleles_2",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tC\tT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nC\tT\tSNP\t0\t1\tfalse\n"
+  },
+  {
+    "case": "alleles_3",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tG\tT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nG\tT\tSNP\t0\t0\tfalse\n"
+  },
+  {
+    "case": "alleles_4",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tN\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tN\tSNP\t0\t0\tfalse\n"
+  },
+  {
+    "case": "alleles_5",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tN\tA\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nN\tA\tSNP\t0\t0\tfalse\n"
+  },
+  {
+    "case": "alleles_6",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tAT\tGC\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tGC\tMNP\t0\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_7",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tAT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tAT\tINDEL\t1\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_8",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tAT\tA\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tA\tINDEL\t-1\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_9",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tAT\tG\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tG\tINDEL\t-1\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_10",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,G\tSNP\t0\t-1\ttrue\n"
+  },
+  {
+    "case": "alleles_11",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,AT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,AT\tMIXED\t1\t-1\ttrue\n"
+  },
+  {
+    "case": "alleles_12",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t<DEL>\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_13",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tAT\t<DEL>\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_14",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t*\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t*\tSNP\t0\t0\tfalse\n"
+  },
+  {
+    "case": "alleles_15",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tAT\t*\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\t*\tINDEL\t-1\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_16",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,*\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tC,*\tSNP\t0\t-1\ttrue\n"
+  },
+  {
+    "case": "alleles_17",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t<NON_REF>\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\n"
+  },
+  {
+    "case": "alleles_18",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tAT\tA,ATG\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\n"
+  },
+  {
+    "case": "alleles_19",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tAT\tATG,A\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n"
+  },
+  {
+    "case": "matrix",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t.\t.\tPASS\t.\n1\t2\t.\tA\tG\t.\tPASS\t.\n1\t3\t.\tC\tT\t.\tPASS\t.\n1\t4\t.\tG\tT\t.\tPASS\t.\n1\t5\t.\tA\tN\t.\tPASS\t.\n1\t6\t.\tN\tA\t.\tPASS\t.\n1\t7\t.\tAT\tGC\t.\tPASS\t.\n1\t8\t.\tA\tAT\t.\tPASS\t.\n1\t9\t.\tAT\tA\t.\tPASS\t.\n1\t10\t.\tAT\tG\t.\tPASS\t.\n1\t11\t.\tA\tC,G\t.\tPASS\t.\n1\t12\t.\tA\tC,AT\t.\tPASS\t.\n1\t13\t.\tA\t<DEL>\t.\tPASS\t.\n1\t14\t.\tAT\t<DEL>\t.\tPASS\t.\n1\t15\t.\tA\t*\t.\tPASS\t.\n1\t16\t.\tAT\t*\t.\tPASS\t.\n1\t17\t.\tA\tC,*\t.\tPASS\t.\n1\t18\t.\tA\t<NON_REF>\t.\tPASS\t.\n1\t19\t.\tAT\tA,ATG\t.\tPASS\t.\n1\t20\t.\tAT\tATG,A\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC,G\tSNP\t0\t-1\ttrue\nA\tC,AT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC,*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n"
+  },
+  {
+    "case": "split",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t.\t.\tPASS\t.\n1\t2\t.\tA\tG\t.\tPASS\t.\n1\t3\t.\tC\tT\t.\tPASS\t.\n1\t4\t.\tG\tT\t.\tPASS\t.\n1\t5\t.\tA\tN\t.\tPASS\t.\n1\t6\t.\tN\tA\t.\tPASS\t.\n1\t7\t.\tAT\tGC\t.\tPASS\t.\n1\t8\t.\tA\tAT\t.\tPASS\t.\n1\t9\t.\tAT\tA\t.\tPASS\t.\n1\t10\t.\tAT\tG\t.\tPASS\t.\n1\t11\t.\tA\tC,G\t.\tPASS\t.\n1\t12\t.\tA\tC,AT\t.\tPASS\t.\n1\t13\t.\tA\t<DEL>\t.\tPASS\t.\n1\t14\t.\tAT\t<DEL>\t.\tPASS\t.\n1\t15\t.\tA\t*\t.\tPASS\t.\n1\t16\t.\tAT\t*\t.\tPASS\t.\n1\t17\t.\tA\tC,*\t.\tPASS\t.\n1\t18\t.\tA\t<NON_REF>\t.\tPASS\t.\n1\t19\t.\tAT\tA,ATG\t.\tPASS\t.\n1\t20\t.\tAT\tATG,A\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC",
+      "-SMA"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC\tSNP\t0\t-1\ttrue\nA\tG\tSNP\t0\t-1\ttrue\nA\tC\tMIXED\t1\t-1\ttrue\nA\tAT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC\tSNP\t0\t-1\ttrue\nA\t*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\ttrue\nAT\tATG\tINDEL\t-1\t-1\ttrue\nAT\tATG\tINDEL\t1\t-1\ttrue\nAT\tA\tINDEL\t1\t-1\ttrue\n"
+  },
+  {
+    "case": "split_molten",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t.\t.\tPASS\t.\n1\t2\t.\tA\tG\t.\tPASS\t.\n1\t3\t.\tC\tT\t.\tPASS\t.\n1\t4\t.\tG\tT\t.\tPASS\t.\n1\t5\t.\tA\tN\t.\tPASS\t.\n1\t6\t.\tN\tA\t.\tPASS\t.\n1\t7\t.\tAT\tGC\t.\tPASS\t.\n1\t8\t.\tA\tAT\t.\tPASS\t.\n1\t9\t.\tAT\tA\t.\tPASS\t.\n1\t10\t.\tAT\tG\t.\tPASS\t.\n1\t11\t.\tA\tC,G\t.\tPASS\t.\n1\t12\t.\tA\tC,AT\t.\tPASS\t.\n1\t13\t.\tA\t<DEL>\t.\tPASS\t.\n1\t14\t.\tAT\t<DEL>\t.\tPASS\t.\n1\t15\t.\tA\t*\t.\tPASS\t.\n1\t16\t.\tAT\t*\t.\tPASS\t.\n1\t17\t.\tA\tC,*\t.\tPASS\t.\n1\t18\t.\tA\t<NON_REF>\t.\tPASS\t.\n1\t19\t.\tAT\tA,ATG\t.\tPASS\t.\n1\t20\t.\tAT\tATG,A\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC",
+      "-SMA",
+      "--moltenize"
+    ],
+    "exit": 0,
+    "output": "RecordID\tSample\tVariable\tValue\n2\tsite\tREF\tA\n2\tsite\tALT\tG\n2\tsite\tTYPE\tSNP\n2\tsite\tEVENTLENGTH\t0\n2\tsite\tTRANSITION\t1\n2\tsite\tMULTI-ALLELIC\tfalse\n3\tsite\tREF\tC\n3\tsite\tALT\tT\n3\tsite\tTYPE\tSNP\n3\tsite\tEVENTLENGTH\t0\n3\tsite\tTRANSITION\t1\n3\tsite\tMULTI-ALLELIC\tfalse\n4\tsite\tREF\tG\n4\tsite\tALT\tT\n4\tsite\tTYPE\tSNP\n4\tsite\tEVENTLENGTH\t0\n4\tsite\tTRANSITION\t0\n4\tsite\tMULTI-ALLELIC\tfalse\n5\tsite\tREF\tA\n5\tsite\tALT\tN\n5\tsite\tTYPE\tSNP\n5\tsite\tEVENTLENGTH\t0\n5\tsite\tTRANSITION\t0\n5\tsite\tMULTI-ALLELIC\tfalse\n6\tsite\tREF\tN\n6\tsite\tALT\tA\n6\tsite\tTYPE\tSNP\n6\tsite\tEVENTLENGTH\t0\n6\tsite\tTRANSITION\t0\n6\tsite\tMULTI-ALLELIC\tfalse\n7\tsite\tREF\tAT\n7\tsite\tALT\tGC\n7\tsite\tTYPE\tMNP\n7\tsite\tEVENTLENGTH\t0\n7\tsite\tTRANSITION\t-1\n7\tsite\tMULTI-ALLELIC\tfalse\n8\tsite\tREF\tA\n8\tsite\tALT\tAT\n8\tsite\tTYPE\tINDEL\n8\tsite\tEVENTLENGTH\t1\n8\tsite\tTRANSITION\t-1\n8\tsite\tMULTI-ALLELIC\tfalse\n9\tsite\tREF\tAT\n9\tsite\tALT\tA\n9\tsite\tTYPE\tINDEL\n9\tsite\tEVENTLENGTH\t-1\n9\tsite\tTRANSITION\t-1\n9\tsite\tMULTI-ALLELIC\tfalse\n10\tsite\tREF\tAT\n10\tsite\tALT\tG\n10\tsite\tTYPE\tINDEL\n10\tsite\tEVENTLENGTH\t-1\n10\tsite\tTRANSITION\t-1\n10\tsite\tMULTI-ALLELIC\tfalse\n11\tsite\tREF\tA\n11\tsite\tALT\tC\n11\tsite\tTYPE\tSNP\n11\tsite\tEVENTLENGTH\t0\n11\tsite\tTRANSITION\t-1\n11\tsite\tMULTI-ALLELIC\ttrue\n11\tsite\tREF\tA\n11\tsite\tALT\tG\n11\tsite\tTYPE\tSNP\n11\tsite\tEVENTLENGTH\t0\n11\tsite\tTRANSITION\t-1\n11\tsite\tMULTI-ALLELIC\ttrue\n12\tsite\tREF\tA\n12\tsite\tALT\tC\n12\tsite\tTYPE\tMIXED\n12\tsite\tEVENTLENGTH\t1\n12\tsite\tTRANSITION\t-1\n12\tsite\tMULTI-ALLELIC\ttrue\n12\tsite\tREF\tA\n12\tsite\tALT\tAT\n12\tsite\tTYPE\tMIXED\n12\tsite\tEVENTLENGTH\t1\n12\tsite\tTRANSITION\t-1\n12\tsite\tMULTI-ALLELIC\ttrue\n13\tsite\tREF\tA\n13\tsite\tALT\t<DEL>\n13\tsite\tTYPE\tSYMBOLIC\n13\tsite\tEVENTLENGTH\t-1\n13\tsite\tTRANSITION\t-1\n13\tsite\tMULTI-ALLELIC\tfalse\n14\tsite\tREF\tAT\n14\tsite\tALT\t<DEL>\n14\tsite\tTYPE\tSYMBOLIC\n14\tsite\tEVENTLENGTH\t-2\n14\tsite\tTRANSITION\t-1\n14\tsite\tMULTI-ALLELIC\tfalse\n15\tsite\tREF\tA\n15\tsite\tALT\t*\n15\tsite\tTYPE\tSNP\n15\tsite\tEVENTLENGTH\t0\n15\tsite\tTRANSITION\t0\n15\tsite\tMULTI-ALLELIC\tfalse\n16\tsite\tREF\tAT\n16\tsite\tALT\t*\n16\tsite\tTYPE\tINDEL\n16\tsite\tEVENTLENGTH\t-1\n16\tsite\tTRANSITION\t-1\n16\tsite\tMULTI-ALLELIC\tfalse\n17\tsite\tREF\tA\n17\tsite\tALT\tC\n17\tsite\tTYPE\tSNP\n17\tsite\tEVENTLENGTH\t0\n17\tsite\tTRANSITION\t-1\n17\tsite\tMULTI-ALLELIC\ttrue\n17\tsite\tREF\tA\n17\tsite\tALT\t*\n17\tsite\tTYPE\tSNP\n17\tsite\tEVENTLENGTH\t0\n17\tsite\tTRANSITION\t-1\n17\tsite\tMULTI-ALLELIC\ttrue\n18\tsite\tREF\tA\n18\tsite\tALT\t<NON_REF>\n18\tsite\tTYPE\tSYMBOLIC\n18\tsite\tEVENTLENGTH\t-1\n18\tsite\tTRANSITION\t-1\n18\tsite\tMULTI-ALLELIC\tfalse\n19\tsite\tREF\tAT\n19\tsite\tALT\tA\n19\tsite\tTYPE\tINDEL\n19\tsite\tEVENTLENGTH\t-1\n19\tsite\tTRANSITION\t-1\n19\tsite\tMULTI-ALLELIC\ttrue\n19\tsite\tREF\tAT\n19\tsite\tALT\tATG\n19\tsite\tTYPE\tINDEL\n19\tsite\tEVENTLENGTH\t-1\n19\tsite\tTRANSITION\t-1\n19\tsite\tMULTI-ALLELIC\ttrue\n20\tsite\tREF\tAT\n20\tsite\tALT\tATG\n20\tsite\tTYPE\tINDEL\n20\tsite\tEVENTLENGTH\t1\n20\tsite\tTRANSITION\t-1\n20\tsite\tMULTI-ALLELIC\ttrue\n20\tsite\tREF\tAT\n20\tsite\tALT\tA\n20\tsite\tTYPE\tINDEL\n20\tsite\tEVENTLENGTH\t1\n20\tsite\tTRANSITION\t-1\n20\tsite\tMULTI-ALLELIC\ttrue\n"
+  },
+  {
+    "case": "error_missing_switch",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\t.\t.\tPASS\t.\n1\t2\t.\tA\tG\t.\tPASS\t.\n1\t3\t.\tC\tT\t.\tPASS\t.\n1\t4\t.\tG\tT\t.\tPASS\t.\n1\t5\t.\tA\tN\t.\tPASS\t.\n1\t6\t.\tN\tA\t.\tPASS\t.\n1\t7\t.\tAT\tGC\t.\tPASS\t.\n1\t8\t.\tA\tAT\t.\tPASS\t.\n1\t9\t.\tAT\tA\t.\tPASS\t.\n1\t10\t.\tAT\tG\t.\tPASS\t.\n1\t11\t.\tA\tC,G\t.\tPASS\t.\n1\t12\t.\tA\tC,AT\t.\tPASS\t.\n1\t13\t.\tA\t<DEL>\t.\tPASS\t.\n1\t14\t.\tAT\t<DEL>\t.\tPASS\t.\n1\t15\t.\tA\t*\t.\tPASS\t.\n1\t16\t.\tAT\t*\t.\tPASS\t.\n1\t17\t.\tA\tC,*\t.\tPASS\t.\n1\t18\t.\tA\t<NON_REF>\t.\tPASS\t.\n1\t19\t.\tAT\tA,ATG\t.\tPASS\t.\n1\t20\t.\tAT\tATG,A\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC",
+      "-EMD"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\t.\tNO_VARIATION\t0\t-1\tfalse\nA\tG\tSNP\t0\t1\tfalse\nC\tT\tSNP\t0\t1\tfalse\nG\tT\tSNP\t0\t0\tfalse\nA\tN\tSNP\t0\t0\tfalse\nN\tA\tSNP\t0\t0\tfalse\nAT\tGC\tMNP\t0\t-1\tfalse\nA\tAT\tINDEL\t1\t-1\tfalse\nAT\tA\tINDEL\t-1\t-1\tfalse\nAT\tG\tINDEL\t-1\t-1\tfalse\nA\tC,G\tSNP\t0\t-1\ttrue\nA\tC,AT\tMIXED\t1\t-1\ttrue\nA\t<DEL>\tSYMBOLIC\t-1\t-1\tfalse\nAT\t<DEL>\tSYMBOLIC\t-2\t-1\tfalse\nA\t*\tSNP\t0\t0\tfalse\nAT\t*\tINDEL\t-1\t-1\tfalse\nA\tC,*\tSNP\t0\t-1\ttrue\nA\t<NON_REF>\tSYMBOLIC\t-1\t-1\tfalse\nAT\tA,ATG\tINDEL\t-1\t-1\ttrue\nAT\tATG,A\tINDEL\t1\t-1\ttrue\n"
+  },
+  {
+    "case": "lowercase",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\ta\tg\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n"
+  },
+  {
+    "case": "info_shadow",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tG\t.\tPASS\tTYPE=bogus;EVENTLENGTH=999;TRANSITION=5;MULTI-ALLELIC=yes\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n"
+  },
+  {
+    "case": "filtered",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tG\t.\tLow\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\n"
+  },
+  {
+    "case": "show_filtered",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tG\t.\tLow\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC",
+      "--show-filtered"
+    ],
+    "exit": 0,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\nA\tG\tSNP\t0\t1\tfalse\n"
+  },
+  {
+    "case": "late_missing",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=1000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tG\t.\tPASS\tX=ok\n1\t2\t.\tA\tT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "REF",
+      "-F",
+      "ALT",
+      "-F",
+      "TYPE",
+      "-F",
+      "EVENTLENGTH",
+      "-F",
+      "TRANSITION",
+      "-F",
+      "MULTI-ALLELIC",
+      "-F",
+      "X",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "REF\tALT\tTYPE\tEVENTLENGTH\tTRANSITION\tMULTI-ALLELIC\tX\nA\tG\tSNP\t0\t1\tfalse\tok\n"
+  }
+]

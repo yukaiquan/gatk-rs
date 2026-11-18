@@ -1,0 +1,483 @@
+[
+  {
+    "case": "CountReads_unknown",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_duplicate_filter",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_duplicate_bound",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_missing_filter",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_missing_bound",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_fraction",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_overflow",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_orphan_mq",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_orphan_length",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_length_missing_max",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_length_min_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "CountReads_filtered_truncation",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "classification": "same_error_rust_preserves_output",
+    "pass": true
+  },
+  {
+    "case": "CountReads_disable_defaults",
+    "classification": "explicit_unsupported_scope",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "CountReads_inverse_filter",
+    "classification": "explicit_unsupported_scope",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "Pileup_unknown",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_duplicate_filter",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_duplicate_bound",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_missing_filter",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_missing_bound",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_fraction",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_overflow",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_orphan_mq",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_orphan_length",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_length_missing_max",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_length_min_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      },
+      {
+        "engine": "rust",
+        "exit": 1,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "Pileup_filtered_truncation",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_preserved": true
+      }
+    ],
+    "classification": "same_error_rust_preserves_output",
+    "pass": true
+  },
+  {
+    "case": "Pileup_disable_defaults",
+    "classification": "explicit_unsupported_scope",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "Pileup_inverse_filter",
+    "classification": "explicit_unsupported_scope",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "filtered_terminal",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "bytes": 0
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "bytes": 0
+      }
+    ],
+    "classification": "exact",
+    "pass": true
+  }
+]

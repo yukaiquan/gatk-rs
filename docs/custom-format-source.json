@@ -1,0 +1,7 @@
+{
+  "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/variantutils/VariantsToTable.java",
+  "sha256": "2c605b4d0118cf6755028e0a70b141db2dd1c8200f59d0517932a2eb11a7c94a",
+  "scope": "Milestone 26 exact textual extended FORMAT extraction; independent implementation and synthetic fixtures, no source copy or added dependency.",
+  "license": "Apache-2.0",
+  "retained_license_sha256": "0e53509666a2480048ef7ae7dfdfc24a075fc1d6492295f5fa93aa60eb7d226a"
+}

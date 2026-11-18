@@ -1,0 +1,627 @@
+[
+  {
+    "case": "one",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "multiple",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/b.vcf\tS2\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/b.vcf\tS2\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "same_sample",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/same.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/same.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": true
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "repeat_path",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": true
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "none",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "picard.PicardException: Input: tests/work/sample-map/none.vcf was expected to contain a single sample but actually contained 0 samples.",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: expected a single-sample VCF column header",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "two",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "picard.PicardException: Input: tests/work/sample-map/two.vcf was expected to contain a single sample but actually contained 2 samples.",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: VCF must contain exactly one distinct nonempty sample",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bad",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "picard.PicardException: Failed to create reader from file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/sample-map/bad.vcf",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: supported sample-map input requires VCF 4.0-4.2",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "picard.PicardException: Failed to create reader from file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/sample-map/absent.vcf",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: tests/work/sample-map/absent.vcf: No such file or directory (os error 2)",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "badbody",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/badbody.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/badbody.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "spaces",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/space.vcf\tsample name\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/space.vcf\tsample name\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "empty_sample",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "picard.PicardException: Failed to create reader from file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/sample-map/empty_sample.vcf",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: VCF must contain exactly one distinct nonempty sample",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate_samples",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/duplicate.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/duplicate.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "gzip",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf.gz\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf.gz\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/b.vcf.gz\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/b.vcf.gz\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "no_input",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 4,
+        "stdout": "Tool returned:\n1\n",
+        "output": null,
+        "error": "Argument INPUT was missing: Argument 'INPUT' is required",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 4,
+        "stdout": "Tool returned:\n1\n",
+        "output": null,
+        "error": "ERROR: at least one INPUT is required",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "legacy",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "long_flags",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "many_paths",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/b.vcf.gz\tS1\ntests/work/sample-map/a.vcf.gz\tS1\ntests/work/sample-map/same.vcf\tS1\ntests/work/sample-map/b.vcf\tS2\ntests/work/sample-map/badbody.vcf\tS1\ntests/work/sample-map/space.vcf\tsample name\ntests/work/sample-map/duplicate.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/a.vcf\tS1\ntests/work/sample-map/a.vcf.gz\tS1\ntests/work/sample-map/b.vcf\tS2\ntests/work/sample-map/b.vcf.gz\tS1\ntests/work/sample-map/badbody.vcf\tS1\ntests/work/sample-map/duplicate.vcf\tS1\ntests/work/sample-map/same.vcf\tS1\ntests/work/sample-map/space.vcf\tsample name\n",
+        "error": null,
+        "duplicate_warning": true
+      }
+    ],
+    "exact_match": false,
+    "classification": "path_sort_order_difference",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "missing_output",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 4,
+        "stdout": "Tool returned:\n1\n",
+        "output": null,
+        "error": "Argument OUTPUT was missing: Argument 'OUTPUT' is required",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 4,
+        "stdout": "Tool returned:\n1\n",
+        "output": null,
+        "error": "ERROR: OUTPUT is required",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "unknown_option",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 4,
+        "stdout": "Tool returned:\n1\n",
+        "output": null,
+        "error": "unknown-option is not a recognized option",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 4,
+        "stdout": "Tool returned:\n1\n",
+        "output": null,
+        "error": "ERROR: unsupported sample-map argument: --unknown-option",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "late_invalid",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "picard.PicardException: Input: tests/work/sample-map/two.vcf was expected to contain a single sample but actually contained 2 samples.",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: VCF must contain exactly one distinct nonempty sample",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "index-plain",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/index-plain.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/index-plain.vcf\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "index-gzip",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "picard.PicardException: Failed to create reader from file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/sample-map/index-gzip.vcf.gz",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: indexed compressed input requires standard BGZF framing",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "index-bgzf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "picard.PicardException: Failed to create reader from file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/sample-map/index-bgzf.vcf.gz",
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: unexpected end of file",
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "indexed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/indexed.vcf.gz\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n0\n",
+        "output": "tests/work/sample-map/indexed.vcf.gz\tS1\n",
+        "error": null,
+        "duplicate_warning": false
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved": null,
+    "pass": true
+  }
+]

@@ -1,0 +1,140 @@
+{
+  "plain": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 0,
+    "output": "POS\tALT\n1\tC,G\n2\tT\n"
+  },
+  "bgzf": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 0,
+    "output": "POS\tALT\n1\tC,G\n2\tT\n"
+  },
+  "bgzf_missing": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 2,
+    "output": null
+  },
+  "gzip_missing": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 2,
+    "output": null
+  },
+  "gzip_indexed": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 3,
+    "output": null
+  },
+  "bad_first_crc": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 0,
+    "output": "POS\tALT\n1\tC,G\n2\tT\n"
+  },
+  "bad_later_crc": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 0,
+    "output": "POS\tALT\n1\tC,G\n2\tT\n"
+  },
+  "truncated": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 3,
+    "output": null
+  },
+  "empty_index": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 3,
+    "output": null
+  },
+  "bad_index_crc": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 0,
+    "output": "POS\tALT\n1\tC,G\n2\tT\n"
+  },
+  "malformed_index": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT"
+    ],
+    "exit": 3,
+    "output": null
+  },
+  "split_molten": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT",
+      "-SMA",
+      "--moltenize"
+    ],
+    "exit": 0,
+    "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tPOS\t1\n1\tsite\tALT\tC\n1\tsite\tPOS\t1\n1\tsite\tALT\tG\n2\tsite\tPOS\t2\n2\tsite\tALT\tT\n"
+  },
+  "rich": {
+    "args": [
+      "-F",
+      "POS",
+      "-F",
+      "ALT",
+      "-F",
+      "AC",
+      "-GF",
+      "GT",
+      "--moltenize",
+      "-SMA"
+    ],
+    "exit": 0,
+    "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tPOS\t1\n1\tsite\tALT\tC\n1\tsite\tAC\t2\n1\ta\tGT\tC/G\n1\tz_name\tGT\tA/C\n1\tsite\tPOS\t1\n1\tsite\tALT\tG\n1\tsite\tAC\t3\n1\ta\tGT\tC/G\n1\tz_name\tGT\tA/C\n2\tsite\tPOS\t3\n2\tsite\tALT\tC\n2\tsite\tAC\t2\n2\ta\tGT\tC/G\n2\tz_name\tGT\tA/C\n2\tsite\tPOS\t3\n2\tsite\tALT\tG\n2\tsite\tAC\t3\n2\ta\tGT\tC/G\n2\tz_name\tGT\tA/C\n"
+  }
+}

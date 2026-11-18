@@ -1,0 +1,223 @@
+[
+  {
+    "case": "overlap",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1:10-30",
+      "-L",
+      "1:20-50"
+    ],
+    "positions": [
+      20,
+      30
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "same_record_disjoint",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1:20-21",
+      "-L",
+      "1:23-24"
+    ],
+    "positions": [],
+    "exit": 1,
+    "plain": true
+  },
+  {
+    "case": "touching",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1:10-20",
+      "-L",
+      "1:20-30"
+    ],
+    "positions": [
+      20
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "different_contigs",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1",
+      "-L",
+      "2"
+    ],
+    "positions": [],
+    "exit": 1,
+    "plain": true
+  },
+  {
+    "case": "padding_before_intersection",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1:10-10",
+      "-L",
+      "1:20-20",
+      "-ip",
+      "5"
+    ],
+    "positions": [],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "file_group_union",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "{bed}",
+      "-L",
+      "1:22-32"
+    ],
+    "positions": [
+      20,
+      30
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "empty_neutral",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "{empty}",
+      "-L",
+      "1:20-24"
+    ],
+    "positions": [
+      20
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "exclusions_union",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1",
+      "-L",
+      "1:10-50",
+      "-XL",
+      "1:10-10",
+      "-XL",
+      "1:50-50"
+    ],
+    "positions": [
+      20,
+      30
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "all_removed",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1:20-24",
+      "-L",
+      "1",
+      "-XL",
+      "1:20-24"
+    ],
+    "positions": [],
+    "exit": 1,
+    "plain": true
+  },
+  {
+    "case": "single_alias",
+    "args": [
+      "-isr",
+      "INTERSECTION",
+      "-L",
+      "2"
+    ],
+    "positions": [
+      10
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "union",
+    "args": [
+      "-isr",
+      "UNION",
+      "-L",
+      "1:10-10",
+      "-L",
+      "1:50-50"
+    ],
+    "positions": [
+      10,
+      50
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "three_groups",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1:10-50",
+      "-L",
+      "1:20-40",
+      "-L",
+      "1:23-30"
+    ],
+    "positions": [
+      20,
+      30
+    ],
+    "exit": 0,
+    "plain": true
+  },
+  {
+    "case": "invalid_rule",
+    "args": [
+      "-isr",
+      "intersection"
+    ],
+    "positions": [],
+    "exit": 1,
+    "plain": true
+  },
+  {
+    "case": "invalid_member",
+    "args": [
+      "--interval-set-rule",
+      "INTERSECTION",
+      "-L",
+      "1",
+      "-L",
+      "1:101-102"
+    ],
+    "positions": [],
+    "exit": 2,
+    "plain": true
+  }
+]

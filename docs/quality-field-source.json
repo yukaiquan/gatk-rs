@@ -1,0 +1,25 @@
+{
+  "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/variantutils/VariantsToTable.java",
+  "sha256": "2c605b4d0118cf6755028e0a70b141db2dd1c8200f59d0517932a2eb11a7c94a",
+  "scope": "QUAL getter/display research; independently authored Rust, no Java implementation copy or added dependency.",
+  "getter_sources": [
+    {
+      "file": "AbstractVCFCodec.java",
+      "sha256": "6619cb76194edc81dfc6a8a4b2dc9f90c6f900401efcf6e67f6fd73896c3ffe6",
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/AbstractVCFCodec.java",
+      "file_license": "MIT; copyright 2012 The Broad Institute"
+    },
+    {
+      "file": "VariantContext.java",
+      "sha256": "e06a584cd93292602f1a74ffd351d87c4424180bcc142fbee0aa7eea614b0712",
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/variantcontext/VariantContext.java",
+      "file_license": "MIT; copyright 2012 The Broad Institute"
+    },
+    {
+      "file": "CommonInfo.java",
+      "sha256": "8d21656d9c749d0fc446fbe07527b07514c4189751cf1542fbb5414c005f20c8",
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/variantcontext/CommonInfo.java",
+      "file_license": "MIT; copyright 2012 The Broad Institute"
+    }
+  ]
+}

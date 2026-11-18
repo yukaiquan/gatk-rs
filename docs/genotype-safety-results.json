@@ -1,0 +1,32 @@
+[
+  {
+    "case": "invalid_gl_selector",
+    "exit": 1,
+    "error": "ERROR: unsupported genotype field: GL?",
+    "pass": true
+  },
+  {
+    "case": "duplicate_sample",
+    "exit": 2,
+    "error": "ERROR: duplicate sample names are unsupported",
+    "pass": true
+  },
+  {
+    "case": "unicode_sample",
+    "exit": 2,
+    "error": "ERROR: non-ASCII sample names are unsupported for genotype export",
+    "pass": true
+  },
+  {
+    "case": "gq_hex",
+    "exit": 2,
+    "error": "ERROR: hexadecimal GQ is unsupported",
+    "pass": true
+  },
+  {
+    "case": "gq_invalid",
+    "exit": 3,
+    "error": "ERROR: invalid genotype GQ",
+    "pass": true
+  }
+]

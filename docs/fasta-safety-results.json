@@ -1,0 +1,117 @@
+[
+  {
+    "case": "missing_fai",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "missing_dict",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "offset",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "line_bases",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "line_bytes",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "length",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "duplicate_fai",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "negative",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "overflow",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "empty",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "dict_length",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "dict_order",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "dict_m5",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "bad_base",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "short_middle",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "truncated",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "line_limit",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "metadata_limit",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "existing_sidecar",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "existing_fasta",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "same_input",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "width_limit",
+    "exit": 2,
+    "all_outputs_preserved": true
+  },
+  {
+    "case": "compressed_output",
+    "exit": 2,
+    "all_outputs_preserved": true
+  }
+]

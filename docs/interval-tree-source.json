@@ -1,0 +1,9 @@
+{
+  "version": "HTSJDK 5.0.0",
+  "commit": "fb578787cd8aa2f5b3900b0f3150993d5841e013",
+  "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/tribble/index/interval/IntervalTreeIndex.java",
+  "sha256": "47548f027a8d81e03fb018ad1ac2190a411e613731d5b888d1f818958403ee65",
+  "file_license": "LGPL-2.1 per source header, copyright 2007-2010 Broad Institute and MIT",
+  "scope": "Format research only; independently authored bounded Rust parser; no upstream Java source or implementation redistributed; no new runtime dependency.",
+  "metadata_note": "Tag resolved to commit using GitHub git/ref endpoint. A later root contents listing returned HTTP 403 and LICENSE.txt returned 404; no root-wide licence claim is made. File-specific licence is present in the successfully downloaded immutable source."
+}

@@ -1,0 +1,163 @@
+[
+  {
+    "case": "missing",
+    "index_sha256": null,
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved_on_rust_error": true,
+    "explicit_extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "index_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": false,
+    "classification": "stricter_index_validation",
+    "output_preserved_on_rust_error": true,
+    "explicit_extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "junk",
+    "index_sha256": "ef875a1705a5fdac206be996f4dc1f726ea6b68861eb741c37def7277f179e37",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved_on_rust_error": true,
+    "explicit_extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "bad_magic",
+    "index_sha256": "9dec6eafca989c10e36afae4c4cde46dfc8ac80b20bb2e9ebe934f0948284a6d",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved_on_rust_error": true,
+    "explicit_extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "truncated",
+    "index_sha256": "c4d140c7bea544144b82fb94875d9553fc949551be83720755371c910a8ccd42",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved_on_rust_error": true,
+    "explicit_extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "valid",
+    "index_sha256": "3bca8ea4d64a8a38298b603763934cda5110892dfb5dbc91bd3d463c78bfac67",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      }
+    ],
+    "exact_match": true,
+    "classification": "exact",
+    "output_preserved_on_rust_error": true,
+    "explicit_extension_pass": true,
+    "pass": true
+  },
+  {
+    "case": "bad_crc",
+    "index_sha256": "591e18c40e1131b14f671d74fa0e2a2513df76bfd5a65ae6bfbc5437cb33f7ce",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output_hex": "32"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output_hex": null
+      }
+    ],
+    "exact_match": false,
+    "classification": "stricter_index_validation",
+    "output_preserved_on_rust_error": true,
+    "explicit_extension_pass": true,
+    "pass": true
+  }
+]

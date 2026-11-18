@@ -1,0 +1,204 @@
+{
+  "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##contig=<ID=2,length=100>\n##INFO=<ID=END,Number=1,Type=Integer,Description=\"End\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t10\t.\tA\tC\t.\tPASS\t.\tGT\t0/1\n1\t20\t.\tATTTT\tA\t.\tPASS\t.\tGT\t0/1\n1\t30\t.\tA\t<NON_REF>\t.\tPASS\tEND=40\tGT\t0/0\n1\t50\t.\tA\tC,G\t.\tLow\t.\tGT\t1/2\n2\t10\t.\tA\tG\t.\tPASS\t.\tGT\t1/1\n",
+  "cases": [
+    {
+      "case": "point",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:10-10"
+      ],
+      "exit": 0,
+      "output": "POS\n10\n"
+    },
+    {
+      "case": "miss",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:11-19"
+      ],
+      "exit": 0,
+      "output": "POS\n"
+    },
+    {
+      "case": "deletion_overlap",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:24-24"
+      ],
+      "exit": 0,
+      "output": "POS\n20\n"
+    },
+    {
+      "case": "end_overlap",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:40-40"
+      ],
+      "exit": 0,
+      "output": "POS\n30\n"
+    },
+    {
+      "case": "whole",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1"
+      ],
+      "exit": 0,
+      "output": "POS\n10\n20\n30\n"
+    },
+    {
+      "case": "second",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "2"
+      ],
+      "exit": 0,
+      "output": "POS\n10\n"
+    },
+    {
+      "case": "union",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:20-35",
+        "--intervals",
+        "1:30-40"
+      ],
+      "exit": 0,
+      "output": "POS\n20\n30\n"
+    },
+    {
+      "case": "bed",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "{bed}"
+      ],
+      "exit": 0,
+      "output": "POS\n20\n30\n"
+    },
+    {
+      "case": "empty_bed",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "{empty}"
+      ],
+      "exit": 0,
+      "output": "POS\n10\n20\n30\n10\n"
+    },
+    {
+      "case": "padding",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:25-25",
+        "-ip",
+        "1"
+      ],
+      "exit": 0,
+      "output": "POS\n20\n"
+    },
+    {
+      "case": "negative_padding",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:24-24",
+        "-ip",
+        "-1"
+      ],
+      "exit": 0,
+      "output": "POS\n20\n"
+    },
+    {
+      "case": "padding_no_interval",
+      "args": [
+        "-F",
+        "POS",
+        "-ip",
+        "3"
+      ],
+      "exit": 0,
+      "output": "POS\n10\n20\n30\n10\n"
+    },
+    {
+      "case": "show_filtered",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:50-50",
+        "--show-filtered"
+      ],
+      "exit": 0,
+      "output": "POS\n50\n"
+    },
+    {
+      "case": "unknown",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "3"
+      ],
+      "exit": 2,
+      "output": null
+    },
+    {
+      "case": "reversed",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:20-10"
+      ],
+      "exit": 2,
+      "output": null
+    },
+    {
+      "case": "out_of_bounds",
+      "args": [
+        "-F",
+        "POS",
+        "-L",
+        "1:90-101"
+      ],
+      "exit": 2,
+      "output": null
+    },
+    {
+      "case": "split_molten_summary",
+      "args": [
+        "-L",
+        "1:50-50",
+        "--show-filtered",
+        "-SMA",
+        "--moltenize",
+        "-F",
+        "ALT",
+        "-F",
+        "HET"
+      ],
+      "exit": 0,
+      "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tALT\tC\n1\tsite\tHET\t1\n1\tsite\tALT\tG\n1\tsite\tHET\t1\n"
+    }
+  ]
+}

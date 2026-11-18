@@ -1,0 +1,266 @@
+[
+  {
+    "case": "basic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "info",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "format",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.X\tz.GT\tz.DP\tz.X\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\t3\ty\tA/C\t2\tx\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.X\tz.GT\tz.DP\tz.X\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\t3\ty\tA/C\t2\tx\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "format_no_samples",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "undeclared_format",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "raw",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tLow\tz\ta\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tLow\tz\ta\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_info",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing_emd",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n",
+        "error": "A USER ERROR has occurred: Missing field Z in vc Unknown at [VC Unknown @ 1:1 Q2.50 of type=SNP alleles=[A*, C, G] attr={} GT=[] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing field Z at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "crlf",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC\t2.5\tPASS\tz\ta\n1\t1\t.\tA\tG\t2.5\tPASS\tz\ta\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC\t2.5\tPASS\tz\ta\n1\t1\t.\tA\tG\t2.5\tPASS\tz\ta\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

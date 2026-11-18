@@ -1,0 +1,134 @@
+# gatk-rust
+
+Independent experimental Rust compatibility project targeting GATK 4.7.0.0. **Not a complete or perfect replica.** Also includes header-only MakeVcfSampleNameMap and SAM/BAM GetSampleName slices. Implements a restricted VariantsToTable standard-field/INFO export and CountVariants for local plain/indexed-BGZF VCF (plus an explicit unindexed gzip counting extension), with differential coverage for allele, quality and END boundaries.
+
+```sh
+./scripts/cargo-local build --release --locked
+./target/release/gatk-rust CountVariants -V input.vcf -O count.txt
+./scripts/cargo-local test
+python scripts/differential.py
+python scripts/compressed_differential.py
+python scripts/index_differential.py
+python scripts/interval_differential.py
+python scripts/interval_safety.py
+python scripts/multi_interval_differential.py
+python scripts/compressed_output_safety.py
+```
+
+The local wrapper uses the project-isolated Rust installation (.cargo/.rustup), without changing global PATH. On another machine with Rust installed, use `cargo build --release` and `cargo test` directly. The differential runner currently uses the isolated wrapper; restore the pinned official JAR before running it (see scripts/fetch-oracle.py). Python 3 and Java are test-only prerequisites; the Rust binary does not invoke GATK or Java. No public repository was created.
+
+See docs/COMPATIBILITY.md for supported behavior and implementation order, docs/DEPENDENCIES-AND-LICENSES.md for the initial dependency audit, docs/tool-inventory.json for public commands, docs/upstream-lock.json for immutable reference hashes, and docs/differential-results.json for observed results.
+
+Local source and reference downloads are deliberately separated. Official source snippets, tree metadata and binary are in ignored upstream/. Generated test working files/logs are in ignored tests/work/. Checkpoint status is recorded in docs/STATUS.md.
+
+Compressed inputs require a readable, structurally valid `.tbi` by default. The implementation checks standard VCF TBI structure but still counts sequentially; closed-coordinate interval union filtering is supported by a full scan. Indexed seeking, virtual-offset validation and index/data consistency checks are not implemented. Empty and CRC-damaged indices are rejected even though the tested upstream accepts them.
+
+Explicit extension: CountVariants-only `--rust-allow-unindexed-compressed` bypasses index requirements and validation for sequential gzip/BGZF counting. It is not a GATK argument. Dependency licenses and resource limits are recorded in docs/DEPENDENCIES-AND-LICENSES.md.
+
+Multi-interval example (standard BGZF with an adjacent valid TBI and simple VCF contig ID/length headers):
+
+```sh
+./target/release/gatk-rust CountVariants -V input.vcf.gz -L chr1:100-200 -L chr1:300-400 -O count.txt
+```
+
+Repeated `-L`/`--intervals` arguments in `contig` or `contig:start-end` syntax select their union by default; `-isr INTERSECTION` intersects groups after padding. Intersection file groups must currently be sorted, non-overlapping and single-contig. Compressed BED, BED7–12, other unsupported interval-file formats, single-position shorthand, unrestricted intersection groups, ordinary gzip inputs and combining intervals with the unindexed extension are explicitly rejected. All records are parsed; corruption outside the selected interval can fail the command. See the compatibility contract for exact restrictions.
+
+Original small upstream fixtures have been checked locally: the three no-interval inputs produce 26. Whole-contig `-L 1` produces 14 on the BGZF conversion of the dictionary fixture. The original plain-VCF/linear-Tribble interval case also returns 14; see docs/upstream-countvariants-results.json.
+
+Plain VCF intervals require an adjacent **TIDX v3 linear or interval-tree** `.idx`; other Tribble types are rejected. File size and block bounds are checked. Per-contig record counts are checked only for linear indices; tree indices do not contain those counts. This is partial consistency checking, not proof of index identity. Run `python scripts/plain_interval_differential.py` for the synthetic consistency cases.
+
+Local BED3–BED6 files can be mixed with literal selections: `-L regions.bed -L chr1:100-200`. BED is zero-based, end-exclusive; the union selects overlapping records. Empty BED contributes no intervals and, if no other intervals are supplied, GATK-compatible behavior counts all records with an explicit stderr notice. Limits are 8 MiB and 100,000 intervals per file. See docs/bed-differential-results.json and docs/bed-safety-results.json.
+
+`-ip N` / `--interval-padding N` expands selected literal/BED intervals before overlap counting. Negative values behave as zero, as observed upstream. Original intervals must still be valid; coordinate-overflow-risk padding is explicitly rejected. Exclusion padding and non-union interval rules remain unsupported.
+
+`VariantsToTable` exports explicit CHROM, POS, ID, REF, ALT, QUAL and FILTER columns plus exact INFO names from local plain or indexed standard-BGZF VCF 4.0–4.2:
+
+```sh
+./target/release/gatk-rust VariantsToTable -V input.vcf -O table.tsv -F CHROM -F POS -F REF -F ALT -F AC -F AF
+```
+
+Repeated fields preserve order and duplicates. Default export excludes filtered records; `--show-filtered` (alias `-raw`, optional true/false) includes them. Allele-specific arguments and breakends are explicitly unsupported; supported interval selection is described below. Tables are buffered up to 64 MiB to preserve existing output on parse failures. This is a limited command slice, not whole-command compatibility. See `docs/table-differential-results.json`.
+
+INFO values are exported as text, preserving numeric spelling and comma lists. Absent fields become `NA`; explicit dot and empty values become `.`. `--error-if-missing-data` (alias `-EMD`, optional true/false) fails on absent fields in emitted records. Bare declared flags and undeclared keys render `true`; bare declared non-flags render `.`. See `docs/info-differential-results.json` for the tested distinctions, including Flag `=0`. This does not validate INFO types/cardinality or decode percent escapes.
+
+Multi-sample export supports repeated `-GF/--genotype-fields GT`, `DP`, `GQ`, `AD` and `PL`, alone or combined with `-F`. Samples are sorted by ASCII name; genotype columns follow site columns, named `sample.field` (spaces become underscores). GT is rendered using allele strings in original order. DP/GQ are normalized numerically. Missing attributes yield NA or fail with -EMD; no-call GT remains dot notation. Non-ASCII sample names in -GF export and hexadecimal GQ syntax remain unsupported; custom fields are described below.
+
+```sh
+./target/release/gatk-rust VariantsToTable -V cohort.vcf -O cohort.tsv -F CHROM -F POS -GF GT -GF DP -GF GQ -GF AD -GF PL
+```
+
+AD/PL export normalizes signed integer arrays and preserves element order. Matching the fixed official GATK, an invalid element makes the entire attribute missing (`NA`, or an error under `-EMD`); array length is not checked against allele count/ploidy. This is extraction, not a genotype-likelihood validator.
+
+`--split-multi-allelic` (alias `-SMA`, optional true/false) emits one row per ALT. Standard site columns and GT are repeated; INFO/AD/PL lists split only when their actual element count equals the ALT count. This follows the observed GATK table behavior, not full biallelic VCF/genotype decomposition. Reference-only records emit no rows. See the compatibility contract for zero-ALT validation and list-length caveats.
+
+`--moltenize` (alias `-moltenize`, optional true/false) writes the four-column long format `RecordID`, `Sample`, `Variable`, `Value`. Site fields use sample label `site`; genotype fields retain sorted sample order. It combines with `-SMA`: split rows share the original input record ID. Filtered-out records do not consume IDs; reference-only records accepted by the filter still consume an ID even if splitting emits no rows.
+
+CountVariants and VariantsToTable use a shared sequential input layer. `VariantsToTable -V input.vcf.gz` requires standard BGZF framing and an adjacent readable VCF TBI; ordinary indexed gzip is rejected. Index structure is checked, but offsets/data identity are not verified or used for seeking. CRC failures are rejected before publishing output even where the tested official GATK accepts them. Table intervals and the CountVariants-only unindexed extension remain unsupported in table mode.
+
+`MakeVcfSampleNameMap` reads single-sample headers from local plain/gzip/BGZF VCF without an index:
+
+```sh
+./target/release/gatk-rust MakeVcfSampleNameMap -I sample1.vcf -I sample2.vcf.gz -O samples.tsv
+```
+
+Matching the bundled Picard implementation, output is **path first, sample name second**, with no header. Repeated identical paths collapse; distinct paths sharing a sample remain and warn. Rust sorts output paths; GATK's HashMap order can differ. This command reads headers only and does not validate variant records. An existing compressed TBI is validated; plain IDX sidecars are ignored. It supports -I/--INPUT, -O/--OUTPUT and INPUT=/OUTPUT= syntax. URI/BCF inputs, complete VCF header validation and generic Picard options are unsupported. See docs/sample-map-source.json for the separate Picard MIT license/provenance.
+
+Additional command: `GetSampleName -I input.sam -O sample.txt [-encode]` reads one local uncompressed SAM header and emits distinct sample names in encounter order. Standard-BGZF BAM headers are also supported; CRAM, gzip-SAM and merged inputs remain unsupported; see docs/COMPATIBILITY.md for strict header and output-protection differences.
+
+Derived variant properties: `VariantsToTable -V input.vcf -O properties.tsv -F TYPE -F EVENTLENGTH -F TRANSITION -F MULTI-ALLELIC`. Split output retains original-site properties; symbolic event length follows the original getter, not END/SVLEN. See the compatibility contract for details.
+
+Genotype summary fields: `VariantsToTable -V input.vcf -O counts.tsv -F HET -F HOM-REF -F HOM-VAR -F NO-CALL -F VAR -F NSAMPLES -F NCALLED`. NCALLED follows GATK (total minus fully uncalled), so partial/missing-GT samples count toward it.
+
+Interval table export: `VariantsToTable -V input.vcf.gz -O selected.tsv -L chr1:100-200 -F POS -F HET`. Supports repeated interval/BED unions and padding through shared CountVariants logic; requires TBI or supported plain linear/interval-tree IDX and uses a full-file scan. Restricted `-isr INTERSECTION` shares the same grouped-coordinate implementation; see the compatibility contract.
+
+Exclude regions with `-XL/--exclude-intervals` (repeatable literal/BED); `-ixp/--interval-exclusion-padding` expands exclusions independently of `-ip`. These options apply to CountVariants and VariantsToTable. Exclusion-only selection uses the VCF dictionary as the initial territory; removing all territory is an error, while spanning variants survive if any selected base remains.
+
+Canonical Picard `.interval_list` files are supported for `-L` and `-XL` in both commands: local uncompressed UTF-8, SQ dictionary and five tab-separated columns with 1-based closed coordinates. Files are capped at 8 MiB and 100000 intervals/sequences. Missing dictionary entries are rejected rather than silently dropping rows; see compatibility notes for stricter parsing differences.
+
+Additional genotype fields: `-GF FT -GF PS -GF PID -GF PGT`. Unfiltered FT exports as NA; phasing fields retain textual representation. These fields remain scalar in split output. Exact textual custom FORMAT fields are also supported; full genotype-schema validation is not implied.
+
+Custom genotype annotations: use exact selectors such as `-GF MIN_DP -GF RGQ -GF SB -GF GP -GF caller.tag`. Extended values retain their text, including comma lists, rather than receiving special-field numeric conversion. GL inputs convert to PL through the shared decoder; selecting GL itself follows original missing-field behavior.
+
+`VariantsToTable -F SAMPLE_NAME` exports the first sample in VCF header order, preserving spaces/Unicode and repeating it across split rows. All samples are decoded for emitted rows; sample-free records fail with exit 3. Duplicate sample names remain unsupported; GL inputs are decoded within the documented likelihood limits. Sample-order-dependent eager decoding now follows the pinned codec; see the compatibility contract for remaining decoder limits.
+
+Shared VCF parsing eagerly validates genotypes when sample names are not already in Java UTF-16 lexical order, matching HTSJDK 5.0.0. This applies to CountVariants and VariantsToTable before filtering or interval selection; sorted headers retain lazy decoding. Existing GL array-size, hexadecimal numeric and FT token-budget restrictions also apply to this eager path. The reader still scans the full file, including outside selected intervals.
+
+GQ conversion follows the measured Java rounding/long-to-int behavior, including NaN, signed infinity, large decimal values and floating suffixes. Values narrowing to -1 become missing; a repeated missing-sentinel GQ clears its predecessor. See the compatibility contract for examples and remaining syntax limits.
+
+Legacy GL inputs can be exported with `-GF PL`: log10 likelihoods are normalized and converted to phred integers, with explicit PL taking precedence. GL decoding is capped at 100000 values per field; hexadecimal floats remain unsupported. Missing and malformed-array behavior is covered by pinned-oracle tests.
+
+INFO prefix selection: `VariantsToTable -V input.vcf -O annotations.tsv -F CHROM -F POS -F 'AS_*'`. A wildcard produces one column containing sorted, deduplicated matched values; it does not expand into named columns. Use `-F '*'` for all INFO values. Lists use Java-style bracketed rendering, missing matches yield NA even with -EMD, and split output repeats the whole string. Only a single terminal star on INFO selectors is supported; -GF wildcards remain unsupported. The decoded wildcard match set is capped at 100000 keys.
+
+QUAL export: `VariantsToTable -V input.vcf -O quality.tsv -F CHROM -F POS -F QUAL`. This uses the original getter's numeric scaling and Java-style decimal/scientific display, rather than preserving raw spelling. Missing QUAL exports -10.0, including with -EMD. Nonzero subnormal results are explicitly rejected for QUAL display; existing input numeric grammar limits remain. See the deterministic 2661-record floating-point comparison in the test evidence.
+
+Automatic site export: omitting both -F and -GF selects the seven standard columns and declared INFO fields in header order. Header discovery is bounded to 8 MiB and replays the original stream for validation. Declared FORMAT columns are also discovered: GT first, then remaining declarations, with samples sorted as in explicit -GF. GL declarations without PL append an implicit PL output column, matching the original header repair.
+
+GL selection follows the original internal representation: `-GF GL` yields NA (or a missing-data error with -EMD), while `-GF PL` yields converted likelihoods. Automatic discovery retains the declared GL column and appends PL only if absent; an existing PL declaration keeps its order. The VCF itself is not rewritten.
+
+GetSampleName additionally supports bounded local standard-BGZF BAM headers, including binary reference dictionary checks. It does not inspect the alignment body; CRAM and nonstandard BGZF headers remain unsupported. See the BAM compatibility section for resource and encoding restrictions.
+
+`CountReads -I input.bam [-O count.txt]` now traverses one local standard-BGZF BAM through EOF with the fixed GATK default well-formed-read filter. It validates bounded record layouts, CIGAR and auxiliary payloads before emitting a count. This is a sequential BAM slice: no SAM/CRAM counting, custom filters or variant calling; milestone 42 adds BAI interval queries described below. See the compatibility contract for malformed-input differences and limits.
+
+Reference extraction: `FastaReferenceMaker -R reference.fa -O subset.fa -L chr1:100-200 --line-width 60`. Requires matching `.fai` and `.dict`, audits reference layout, then seeks using FAI offsets. Outputs FASTA plus `.fai` and `.dict` with compatible M5 values. Plain `.fa/.fasta/.fna` only; output paths must be new; total selected bases <=64 MiB. Whole-reference validation precedes indexed reads, so startup is linear in reference size. See the reference section of docs/COMPATIBILITY.md for exact restrictions.
+
+`Pileup -I reads.bam -R reference.fa -O pileup.txt` combines the BAM and reference readers to emit GATK-compatible per-position reference bases, read bases and qualities. Omitting -R emits N reference bases. Current scope is one named sample, coordinate-sorted passing reads, default filters, optional repeated -L/--intervals backed by BAI/CSI, and a two-million-reference-position-contribution limit. It includes CIGAR and paired-read adapter handling; see docs/COMPATIBILITY.md for exact scope and deliberate failure-output differences.
+
+Indexed BAM counting: `CountReads -I reads.bam -L chr1:100-200 -L chr1:180-300 -O count.txt`. Rust natively reads BAI and CSI, selects bins, merges candidate chunks, and seeks by BGZF virtual offset without launching external tools. Supply exactly one of `reads.bam.bai`, `reads.bai`, `reads.bam.csi`, or `reads.csi`; multiple sidecars are explicitly rejected. Repeated/overlapping intervals count each physical read once. CSI supports variable bin geometry and positions beyond BAI's 2^29 range, within the supported BAM i32 coordinate limit. Both indexes lack a BAM identity digest: structural checks cannot prove a stale/mismatched index is complete or correct. Index creation, CSI for VCF/BCF, -L unmapped, and interval padding/exclusion/intersection for CountReads remain unsupported. See the compatibility contract for format/resource bounds.
+
+Indexed pileup: `Pileup -I reads.bam -R reference.fa -L chr1:100-200 -L chr1:180-300 -O region.pileup`. The shared native BAI/CSI reader seeks candidate chunks, and pileup output is clipped to the union of requested positions. Repeated/overlapping intervals do not duplicate observations. BED and canonical interval_list are supported; an explicitly empty interval collection fails with exit 3 while preserving old output. Multi-sample output, interval exclusions/padding/intersection and custom downsampling remain unsupported. Selected terminal-deletion reads are still rejected even where GATK can emit an earlier interval; see the recorded compatibility differences.
+
+Quality-controlled BAM workflows: both `CountReads` and `Pileup` accept additive `-RF` / `--read-filter`. For example, `Pileup -I reads.bam -L chr1:100-200 -O region.pileup -RF MappingQualityReadFilter --minimum-mapping-quality 20 -RF MappingQualityAvailableReadFilter -RF ReadLengthReadFilter --min-read-length 50 --max-read-length 300`. The same rules apply to sequential, BAI and CSI traversal. MAPQ bounds are inclusive (minimum defaults to 10, maximum is absent); MAPQ 255 passes a range unless excluded explicitly by `MappingQualityAvailableReadFilter`. Read length means stored sequence length, including soft-clipped and inserted bases, rather than reference span. `ReadLengthReadFilter` requires a maximum and defaults its minimum to 1. Existing tool defaults remain active; disabling/inverting filters and arbitrary GATK filters are not supported.
+
+## SelectVariants slice
+
+```sh
+./target/release/gatk-rust SelectVariants -V sites.vcf -O snps.vcf \
+  -select-type SNP --exclude-filtered \
+  -OVI false --add-output-vcf-command-line false
+```
+
+Supports repeated type inclusion/exclusion and ALL/BIALLELIC/MULTIALLELIC restrictions on local sites-only VCF or VCF with sorted, unique ASCII sample names, including indexed standard BGZF input. All samples and original FORMAT payloads are retained; no sample subsetting is performed. Output is plain VCF, preserves input metadata and record text, and is bounded to 64 MiB. Unlike GATK, it does not regenerate canonical annotation headers or format values. Unsorted/non-ASCII/duplicate sample names, sample subsetting, breakends, interval selection, expressions, compressed output and output indexing are explicitly unsupported. See the detailed contract and measured header differences in docs/COMPATIBILITY.md. Native BAM BAI/CSI support in CountReads/Pileup is unchanged; this command does not add VCF CSI support.
+
+To emit only polymorphic sites using all supported samples, add `--sites-only-vcf-output --exclude-non-variants`. This removes FORMAT/sample columns after selection; ALT and INFO (including AC/AF/AN) remain unchanged. Genotype-based selection currently requires sites-only output because canonical genotype rewriting is not yet implemented. See the measured genotype-filter and spanning-deletion semantics in the compatibility contract.
+
+SelectVariants also accepts repeated `-ids/--keep-ids` and `-xl-ids/--exclude-ids` with literal IDs or local `.list`/`.args` files. Matching is case-sensitive against semicolon-separated ID tokens. Exclusion takes precedence; input records, alleles, genotypes and annotations are not remapped or recalculated. Each collection is bounded to 100,000 distinct IDs and 8 MiB of retained ID text; each list file is limited to 8 MiB.

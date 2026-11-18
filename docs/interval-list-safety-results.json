@@ -1,0 +1,114 @@
+[
+  {
+    "case": "byte_limit",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "byte_limit",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "interval_limit",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "interval_limit",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "sequence_limit",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "sequence_limit",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_utf8",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_utf8",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "compressed",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "compressed",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate_sequence",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate_sequence",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "late_header",
+    "command": "CountVariants",
+    "exit": 3,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "late_header",
+    "command": "VariantsToTable",
+    "exit": 3,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "surplus_columns",
+    "command": "CountVariants",
+    "exit": 3,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "surplus_columns",
+    "command": "VariantsToTable",
+    "exit": 3,
+    "output_preserved": true,
+    "pass": true
+  }
+]

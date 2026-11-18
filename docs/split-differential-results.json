@@ -1,0 +1,398 @@
+[
+  {
+    "case": "biallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x\ta,b\tA/C\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x\ta,b\tA/C\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "multi",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x,y\ta\tA/C\t8,5,3\n1\tG\ty\tr,x,y\tb\tA/C\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x,y\ta\tA/C\t8,5,3\n1\tG\ty\tr,x,y\tb\tA/C\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "triple",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x,y,z\ta,b\tA/C\t8\n1\tG\ty\tr,x,y,z\ta,b\tA/C\t5\n1\tT\tz\tr,x,y,z\ta,b\tA/C\t3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x,y,z\ta,b\tA/C\t8\n1\tG\ty\tr,x,y,z\ta,b\tA/C\t5\n1\tT\tz\tr,x,y,z\ta,b\tA/C\t3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "wrong_lengths",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tx\ta,b,c\tA/C\t8,5,3\n1\tG\tx\ty\ta,b,c\tA/C\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tx\ta,b,c\tA/C\t8,5,3\n1\tG\tx\ty\ta,b,c\tA/C\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "empty_element",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\t\t\tA/C\t8,5,3\n1\tG\t\ty\t\tA/C\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\t\t\tA/C\t8,5,3\n1\tG\t\ty\t\tA/C\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tNA\tNA\tNA\tA/C\t8,5,3\n1\tG\tNA\tNA\tNA\tA/C\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tNA\tNA\tNA\tA/C\t8,5,3\n1\tG\tNA\tNA\tNA\tA/C\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "no_alt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n",
+        "error": "htsjdk.tribble.TribbleException$InternalCodecException: The allele with index 1 is not defined in the REF/ALT columns in the record"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: genotype allele index out of range"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "no_alt_missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n",
+        "error": "A USER ERROR has occurred: Missing field IA in vc Unknown at [VC Unknown @ 1:1 Q. of type=NO_VARIATION alleles=[A*] attr={} GT=GT:AD\t0/1:8,5,3 filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing field IA at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "symbolic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\t<DEL>\tx\tr,x,y\ta\tA/\t8,5,3\n1\t*\ty\tr,x,y\tb\tA/\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\t<DEL>\tx\tr,x,y\ta\tA/\t8,5,3\n1\t*\ty\tr,x,y\tb\tA/\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "false",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC,G\tx,y\tr,x,y\ta,b\tA/C\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC,G\tx,y\tr,x,y\ta,b\tA/C\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "no_alt_valid",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "star_genotype",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\t<DEL>\tx\tr,x,y\ta\tA/*\t8,5,3\n1\t*\ty\tr,x,y\tb\tA/*\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\t<DEL>\tx\tr,x,y\ta\tA/*\t8,5,3\n1\t*\ty\tr,x,y\tb\tA/*\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "pl_vector",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\ts.PL\n1\tC\tx\tr,x,y\ta\tA/C\t8\t0\n1\tG\ty\tr,x,y\tb\tA/C\t5\t10\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\ts.PL\n1\tC\tx\tr,x,y\ta\tA/C\t8\t0\n1\tG\ty\tr,x,y\tb\tA/C\t5\t10\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "alias_true",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x,y\ta\tA/C\t8,5,3\n1\tG\ty\tr,x,y\tb\tA/C\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x,y\ta\tA/C\t8,5,3\n1\tG\ty\tr,x,y\tb\tA/C\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "symbolic_default",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\t<DEL>,*\tx,y\tr,x,y\ta,b\tA/\t8,5,3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\t<DEL>,*\tx,y\tr,x,y\ta,b\tA/\t8,5,3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "late_missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n1\tC\tx\tr,x,y\ta\tA/C\t8,5,3\n1\tG\ty\tr,x,y\tb\tA/C\t8,5,3\n",
+        "error": "A USER ERROR has occurred: Missing field IA in vc Unknown at [VC Unknown @ 1:1 Q. of type=SNP alleles=[A*, C, G] attr={} GT=GT:AD\t0/1:8,5,3 filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing field IA at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\tIA\tIR\tIX\ts.GT\ts.AD\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

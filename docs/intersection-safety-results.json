@@ -1,0 +1,38 @@
+[
+  {
+    "case": "unsorted",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "unsorted",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "overlapping",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "overlapping",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "multiple_contigs",
+    "command": "CountVariants",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "multiple_contigs",
+    "command": "VariantsToTable",
+    "exit": 2,
+    "output_preserved": true
+  }
+]

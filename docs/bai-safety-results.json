@@ -1,0 +1,82 @@
+[
+  {
+    "case": "bad_magic",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "truncated",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "count_bomb",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "wrong_references",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "invalid_bin",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "chunk_count_bomb",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "outside_file",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "compressed_mid_block",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "within_block_overrun",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "header_chunk",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "reversed_chunk",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "mid_record_end",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "linear_outside",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "trailing_bytes",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "missing_index",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "ambiguous_index",
+    "exit": 2,
+    "output_preserved": true
+  }
+]

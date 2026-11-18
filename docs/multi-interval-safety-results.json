@@ -1,0 +1,10 @@
+[
+  {
+    "case": "stale_index_full_scan",
+    "expected_count": 3,
+    "exit": 0,
+    "stdout": "Tool returned:\n3\n",
+    "mode_disclosed": true,
+    "pass": true
+  }
+]

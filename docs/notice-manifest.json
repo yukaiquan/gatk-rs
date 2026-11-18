@@ -1,0 +1,97 @@
+[
+  {
+    "jar_path": "META-INF/LICENSE",
+    "saved": "META-INF__LICENSE",
+    "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+  },
+  {
+    "jar_path": "META-INF/LICENSE.txt",
+    "saved": "META-INF__LICENSE.txt",
+    "sha256": "fa8e3b89be48cb181a94c68f24e108606faeed435d4fed4550c52c2cb7221e85"
+  },
+  {
+    "jar_path": "META-INF/NOTICE.txt",
+    "saved": "META-INF__NOTICE.txt",
+    "sha256": "bd8d44431e4ce7a8d03d194d6d11f6d1b3206de594885825ef7ce98ee40c456e"
+  },
+  {
+    "jar_path": "META-INF/NOTICE",
+    "saved": "META-INF__NOTICE",
+    "sha256": "3ac2f28879cebecc907618b75bfeb3273a8687aba0816bd3c50c62e6063a26a7"
+  },
+  {
+    "jar_path": "LICENSE",
+    "saved": "LICENSE",
+    "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+  },
+  {
+    "jar_path": "NOTICE",
+    "saved": "NOTICE",
+    "sha256": "eea09461b1a5057d94eba2d6ce91611b7a552f089a19cfb811f5a12054fbad2c"
+  },
+  {
+    "jar_path": "META-INF/maven/org.xerial/sqlite-jdbc/LICENSE",
+    "saved": "META-INF__maven__org.xerial__sqlite-jdbc__LICENSE",
+    "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+  },
+  {
+    "jar_path": "META-INF/maven/org.xerial/sqlite-jdbc/LICENSE.zentus",
+    "saved": "META-INF__maven__org.xerial__sqlite-jdbc__LICENSE.zentus",
+    "sha256": "89167dab92289c7e5e2b65b044f0856b703d05e5d5e35c3548e73d9c7d2f5048"
+  },
+  {
+    "jar_path": "okhttp3/internal/publicsuffix/NOTICE",
+    "saved": "okhttp3__internal__publicsuffix__NOTICE",
+    "sha256": "8a9c58fbded5ea3474315e4a9824ca8b1486098a1a03e897e0b19419d5e1876a"
+  },
+  {
+    "jar_path": "META-INF/NOTICE-binary",
+    "saved": "META-INF__NOTICE-binary",
+    "sha256": "137d7002b60aadfd602b48b8d9b8de42b7cd2e5f5acb219e0c586a5bcfb1d883"
+  },
+  {
+    "jar_path": "META-INF/licenses-binary/LICENSE.protobuf.txt",
+    "saved": "META-INF__licenses-binary__LICENSE.protobuf.txt",
+    "sha256": "95bc0839fe9ffb3baf1b5ad8f5c347b58a07196387b3939c9f121d48461443dc"
+  },
+  {
+    "jar_path": "META-INF/NOTICE.md",
+    "saved": "META-INF__NOTICE.md",
+    "sha256": "68876f7ca9d96cf89d45b067844ed727e0d1c19a2b0b05e1a5ca83dd0b5f12b2"
+  },
+  {
+    "jar_path": "META-INF/LICENSE.md",
+    "saved": "META-INF__LICENSE.md",
+    "sha256": "87eba02f8a415f1a25de6ca3ac6b5c77eb33f33f00ae5a5f9d6ee963147f7956"
+  },
+  {
+    "jar_path": "gnu/getopt/COPYING.LIB",
+    "saved": "gnu__getopt__COPYING.LIB",
+    "sha256": "d7bf9d064ac3e5840f9dd02422b7eeec4f1fd03f37fadbd043602be5e882304f"
+  },
+  {
+    "jar_path": "META-INF/license/LICENSE.aix-netbsd.txt",
+    "saved": "META-INF__license__LICENSE.aix-netbsd.txt",
+    "sha256": "c32913b33252e71190af2066f08115c69bc9fddadf3bf29296e20c835389841c"
+  },
+  {
+    "jar_path": "META-INF/license/LICENSE.boringssl.txt",
+    "saved": "META-INF__license__LICENSE.boringssl.txt",
+    "sha256": "13e4033919b919b98570f9647fd9eb59c529fc1f3fd33218a6def77daa97b49d"
+  },
+  {
+    "jar_path": "META-INF/license/LICENSE.mvn-wrapper.txt",
+    "saved": "META-INF__license__LICENSE.mvn-wrapper.txt",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "jar_path": "META-INF/license/LICENSE.tomcat-native.txt",
+    "saved": "META-INF__license__LICENSE.tomcat-native.txt",
+    "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+  },
+  {
+    "jar_path": "META-INF/NOTICE.markdown",
+    "saved": "META-INF__NOTICE.markdown",
+    "sha256": "287893406e58562fe7abfbe140877af4c83d870cf0016a45a79e7858615c8990"
+  }
+]

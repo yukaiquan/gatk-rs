@@ -1,0 +1,21 @@
+gatk-rust is an independent experimental compatibility project, not an official Broad Institute release.
+Behavioral baseline: Broad Institute GATK 4.7.0.0. Upstream license and embedded third-party notices are retained under docs/third-party-notices and LICENSE.
+Rust implementation and synthetic test inputs were newly authored for this project; no upstream genomics datasets are redistributed.
+
+Compression dependencies and their retained licenses are listed in docs/rust-dependencies.json and docs/rust-dependency-notices/.
+
+MakeVcfSampleNameMap behavior targets Picard 3.5.0, Copyright (c) 2017-2021 Broad Institute, distributed under the MIT License. Its upstream license is retained at docs/third-party-notices/PICARD-3.5.0-LICENSE.txt; pinned source provenance is in docs/sample-map-source.json. This Rust slice and its synthetic tests are independently authored, not a redistribution of the Java implementation.
+
+Tribble interval-tree format research consulted HTSJDK 5.0.0 IntervalTreeIndex.java, copyright 2007-2010 Broad Institute and MIT, whose file header states LGPL-2.1. Immutable provenance is recorded in docs/interval-tree-source.json. The bounded Rust format reader is independently authored; no upstream Java implementation is redistributed or linked.
+
+VCF sample-order decoding research consulted HTSJDK 5.0.0 AbstractVCFCodec.java, copyright 2012 The Broad Institute, with an MIT licence header retained at docs/third-party-notices/HTSJDK-5.0.0-AbstractVCFCodec-LICENSE.txt. Immutable provenance is in docs/header-order-decoding-source.json. No upstream Java implementation is copied or linked.
+
+GQ numeric behavior research also consulted HTSJDK 5.0.0 VCFUtils.java (MIT, copyright 2012 The Broad Institute); its licence header is identical to the retained AbstractVCFCodec notice. See docs/gq-numeric-source.json for immutable provenance.
+
+GL-to-PL research additionally consulted HTSJDK 5.0.0 GenotypeLikelihoods.java (MIT, copyright 2012 The Broad Institute), with the same retained file-specific licence header. Immutable provenance is recorded in docs/gl-likelihood-source.json; Rust conversion is independently authored.
+
+QUAL getter research additionally consulted pinned HTSJDK VariantContext.java and CommonInfo.java (MIT, copyright 2012 The Broad Institute), whose identical licence headers match the retained AbstractVCFCodec notice. See docs/quality-field-source.json.
+
+Automatic GL/PL selection research consulted pinned HTSJDK VCFHeader.java and Genotype.java (MIT, copyright 2012 The Broad Institute); verified headers match the retained AbstractVCFCodec notice. See docs/gl-selection-source.json.
+
+Reference FASTA output research consulted HTSJDK 5.0.0 FastaReferenceWriter.java and FastaReferenceWriterBuilder.java (MIT, copyright 2018 The Broad Institute). The identical file-specific header is retained at docs/third-party-notices/HTSJDK-5.0.0-FastaReferenceWriter-LICENSE.txt; immutable hashes are in docs/fasta-source.json. No Java implementation is copied or linked. The pinned md5 0.8.0 crate is Apache-2.0 OR MIT; its copyright/license notice is retained in docs/rust-dependency-notices/md5-0.8.0/LICENSE.md.

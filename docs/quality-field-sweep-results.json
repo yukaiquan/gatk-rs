@@ -1,0 +1,24 @@
+{
+  "records": 2661,
+  "seed": 470032,
+  "input_sha256": "84a3a14febf628fa1747a99a7d49bacaede7481e0645df9833c4b928abbbffdb",
+  "results": [
+    {
+      "engine": "gatk",
+      "exit": 0,
+      "stdout": "",
+      "output_sha256": "cc5298ce0221d92c236906337d44b8858a01103b21a85e00536ced1a85d34a2e",
+      "lines": 2662
+    },
+    {
+      "engine": "rust",
+      "exit": 0,
+      "stdout": "",
+      "output_sha256": "cc5298ce0221d92c236906337d44b8858a01103b21a85e00536ced1a85d34a2e",
+      "lines": 2662
+    }
+  ],
+  "mismatch_count": 0,
+  "first_mismatches": [],
+  "pass": true
+}

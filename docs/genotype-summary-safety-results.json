@@ -1,0 +1,20 @@
+[
+  {
+    "case": "duplicate_gt",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate_samples",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "hex_gq",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  }
+]

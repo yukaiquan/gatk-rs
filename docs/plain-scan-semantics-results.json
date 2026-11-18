@@ -1,0 +1,10 @@
+[
+  {
+    "case": "same_size_same_counts_change",
+    "content_hash_changed": true,
+    "exit": 0,
+    "stdout": "Tool returned:\n0\n",
+    "mode_disclosed": true,
+    "pass": true
+  }
+]

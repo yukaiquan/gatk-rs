@@ -1,0 +1,15 @@
+{
+  "commit": "0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8",
+  "license": "Apache-2.0",
+  "implementation": "Independently authored Rust; no Java copying or linkage",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/IntervalUtils.java",
+      "sha256": "4f50df30bc2b38b426eb228015572d3f7aa2c95610b5a08e3338b522d1256b09"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/cmdline/argumentcollections/IntervalArgumentCollection.java",
+      "sha256": "8c557e0d9f3ed3050bd8e0a755e72d9ec2085a7185da4fd288599ac8e12df4f4"
+    }
+  ]
+}

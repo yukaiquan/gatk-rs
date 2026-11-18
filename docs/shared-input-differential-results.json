@@ -1,0 +1,600 @@
+[
+  {
+    "case": "plain",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "plain",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\n1\tC,G\n2\tT\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\n1\tC,G\n2\tT\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bgzf",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bgzf",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\n1\tC,G\n2\tT\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\n1\tC,G\n2\tT\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bgzf_missing",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "A USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/bgzf_missing.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input."
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: a readable .tbi index is required for compressed input: No such file or directory (os error 2)"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bgzf_missing",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "A USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/bgzf_missing.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input."
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: a readable .tbi index is required for compressed input: No such file or directory (os error 2)"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "gzip_missing",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "A USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/gzip_missing.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input."
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: a readable .tbi index is required for compressed input: No such file or directory (os error 2)"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "gzip_missing",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "A USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/gzip_missing.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input."
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: a readable .tbi index is required for compressed input: No such file or directory (os error 2)"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "gzip_indexed",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "org.broadinstitute.hellbender.exceptions.GATKException: Error initializing feature reader for path /workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/gzip_indexed.vcf.gz"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: indexed compressed input requires standard BGZF framing"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "gzip_indexed",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "org.broadinstitute.hellbender.exceptions.GATKException: Error initializing feature reader for path /workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/gzip_indexed.vcf.gz"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: indexed compressed input requires standard BGZF framing"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bad_first_crc",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "stricter_crc_rejection",
+    "pass": true
+  },
+  {
+    "case": "bad_first_crc",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\n1\tC,G\n2\tT\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "stricter_crc_rejection",
+    "pass": true
+  },
+  {
+    "case": "bad_later_crc",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: line 6: corrupt gzip stream does not have a matching checksum"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "stricter_crc_rejection",
+    "pass": true
+  },
+  {
+    "case": "bad_later_crc",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\n1\tC,G\n2\tT\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: line 6: corrupt gzip stream does not have a matching checksum"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "stricter_crc_rejection",
+    "pass": true
+  },
+  {
+    "case": "truncated",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "org.broadinstitute.hellbender.exceptions.GATKException: Error initializing feature reader for path /workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/truncated.vcf.gz"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: line 6: unexpected end of file"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "truncated",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "org.broadinstitute.hellbender.exceptions.GATKException: Error initializing feature reader for path /workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/truncated.vcf.gz"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: line 6: unexpected end of file"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "empty_index",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "org.broadinstitute.hellbender.exceptions.GATKException: Error initializing feature reader for path /workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/empty_index.vcf.gz"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: truncated TBI"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "empty_index",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "org.broadinstitute.hellbender.exceptions.GATKException: Error initializing feature reader for path /workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/empty_index.vcf.gz"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: truncated TBI"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bad_index_crc",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "stricter_crc_rejection",
+    "pass": true
+  },
+  {
+    "case": "bad_index_crc",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\tALT\n1\tC,G\n2\tT\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "stricter_crc_rejection",
+    "pass": true
+  },
+  {
+    "case": "malformed_index",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "htsjdk.samtools.FileTruncatedException: Premature end of file: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/malformed_index.vcf.gz.tbi"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: truncated TBI"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "malformed_index",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "htsjdk.samtools.FileTruncatedException: Premature end of file: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/shared-input/malformed_index.vcf.gz.tbi"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: truncated TBI"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split_molten",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split_molten",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tPOS\t1\n1\tsite\tALT\tC\n1\tsite\tPOS\t1\n1\tsite\tALT\tG\n2\tsite\tPOS\t2\n2\tsite\tALT\tT\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tPOS\t1\n1\tsite\tALT\tC\n1\tsite\tPOS\t1\n1\tsite\tALT\tG\n2\tsite\tPOS\t2\n2\tsite\tALT\tT\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "rich",
+    "command": "CountVariants",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "Tool returned:\n2\n",
+        "output": "2",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "rich",
+    "command": "VariantsToTable",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tPOS\t1\n1\tsite\tALT\tC\n1\tsite\tAC\t2\n1\ta\tGT\tC/G\n1\tz_name\tGT\tA/C\n1\tsite\tPOS\t1\n1\tsite\tALT\tG\n1\tsite\tAC\t3\n1\ta\tGT\tC/G\n1\tz_name\tGT\tA/C\n2\tsite\tPOS\t3\n2\tsite\tALT\tC\n2\tsite\tAC\t2\n2\ta\tGT\tC/G\n2\tz_name\tGT\tA/C\n2\tsite\tPOS\t3\n2\tsite\tALT\tG\n2\tsite\tAC\t3\n2\ta\tGT\tC/G\n2\tz_name\tGT\tA/C\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tPOS\t1\n1\tsite\tALT\tC\n1\tsite\tAC\t2\n1\ta\tGT\tC/G\n1\tz_name\tGT\tA/C\n1\tsite\tPOS\t1\n1\tsite\tALT\tG\n1\tsite\tAC\t3\n1\ta\tGT\tC/G\n1\tz_name\tGT\tA/C\n2\tsite\tPOS\t3\n2\tsite\tALT\tC\n2\tsite\tAC\t2\n2\ta\tGT\tC/G\n2\tz_name\tGT\tA/C\n2\tsite\tPOS\t3\n2\tsite\tALT\tG\n2\tsite\tAC\t3\n2\ta\tGT\tC/G\n2\tz_name\tGT\tA/C\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

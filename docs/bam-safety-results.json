@@ -1,0 +1,87 @@
+[
+  {
+    "case": "crc",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "truncated_block",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "wrong_magic",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "ordinary_gzip",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "negative_text",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "large_text",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "negative_refs",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "large_refs",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "bad_name_length",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "unterminated_name",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "duplicate_refs",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "dictionary_disagreement",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "zero_reference_length",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "embedded_nul",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "truncated_dictionary",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "expanded_block_limit",
+    "exit": 2,
+    "output_preserved": true
+  },
+  {
+    "case": "oversized_block_length",
+    "exit": 2,
+    "output_preserved": true
+  }
+]

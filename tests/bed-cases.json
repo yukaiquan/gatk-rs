@@ -1,0 +1,206 @@
+[
+  {
+    "case": "point",
+    "data": "1\t9\t10\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "left_excluded",
+    "data": "1\t10\t19\n",
+    "exit": 0,
+    "expected_count": 0
+  },
+  {
+    "case": "deletion",
+    "data": "1\t23\t24\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "block",
+    "data": "1\t39\t40\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "duplicate",
+    "data": "1\t9\t10\n1\t9\t10\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "empty",
+    "data": "",
+    "exit": 0,
+    "expected_count": 5
+  },
+  {
+    "case": "zero_width",
+    "data": "1\t10\t10\n",
+    "exit": 2,
+    "expected_count": null
+  },
+  {
+    "case": "negative",
+    "data": "1\t-1\t10\n",
+    "exit": 2,
+    "expected_count": null
+  },
+  {
+    "case": "reverse",
+    "data": "1\t20\t10\n",
+    "exit": 2,
+    "expected_count": null
+  },
+  {
+    "case": "unknown",
+    "data": "3\t0\t10\n",
+    "exit": 2,
+    "expected_count": null
+  },
+  {
+    "case": "extra",
+    "data": "1\t9\t10\tname\t0\t+\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "comments",
+    "data": "# comment\ntrack name=demo\n1\t9\t10\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "bad_number",
+    "data": "1\tx\t10\n",
+    "exit": 3,
+    "expected_count": null
+  },
+  {
+    "case": "outside",
+    "data": "1\t99\t101\n",
+    "exit": 2,
+    "expected_count": null
+  },
+  {
+    "case": "crlf",
+    "data": "1\t9\t10\r\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "space",
+    "data": "1 9 10\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "end_bridge",
+    "data": "1\t30\t31\n1\t39\t40\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "mixed_literal",
+    "data": "1\t9\t10\n",
+    "args": [
+      "-L",
+      "2:10-10"
+    ],
+    "exit": 0,
+    "expected_count": 2
+  },
+  {
+    "case": "empty_plus_literal",
+    "data": "",
+    "args": [
+      "-L",
+      "1:10-10"
+    ],
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "two_files",
+    "data": "1\t9\t10\n",
+    "second": "1\t23\t24\n",
+    "exit": 0,
+    "expected_count": 2
+  },
+  {
+    "case": "plain_point",
+    "data": "1\t9\t10\n",
+    "source": "tests/work/plain_interval/whole.vcf",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "plain_deletion",
+    "data": "1\t23\t24\n",
+    "source": "tests/work/plain_interval/whole.vcf",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_bad_score",
+    "data": "1\t9\t10\tname\tabc\t+\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_missing_score",
+    "data": "1\t9\t10\tname\t.\t+\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_negative_score",
+    "data": "1\t9\t10\tname\t-1\t+\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_large_score",
+    "data": "1\t9\t10\tname\t1001\t+\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_nan_score",
+    "data": "1\t9\t10\tname\tNaN\t+\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_decimal_score",
+    "data": "1\t9\t10\tname\t2.5\t+\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_bad_strand",
+    "data": "1\t9\t10\tname\t0\tx\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_dot_strand",
+    "data": "1\t9\t10\tname\t0\t.\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_long_strand",
+    "data": "1\t9\t10\tname\t0\t++\n",
+    "exit": 0,
+    "expected_count": 1
+  },
+  {
+    "case": "metadata_empty_start",
+    "data": "1\t\t10\tname\t0\t+\n",
+    "exit": 3,
+    "stdout": "",
+    "expected_count": null
+  }
+]

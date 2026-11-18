@@ -1,0 +1,164 @@
+[
+  {
+    "case": "basic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "split_members",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "duplicates",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "two_samples",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "sample\nother",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "sample\nother",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "url",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "hello+world%2F%2B",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "hello+world%2F%2B",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "unicode",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "æµåº",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "æµåº",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "no_sq",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "nul_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "with_records",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "output": "sample",
+        "stdout": ""
+      }
+    ],
+    "pass": true
+  }
+]

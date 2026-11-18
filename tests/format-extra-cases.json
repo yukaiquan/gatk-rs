@@ -1,0 +1,432 @@
+[
+  {
+    "case": "probe_0",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT\t0/1\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_1",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1:PASS:0004:block:0|1\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t0004\tblock\t0|1\n"
+  },
+  {
+    "case": "probe_2",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1:.:.:.:.\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_3",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1:Low;Bad;Low:-2:x,y:1|0\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nBad;Low;Low\t-2\tx,y\t1|0\n"
+  },
+  {
+    "case": "probe_4",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1::x::\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 3,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\n"
+  },
+  {
+    "case": "probe_5",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:PASS;Low\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow;PASS\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_6",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:Low;PASS\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow;PASS\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_7",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:FT\t0/1:Low:.\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_8",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:PS:PS\t0/1:2:.\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t2\tNA\tNA\n"
+  },
+  {
+    "case": "probe_9",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:PS\t0/1:3,4\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\t3,4\tNA\tNA\n"
+  },
+  {
+    "case": "probe_10",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:Low;\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_11",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:;Low\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\n;Low\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_12",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:Low;;Bad\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\n;Bad;Low\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_13",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:PS:PID:PGT\t0/1:x::\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tx\t\t\n"
+  },
+  {
+    "case": "probe_14",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:FT\t0/1:Low:PASS\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "probe_15",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:0\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 3,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\n"
+  },
+  {
+    "case": "probe_16",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:Low Bad\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow Bad\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "all_semicolons",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:;;\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nNA\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "utf16_order",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT\t0/1:😀;𐀀;Ａ;Z\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nZ;𐀀;😀;Ａ\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "split_strings",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1:Low;Bad;Low:-2:x,y:1|0\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT",
+      "-SMA"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nBad;Low;Low\t-2\tx,y\t1|0\nBad;Low;Low\t-2\tx,y\t1|0\n"
+  },
+  {
+    "case": "split_molten",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1:Low;Bad;Low:-2:x,y:1|0\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT",
+      "-SMA",
+      "--moltenize"
+    ],
+    "exit": 0,
+    "output": "RecordID\tSample\tVariable\tValue\n1\ts\tFT\tBad;Low;Low\n1\ts\tPS\t-2\n1\ts\tPID\tx,y\n1\ts\tPGT\t1|0\n1\ts\tFT\tBad;Low;Low\n1\ts\tPS\t-2\n1\ts\tPID\tx,y\n1\ts\tPGT\t1|0\n"
+  },
+  {
+    "case": "emd_pass_filter",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1:PASS:0004:block:0|1\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\n"
+  },
+  {
+    "case": "emd_empty_strings",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:PS:PID:PGT\t0/1:x::\n",
+    "args": [
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT",
+      "-EMD"
+    ],
+    "exit": 0,
+    "output": "s.PS\ts.PID\ts.PGT\nx\t\t\n"
+  },
+  {
+    "case": "filtered_invalid_ft",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tLow\t.\tGT:FT:PS:PID:PGT\t0/1::x::\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\n"
+  },
+  {
+    "case": "missing_phase",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT\t0/1\n",
+    "args": [
+      "-GF",
+      "PS",
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "s.PS\n"
+  },
+  {
+    "case": "short_fields",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1:Low\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "s.FT\ts.PS\ts.PID\ts.PGT\nLow\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "multi_samples",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=FT,Number=1,Type=String,Description=\"FT\">\n##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"PS\">\n##FORMAT=<ID=PID,Number=1,Type=String,Description=\"PID\">\n##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"PGT\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t.\tPASS\t.\tGT:FT:PS:PID:PGT\t0/1:PASS:4:z:0|1\t1/2:Low:7:a:1|2\n",
+    "args": [
+      "-GF",
+      "FT",
+      "-GF",
+      "PS",
+      "-GF",
+      "PID",
+      "-GF",
+      "PGT"
+    ],
+    "exit": 0,
+    "output": "a.FT\ta.PS\ta.PID\ta.PGT\tz.FT\tz.PS\tz.PID\tz.PGT\nLow\t7\ta\t1|2\tNA\t4\tz\t0|1\n"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "case": "missing_value",
+    "exit": 1,
+    "no_stdout": true,
+    "preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate",
+    "exit": 1,
+    "no_stdout": true,
+    "preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate_exclusion_padding",
+    "exit": 1,
+    "no_stdout": true,
+    "preserved": true,
+    "pass": true
+  }
+]

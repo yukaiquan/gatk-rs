@@ -1,0 +1,168 @@
+[
+  {
+    "case": "one",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:Bob\n",
+    "output": "Bob",
+    "exit": 0
+  },
+  {
+    "case": "multi",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:Z\n@RG\tID:b\tSM:A\n",
+    "output": "Z\nA",
+    "exit": 0
+  },
+  {
+    "case": "repeat",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:X\n@RG\tID:b\tSM:X\n",
+    "output": "X",
+    "exit": 0
+  },
+  {
+    "case": "no_rg",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n",
+    "output": null,
+    "exit": 2
+  },
+  {
+    "case": "missing_sm",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\n",
+    "output": "null",
+    "exit": 0
+  },
+  {
+    "case": "empty_sm",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:\n",
+    "output": "null",
+    "exit": 0
+  },
+  {
+    "case": "no_id",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tSM:X\n",
+    "output": null,
+    "exit": 2
+  },
+  {
+    "case": "duplicate_id",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:X\n@RG\tID:a\tSM:Y\n",
+    "output": "X\nY",
+    "exit": 0
+  },
+  {
+    "case": "bad_body",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:X\nbadbody\n",
+    "output": "X",
+    "exit": 0
+  },
+  {
+    "case": "url_encode",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:a b+é/~*\n",
+    "output": "a+b%2B%C3%A9%2F%7E*",
+    "exit": 0,
+    "extra": [
+      "-encode"
+    ]
+  },
+  {
+    "case": "raw_special",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:a b+é/~*\n",
+    "output": "a b+é/~*",
+    "exit": 0,
+    "extra": [
+      "--use-url-encoding",
+      "false"
+    ]
+  },
+  {
+    "case": "long_args",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:X\n",
+    "output": "X",
+    "exit": 0,
+    "args": [
+      "--input",
+      "{input}",
+      "--output",
+      "{output}",
+      "--use-url-encoding",
+      "true"
+    ]
+  },
+  {
+    "case": "duplicate_tag",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:X\tSM:Y\n",
+    "output": "X",
+    "exit": 0
+  },
+  {
+    "case": "null_encoded",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\n",
+    "output": null,
+    "exit": 3,
+    "extra": [
+      "-encode"
+    ],
+    "gatk_output": ""
+  },
+  {
+    "case": "null_and_literal",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\n@RG\tID:b\tSM:null\n",
+    "output": "null\nnull",
+    "exit": 0
+  },
+  {
+    "case": "unknown_option",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:X\n",
+    "output": null,
+    "exit": 1,
+    "extra": [
+      "--unsupported"
+    ]
+  },
+  {
+    "case": "missing_output",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:X\n",
+    "output": null,
+    "exit": 1,
+    "args": [
+      "-I",
+      "{input}"
+    ]
+  },
+  {
+    "case": "missing_input",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n",
+    "output": null,
+    "exit": 1,
+    "args": [
+      "-O",
+      "{output}"
+    ]
+  },
+  {
+    "case": "crlf",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\r\n@SQ\tSN:1\tLN:100\n@RG\tID:a\tSM:X\r\n",
+    "output": "X",
+    "exit": 0
+  },
+  {
+    "case": "comments_program",
+    "sam": "@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:1\tLN:100\n@CO\tcomment\n@PG\tID:p\tPN:test\n@RG\tID:a\tSM:X\n",
+    "output": "X",
+    "exit": 0
+  },
+  {
+    "case": "strict_unknown_record",
+    "sam": "@HD\tVN:1.6\n@XX\tID:a\n@RG\tID:a\tSM:X\n",
+    "exit": 0,
+    "rust_exit": 2,
+    "output": "X",
+    "rust_output": null
+  },
+  {
+    "case": "strict_missing_rg_id",
+    "sam": "@HD\tVN:1.6\n@RG\tSM:Y\n@RG\tID:a\tSM:X\n",
+    "exit": 0,
+    "rust_exit": 2,
+    "output": "X",
+    "rust_output": null
+  }
+]

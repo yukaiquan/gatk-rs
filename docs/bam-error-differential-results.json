@@ -1,0 +1,116 @@
+[
+  {
+    "case": "truncated_record",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "output": null,
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "output": null,
+        "stdout": ""
+      }
+    ],
+    "classification": "matching_error",
+    "pass": true
+  },
+  {
+    "case": "late_record_error",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "output": null,
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "output": null,
+        "stdout": ""
+      }
+    ],
+    "classification": "matching_error",
+    "pass": true
+  },
+  {
+    "case": "bad_ref",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "output": null,
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "output": null,
+        "stdout": ""
+      }
+    ],
+    "classification": "matching_error",
+    "pass": true
+  },
+  {
+    "case": "invalid_cigar",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "output": null,
+        "stdout": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "output": null,
+        "stdout": ""
+      }
+    ],
+    "classification": "matching_error",
+    "pass": true
+  },
+  {
+    "case": "late_crc",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "output": null,
+        "stdout": ""
+      }
+    ],
+    "classification": "strict_rejection",
+    "pass": true
+  },
+  {
+    "case": "duplicate_aux",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "output": "1",
+        "stdout": "Tool returned:\n1\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "output": null,
+        "stdout": ""
+      }
+    ],
+    "classification": "strict_rejection",
+    "pass": true
+  }
+]

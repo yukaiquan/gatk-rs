@@ -1,0 +1,508 @@
+[
+  {
+    "case": "basic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A\t12\t99\tA/C\t3\t2\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A\t12\t99\tA/C\t3\t2\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "multi",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|G\tNA\tNA\tG/C\t0\t0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|G\tNA\tNA\tG/C\t0\t0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n.\tNA\tNA\t./.\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n.\tNA\tNA\t./.\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "partial",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC/.\t4\t5\t./C\t2\t3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC/.\t4\t5\t./C\t2\t3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "poly",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A|G\tNA\tNA\tG/A/C\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A|G\tNA\tNA\tG/A/C\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "haploid",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA\tNA\tNA\tG\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA\tNA\tNA\tG\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "absent_gt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nNA\t5\t6\tNA\t3\t4\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nNA\t5\t6\tNA\t3\t4\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "short",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC/C\t4\tNA\tA/C\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC/C\t4\tNA\tA/C\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "negative",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t-2\t-2\tA/C\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t-2\t-2\tA/C\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "decimal",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t3\t4\tA/C\t2\t3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t3\t4\tA/C\t2\t3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bad_dp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": "htsjdk.tribble.TribbleException$MalformedFeatureFile: Error parsing LineIteratorImpl(SynchronousLineReader) at the first record, for input source: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype/bad_dp.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid genotype DP"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "bad_gt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": "htsjdk.tribble.TribbleException$InternalCodecException: The allele with index 3 is not defined in the REF/ALT columns in the record, for input source: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype/bad_gt.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: genotype allele index out of range"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "mixed_phase",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA|C|G\tNA\tNA\tA|C|G\tNA\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA|C|G\tNA\tNA\tA|C|G\tNA\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "duplicate_format",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t5\tNA\tA/C\t3\tNA\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nA/C\t5\tNA\tA/C\t3\tNA\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "too_many",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": "htsjdk.tribble.TribbleException: The provided VCF file is malformed at approximately line number 7: There are too many keys for the sample z sample, keys = GT:DP\t0/1:2:3\t0/1:4, values = 1, for input source: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype/too_many.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: too many genotype values"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "missing_error",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": "A USER ERROR has occurred: Missing field DP in vc Unknown at [VC Unknown @ 1:1 Q. of type=SNP alleles=[A*, C, G] attr={} GT=[[a A*/C GQ 3 DP 2],[z sample A*/C]] filters="
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: Missing genotype field DP at 1:1"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "mixed_repeat",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ta.DP\ta.GT\ta.DP\tz_sample.DP\tz_sample.GT\tz_sample.DP\n1\t12\tC|A\t12\t3\tA/C\t3\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\ta.DP\ta.GT\ta.DP\tz_sample.DP\tz_sample.GT\tz_sample.DP\n1\t12\tC|A\t12\t3\tA/C\t3\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "show_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A\t12\t99\tA/C\t3\t2\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\nC|A\t12\t99\tA/C\t3\t2\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "no_samples_mixed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "no_samples_only",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "",
+        "error": "A USER ERROR has occurred: There are no samples and no fields - no output will be produced"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: There are no samples and no fields"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "late_bad_dp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "a.GT\ta.DP\ta.GQ\tz_sample.GT\tz_sample.DP\tz_sample.GQ\n",
+        "error": "htsjdk.tribble.TribbleException$MalformedFeatureFile: Error parsing LineIteratorImpl(SynchronousLineReader) just after record at: 1:1-1, for input source: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype/late_bad_dp.vcf"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid genotype DP"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  }
+]

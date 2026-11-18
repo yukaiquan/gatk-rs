@@ -1,0 +1,36 @@
+{
+  "upstream": "GATK 4.7.0.0",
+  "implementation": "Independent Rust CIGAR projection/pileup rendering; existing bounded BAM and reference readers; no Java implementation copied or linked; no new dependency",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/qc/Pileup.java",
+      "sha256": "6598548f97badc7060c5e089dd6f8eb0def8d54909c1264aa4f471522bc15912",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/LocusWalker.java",
+      "sha256": "c65ae4187135ffdc0b83194f95f6b191ba9c251798ad7b21babc54a3b150cfe3",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/pileup/ReadPileup.java",
+      "sha256": "0ba6dd7db1e1579bc063cd7af826be4da68c3c1c5f74569f8eb0ed0d0f39d384",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/locusiterator/LocusIteratorByState.java",
+      "sha256": "0b473c5c3c338189c69dd1ad744e7b83a49630c319ae6e5f4d782ec910686e31",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/read/ReadUtils.java",
+      "sha256": "6d24c39a8d06bc51ca33f308e5c5f0ddf7d411551112840b53c39ea6eed594b5",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/read/SAMRecordToGATKReadAdapter.java",
+      "sha256": "f0c90f18692a6c191587332e11096ba89a6ea276d759152bdb23f0125bfa23b8",
+      "license": "Apache-2.0"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "field": "X",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\ntag\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.X\ntag\n"
+      }
+    ],
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "field": "PL",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n9,0,19\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "s.PL\n9,0,19\n"
+      }
+    ],
+    "classification": "exact",
+    "pass": true
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "case": "at_limit",
+    "exit": 0,
+    "output_bytes": 5,
+    "pass": true
+  },
+  {
+    "case": "over_limit",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "middle_star",
+    "exit": 1,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "genotype_star",
+    "exit": 1,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "late_invalid",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  },
+  {
+    "case": "output_limit",
+    "exit": 2,
+    "output_bytes": 9,
+    "pass": true
+  }
+]

@@ -1,0 +1,253 @@
+[
+  {
+    "case": "sort",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=z;XB=a;XC=z\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\na,z\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "array",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=1,2;XB=3\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\n3,[1, 2]\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "trailing",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=x,;XB=,y;XC=,\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\n[, ],[, y],[x, ]\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "flag",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXF;XA=;XB=.\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\n.,true\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "zero_flag",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXF=0;XA=2\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\n2\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "none",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tA=1\n",
+    "args": [
+      "-F",
+      "X*",
+      "-EMD"
+    ],
+    "exit": 0,
+    "output": "X*\nNA\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "all",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=z;Y=a\n",
+    "args": [
+      "-F",
+      "*"
+    ],
+    "exit": 0,
+    "output": "*\na,z\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "unicode",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=😀;XB=;XC=a\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\na,😀,\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "split",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=a;XB=b\n",
+    "args": [
+      "-F",
+      "X*",
+      "-SMA"
+    ],
+    "exit": 0,
+    "output": "X*\na,b\na,b\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "split_array",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=1,2\n",
+    "args": [
+      "-F",
+      "X*",
+      "-SMA"
+    ],
+    "exit": 0,
+    "output": "X*\n[1, 2]\n[1, 2]\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "dupkey",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=first;XA=last\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\nlast\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "literal_dot",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=.;XB=\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\n.\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "molten",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=z;XB=a\n",
+    "args": [
+      "-F",
+      "X*",
+      "--moltenize"
+    ],
+    "exit": 0,
+    "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tX*\ta,z\n",
+    "tool": "VariantsToTable"
+  },
+  {
+    "case": "case_sensitive",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\txA=a;XA=b\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\nb\n"
+  },
+  {
+    "case": "prefix_exact",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tX=a;XA=b\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\na,b\n"
+  },
+  {
+    "case": "getter_prefix",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tCHROM=annotation\n",
+    "args": [
+      "-F",
+      "CHROM*"
+    ],
+    "exit": 0,
+    "output": "CHROM*\nannotation\n"
+  },
+  {
+    "case": "repeat",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=z;XB=a\n",
+    "args": [
+      "-F",
+      "X*",
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\tX*\na,z\ta,z\n"
+  },
+  {
+    "case": "exact_and_wild",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=1,2\n",
+    "args": [
+      "-F",
+      "XA",
+      "-F",
+      "X*",
+      "-SMA"
+    ],
+    "exit": 0,
+    "output": "XA\tX*\n1\t[1, 2]\n2\t[1, 2]\n"
+  },
+  {
+    "case": "numeric_lexical",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=10;XB=2\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\n10,2\n"
+  },
+  {
+    "case": "percent",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tPASS\tXA=a%3Bb;XB=x%2Cy\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\na%3Bb,x%2Cy\n"
+  },
+  {
+    "case": "filtered",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t.\tLow\tXA=z;XB=a;XC=z\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\n"
+  },
+  {
+    "case": "empty",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=XF,Number=0,Type=Flag,Description=\"flag\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n",
+    "args": [
+      "-F",
+      "X*"
+    ],
+    "exit": 0,
+    "output": "X*\n"
+  }
+]

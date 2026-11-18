@@ -1,0 +1,418 @@
+[
+  {
+    "case": "typed",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=001,-02;F=1.00,1e-3;S=a,b;C=x;B\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\n001,-02\t1.00,1e-3\ta,b\tx\ttrue\n"
+  },
+  {
+    "case": "missing",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "dots",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=.;F=.;S=.;C=.;B=.\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\n.\t.\t.\t.\t.\n"
+  },
+  {
+    "case": "empty",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=;F=;S=;C=;B=\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\n.\t.\t.\t.\t.\n"
+  },
+  {
+    "case": "invalid_number",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=no;F=no;C=long\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nno\tno\tNA\tlong\tNA\n"
+  },
+  {
+    "case": "bare",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI;F;S;C;B\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\n.\t.\t.\t.\ttrue\n"
+  },
+  {
+    "case": "flag_false",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tB=false\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\tNA\tNA\tfalse\n"
+  },
+  {
+    "case": "flag_zero",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tB=0\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\tNA\tNA\tNA\n"
+  },
+  {
+    "case": "flag_list",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tB=a,b\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\tNA\tNA\ta,b\n"
+  },
+  {
+    "case": "duplicates",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=1;I=2;B;B=0\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\n2\tNA\tNA\tNA\ttrue\n"
+  },
+  {
+    "case": "commas",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tS=a,,b,\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\ta,,b,\tNA\tNA\n"
+  },
+  {
+    "case": "leading_comma",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tS=,a\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\t,a\tNA\tNA\n"
+  },
+  {
+    "case": "equals",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tS=a=b\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\ta=b\tNA\tNA\n"
+  },
+  {
+    "case": "encoded",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tS=a%3Bb%2Cc\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\ta%3Bb%2Cc\tNA\tNA\n"
+  },
+  {
+    "case": "spaces",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tS=a b\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 3,
+    "output": "I\tF\tS\tC\tB\n"
+  },
+  {
+    "case": "semicolons",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\t;S=a;;\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "F",
+      "-F",
+      "S",
+      "-F",
+      "C",
+      "-F",
+      "B"
+    ],
+    "exit": 0,
+    "output": "I\tF\tS\tC\tB\nNA\tNA\ta\tNA\tNA\n"
+  },
+  {
+    "case": "undeclared",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tU=001,002;Q\n",
+    "args": [
+      "-F",
+      "U",
+      "-F",
+      "Q",
+      "-F",
+      "X"
+    ],
+    "exit": 0,
+    "output": "U\tQ\tX\n001,002\ttrue\tNA\n"
+  },
+  {
+    "case": "missing_error",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "I",
+      "--error-if-missing-data"
+    ],
+    "exit": 2,
+    "output": "I\n"
+  },
+  {
+    "case": "dot_error",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=.\n",
+    "args": [
+      "-F",
+      "I",
+      "--error-if-missing-data"
+    ],
+    "exit": 0,
+    "output": "I\n.\n"
+  },
+  {
+    "case": "filtered_missing",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tLow\t.\n",
+    "args": [
+      "-F",
+      "I",
+      "--error-if-missing-data"
+    ],
+    "exit": 0,
+    "output": "I\n"
+  },
+  {
+    "case": "mixed_repeat",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=5;POS=999\n",
+    "args": [
+      "-F",
+      "I",
+      "-F",
+      "POS",
+      "-F",
+      "I"
+    ],
+    "exit": 0,
+    "output": "I\tPOS\tI\n5\t1\t5\n"
+  },
+  {
+    "case": "missing_false",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "I",
+      "-EMD",
+      "false"
+    ],
+    "exit": 0,
+    "output": "I\nNA\n"
+  },
+  {
+    "case": "flag_zero_error",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tB=0\n",
+    "args": [
+      "-F",
+      "B",
+      "-EMD",
+      "true"
+    ],
+    "exit": 2,
+    "output": "B\n"
+  },
+  {
+    "case": "bare_nonflag_error",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI\n",
+    "args": [
+      "-F",
+      "I",
+      "--error-if-missing-data"
+    ],
+    "exit": 0,
+    "output": "I\n.\n"
+  },
+  {
+    "case": "empty_error",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=\n",
+    "args": [
+      "-F",
+      "I",
+      "--error-if-missing-data"
+    ],
+    "exit": 0,
+    "output": "I\n.\n"
+  },
+  {
+    "case": "escaped_header",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"comma, escaped \\\"quote\\\"\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"comma, escaped \\\"quote\\\"\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"comma, escaped \\\"quote\\\"\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"comma, escaped \\\"quote\\\"\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"comma, escaped \\\"quote\\\"\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=4\n",
+    "args": [
+      "-F",
+      "I"
+    ],
+    "exit": 0,
+    "output": "I\n4\n"
+  },
+  {
+    "case": "late_missing",
+    "vcf": "##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n##INFO=<ID=I,Number=.,Type=Integer,Description=\"test\">\n##INFO=<ID=F,Number=.,Type=Float,Description=\"test\">\n##INFO=<ID=S,Number=.,Type=String,Description=\"test\">\n##INFO=<ID=C,Number=1,Type=Character,Description=\"test\">\n##INFO=<ID=B,Number=0,Type=Flag,Description=\"test\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tT\t.\tPASS\tI=4\n1\t2\t.\tA\tT\t.\tPASS\t.\n",
+    "args": [
+      "-F",
+      "I",
+      "--error-if-missing-data"
+    ],
+    "exit": 2,
+    "output": "I\n4\n"
+  }
+]

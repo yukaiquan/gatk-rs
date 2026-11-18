@@ -1,0 +1,222 @@
+[
+  {
+    "case": "left",
+    "args": [
+      "-L",
+      "1:11-11",
+      "-ip",
+      "1"
+    ],
+    "exit": 0,
+    "count": 1,
+    "rust_exit": 0
+  },
+  {
+    "case": "right",
+    "args": [
+      "-L",
+      "1:9-9",
+      "--interval-padding",
+      "1"
+    ],
+    "exit": 0,
+    "count": 1,
+    "rust_exit": 0
+  },
+  {
+    "case": "deletion",
+    "args": [
+      "-L",
+      "1:25-25",
+      "-ip",
+      "1"
+    ],
+    "exit": 0,
+    "count": 1,
+    "rust_exit": 0
+  },
+  {
+    "case": "end",
+    "args": [
+      "-L",
+      "1:41-41",
+      "-ip",
+      "1"
+    ],
+    "exit": 0,
+    "count": 1,
+    "rust_exit": 0
+  },
+  {
+    "case": "zero",
+    "args": [
+      "-L",
+      "1:11-11",
+      "-ip",
+      "0"
+    ],
+    "exit": 0,
+    "count": 0,
+    "rust_exit": 0
+  },
+  {
+    "case": "clip",
+    "args": [
+      "-L",
+      "1:1-1",
+      "-ip",
+      "1000"
+    ],
+    "exit": 0,
+    "count": 4,
+    "rust_exit": 0
+  },
+  {
+    "case": "union",
+    "args": [
+      "-L",
+      "1:9-9",
+      "-L",
+      "1:11-11",
+      "-ip",
+      "1"
+    ],
+    "exit": 0,
+    "count": 1,
+    "rust_exit": 0
+  },
+  {
+    "case": "negative",
+    "args": [
+      "-L",
+      "1:10-10",
+      "-ip",
+      "-1"
+    ],
+    "exit": 0,
+    "count": 1,
+    "rust_exit": 0
+  },
+  {
+    "case": "invalid",
+    "args": [
+      "-L",
+      "1:10-10",
+      "-ip",
+      "x"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "count": null,
+    "rust_exit": 1
+  },
+  {
+    "case": "outside",
+    "args": [
+      "-L",
+      "1:101-101",
+      "-ip",
+      "10"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "count": null,
+    "rust_exit": 2
+  },
+  {
+    "case": "without",
+    "args": [
+      "-ip",
+      "10"
+    ],
+    "exit": 0,
+    "count": 5,
+    "rust_exit": 0
+  },
+  {
+    "case": "pad_-100",
+    "args": [
+      "-L",
+      "1:10-10",
+      "-ip",
+      "-100"
+    ],
+    "exit": 0,
+    "count": 1,
+    "rust_exit": 0
+  },
+  {
+    "case": "pad_2147483647",
+    "args": [
+      "-L",
+      "1:10-10",
+      "-ip",
+      "2147483647"
+    ],
+    "exit": 0,
+    "count": 5,
+    "rust_exit": 2
+  },
+  {
+    "case": "pad_2147483648",
+    "args": [
+      "-L",
+      "1:10-10",
+      "-ip",
+      "2147483648"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "count": null,
+    "rust_exit": 1
+  },
+  {
+    "case": "bed_padding",
+    "args": [
+      "-L",
+      "BED_GAP",
+      "-ip",
+      "1"
+    ],
+    "exit": 0,
+    "rust_exit": 0,
+    "count": 2
+  },
+  {
+    "case": "empty_bed_padding",
+    "args": [
+      "-L",
+      "BED_EMPTY",
+      "-ip",
+      "10"
+    ],
+    "exit": 0,
+    "rust_exit": 0,
+    "count": 5
+  },
+  {
+    "case": "plain_padding",
+    "source": "tests/work/plain_interval/whole.vcf",
+    "args": [
+      "-L",
+      "1:11-11",
+      "-ip",
+      "1"
+    ],
+    "exit": 0,
+    "rust_exit": 0,
+    "count": 1
+  },
+  {
+    "case": "whole_contig_padding",
+    "args": [
+      "-L",
+      "1",
+      "-ip",
+      "1"
+    ],
+    "exit": 0,
+    "rust_exit": 0,
+    "count": 4
+  }
+]

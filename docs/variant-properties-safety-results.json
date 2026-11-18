@@ -1,0 +1,32 @@
+[
+  {
+    "case": "mixed_missing",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "breakend",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "single_breakend",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "duplicate",
+    "exit": 3,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_reference",
+    "exit": 3,
+    "output_preserved": true,
+    "pass": true
+  }
+]

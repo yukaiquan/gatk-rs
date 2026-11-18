@@ -1,0 +1,50 @@
+[
+  {
+    "case": "duplicate_schema",
+    "exit": 2,
+    "error": "ERROR: duplicate INFO header definitions are unsupported",
+    "pass": true
+  },
+  {
+    "case": "invalid_number",
+    "exit": 2,
+    "error": "ERROR: unsupported or malformed INFO header",
+    "pass": true
+  },
+  {
+    "case": "unclosed_quote",
+    "exit": 2,
+    "error": "ERROR: unsupported or malformed INFO header",
+    "pass": true
+  },
+  {
+    "case": "flag_number",
+    "exit": 2,
+    "error": "ERROR: unsupported or malformed INFO header",
+    "pass": true
+  },
+  {
+    "case": "wildcard",
+    "exit": 1,
+    "error": "ERROR: unsupported table field: X*Y",
+    "pass": true
+  },
+  {
+    "case": "invalid_selector",
+    "exit": 1,
+    "error": "ERROR: unsupported table field: QUAL?",
+    "pass": true
+  },
+  {
+    "case": "bad_key",
+    "exit": 2,
+    "error": "ERROR: unsupported INFO key syntax",
+    "pass": true
+  },
+  {
+    "case": "schema_limit",
+    "exit": 2,
+    "error": "ERROR: unsupported or malformed INFO header",
+    "pass": true
+  }
+]

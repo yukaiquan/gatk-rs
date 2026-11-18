@@ -1,0 +1,17 @@
+{
+  "source_commit": "e1f2b1e",
+  "scenario": "BAI chr1 chunk ends after two empty BGZF members, at the next contig block; that unselected block has a corrupt DEFLATE payload",
+  "results": [
+    {
+      "engine": "gatk",
+      "exit": 0,
+      "stdout": "Tool returned:\n1\n"
+    },
+    {
+      "engine": "rust",
+      "exit": 2,
+      "stdout": ""
+    }
+  ],
+  "finding": "prepare_record skipped empty blocks without rechecking the exclusive chunk end; post-CSI full audit interrupted after 63 completed suites to fix this shared boundary"
+}

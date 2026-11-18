@@ -1,0 +1,546 @@
+[
+  {
+    "case": "synthetic_all",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bffc293c65aa1bb5ff04aebecb02eed8945f1911025b27d6b7d1debac34b127f"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bffc293c65aa1bb5ff04aebecb02eed8945f1911025b27d6b7d1debac34b127f"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "3fbc5444bea7db8ced47fd2812db214cb7af51b51192cb997743fa57bbc0c1d7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "3fbc5444bea7db8ced47fd2812db214cb7af51b51192cb997743fa57bbc0c1d7"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_indel",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "7673c14d96a7c39101b777fd0211c14835fc06da8dee288e15591eb12b9bff94"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "7673c14d96a7c39101b777fd0211c14835fc06da8dee288e15591eb12b9bff94"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "7b6b6a11ed5efed0468e438750c1ee411cf7d34260fba13a3f0e6c73d4506c4e"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "7b6b6a11ed5efed0468e438750c1ee411cf7d34260fba13a3f0e6c73d4506c4e"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_biallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "c03f669d2dd09cbd484b939481d9e139564bd48dfa19731b920bc91fd5c8ad30"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "c03f669d2dd09cbd484b939481d9e139564bd48dfa19731b920bc91fd5c8ad30"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bacc8dfd21cb86efd42049d64801e522f74e962461977cb3051dce97a8ddabf7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bacc8dfd21cb86efd42049d64801e522f74e962461977cb3051dce97a8ddabf7"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_combined",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "72457a59c95f168f6d77457dff7cd43d9af85c305908f4a55e5d576f1e3830ec"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "72457a59c95f168f6d77457dff7cd43d9af85c305908f4a55e5d576f1e3830ec"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_empty_type_set",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bffc293c65aa1bb5ff04aebecb02eed8945f1911025b27d6b7d1debac34b127f"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bffc293c65aa1bb5ff04aebecb02eed8945f1911025b27d6b7d1debac34b127f"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_bgzf_all",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bffc293c65aa1bb5ff04aebecb02eed8945f1911025b27d6b7d1debac34b127f"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bffc293c65aa1bb5ff04aebecb02eed8945f1911025b27d6b7d1debac34b127f"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_bgzf_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "3fbc5444bea7db8ced47fd2812db214cb7af51b51192cb997743fa57bbc0c1d7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "3fbc5444bea7db8ced47fd2812db214cb7af51b51192cb997743fa57bbc0c1d7"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_bgzf_indel",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "7673c14d96a7c39101b777fd0211c14835fc06da8dee288e15591eb12b9bff94"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "7673c14d96a7c39101b777fd0211c14835fc06da8dee288e15591eb12b9bff94"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_bgzf_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "7b6b6a11ed5efed0468e438750c1ee411cf7d34260fba13a3f0e6c73d4506c4e"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "7b6b6a11ed5efed0468e438750c1ee411cf7d34260fba13a3f0e6c73d4506c4e"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_bgzf_biallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "c03f669d2dd09cbd484b939481d9e139564bd48dfa19731b920bc91fd5c8ad30"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "c03f669d2dd09cbd484b939481d9e139564bd48dfa19731b920bc91fd5c8ad30"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_bgzf_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bacc8dfd21cb86efd42049d64801e522f74e962461977cb3051dce97a8ddabf7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bacc8dfd21cb86efd42049d64801e522f74e962461977cb3051dce97a8ddabf7"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_bgzf_combined",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "72457a59c95f168f6d77457dff7cd43d9af85c305908f4a55e5d576f1e3830ec"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "72457a59c95f168f6d77457dff7cd43d9af85c305908f4a55e5d576f1e3830ec"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "synthetic_bgzf_empty_type_set",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bffc293c65aa1bb5ff04aebecb02eed8945f1911025b27d6b7d1debac34b127f"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "bffc293c65aa1bb5ff04aebecb02eed8945f1911025b27d6b7d1debac34b127f"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_all",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_indel",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ffb1a5eddfcb9c785973aa834a1d0ce31d4160f75675bdcce9919efc3c2a2b0c"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ffb1a5eddfcb9c785973aa834a1d0ce31d4160f75675bdcce9919efc3c2a2b0c"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_biallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ffb1a5eddfcb9c785973aa834a1d0ce31d4160f75675bdcce9919efc3c2a2b0c"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ffb1a5eddfcb9c785973aa834a1d0ce31d4160f75675bdcce9919efc3c2a2b0c"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_combined",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_empty_type_set",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_bgzf_all",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_bgzf_snp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_bgzf_indel",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ffb1a5eddfcb9c785973aa834a1d0ce31d4160f75675bdcce9919efc3c2a2b0c"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ffb1a5eddfcb9c785973aa834a1d0ce31d4160f75675bdcce9919efc3c2a2b0c"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_bgzf_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_bgzf_biallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_bgzf_multiallelic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ffb1a5eddfcb9c785973aa834a1d0ce31d4160f75675bdcce9919efc3c2a2b0c"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ffb1a5eddfcb9c785973aa834a1d0ce31d4160f75675bdcce9919efc3c2a2b0c"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_bgzf_combined",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  },
+  {
+    "case": "real_tetraploid_bgzf_empty_type_set",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "records_and_sample_header_sha256": "ea56c4f27a1a177726080e189a275439ee1fb32f3d3a52527d797396697c66d4"
+      }
+    ],
+    "classification": "exact_records_and_sample_header_metadata_difference",
+    "pass": true
+  }
+]

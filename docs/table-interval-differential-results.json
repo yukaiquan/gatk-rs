@@ -1,0 +1,784 @@
+[
+  {
+    "case": "plain_point",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_miss",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_deletion_overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_end_overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n30\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n30\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_whole",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_second",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_union",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_bed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_empty_bed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_negative_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_padding_no_interval",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": false
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_show_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n50\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n50\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "plain_unknown",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_reversed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": false,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_out_of_bounds",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "plain_split_molten_summary",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tALT\tC\n1\tsite\tHET\t1\n1\tsite\tALT\tG\n1\tsite\tHET\t1\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tALT\tC\n1\tsite\tHET\t1\n1\tsite\tALT\tG\n1\tsite\tHET\t1\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_point",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_miss",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_deletion_overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_end_overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n30\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n30\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_whole",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_second",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_union",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_bed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n30\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_empty_bed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_negative_padding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n20\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_padding_no_interval",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n20\n30\n10\n",
+        "scan_disclosed": false,
+        "diagnostic": false
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_show_filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n50\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n50\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  },
+  {
+    "case": "bgzf_unknown",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_reversed",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": false,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_out_of_bounds",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null,
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "bgzf_split_molten_summary",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tALT\tC\n1\tsite\tHET\t1\n1\tsite\tALT\tG\n1\tsite\tHET\t1\n",
+        "scan_disclosed": false,
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tALT\tC\n1\tsite\tHET\t1\n1\tsite\tALT\tG\n1\tsite\tHET\t1\n",
+        "scan_disclosed": true,
+        "diagnostic": true
+      }
+    ],
+    "output_preserved": null,
+    "pass": true
+  }
+]

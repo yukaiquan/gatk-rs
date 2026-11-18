@@ -1,0 +1,162 @@
+[
+  {
+    "case": "leading_chr1:11-12",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "classification": "protected_error_output_difference",
+    "pass": true
+  },
+  {
+    "case": "leading_chr1:13-14",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "classification": "protected_error_output_difference",
+    "pass": true
+  },
+  {
+    "case": "leading_chr1:15-16",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "classification": "protected_error_output_difference",
+    "pass": true
+  },
+  {
+    "case": "leading_chr1:20-20",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "trailing_chr1:11-12",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 11 N A ? \nchr1 12 N C ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "classification": "strict_unsupported_terminal_deletion",
+    "pass": true
+  },
+  {
+    "case": "trailing_chr1:13-14",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "chr1 13 N G ? \nchr1 14 N T ? \n"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "classification": "strict_unsupported_terminal_deletion",
+    "pass": true
+  },
+  {
+    "case": "trailing_chr1:15-16",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": null
+      }
+    ],
+    "output_preserved": true,
+    "classification": "protected_error_output_difference",
+    "pass": true
+  },
+  {
+    "case": "trailing_chr1:20-20",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": ""
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "script": "select_variants_differential.py",
+    "exit": 0
+  },
+  {
+    "script": "select_variants_safety.py",
+    "exit": 0
+  },
+  {
+    "script": "header_order_decoding_differential.py",
+    "exit": 0
+  },
+  {
+    "script": "genotype_differential.py",
+    "exit": 0
+  }
+]

@@ -1,0 +1,120 @@
+[
+  {
+    "case": "plain_missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "diagnostic": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "plain_damaged",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "diagnostic": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "plain_dynamic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n",
+        "diagnostic": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "bgzf_missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "stdout": "",
+        "output": "old\n",
+        "diagnostic": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "bgzf_damaged",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "diagnostic": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n",
+        "diagnostic": true
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "outside_corruption_scan_difference",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "POS\n10\n"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": "old\n"
+      }
+    ],
+    "pass": true
+  }
+]

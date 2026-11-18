@@ -1,0 +1,26 @@
+[
+  {
+    "case": "wildcard",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_gl_selector",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "invalid_key",
+    "exit": 1,
+    "output_preserved": true,
+    "pass": true
+  },
+  {
+    "case": "output_limit",
+    "exit": 2,
+    "output_preserved": true,
+    "pass": true
+  }
+]

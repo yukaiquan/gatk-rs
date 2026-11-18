@@ -1,0 +1,104 @@
+[
+  {
+    "case": "basic",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t2.5\tPASS\tZ=z;A=a;UNDECLARED=u\n",
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+    "tool": "VariantsToTable",
+    "args": []
+  },
+  {
+    "case": "info",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t2.5\tPASS\tZ=z;A=a;UNDECLARED=u\n",
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\n",
+    "tool": "VariantsToTable",
+    "args": []
+  },
+  {
+    "case": "format",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"dp\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"gt\">\n##FORMAT=<ID=X,Number=1,Type=String,Description=\"x\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n1\t1\t.\tA\tC,G\t2.5\tPASS\tZ=z;A=a;UNDECLARED=u\tGT:DP:X\t0/1:2:x\t1/1:3:y\n",
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\ta.GT\ta.DP\ta.X\tz.GT\tz.DP\tz.X\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\tC/C\t3\ty\tA/C\t2\tx\n",
+    "tool": "VariantsToTable",
+    "args": []
+  },
+  {
+    "case": "format_no_samples",
+    "vcf": "##fileformat=VCFv4.2\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"dp\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"gt\">\n##FORMAT=<ID=X,Number=1,Type=String,Description=\"x\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t2.5\tPASS\tZ=z;A=a;UNDECLARED=u\n",
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+    "tool": "VariantsToTable",
+    "args": []
+  },
+  {
+    "case": "undeclared_format",
+    "vcf": "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n1\t1\t.\tA\tC,G\t2.5\tPASS\tZ=z;A=a;UNDECLARED=u\tGT\t0/1\n",
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\n1\t1\t.\tA\tC,G\t2.5\tPASS\n",
+    "tool": "VariantsToTable",
+    "args": []
+  },
+  {
+    "case": "empty",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n",
+    "args": [],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n"
+  },
+  {
+    "case": "filtered",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t2.5\tLow\tZ=z;A=a;UNDECLARED=u\n",
+    "args": [],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n"
+  },
+  {
+    "case": "raw",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t2.5\tLow\tZ=z;A=a;UNDECLARED=u\n",
+    "args": [
+      "--show-filtered"
+    ],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tLow\tz\ta\n"
+  },
+  {
+    "case": "missing_info",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t2.5\tPASS\t.\n",
+    "args": [],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tNA\tNA\n"
+  },
+  {
+    "case": "missing_emd",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t2.5\tPASS\t.\n",
+    "args": [
+      "-EMD"
+    ],
+    "exit": 2,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n"
+  },
+  {
+    "case": "crlf",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\r\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\r\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\r\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\r\n1\t1\t.\tA\tC,G\t2.5\tPASS\tZ=z;A=a;UNDECLARED=u\r\n",
+    "args": [],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC,G\t2.5\tPASS\tz\ta\n"
+  },
+  {
+    "case": "split",
+    "tool": "VariantsToTable",
+    "vcf": "##fileformat=VCFv4.2\n##INFO=<ID=Z,Number=1,Type=String,Description=\"z\">\n##INFO=<ID=A,Number=1,Type=String,Description=\"a\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t1\t.\tA\tC,G\t2.5\tPASS\tZ=z;A=a;UNDECLARED=u\n",
+    "args": [
+      "-SMA"
+    ],
+    "exit": 0,
+    "output": "CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tZ\tA\n1\t1\t.\tA\tC\t2.5\tPASS\tz\ta\n1\t1\t.\tA\tG\t2.5\tPASS\tz\ta\n"
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "case": "count_variants_withSequenceDict.vcf.wide",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output_bytes": 297,
+        "output_sha256": "e58a15ccc9ca730c87cc55d7c8ffb23eb6be6c9b51d9c4dc3a3c596f1124d787",
+        "lines": 13
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output_bytes": 297,
+        "output_sha256": "e58a15ccc9ca730c87cc55d7c8ffb23eb6be6c9b51d9c4dc3a3c596f1124d787",
+        "lines": 13
+      }
+    ],
+    "pass": true
+  },
+  {
+    "case": "count_variants_withSequenceDict.vcf.split_molten",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output_bytes": 1760,
+        "output_sha256": "71d49f9f449db5261ceb68159674f2c59d651f3ce7422bbce89fff6fac0c1ee3",
+        "lines": 109
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output_bytes": 1760,
+        "output_sha256": "71d49f9f449db5261ceb68159674f2c59d651f3ce7422bbce89fff6fac0c1ee3",
+        "lines": 109
+      }
+    ],
+    "pass": true
+  }
+]

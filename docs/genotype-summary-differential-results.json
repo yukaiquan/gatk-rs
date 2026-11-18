@@ -1,0 +1,596 @@
+[
+  {
+    "case": "call_0",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/0\t0\t1\t0\t0\t0\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/0\t0\t1\t0\t0\t0\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_1",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/1\t1\t0\t0\t0\t1\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/1\t1\t0\t0\t0\t1\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_2",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n1/1\t0\t0\t1\t0\t1\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n1/1\t0\t0\t1\t0\t1\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_3",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n1/2\t1\t0\t0\t0\t1\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n1/2\t1\t0\t0\t0\t1\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_4",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n./.\t0\t0\t0\t1\t0\t1\t0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n./.\t0\t0\t0\t1\t0\t1\t0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_5",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/.\t0\t0\t0\t0\t0\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/.\t0\t0\t0\t0\t0\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_6",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n./1\t0\t0\t0\t0\t0\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n./1\t0\t0\t0\t0\t0\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_7",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n.\t0\t0\t0\t1\t0\t1\t0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n.\t0\t0\t0\t1\t0\t1\t0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_8",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0\t0\t1\t0\t0\t0\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0\t0\t1\t0\t0\t0\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_9",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n1\t0\t0\t1\t0\t1\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n1\t0\t0\t1\t0\t1\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_10",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/0/0\t0\t1\t0\t0\t0\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/0/0\t0\t1\t0\t0\t0\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_11",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/1/1\t1\t0\t0\t0\t1\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n0/1/1\t1\t0\t0\t0\t1\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "call_12",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nnoGT\t0\t0\t0\t0\t0\t1\t1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nnoGT\t0\t0\t0\t0\t0\t1\t1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "no_samples",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nzero\t0\t0\t0\t0\t0\t0\t0\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nzero\t0\t0\t0\t0\t0\t0\t0\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "multi",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "split",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "emd",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "molten",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tID\tmulti\n1\tsite\tHET\t2\n1\tsite\tHOM-REF\t1\n1\tsite\tHOM-VAR\t1\n1\tsite\tNO-CALL\t1\n1\tsite\tVAR\t3\n1\tsite\tNSAMPLES\t6\n1\tsite\tNCALLED\t5\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "RecordID\tSample\tVariable\tValue\n1\tsite\tID\tmulti\n1\tsite\tHET\t2\n1\tsite\tHOM-REF\t1\n1\tsite\tHOM-VAR\t1\n1\tsite\tNO-CALL\t1\n1\tsite\tVAR\t3\n1\tsite\tNSAMPLES\t6\n1\tsite\tNCALLED\t5\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "filtered",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "phased",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "info_shadow",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "symbolic",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\nmulti\t2\t1\t1\t1\t3\t6\t5\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "with_genotype",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\ta.GT\tb.GT\tc.GT\td.GT\tm.GT\tz.GT\nmulti\t2\t1\t1\t1\t3\t6\t5\tA/C\t./.\tA/.\tC/G\tC/C\tA/A\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\ta.GT\tb.GT\tc.GT\td.GT\tm.GT\tz.GT\nmulti\t2\t1\t1\t1\t3\t6\t5\tA/C\t./.\tA/.\tC/G\tC/C\tA/A\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  },
+  {
+    "case": "bad_index",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n",
+        "error": "htsjdk.tribble.TribbleException$InternalCodecException: The allele with index 3 is not defined in the REF/ALT columns in the record"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: genotype allele index out of range"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "bad_dp",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n",
+        "error": "java.lang.NumberFormatException: For input string: \"x\""
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: invalid genotype DP"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "gt_not_first",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "stdout": "",
+        "output": "ID\tHET\tHOM-REF\tHOM-VAR\tNO-CALL\tVAR\tNSAMPLES\tNCALLED\n",
+        "error": "htsjdk.tribble.TribbleException: The provided VCF file is malformed at approximately line number 5: Saw GT field at position 1, but it must be at the first position for genotypes when present"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "stdout": "",
+        "output": null,
+        "error": "ERROR: GT must be the first FORMAT field"
+      }
+    ],
+    "output_preserved": true,
+    "classification": "same_exit_preserved_output_difference",
+    "pass": true
+  },
+  {
+    "case": "size_only_invalid_gt",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "stdout": "",
+        "output": "NSAMPLES\n1\n",
+        "error": null
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "stdout": "",
+        "output": "NSAMPLES\n1\n",
+        "error": null
+      }
+    ],
+    "output_preserved": null,
+    "classification": "exact",
+    "pass": true
+  }
+]
