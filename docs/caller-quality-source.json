@@ -1,0 +1,17 @@
+{
+  "baseline": "GATK 4.7.0.0",
+  "stage": "capMinimumReadQualities; independent unsigned-MAPQ then signed-threshold implementation",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/QualityUtils.java",
+      "sha256": "8c1776c16f7c4d026e68f053dcf3cb65c4714e0301abbf9eb4cd09c436293303",
+      "license": "Apache-2.0; GATK repository LICENSE retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/PairHMMLikelihoodCalculationEngine.java",
+      "sha256": "8ce570a11695d06dadd3226cc50ac4d1c1dcb32e9758949751ecac2e2c4aaf6b",
+      "license": "Apache-2.0; GATK repository LICENSE retained"
+    }
+  ],
+  "implementation": "Newly authored Rust; no new dependencies; original source/JAR test-only and ignored"
+}

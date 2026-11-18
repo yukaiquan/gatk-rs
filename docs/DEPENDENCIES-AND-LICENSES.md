@@ -144,3 +144,7 @@ No Cargo dependency change. IndexFeatureFile behavioral reference is pinned Apac
 ## Milestone 60: PairHMM likelihood core
 
 No new Cargo dependency. Pinned GATK Log10PairHMM, PairHMMModel, PairHMM, MathUtils, QualityUtils and PairHMMLikelihoodCalculationEngine are Apache-2.0 behavioral references; immutable URLs/hashes are in pairhmm-source.json. Existing Broad Institute LICENSE and notices are retained. Independent Rust rolling-row implementation and test-only Java API adapter do not copy or link upstream implementation into the Rust binary. The original JAR, runtime-generated adapter classes and original BAM data remain ignored. The original BAM fixture's separate unresolved data-license scope still applies; no genomic input is redistributed.
+
+## Milestone 61: post-PCR quality capping
+
+No dependency change. Existing pinned Apache-2.0 PairHMMLikelihoodCalculationEngine/QualityUtils references are reused with hashes in caller-quality-source.json. The Rust implementation and reflective original-JAR adapter are independently authored; original code/classes and genomic fixtures are not redistributed. Existing source and data-license qualifications remain intact.

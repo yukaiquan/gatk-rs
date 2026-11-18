@@ -25,3 +25,5 @@ GatherVcfs behavioral research targets bundled Picard 3.5.0 (Broad Institute, MI
 Native TBI indexing research consulted HTSJDK 5.0.0 TabixIndexCreator.java, Copyright (c) 2014 The Broad Institute, under the MIT License retained at docs/third-party-notices/HTSJDK-5.0.0-TabixIndexCreator-LICENSE.txt. Pinned provenance is in docs/vcf-index-source.json. The Rust implementation is independently authored; no upstream Java implementation or specification text is redistributed or linked.
 
 PairHMM likelihood research targets pinned Apache-2.0 GATK 4.7.0.0 sources recorded in docs/pairhmm-source.json. The Rust rolling-row implementation and original-JAR test adapter are independently authored; no Java implementation is linked into the Rust binary, and original genomic data are not redistributed. Broad Institute license and notices are retained as above.
+
+Post-PCR quality-capping research reuses the Apache-2.0 GATK sources recorded in docs/caller-quality-source.json. Rust and the original-JAR reflective test adapter are independently authored; original notices remain retained.

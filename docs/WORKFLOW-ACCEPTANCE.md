@@ -49,3 +49,7 @@ Milestone 59 adds a separate native `IndexFeatureFile` step for bounded sorted B
 ## PairHMM foundation checkpoint
 
 Milestone 60 adds raw read/haplotype log10 likelihood evaluation with direct original EXACT-engine comparisons. Real BAM sequences/qualities are tested against synthetic candidate haplotypes; this is not a validated HaplotypeCaller workflow. A future integration must correctly perform caller-specific clipping and quality adjustments, candidate assembly, normalization and genotyping before exposing variant calls. Existing BAI/CSI pileup and native VCF TBI workflows remain independent.
+
+## Quality-capping checkpoint
+
+Milestone 61 integrates the pinned post-PCR MAPQ/minimum-quality stage with the raw PairHMM core and verifies exact adjusted arrays and downstream likelihoods, including real BAM base qualities/MAPQ with synthetic candidate/indel inputs. It assumes clipping and PCR adjustment have already been handled externally or explicitly disabled; neither step is implemented. Active regions, local assembly and complete calling remain future stages.

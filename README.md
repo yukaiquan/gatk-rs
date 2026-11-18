@@ -1,6 +1,6 @@
 # gatk-rust
 
-A new reusable [PairHMM likelihood foundation](docs/PAIRHMM.md) matches the pinned exact-log reference engine on a documented bounded input domain. It is exposed as a Rust library and developer example, not an implemented HaplotypeCaller. Assembly, caller-specific quality preprocessing and genotyping remain outstanding.
+A new reusable [PairHMM likelihood foundation](docs/PAIRHMM.md) matches the pinned exact-log reference engine on a documented bounded input domain. It is exposed as a Rust library and developer example, not an implemented HaplotypeCaller. A separate [quality-capping stage](docs/CALLER-QUALITY.md) now feeds this core. Assembly, clipping, PCR/DRAGstr adjustments and genotyping remain outstanding.
 
 Independent experimental Rust compatibility project targeting GATK 4.7.0.0. **Not a complete or perfect replica.** Also includes header-only MakeVcfSampleNameMap and SAM/BAM GetSampleName slices. Implements a restricted VariantsToTable standard-field/INFO export and CountVariants for local plain/indexed-BGZF VCF (plus an explicit unindexed gzip counting extension), with differential coverage for allele, quality and END boundaries.
 

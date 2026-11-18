@@ -27,3 +27,7 @@ The example accepts six tab-separated columns on stdin: haplotype, read, base qu
 Seventeen malformed-input/resource/output-protection cases are included. Original exception classes and permissive base behavior are recorded rather than presented as Rust CLI exit-code parity. Two Rust unit tests additionally check independent one-base closed-form probabilities and validation boundaries; all existing 44 binary unit tests still run. The verification report records affected workflow regressions and frozen source hashes; it is not a full-command audit.
 
 The Apache-2.0 GATK references and exact hashes are in `pairhmm-source.json`. Existing LICENSE/NOTICE and third-party notices remain intact. No external implementation or dataset is copied into the distributed source, and no Cargo dependency is added. The adapter, Rust code and synthetic fixtures are independently authored.
+
+## Quality-capping integration
+
+The separate `caller_quality` module now provides the pinned post-PCR MAPQ/minimum-quality capping stage and a constant continuation array. Its `as_pairhmm()` output feeds this raw likelihood API. See CALLER-QUALITY.md: it still requires already clipped/oriented quality arrays and does not supply PCR/DRAGstr adjustments, missing-tag defaults or a complete caller. The raw likelihood API itself is unchanged.

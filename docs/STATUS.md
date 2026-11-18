@@ -1,3 +1,15 @@
+# Milestone 61 — Post-PCR quality capping — 2026-11-19 (Asia/Singapore)
+
+Added a reusable quality-capping module feeding the existing exact-log PairHMM core. It reproduces original MAPQ-before-threshold ordering, minimum usable quality 6, signed-byte threshold boundaries and constant gap continuation. Input arrays are copied and preserved. This is the post-PCR capping stage only; clipping, PCR/DRAGstr models and missing-quality imputation are not implemented, and no HaplotypeCaller command is exposed.
+
+162333 original-method/Rust comparisons pass, with all four quality arrays exactly equal and maximum downstream log10 error 7.105427357601002e-15. Coverage exhausts supported base qualities × MAPQ × cap switch and base qualities × thresholds, plus indel/continuation ranges, variable positional arrays and original BAM qualities/MAPQ with synthetic candidates. Eighteen safety/resource/no-partial-output cases pass. The test adapter invokes the original private method reflectively rather than recreating its logic.
+
+All 48 unit tests, formatting, strict Clippy and release build pass. The existing 17892-case exact-log PairHMM differential is rerun; caller-quality-verification.json records frozen source and runner hashes. Binary command source is unchanged, and no full-command audit is claimed. Source/license references are retained in caller-quality-source.json; no dependency added or original genomic data redistributed. See CALLER-QUALITY.md for API, probe, strict missing-quality refusal and remaining calling steps.
+
+Publication must preserve the private remote's existing ancestry and use an expected-head check without force. Local and remote trees are compared before updating the branch.
+
+---
+
 # Milestone 60 — Exact-log PairHMM likelihood foundation — 2026-11-19 (Asia/Singapore)
 
 Added a reusable `gatk_rust::pairhmm` library and bounded stdin developer probe. The independently authored rolling-row algorithm computes raw read/haplotype log10 likelihoods against pinned GATK 4.7.0.0 `Log10PairHMM(true)` (EXACT reference). It preserves standard tristate emissions, free-leading-deletion initialization, final match/insertion summation, integer-quality transition cutoff behavior and zero-probability negative infinity. No GATK command is added; HaplotypeCaller remains unavailable.

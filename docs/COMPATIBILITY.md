@@ -554,3 +554,7 @@ Validation: 14 paired original/native index cases, HTSlib region queries against
 ## PairHMM likelihood foundation (milestone 60)
 
 A separate Rust library now implements bounded raw read/haplotype log10 likelihoods against the pinned `Log10PairHMM(true)` reference engine. This does not add a public GATK command or make HaplotypeCaller available. See [PAIRHMM.md](PAIRHMM.md) for API, model/quality rules, 4096-base/four-million-cell bounds, exact-log tolerance, developer probe and explicit exclusions. Original JAR differential coverage includes exhaustive gap-open qualities, full legal base/continuation quality ranges, real read sequences/qualities with synthetic haplotypes and resource/output protections. Existing BAM BAI/CSI support is unchanged. Default AVX engine parity, assembly, PCR/DRAGstr preprocessing, active regions, genotype/reference-confidence calculations and complete calling workflows remain unimplemented.
+
+## Post-PCR quality capping (milestone 61)
+
+The reusable `caller_quality` module now matches pinned GATK MAPQ capping, minimum-quality replacement and signed-byte boundary behavior, with exact-array and downstream PairHMM comparisons. See CALLER-QUALITY.md for strict input bounds and the separate developer probe. Missing-quality imputation, BI/BD defaults, clipping, PCR/DRAGstr models, assembly and complete caller behavior remain unsupported. No public GATK command is added.
