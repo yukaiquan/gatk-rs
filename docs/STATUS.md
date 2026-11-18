@@ -1,3 +1,13 @@
+# Milestone 56 — Scalar variant hard filtering — 2026-11-18
+
+Implemented a ninth bounded command: VariantFiltration for common site-level numeric thresholds, with repeated paired filter names/expressions. It retains all records and sorted sample payloads, unions existing FILTER tags and adds matching FILTER header descriptions. Supports plain and indexed standard-BGZF input, atomic plain VCF output, and the actual SelectVariants -> VariantFiltration -> VariantsToTable workflow. Full JEXL, genotype filtering, masks/clustering, indexing and variant calling remain unimplemented.
+
+Shared output validation/publication now serves SelectVariants and VariantFiltration; same-path, symlink and Unix hard-link aliases plus existing index sidecars are rejected. Unsupported expression/schema/coercion cases fail explicitly, and late malformed input preserves existing output. Output is capped at 64 MiB. Independent GATK 4.7.0.0 tests cover original tetraploid data, synthetic BGZF, strict/inclusive thresholds, missing annotations, explicit dots, signed zero, integer-literal coercion and output boundaries.
+
+30 differential/workflow cases and 36 safety checks pass. All 41 Rust unit tests and strict Clippy pass. All 117 standalone regression runners passed freshly on implementation e10e4dc. Source, runner and verification-input hashes were checked against the frozen checkout; evidence is in filtration-verification.json and full-regression-results.json. Formatting and release build also pass. Known differences are explicit: input QUAL remains unchanged instead of GATK rounding/sentinel rewriting; metadata/INFO text stays in input order; the existing VariantsToTable FILTER column sorts names where original hash iteration may differ. FILTER sets and other tested table values match.
+
+No dependency or external implementation was added. Pinned source provenance is in variant-filtration-source.json; LICENSE, NOTICE and dependency notices remain retained. The private repository yukaiquan/gatk-rs is now established at remote snapshot d243cdd, corresponding to local d78aa4a; earlier authentication-pending notes below are historical. Further remote updates require a fresh concurrency check and a child commit of the remote history, without force-push.
+
 # Milestone 55 — ID-list-driven variant selection — 2026-11-18
 
 Added repeated -ids/--keep-ids and -xl-ids/--exclude-ids to SelectVariants. Literal IDs and bounded flat .list/.args files select or exclude semicolon-separated record-ID tokens, case-sensitively. Combined keep/exclude filtering preserves record order, samples, alleles and INFO; exclusion wins. ID filtering precedes genotype-based nonvariant decoding. No sample subset, allele remapping or AC/AF/AN recomputation is introduced.

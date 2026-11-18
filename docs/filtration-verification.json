@@ -1,0 +1,14 @@
+{
+  "implementation_commit": "e10e4dcbc4c434e29668f7eb255252d37a0efb03",
+  "source_sha256": "6266c08d13e471328c178920008d86d05946b4e4a132a3bb345850c4403ae781",
+  "verification_sha256": "def4b6cb06fe1336fb22f4e6827b735cf350a1e33b06852ecafb2ed3e85266fc",
+  "standalone_runners_passed": 117,
+  "unit_tests_passed": 41,
+  "new_differential_workflow_checks": 30,
+  "new_safety_checks": 36,
+  "reports": {
+    "docs/full-regression-results.json": "f2cb389b747c684d10a5c0ad9bafc7cb7ed4acad2c5c1374982401fe42e3ca98",
+    "docs/filtration-results.json": "a48a5fdd609a65bf829d614df64cd471f885915308b017115ae6fb328cc59f4e",
+    "docs/filtration-safety-results.json": "0878458f004e9b2bd0783fbbe09b4dbe6ba11e7a13f3a5c47ee46b4638492347"
+  }
+}

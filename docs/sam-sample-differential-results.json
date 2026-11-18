@@ -18,9 +18,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "multi",
@@ -41,9 +41,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "repeat",
@@ -64,9 +64,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "no_rg",
@@ -87,9 +87,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": true,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "missing_sm",
@@ -110,9 +110,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "empty_sm",
@@ -133,9 +133,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "no_id",
@@ -156,9 +156,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": true,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "duplicate_id",
@@ -179,9 +179,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "bad_body",
@@ -202,9 +202,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "url_encode",
@@ -225,9 +225,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "raw_special",
@@ -248,9 +248,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "long_args",
@@ -271,9 +271,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "duplicate_tag",
@@ -294,9 +294,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "null_encoded",
@@ -317,9 +317,9 @@
       }
     ],
     "exact_match": false,
+    "classification": "failure_output_preservation_difference",
     "output_preserved": true,
-    "pass": true,
-    "classification": "failure_output_preservation_difference"
+    "pass": true
   },
   {
     "case": "null_and_literal",
@@ -340,9 +340,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "unknown_option",
@@ -363,9 +363,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": true,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "missing_output",
@@ -386,9 +386,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "missing_input",
@@ -409,9 +409,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": true,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "crlf",
@@ -432,9 +432,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "comments_program",
@@ -455,9 +455,9 @@
       }
     ],
     "exact_match": true,
+    "classification": "exact",
     "output_preserved": null,
-    "pass": true,
-    "classification": "exact"
+    "pass": true
   },
   {
     "case": "strict_unknown_record",
@@ -478,9 +478,9 @@
       }
     ],
     "exact_match": false,
+    "classification": "strict_header_rejection",
     "output_preserved": true,
-    "pass": true,
-    "classification": "strict_header_rejection"
+    "pass": true
   },
   {
     "case": "strict_missing_rg_id",
@@ -501,8 +501,8 @@
       }
     ],
     "exact_match": false,
+    "classification": "strict_header_rejection",
     "output_preserved": true,
-    "pass": true,
-    "classification": "strict_header_rejection"
+    "pass": true
   }
 ]

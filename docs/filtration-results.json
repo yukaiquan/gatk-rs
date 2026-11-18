@@ -1,0 +1,558 @@
+[
+  {
+    "case": "plain_workflow",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "5fa4bad6588dd7556cb24906bbbc3ba07942dcc5f703d479aead076318ba0703"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "12931adb78b4985c873bc15e14db9ee6013ca446605f1b2553a56681d3ab6414"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "plain_zero",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "3cdaa20f80924fb76ee231fecdaac1ef36e34cd38da41b754d5df6c55bf88d90"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "09c06efd837100275054e0bb9934ae0940078feed7632f0c0a0824e4f412a4e1"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "plain_inclusive",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "67b6f0ac20b9fa41f593663d61895067a81e57782c7c79a2b323f6e9fc3888f7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "6895b418ef09477284df7f76011668be71bad950c378d888d06b0b1df9fd594c"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "plain_depth",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "90a5c284289f8b970d47245f8181190c1812d87c24a802ecf6c617df74fe2e38"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "b19193e06f3fc45ff99cdf8eb779a8ddd127ff95ecee7c425402c70c728f7745"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "plain_exponent",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "64f8e718df60a547b1eb778c14a896c850ec81763f2df6b10b3415cf1ea8b73a"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "340131c01ea08665d7781a75c5980446654af44b4037bf3e2bf5e077b1196a32"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "plain_spaces",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "68766f6f8689beebb5944f24139b2756782c2ea2d3c057717b2cd18421372e64"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "ce99169f38ac4f483d85d4f1fb5be4068a44ca5cb4023f529f68e091045be67c"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "bgzf_workflow",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "5fa4bad6588dd7556cb24906bbbc3ba07942dcc5f703d479aead076318ba0703"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "12931adb78b4985c873bc15e14db9ee6013ca446605f1b2553a56681d3ab6414"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "bgzf_zero",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "3cdaa20f80924fb76ee231fecdaac1ef36e34cd38da41b754d5df6c55bf88d90"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "09c06efd837100275054e0bb9934ae0940078feed7632f0c0a0824e4f412a4e1"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "bgzf_inclusive",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "67b6f0ac20b9fa41f593663d61895067a81e57782c7c79a2b323f6e9fc3888f7"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "6895b418ef09477284df7f76011668be71bad950c378d888d06b0b1df9fd594c"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "bgzf_depth",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "90a5c284289f8b970d47245f8181190c1812d87c24a802ecf6c617df74fe2e38"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "b19193e06f3fc45ff99cdf8eb779a8ddd127ff95ecee7c425402c70c728f7745"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "bgzf_exponent",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "64f8e718df60a547b1eb778c14a896c850ec81763f2df6b10b3415cf1ea8b73a"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "340131c01ea08665d7781a75c5980446654af44b4037bf3e2bf5e077b1196a32"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "bgzf_spaces",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "68766f6f8689beebb5944f24139b2756782c2ea2d3c057717b2cd18421372e64"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "ce99169f38ac4f483d85d4f1fb5be4068a44ca5cb4023f529f68e091045be67c"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "real",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "3872fddfa8d1a183d712b9c6913a42bd4d194577039d1c9e5d293be405712a7e"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "3da768143bad6e3a3d159870dc3cddbdfd1c4c2beaca0af882d94ff6ccb39999"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "dot",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "output_sha256": "119de2197c96ef03ddd6e5b273793f2cdd10438bf12334776fa4e518f199d8ab"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "same_exit_output_protection",
+    "pass": true
+  },
+  {
+    "case": "text",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "output_sha256": "119de2197c96ef03ddd6e5b273793f2cdd10438bf12334776fa4e518f199d8ab"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "same_exit_output_protection",
+    "pass": true
+  },
+  {
+    "case": "flag",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "output_sha256": "119de2197c96ef03ddd6e5b273793f2cdd10438bf12334776fa4e518f199d8ab"
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "same_exit_output_protection",
+    "pass": true
+  },
+  {
+    "case": "missing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "d87eb2b4f45f884d2d2df6c221ef361a7a2f8b9eb1e0bcffd8e743913e4fc709"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "bd16b8189a424a23dc16065516331d815f7312f06b0c453f50eb776cfb89e704"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "sentinel",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "d87eb2b4f45f884d2d2df6c221ef361a7a2f8b9eb1e0bcffd8e743913e4fc709"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "60ff460baca36511d16a8a851222c91d5270c8aa246cf7226f202f74907aeb16"
+      }
+    ],
+    "classification": "explicit_preserved_QUAL_difference",
+    "pass": true
+  },
+  {
+    "case": "signedzero",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "f534d9b55bda98c522add135179f72536a8ec00ee1926e6e3a13cdcd181cb7d2"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "1bfdf8e30570e8516fdd918cc1326c4ae48c9a52f64a8a356e213daef347b4da"
+      }
+    ],
+    "classification": "semantic_records_and_filter_headers",
+    "pass": true
+  },
+  {
+    "case": "rounding",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "40e089abd142609f75b98163e30975421d477e3858b00ee0dffc82c6d11682dc"
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "53938d62b726e1cd916cf80cc8a018df52efaf0ac8c52e0a5e70b40d31499501"
+      }
+    ],
+    "classification": "explicit_preserved_QUAL_difference",
+    "pass": true
+  },
+  {
+    "case": "infinity",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "f155edb9f745cb46c340d04587d4709f22d1a44f6ebc96afcb50c1fe9b1b44cb"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "nan",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "360540f8e563b67b019c720e9031436bb4df07237576e68080b902b59d4ce84e"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "array",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "9c7294611ceabb6f05a2be1cde1933d5f79bb8d45b1e26b63542cc76219244ef"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "duplicate",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "860d0a3c567973a49cf46650817070adf5a3c41d784c233939df39fce3cbe339"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "missingdecl",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "output_sha256": "a2559345bf16ac6df0a5d3dd6b64d91d7b88bd0cbcb67f14a67001e395c4cb3e"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "numberA",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "e4aba41e03d6f31a66d258a0a6dca8a5d43614e0776adb6a2786fdd176f7c4da"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "string",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "f44e11b42b9f7b8d41a416becca026ea16f5d8bf4b618e1f9e38513430ab8b09"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "unsorted",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "output_sha256": "20d69ca12bb7d292029f9602dbb0e2bb43a2ce7d88e08795756732d44f411182"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "integer_literal",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": false,
+        "output_sha256": "3705bfb4dd8c4c4ba35bce96648bfac50900571400a4acbac3d3db05249eb2f0"
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "output_sha256": "46ca895be3a18fb50c1c6b5a3bd2e97fb637b35a22924c2f3dea3cf09e9e2e74"
+      }
+    ],
+    "classification": "explicit_unsupported_difference",
+    "pass": true
+  },
+  {
+    "case": "select_filter_table_workflow",
+    "classification": "semantic_table_FILTER_order_difference",
+    "pass": true
+  }
+]

@@ -26,7 +26,7 @@ for name in ['same_path','symlink','sidecar_idx','sidecar_csi','sidecar_tbi','co
  if name.startswith('sidecar_'):pathlib.Path(str(output)+'.'+name.split('_')[1]).write_text('old-index')
  before=source.read_bytes();p=subprocess.run([binary,'SelectVariants','-V',str(source),'-O',str(output)]+([] if name=='missing_explicit_flags' else flags),capture_output=True)
  expected=2 if name=='publish_directory' else 1
- good=p.returncode==expected and source.read_bytes()==before and (output.is_dir() or output.read_bytes()==(before if name in ['same_path','symlink'] else b'previous\n')) and not list(work.glob('.gatk-rust-select-*.tmp'))
+ good=p.returncode==expected and source.read_bytes()==before and (output.is_dir() or output.read_bytes()==(before if name in ['same_path','symlink'] else b'previous\n')) and not list(work.glob('.gatk-rust-vcf-*.tmp'))
  report.append(dict(case=name,exit=p.returncode,classification='output_protection',**{'pass':good}));print(name,good,flush=True)
 # Size and compressed-input failure paths must preserve a previous destination.
 from bam_fixtures import bgzf
@@ -45,6 +45,6 @@ for name,code in [('output_limit',2),('missing_index',2),('bad_crc',3)]:
    data=bytearray(source.read_bytes());size=int.from_bytes(data[16:18],'little')+1;data[size-8]^=1;source.write_bytes(data)
  output=work/(name+'.output.vcf');output.write_text('previous\n')
  p=subprocess.run([binary,'SelectVariants','-V',str(source),'-O',str(output)]+flags,capture_output=True,timeout=90)
- good=p.returncode==code and output.read_text()=='previous\n' and not list(work.glob('.gatk-rust-select-*.tmp'))
+ good=p.returncode==code and output.read_text()=='previous\n' and not list(work.glob('.gatk-rust-vcf-*.tmp'))
  report.append(dict(case=name,exit=p.returncode,classification='bounded_resource_or_corrupt_input_protection',**{'pass':good}));print(name,good,flush=True)
 (root/'docs/select-variants-safety-results.json').write_text(json.dumps(report,indent=2)+'\n');assert all(r['pass'] for r in report),[r for r in report if not r['pass']]

@@ -2,6 +2,15 @@
 
 Independent experimental Rust compatibility project targeting GATK 4.7.0.0. **Not a complete or perfect replica.** Also includes header-only MakeVcfSampleNameMap and SAM/BAM GetSampleName slices. Implements a restricted VariantsToTable standard-field/INFO export and CountVariants for local plain/indexed-BGZF VCF (plus an explicit unindexed gzip counting extension), with differential coverage for allele, quality and END boundaries.
 
+The ninth command slice, `VariantFiltration`, supports common scalar hard-filter thresholds on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum and DP. It changes FILTER while retaining all records and sample payloads. It is a restricted numeric evaluator, not general JEXL; see the compatibility contract for explicit differences and limits.
+
+```sh
+./target/release/gatk-rust VariantFiltration -V selected.vcf -O filtered.vcf \
+  --filter-expression 'QD < 2.0' --filter-name QD2 \
+  --filter-expression 'QUAL < 30.0' --filter-name QUAL30 \
+  -OVI false --add-output-vcf-command-line false
+```
+
 ```sh
 ./scripts/cargo-local build --release --locked
 ./target/release/gatk-rust CountVariants -V input.vcf -O count.txt
@@ -132,3 +141,6 @@ Supports repeated type inclusion/exclusion and ALL/BIALLELIC/MULTIALLELIC restri
 To emit only polymorphic sites using all supported samples, add `--sites-only-vcf-output --exclude-non-variants`. This removes FORMAT/sample columns after selection; ALT and INFO (including AC/AF/AN) remain unchanged. Genotype-based selection currently requires sites-only output because canonical genotype rewriting is not yet implemented. See the measured genotype-filter and spanning-deletion semantics in the compatibility contract.
 
 SelectVariants also accepts repeated `-ids/--keep-ids` and `-xl-ids/--exclude-ids` with literal IDs or local `.list`/`.args` files. Matching is case-sensitive against semicolon-separated ID tokens. Exclusion takes precedence; input records, alleles, genotypes and annotations are not remapped or recalculated. Each collection is bounded to 100,000 distinct IDs and 8 MiB of retained ID text; each list file is limited to 8 MiB.
+
+
+VariantFiltration milestone 56: `python scripts/filtration_differential.py` checks paired scalar filters against the hash-pinned GATK, including original tetraploid input and synthetic BGZF, then compares SelectVariants -> VariantFiltration -> VariantsToTable. Semantic record/header comparisons and intentional QUAL/table FILTER-order differences are classified explicitly. `python scripts/filtration_safety.py` tests unsupported expressions/schema/name collisions, malformed late records, output aliases/sidecars and 64 MiB output protection. Both run in `python scripts/full_regression.py`. Original fixture prerequisites and licenses remain those in select-samples-assets.json.

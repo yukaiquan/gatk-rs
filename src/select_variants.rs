@@ -2,8 +2,7 @@
 use crate::{Failure, VcfEvent, variant_properties::Properties, visit_vcf};
 use std::{
     collections::HashSet,
-    fs,
-    io::{BufReader, Cursor, Read, Write},
+    io::{BufReader, Cursor, Read},
     path::PathBuf,
 };
 const LIMIT: usize = 64 * 1024 * 1024;
@@ -130,22 +129,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "this slice requires -OVI false --add-output-vcf-command-line false",
         ));
     }
-    if output.extension().is_none_or(|x| x != "vcf") {
-        return Err(Failure::cli("only plain .vcf output is supported"));
-    }
-    if input == output
-        || (output.exists() && fs::canonicalize(&input).ok() == fs::canonicalize(&output).ok())
-    {
-        return Err(Failure::cli("input and output must differ"));
-    }
-    // Reject pre-existing index sidecars rather than leave a stale index after replacement.
-    for suffix in [".idx", ".tbi", ".csi"] {
-        let mut p = output.as_os_str().to_os_string();
-        p.push(suffix);
-        if PathBuf::from(p).exists() {
-            return Err(Failure::cli("output has an existing index sidecar"));
-        }
-    }
+    crate::vcf_output::validate(&input, &output)?;
     let mut prepared = crate::vcf_input::prepare(&input, false, false)?;
     let mut first = String::new();
     prepared
@@ -161,30 +145,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 result.push('\n');
             }
             VcfEvent::Header(cols) => {
-                if let Some(names) = cols.get(9..) {
-                    if names.iter().any(|name| !name.is_ascii()) {
-                        return Err(Failure::from(
-                            "non-ASCII sample names require unsupported output encoding; refusing lossy name conversion",
-                        ));
-                    }
-                    let mut unique = HashSet::new();
-                    if names
-                        .iter()
-                        .any(|name| name.is_empty() || !unique.insert(*name))
-                    {
-                        return Err(Failure::malformed(
-                            "sample names must be nonempty and unique",
-                        ));
-                    }
-                    if names
-                        .windows(2)
-                        .any(|pair| pair[0].encode_utf16().cmp(pair[1].encode_utf16()).is_gt())
-                    {
-                        return Err(Failure::from(
-                            "unsorted sample headers require unsupported genotype re-encoding; retain sorted sample columns",
-                        ));
-                    }
-                }
+                crate::vcf_output::samples(cols)?;
                 result.push_str(
                     &cols[..if sites_only.unwrap_or(false) {
                         8
@@ -229,25 +190,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         }
         Ok(())
     })?;
-    let parent = output
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or_else(|| std::path::Path::new("."));
-    let temporary = parent.join(format!(".gatk-rust-select-{}.tmp", std::process::id()));
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&temporary)
-        .map_err(|e| Failure::from(e.to_string()))?;
-    let publish = (|| {
-        file.write_all(result.as_bytes())?;
-        file.sync_all()?;
-        fs::rename(&temporary, &output)
-    })();
-    if publish.is_err() {
-        let _ = fs::remove_file(&temporary);
-    }
-    publish.map_err(|e| Failure::from(e.to_string()))
+    crate::vcf_output::publish(&output, &result)
 }
 
 /// Called alternate alleles among unfiltered genotypes; no allele remapping.

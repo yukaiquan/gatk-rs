@@ -1,0 +1,182 @@
+[
+  {
+    "case": "compound",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "integer",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "equal",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "unknown",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "no_spaces",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "injection",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "nonfinite",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "subnormal",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "long",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "reserved",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "dot",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "quote",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "separator",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "empty",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "unicode",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "longname",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "missingpair",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "duplicate",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "missingflag",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "unknown_option",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "boolean",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "many",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "latebad",
+    "exit": 3,
+    "pass": true
+  },
+  {
+    "case": "undeclaredfilter",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "collidingfilter",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "duplicateheader",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "badquote",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "wrongcolumns",
+    "exit": 3,
+    "pass": true
+  },
+  {
+    "case": "array",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "sidecar.idx",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "sidecar.tbi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "sidecar.csi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "same",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "symlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "hardlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "large",
+    "exit": 2,
+    "pass": true
+  }
+]

@@ -1,0 +1,335 @@
+//! Independently authored bounded hard filters, not a general JEXL interpreter.
+use crate::{Failure, VcfEvent, visit_vcf};
+use std::{
+    collections::{BTreeSet, HashMap, HashSet},
+    io::{BufReader, Cursor, Read},
+    path::PathBuf,
+};
+const LIMIT: usize = 64 * 1024 * 1024;
+const FIELDS: &[&str] = &[
+    "QUAL",
+    "QD",
+    "FS",
+    "SOR",
+    "MQ",
+    "MQRankSum",
+    "ReadPosRankSum",
+    "DP",
+];
+struct Expression {
+    field: String,
+    operator: String,
+    threshold: f64,
+    source: String,
+}
+impl Expression {
+    fn parse(source: &str) -> Result<Self, Failure> {
+        if source.len() > 4096 || source.bytes().any(|b| b.is_ascii_control()) {
+            return Err(Failure::from(
+                "expression must be one bounded line without control characters",
+            ));
+        }
+        let tokens: Vec<_> = source.split_ascii_whitespace().collect();
+        if tokens.len() != 3
+            || !FIELDS.contains(&tokens[0])
+            || !["<", "<=", ">", ">="].contains(&tokens[1])
+        {
+            return Err(Failure::from(
+                "supported expression: QUAL/QD/FS/SOR/MQ/MQRankSum/ReadPosRankSum/DP <, <=, > or >= finite decimal; separate tokens with spaces",
+            ));
+        }
+        let threshold = tokens[2]
+            .parse::<f64>()
+            .map_err(|_| Failure::from("invalid decimal threshold"))?;
+        if !tokens[2].contains('.')
+            || !threshold.is_finite()
+            || threshold.is_subnormal()
+            || !tokens[2]
+                .bytes()
+                .all(|b| b.is_ascii_digit() || b".+-eE".contains(&b))
+        {
+            return Err(Failure::from(
+                "threshold must be a finite normal decimal literal (e.g. 2.0); integer/JEXL coercion is unsupported",
+            ));
+        }
+        Ok(Self {
+            field: tokens[0].into(),
+            operator: tokens[1].into(),
+            threshold,
+            source: source.into(),
+        })
+    }
+    fn matches(&self, cols: &[&str]) -> Result<bool, Failure> {
+        let value = if self.field == "QUAL" {
+            crate::quality::display(cols[5])?
+                .parse::<f64>()
+                .map_err(|_| Failure::malformed("invalid QUAL"))?
+        } else {
+            let mut found = None;
+            for item in cols[7].split(';') {
+                let (key, value) = item.split_once('=').unwrap_or((item, ""));
+                if key == self.field && found.replace(value).is_some() {
+                    return Err(Failure::from(
+                        "duplicate filtered INFO field is unsupported",
+                    ));
+                }
+            }
+            let Some(raw) = found else { return Ok(false) };
+            if raw.contains(',') {
+                return Err(Failure::from(
+                    "array-valued filter annotation is unsupported",
+                ));
+            }
+            raw.parse::<f64>()
+                .map_err(|_| Failure::malformed("filter annotation is not numeric"))?
+        };
+        if !value.is_finite() || value.is_subnormal() {
+            return Err(Failure::from(
+                "nonfinite/subnormal filter values are unsupported",
+            ));
+        }
+        Ok(match self.operator.as_str() {
+            "<" => value < self.threshold,
+            "<=" => value <= self.threshold,
+            ">" => value > self.threshold,
+            ">=" => value >= self.threshold,
+            _ => unreachable!(),
+        })
+    }
+}
+// Split only unquoted commas, retaining quoted descriptions with escaped quotes.
+fn attributes(line: &str, prefix: &str) -> Result<HashMap<String, String>, Failure> {
+    let body = line
+        .strip_prefix(prefix)
+        .and_then(|x| x.strip_suffix('>'))
+        .ok_or_else(|| Failure::from("invalid annotation header"))?;
+    let (mut quoted, mut escaped, mut start) = (false, false, 0);
+    let mut parts = Vec::new();
+    for (i, c) in body.char_indices() {
+        if escaped {
+            escaped = false;
+            continue;
+        }
+        if quoted && c == '\\' {
+            escaped = true;
+            continue;
+        }
+        if c == '"' {
+            quoted = !quoted;
+        }
+        if c == ',' && !quoted {
+            parts.push(&body[start..i]);
+            start = i + 1;
+        }
+    }
+    if quoted || escaped {
+        return Err(Failure::from("unterminated annotation header"));
+    }
+    parts.push(&body[start..]);
+    let mut result = HashMap::new();
+    for part in parts {
+        let (key, value) = part
+            .split_once('=')
+            .ok_or_else(|| Failure::from("invalid header attribute"))?;
+        if result.insert(key.to_owned(), value.to_owned()).is_some() {
+            return Err(Failure::from("duplicate header attribute"));
+        }
+    }
+    Ok(result)
+}
+pub fn run(args: &[String]) -> Result<(), Failure> {
+    let (mut input, mut output) = (None, None);
+    let (mut index, mut provenance) = (None, None);
+    let (mut expressions, mut names) = (Vec::new(), Vec::new());
+    let mut i = 0;
+    while i < args.len() {
+        let key = &args[i];
+        i += 1;
+        if !matches!(
+            key.as_str(),
+            "-V" | "--variant"
+                | "-O"
+                | "--output"
+                | "-filter"
+                | "--filter-expression"
+                | "--filter-name"
+                | "-OVI"
+                | "--create-output-variant-index"
+                | "--add-output-vcf-command-line"
+        ) {
+            return Err(Failure::cli(format!(
+                "unsupported VariantFiltration option: {key}"
+            )));
+        }
+        let value = args
+            .get(i)
+            .ok_or_else(|| Failure::cli("missing argument"))?;
+        i += 1;
+        match key.as_str() {
+            "-V" | "--variant" | "-O" | "--output" => {
+                let slot = if matches!(key.as_str(), "-V" | "--variant") {
+                    &mut input
+                } else {
+                    &mut output
+                };
+                if slot.replace(PathBuf::from(value)).is_some() {
+                    return Err(Failure::cli("duplicate path"));
+                }
+            }
+            "-filter" | "--filter-expression" => expressions.push(Expression::parse(value)?),
+            "--filter-name" => {
+                if value.is_empty()
+                    || value.len() > 128
+                    || matches!(value.as_str(), "PASS" | ".")
+                    || !value
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b))
+                {
+                    return Err(Failure::from(
+                        "filter name must be a nonreserved ASCII identifier (at most 128 bytes)",
+                    ));
+                }
+                names.push(value.clone());
+            }
+            _ => {
+                let flag = match value.to_ascii_lowercase().as_str() {
+                    "false" => false,
+                    "true" => true,
+                    _ => return Err(Failure::cli("expected boolean")),
+                };
+                let slot = if key == "--add-output-vcf-command-line" {
+                    &mut provenance
+                } else {
+                    &mut index
+                };
+                if slot.replace(flag).is_some() {
+                    return Err(Failure::cli("duplicate boolean option"));
+                }
+            }
+        }
+        if expressions.len() > 128 || names.len() > 128 {
+            return Err(Failure::from("at most 128 filters are supported"));
+        }
+    }
+    if expressions.is_empty() || expressions.len() != names.len() {
+        return Err(Failure::from(
+            "provide equally many filter expressions and names (at least one)",
+        ));
+    }
+    if names.iter().collect::<HashSet<_>>().len() != names.len() {
+        return Err(Failure::from("duplicate filter names are unsupported"));
+    }
+    if index != Some(false) || provenance != Some(false) {
+        return Err(Failure::cli(
+            "this slice requires -OVI false --add-output-vcf-command-line false",
+        ));
+    }
+    let input = input.ok_or_else(|| Failure::cli("missing -V"))?;
+    let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
+    crate::vcf_output::validate(&input, &output)?;
+    let mut prepared = crate::vcf_input::prepare(&input, false, false)?;
+    let mut first = String::new();
+    prepared
+        .reader
+        .read_line(&mut first)
+        .map_err(|e| Failure::malformed(e.to_string()))?;
+    let mut result = format!("{}\n", first.trim_end_matches(['\r', '\n']));
+    let (mut schema, mut filters) = (HashMap::new(), HashSet::new());
+    let reader = BufReader::new(Cursor::new(first).chain(prepared.reader));
+    visit_vcf(reader, None, None, |event| {
+        match event {
+            VcfEvent::Metadata(line) => {
+                if line.starts_with("##INFO=<") {
+                    let a = attributes(line, "##INFO=<")?;
+                    let id = a
+                        .get("ID")
+                        .ok_or_else(|| Failure::from("INFO header missing ID"))?;
+                    if schema
+                        .insert(
+                            id.clone(),
+                            (a.get("Number").cloned(), a.get("Type").cloned()),
+                        )
+                        .is_some()
+                    {
+                        return Err(Failure::from("duplicate INFO declarations are unsupported"));
+                    }
+                }
+                if line.starts_with("##FILTER=<") {
+                    let a = attributes(line, "##FILTER=<")?;
+                    let id = a
+                        .get("ID")
+                        .ok_or_else(|| Failure::from("FILTER header missing ID"))?;
+                    if names.contains(id) || !filters.insert(id.clone()) {
+                        return Err(Failure::from(
+                            "duplicate or colliding FILTER definitions are unsupported",
+                        ));
+                    }
+                }
+                result.push_str(line);
+                result.push('\n');
+            }
+            VcfEvent::Header(cols) => {
+                crate::vcf_output::samples(cols)?;
+                for (name, expr) in names.iter().zip(&expressions) {
+                    if expr.field != "QUAL" {
+                        // Absent declarations/attributes are treated as missing by the oracle.
+                        if let Some((number, kind)) = schema.get(&expr.field)
+                            && (number.as_deref() != Some("1")
+                                || !matches!(kind.as_deref(), Some("Float" | "Integer")))
+                        {
+                            return Err(Failure::from(
+                                "filtered INFO must declare Number=1, Type=Float or Integer",
+                            ));
+                        }
+                    }
+                    result.push_str(&format!(
+                        "##FILTER=<ID={name},Description=\"{}\">\n",
+                        expr.source
+                    ));
+                }
+                result.push_str(&cols.join("\t"));
+                result.push('\n');
+            }
+            VcfEvent::Record(cols) => {
+                let mut tags = BTreeSet::new();
+                if !matches!(cols[6], "." | "PASS") {
+                    for tag in cols[6].split(';') {
+                        if !filters.contains(tag) || matches!(tag, "PASS" | ".") {
+                            return Err(Failure::from("undeclared or invalid input FILTER tag"));
+                        }
+                        tags.insert(tag.to_owned());
+                    }
+                }
+                for (name, expr) in names.iter().zip(&expressions) {
+                    if expr.field != "QUAL"
+                        && !schema.contains_key(&expr.field)
+                        && cols[7]
+                            .split(';')
+                            .any(|item| item.split('=').next() == Some(expr.field.as_str()))
+                    {
+                        return Err(Failure::from(
+                            "filtered annotation is present without a declaration",
+                        ));
+                    }
+                    if expr.matches(cols)? {
+                        tags.insert(name.clone());
+                    }
+                }
+                let filter = if tags.is_empty() {
+                    "PASS".into()
+                } else {
+                    tags.into_iter().collect::<Vec<_>>().join(";")
+                };
+                let mut row = cols.to_vec();
+                row[6] = &filter;
+                result.push_str(&row.join("\t"));
+                result.push('\n');
+            }
+        }
+        if result.len() > LIMIT {
+            return Err(Failure::from("filtered VCF exceeds 64 MiB output limit"));
+        }
+        Ok(())
+    })?;
+    crate::vcf_output::publish(&output, &result)
+}
