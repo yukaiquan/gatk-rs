@@ -1,0 +1,319 @@
+[
+  {
+    "case": "decreasing",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "matching_failure_output_protection",
+    "pass": true
+  },
+  {
+    "case": "regrouped",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "matching_failure_output_protection",
+    "pass": true
+  },
+  {
+    "case": "too_large_pos",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "too_large_end",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "duplicate_end",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "invalid_position",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "invalid_end",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "empty_member",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "matching_failure_output_protection",
+    "pass": true
+  },
+  {
+    "case": "mid_empty",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "truncated",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 3,
+        "preserved": true,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "matching_failure_output_protection",
+    "pass": true
+  },
+  {
+    "case": "bad_crc",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "gzip",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 3,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "unicode_contig",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false,
+        "source_unchanged": true
+      },
+      {
+        "engine": "rust",
+        "exit": 2,
+        "preserved": true,
+        "source_unchanged": true
+      }
+    ],
+    "classification": "explicit_stricter_or_error_code_difference",
+    "pass": true
+  },
+  {
+    "case": "symlink",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "hardlink",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "directory",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "missing_parent",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "wrong_suffix",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "plain_input",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "custom_output",
+    "exit": 0,
+    "pass": true
+  },
+  {
+    "case": "long_aliases",
+    "exit": 0,
+    "pass": true
+  },
+  {
+    "case": "compressed_limit",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "decoded_limit",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "record_limit",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "linear_limit",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "name_limit",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "reference_limit",
+    "exit": 2,
+    "pass": true
+  }
+]

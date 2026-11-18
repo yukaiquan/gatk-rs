@@ -1,0 +1,54 @@
+{
+  "source_sha256": "d95257cf3323197321bb0a7ddbec83effe97788040b477275c155635f8ca9ae6",
+  "scope": "Eight affected runners; not a full-suite audit",
+  "results": [
+    {
+      "runner": "vcf_index_safety",
+      "exit": 0,
+      "seconds": 33.24,
+      "sha256": "0ef1b4b1ffe4d796e2e4c69e4388b240faec8fddef0f696b0adb91927230afbe"
+    },
+    {
+      "runner": "bgzf_output_differential",
+      "exit": 0,
+      "seconds": 84.91,
+      "sha256": "33ae5e731ea76466fd2b18981d7e5c8999215583197237a103a9087f92c167a2"
+    },
+    {
+      "runner": "bgzf_output_safety",
+      "exit": 0,
+      "seconds": 5.93,
+      "sha256": "3ec8d02ee80394a3cbda8fc7ad8643898a826bf57056d1e89d92ca0e2cf18dd1"
+    },
+    {
+      "runner": "bgzf_gather_copy_differential",
+      "exit": 0,
+      "seconds": 12.0,
+      "sha256": "dea985688da163c2aa5b81440a83e2e6a4fcc99251b5b6c46fd2e8dd30732a7d"
+    },
+    {
+      "runner": "index_differential",
+      "exit": 0,
+      "seconds": 14.49,
+      "sha256": "2b906fb7e94b5dc97e9ff7b652aabacd81805e2621512d6ab4c5f39621a88237"
+    },
+    {
+      "runner": "index_empty_block_differential",
+      "exit": 0,
+      "seconds": 35.2,
+      "sha256": "65b371a20e3571e35a024f53f4f169f3b6e7cbf891db22cf6ac0b984fbaeb899"
+    },
+    {
+      "runner": "interval_differential",
+      "exit": 0,
+      "seconds": 20.42,
+      "sha256": "1aecdfeebe037eb10edab19bb1a0ab910f3d57828652d5b20f10400fc0fc0192"
+    },
+    {
+      "runner": "differential",
+      "exit": 0,
+      "seconds": 128.21,
+      "sha256": "1a576feb339d99ed509201ba674d55f4df75b6b572f7554006b653605715a8d7"
+    }
+  ]
+}

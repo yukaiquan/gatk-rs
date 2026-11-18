@@ -1,3 +1,15 @@
+# Milestone 59 — Native VCF/gVCF TBI indexing — 2026-11-19 (Asia/Singapore)
+
+The eleventh partial command, `IndexFeatureFile`, builds native TBI for bounded sorted standard-BGZF `.vcf.gz`/`.g.vcf.gz`, optionally to a custom `.tbi`. This completes a separate native compressed-output -> index stage without runtime Java/Python. Contiguous contigs, nondecreasing positions, REF/END spans and duplicate records are handled; source and existing index are protected by same-directory staged publication and a final source-byte recheck. There is no concurrent-writer lock or combined data/index transaction.
+
+14 paired index fixtures pass 804 independent HTSlib region queries and 56 original GATK indexed interval queries in total across original/native indexes, plus Rust count readback. Coverage includes real tetraploid VCF, synthetic gVCF, one-byte BGZF payload blocks, long records, exact 65536-byte boundaries, long END spans and the TBI coordinate boundary. 27 safety/resource/output cases pass with original exit codes fixed in the runner. Differences such as strict CRC rejection, Unicode-name refusal and empty-member restrictions are explicit in COMPATIBILITY.md. The format is interoperable, not binary-identical to original indexes.
+
+44 unit tests, formatting, strict Clippy and release build pass. Eight affected regression runners are recorded with source/runner hashes in vcf-index-regression-results.json; the historical milestone-56 full audit does not apply to this new source. Limits include 64 MiB compressed/decoded source, one million records and TBI coordinates through 2^29. No CSI/Tribble writing, unrestricted whole-genome indexing, automatic paired publication, assembly, HaplotypeCaller or joint genotyping is claimed. Existing native BAM BAI/CSI support is unchanged.
+
+No dependency added. Pinned Apache-2.0 GATK and file-specific MIT HTSJDK references are recorded in vcf-index-source.json with the additional 2014 Broad Institute notice retained. Rust code and synthetic fixtures are independently authored. Original datasets, external source and test runtimes remain ignored. Remote verification found private main at f0f2844 before publication; updates must preserve ancestry and use an expected-head check, without force.
+
+---
+
 # Milestone 58 — Native BGZF VCF/gVCF output — 2026-11-19 (Asia/Singapore)
 
 SelectVariants, VariantFiltration and GatherVcfs now write standard BGZF for `.vcf.gz` / `.g.vcf.gz` outputs. An independently authored framer uses the existing pure-Rust flate2 DEFLATE/CRC APIs with 32 KiB input chunks, checked block sizes, deterministic headers and the standard EOF marker. No runtime Python/Java dependency or new Cargo dependency is introduced. Plain-output behavior remains covered; the existing 64 MiB uncompressed staging limit, alias/sidecar rejection and atomic replacement protection also apply to compressed output.

@@ -1,0 +1,19 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/IndexFeatureFile.java",
+    "sha256": "d852b04b40f8b2f8a683056bbe9694aadf66e7b3bcd632e7dbec4d383ca5fec6",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/tribble/index/tabix/TabixIndexCreator.java",
+    "sha256": "5096bb2ee9c9e9d6c315bf5f3092d0c2a06b332494b7b7f4693078f3d1f53c27",
+    "license": "MIT; Copyright (c) 2014 The Broad Institute",
+    "retained_notice": "docs/third-party-notices/HTSJDK-5.0.0-TabixIndexCreator-LICENSE.txt",
+    "notice_sha256": "ecdff1f614ccf9f04fb521aa7ed182b88ac96d6569a14b73429db11469c97410"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/samtools/hts-specs/510c107ba89aa13113818c9e4fa3071283cb7f7b/tabix.tex",
+    "sha256": "830827f2d1120ad15fee17b8a5ff1076729abe039c09332b6e4d52d1c57a64e4",
+    "license": "format facts only; not redistributed"
+  }
+]

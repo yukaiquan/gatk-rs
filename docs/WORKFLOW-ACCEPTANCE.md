@@ -41,3 +41,7 @@ GatherVcfs joins ordered same-sample VCF/gVCF shards, including unindexed standa
 ## Native compressed output — milestone 58
 
 Selection, scalar filtering and gathering now produce BGZF `.vcf.gz`/`.g.vcf.gz`. Real and synthetic data are accepted by external HTSlib TBI/CSI indexers and original GATK IndexFeatureFile, and indexed retrieval is checked. Native index creation remains a separate outstanding stage; commands still require index creation explicitly disabled, and subsequent Rust VCF tools generally require an external TBI. This does not add HaplotypeCaller or joint genotyping, nor validate the full user workflow.
+
+## Native indexing checkpoint
+
+Milestone 59 adds a separate native `IndexFeatureFile` step for bounded sorted BGZF VCF/gVCF. Selection/filtering/gathering can now produce BGZF and then native TBI without runtime Java/Python. Automatic paired output/index publication remains disabled. Native writer -> native index -> original GATK/HTSlib region queries is tested alongside real data. VCF CSI, large-genome indexing beyond the documented budgets, caller/assembly and joint genotyping remain outstanding; the complete user pipelines are not yet validated.

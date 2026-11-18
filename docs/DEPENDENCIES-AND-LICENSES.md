@@ -136,3 +136,7 @@ The pinned Picard 3.5.0 GatherVcfs.java was consulted as a behavioral reference 
 ## Native BGZF output — 2026-11-19 (Asia/Singapore)
 
 No Cargo dependency or lockfile change. The existing flate2 1.1.11 pure-Rust DeflateEncoder and Crc APIs provide compression/checksums; their retained license and transitive notices remain applicable. The BGZF framing code is independently authored from format facts in the previously pinned SAMv1 specification, rehashed in bgzf-output-source.json. Specification redistribution rights remain unestablished, so only its URL/hash and format facts are retained, not its text. The independently installed ignored pysam/HTSlib/samtools tools are reused solely for interoperability, under the recorded csi-source.json notice boundaries. Original genomic fixtures and generated outputs remain excluded from distribution. No SynapticFour implementation was reused.
+
+## Milestone 59: native TBI indexing
+
+No Cargo dependency change. IndexFeatureFile behavioral reference is pinned Apache-2.0 GATK; HTSJDK TabixIndexCreator carries its own MIT/Broad Institute 2014 header, retained verbatim under third-party-notices. Source and notice hashes are in vcf-index-source.json. Tabix specification format facts informed independently authored serialization; specification text and upstream implementation are not copied or redistributed. Existing flate2 pure-Rust compression and existing native BGZF decoder are reused. Test-only GATK/pysam and original datasets remain ignored with their existing provenance restrictions.
