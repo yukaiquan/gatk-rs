@@ -1,3 +1,13 @@
+# Milestone 57 — Ordered VCF/gVCF shard gathering — 2026-11-19 (Asia/Singapore)
+
+Added a tenth bounded command, GatherVcfs, for chromosome/interval-scattered same-sample VCF and gVCF shards. Plain and standard-BGZF input can be mixed, input indices are optional, and existing TBI sidecars are validated. Contig/sample order and metadata consistency are checked before bounded atomic plain-VCF publication. Modern and fully legacy Picard argument forms are supported with index creation explicitly disabled. Genotype and likelihood payloads remain unchanged.
+
+50 new checks pass: 24 fixed-original comparisons/workflow cases, 20 output/CLI/resource protections, and 6 synthetic reference-confidence gathering cases. The original tetraploid fixture is split locally for real-data comparison; synthetic gVCFs cover chromosome ordering, NON_REF likelihood vectors, reference blocks and boundary errors. A gather -> hard-filter -> table workflow matches. All 41 Rust unit tests, strict Clippy, format and release build pass; all 10 targeted affected VCF regression scripts pass with source/runner hashes checked in gather-verification.json. The prior 117-runner full audit belongs to milestone 56; it is not claimed for this new source.
+
+No sorting, allele merging, block-overlap validation or joint genotyping is performed. Internal disorder, metadata/schema differences, unsupported sidecars and oversized output are explicitly rejected. Ordinary gzip, input lists, compressed output, index generation and automatic reordering remain unsupported. Existing QUAL/header/INFO text-preservation differences remain; malformed-input codes and protective output side effects can differ from the original. Caller/assembly, CombineGVCFs, GenotypeGVCFs and preprocessing are still outstanding.
+
+No dependency or third-party implementation was added. Pinned bundled Picard MIT source provenance and retained license are recorded in gather-source.json and NOTICE. Original inputs/generated genomic outputs remain ignored. The authorized private remote was verified at cadbb06 with no concurrent changes; updates use checked parent ancestry and never force push.
+
 # Milestone 56 — Scalar variant hard filtering — 2026-11-18
 
 Implemented a ninth bounded command: VariantFiltration for common site-level numeric thresholds, with repeated paired filter names/expressions. It retains all records and sorted sample payloads, unions existing FILTER tags and adds matching FILTER header descriptions. Supports plain and indexed standard-BGZF input, atomic plain VCF output, and the actual SelectVariants -> VariantFiltration -> VariantsToTable workflow. Full JEXL, genotype filtering, masks/clustering, indexing and variant calling remain unimplemented.

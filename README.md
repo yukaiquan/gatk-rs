@@ -2,6 +2,15 @@
 
 Independent experimental Rust compatibility project targeting GATK 4.7.0.0. **Not a complete or perfect replica.** Also includes header-only MakeVcfSampleNameMap and SAM/BAM GetSampleName slices. Implements a restricted VariantsToTable standard-field/INFO export and CountVariants for local plain/indexed-BGZF VCF (plus an explicit unindexed gzip counting extension), with differential coverage for allele, quality and END boundaries.
 
+`GatherVcfs` now joins already ordered same-sample VCF/gVCF shards (plain or standard BGZF) into one plain VCF. It retains genotypes/likelihoods and uses atomic publication; it does not sort, jointly genotype or combine overlapping samples. Missing input indexes are allowed; an existing TBI is checked. The output is capped at 64 MiB.
+
+```sh
+./target/release/gatk-rust GatherVcfs -I chr1.g.vcf.gz -I chr2.g.vcf.gz \
+  -O gathered.g.vcf --CREATE_INDEX false
+```
+
+Supply shards in their header dictionary's contig order. Headers must agree except GATK command-line provenance, and sample names must already be sorted ASCII. Compressed output, output indexes, input lists and automatic reordering remain unsupported. See the detailed compatibility contract and `scripts/gather_*` validation runners.
+
 The ninth command slice, `VariantFiltration`, supports common scalar hard-filter thresholds on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum and DP. It changes FILTER while retaining all records and sample payloads. It is a restricted numeric evaluator, not general JEXL; see the compatibility contract for explicit differences and limits.
 
 ```sh

@@ -1,0 +1,6 @@
+{
+  "url": "https://raw.githubusercontent.com/broadinstitute/picard/a53d7ebd975606b79ca0eaddb7bf93f555ec4db4/src/main/java/picard/vcf/GatherVcfs.java",
+  "sha256": "ca843cb5d0c5f48b1fa793f60cf44e9ed6054d70699c115949f5a2b1b18a8b3f",
+  "license": "MIT; retained docs/third-party-notices/PICARD-3.5.0-LICENSE.txt",
+  "scope": "Behavioral reference only; independent implementation"
+}

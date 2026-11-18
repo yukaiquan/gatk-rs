@@ -1,0 +1,104 @@
+[
+  {
+    "case": "plain_a_b",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false
+      }
+    ],
+    "classification": "exact_record_bytes",
+    "pass": true
+  },
+  {
+    "case": "plain_a_overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 4,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 4,
+        "preserved": true
+      }
+    ],
+    "classification": "boundary_rejection_output_protection",
+    "pass": true
+  },
+  {
+    "case": "plain_overlap_next",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false
+      }
+    ],
+    "classification": "exact_record_bytes",
+    "pass": true
+  },
+  {
+    "case": "bgzf_a_b",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false
+      }
+    ],
+    "classification": "exact_record_bytes",
+    "pass": true
+  },
+  {
+    "case": "bgzf_a_overlap",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 4,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 4,
+        "preserved": true
+      }
+    ],
+    "classification": "boundary_rejection_output_protection",
+    "pass": true
+  },
+  {
+    "case": "bgzf_overlap_next",
+    "results": [
+      {
+        "engine": "gatk",
+        "exit": 0,
+        "preserved": false
+      },
+      {
+        "engine": "rust",
+        "exit": 0,
+        "preserved": false
+      }
+    ],
+    "classification": "exact_record_bytes",
+    "pass": true
+  }
+]

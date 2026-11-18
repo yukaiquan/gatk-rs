@@ -1,0 +1,108 @@
+[
+  {
+    "case": "index_default",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "index_true",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "unknown",
+    "exit": 4,
+    "pass": true
+  },
+  {
+    "case": "mixed",
+    "exit": 4,
+    "pass": true
+  },
+  {
+    "case": "duplicate_index",
+    "exit": 4,
+    "pass": true
+  },
+  {
+    "case": "late_header",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "missing_dictionary",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "changed_type",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "truncated",
+    "exit": 3,
+    "pass": true
+  },
+  {
+    "case": "bad_crc",
+    "exit": 3,
+    "pass": true
+  },
+  {
+    "case": "sidecar.idx",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "sidecar.tbi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "sidecar.csi",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "same",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "symlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "hardlink",
+    "exit": 1,
+    "pass": true
+  },
+  {
+    "case": "many_shards",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "output_limit",
+    "exit": 2,
+    "pass": true
+  },
+  {
+    "case": "legacy",
+    "exits": [
+      0,
+      0
+    ],
+    "pass": true
+  },
+  {
+    "case": "modern_long",
+    "exits": [
+      0,
+      0
+    ],
+    "pass": true
+  }
+]
