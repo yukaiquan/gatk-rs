@@ -574,3 +574,8 @@ The `activity_regions` library now implements bounded forced completion for fina
 ## HQ activity checkpoint (milestone 65)
 
 Supplied ordinary and numeric HIGH_QUALITY_SOFT_CLIPS states now share a bounded original-compatible band-pass implementation. Extents truncate, cap at base propagation plus selected radius and clip to contig boundaries; kernels repeat at the original center exactly as pinned GATK does. No probability clamping. Forced-region integration is tested; raw metadata inference and streaming readiness remain unsupported. See ACTIVITY-HQ.md.
+
+
+## SNP evidence checkpoint (milestone 66)
+
+The new activity_evidence library computes bounded preassembly SNP-only reference-vs-any genotype log10 likelihoods. Synthetic native BAM/FASTA/Pileup evidence matches original ReferenceConfidenceModel; no activity posterior, HQ inference or caller command is implemented. CIGAR/event exclusion is a caller precondition. See ACTIVITY-EVIDENCE.md for domain, numeric tolerance and missing steps.

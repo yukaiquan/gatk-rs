@@ -69,3 +69,8 @@ Milestone 64 connects ordinary-state smoothing to forced final region partitioni
 ## HQ activity checkpoint (milestone 65)
 
 Milestone 65 supplies HQ-soft-clip metadata propagation through smoothing and forced region geometry, using synthetic numeric states and original-runtime comparisons. It does not derive activity or HQ extents from reads and therefore does not yet establish BAM-to-activity end-to-end compatibility. Streaming readiness, read/reference attachment, assembly and genotyping remain missing.
+
+
+## Milestone 66: read-derived likelihood substage
+
+Synthetic BAM + FASTA -> native Pileup -> SNP-only genotype likelihoods is differentially verified against original GATK 4.7.0.0. These are likelihoods, not activity probabilities. PL conversion and original genotyping priors/posterior remain necessary before connecting this evidence to existing smoothing and forced regions. Full user variant-calling workflows are still incomplete. See ACTIVITY-EVIDENCE.md.

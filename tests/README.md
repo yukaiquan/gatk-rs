@@ -154,3 +154,8 @@ Sorted-sample selection: run select_samples_differential.py (32 plain/BGZF compa
 `select_nonvariant_differential.py` covers genotype-based polymorphic site selection and sites-only output, including original tetraploid input, cross-block BGZF, FT/partial calls, no variation and both spanning-deletion spellings, unchanged AC/AF/AN, lazy-disabled mode and malformed genotype failures. The true nonvariant flag deliberately requires sites-only output; genotype re-encoding/remapping is not claimed.
 
 `select_ids_differential.py` compares literal/repeated keep/exclude IDs, semicolon tokens, case sensitivity, flat .list/.args parsing, null/reset distinctions, whitespace/BOM/CR handling, plain/BGZF and original VCF data, genotype-filter ordering, missing files and resource/encoding protection. The six existing SelectVariants runners provide targeted regression; outputs and original data stay under ignored tests/work/ and upstream/.
+
+
+## SNP evidence (milestone 66)
+
+Run `python3 scripts/activity_evidence_differential.py` for original-JAR numerical comparisons and synthetic BAM/FASTA-to-evidence validation. See docs/ACTIVITY-EVIDENCE.md for restricted SNP domain, numerical tolerance and missing posterior/caller stages.

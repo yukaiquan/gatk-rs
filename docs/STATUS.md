@@ -1,3 +1,13 @@
+# Milestone 66 — BAM/reference SNP likelihood evidence — 2026-11-19
+
+Added bounded preassembly reference-vs-any SNP likelihood evidence and a reproducible synthetic BAM + FASTA -> native Pileup -> likelihood path. The independent original-JAR adapter reads the same BAM/reference and calls original ReferenceConfidenceModel. Outputs are genotype log10 likelihoods and accepted depths, not activity probabilities or variant calls. PL conversion, original genotyping priors/posterior and read-derived HQ metadata remain missing, so this stage is not connected directly to activity smoothing.
+
+3813 numerical profiles plus 160 BAM-derived loci pass; maximum observed log10 difference is 4.55e-13 with 1e-9 tolerance. Both BGZF layouts produce byte-identical original/native Pileup output. Thirteen invalid/resource/no-partial-output cases pass. All 59 unit tests, formatting, strict Clippy, release build and the existing 27-case Pileup differential suite pass. See activity-evidence-results.json and activity-evidence-verification.json; this is targeted regression, not a full-command audit.
+
+No dependency or external genomic dataset added. Source hashes and Apache-2.0 notices are retained. Private main was checked at 05ff7c2; publication must preserve its ancestry and exact local tree with expected-head fast-forward update, never force. Existing BAI/CSI support is unchanged. Scope and remaining caller steps are documented in ACTIVITY-EVIDENCE.md.
+
+---
+
 # Milestone 65 — HQ-soft-clip activity propagation — 2026-11-19 (Asia/Singapore)
 
 Added numeric HIGH_QUALITY_SOFT_CLIPS state handling alongside ordinary activity states. Extents truncate toward zero, cap at the base propagation distance plus selected filter radius and clip to contig bounds. The pinned band-pass implementation repeats Gaussian kernels at the original locus for each derived state; Rust reproduces this exact behavior without re-centering, multiplication shortcuts or probability clamping. Results feed the existing forced-region geometry stage.

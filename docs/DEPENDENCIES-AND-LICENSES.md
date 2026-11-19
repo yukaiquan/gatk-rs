@@ -164,3 +164,8 @@ No dependency change. Pinned Apache-2.0 ActivityProfile and AssemblyRegion refer
 ## HQ activity checkpoint (milestone 65)
 
 No new dependency or genomic dataset. Existing Apache-2.0 ActivityProfile/State/BandPass sources are reused with hashes in activity-hq-source.json. Independent Rust and direct-JAR adapters preserve the observed repeated-center behavior; original license/notices remain retained.
+
+
+## Milestone 66: SNP evidence
+
+No dependency added. Pinned Apache-2.0 ReferenceConfidenceModel, RefVsAnyResult, HaplotypeCallerEngine, QualityUtils and MathUtils sources/hashes are recorded in activity-evidence-source.json. Rust, test adapter and synthetic fixtures are independently authored; upstream license/notices retained. Original source/JAR and generated test data remain ignored.

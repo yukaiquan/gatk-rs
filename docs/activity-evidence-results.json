@@ -1,0 +1,25 @@
+{
+  "stage": 66,
+  "upstream": "GATK 4.7.0.0",
+  "synthetic_snp_profiles": 3813,
+  "pipeline": [
+    {
+      "bgzf_chunk": 17,
+      "loci": 80,
+      "bam_sha256": "6c06cb0c975516bf25d724e41fc5b6c84f5552d7aa99073239a4668bd208bb89",
+      "pileup_byte_identical": true
+    },
+    {
+      "bgzf_chunk": 60000,
+      "loci": 80,
+      "bam_sha256": "e1e5f39eccf187b76205a174fe7fb9a828d6a2a2eb9e7c8972b7e28a32959c65",
+      "pileup_byte_identical": true
+    }
+  ],
+  "compared_loci": 3973,
+  "max_abs_log10_error": 4.547473508864641e-13,
+  "tolerance": 1e-09,
+  "output_protection_cases": 13,
+  "reference_sha256": "a88c541d63d47785f7c7e7c0e8de77c3931850182237e92000296248b023c559",
+  "scope": "SNP-only M CIGAR, unit alternate weight, preassembly non-flow likelihood evidence; no activity posterior or calls"
+}
