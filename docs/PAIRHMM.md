@@ -35,3 +35,8 @@ The separate `caller_quality` module now provides the pinned post-PCR MAPQ/minim
 ## Terminal soft-clipping checkpoint (milestone 62)
 
 The developer `read_clipping` probe now exercises supported terminal soft-clip removal followed by quality capping and this raw likelihood core. It is still not a complete calling command; see READ-CLIPPING.md.
+
+
+## Candidate matrix integration (milestone 70)
+
+The candidate_likelihoods module now feeds validated assembly candidate strings and explicitly prepared reads into this raw numerical core, with whole-matrix resource preflight. See CANDIDATE-LIKELIHOODS.md. This does not add caller normalization, default AVX equivalence or full variant calling.

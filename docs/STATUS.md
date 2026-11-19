@@ -1,3 +1,15 @@
+# Milestone 70 — Assembly candidate/read raw likelihood matrix — 2026-11-19
+
+Connected bounded fixed-pruning graph candidates to the existing exact-log PairHMM core using explicit prepared-read bases and four quality arrays. Results keep candidate rows and original read columns, including duplicates; graph scores remain separate and are not priors. Every read, candidate length, pair and aggregate budget is checked before PairHMM work. No caller normalization/filtering or genotype calculation is silently substituted.
+
+63 synthetic matrix profiles match original candidate sets and 5318 original EXACT PairHMM entries across 2731152 cells. Maximum log10 error is 1.78e-15; all 14 zero-probability entries match. The 4096-pair boundary and 128-read boundary pass. Sixteen malformed/resource cases preserve stdout and targeted guard reasons are checked. Existing 425-profile candidate regression passes with its two documented near-tie order differences; all 68 unit tests, formatting, strict Clippy and release build pass. Evidence/hashes are in candidate-likelihoods-results.json and candidate-likelihoods-verification.json.
+
+No biological dataset or new runtime dependency used. Pinned Apache-2.0 source hashes and existing notices retained. Results are raw candidate/read likelihoods, not complete HaplotypeCaller output. Active-region read attachment, general preparation/PCR correction, reference alignment/events, normalization/filtering, marginalization and genotyping remain missing. See CANDIDATE-LIKELIHOODS.md.
+
+Private main checked at 828b284. Publication preserves its ancestry and exact local tree using expected-head fast-forward update without force. Existing BAI/CSI behavior remains unchanged.
+
+---
+
 # Milestone 69 — Fixed-chain pruning and bounded candidate paths — 2026-11-19
 
 Extended the unique-kmer DAG with fixed-threshold chain pruning and complete reference-endpoint path enumeration. A chain survives if it contains any reference edge or any edge meeting the threshold. Candidate scores follow original outgoing-support penalties, including dead-end denominators. Reference sequence retention is checked. More than 256 candidates fails explicitly; this is not original top-K truncation.

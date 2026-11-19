@@ -1,0 +1,20 @@
+{
+  "source_sha256": "2fee8e14daacb4d1ba2a821550027cf88f05fd2248232dc1f49479e8d46f343d",
+  "unit_tests": 68,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "Synthetic assembly candidate/raw EXACT PairHMM matrices and candidate-stage regression; no full caller or biological validation",
+  "results": [
+    {
+      "runner": "candidate_likelihoods_differential",
+      "exit": 0,
+      "sha256": "041bbb3cddaecdc6fc79e366a7ddf2bcb8b617d17acfc3d111b8eb2b01d9a231"
+    },
+    {
+      "runner": "assembly_paths_differential",
+      "exit": 0,
+      "sha256": "b328f112e807fa9b10247231545ddc680430925558cbf851e8b6d1e5d6d6f44a"
+    }
+  ]
+}

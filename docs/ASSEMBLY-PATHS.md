@@ -31,3 +31,8 @@ Run `python3 scripts/assembly_paths_differential.py`. The independently authored
 Adaptive and multi-sample pruning, repeated k-mers/cycles, dangling-end recovery, graph simplification, k-mer retries, complex indel reconstruction, top-K selection at scale, exact Java near-tie ordering, read/reference attachment from active regions, candidate alignment/scoring against reads and genotyping remain unsupported. Existing BAI/CSI and activity-region code are unchanged. This stage does not expose HaplotypeCaller or output variants.
 
 Pinned Apache-2.0 source hashes are in graph-pruning-source.json. Existing upstream LICENSE/NOTICE and component-specific obligations remain retained. Rust, synthetic fixtures and the original-JAR adapter are independently authored. No runtime dependency or external genomic dataset was added, and original sources/JAR/generated classes remain ignored. The source fetch initially returned a transient HTTP 503; retry completed and every stored source hash was verified before publication.
+
+
+## Later likelihood integration
+
+Milestone 70 connects these bounded candidates to raw exact-log PairHMM matrices for explicitly prepared reads; see CANDIDATE-LIKELIHOODS.md. Graph ranking differences and broader assembly/caller limitations above remain.

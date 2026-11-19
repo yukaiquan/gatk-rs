@@ -184,3 +184,8 @@ No runtime dependency added. Pinned Apache-2.0 read-threading/graph source hashe
 ## Milestone 69: graph pruning and paths
 
 No runtime dependency added. Pinned Apache-2.0 graph pruning, ranking, sequence comparator, graph cleanup and sample-support sources are recorded in graph-pruning-source.json. Rust, oracle adapter and synthetic fixtures are independently authored; original implementation/JAR remain ignored and existing notices retained.
+
+
+## Milestone 70: candidate/read likelihood bridge
+
+No dependency or external dataset added. Consolidated pinned Apache-2.0 provenance is in candidate-likelihoods-source.json, reusing and reverifying graph and PairHMM sources. New Rust integration and synthetic runner are independently authored; original JAR/source remain ignored and existing license notices retained.

@@ -89,3 +89,8 @@ Already-usable sequence strings can be threaded into a bounded, unpruned unique-
 ## Milestone 69: pruned graph candidates
 
 The independent sequence graph foundation now produces fixed-threshold-pruned graphs and bounded complete candidate sequences/scores. Reference sequences survive pruning, and multi-candidate/rejection boundaries are tested. This is not yet a region-to-read-to-haplotype calling workflow; near-tie candidate order differs in two tested cases. See ASSEMBLY-PATHS.md.
+
+
+## Milestone 70: candidate strings to raw read likelihoods
+
+An independently verified synthetic sequence graph -> candidate -> prepared-read likelihood matrix path is now available. It is not yet an active-region/BAM-to-variant workflow: read attachment/preparation, reference alignment, caller normalization/filtering and genotyping remain missing. Graph score and likelihood are separate; see CANDIDATE-LIKELIHOODS.md.

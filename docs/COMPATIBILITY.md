@@ -594,3 +594,8 @@ A bounded reference-first, single-sample, unique-kmer unpruned graph now matches
 ## Graph pruning and candidate paths checkpoint (milestone 69)
 
 Fixed-threshold whole-chain pruning and complete bounded reference-endpoint path extraction now extend the unique-kmer DAG. Pruned graphs and candidate sets match the original in the synthetic corpus; scores agree within 1e-12, while two near-tie order differences are explicitly retained. More than 256 candidates is rejected, not truncated. Adaptive/multi-sample pruning, repeated/cyclic graphs, full assembly and calling remain missing. See ASSEMBLY-PATHS.md.
+
+
+## Candidate/read matrix checkpoint (milestone 70)
+
+Bounded pruned graph candidates now feed raw EXACT PairHMM matrices with explicit prepared reads/qualities. Candidate-major rows preserve the returned candidate order and input-read columns; graph scores are not used as priors. Missing/invalid preparation and matrix budgets fail before PairHMM work. Caller normalization/filtering, reference alignment/event extraction and genotyping remain absent; near-tie candidate ranking differences persist. See CANDIDATE-LIKELIHOODS.md.

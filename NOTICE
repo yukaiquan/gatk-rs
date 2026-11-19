@@ -47,3 +47,6 @@ Unique-kmer read-threading research references pinned Apache-2.0 GATK graph sour
 
 
 Fixed-chain graph pruning and candidate path research references pinned Apache-2.0 GATK sources in docs/graph-pruning-source.json. Rust, synthetic fixtures and the original-JAR adapter are independently authored; existing upstream license and notices remain retained.
+
+
+Candidate/read likelihood matrix integration reuses pinned Apache-2.0 GATK graph and PairHMM research sources recorded in docs/candidate-likelihoods-source.json. Rust integration and synthetic tests are independently authored; upstream license and notices remain retained.

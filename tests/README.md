@@ -174,3 +174,8 @@ Run `python3 scripts/threading_differential.py` to compare canonical vertices, e
 ## Fixed-chain pruning and candidate paths (milestone 69)
 
 Run `python3 scripts/assembly_paths_differential.py`. It requires exact pruned graphs/candidate sets, bounded score error and no material ranking inversion, and reports near-tie ordering differences explicitly. See docs/ASSEMBLY-PATHS.md for reference preservation, path budgets and remaining assembly limitations.
+
+
+## Candidate/read likelihood matrices (milestone 70)
+
+Run `python3 scripts/candidate_likelihoods_differential.py`. It uses only synthetic inputs and the original graph and EXACT PairHMM adapters, compares matrix rows by candidate bases, preserves read-column identity and tests explicit preflight/output-protection failures. See docs/CANDIDATE-LIKELIHOODS.md.
