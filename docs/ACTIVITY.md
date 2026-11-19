@@ -33,3 +33,7 @@ Seven TSV fields: start, contig length, maximum radius, sigma, adaptive (`true`/
 All 53 unit tests, formatting, strict Clippy and release builds pass. The existing 628-case clipping/capping/PairHMM integration differential is rerun. `activity-verification.json` records frozen source and runner hashes; no full-command audit is claimed. Binary command implementations are unchanged.
 
 Pinned Apache-2.0 GATK ActivityProfile, ActivityProfileState, BandPassActivityProfile and MathUtils references/hashes are in `activity-source.json`. Existing license/notices are retained. Rust and adapters are independently authored; no new Cargo dependency is added. Original Java implementation/JAR and generated classes remain ignored, and no upstream implementation or dataset is redistributed.
+
+## Forced region checkpoint (milestone 64)
+
+The separate `activity_regions` module now consumes this profile after input ends: it trims the excess right tail, partitions active/inactive runs with pinned local-minimum cuts and clips padding to the contig. See ACTIVITY-REGIONS.md. The smoothing API itself still returns unflushed probabilities; streaming readiness and HIGH_QUALITY_SOFT_CLIPS propagation remain absent.

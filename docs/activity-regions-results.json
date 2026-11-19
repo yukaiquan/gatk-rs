@@ -1,0 +1,168 @@
+{
+  "baseline": "GATK 4.7.0.0 BandPassActivityProfile Type.NONE -> popReadyAssemblyRegions(forceConversion=true)",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "group": "binary_boundaries",
+      "profiles": 512,
+      "regions": 2486,
+      "all_coordinates_and_flags_exact": true,
+      "input_sha256": "fa949bc083ca328fc8fcfb369143b2a7bb5eb413d6fdc6d5a74686ff38ea1066",
+      "pass": true
+    },
+    {
+      "group": "local_minima",
+      "profiles": 112,
+      "regions": 355,
+      "all_coordinates_and_flags_exact": true,
+      "input_sha256": "4e1a667bd9b8e27df89282bcb65fc987a87e67b4033e8a8f4e3aa7ac3bb09694",
+      "pass": true
+    },
+    {
+      "group": "padding_and_thresholds",
+      "profiles": 60,
+      "regions": 420,
+      "all_coordinates_and_flags_exact": true,
+      "input_sha256": "cbc8118d643e712012f64bf6e3558dcc2bff39bd4811b307b8667c155602f634",
+      "pass": true
+    },
+    {
+      "group": "smoothed_seeded",
+      "profiles": 250,
+      "regions": 6321,
+      "all_coordinates_and_flags_exact": true,
+      "input_sha256": "5ebfb0e5502b99214e90d7177bd288f828d677b1682d3a977705010b40e38ef2",
+      "pass": true
+    },
+    {
+      "group": "long_profiles",
+      "profiles": 5,
+      "regions": 17,
+      "all_coordinates_and_flags_exact": true,
+      "input_sha256": "167a260f6b58c67281b58cffe8fa91d9a2026051e8922a960824c96a51638b6d",
+      "pass": true
+    }
+  ],
+  "safety": [
+    {
+      "case": "min_zero",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "max_zero",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "min_gt_max",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "max_budget",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "padding_negative",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "padding_overflow",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "negative_probability",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "nan",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "threshold",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "empty",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "outside_contig",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "zero_start",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "profile_length",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "columns",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "radius_budget",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "cut_search_budget",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "bytes",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "profile_count",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "work",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "output",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "source_sha256": "8438f70e331a85452f40b369c96f96205ef5f687c5fd66e801f9307585a3beaf",
+  "unit_tests": 56,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "Forced regions differential, activity smoothing and clipping-to-likelihood regressions; not a full-command audit",
+  "results": [
+    {
+      "runner": "activity_regions_differential",
+      "exit": 0,
+      "sha256": "ffac7ca92d25a51593b5305e5eefe237a77ff7dc932009ae87ac5812389ee283"
+    },
+    {
+      "runner": "activity_differential",
+      "exit": 0,
+      "sha256": "16fa382ab55f194a0091f1af740a9fd5f8750b7c281f78e410902780b4198993"
+    },
+    {
+      "runner": "read_clipping_differential",
+      "exit": 0,
+      "sha256": "1249a9a8f3973a84ecf0b84de8d96a29e63cf8a54b673d701b8623bf91ed5d44"
+    }
+  ]
+}

@@ -1,3 +1,15 @@
+# Milestone 64 — Forced activity-region partitioning and padding — 2026-11-19 (Asia/Singapore)
+
+Connected the ordinary-state activity smoother to bounded forced region completion. Excess smoothing tail is removed; strict threshold runs are split at transitions/maximum sizes, long active runs use the pinned local-minimum/tie rules, and padding is clipped to contig boundaries. Output is nonmutating batch region geometry, not a streaming profile or assembled/called variants.
+
+939 synthetic original-JAR comparisons produce 9599 exactly matching regions, including core/padded coordinates and active flags. Cases cover binary transitions, local-minimum ties/plateaus, strict threshold equality, smoothed seeded profiles, long active/inactive runs, contig edges, 100000 states and tail trimming. Twenty invalid/resource/no-partial-output cases pass. Min-size constraints, short-run behavior and explicit signed-padding overflow refusal are documented in ACTIVITY-REGIONS.md.
+
+All 56 unit tests, formatting, strict Clippy and release builds pass. Existing 369-profile smoothing and 628-read clipping-to-likelihood integration regressions are rerun; activity-regions-verification.json records source/runner hashes. Binary command source is unchanged and no full-command audit is claimed. No dependency added; Apache-2.0 provenance and original notices remain retained, and no new genomic data is used or redistributed.
+
+Private remote was checked at 3f0cd4a before work. Publication preserves its ancestry, verifies tree identity and uses expected-head fast-forward updates without force. Streaming readiness, HQ-soft-clip propagation, raw activity inference, read/reference attachment, assembly and genotyping remain missing; no HaplotypeCaller command is exposed.
+
+---
+
 # Milestone 63 — Ordinary activity-probability smoothing — 2026-11-19 (Asia/Singapore)
 
 Added a bounded batch Gaussian/adaptive smoothing library for contiguous Type.NONE activity probabilities. It reproduces original kernel normalization/radius selection, accumulation order, edge truncation without renormalization and unflushed right-tail behavior. Output includes kernel, numeric profile and strict per-position threshold flags; these are not assembly-region intervals. Inputs must already be activity probabilities: read-derived inference and HIGH_QUALITY_SOFT_CLIPS propagation are not implemented.

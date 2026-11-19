@@ -156,3 +156,7 @@ No dependency change. Pinned Apache-2.0 GATK clipping/CIGAR source provenance an
 ## Activity smoothing checkpoint (milestone 63)
 
 No dependency added. Pinned Apache-2.0 activity profile and MathUtils source references/hashes are in activity-source.json. Rust and the direct-JAR adapter are independently authored. Tests use synthetic probabilities and the existing ignored reference runtime; no new genomic dataset or copied upstream implementation is redistributed.
+
+## Forced region checkpoint (milestone 64)
+
+No dependency change. Pinned Apache-2.0 ActivityProfile and AssemblyRegion references/hashes are in activity-regions-source.json; prior smoothing provenance and original notices remain retained. Rust, synthetic profiles and direct-JAR adapter are independently authored. No upstream implementation or new genomic dataset is redistributed.

@@ -566,3 +566,7 @@ The `read_clipping` library implements bounded mapped terminal S-to-H removal wi
 ## Activity smoothing checkpoint (milestone 63)
 
 The `activity` library now filters contiguous ordinary (Type.NONE) activity probabilities with the pinned Gaussian/adaptive kernel and unflushed-tail semantics. It returns numeric arrays and strict threshold flags, not assembly regions. See ACTIVITY.md for bounds, edge behavior and differences. Read-derived probabilities, HIGH_QUALITY_SOFT_CLIPS propagation, region readiness/splitting/extensions and complete caller integration remain unimplemented.
+
+## Forced region checkpoint (milestone 64)
+
+The `activity_regions` library now implements bounded forced completion for finalized contiguous single-contig probabilities, with strict threshold classification, maximum-size/local-minimum cuts, tail trimming and contig-clipped padding. Coordinates/flags match original forced-region extraction in the documented suite. Streaming readiness, HQ-soft-clip propagation, read attachment, assembly and genotyping remain unsupported. See ACTIVITY-REGIONS.md; no public GATK command is added.

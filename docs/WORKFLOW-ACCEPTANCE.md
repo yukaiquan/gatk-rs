@@ -61,3 +61,7 @@ Milestone 62 connects supported mapped terminal soft-clip removal to quality cap
 ## Activity smoothing checkpoint (milestone 63)
 
 Milestone 63 adds an independently verified ordinary activity-probability smoothing stage. Inputs are already computed probabilities; no BAM-to-activity inference or region extraction is exposed. Synthetic original-runtime comparisons establish numeric filtering semantics only. HQ-soft-clip propagation, assembly-region partitioning, local assembly and genotyping remain missing.
+
+## Forced region checkpoint (milestone 64)
+
+Milestone 64 connects ordinary-state smoothing to forced final region partitioning and padding. Synthetic direct-JAR tests establish exact region geometry and flags, including long active runs and contig edges. Input activity inference, streaming readiness, HQ-soft-clip propagation, region/read/reference attachment and complete assembly/calling remain missing.
