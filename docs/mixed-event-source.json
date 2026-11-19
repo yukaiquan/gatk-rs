@@ -1,0 +1,22 @@
+{
+  "upstream_commit": "0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/AssemblyRegionWalker.java",
+      "sha256": "0ebd943e5630d76a728e9ccecc7b98d222d3a619d82b072b52efba2b75020dd7",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/IGVUtils.java",
+      "sha256": "91128f51465b72805ed8238c437ca841f5bd249aa197232f26a19c4463eca3b9",
+      "license": "Apache-2.0"
+    }
+  ],
+  "reused_provenance": [
+    "candidate-events-source.json",
+    "haplotype-alignment-source.json",
+    "candidate-likelihoods-source.json",
+    "regional-snps-source.json"
+  ],
+  "new_runtime_dependencies": []
+}

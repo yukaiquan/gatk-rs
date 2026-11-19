@@ -1,3 +1,9 @@
+# Milestone 88 — Mixed-event acceptance and explicit blockers — 2026-11-19
+
+Joint assembly/PairHMM evidence passes for ten synthetic SNP plus short-indel profiles: 36 candidates, 720 original HMM entries, maximum error 1.78e-15. Twenty actual full GATK 4.7.0.0 commands yield 40 records traced to assembled candidate events and original active cores. Rust mixed event normalization and SNP-only site mapping remain blockers; no mixed caller is enabled and no genotype/VCF compatibility is claimed. Attempted overlapping-anchor edits normalize to disjoint events, so true normalized overlap remains unverified. Native failures suppress output. Production code/options are unchanged; 90 tests, formatting, Clippy and prior indel/multi-SNP differentials pass. See MIXED-EVENT-ACCEPTANCE.md and mixed-event JSON reports. Publish exact tree against f0adb3b without force.
+
+---
+
 # Milestone 87 — Original PCR quality model and repeat-context command comparison — 2026-11-19
 
 Added a bounded read-oriented PCR module with the original repeat-unit search (1..8), forward/backward fallback, repeat-count cap 20 and NONE/CONSERVATIVE/AGGRESSIVE/HOSTILE rate factors. It caps insertion/deletion opening qualities at read offsets 0..length-2, leaves the last base unchanged, and does not raise preexisting lower qualities. Explicit `--pcr-model CONSERVATIVE` applies it after existing clipping and before ordinary quality capping. Default NONE, strict input/manifest/refusal policies and PairHMM source/recurrence are unchanged.

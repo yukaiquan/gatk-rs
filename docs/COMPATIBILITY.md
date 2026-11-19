@@ -664,3 +664,5 @@ Milestone 86 adds [full HaplotypeCaller command comparisons](HAPLOTYPECALLER-E2E
 
 
 Milestone 87 adds an [explicit read-oriented PCR quality model](PCR-ERROR-MODEL.md), with original repeat/unit/quality-array comparisons and actual HC default/controlled command reports. The prior PCR residual is repaired; a distinct default k-setting-sensitive boundary residual and long-repeat rejection remain. PairHMM recursion, existing refusal bounds, sparse-output limitations and partial command classification are unchanged.
+
+Milestone 88: mixed SNP/short-indel calling remains blocked; joint assembly evidence and actual original command comparisons are documented in MIXED-EVENT-ACCEPTANCE.md. No production option or default changed; normalized overlapping-event acceptance is unverified.

@@ -252,3 +252,5 @@ Milestone 86 full-command baseline and fixed-likelihood policy reuse pinned Apac
 
 
 Milestone 87 PCR quality research references pinned Broad Institute GATK PairHMMLikelihoodCalculationEngine, ReadLikelihoodCalculationEngine and GATKVariantContextUtils under the retained Apache-2.0 license. Source hashes and prior notices are listed in docs/pcr-error-source.json. New bounded Rust implementation, thin original-method probe and synthetic tests are project-authored; PairHMM recursion is unchanged. No new runtime dependency, copied upstream implementation or external dataset is added; upstream Java/JAR remain excluded from redistribution.
+
+Milestone 88 acceptance research additionally consults pinned GATK AssemblyRegionWalker.java and IGVUtils.java (Broad Institute, Apache-2.0) to interpret original active-region diagnostics. See docs/mixed-event-source.json; existing GATK license/notices are retained. Test runners and synthetic inputs are newly authored; no upstream implementation or biological dataset is redistributed.

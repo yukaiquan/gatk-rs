@@ -192,3 +192,5 @@ An [actual full HaplotypeCaller comparison](docs/HAPLOTYPECALLER-E2E.md) now rec
 
 
 An explicit [PCR error model](docs/PCR-ERROR-MODEL.md), selected with `--pcr-model CONSERVATIVE`, repairs the prior default-PCR PL residual. Repeat/quality arrays match original methods; full-command comparisons retain a separate right-boundary k-setting residual and long-repeat refusal. Default NONE behavior is preserved.
+
+Milestone 88: mixed SNP/short-indel calling remains blocked; joint assembly evidence and actual original command comparisons are documented in docs/MIXED-EVENT-ACCEPTANCE.md. No production option or default changed; normalized overlapping-event acceptance is unverified.
