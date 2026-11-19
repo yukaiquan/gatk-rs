@@ -127,3 +127,7 @@ Broad Institute Apache-2.0 attribution retained; see docs/indel-ownership-source
 Milestone 98: disjoint-gap clipping follows pinned GATK ReadClipper/ClippingOp
 and caller/trimmer semantics. Broad Institute Apache-2.0 attribution retained;
 see docs/boundary-ownership-source.json.
+
+Milestone 99: combined caller index/interval test orchestration reuses native
+BAI/CSI traversal and pinned GATK compatibility semantics; attribution retained.
+Test-only pysam/HTSlib notices rechecked; see docs/caller-index-source.json.

@@ -159,6 +159,55 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     {
         return Err("invalid sample/contig identifier".into());
     }
+    // Test-only interval/index contract: only a union covering this entire
+    // contig is currently equivalent to the independently inferred core flow.
+    let interval_text = std::env::var("GATK_RS_OWNERSHIP_INTERVALS").ok();
+    let regions_query = interval::IntervalSet::new(
+        interval_text
+            .as_deref()
+            .unwrap_or(&name)
+            .split(';')
+            .map(interval::Interval::parse)
+            .collect::<Result<Vec<_>, _>>()?,
+    )
+    .resolve(
+        &bam.references
+            .iter()
+            .map(|r| (r.name.clone(), r.length))
+            .collect(),
+    )?;
+    if regions_query
+        .ranges(&name)
+        .map(|(a, z)| (a, z.min(len as i32)))
+        .collect::<Vec<_>>()
+        != vec![(1, len as i32)]
+    {
+        return Err(
+            "partial caller intervals require separate activity/evidence semantics; unsupported"
+                .into(),
+        );
+    }
+    let indexed = match std::env::var("GATK_RS_OWNERSHIP_INDEXED").as_deref() {
+        Ok("1") => true,
+        Err(std::env::VarError::NotPresent) => false,
+        _ => return Err("invalid test-only indexed option".into()),
+    };
+    let mut queried = Vec::new();
+    if indexed {
+        let index = bam_index::BamIndex::adjacent(Path::new(&args[0]), bam.references.len())?;
+        let header_end = bam.reader.virtual_position();
+        let mut bytes = 0usize;
+        index.visit(&mut bam, &regions_query, |r| {
+            bytes = bytes.saturating_add(r.bases.len() + r.qualities.len() + r.cigar.len() * 8);
+            if queried.len() >= 1024 || bytes > 8 * 1024 * 1024 {
+                return Err("indexed caller record budget".into());
+            }
+            queried.push(r.clone());
+            Ok(())
+        })?;
+        bam.reader.seek_virtual(header_end)?;
+    }
+    let mut query_position = 0;
     let mut records = Vec::new();
     let mut normalized_gaps = Vec::new();
     let mut names = std::collections::HashSet::new();
@@ -167,7 +216,21 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
 
     let mut observed = BTreeMap::new();
     let mut scanned = 0;
-    while let Some(r) = bam.next_record()? {
+    while let Some(mut r) = bam.next_record()? {
+        if indexed
+            && r.reference == 0
+            && r.position >= 0
+            && r.position < len as i32
+            && r.alignment_end() >= 1
+        {
+            if queried.get(query_position) != Some(&r) {
+                return Err("caller BAI/CSI query disagrees with full scan; rebuild index".into());
+            }
+            // Downstream activity, assembly and genotype evidence uses the
+            // actual indexed record after independent complete-record validation.
+            r = queried[query_position].clone();
+            query_position += 1;
+        }
         scanned += 1;
         if scanned > 100000 {
             return Err("scan budget".into());
@@ -248,6 +311,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         }
         records.push(r);
     }
+    if indexed && query_position != queried.len() {
+        return Err("caller BAI/CSI query contains extra records".into());
+    }
     let probs: Vec<_> = (0..len as usize)
         .map(|i| {
             ref_vs_any_likelihoods(&pile[i], 2, 18)
@@ -279,6 +345,12 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         }
     }
     let mut trace = String::new();
+    if indexed {
+        trace.push_str(&format!(
+            "INDEX_AUDIT\t{}\tfull_scan_equal\n",
+            query_position
+        ));
+    }
     for (i, p) in probs.iter().enumerate() {
         trace.push_str(&format!("ACTIVITY\t{}\t{p:.17e}\n", i + 1));
     }

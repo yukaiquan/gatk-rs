@@ -1,0 +1,47 @@
+{
+  "stage": 99,
+  "stage98_complete_positive_commands": 6,
+  "stage98_original_negative_commands": 6,
+  "stage98_native_negative_checks": 14,
+  "stage98_clipping_checks": 12,
+  "stage98_component_clipping_checks": 24,
+  "stage98_component_refusals": 8,
+  "preceding_stages": {
+    "stage": 98,
+    "stage97_positive_commands": 6,
+    "stage97_negative_original_commands": 10,
+    "stage97_native_negative_checks": 18,
+    "stage97_clipping_checks": 12,
+    "stage97_activity_loci": 3000,
+    "preceding_stages": {
+      "stage": 97,
+      "previous_stage96_positive_commands": 8,
+      "previous_stage96_negative_original_commands": 6,
+      "previous_stage96_native_negative_checks": 14,
+      "previous_stage96_clipping_checks": 16,
+      "previous_stage96_activity_loci": 4000,
+      "preceding_three_stages": {
+        "stage": 96,
+        "prior_profiles": [
+          26,
+          8,
+          9
+        ],
+        "complete_original_commands": 86,
+        "prior_clipping_checks": 40,
+        "prior93_direct_trimmer_cases": 34,
+        "prior93_window_trace_commands": 6,
+        "prior93_corruption_guards": 2,
+        "all_positive_fields_and_admissions_unchanged": true,
+        "all_negative_refusals_and_output_protection_unchanged": true,
+        "historical_reports_restored": true
+      },
+      "all_comparisons_unchanged": true,
+      "historical_reports_restored": true
+    },
+    "all_comparisons_unchanged": true,
+    "historical_reports_restored": true
+  },
+  "all_comparisons_unchanged": true,
+  "historical_reports_restored": true
+}

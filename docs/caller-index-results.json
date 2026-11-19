@@ -1,0 +1,2526 @@
+{
+  "stage": 99,
+  "scope": "whole-contig union only; mandatory scan audit, no speedup claim",
+  "profiles": [
+    {
+      "case": "insertion",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "6e758bf1b6a1070d43909c1f561ce2fc19b029527fe7f8e44a5c0103550e7803"
+    },
+    {
+      "case": "insertion",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "6e758bf1b6a1070d43909c1f561ce2fc19b029527fe7f8e44a5c0103550e7803"
+    },
+    {
+      "case": "insertion",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "6e758bf1b6a1070d43909c1f561ce2fc19b029527fe7f8e44a5c0103550e7803"
+    },
+    {
+      "case": "insertion",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "6e758bf1b6a1070d43909c1f561ce2fc19b029527fe7f8e44a5c0103550e7803"
+    },
+    {
+      "case": "insertion",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "6e758bf1b6a1070d43909c1f561ce2fc19b029527fe7f8e44a5c0103550e7803"
+    },
+    {
+      "case": "insertion",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "6e758bf1b6a1070d43909c1f561ce2fc19b029527fe7f8e44a5c0103550e7803"
+    },
+    {
+      "case": "insertion",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "b64b5018ee1e1d3eea0c28694e3cea05d5458ad54cff56fb75cd830ea1c98333"
+    },
+    {
+      "case": "insertion",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "b64b5018ee1e1d3eea0c28694e3cea05d5458ad54cff56fb75cd830ea1c98333"
+    },
+    {
+      "case": "insertion",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "b64b5018ee1e1d3eea0c28694e3cea05d5458ad54cff56fb75cd830ea1c98333"
+    },
+    {
+      "case": "insertion",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "b64b5018ee1e1d3eea0c28694e3cea05d5458ad54cff56fb75cd830ea1c98333"
+    },
+    {
+      "case": "insertion",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "b64b5018ee1e1d3eea0c28694e3cea05d5458ad54cff56fb75cd830ea1c98333"
+    },
+    {
+      "case": "insertion",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7",
+      "index_sha256": "b64b5018ee1e1d3eea0c28694e3cea05d5458ad54cff56fb75cd830ea1c98333"
+    },
+    {
+      "case": "deletion",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "315,0,314",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "be10858660d4cac5f1e9fe017b412fa77ae19fef0be7e520305c37a88c085517"
+    },
+    {
+      "case": "deletion",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "315,0,314",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "be10858660d4cac5f1e9fe017b412fa77ae19fef0be7e520305c37a88c085517"
+    },
+    {
+      "case": "deletion",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "315,0,314",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "be10858660d4cac5f1e9fe017b412fa77ae19fef0be7e520305c37a88c085517"
+    },
+    {
+      "case": "deletion",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "365,0,364",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "be10858660d4cac5f1e9fe017b412fa77ae19fef0be7e520305c37a88c085517"
+    },
+    {
+      "case": "deletion",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "365,0,364",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "be10858660d4cac5f1e9fe017b412fa77ae19fef0be7e520305c37a88c085517"
+    },
+    {
+      "case": "deletion",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "365,0,364",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "be10858660d4cac5f1e9fe017b412fa77ae19fef0be7e520305c37a88c085517"
+    },
+    {
+      "case": "deletion",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "315,0,314",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "a7ee21dae80c916369d672223de249a36af7c9abac36742631706c90041a3797"
+    },
+    {
+      "case": "deletion",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "315,0,314",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "a7ee21dae80c916369d672223de249a36af7c9abac36742631706c90041a3797"
+    },
+    {
+      "case": "deletion",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "315,0,314",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "a7ee21dae80c916369d672223de249a36af7c9abac36742631706c90041a3797"
+    },
+    {
+      "case": "deletion",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "365,0,364",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "a7ee21dae80c916369d672223de249a36af7c9abac36742631706c90041a3797"
+    },
+    {
+      "case": "deletion",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "365,0,364",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "a7ee21dae80c916369d672223de249a36af7c9abac36742631706c90041a3797"
+    },
+    {
+      "case": "deletion",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "AC",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "365,0,364",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          406,
+          496
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158",
+      "index_sha256": "a7ee21dae80c916369d672223de249a36af7c9abac36742631706c90041a3797"
+    },
+    {
+      "case": "left_snp",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "bbe69d1005191157c28203688b48ac9a9e94f08b2dd5d0b8c41ed6b05a55cc91"
+    },
+    {
+      "case": "left_snp",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "bbe69d1005191157c28203688b48ac9a9e94f08b2dd5d0b8c41ed6b05a55cc91"
+    },
+    {
+      "case": "left_snp",
+      "index": "bai",
+      "configuration": "default",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "bbe69d1005191157c28203688b48ac9a9e94f08b2dd5d0b8c41ed6b05a55cc91"
+    },
+    {
+      "case": "left_snp",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "bbe69d1005191157c28203688b48ac9a9e94f08b2dd5d0b8c41ed6b05a55cc91"
+    },
+    {
+      "case": "left_snp",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "bbe69d1005191157c28203688b48ac9a9e94f08b2dd5d0b8c41ed6b05a55cc91"
+    },
+    {
+      "case": "left_snp",
+      "index": "bai",
+      "configuration": "controlled",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "bbe69d1005191157c28203688b48ac9a9e94f08b2dd5d0b8c41ed6b05a55cc91"
+    },
+    {
+      "case": "left_snp",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "928e930e1395b0beef8a029f4f621cd43b0eb0929f75561cbaae064719e41ee6"
+    },
+    {
+      "case": "left_snp",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "928e930e1395b0beef8a029f4f621cd43b0eb0929f75561cbaae064719e41ee6"
+    },
+    {
+      "case": "left_snp",
+      "index": "csi",
+      "configuration": "default",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "928e930e1395b0beef8a029f4f621cd43b0eb0929f75561cbaae064719e41ee6"
+    },
+    {
+      "case": "left_snp",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "whole",
+      "intervals": null,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "928e930e1395b0beef8a029f4f621cd43b0eb0929f75561cbaae064719e41ee6"
+    },
+    {
+      "case": "left_snp",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "explicit",
+      "intervals": [
+        "chr1:1-1000"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "928e930e1395b0beef8a029f4f621cd43b0eb0929f75561cbaae064719e41ee6"
+    },
+    {
+      "case": "left_snp",
+      "index": "csi",
+      "configuration": "controlled",
+      "interval_mode": "overlap",
+      "intervals": [
+        "chr1:1-650",
+        "chr1:500-1000",
+        "chr1:1-650"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ],
+      "cores": [
+        [
+          214,
+          288
+        ],
+        [
+          408,
+          493
+        ]
+      ],
+      "all_target_fields_exact": true,
+      "native_trace_exact": true,
+      "indexed_records_audited": 20,
+      "unique_positions": true,
+      "bam_sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576",
+      "index_sha256": "928e930e1395b0beef8a029f4f621cd43b0eb0929f75561cbaae064719e41ee6"
+    }
+  ],
+  "partial_interval_original_observations": [
+    {
+      "case": "evidence_span",
+      "configuration": "default",
+      "intervals": [
+        "chr1:385-736"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": true,
+      "native_refused": true,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "tight",
+      "configuration": "default",
+      "intervals": [
+        "chr1:450-651"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          450,
+          493
+        ],
+        [
+          614,
+          651
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": false,
+      "native_refused": true,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "snp_only",
+      "configuration": "default",
+      "intervals": [
+        "chr1:651-651"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          651,
+          651
+        ]
+      ],
+      "fields_equal_to_whole": false,
+      "cores_equal_to_whole": false,
+      "native_refused": true,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_partial",
+      "configuration": "default",
+      "intervals": [
+        "chr1:385-600",
+        "chr1:550-736"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": true,
+      "native_refused": true,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "evidence_span",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:385-736"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": true,
+      "native_refused": true,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "tight",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:450-651"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          450,
+          493
+        ],
+        [
+          614,
+          651
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": false,
+      "native_refused": true,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "snp_only",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:651-651"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          651,
+          651
+        ]
+      ],
+      "fields_equal_to_whole": false,
+      "cores_equal_to_whole": false,
+      "native_refused": true,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_partial",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:385-600",
+        "chr1:550-736"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": true,
+      "native_refused": true,
+      "no_output_or_trace": true
+    }
+  ],
+  "negative_checks": [
+    {
+      "index": "bai",
+      "case": "missing",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "missing",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "corrupt",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "corrupt",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "stale_append",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "stale_append",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "ambiguous",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "ambiguous",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "damaged_bam",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "bai",
+      "case": "damaged_bam",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "missing",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "missing",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "corrupt",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "corrupt",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "stale_append",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "stale_append",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "ambiguous",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "ambiguous",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "damaged_bam",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "index": "csi",
+      "case": "damaged_bam",
+      "model": "NONE",
+      "exit": 101,
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "no_output_or_trace": true
+    }
+  ],
+  "all_gates_passed": true,
+  "public_command_enabled": false
+}

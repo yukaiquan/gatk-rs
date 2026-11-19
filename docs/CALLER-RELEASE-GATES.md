@@ -34,3 +34,16 @@ The advertised full scope still requires complex/repetitive assembly, full read 
 ## Priority
 
 Resolve candidate reference-coordinate trimming/merging and normalized ownership first. Then consolidate read preparation and the independent regional flow, prove BAI/CSI and interval invariance, and evaluate an experimental public command. Confidence annotations and gVCF remain separate major deliverables.
+
+## Milestone 99 update: one bounded part of gate 4
+
+The actual combined caller now validates whole-contig scan, explicit full range,
+overlapping duplicate unions, BAI and CSI on the same two-core SNP+indel inputs.
+Indexed records feed calling only after a mandatory complete-record scan audit;
+there is no speedup claim. Missing/corrupt/ambiguous/stale indexes and damaged BAM
+are negative gates. [Evidence and scope](CALLER-INDEX-INVARIANCE.md).
+
+**General gate 4 remains blocked:** partial interval partitions are refused,
+and separately observed original partial calls are not counted as native support.
+Larger/streamed domains, partial evidence/core boundary semantics and scalable
+index integrity still require validation before releasing a caller.

@@ -691,3 +691,8 @@ is not a public calling command; see [scope and evidence](INDEL-OWNERSHIP.md).
 Milestone 98 adds explicit experimental disjoint-gap clipping; public commands
 and defaults are unchanged. Touching cuts, owner shifts and indel merges remain
 refused. See [scope](BOUNDARY-OWNERSHIP.md) and [release gates](CALLER-RELEASE-GATES.md).
+
+Milestone 99 verifies BAI/CSI versus full scan directly in the bounded combined
+caller for whole-contig interval unions only. Mandatory scan audit, no speedup;
+partial domains remain refused. No public command enabled. See
+[scope](CALLER-INDEX-INVARIANCE.md) and [release gates](CALLER-RELEASE-GATES.md).

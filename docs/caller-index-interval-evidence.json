@@ -1,0 +1,491 @@
+{
+  "stage": 99,
+  "whole_contig_union_subgate_passed": true,
+  "general_partitioned_interval_release_gate_passed": false,
+  "no_speedup_claim": true,
+  "complete_original_equivalent_comparisons": 36,
+  "partial_original_observations": [
+    {
+      "case": "evidence_span",
+      "configuration": "default",
+      "intervals": [
+        "chr1:385-736"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": true,
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "differences_from_whole": [],
+      "interpretation": "original-only observation; native explicitly refuses this partial interval"
+    },
+    {
+      "case": "tight",
+      "configuration": "default",
+      "intervals": [
+        "chr1:450-651"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          450,
+          493
+        ],
+        [
+          614,
+          651
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": false,
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "differences_from_whole": [],
+      "interpretation": "original-only observation; native explicitly refuses this partial interval"
+    },
+    {
+      "case": "snp_only",
+      "configuration": "default",
+      "intervals": [
+        "chr1:651-651"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          651,
+          651
+        ]
+      ],
+      "fields_equal_to_whole": false,
+      "cores_equal_to_whole": false,
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "differences_from_whole": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "field": "GT",
+          "whole_original": "0/1",
+          "interval_original": null
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "field": "PL",
+          "whole_original": "344,0,345",
+          "interval_original": null
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "field": "GQ",
+          "whole_original": "99",
+          "interval_original": null
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "field": "AD",
+          "whole_original": "10,10",
+          "interval_original": null
+        }
+      ],
+      "interpretation": "original-only observation; native explicitly refuses this partial interval"
+    },
+    {
+      "case": "overlapping_partial",
+      "configuration": "default",
+      "intervals": [
+        "chr1:385-600",
+        "chr1:550-736"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": true,
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "differences_from_whole": [],
+      "interpretation": "original-only observation; native explicitly refuses this partial interval"
+    },
+    {
+      "case": "evidence_span",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:385-736"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": true,
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "differences_from_whole": [],
+      "interpretation": "original-only observation; native explicitly refuses this partial interval"
+    },
+    {
+      "case": "tight",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:450-651"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          450,
+          493
+        ],
+        [
+          614,
+          651
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": false,
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "differences_from_whole": [],
+      "interpretation": "original-only observation; native explicitly refuses this partial interval"
+    },
+    {
+      "case": "snp_only",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:651-651"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          651,
+          651
+        ]
+      ],
+      "fields_equal_to_whole": false,
+      "cores_equal_to_whole": false,
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "differences_from_whole": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "field": "GT",
+          "whole_original": "0/1",
+          "interval_original": null
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "field": "PL",
+          "whole_original": "390,0,390",
+          "interval_original": null
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "field": "GQ",
+          "whole_original": "99",
+          "interval_original": null
+        },
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "field": "AD",
+          "whole_original": "10,10",
+          "interval_original": null
+        }
+      ],
+      "interpretation": "original-only observation; native explicitly refuses this partial interval"
+    },
+    {
+      "case": "overlapping_partial",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:385-600",
+        "chr1:550-736"
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "original_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "fields_equal_to_whole": true,
+      "cores_equal_to_whole": true,
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "differences_from_whole": [],
+      "interpretation": "original-only observation; native explicitly refuses this partial interval"
+    }
+  ],
+  "index_negative_checks": 20,
+  "public_command_enabled": false
+}

@@ -1,11 +1,12 @@
-# Current status — Milestone 98 — 2026-11-19
+# Current status — Milestone 99 — 2026-11-19
 
 **This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Production defaults and native BAI/CSI behavior are unchanged.
 
-The newest explicit test option handles long indel-bearing reads shared by overlapping padded regions when a neighboring window removes the whole gap strictly away from its anchor. The owning core keeps the event, projected candidates retain exact event identity, and output remains unique. Touching-gap cuts, normalized-owner transfers and indel candidate merging remain refused. Original probes distinguish leading insertions, deletion-boundary shifts and no-variation core filtering; an original no-call is not Rust support. Production defaults, public commands and BAI/CSI behavior remain unchanged.
+The actual bounded combined caller now verifies whole-contig scan, explicit full range and overlapping duplicate interval unions through native BAI and CSI queries. Indexed records feed activity/assembly/genotyping only after a mandatory decoded-record scan audit. All admitted target fields and traces match; stale appended-record indexes fail. This is only the whole-contig union subgate, with no speedup claim. Partial intervals are separately compared to original GATK and refused natively; general interval-partition invariance remains blocked. No public command or default behavior changes.
 
 | Stage | Current finding | Evidence |
 |---|---|---|
+| 99 | Combined caller whole-contig union/BAI/CSI subgate; general partial-domain gate blocked | [Scope](CALLER-INDEX-INVARIANCE.md), [complete comparisons](caller-index-results.json), [partial interval evidence](caller-index-interval-evidence.json), [verification](caller-index-verification.json) |
 | 98 | Explicit whole-gap-outside-window clipping; touching cuts and owner shifts refused | [Scope](BOUNDARY-OWNERSHIP.md), [complete comparisons](boundary-ownership-results.json), [normalization](boundary-ownership-normalization.json), [verification](boundary-ownership-verification.json), [release gates](CALLER-RELEASE-GATES.md) |
 | 97 | Local short-indel ownership with shared reference reads; no candidate merges; strict projection identity protection | [Scope](INDEL-OWNERSHIP.md), [full-command comparisons](indel-ownership-results.json), [exact calls](indel-ownership-call-matrix.json), [verification](indel-ownership-verification.json) |
 | 96 | Bounded SNP overlap ownership and duplicate-free output; explicit endpoint/normalization restrictions | [Scope and results](OVERLAP-OWNERSHIP.md), [full-command comparisons](overlap-ownership-results.json), [exact calls](overlap-ownership-call-matrix.json), [verification](overlap-ownership-verification.json) |
@@ -13,7 +14,7 @@ The newest explicit test option handles long indel-bearing reads shared by overl
 | 94 | Varied-span SNP reads, independent activity cores and repeated clipping pass the bounded suite | [Scope](ACTIVITY-ATTACHMENT.md), [verification](activity-attachment-verification.json) |
 | 93 | Event-aware post-assembly trimming resolves the two historical repeat-insertion PL differences | [Root-cause fix](EVENT-WINDOW.md), [verification](event-window-verification.json) |
 
-Latest regression evidence: [stage 97 and preceding stages](boundary-ownership-regression.json). [Pinned provenance](boundary-ownership-source.json) and [recovery record](recovery-98.json) distinguish the rebuilt environment from the interrupted original attempt. Stage-97 long-read gap-removal failures are addressed only under the explicit stage-98 option; the old default still refuses them. The [release checklist](CALLER-RELEASE-GATES.md) prioritizes candidate trimming/merging, ownership, shared preparation and interval/index invariance before a public caller.
+Latest regression evidence: [stage 98 and preceding stages](caller-index-regression.json). [Source and test-generator notices](caller-index-source.json) preserve license provenance. [The release checklist](CALLER-RELEASE-GATES.md) records the passed whole-contig subgate and remaining partial-domain, streaming/integrity, ownership, candidate-merging and public-command requirements. Equal VCF fields under one tight interval do not prove equivalent activity/evidence boundaries.
 
 ## Historical snapshots below
 
