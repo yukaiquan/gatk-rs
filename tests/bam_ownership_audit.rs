@@ -230,6 +230,13 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     if disconnected && !padded_reads {
         return Err("disconnected audit requires padded-read option".into());
     }
+    let shared_domains = match std::env::var("GATK_RS_OWNERSHIP_SHARED_DOMAINS").as_deref() {
+        Ok("1") if disconnected && padded_reads => true,
+        Err(std::env::VarError::NotPresent) => false,
+        _ => {
+            return Err("shared-domain audit requires disconnected and padded-read options".into());
+        }
+    };
     let evidence_domains: Vec<_> = domains
         .iter()
         .map(|&(a, z)| {
@@ -240,7 +247,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             }
         })
         .collect();
-    if evidence_domains.windows(2).any(|w| w[0].1 >= w[1].0) {
+    if !shared_domains && evidence_domains.windows(2).any(|w| w[0].1 >= w[1].0) {
         return Err("overlapping disconnected evidence padding unsupported".into());
     }
     let evidence_query = interval::IntervalSet::new(
@@ -338,13 +345,13 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             continue;
         }
 
-        if disconnected
+        let shared_evidence = disconnected
             && evidence_domains
                 .iter()
                 .filter(|&&(a, z)| r.position < z as i32 && r.alignment_end() >= a as i32)
                 .count()
-                > 1
-        {
+                > 1;
+        if shared_evidence && !shared_domains {
             return Err("read crosses disconnected evidence domains".into());
         }
         if records.len() >= 256 {
@@ -391,6 +398,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         )? {
             if padded_reads && !domains.iter().any(|&(a, z)| e.start >= a && e.end <= z) {
                 return Err("out-of-domain event in padded evidence remains unsupported".into());
+            }
+            if shared_domains && shared_evidence {
+                return Err("nonreference shared evidence remains unsupported".into());
             }
             if e.reference.len() != e.alternate.len() && r.cigar.len() == 3 {
                 normalized_gaps.push((r.position as u32 + r.cigar[0].0, e.start, e.end));

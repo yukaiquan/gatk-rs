@@ -65,3 +65,9 @@ General gate 4 remains blocked. Outside-domain events, active endpoint/partition
 The test-only flow independently finalizes at most two requested domains with nonoverlapping padded evidence. Joint/separate/reordered requests and scan/BAI/CSI match fixed original GATK in the defined subset. Whole-contig equality is checked only when additional unrequested variation is absent; counterexamples are separately reported. [Scope](DISCONNECTED-INTERVALS.md).
 
 General gate 4 remains blocked: shared cross-break evidence, overlapping padding, nonquiet endpoints, more than two domains, outside-domain eligible events and scalable integrity remain unsupported. No default or public command changes.
+
+## Milestone 103 update: shared reference evidence only
+
+An explicit test option admits overlapping padded evidence and reference-identical shared reads for two quiet requests. It preserves distinct physical records, merges repeated physical query chunks and compares joint/separate evidence and target fields against stock GATK. An index omitting a shared record fails full-scan auditing. [Scope](SHARED-DOMAINS.md).
+
+General gate 4 remains blocked: shared nonreference evidence, ownership changes, external candidate semantics, general intervals and scalable integrity remain unsupported. Duplicate QNAMEs still fail explicitly rather than being collapsed. Defaults and public commands remain unchanged.

@@ -1,4 +1,12 @@
-# Current status — Milestone 102 — 2026-11-19
+# Current status — Milestone 103 — 2026-11-19
+
+**This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Defaults are unchanged.
+
+An explicit test option shares reference-identical reads across overlapping padded evidence for two disconnected quiet requests. Joint/separate scan/BAI/CSI calls are compared with stock original GATK. Repeated physical index chunks do not duplicate records; genuinely different shared records are retained. An index omitting a shared record fails the mandatory full-scan audit. Shared alternate evidence, external events and changed ownership remain refused without output.
+
+Evidence: [scope](SHARED-DOMAINS.md), [complete comparisons](shared-domains-results.json), [physical record/index evidence](shared-domains-index-evidence.json), [refusals and original observations](shared-domains-boundaries.json), [historical regression](shared-domains-regression.json), [verification](shared-domains-verification.json), [source and licenses](shared-domains-source.json). See [release gates](CALLER-RELEASE-GATES.md).
+
+## Milestone 102 snapshot — 2026-11-19
 
 **This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Defaults are unchanged.
 

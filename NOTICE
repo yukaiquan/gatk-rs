@@ -143,3 +143,8 @@ Apache-2.0 attribution retained; see docs/padded-reads-source.json. No new depen
 Milestone 102: test-only disconnected-domain traversal follows pinned GATK
 activity-profile discontinuity, padded read-union and genotyping-window semantics.
 Broad Institute Apache-2.0 attribution retained; see docs/disconnected-source.json.
+
+Milestone 103: test-only shared-domain evidence follows pinned GATK read-shard
+and region-attachment semantics, reusing native physical BAM chunk traversal.
+Broad Institute Apache-2.0 and existing BAI/CSI/pysam notices retained;
+see docs/shared-domains-source.json. No new runtime dependency.

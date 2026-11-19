@@ -712,3 +712,8 @@ Milestone 102 validates two disconnected quiet domains in the bounded test calle
 with independent activity and scan/BAI/CSI comparisons. Joint/separate equivalence
 is checked only in the admitted subset; original whole-contig differences are
 reported explicitly. General intervals remain blocked. See [scope](DISCONNECTED-INTERVALS.md).
+
+Milestone 103 validates reference-identical reads shared across overlapping padded
+ranges of two quiet requests. Physical index chunk repetition is distinguished
+from genuine record multiplicity; nonreference sharing and changed ownership
+remain refused. Defaults unchanged; see [scope](SHARED-DOMAINS.md).

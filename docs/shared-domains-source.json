@@ -1,0 +1,88 @@
+{
+  "stage": 103,
+  "baseline": "d77108ee7c88d394393bbd002ab2b78bf05b906f",
+  "upstream": "GATK 4.7.0.0",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/cmdline/argumentcollections/IntervalArgumentCollection.java",
+      "sha256": "8c557e0d9f3ed3050bd8e0a755e72d9ec2085a7185da4fd288599ac8e12df4f4",
+      "local": "tests/work/quiet-interval-source/IntervalArgumentCollection.java"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/utils/IntervalUtils.java",
+      "sha256": "4f50df30bc2b38b426eb228015572d3f7aa2c95610b5a08e3338b522d1256b09",
+      "local": "tests/work/quiet-interval-source/IntervalUtils.java"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/engine/AssemblyRegionIterator.java",
+      "sha256": "521cd8b77a39b54ba9affa8902a5882895c39580dabf228f08c58cb885ae7098",
+      "local": "tests/work/quiet-interval-source/AssemblyRegionIterator.java"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/engine/AssemblyRegionWalker.java",
+      "sha256": "0ebd943e5630d76a728e9ccecc7b98d222d3a619d82b072b52efba2b75020dd7",
+      "local": "tests/work/quiet-interval-source/AssemblyRegionWalker.java"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/engine/MultiIntervalLocalReadShard.java",
+      "sha256": "5f496b38409b69fe1306bde88ff4228ca05a28534995957dbd2205ff3baa09a9",
+      "local": "tests/work/padded-reads-source/MultiIntervalLocalReadShard.java"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/engine/AssemblyRegion.java",
+      "sha256": "95099570da561b2a561d57954dbfb8ef205fb730ae052b1f207576b16627faf9",
+      "local": "tests/work/padded-reads-source/AssemblyRegion.java"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerEngine.java",
+      "sha256": "991889aaa6ab05edb23f7d2e3899839b5b10ec30511ff27c267af76808aba42f",
+      "local": "tests/work/padded-reads-source/HaplotypeCallerEngine.java"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerArgumentCollection.java",
+      "sha256": "019f18ee12dca5248a36da167a2df186e9accbfc7be9851e7c9c20abda5d3aa3",
+      "local": "tests/work/padded-reads-source/HaplotypeCallerArgumentCollection.java"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerGenotypingEngine.java",
+      "sha256": "ec884b1c13077800b56ed940183c159676c2d1500b262ed175dfadbe8f94c238",
+      "local": "tests/work/padded-reads-source/HaplotypeCallerGenotypingEngine.java"
+    }
+  ],
+  "notice_hashes_rechecked": [
+    {
+      "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam-0.23.3.dist-info/licenses/COPYING",
+      "sha256": "64f15672e35aa875518e6408e2ff858d64bbb83d0a32a2c66f3aef797e6eed4e"
+    },
+    {
+      "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam/include/htslib/LICENSE",
+      "sha256": "36f9f7462cec2461a6b60c058792f6b5e8828db9c1e91a98ee64e2e58fc3d080"
+    },
+    {
+      "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam/include/samtools/LICENSE",
+      "sha256": "f789a6a4a3683afd368945d46bb3f6b6101e81a3d805036b5c8f43add68b5650"
+    },
+    {
+      "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam/include/bcftools/LICENSE",
+      "sha256": "100dc370e44ccfecd7644d74f983e7cdf1c527bb99a5f8b6c1e0be1a6fcc78f7"
+    },
+    {
+      "path": "upstream/csi-oracle-venv/lib/python3.12/site-packages/pysam/include/samtools/lz4/LICENSE",
+      "sha256": "d15d99c8dc6b0ec22174c0e563a95bc40f9363ca7f9d9d793bb5c5a8e8d0af71"
+    }
+  ],
+  "semantics": {
+    "AssemblyRegionIterator": "Previously attached reads can also belong to the next region; cached reads attach once per region by padded-span overlap.",
+    "MultiIntervalLocalReadShard": "Read traversal uses the normalized union of padded request intervals, not independent duplicate record streams.",
+    "native_BamIndex_visit": "Canonicalizes and merges overlapping physical virtual-offset chunks before decoding; does not deduplicate records by sequence, position or read name. Mandatory decoded-record scan comparison remains.",
+    "test_index_rewrite": "Preserves BAI/CSI header, metadata bins, linear indexes and trailing counters. Repeats data chunks or splits them around an actual shared record to test multiplicity and omission. Uses original pysam virtual offsets only as test fixture metadata, never native caller hints.",
+    "native_scope": "Explicit shared-domain test option admits only reference-identical reads crossing padded evidence domains. Nonreference shared evidence, external events, ambiguous ownership and unsupported clipping still fail; defaults unchanged."
+  },
+  "license": "No new runtime dependency or upstream source/binary redistribution. Existing Apache-2.0 LICENSE/NOTICE, BAM index provenance and pysam notices retained.",
+  "reused_provenance": [
+    "disconnected-source.json",
+    "bai-source.json",
+    "csi-source.json"
+  ],
+  "input_data": "Generated synthetic nonpathogen BAM/FASTA only"
+}
