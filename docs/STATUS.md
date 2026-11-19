@@ -1,4 +1,12 @@
-# Current status — Milestone 99 — 2026-11-19
+# Current status — Milestone 100 — 2026-11-19
+
+**This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Production defaults and native BAI/CSI behavior are unchanged.
+
+The combined test caller now has an explicit quiet-interval audit: it computes activity inside one contiguous requested union containing all retained reads, with inactive boundary guards. It does not call the full contig then filter. Whole, single, overlapping and adjacent-union modes are compared against fixed original GATK with native scan, BAI and CSI. Separately called halves, disconnected intervals and cut evidence remain unsupported; the general interval release gate remains blocked.
+
+Latest evidence: [scope](QUIET-INTERVALS.md), [complete original matrix](quiet-interval-results.json), [boundary refusals and original-only observations](quiet-interval-boundaries.json), [historical regression](quiet-interval-regression.json), [verification](quiet-interval-verification.json), [source and licenses](quiet-interval-source.json). Prior stages retain their historical reports and scope; milestone 99 remains the default whole-contig contract. See [release gates](CALLER-RELEASE-GATES.md).
+
+## Milestone 99 snapshot — 2026-11-19
 
 **This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Production defaults and native BAI/CSI behavior are unchanged.
 

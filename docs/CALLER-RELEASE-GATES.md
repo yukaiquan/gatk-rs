@@ -47,3 +47,9 @@ are negative gates. [Evidence and scope](CALLER-INDEX-INVARIANCE.md).
 and separately observed original partial calls are not counted as native support.
 Larger/streamed domains, partial evidence/core boundary semantics and scalable
 index integrity still require validation before releasing a caller.
+
+## Milestone 100 update: quiet contiguous domains only
+
+An explicit test-only option computes activity within a contiguous union containing all retained reads and requiring inactive smoothing guards. Whole, single, overlapping and abutting unions pass the bounded dual-configuration BAI/CSI/scan suite. Abutting ranges in one invocation are merged by the default upstream rule; this does not prove separately invoked partition invariance. See [scope and evidence](QUIET-INTERVALS.md).
+
+General gate 4 remains blocked: disconnected domains, truncated/outside evidence, candidate-near endpoints, normalized ownership changes and scalable integrity are not supported. The original-only tight/split/disjoint observations are not native compatibility claims. Default test behavior and public commands remain unchanged.

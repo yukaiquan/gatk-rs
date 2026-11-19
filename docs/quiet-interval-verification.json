@@ -1,0 +1,216 @@
+{
+  "stage": 100,
+  "baseline": "00a11fd85444ab39e4d9d2c6a7b46f788f72bb4e",
+  "quiet_contiguous_subgate_passed": true,
+  "general_interval_release_gate_passed": false,
+  "complete_original_equivalent_comparisons": 48,
+  "native_equivalent_mode_checks": 96,
+  "separate_original_interval_observations": 8,
+  "native_refusal_checks": 72,
+  "target_field_differences_in_admitted_cases": 0,
+  "mandatory_scan_integrity_audit": true,
+  "no_speedup_claim": true,
+  "public_command_enabled": false,
+  "test_counts": {
+    "all-tests": {
+      "passed": 198,
+      "ignored": 5
+    },
+    "examples": {
+      "passed": 65,
+      "ignored": 0
+    }
+  },
+  "clippy_all_targets_warnings_denied": true,
+  "historical_regression": {
+    "stage": 100,
+    "preceding_stages": {
+      "stage": 99,
+      "stage98_complete_positive_commands": 6,
+      "stage98_original_negative_commands": 6,
+      "stage98_native_negative_checks": 14,
+      "stage98_clipping_checks": 12,
+      "stage98_component_clipping_checks": 24,
+      "stage98_component_refusals": 8,
+      "preceding_stages": {
+        "stage": 98,
+        "stage97_positive_commands": 6,
+        "stage97_negative_original_commands": 10,
+        "stage97_native_negative_checks": 18,
+        "stage97_clipping_checks": 12,
+        "stage97_activity_loci": 3000,
+        "preceding_stages": {
+          "stage": 97,
+          "previous_stage96_positive_commands": 8,
+          "previous_stage96_negative_original_commands": 6,
+          "previous_stage96_native_negative_checks": 14,
+          "previous_stage96_clipping_checks": 16,
+          "previous_stage96_activity_loci": 4000,
+          "preceding_three_stages": {
+            "stage": 96,
+            "prior_profiles": [
+              26,
+              8,
+              9
+            ],
+            "complete_original_commands": 86,
+            "prior_clipping_checks": 40,
+            "prior93_direct_trimmer_cases": 34,
+            "prior93_window_trace_commands": 6,
+            "prior93_corruption_guards": 2,
+            "all_positive_fields_and_admissions_unchanged": true,
+            "all_negative_refusals_and_output_protection_unchanged": true,
+            "historical_reports_restored": true
+          },
+          "all_comparisons_unchanged": true,
+          "historical_reports_restored": true
+        },
+        "all_comparisons_unchanged": true,
+        "historical_reports_restored": true
+      },
+      "all_comparisons_unchanged": true,
+      "historical_reports_restored": true
+    },
+    "stage99_complete_comparisons": 36,
+    "stage99_partial_observations": 8,
+    "stage99_index_refusals": 20,
+    "all_comparisons_unchanged": true,
+    "historical_reports_restored": true
+  },
+  "synthetic_input_hashes": [
+    {
+      "path": "tests/work/quiet-interval/insertion/bai/reads.bam",
+      "sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/bai/reads.bam.bai",
+      "sha256": "6e758bf1b6a1070d43909c1f561ce2fc19b029527fe7f8e44a5c0103550e7803"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/bai/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/bai/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/bai/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/csi/reads.bam",
+      "sha256": "17e61a240df9c8dd14ded0f5e1ffbae9b25fc037890cff03d5067c7e02187ea7"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/csi/reads.bam.csi",
+      "sha256": "b64b5018ee1e1d3eea0c28694e3cea05d5458ad54cff56fb75cd830ea1c98333"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/csi/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/csi/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/quiet-interval/insertion/csi/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/bai/reads.bam",
+      "sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/bai/reads.bam.bai",
+      "sha256": "be10858660d4cac5f1e9fe017b412fa77ae19fef0be7e520305c37a88c085517"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/bai/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/bai/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/bai/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/csi/reads.bam",
+      "sha256": "326f98442e0ba1f359bb3533c056ab1c7e7bc213c8695e16a874796ad2a3b158"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/csi/reads.bam.csi",
+      "sha256": "a7ee21dae80c916369d672223de249a36af7c9abac36742631706c90041a3797"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/csi/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/csi/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/quiet-interval/deletion/csi/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/bai/reads.bam",
+      "sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/bai/reads.bam.bai",
+      "sha256": "bbe69d1005191157c28203688b48ac9a9e94f08b2dd5d0b8c41ed6b05a55cc91"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/bai/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/bai/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/bai/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/csi/reads.bam",
+      "sha256": "b7d5a1a093afada43ad91d6c23ef510c63cd979a0839adc64998d086b0e47576"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/csi/reads.bam.csi",
+      "sha256": "928e930e1395b0beef8a029f4f621cd43b0eb0929f75561cbaae064719e41ee6"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/csi/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/csi/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/quiet-interval/left_snp/csi/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    }
+  ],
+  "sha256": {
+    "NOTICE": "6895ead2d71d0c48bbaebe2978f9ebcbb2ee7eade590c9cd837240c5b184bd0d",
+    "docs/CALLER-RELEASE-GATES.md": "89c45a92a07e22a158ff54ccb6ec550aec7075f1e69506b6999b19d2270babb2",
+    "docs/QUIET-INTERVALS.md": "31149113722505c6129e3cf642048088c19c3868303692cb7524f815b79dc887",
+    "docs/quiet-interval-boundaries.json": "1e10924fe638d5ef58737d6d3a275e32a8b40612da273db1cb881dfb856e70a5",
+    "docs/quiet-interval-regression.json": "df98f22b27d0b002e6572e295a5200c18cd6a70418ae659bf6073a54a7f6ce0e",
+    "docs/quiet-interval-results.json": "3ed4e74965cbcc8d1580d10f39b81bd4397c5aa57cc3a632a387264e3afecc5d",
+    "docs/quiet-interval-source.json": "53a321af2d4531d9556275252014acb172fe2698728e10da0c1a77dfd4105536",
+    "scripts/quiet_interval_audit.py": "ea8e295e240a4d921fe66701ee2175379e4010b13c94aac687116a118fbf7af7",
+    "scripts/quiet_interval_boundaries.py": "b23ec3158181740e75f8cad192060aefa7da9a583e0b96660deef148acdedc4f",
+    "scripts/quiet_interval_regression.py": "5332929ea31f4b6948708c771a14a8d29538819966be6fa5569aa63d57871533",
+    "scripts/quiet_interval_verify.py": "ed00fbe3cb93c9f52b277343bb42e62e65d6f108525b5fa55019584c3ec55c8c",
+    "tests/bam_ownership_audit.rs": "924fc69fb8affecb96530a93213d9a12f3b81f6907731aa08ac8d3029f1319ba"
+  }
+}

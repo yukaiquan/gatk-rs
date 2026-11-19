@@ -131,3 +131,7 @@ see docs/boundary-ownership-source.json.
 Milestone 99: combined caller index/interval test orchestration reuses native
 BAI/CSI traversal and pinned GATK compatibility semantics; attribution retained.
 Test-only pysam/HTSlib notices rechecked; see docs/caller-index-source.json.
+
+Milestone 100: test-only quiet-domain traversal follows pinned GATK interval
+union, activity-locus and padded read-shard semantics. Broad Institute Apache-2.0
+attribution retained; see docs/quiet-interval-source.json. No new dependency.

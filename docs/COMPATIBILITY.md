@@ -696,3 +696,9 @@ Milestone 99 verifies BAI/CSI versus full scan directly in the bounded combined
 caller for whole-contig interval unions only. Mandatory scan audit, no speedup;
 partial domains remain refused. No public command enabled. See
 [scope](CALLER-INDEX-INVARIANCE.md) and [release gates](CALLER-RELEASE-GATES.md).
+
+Milestone 100 adds an explicit test-only quiet contiguous domain with complete
+retained evidence and inactive endpoint guards. BAI/CSI and scan comparisons
+cover merged adjacent/overlapping requests; independently partitioned calls and
+general interval semantics remain blocked. Defaults and public commands unchanged.
+See [scope](QUIET-INTERVALS.md) and [release gates](CALLER-RELEASE-GATES.md).

@@ -159,8 +159,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     {
         return Err("invalid sample/contig identifier".into());
     }
-    // Test-only interval/index contract: only a union covering this entire
-    // contig is currently equivalent to the independently inferred core flow.
+    // Default test contract requires the whole contig. The explicit quiet-domain
+    // audit additionally admits one contiguous union with complete evidence and
+    // inactive smoothing guards; it does not implement general interval calling.
     let interval_text = std::env::var("GATK_RS_OWNERSHIP_INTERVALS").ok();
     let regions_query = interval::IntervalSet::new(
         interval_text
@@ -176,17 +177,29 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             .map(|r| (r.name.clone(), r.length))
             .collect(),
     )?;
-    if regions_query
+    let quiet_interval = match std::env::var("GATK_RS_OWNERSHIP_QUIET_INTERVAL").as_deref() {
+        Ok("1") => true,
+        Err(std::env::VarError::NotPresent) => false,
+        _ => return Err("invalid test-only quiet interval option".into()),
+    };
+    let ranges: Vec<_> = regions_query
         .ranges(&name)
         .map(|(a, z)| (a, z.min(len as i32)))
-        .collect::<Vec<_>>()
-        != vec![(1, len as i32)]
-    {
+        .collect();
+    if !quiet_interval && ranges != vec![(1, len as i32)] {
         return Err(
             "partial caller intervals require separate activity/evidence semantics; unsupported"
                 .into(),
         );
     }
+    let [(domain_start, domain_end)] = ranges.as_slice() else {
+        return Err(
+            "quiet interval requires one contiguous union; disjoint domains unsupported".into(),
+        );
+    };
+    let (domain_start, domain_end) = (*domain_start as u32, *domain_end as u32);
+    let domain_len = (domain_end - domain_start + 1) as usize;
+    let partial_domain = domain_start != 1 || domain_end != len;
     let indexed = match std::env::var("GATK_RS_OWNERSHIP_INDEXED").as_deref() {
         Ok("1") => true,
         Err(std::env::VarError::NotPresent) => false,
@@ -212,7 +225,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     let mut normalized_gaps = Vec::new();
     let mut names = std::collections::HashSet::new();
     let mut last_position = -1;
-    let mut pile = vec![Vec::new(); len as usize];
+    let mut pile = vec![Vec::new(); domain_len];
 
     let mut observed = BTreeMap::new();
     let mut scanned = 0;
@@ -220,8 +233,8 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         if indexed
             && r.reference == 0
             && r.position >= 0
-            && r.position < len as i32
-            && r.alignment_end() >= 1
+            && r.position < domain_end as i32
+            && r.alignment_end() >= domain_start as i32
         {
             if queried.get(query_position) != Some(&r) {
                 return Err("caller BAI/CSI query disagrees with full scan; rebuild index".into());
@@ -257,6 +270,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         {
             return Err("unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads".into());
         }
+        if r.position < domain_start as i32 - 1 || r.alignment_end() > domain_end as i32 {
+            return Err("quiet interval must contain every retained read completely".into());
+        }
         if !names.insert(r.read_name.clone()) || r.position < last_position {
             return Err("duplicate read name or unsorted input".into());
         }
@@ -272,7 +288,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
                     for j in 0..n as usize {
                         let adjacent = (j == 0 && index > 0)
                             || (j + 1 == n as usize && index + 1 < r.cigar.len());
-                        pile[rp + j].push((
+                        pile[rp + j - (domain_start as usize - 1)].push((
                             adjacent || r.bases[qp + j] != bases[rp + j],
                             r.qualities[qp + j],
                             false,
@@ -283,7 +299,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
                 }
                 1 => qp += n as usize,
                 2 => {
-                    for p in &mut pile[rp..rp + n as usize] {
+                    for p in &mut pile[rp - (domain_start as usize - 1)
+                        ..rp + n as usize - (domain_start as usize - 1)]
+                    {
                         p.push((true, 30, true));
                     }
                     rp += n as usize;
@@ -314,7 +332,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     if indexed && query_position != queried.len() {
         return Err("caller BAI/CSI query contains extra records".into());
     }
-    let probs: Vec<_> = (0..len as usize)
+    let probs: Vec<_> = (0..domain_len)
         .map(|i| {
             ref_vs_any_likelihoods(&pile[i], 2, 18)
                 .and_then(|e| from_snp_likelihoods(&e.log10_likelihoods))
@@ -322,7 +340,23 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         })
         .collect::<Result<_, _>>()?;
     let config = BandPass::default();
-    let profile = smooth_none_states(1, len, &probs, config)?;
+    if partial_domain {
+        let guard = config.max_radius + 1;
+        if probs.len() < 2 * guard
+            || probs[..guard]
+                .iter()
+                .chain(probs[probs.len() - guard..].iter())
+                .any(|p| *p != 0.0)
+        {
+            return Err("quiet interval endpoints require a zero-evidence smoothing guard".into());
+        }
+    }
+    let profile = smooth_none_states(domain_start, len, &probs, config)?;
+    if partial_domain
+        && (profile.probabilities[0] != 0.0 || profile.probabilities[domain_len - 1] != 0.0)
+    {
+        return Err("quiet interval endpoint is not inactive".into());
+    }
     let regions = finalize_profile(
         &profile,
         len,
@@ -345,6 +379,11 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         }
     }
     let mut trace = String::new();
+    if partial_domain {
+        trace.push_str(&format!(
+            "DOMAIN\t{domain_start}\t{domain_end}\tquiet_guard_51\n"
+        ));
+    }
     if indexed {
         trace.push_str(&format!(
             "INDEX_AUDIT\t{}\tfull_scan_equal\n",
@@ -352,7 +391,10 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         ));
     }
     for (i, p) in probs.iter().enumerate() {
-        trace.push_str(&format!("ACTIVITY\t{}\t{p:.17e}\n", i + 1));
+        trace.push_str(&format!(
+            "ACTIVITY\t{}\t{p:.17e}\n",
+            i + domain_start as usize
+        ));
     }
     for r in &regions {
         trace.push_str(&format!(
