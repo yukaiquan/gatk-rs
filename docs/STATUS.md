@@ -1,3 +1,15 @@
+# Milestone 72 — Bounded candidate-to-reference alignment — 2026-11-19
+
+Added fixed-score Java-style affine SOFTCLIP/INDEL alignment and a restricted padded caller CIGAR builder. Substitutions and one pure indel <=32 bases support original-style endpoint/tie rules and left alignment. The graph candidate wrapper preflights aggregate work, preserves order and fails the complete batch for unsupported candidates. Compound/mixed events, partial reference coverage and assembler fallback remain explicitly unsupported.
+
+2,808 raw pairs match the original Java engine exactly. Of 1,473 caller profiles, 1,111 accepted outputs match original CigarUtils exactly and 362 short exhaustive compound/mixed cases are explicitly rejected. All controlled identical/SNP/single-indel cases pass, including endpoints and repeats. Eighteen original graph-to-CIGAR compositions cover 27 candidate paths. Nine invalid alignment batches and three integrated invalid profiles preserve stdout. Existing 425 graph profiles (including the two known near-tie ranking differences), 63 raw likelihood profiles and 557 postprocessing profiles pass; all 74 unit tests, formatting, strict Clippy and release build pass. Evidence and source hashes are in haplotype-alignment-differential-results.json and haplotype-alignment-verification.json.
+
+Only deterministic synthetic strings used; no runtime dependency added. Pinned Apache-2.0 provenance and original license/notices are retained. This delivers candidate CIGARs, not event extraction or complete HaplotypeCaller. General complex-event handling, reference-coordinate event maps, allele marginalization, genotyping and full calling remain missing. The inventory remains 11 partial upstream commands; developer modules are not additional completed commands. BAI/CSI behavior is unchanged.
+
+Private main checked at ab4a540. Publication preserves remote ancestry and exact local tree using an expected-head fast-forward update without force. See HAPLOTYPE-ALIGNMENT.md for bounds, reproduction and remaining gaps.
+
+---
+
 # Milestone 71 — Likelihood flooring, fixed filtering and inventory reconciliation — 2026-11-19
 
 Connected candidate matrices to original-style likelihood flooring and non-dynamic fixed-error filtering. Qualified read lengths are explicit, reference row selection uses candidate sequence, and retained/rejected original indices preserve identity. Single-allele/no-evidence/all-infinite boundaries are defined; inputs are not mutated and partial outputs are not published. This is not probability-sum normalization or genotype calling.

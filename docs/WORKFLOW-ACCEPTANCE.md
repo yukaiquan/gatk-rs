@@ -99,3 +99,8 @@ An independently verified synthetic sequence graph -> candidate -> prepared-read
 ## Milestone 71: postprocessed candidate likelihoods
 
 The synthetic sequence candidate -> raw PairHMM -> likelihood flooring -> fixed-error filtering path is independently compared with original components. Read identities remain available through original indices. Dynamic qualification, reference alignment/event extraction, general read attachment and genotyping remain missing. HaplotypeCaller is still not an implemented command; see LIKELIHOOD-POSTPROCESS.md and TOOL-INVENTORY.md.
+
+
+## Milestone 72: aligned candidate strings
+
+The synthetic graph -> candidate -> reference CIGAR path is compared with the original graph classes and CigarUtils, within the explicitly restricted substitution/single-pure-indel domain. This supersedes the reference-alignment gap only within that domain. Event extraction and full BAM-to-variant calling remain incomplete; no HaplotypeCaller command is exposed. See HAPLOTYPE-ALIGNMENT.md.

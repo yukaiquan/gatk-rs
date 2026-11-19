@@ -53,3 +53,6 @@ Candidate/read likelihood matrix integration reuses pinned Apache-2.0 GATK graph
 
 
 Likelihood flooring and fixed-error filtering research references pinned Apache-2.0 GATK sources in docs/likelihood-normalization-source.json. Rust integration, synthetic fixtures and the original-method adapter are independently authored; existing upstream license and notices remain retained.
+
+
+Haplotype/reference alignment research references pinned Apache-2.0 GATK sources recorded in docs/haplotype-alignment-source.json. The Rust bounded alignment, synthetic fixtures and thin original-method adapter are authored for this project; existing original license and notices remain retained. No original Java implementation is linked into Rust.

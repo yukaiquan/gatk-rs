@@ -184,3 +184,8 @@ Run `python3 scripts/candidate_likelihoods_differential.py`. It uses only synthe
 ## Likelihood flooring/filtering (milestone 71)
 
 Run `python3 scripts/likelihood_postprocess_differential.py` for original tagged/untagged qualified-length comparisons and synthetic graph/PairHMM/postprocessing composition. The candidate_likelihoods default raw mode is also regression-tested. See docs/LIKELIHOOD-POSTPROCESS.md; command-inventory reconciliation is recorded separately in docs/TOOL-INVENTORY.md.
+
+
+## Haplotype/reference alignment (milestone 72)
+
+Run `python3 scripts/haplotype_alignment_differential.py`. It compares raw Java alignment and original padded caller CIGARs, reports explicitly rejected exhaustive short cases, verifies synthetic original graph/alignment composition and error stdout protection. See docs/HAPLOTYPE-ALIGNMENT.md for the single-pure-indel restriction and deferred events/genotyping.

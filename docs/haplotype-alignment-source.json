@@ -1,0 +1,27 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/smithwaterman/SmithWatermanJavaAligner.java",
+    "sha256": "e7d4e0db280c53ea6f73efe2fb9ffdbcea49fb0370821b2a018de0d7ce9c6d96",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/read/CigarUtils.java",
+    "sha256": "3d7ca88835eafa150547e28bdfcf5a6e0949fa1877b198e14971536d1ec768e1",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/readthreading/ReadThreadingAssembler.java",
+    "sha256": "cbf2be2f5132df36dfdebbd01a2d68e16c456f80dfc88dc941ada5c23620049b",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/smithwaterman/SmithWatermanAlignmentConstants.java",
+    "sha256": "443a21d80ca42f83c4788840783aa6535d62ebf44c205d05e43b2b60f9f0a155",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyBasedCallerArgumentCollection.java",
+    "sha256": "81c20bcbe17e47afa3d063cc576a9403358cf3bae38263a70b73653b1848cf4a",
+    "license": "Apache-2.0"
+  }
+]

@@ -604,3 +604,8 @@ Bounded pruned graph candidates now feed raw EXACT PairHMM matrices with explici
 ## Likelihood postprocessing checkpoint (milestone 71)
 
 Single-sample original-style likelihood flooring and non-dynamic capped fixed-error filtering now extend the candidate matrix pipeline. The reference is resolved by sequence, qualified lengths are explicit, and retained/rejected original read indices are preserved. This is not sum-to-one normalization, dynamic filtering, genotype calculation or a new upstream command. See LIKELIHOOD-POSTPROCESS.md; other caller gaps and known ranking differences remain.
+
+
+## Candidate/reference alignment checkpoint (milestone 72)
+
+Fixed-score Java-style SOFTCLIP/INDEL alignment and a restricted padded caller CIGAR builder are available as library/developer interfaces. The caller domain accepts M-only substitutions or a single pure indel <=32 bases, rejects compound/mixed cases and missing reference coverage, and preserves candidate order with all-or-error output. See HAPLOTYPE-ALIGNMENT.md. Event extraction, general assembler fallbacks, allele marginalization and genotyping remain absent; the 11 partial-command inventory does not change.
