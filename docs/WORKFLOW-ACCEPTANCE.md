@@ -114,3 +114,8 @@ The bounded synthetic graph -> candidate -> CIGAR -> candidate-event path is now
 ## Milestone 74: bounded genotype likelihoods and assignment
 
 The synthetic candidate-event/EXACT-PairHMM path now reaches an independently verified isolated-site diploid result, with optional explicit fixed postprocessing. This supersedes the genotyping gap only for the documented biallelic fresh-genotype assignment domain. Full read qualification, overlapping/multiallelic sites, priors/confidence, annotations, formal VCF/gVCF and complete user calling workflows remain missing. See DIPLOID-GENOTYPING.md.
+
+
+## Milestone 75: experimental prepared-input VCF artifact
+
+Supported synthetic reference/assembly segments and prepared reads now reach a standalone single-record VCF example. Candidate records can retain 0/0 or ./.; this is not original caller emission policy. No full BAM-to-VCF pipeline, annotations, calibrated confidence, multi-site or reference-confidence output is provided. See EXPERIMENTAL-VCF.md for reproducible sample artifacts and independent original reader checks.

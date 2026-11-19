@@ -1,0 +1,12 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/VCFEncoder.java",
+    "sha256": "e22508583db744a657456f9119c07f20145001f08cd056411dc9bf632811bcb6",
+    "license": "MIT (HTSJDK repository license; file has no individual header)"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/VCFFileReader.java",
+    "sha256": "6ff3ff0375068552ca937b5b784c456ed904aaa62e6f1151e6db4de287c71324",
+    "license": "MIT; copyright 2013 The Broad Institute; retained file header"
+  }
+]

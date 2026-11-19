@@ -62,3 +62,6 @@ Candidate-event extraction research references pinned Apache-2.0 GATK sources re
 
 
 Diploid genotype marginalization/GL/PL/assignment research references pinned Apache-2.0 GATK and MIT HTSJDK sources in docs/diploid-genotyping-source.json. Existing Broad Institute notices remain retained, including the HTSJDK 2012 MIT header at docs/third-party-notices/HTSJDK-5.0.0-AbstractVCFCodec-LICENSE.txt. New Rust code, synthetic tests and thin original-method adapter are authored for this project; no Java implementation is linked into Rust.
+
+
+Experimental VCF serialization/interoperability research references pinned MIT HTSJDK sources in docs/experimental-vcf-source.json. The 2013 Broad Institute VCFFileReader MIT header is retained at docs/third-party-notices/HTSJDK-5.0.0-VCFFileReader-LICENSE.txt alongside existing notices. New Rust serialization, original-reader adapter and synthetic fixtures are authored for this project; original Java implementation is not linked into Rust.

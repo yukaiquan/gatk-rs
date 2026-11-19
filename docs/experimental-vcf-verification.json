@@ -1,0 +1,55 @@
+{
+  "source_sha256": "fabae1b26dd87ca0b7e6a1e07efdbdfb670c93a590f120da1846ff3fb4ab556e",
+  "unit_tests": 81,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "Experimental prepared-input one-site VCF; original component fields, HTSJDK and GATK reading; genotype/event regression, not full HaplotypeCaller equivalence",
+  "results": [
+    {
+      "runner": "experimental_vcf_differential",
+      "exit": 0,
+      "sha256": "091acd753f096f8ad4628b9886ad799c41423495cbe7d6ac4835964ed879b3f6"
+    },
+    {
+      "runner": "diploid_genotyping_differential",
+      "exit": 0,
+      "sha256": "29c7aa034ff110ddd0c6367e6f5e438190fa43d6532128d9d9b721e6892447f2"
+    },
+    {
+      "runner": "candidate_events_differential",
+      "exit": 0,
+      "sha256": "763d8a3779c14a5507d732b1d2de6f9027a7cc771c827c377dd43b1063ce16b6"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "tests/fixtures/experimental-vcf/README.md",
+      "sha256": "5f3262412cc654cb9fbf7d2e76b455bbfbcb4d844c56217cb5f81f5667dd26cf"
+    },
+    {
+      "path": "tests/fixtures/experimental-vcf/deletion.input.tsv",
+      "sha256": "efcce10fcca9579e7708816d93aeac2e6e3a36390f08fad368982e79f56b1838"
+    },
+    {
+      "path": "tests/fixtures/experimental-vcf/deletion.vcf",
+      "sha256": "95639b0a0aebe15187a64842245491c7891384e815b88d8e499dba4c92b5c77b"
+    },
+    {
+      "path": "tests/fixtures/experimental-vcf/insertion.input.tsv",
+      "sha256": "993cc0f1c5dd0b1eab65a1953ca135a65f1771642ca81ce9c48cf44e4c159fce"
+    },
+    {
+      "path": "tests/fixtures/experimental-vcf/insertion.vcf",
+      "sha256": "41a3b745a8dd6f28dd896e3cfa50f747689da3fc402cd83ba4160c2f016e231a"
+    },
+    {
+      "path": "tests/fixtures/experimental-vcf/snp.input.tsv",
+      "sha256": "5469310ba3f8089d567f3da6c4ffb6f9b2699d383402f4291f3f699499898a3e"
+    },
+    {
+      "path": "tests/fixtures/experimental-vcf/snp.vcf",
+      "sha256": "c3683c37a773f2e7266c9dbf8f69fb1769f58e36ef1376adf44af35469577bd5"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "stage": 75,
+  "original_component_vcf_flows": 12,
+  "independent_HTSJDK_decodes": 12,
+  "GATK_VariantsToTable_reads": 3,
+  "genotype_distribution": {
+    "0/0": 3,
+    "1/1": 3,
+    "0/1": 3,
+    "./.": 3
+  },
+  "failure_stdout_protection": 10,
+  "fixtures": [
+    "snp",
+    "insertion",
+    "deletion"
+  ],
+  "scope": "experimental prepared-string/read single-site VCF, original component fields only, no complete HaplotypeCaller comparison",
+  "original_tables": {
+    "snp": [
+      "CHROM\tPOS\tREF\tALT\tsample_A.GT\tsample_A.PL",
+      "syn\t112\tG\tA\tG/A\t29,0,29"
+    ],
+    "insertion": [
+      "CHROM\tPOS\tREF\tALT\tsample_A.GT\tsample_A.PL",
+      "syn\t111\tT\tTAA\tT/TAA\t44,0,45"
+    ],
+    "deletion": [
+      "CHROM\tPOS\tREF\tALT\tsample_A.GT\tsample_A.PL",
+      "syn\t111\tTG\tT\tTG/T\t35,0,34"
+    ]
+  }
+}

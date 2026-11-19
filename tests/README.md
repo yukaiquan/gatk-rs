@@ -199,3 +199,8 @@ Run `python3 scripts/candidate_events_differential.py` for original CigarUtils/E
 ## Diploid genotyping foundation (milestone 74)
 
 Run `python3 scripts/diploid_genotyping_differential.py`. It separately compares exact max marginalization, tolerant GL, exact PL and configured assignment, then composes original graph/events/EXACT PairHMM (with explicit postprocessing) for SNP and short indels. See docs/DIPLOID-GENOTYPING.md for bounds, rounding and no-call semantics, and the distinction from formal caller output.
+
+
+## Experimental single-site VCF (milestone 75)
+
+Run `python3 scripts/experimental_vcf_differential.py` for original component fields, independent HTSJDK decoding, actual GATK VariantsToTable reading, missing-annotation checks and fixture reproduction. Paired synthetic VCF/input examples are in tests/fixtures/experimental-vcf. `--write-fixtures` intentionally regenerates them after validation. See docs/EXPERIMENTAL-VCF.md; this is not full HaplotypeCaller equivalence.

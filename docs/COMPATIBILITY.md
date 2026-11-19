@@ -619,3 +619,8 @@ Supported full-span aligned candidates now yield separate SNPs (maxMnpDistance=0
 ## Diploid genotyping checkpoint (milestone 74)
 
 One isolated biallelic event can now combine candidate/read likelihoods via original-style maximum marginalization, quantized diploid GL, HTSJDK PL and explicit USE_PLS_TO_ASSIGN semantics. The boundary contract, no-evidence behavior and low-confidence reference no-call gate are documented in DIPLOID-GENOTYPING.md. Multiple sites/alternate alleles, priors, GQ/QUAL, formal VCF and full caller genotyping remain unsupported. No command status changes.
+
+
+## Experimental VCF checkpoint (milestone 75)
+
+A developer pipeline exports one isolated candidate genotype as VCF 4.2 with verified CHROM/POS/REF/ALT/GT/PL, explicit experimental metadata and absent QUAL/FILTER/INFO/GQ/DP/AD. Filters are not asserted PASS. Original component comparison plus independent HTSJDK/GATK reading establishes the stated field/interoperability scope, not full caller equivalence. See EXPERIMENTAL-VCF.md; upstream command classifications do not change.

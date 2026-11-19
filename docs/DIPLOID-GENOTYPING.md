@@ -37,3 +37,6 @@ Run `python3 scripts/diploid_genotyping_differential.py` with the hash-locked or
 No external genomic data or runtime dependency is added. Pinned Apache-2.0 GATK and MIT HTSJDK source hashes are in diploid-genotyping-source.json. The existing 2012 Broad Institute HTSJDK notice is retained at third-party-notices/HTSJDK-5.0.0-AbstractVCFCodec-LICENSE.txt. The new Rust integration, synthetic tests and thin Java adapter are authored for this project; original implementation/JAR remain ignored.
 
 Multiallelic/polyploid/multisample genotyping, full allele marginalization around overlapping events, priors/posteriors, GQ/QUAL, genotype annotations, reference confidence, formal VCF/gVCF output and complete HaplotypeCaller remain absent. This is a bounded genotyping foundation, distinct from the event-only module and from a full caller. The inventory remains 11 partial upstream commands; existing BAI/CSI scope and graph near-tie ordering limitations remain unchanged.
+
+
+Milestone 75 adds an [experimental one-record VCF export](EXPERIMENTAL-VCF.md) of the verified subset. It does not implement the formal caller/annotation/confidence/VCF-emission semantics listed as missing above.

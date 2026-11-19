@@ -1,3 +1,15 @@
+# Milestone 75 — Experimental end-to-end single-site VCF artifact — 2026-11-19
+
+Added an explicitly experimental prepared-reference/assembly/read -> candidate -> likelihood -> bounded diploid assignment -> one-record VCF path. It emits verified CHROM/POS/REF/ALT/GT/PL, a supplied contig length/sample, and clear experimental metadata. ID/QUAL/FILTER/INFO are missing/unapplied; no PASS, GQ, DP, AD, annotations or confidence values are invented. Candidate records can carry 0/0 or ./., distinct from original caller emission policy. No new upstream command is registered.
+
+Twelve synthetic flows cover SNP/insertion/deletion with reference, alternate, balanced and no retained evidence. Fields match independent original GATK graph/EventMap/EXACT PairHMM/postprocessing/genotype components; original HTSJDK decodes every VCF and checks annotation absence. Actual GATK VariantsToTable reads three sample types and exactly confirms site fields, genotype alleles and PL. Three paired input/VCF fixtures are committed and reproduce byte-for-byte. Ten failed-input cases emit no partial header/record. The 910-profile genotyping plus 21 composed flows and 2,208-profile candidate-event regressions pass, as do all 81 unit tests, formatting, strict Clippy and release build. See experimental-vcf-results.json and experimental-vcf-verification.json.
+
+Comparison is original component/field conformance and format interoperability, not complete HaplotypeCaller output equality. Input is already-usable sequence segments and explicitly prepared scoring reads, not an automatic BAM/CRAM pipeline. Full qualification/assembly, complex or multiple sites/ALT, priors, calibrated confidence, annotations, formal caller emission, gVCF and indexes remain missing. The example buffers stdout only and has no file overwrite/atomic-publication feature. See EXPERIMENTAL-VCF.md and tests/fixtures/experimental-vcf.
+
+Only independently generated synthetic strings used; no runtime dependency added. Pinned HTSJDK MIT encoder/reader provenance and the 2013 Broad Institute reader notice are retained alongside prior GATK/HTSJDK notices. Private main checked at 85db2f4; publication preserves its ancestry and exact local tree with an expected-head fast-forward update without force. Existing BAI/CSI and graph ranking scope remain unchanged.
+
+---
+
 # Milestone 74 — Single-site diploid likelihoods, PL and assignment — 2026-11-19
 
 Connected the restricted candidate-event and haplotype/read likelihood foundations for one isolated biallelic site. Maximum haplotype-to-allele marginalization, original quantized heterozygous GL summation, HTSJDK PL rounding/saturation and explicit USE_PLS_TO_ASSIGN behavior are independently verified. The assignment contract uses a fresh unannotated original no-call genotype and retains the original low-confidence reference no-call gate; it does not add population priors or claim complete caller assignment.

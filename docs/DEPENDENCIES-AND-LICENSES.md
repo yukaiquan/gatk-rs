@@ -209,3 +209,8 @@ No runtime dependency or external genomic data added. Pinned Apache-2.0 EventMap
 ## Milestone 74: diploid genotyping foundation
 
 No runtime dependency or external genomic data added. Pinned GATK Apache-2.0 and HTSJDK MIT source hashes are in diploid-genotyping-source.json; existing Broad Institute license/notices are retained, including the HTSJDK 2012 MIT notice. Project-authored Rust, synthetic tests and original-method adapter do not redistribute original source/JAR.
+
+
+## Milestone 75: experimental VCF
+
+No runtime dependency or external genomic input added. Pinned HTSJDK MIT encoder/reader provenance is in experimental-vcf-source.json; the exact 2013 Broad Institute VCFFileReader MIT header is retained in third-party-notices/HTSJDK-5.0.0-VCFFileReader-LICENSE.txt. Existing GATK/HTSJDK notices remain; new serializer, adapter and synthetic fixtures are project-authored.
