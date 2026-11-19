@@ -687,3 +687,7 @@ Milestone 97 validates local biallelic short indels in two overlapping padded
 regions with shared reference reads, without candidate merging. The test adapter
 checks projected event identity and rejects anchor/normalization changes. This
 is not a public calling command; see [scope and evidence](INDEL-OWNERSHIP.md).
+
+Milestone 98 adds explicit experimental disjoint-gap clipping; public commands
+and defaults are unchanged. Touching cuts, owner shifts and indel merges remain
+refused. See [scope](BOUNDARY-OWNERSHIP.md) and [release gates](CALLER-RELEASE-GATES.md).

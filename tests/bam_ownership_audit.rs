@@ -76,12 +76,23 @@ use gatk_rust::{
     diploid_genotyping::annotate_biallelic,
     likelihood_postprocess::{FixedPostprocess, process_candidates},
     multi_site::genotype_mixed_sites,
-    read_clipping::{
-        MappedReadSlice,
-        hard_clip_internal_indel_region_preserving_hard_clips as hard_clip_aligned_region,
-        retained_indel_reference_span,
-    },
+    read_clipping::{MappedReadSlice, retained_indel_reference_span},
 };
+fn hard_clip_aligned_region(
+    read: MappedReadSlice<'_>,
+    start: u32,
+    end: u32,
+) -> Result<gatk_rust::read_clipping::ClippedRead, &'static str> {
+    match std::env::var("GATK_RS_OWNERSHIP_DISJOINT_CLIP").as_deref() {
+        Ok("1") => gatk_rust::read_clipping::hard_clip_disjoint_indel_region(read, start, end),
+        Err(std::env::VarError::NotPresent) => {
+            gatk_rust::read_clipping::hard_clip_internal_indel_region_preserving_hard_clips(
+                read, start, end,
+            )
+        }
+        _ => Err("invalid test-only disjoint clipping option"),
+    }
+}
 fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     let args = [
         std::env::var("GATK_RS_OWNERSHIP_BAM")?,

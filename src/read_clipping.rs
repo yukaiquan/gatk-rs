@@ -368,6 +368,91 @@ pub fn hard_clip_internal_indel_region_preserving_hard_clips(
     );
     Ok(c)
 }
+/// Explicit experimental clipping when a whole short gap is outside the kept
+/// window. Touching the anchor/gap remains unsupported; historical APIs are unchanged.
+pub fn hard_clip_disjoint_indel_region(
+    read: MappedReadSlice<'_>,
+    start: u32,
+    end: u32,
+) -> Result<ClippedRead, &'static str> {
+    if start == 0 || end < start || end > i32::MAX as u32 {
+        return Err("invalid clipping region");
+    }
+    let ops = parse(read.cigar)?;
+    let (mut a, mut z) = (0, ops.len());
+    let (mut lh, mut rh) = (0u32, 0u32);
+    if ops[a].1 == b'H' {
+        lh = ops[a].0;
+        a += 1;
+    }
+    if z > a && ops[z - 1].1 == b'H' {
+        rh = ops[z - 1].0;
+        z -= 1;
+    }
+    let core = &ops[a..z];
+    if matches!(core, [(_, b'M')]) {
+        return hard_clip_aligned_region_preserving_hard_clips(read, start, end);
+    }
+    let [(left, b'M'), (gap, op @ (b'I' | b'D')), (right, b'M')] = core else {
+        return Err("disjoint clipping requires H?-M-(I/D)-M-H?");
+    };
+    if *gap > 32 {
+        return Err("short gap exceeds 32");
+    }
+    let c = hard_clip_soft_ends(MappedReadSlice { ..read })?;
+    let anchor = c.start + left - 1;
+    let right_start = anchor + 1 + if *op == b'D' { *gap } else { 0 };
+    let read_end = right_start + right - 1;
+    let lo = start.max(c.start);
+    let hi = end.min(read_end);
+    if lo > hi {
+        return Err("alignment outside clipping region");
+    }
+    if lo < anchor && hi > right_start {
+        return hard_clip_internal_indel_region_preserving_hard_clips(read, start, end);
+    }
+    let offset = if hi < anchor {
+        lo - c.start
+    } else if lo > right_start {
+        left + if *op == b'I' { *gap } else { 0 } + lo - right_start
+    } else {
+        return Err("clipping boundary touches indel anchor or gap");
+    };
+    let n = hi - lo + 1;
+    let stop = offset + n;
+    lh = lh
+        .checked_add(offset)
+        .filter(|v| *v <= i32::MAX as u32)
+        .ok_or("hard clip overflow")?;
+    rh = rh
+        .checked_add(c.bases.len() as u32 - stop)
+        .filter(|v| *v <= i32::MAX as u32)
+        .ok_or("hard clip overflow")?;
+    let cigar = format!(
+        "{}{}M{}",
+        if lh > 0 {
+            format!("{lh}H")
+        } else {
+            String::new()
+        },
+        n,
+        if rh > 0 {
+            format!("{rh}H")
+        } else {
+            String::new()
+        }
+    );
+    let slice = |v: &[u8]| v[offset as usize..stop as usize].to_vec();
+    Ok(ClippedRead {
+        start: lo,
+        cigar,
+        bases: slice(&c.bases),
+        base_qualities: slice(&c.base_qualities),
+        insertion_qualities: slice(&c.insertion_qualities),
+        deletion_qualities: slice(&c.deletion_qualities),
+    })
+}
+
 /// Reference span of the validated aligned/one-gap shape used by the bounded
 /// repeated-clipping path; hard clips and insertions do not consume reference.
 pub fn retained_indel_reference_span(cigar: &str) -> Result<u32, &'static str> {
@@ -626,5 +711,55 @@ mod repeated_indel_tests {
             }
             assert!(hard_clip_internal_indel_region(make(), 102, 112).is_err());
         }
+    }
+}
+
+#[test]
+fn disjoint_gap_clipping_matches_original_cigar_and_keeps_quality_offsets() {
+    for (op, n, left, expected) in [('I', 24, 115, "17H5M2H"), ('D', 22, 117, "15H5M2H")] {
+        let cigar = format!("10M2{op}12M");
+        let bases = vec![b'A'; n];
+        let q: Vec<u8> = (0..n as u8).collect();
+        let read = || MappedReadSlice {
+            start: 100,
+            cigar: &cigar,
+            bases: &bases,
+            base_qualities: &q,
+            insertion_qualities: &q,
+            deletion_qualities: &q,
+        };
+        let c = hard_clip_disjoint_indel_region(read(), left, left + 4).unwrap();
+        assert_eq!(c.cigar, expected);
+        assert_eq!(c.base_qualities, q[n - 7..n - 2]);
+        assert_eq!(c.insertion_qualities, c.base_qualities);
+        assert_eq!(c.deletion_qualities, c.base_qualities);
+        let twice = hard_clip_disjoint_indel_region(
+            MappedReadSlice {
+                start: c.start,
+                cigar: &c.cigar,
+                bases: &c.bases,
+                base_qualities: &c.base_qualities,
+                insertion_qualities: &c.insertion_qualities,
+                deletion_qualities: &c.deletion_qualities,
+            },
+            left + 1,
+            left + 3,
+        )
+        .unwrap();
+        assert_eq!(twice.base_qualities, q[n - 6..n - 3]);
+        assert_eq!(twice.start, left + 1);
+        assert!(hard_clip_disjoint_indel_region(read(), 109, 115).is_err());
+        assert!(hard_clip_disjoint_indel_region(read(), 1, 99).is_err());
+        assert!(
+            hard_clip_disjoint_indel_region(
+                MappedReadSlice {
+                    base_qualities: &[],
+                    ..read()
+                },
+                left,
+                left + 4
+            )
+            .is_err()
+        );
     }
 }

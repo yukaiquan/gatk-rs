@@ -1,18 +1,19 @@
-# Current status — Milestone 97 — 2026-11-19
+# Current status — Milestone 98 — 2026-11-19
 
 **This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Production defaults and native BAI/CSI behavior are unchanged.
 
-The newest test-only checks validate local short biallelic insertions/deletions in two overlapping padded regions with shared reference reads and a SNP in the other core. Every projected candidate must retain exact event identity and coordinates; each call has one core owner. This subset does not require candidate merging. Cross-core indel-bearing reads whose clipping removes the anchor, foreign mixed/indel candidates, and normalization transfers remain explicit refusals. Production defaults and public entry points are unchanged.
+The newest explicit test option handles long indel-bearing reads shared by overlapping padded regions when a neighboring window removes the whole gap strictly away from its anchor. The owning core keeps the event, projected candidates retain exact event identity, and output remains unique. Touching-gap cuts, normalized-owner transfers and indel candidate merging remain refused. Original probes distinguish leading insertions, deletion-boundary shifts and no-variation core filtering; an original no-call is not Rust support. Production defaults, public commands and BAI/CSI behavior remain unchanged.
 
 | Stage | Current finding | Evidence |
 |---|---|---|
+| 98 | Explicit whole-gap-outside-window clipping; touching cuts and owner shifts refused | [Scope](BOUNDARY-OWNERSHIP.md), [complete comparisons](boundary-ownership-results.json), [normalization](boundary-ownership-normalization.json), [verification](boundary-ownership-verification.json), [release gates](CALLER-RELEASE-GATES.md) |
 | 97 | Local short-indel ownership with shared reference reads; no candidate merges; strict projection identity protection | [Scope](INDEL-OWNERSHIP.md), [full-command comparisons](indel-ownership-results.json), [exact calls](indel-ownership-call-matrix.json), [verification](indel-ownership-verification.json) |
 | 96 | Bounded SNP overlap ownership and duplicate-free output; explicit endpoint/normalization restrictions | [Scope and results](OVERLAP-OWNERSHIP.md), [full-command comparisons](overlap-ownership-results.json), [exact calls](overlap-ownership-call-matrix.json), [verification](overlap-ownership-verification.json) |
 | 95 | Varied-span short-indel and nonoverlapping SNP+indel activity/attachment passes its bounded dual-configuration suite | [Scope](INDEL-ACTIVITY-ATTACHMENT.md), [verification](indel-activity-verification.json) |
 | 94 | Varied-span SNP reads, independent activity cores and repeated clipping pass the bounded suite | [Scope](ACTIVITY-ATTACHMENT.md), [verification](activity-attachment-verification.json) |
 | 93 | Event-aware post-assembly trimming resolves the two historical repeat-insertion PL differences | [Root-cause fix](EVENT-WINDOW.md), [verification](event-window-verification.json) |
 
-Latest regression evidence: [stage 96 and the preceding three stages](indel-ownership-regression.json). New source/license provenance: [pinned sources](indel-ownership-source.json). The initial stage-97 long-indel-read failures remain [historical boundary evidence](indel-ownership-initial-gap.json); the final positive fixtures have local alternate reads and shared reference reads. This does not fix the refused long-indel-read case. The next gap is safe reference-coordinate trimming/merging of foreign indel-bearing candidates and reads, without changing normalized ownership or losing anchors.
+Latest regression evidence: [stage 97 and preceding stages](boundary-ownership-regression.json). [Pinned provenance](boundary-ownership-source.json) and [recovery record](recovery-98.json) distinguish the rebuilt environment from the interrupted original attempt. Stage-97 long-read gap-removal failures are addressed only under the explicit stage-98 option; the old default still refuses them. The [release checklist](CALLER-RELEASE-GATES.md) prioritizes candidate trimming/merging, ownership, shared preparation and interval/index invariance before a public caller.
 
 ## Historical snapshots below
 

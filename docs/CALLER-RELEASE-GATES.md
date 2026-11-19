@@ -1,0 +1,36 @@
+# Calling-path release gates — milestone 98
+
+This checklist maps actual code to acceptance work, not a completion percentage. `src/main.rs` registers eleven partial tools: CountVariants, VariantsToTable, MakeVcfSampleNameMap, GetSampleName, CountReads, FastaReferenceMaker, Pileup, SelectVariants, VariantFiltration, GatherVcfs and IndexFeatureFile. Their restrictions remain in `--help` and COMPATIBILITY.md. **HaplotypeCaller is not registered.** Examples, ignored tests and original Java probes are not additional public upstream tools.
+
+| Actual path | Current evidence | Required before promotion |
+|---|---|---|
+| `examples/read_clipping.rs`, `disjoint_clipping.rs`, `fragment_quality.rs`, `bam_fragments.rs` | Restricted CIGAR, quality and mate components | One common read-preparation sequence; complete-call checks of filtering, adapter/soft/hard clipping and mate overlap ordering; reject unsupported CIGARs/orphan mates before output. Whole-gap removal does not establish touching-gap behavior. |
+| `examples/activity*.rs`, `snp_activity_regions.rs` | Evidence, posterior, smoothing and core components | Independent BAM inputs, stable cores under streaming and interval partitioning, including contig boundaries. No externally supplied probability TSV in a BAM command. |
+| `examples/read_threading.rs`, `assembly_paths.rs`, `aligned_candidates.rs`, `haplotype_alignment.rs`, `haplotype_events.rs` | Bounded graphs and candidate/event construction | Define repeats/cycles/pruning/retries; reproduce candidates or refuse whole regions. Resolve indel-aware trimming/merging and ownership. No original candidates or site hints. |
+| `examples/pairhmm.rs`, `caller_quality.rs`, `pcr_error.rs`, `candidate_likelihoods.rs`, `likelihood_postprocess.rs`, `diploid_genotype.rs`, `candidate_genotype.rs`, `multi_site_genotype.rs` | Numerical components on supplied evidence | Exact advertised final fields from independent BAM/FASTA; rounding, low depth, allele ordering, noninformative reads and excluded multiallelic cases. Numerical component agreement alone is insufficient. |
+| `examples/experimental_vcf.rs` | Bounded renderer | Independently validated evidence, sample/header/reference checks and failure-atomic output. No fabricated confidence or annotation fields. |
+| `examples/bam_experimental_vcf.rs` | Restricted single-site bridge with partial/paired/indexed options | Combine with activity/assembly flow; prove BAI/CSI/full-scan agreement for the combined caller, stale/corrupt index handling and boundary mates. CountReads/Pileup index support does not prove this gate. |
+| `examples/bam_multi_region.rs` | Small-contig SNP experiment | Use common verified preparation, enforce resource/input limits, deterministic ordering and complete unique ownership; no partial result on failure. |
+| `tests/bam_mixed_candidate_audit.rs` | Fixed-window mixed-event audits and historical diagnostics | Clearly separate oracle-fed component paths from independent ones. Only independent activity/attachment and event ownership can be promoted. |
+| `tests/bam_activity_candidate_audit.rs`, `bam_indel_activity_audit.rs` | Independent varied-span activity and clipping | Consolidate duplicate adapters without changing tested admissions/refusals; expand neighboring-core and larger-input evidence. |
+| `tests/bam_ownership_audit.rs`, including `GATK_RS_OWNERSHIP_DISJOINT_CLIP=1` | Unique ownership and explicit whole-gap-outside-window clipping | Resolve or exclude normalized-owner transfers, touching-gap cuts and indel merges; prove interval partition invariance. Environment-driven ignored tests are not a supported CLI. |
+
+## Gate for a new explicitly experimental command
+
+Current status: **not ready**. All these gates must pass together:
+
+1. One independent library flow, reused by the public entry, requiring only documented BAM/FASTA/interval inputs. Verify it runs without Java/oracle files on PATH.
+2. A frozen, enforced input contract for samples, ploidy, alleles, CIGARs, pairing, repeats, reference/index formats and resource limits. Unresolved ownership must error, never return a misleading empty VCF.
+3. Same-input complete GATK 4.7.0.0 comparisons for regions, candidates, prepared reads and every advertised VCF field; independent positive/negative fixtures, boundary/mixed events, both models and representative larger nonpathogen inputs. Current synthetic matches cover only their stated range.
+4. Whole-contig, interval partitions, overlapping requested intervals, BAI, CSI and full scan must produce the same admitted calls without loss/duplication. Stale/corrupt indexes must fail. This combined-caller gate remains unproven.
+5. Externally readable ordered VCF with correct sample/header semantics and failure-atomic output. QUAL/annotations/reference confidence must either be implemented or explicitly excluded from the experimental contract, never populated with placeholders.
+6. Deterministic results, bounded CPU/memory on long/repetitive data, clear errors, reproducible clean-checkout regression and pinned oracle/toolchain provenance.
+7. Documentation distinguishes components, complete commands and historical failures. A limited command must be named/described as a Rust experiment; it must not imply full upstream equivalence.
+
+## Additional gate for upstream HaplotypeCaller equivalence
+
+The advertised full scope still requires complex/repetitive assembly, full read preparation, multiallelic/sample/ploidy semantics as applicable, confidence/QUAL/FILTER/INFO annotations, phasing, gVCF/reference confidence, reference/input formats, options and errors. Each needs command-level evidence. Counts of helpers/tests are not substitute evidence.
+
+## Priority
+
+Resolve candidate reference-coordinate trimming/merging and normalized ownership first. Then consolidate read preparation and the independent regional flow, prove BAI/CSI and interval invariance, and evaluate an experimental public command. Confidence annotations and gVCF remain separate major deliverables.

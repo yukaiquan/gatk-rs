@@ -1,0 +1,53 @@
+{
+  "stage": 98,
+  "baseline": "cebe7645f9a4db3d3c1e1468036a035e86b7e5ba",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerGenotypingEngine.java",
+      "sha256": "ec884b1c13077800b56ed940183c159676c2d1500b262ed175dfadbe8f94c238",
+      "license": "Apache-2.0; retained Broad Institute attribution"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyRegionTrimmer.java",
+      "sha256": "55656b20672bcc900ff156ed6cb7d06bfb2bbec5a5f8482ba387dcae135be38b",
+      "license": "Apache-2.0; retained Broad Institute attribution"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyResultSet.java",
+      "sha256": "f8613f0bc31c3532e8305fb07ce5c6f7c0ac6905d662f9f2ae01f965eb73fc83",
+      "license": "Apache-2.0; retained Broad Institute attribution"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/haplotype/Haplotype.java",
+      "sha256": "efea1c3257317347723a1c9eca6ddf0a16e260415ccb9342c9288b0596c35004",
+      "license": "Apache-2.0; retained Broad Institute attribution"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerEngine.java",
+      "sha256": "991889aaa6ab05edb23f7d2e3899839b5b10ec30511ff27c267af76808aba42f",
+      "license": "Apache-2.0; Broad Institute attribution retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/clipping/ReadClipper.java",
+      "sha256": "7c29fe724fab4c307738b151205e45ed8f5d1ac06acfe4e6599f9bd161c22051",
+      "license": "Apache-2.0; Broad Institute attribution retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/clipping/ClippingOp.java",
+      "sha256": "8da2bd70ce85f2ad852c1642e38f97e2f63335ad66e8147deee7e446816f0eb2",
+      "license": "Apache-2.0; Broad Institute attribution retained"
+    }
+  ],
+  "reused_provenance": [
+    "indel-activity-source.json",
+    "activity-attachment-source.json",
+    "event-window-source.json"
+  ],
+  "new_dependencies": [],
+  "original_sources_or_jar_redistributed": false,
+  "stricter_policy": "explicit whole-gap-disjoint clipping only; touching cuts, normalized-owner shifts and indel candidate merges remain refused",
+  "additional_provenance": [
+    "docs/indel-activity-source.json",
+    "docs/event-window-source.json"
+  ]
+}

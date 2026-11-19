@@ -1,0 +1,14 @@
+{
+  "stage": 98,
+  "published_baseline": "cebe7645f9a4db3d3c1e1468036a035e86b7e5ba",
+  "baseline_tree": "932be22abf7bb95195d1811b78b0bf50c2629df0",
+  "restored_files": 757,
+  "all_blob_hashes_verified": true,
+  "full_baseline_tree_verified": true,
+  "method": "authorized private GitHub file reads; new isolated local repository",
+  "original_uncommitted_workspace_found": false,
+  "changes_reconstructed_from_retained_work_record": true,
+  "interrupted_tests_not_counted": true,
+  "toolchain": "isolated Rust 1.90.0",
+  "original_jar": "fixed GATK 4.7.0.0, archive and JAR hashes checked"
+}
