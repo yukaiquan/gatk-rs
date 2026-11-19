@@ -1,0 +1,137 @@
+{
+  "stage": 94,
+  "original_commands": 52,
+  "profiles": [
+    {
+      "case": "ins_cis",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "ins_trans",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "del_cis",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "del_trans",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "repeat_ins_cis",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "repeat_del_trans",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "left_ins_cis",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "right_del_trans",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "overlap_ins",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "overlap_del",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "repeat_ins_trans",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "repeat_del_cis",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "norm_boundary_cis",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "norm_boundary_trans",
+      "admitted": false,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "new_cis",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "new_trans",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "low_coverage",
+      "admitted": false,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "partial_span",
+      "admitted": false,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "spanning_snp",
+      "admitted": false,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "leading_gap",
+      "admitted": false,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "duplicate_name",
+      "admitted": false,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "late_N",
+      "admitted": false,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "edge_left_repeat",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "edge_right_repeat",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "cross_left",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    },
+    {
+      "case": "cross_right",
+      "admitted": true,
+      "both_configurations_and_all_fields_unchanged": true
+    }
+  ],
+  "passed": true
+}

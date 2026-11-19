@@ -1,0 +1,36 @@
+{
+  "stage": 94,
+  "root_cause": "second region clipping rejected H-M-H output of first clipping",
+  "profiles": [
+    {
+      "case": "outer_clipping",
+      "comparisons": [
+        {
+          "mode": "default",
+          "native_exit": 101,
+          "error": "\nthread 'audit' (264) panicked at tests/bam_activity_candidate_audit.rs:457:30:\ncalled `Result::unwrap()` on an `Err` value: \"partial overlap requires single-M CIGAR\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        },
+        {
+          "mode": "controlled",
+          "native_exit": 101,
+          "error": "\nthread 'audit' (266) panicked at tests/bam_activity_candidate_audit.rs:457:30:\ncalled `Result::unwrap()` on an `Err` value: \"partial overlap requires single-M CIGAR\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        }
+      ]
+    },
+    {
+      "case": "bridge_regions",
+      "comparisons": [
+        {
+          "mode": "default",
+          "native_exit": 101,
+          "error": "\nthread 'audit' (459) panicked at tests/bam_activity_candidate_audit.rs:457:30:\ncalled `Result::unwrap()` on an `Err` value: \"partial overlap requires single-M CIGAR\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        },
+        {
+          "mode": "controlled",
+          "native_exit": 101,
+          "error": "\nthread 'audit' (461) panicked at tests/bam_activity_candidate_audit.rs:457:30:\ncalled `Result::unwrap()` on an `Err` value: \"partial overlap requires single-M CIGAR\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+        }
+      ]
+    }
+  ]
+}

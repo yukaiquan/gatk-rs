@@ -1,0 +1,475 @@
+//! Test-only independent activity, attachment and event-window SNP integration.
+#[allow(dead_code)]
+#[path = "../src/bam.rs"]
+mod bam;
+#[allow(dead_code)]
+#[path = "../src/bam_index.rs"]
+mod bam_index;
+#[path = "support/event_window.rs"]
+mod event_window;
+#[allow(dead_code)]
+#[path = "../src/interval.rs"]
+mod interval;
+#[allow(dead_code)]
+#[path = "../src/reference.rs"]
+mod reference;
+use std::{
+    collections::{BTreeMap, HashMap},
+    fmt,
+    fs::File,
+    path::Path,
+};
+#[derive(Debug, PartialEq)]
+struct Failure {
+    #[allow(dead_code)]
+    code: i32,
+    message: String,
+}
+impl Failure {
+    fn cli(s: impl Into<String>) -> Self {
+        Self {
+            code: 1,
+            message: s.into(),
+        }
+    }
+    fn malformed(s: impl Into<String>) -> Self {
+        Self {
+            code: 3,
+            message: s.into(),
+        }
+    }
+}
+impl From<String> for Failure {
+    fn from(message: String) -> Self {
+        Self { code: 2, message }
+    }
+}
+impl From<&str> for Failure {
+    fn from(s: &str) -> Self {
+        s.to_owned().into()
+    }
+}
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.message)
+    }
+}
+impl std::error::Error for Failure {}
+fn bounded_file(path: &Path) -> Result<File, Box<dyn std::error::Error>> {
+    let f = File::open(path)?;
+    let m = f.metadata()?;
+    if !m.is_file() || m.len() > 64 * 1024 * 1024 {
+        return Err("input must be a regular file <=64 MiB".into());
+    }
+    Ok(f)
+}
+use gatk_rust::{
+    activity::{BandPass, smooth_none_states},
+    activity_posterior::snp_activity,
+    activity_regions::{RegionConfig, finalize_profile},
+    caller_quality::{CappingPolicy, cap_qualities},
+    candidate_events::mixed_haplotype_events,
+    candidate_likelihoods::{PreparedRead, assemble_and_score},
+    diploid_genotyping::annotate_biallelic,
+    likelihood_postprocess::{FixedPostprocess, process_candidates},
+    multi_site::genotype_snps,
+    read_clipping::{
+        MappedReadSlice, hard_clip_aligned_region_preserving_hard_clips as hard_clip_aligned_region,
+    },
+};
+fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
+    let args = [
+        std::env::var("GATK_RS_ACTIVITY_BAM")?,
+        std::env::var("GATK_RS_ACTIVITY_FASTA")?,
+    ];
+    let pcr_name = std::env::var("GATK_RS_ACTIVITY_MODEL")?;
+    if !matches!(pcr_name.as_str(), "NONE" | "CONSERVATIVE") {
+        return Err("unsupported PCR model".into());
+    }
+    let pcr = gatk_rust::pcr_error::Model::parse(&pcr_name)?;
+    let k = 15;
+    let mut bam = bam::Bam::new(bounded_file(Path::new(&args[0]))?)?;
+    drop(bounded_file(Path::new(&args[1]))?);
+    let mut fasta = reference::Reference::open(Path::new(&args[1]))?;
+    if bam.references.len() != 1
+        || fasta.entries.len() != 1
+        || bam.references[0].name != fasta.entries[0].name
+        || bam.references[0].length as u64 != fasta.entries[0].length
+    {
+        return Err("one matching contig required".into());
+    }
+    let len = bam.references[0].length as u32;
+    if len == 0 || len > 2000 {
+        return Err("whole contig length 1..2000 required".into());
+    }
+    let name = bam.references[0].name.clone();
+    let bases = fasta.fetch(0, 1, len as u64)?;
+    if bases.iter().any(|b| !b"ACGT".contains(b)) {
+        return Err("ACGT reference required".into());
+    }
+    let mut groups = HashMap::new();
+    let mut sample = None;
+    for line in bam.text.lines().filter(|l| l.starts_with("@RG\t")) {
+        let ids: Vec<_> = line
+            .split('\t')
+            .filter_map(|s| s.strip_prefix("ID:"))
+            .collect();
+        let sms: Vec<_> = line
+            .split('\t')
+            .filter_map(|s| s.strip_prefix("SM:"))
+            .collect();
+        if ids.len() != 1
+            || sms.len() != 1
+            || ids[0].is_empty()
+            || sms[0].is_empty()
+            || groups.insert(ids[0].as_bytes().to_vec(), ()).is_some()
+            || sample.as_ref().is_some_and(|s| s != sms[0])
+        {
+            return Err("unique declared groups and one sample required".into());
+        }
+        sample = Some(sms[0].to_owned());
+    }
+    let sample = sample.ok_or("sample required")?;
+    if sample.is_empty()
+        || sample == "."
+        || sample.len() > 255
+        || !sample
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+        || name.is_empty()
+        || !name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+    {
+        return Err("invalid sample/contig identifier".into());
+    }
+    let mut records = Vec::new();
+    let mut names = std::collections::HashSet::new();
+    let mut last_position = -1;
+    let mut pile = vec![Vec::new(); len as usize];
+    let mut qual = vec![Vec::new(); len as usize];
+    let mut observed = BTreeMap::new();
+    let mut scanned = 0;
+    while let Some(r) = bam.next_record()? {
+        scanned += 1;
+        if scanned > 100000 {
+            return Err("scan budget".into());
+        }
+        if r.flags & (4 | 256 | 512 | 1024 | 2048) != 0 {
+            continue;
+        }
+        if r.flags & !16 != 0
+            || r.reference != 0
+            || r.position < 0
+            || r.alignment_end() > len as i32
+            || !r.well_formed(&bam.references)
+            || r.cigar.len() != 1
+            || r.cigar[0].1 != 0
+            || r.has_indel_quality_tags
+            || r.mapping_quality != 60
+            || r.bases.len() > 512
+            || r.bases.len() <= k
+            || r.bases.iter().any(|b| !b"ACGT".contains(b))
+            || r.qualities.iter().any(|q| *q != 40)
+            || r.read_group
+                .as_ref()
+                .is_none_or(|g| !groups.contains_key(g))
+        {
+            return Err("unsupported primary evidence: require unpaired high-quality declared single-M reads".into());
+        }
+        if !names.insert(r.read_name.clone()) || r.position < last_position {
+            return Err("duplicate read name or unsorted input".into());
+        }
+        last_position = r.position;
+        if records.len() >= 256 {
+            return Err("retained read budget 256".into());
+        }
+        for (i, &b) in r.bases.iter().enumerate() {
+            let pos = r.position as usize + i;
+            pile[pos].push(b);
+            qual[pos].push(r.qualities[i]);
+            if b != bases[pos] {
+                let value = (bases[pos], b);
+                if observed
+                    .insert(pos as u32 + 1, value)
+                    .is_some_and(|old| old != value)
+                {
+                    return Err("multi-allelic observed site unsupported".into());
+                }
+            }
+        }
+        records.push(r);
+    }
+    let probs: Vec<_> = (0..len as usize)
+        .map(|i| snp_activity(bases[i], &pile[i], &qual[i], 2, 18).map(|p| p.probability))
+        .collect::<Result<_, _>>()?;
+    let config = BandPass::default();
+    let profile = smooth_none_states(1, len, &probs, config)?;
+    let regions = finalize_profile(
+        &profile,
+        len,
+        RegionConfig {
+            active_threshold: config.active_threshold,
+            min_size: 50,
+            max_size: 300,
+            padding: 100,
+        },
+    )?;
+    let active: Vec<_> = regions.iter().filter(|r| r.active).collect();
+    if active.is_empty() || active.len() > 2 {
+        return Err("require one or two active regions".into());
+    }
+    let mut trace = String::new();
+    for r in &regions {
+        trace.push_str(&format!(
+            "REGION\t{}\t{}\t{}\t{}\t{}\n",
+            r.start,
+            r.end,
+            r.padded_start,
+            r.padded_end,
+            u8::from(r.active)
+        ));
+    }
+    let mut body = BTreeMap::new();
+    for (region_id, region) in regions.iter().enumerate().filter(|(_, r)| r.active) {
+        if region.padded_end - region.padded_start + 1 > 512 {
+            return Err("assembly window budget".into());
+        }
+        let reference = &bases[region.padded_start as usize - 1..region.padded_end as usize];
+        let mut attached = Vec::new();
+        for r in records.iter().filter(|r| {
+            r.position < region.padded_end as i32 && r.alignment_end() >= region.padded_start as i32
+        }) {
+            let gap = vec![45; r.bases.len()];
+            let c = hard_clip_aligned_region(
+                MappedReadSlice {
+                    start: r.position as u32 + 1,
+                    cigar: &format!("{}M", r.bases.len()),
+                    bases: &r.bases,
+                    base_qualities: &r.qualities,
+                    insertion_qualities: &gap,
+                    deletion_qualities: &gap,
+                },
+                region.padded_start,
+                region.padded_end,
+            )?;
+            if c.bases.len() <= k {
+                return Err("short assembly-attached read unsupported".into());
+            }
+            trace.push_str(&format!(
+                "ATTACH\t{}\t{}\t{}\t{}\t{}\n",
+                region_id,
+                String::from_utf8_lossy(&r.read_name),
+                c.start,
+                c.cigar,
+                String::from_utf8_lossy(&c.bases)
+            ));
+            attached.push((r, c));
+        }
+        if attached.len() < 4 || attached.len() > 128 {
+            return Err("regional depth outside 4..128".into());
+        }
+        let segments: Vec<_> = attached.iter().map(|(_, c)| c.bases.clone()).collect();
+        // Assemble on the full active region first; never supply observed SNPs as candidate hints.
+        let assembly = gatk_rust::assembly_paths::prune_and_extract(k, reference, &segments, 0)?;
+        let mut events = Vec::new();
+        for h in &assembly.candidates {
+            events.extend(mixed_haplotype_events(
+                &name,
+                region.padded_start,
+                reference,
+                &h.bases,
+            )?);
+        }
+        if events
+            .iter()
+            .any(|e| e.reference.len() != 1 || e.alternate.len() != 1)
+        {
+            return Err("SNP-only activity integration".into());
+        }
+        let (left, right) = event_window::window(
+            &events,
+            &bases,
+            (region.start, region.end),
+            (region.padded_start, region.padded_end),
+        )?;
+        let first = events.iter().map(|e| e.start).min().ok_or("no events")?;
+        let last = events.iter().map(|e| e.end).max().ok_or("no events")?;
+        let trimmed_ref = &bases[left as usize - 1..right as usize];
+        let prefix = (left - region.padded_start) as usize;
+        let suffix = (region.padded_end - right) as usize;
+        let mut expected = Vec::new();
+        for h in &assembly.candidates {
+            if h.bases.len() != reference.len()
+                || h.bases[..prefix] != reference[..prefix]
+                || h.bases[h.bases.len() - suffix..] != reference[reference.len() - suffix..]
+            {
+                return Err("nonreference trim flank".into());
+            }
+            expected.push(h.bases[prefix..h.bases.len() - suffix].to_vec());
+        }
+        expected.sort();
+        if expected.windows(2).any(|w| w[0] == w[1]) {
+            return Err("candidate merge unsupported".into());
+        }
+        let mut reads = Vec::new();
+        let mut scoring_segments = Vec::new();
+        let mut prepared = Vec::new();
+        for (r, c) in &attached {
+            let end = c.start + c.bases.len() as u32 - 1;
+            if end < left || c.start > right {
+                trace.push_str(&format!(
+                    "OUTSIDE\t{}\t{}\n",
+                    region_id,
+                    String::from_utf8_lossy(&r.read_name)
+                ));
+                continue;
+            }
+            // Apply the second clipping to already attached reads, preserving hard-clip CIGAR.
+            let d = hard_clip_aligned_region(
+                MappedReadSlice {
+                    start: c.start,
+                    cigar: &c.cigar,
+                    bases: &c.bases,
+                    base_qualities: &c.base_qualities,
+                    insertion_qualities: &c.insertion_qualities,
+                    deletion_qualities: &c.deletion_qualities,
+                },
+                left,
+                right,
+            )?;
+            if d.bases.len() <= k || d.start > first || d.start + d.bases.len() as u32 - 1 < last {
+                return Err("short or partial-site evidence unsupported".into());
+            }
+            prepared.push((r, d));
+        }
+        prepared.sort_by(|(a, x), (b, y)| {
+            (x.start, a.flags & 16, &a.read_name).cmp(&(y.start, b.flags & 16, &b.read_name))
+        });
+        trace.push_str(&format!(
+            "WINDOW\t{}\t{}\t{}\t{}\n",
+            region_id,
+            left,
+            right,
+            String::from_utf8_lossy(trimmed_ref)
+        ));
+        let quals = |v: &[u8]| v.iter().map(u8::to_string).collect::<Vec<_>>().join(",");
+        for (r, d) in &prepared {
+            let (ins, del) = gatk_rust::pcr_error::adjust(
+                &d.bases,
+                &d.insertion_qualities,
+                &d.deletion_qualities,
+                pcr,
+            )?;
+            let q = cap_qualities(
+                &d.base_qualities,
+                &ins,
+                &del,
+                r.mapping_quality,
+                CappingPolicy::default(),
+            )?;
+            trace.push_str(&format!(
+                "READ\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                region_id,
+                String::from_utf8_lossy(&r.read_name),
+                d.start,
+                d.cigar,
+                String::from_utf8_lossy(&d.bases),
+                quals(&q.bases),
+                quals(&q.insertion_open),
+                quals(&q.deletion_open),
+                quals(&q.gap_continuation)
+            ));
+            scoring_segments.push(d.bases.clone());
+            reads.push(PreparedRead {
+                bases: d.bases.clone(),
+                base_qualities: q.bases,
+                insertion_open: q.insertion_open,
+                deletion_open: q.deletion_open,
+                gap_continuation: q.gap_continuation,
+            });
+        }
+        let scored = assemble_and_score(k, trimmed_ref, &scoring_segments, 0, &reads)?;
+        let mut actual: Vec<_> = scored
+            .assembly
+            .candidates
+            .iter()
+            .map(|h| h.bases.clone())
+            .collect();
+        actual.sort();
+        if actual != expected {
+            return Err("trimmed graph changes candidate set".into());
+        }
+        for h in &scored.assembly.candidates {
+            trace.push_str(&format!(
+                "HAP\t{}\t{}\n",
+                region_id,
+                String::from_utf8_lossy(&h.bases)
+            ));
+        }
+        let post = process_candidates(
+            &scored,
+            &reads.iter().map(|r| r.bases.len()).collect::<Vec<_>>(),
+            FixedPostprocess {
+                log10_cap: -4.5,
+                include_reference_in_best: true,
+                expected_error_rate: 0.02,
+            },
+        )?;
+        if !post.rejected_indices.is_empty() {
+            return Err("read disqualification unsupported".into());
+        }
+        let calls = genotype_snps(&scored.assembly, &post.filtered, &name, left)?;
+        for g in calls {
+            let e = &g.event;
+            let a = annotate_biallelic(&g.likelihoods)?;
+            let ad = a.allele_depths.ok_or("no-call")?;
+            if e.start < region.start
+                || e.end > region.end
+                || observed.get(&e.start) != Some(&(e.reference[0], e.alternate[0]))
+                || g.likelihoods.genotype != Some([0, 1])
+                || a.gq < 30
+                || ad.iter().any(|n| *n < 2)
+            {
+                return Err("ownership or heterozygous support outside scope".into());
+            }
+            let row = format!(
+                "{}\t{}\t.\t{}\t{}\t.\t.\t.\tGT:PL:GQ:AD\t0/1:{}:{}:{},{}",
+                name,
+                e.start,
+                String::from_utf8_lossy(&e.reference),
+                String::from_utf8_lossy(&e.alternate),
+                g.likelihoods
+                    .pl
+                    .iter()
+                    .map(i32::to_string)
+                    .collect::<Vec<_>>()
+                    .join(","),
+                a.gq.min(99),
+                ad[0],
+                ad[1]
+            );
+            if body.insert(e.start, row).is_some() {
+                return Err("duplicate regional call".into());
+            }
+        }
+    }
+    if body.len() != observed.len() {
+        return Err("observed mismatch omitted".into());
+    }
+    let vcf = format!(
+        "##fileformat=VCFv4.2\n##source=gatk-rust-test-only-activity-attachment\n##contig=<ID={},length={}>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Likelihoods\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype quality\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Informative allele depths\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\n{}\n",
+        name,
+        len,
+        sample,
+        body.values().cloned().collect::<Vec<_>>().join("\n")
+    );
+    Ok((vcf, trace))
+}
+#[test]
+#[ignore = "input-driven independent activity attachment audit"]
+fn audit() {
+    let (vcf, trace) = run().unwrap();
+    std::fs::write(std::env::var("GATK_RS_ACTIVITY_TRACE").unwrap(), trace).unwrap();
+    std::fs::write(std::env::var("GATK_RS_ACTIVITY_OUTPUT").unwrap(), vcf).unwrap();
+}

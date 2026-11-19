@@ -172,6 +172,28 @@ pub fn hard_clip_aligned_region(
     if ops.len() != 1 || ops[0].1 != b'M' {
         return Err("partial overlap requires single-M CIGAR");
     }
+    hard_clip_aligned_region_preserving_hard_clips(read, start, end)
+}
+
+/// Repeated region clipping of H?-M-H? reads. Existing terminal hard clips are
+/// accumulated, while arrays contain only retained bases. The single-M API
+/// keeps its historical admission policy; this API explicitly opts into chaining.
+pub fn hard_clip_aligned_region_preserving_hard_clips(
+    read: MappedReadSlice<'_>,
+    start: u32,
+    end: u32,
+) -> Result<ClippedRead, &'static str> {
+    if start == 0 || end < start || end > i32::MAX as u32 {
+        return Err("invalid clipping region");
+    }
+    let ops = parse(read.cigar)?;
+    let (old_left, old_right) = match ops.as_slice() {
+        [(_, b'M')] => (0, 0),
+        [(l, b'H'), (_, b'M')] => (*l, 0),
+        [(_, b'M'), (r, b'H')] => (0, *r),
+        [(l, b'H'), (_, b'M'), (r, b'H')] => (*l, *r),
+        _ => return Err("repeated clipping requires H?-M-H? CIGAR"),
+    };
     let mut c = hard_clip_soft_ends(read)?;
     let read_end = c
         .start
@@ -183,17 +205,25 @@ pub fn hard_clip_aligned_region(
     let left = start.saturating_sub(c.start) as usize;
     let right = read_end.saturating_sub(end) as usize;
     let stop = c.bases.len() - right;
+    let left_hard = old_left
+        .checked_add(left as u32)
+        .filter(|n| *n <= i32::MAX as u32)
+        .ok_or("left hard clip overflow")?;
+    let right_hard = old_right
+        .checked_add(right as u32)
+        .filter(|n| *n <= i32::MAX as u32)
+        .ok_or("right hard clip overflow")?;
     c.start += left as u32;
     c.cigar = format!(
         "{}{}M{}",
-        if left > 0 {
-            format!("{left}H")
+        if left_hard > 0 {
+            format!("{left_hard}H")
         } else {
             String::new()
         },
         stop - left,
-        if right > 0 {
-            format!("{right}H")
+        if right_hard > 0 {
+            format!("{right_hard}H")
         } else {
             String::new()
         }
@@ -377,6 +407,65 @@ mod tests {
             for (left, right) in [(102, end), (101, end - 1), (0, end), (101, 100)] {
                 assert!(hard_clip_internal_indel_region(input(), left, right).is_err());
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod repeated_region_tests {
+    use super::*;
+    #[test]
+    fn two_steps_equal_direct_clipping_and_preserve_arrays() {
+        let bases = b"ACGTACGTACGT";
+        let q: Vec<u8> = (20..32).collect();
+        let make = || MappedReadSlice {
+            start: 10,
+            cigar: "3H12M5H",
+            bases,
+            base_qualities: &q,
+            insertion_qualities: &q,
+            deletion_qualities: &q,
+        };
+        let first = hard_clip_aligned_region_preserving_hard_clips(make(), 12, 20).unwrap();
+        let second = hard_clip_aligned_region_preserving_hard_clips(
+            MappedReadSlice {
+                start: first.start,
+                cigar: &first.cigar,
+                bases: &first.bases,
+                base_qualities: &first.base_qualities,
+                insertion_qualities: &first.insertion_qualities,
+                deletion_qualities: &first.deletion_qualities,
+            },
+            14,
+            18,
+        )
+        .unwrap();
+        let direct = hard_clip_aligned_region_preserving_hard_clips(make(), 14, 18).unwrap();
+        assert_eq!(second, direct);
+        assert_eq!(second.cigar, "7H5M8H");
+        assert_eq!(second.base_qualities, [24, 25, 26, 27, 28]);
+        assert!(hard_clip_aligned_region(make(), 14, 18).is_err());
+    }
+    #[test]
+    fn reject_overflow_and_unvalidated_cigar_shapes() {
+        let b = b"ACGT";
+        let q = [40; 4];
+        for cigar in ["2147483647H4M", "1S3M", "2M1I1M", "2M1D2M"] {
+            assert!(
+                hard_clip_aligned_region_preserving_hard_clips(
+                    MappedReadSlice {
+                        start: 10,
+                        cigar,
+                        bases: b,
+                        base_qualities: &q,
+                        insertion_qualities: &q,
+                        deletion_qualities: &q
+                    },
+                    11,
+                    12
+                )
+                .is_err()
+            );
         }
     }
 }

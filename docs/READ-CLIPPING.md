@@ -31,3 +31,7 @@ All 50 unit tests, formatting, strict Clippy and release builds pass. The existi
 Pinned ReadClipper, ClippingOp, ClippingRepresentation and CigarUtils provenance is in `read-clipping-source.json`. They are Apache-2.0 references; existing upstream license/notices are retained. Rust code and adapters are independently authored, no dependency was added, and original implementation/classes/datasets remain ignored. The original BAM fixture's separate data-license limitation is retained; it is not redistributed.
 
 Remaining calling steps include full record-aware clipping/tag handling, PCR/DRAGstr adjustments, active-region detection, local assembly, realignment, normalized allele likelihoods, genotyping and reference-confidence output. HaplotypeCaller remains unavailable.
+
+## Explicit repeated region clipping
+
+Milestone 94 adds `hard_clip_aligned_region_preserving_hard_clips` for `H?-M-H?` reads, preserving accumulated terminal hard clips across repeated region cuts. Quality arrays are sliced with bases and overflow is rejected. The existing single-M API keeps its previous input policy. See ACTIVITY-ATTACHMENT.md for original two-stage differential coverage; this does not enable arbitrary indel/soft-clip chaining or broaden default commands.

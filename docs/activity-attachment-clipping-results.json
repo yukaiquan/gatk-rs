@@ -1,0 +1,187 @@
+{
+  "stage": 94,
+  "checks": [
+    {
+      "case": "different_spans",
+      "model": "CONSERVATIVE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "different_spans",
+      "model": "NONE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "partial_window",
+      "model": "CONSERVATIVE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "partial_window",
+      "model": "NONE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "outer_clipping",
+      "model": "CONSERVATIVE",
+      "region": 2,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "outer_clipping",
+      "model": "NONE",
+      "region": 2,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "two_regions",
+      "model": "CONSERVATIVE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "two_regions",
+      "model": "CONSERVATIVE",
+      "region": 4,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "two_regions",
+      "model": "NONE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "two_regions",
+      "model": "NONE",
+      "region": 4,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "bridge_regions",
+      "model": "CONSERVATIVE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "bridge_regions",
+      "model": "CONSERVATIVE",
+      "region": 3,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "bridge_regions",
+      "model": "NONE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "bridge_regions",
+      "model": "NONE",
+      "region": 3,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "near_left",
+      "model": "CONSERVATIVE",
+      "region": 0,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "near_left",
+      "model": "NONE",
+      "region": 0,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "near_right",
+      "model": "CONSERVATIVE",
+      "region": 4,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "near_right",
+      "model": "NONE",
+      "region": 4,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "cis_two_snps",
+      "model": "CONSERVATIVE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    },
+    {
+      "case": "cis_two_snps",
+      "model": "NONE",
+      "region": 1,
+      "attached_reads": 20,
+      "trimmed_reads": 20,
+      "coordinates_CIGAR_bases_exact": true,
+      "trimmed_read_order_exact": true
+    }
+  ],
+  "original_method": "ReadClipper.hardClipToRegion applied twice, with ReadCoordinateComparator ordering",
+  "scope": "component clipping at windows already compared to complete original HaplotypeCaller; original outputs never supplied to native path"
+}
