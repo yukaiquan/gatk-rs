@@ -153,3 +153,9 @@ Milestone 104: test-only shared-SNP admission follows pinned GATK region sharing
 and pre-assembly hard-clipping semantics. Broad Institute Apache-2.0 attribution
 and existing BAI/CSI/pysam notices retained; see docs/shared-snp-source.json.
 No new runtime dependency or upstream source/binary redistribution.
+
+Milestone 105: test-only shared one-base indel admission follows pinned GATK
+region sharing and hard-clipping semantics, reusing existing Rust components.
+Broad Institute Apache-2.0 and existing BAI/CSI/pysam attribution retained;
+see docs/shared-indel-source.json. No new runtime dependency or upstream
+source/binary redistribution.

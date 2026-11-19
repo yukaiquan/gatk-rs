@@ -1,0 +1,873 @@
+{
+  "stage": 105,
+  "negative_checks": [
+    {
+      "case": "two_shared_loci",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit supports one shared event locus\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_shared_loci",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"shared indel audit supports one shared event locus\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_shared_loci",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit supports one shared event locus\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_shared_loci",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"shared indel audit supports one shared event locus\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_shared_loci",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit supports one shared event locus\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_shared_loci",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"shared indel audit supports one shared event locus\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_domain_events",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_domain_events",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_domain_events",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_domain_events",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_domain_events",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_domain_events",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "outside_boundary",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel intersects foreign active padding\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "outside_boundary",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"shared indel intersects foreign active padding\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "outside_boundary",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel intersects foreign active padding\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "outside_boundary",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"shared indel intersects foreign active padding\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "outside_boundary",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel intersects foreign active padding\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "outside_boundary",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"shared indel intersects foreign active padding\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel normalization changes event coordinates\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"shared indel normalization changes event coordinates\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel normalization changes event coordinates\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"shared indel normalization changes event coordinates\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel normalization changes event coordinates\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"shared indel normalization changes event coordinates\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "longer_gap",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "longer_gap",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "longer_gap",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "longer_gap",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "longer_gap",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "longer_gap",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate_name",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate_name",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate_name",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate_name",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate_name",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate_name",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_partial",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_partial",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_partial",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_partial",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_partial",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_partial",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "missing",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "missing",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "corrupt",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "corrupt",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "omit_shared",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "omitted_record_offsets": [
+        448266260,
+        494796806
+      ],
+      "no_output_or_trace": true
+    },
+    {
+      "case": "omit_shared",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "omitted_record_offsets": [
+        448266260,
+        494796806
+      ],
+      "no_output_or_trace": true
+    },
+    {
+      "case": "ambiguous",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "ambiguous",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "damaged_bam",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "damaged_bam",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "missing",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "missing",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "corrupt",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "corrupt",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "omit_shared",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "omitted_record_offsets": [
+        448266260,
+        494796806
+      ],
+      "no_output_or_trace": true
+    },
+    {
+      "case": "omit_shared",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "omitted_record_offsets": [
+        448266260,
+        494796806
+      ],
+      "no_output_or_trace": true
+    },
+    {
+      "case": "ambiguous",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "ambiguous",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "damaged_bam",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    },
+    {
+      "case": "damaged_bam",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "omitted_record_offsets": null,
+      "no_output_or_trace": true
+    }
+  ],
+  "original_observations": [
+    {
+      "case": "two_shared_loci",
+      "configuration": "default",
+      "index": "bai",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,11",
+            "GQ": "99",
+            "PL": "378,0,379"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"shared indel audit supports one shared event locus\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_shared_loci",
+      "configuration": "controlled",
+      "index": "bai",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,11",
+            "GQ": "99",
+            "PL": "429,0,429"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"shared indel audit supports one shared event locus\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_domain_events",
+      "configuration": "default",
+      "index": "bai",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,11",
+            "GQ": "99",
+            "PL": "378,0,379"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,11",
+            "GQ": "99",
+            "PL": "426,0,426"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "two_domain_events",
+      "configuration": "controlled",
+      "index": "bai",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,11",
+            "GQ": "99",
+            "PL": "429,0,429"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,11",
+            "GQ": "99",
+            "PL": "426,0,426"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"shared indel audit requires exactly one one-base internal indel\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "outside_boundary",
+      "configuration": "default",
+      "index": "bai",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,10",
+            "GQ": "99",
+            "PL": "338,0,420"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,10",
+            "GQ": "99",
+            "PL": "381,0,471"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"shared indel intersects foreign active padding\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "outside_boundary",
+      "configuration": "controlled",
+      "index": "bai",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,10",
+            "GQ": "99",
+            "PL": "384,0,474"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,10",
+            "GQ": "99",
+            "PL": "381,0,471"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"shared indel intersects foreign active padding\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "configuration": "default",
+      "index": "bai",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,10",
+            "GQ": "99",
+            "PL": "381,0,471"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"shared indel normalization changes event coordinates\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "configuration": "controlled",
+      "index": "bai",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,10",
+            "GQ": "99",
+            "PL": "381,0,471"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"shared indel normalization changes event coordinates\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "omit_shared",
+      "index": "bai",
+      "configuration": "default",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,10",
+            "GQ": "99",
+            "PL": "341,0,382"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,10",
+            "GQ": "99",
+            "PL": "384,0,429"
+          }
+        }
+      ],
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "interpretation": "index omits the shared alternate record; original AD becomes 11,10 at both loci, native integrity audit rejects"
+    },
+    {
+      "case": "omit_shared",
+      "index": "bai",
+      "configuration": "controlled",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,10",
+            "GQ": "99",
+            "PL": "387,0,432"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,10",
+            "GQ": "99",
+            "PL": "384,0,429"
+          }
+        }
+      ],
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "interpretation": "index omits the shared alternate record; original AD becomes 11,10 at both loci, native integrity audit rejects"
+    },
+    {
+      "case": "omit_shared",
+      "index": "csi",
+      "configuration": "default",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,10",
+            "GQ": "99",
+            "PL": "341,0,382"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,10",
+            "GQ": "99",
+            "PL": "384,0,429"
+          }
+        }
+      ],
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "interpretation": "index omits the shared alternate record; original AD becomes 11,10 at both loci, native integrity audit rejects"
+    },
+    {
+      "case": "omit_shared",
+      "index": "csi",
+      "configuration": "controlled",
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,10",
+            "GQ": "99",
+            "PL": "387,0,432"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "11,10",
+            "GQ": "99",
+            "PL": "384,0,429"
+          }
+        }
+      ],
+      "native_refused": true,
+      "no_output_or_trace": true,
+      "interpretation": "index omits the shared alternate record; original AD becomes 11,10 at both loci, native integrity audit rejects"
+    }
+  ]
+}

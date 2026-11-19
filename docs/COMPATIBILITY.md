@@ -721,3 +721,7 @@ remain refused. Defaults unchanged; see [scope](SHARED-DOMAINS.md).
 ### Milestone 104: shared SNP admission (test path only)
 
 One shared SNP locus is admitted under an explicit ignored-test option only when uniquely owned and removed before assembly from all nonowner active padded regions. Original full-command target fields and intermediate evidence are compared; remaining shared-variant and general interval cases are not established. [Evidence and limits](SHARED-SNP.md). This is not a newly supported public GATK command.
+
+### Milestone 105: shared one-base indel and caller-entry reassessment
+
+A separate ignored-test option validates uniquely owned, unshifted shared one-base insertions/deletions and pre-assembly removal from nonowner padding. [Evidence and limits](SHARED-INDEL.md). The [user milestone](EXPERIMENTAL-CALLER-MILESTONE.md) remains blocked, including an actual trace/VCF I/O atomicity failure. This is not a new public command or a generally usable caller.

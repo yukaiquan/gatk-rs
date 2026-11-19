@@ -242,6 +242,13 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         Err(std::env::VarError::NotPresent) => false,
         _ => return Err("shared SNP audit requires shared-domain option".into()),
     };
+    let shared_indel = match std::env::var("GATK_RS_OWNERSHIP_SHARED_INDEL").as_deref() {
+        Ok("1") if shared_domains && !shared_snp
+            && std::env::var("GATK_RS_OWNERSHIP_DISJOINT_CLIP").as_deref() == Ok("1") => true,
+        Err(std::env::VarError::NotPresent) => false,
+        _ => return Err("shared indel audit requires shared domains, disjoint clipping and no shared SNP option".into()),
+    };
+    let mut shared_indel_events = Vec::new();
     let mut shared_snp_events = Vec::new();
     let evidence_domains: Vec<_> = domains
         .iter()
@@ -406,6 +413,26 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             .iter()
             .any(|e| !domains.iter().any(|&(a, z)| e.start >= a && e.end <= z));
         let eligible_shared_snp = shared_snp && (shared_evidence || external);
+        let eligible_shared_indel = shared_indel && (shared_evidence || external);
+        if eligible_shared_indel && !read_events.is_empty() {
+            if read_events.len() != 1
+                || r.cigar.len() != 3
+                || r.cigar[1].0 != 1
+                || read_events[0].reference.len() == read_events[0].alternate.len()
+                || (read_events[0].reference.len() != 1 && read_events[0].alternate.len() != 1)
+            {
+                return Err(
+                    "shared indel audit requires exactly one one-base internal indel".into(),
+                );
+            }
+            let e = &read_events[0];
+            let raw = r.position as u32 + r.cigar[0].0;
+            let raw_end = raw + if r.cigar[1].1 == 2 { r.cigar[1].0 } else { 0 };
+            if raw != e.start || raw_end != e.end {
+                return Err("shared indel normalization changes event coordinates".into());
+            }
+            shared_indel_events.push((e.start, e.end, external));
+        }
         if eligible_shared_snp && !read_events.is_empty() {
             if read_events.len() != 1
                 || read_events[0].reference.len() != 1
@@ -418,7 +445,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             shared_snp_events.push((read_events[0].start, read_events[0].end, external));
         }
         for e in read_events {
-            if eligible_shared_snp && external {
+            if (eligible_shared_snp || eligible_shared_indel) && external {
                 // Defer admission until activity is known. This event must be outside
                 // every active padded region, so clipping removes it before assembly.
                 continue;
@@ -426,10 +453,13 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             if padded_reads && !domains.iter().any(|&(a, z)| e.start >= a && e.end <= z) {
                 return Err("out-of-domain event in padded evidence remains unsupported".into());
             }
-            if shared_domains && shared_evidence && !eligible_shared_snp {
+            if shared_domains && shared_evidence && !eligible_shared_snp && !eligible_shared_indel {
                 return Err("nonreference shared evidence remains unsupported".into());
             }
-            if e.reference.len() != e.alternate.len() && r.cigar.len() == 3 {
+            if e.reference.len() != e.alternate.len()
+                && r.cigar.len() == 3
+                && !eligible_shared_indel
+            {
                 normalized_gaps.push((r.position as u32 + r.cigar[0].0, e.start, e.end));
             }
             let value = (e.reference, e.alternate);
@@ -512,6 +542,27 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         for (id, region) in regions.iter().enumerate().filter(|(_, r)| r.active) {
             if Some(id) != owner && start <= region.padded_end && end >= region.padded_start {
                 return Err("shared SNP intersects foreign active padding".into());
+            }
+        }
+    }
+    if shared_indel_events
+        .iter()
+        .map(|&(start, end, _)| (start, end))
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+        > 1
+    {
+        return Err("shared indel audit supports one shared event locus".into());
+    }
+    for &(start, end, external) in &shared_indel_events {
+        let owner = if external {
+            None
+        } else {
+            Some(event_ownership::owner(start, end, &regions)?)
+        };
+        for (id, region) in regions.iter().enumerate().filter(|(_, r)| r.active) {
+            if Some(id) != owner && start <= region.padded_end && end >= region.padded_start {
+                return Err("shared indel intersects foreign active padding".into());
             }
         }
     }

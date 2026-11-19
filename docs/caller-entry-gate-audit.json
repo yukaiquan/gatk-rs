@@ -1,0 +1,21 @@
+{
+  "stage": 105,
+  "promotion_decision": "blocked",
+  "gate1": "independent numerical components exist, but combined orchestration and ownership/window support remain in ignored tests",
+  "gate5_observation": {
+    "exit": 101,
+    "vcf_destination_is_directory": true,
+    "partial_trace_left": true,
+    "trace_sha256": "2a9ec2d9f2ef11dd34ed379657bb7924ea949d9aa79ee82827ab536e8227d644",
+    "interpretation": "test adapter writes trace before VCF; a VCF I/O failure leaves a trace. Gate 5 is blocked; input-validation no-artifact checks do not prove transactional output."
+  },
+  "probe_artifacts_cleaned": true,
+  "public_command_enabled": false,
+  "scope": "I/O failure witness is a release blocker, not a passing failure-atomicity claim",
+  "sha256": {
+    "src/main.rs": "7cf9d1901411d91b5eb29383150715554073986b0608b2e2894c569fae407ec2",
+    "src/lib.rs": "821f3f57e966681c2b3c26e29a8ca67258b41146206ee74c55bf078654cf2e27",
+    "tests/bam_ownership_audit.rs": "5b72221e23ab2cd87d4229f67937f615090039769eafb9c6c4aab1067fda92f6",
+    "docs/CALLER-RELEASE-GATES.md": "e59613242b3b970979c74b2fc5d5504496621319a480790935f429900a3936af"
+  }
+}

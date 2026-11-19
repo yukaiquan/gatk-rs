@@ -77,3 +77,9 @@ General gate 4 remains blocked: shared nonreference evidence, ownership changes,
 An explicit test option admits one shared SNP locus only with unique ownership and pre-assembly clipping outside all nonowner active padded spans. Joint/separate scan/BAI/CSI comparisons include both directions, actual attachments, clipping, candidates and target fields. [Scope](SHARED-SNP.md).
 
 General gate 4 remains blocked: shared indels, multiple shared loci, events within foreign active padding, zero-active-domain output, general interval semantics and scalable integrity remain unsupported. No default or public command changes.
+
+## Milestone 105 update: user milestone reassessment and shared one-base indel
+
+**Promotion remains blocked; no new entry is enabled.** [The gate-by-gate user milestone assessment](EXPERIMENTAL-CALLER-MILESTONE.md) identifies the common-flow extraction and actual executable acceptance work. The [I/O witness](caller-entry-gate-audit.json) demonstrates that the current ignored-test wrapper can leave a trace after VCF write failure: gate 5 is not satisfied by input-validation refusal tests.
+
+The fallback shared-indel test option admits one unshifted one-base insertion/deletion outside every nonowner active padded span. Joint/separate scan/BAI/CSI comparisons include actual original clipping/candidate/read evidence. [Scope](SHARED-INDEL.md). This does not clear the combined experimental-command gates. Default behavior and public commands remain unchanged.

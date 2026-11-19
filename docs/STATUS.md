@@ -1,4 +1,12 @@
-# Current status — Milestone 104 — 2026-11-19
+# Current status — Milestone 105 — 2026-11-19
+
+**No experimental caller entry is released.** The existing release gates remain in force. The [user-milestone assessment](EXPERIMENTAL-CALLER-MILESTONE.md) maps current runnable utilities/examples/tests to concrete blockers, including test-only orchestration and reproduced nontransactional trace/VCF writes.
+
+The requested fallback adds a separate guarded test option for one shared one-base insertion/deletion with unchanged normalized coordinates and unique ownership outside all nonowner active padding. Joint/separate scan/BAI/CSI calls and clipping evidence are compared with fixed original GATK. Default behavior and public commands remain unchanged. Validation failures produce no files; the separately documented I/O failure remains a release blocker.
+
+Evidence: [scope](SHARED-INDEL.md), [complete calls](shared-indel-results.json), [clipping evidence](shared-indel-evidence.json), [refusals](shared-indel-boundaries.json), [options](shared-indel-options.json), [entry blockers](caller-entry-gate-audit.json), [regression](shared-indel-regression.json), [verification](shared-indel-verification.json), [source and licenses](shared-indel-source.json).
+
+# Milestone 104 snapshot — 2026-11-19
 
 **This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement.** Defaults and public commands are unchanged.
 

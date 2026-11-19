@@ -1,0 +1,173 @@
+{
+  "stage": 105,
+  "checks": [
+    {
+      "access": "scan",
+      "model": "CONSERVATIVE",
+      "setting": "absent",
+      "reason": "\"nonreference shared evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "scan",
+      "model": "CONSERVATIVE",
+      "setting": "missing_parent",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "scan",
+      "model": "CONSERVATIVE",
+      "setting": "missing_clip",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "scan",
+      "model": "CONSERVATIVE",
+      "setting": "conflicting_snp",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "scan",
+      "model": "NONE",
+      "setting": "absent",
+      "reason": "\"nonreference shared evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "scan",
+      "model": "NONE",
+      "setting": "missing_parent",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "scan",
+      "model": "NONE",
+      "setting": "missing_clip",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "scan",
+      "model": "NONE",
+      "setting": "conflicting_snp",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "bai",
+      "model": "CONSERVATIVE",
+      "setting": "absent",
+      "reason": "\"nonreference shared evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "bai",
+      "model": "CONSERVATIVE",
+      "setting": "missing_parent",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "bai",
+      "model": "CONSERVATIVE",
+      "setting": "missing_clip",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "bai",
+      "model": "CONSERVATIVE",
+      "setting": "conflicting_snp",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "bai",
+      "model": "NONE",
+      "setting": "absent",
+      "reason": "\"nonreference shared evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "bai",
+      "model": "NONE",
+      "setting": "missing_parent",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "bai",
+      "model": "NONE",
+      "setting": "missing_clip",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "bai",
+      "model": "NONE",
+      "setting": "conflicting_snp",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "csi",
+      "model": "CONSERVATIVE",
+      "setting": "absent",
+      "reason": "\"nonreference shared evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "csi",
+      "model": "CONSERVATIVE",
+      "setting": "missing_parent",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "csi",
+      "model": "CONSERVATIVE",
+      "setting": "missing_clip",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "csi",
+      "model": "CONSERVATIVE",
+      "setting": "conflicting_snp",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "csi",
+      "model": "NONE",
+      "setting": "absent",
+      "reason": "\"nonreference shared evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "csi",
+      "model": "NONE",
+      "setting": "missing_parent",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "csi",
+      "model": "NONE",
+      "setting": "missing_clip",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    },
+    {
+      "access": "csi",
+      "model": "NONE",
+      "setting": "conflicting_snp",
+      "reason": "\"shared indel audit requires shared domains, disjoint clipping and no shared SNP option\"",
+      "no_output_or_trace": true
+    }
+  ]
+}
