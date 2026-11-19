@@ -1,0 +1,1427 @@
+{
+  "stage": 91,
+  "public_opt_in_enabled": false,
+  "compatibility_gate_passed": false,
+  "unexpected_refusals": [],
+  "admitted_mismatches": 2,
+  "mode_metrics": {
+    "default": {
+      "commands": 22,
+      "admitted": 15,
+      "record_comparisons": 30,
+      "CHROM:equal": 30,
+      "POS:equal": 30,
+      "REF:equal": 30,
+      "ALT:equal": 30,
+      "FORMAT/GT:equal": 30,
+      "FORMAT/PL:equal": 30,
+      "FORMAT/GQ:equal": 30,
+      "FORMAT/AD:equal": 30,
+      "refused": 7
+    },
+    "controlled": {
+      "commands": 22,
+      "admitted": 15,
+      "record_comparisons": 30,
+      "CHROM:equal": 30,
+      "POS:equal": 30,
+      "REF:equal": 30,
+      "ALT:equal": 30,
+      "FORMAT/GT:equal": 30,
+      "FORMAT/PL:equal": 28,
+      "FORMAT/GQ:equal": 30,
+      "FORMAT/AD:equal": 30,
+      "FORMAT/PL:different": 2,
+      "refused": 7
+    }
+  },
+  "cases": [
+    {
+      "case": "ins_cis",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "ins_trans",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "del_cis",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "del_trans",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "repeat_ins_cis",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": [
+            {
+              "site": "chr1:263:G:GA",
+              "field": "FORMAT/PL",
+              "gatk": "290,0,291",
+              "rust": "290,0,290",
+              "status": "different"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "repeat_del_trans",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "left_ins_cis",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "right_del_trans",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "overlap_ins",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "overlap_del",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "repeat_ins_trans",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": [
+            {
+              "site": "chr1:263:G:GA",
+              "field": "FORMAT/PL",
+              "gatk": "290,0,291",
+              "rust": "290,0,290",
+              "status": "different"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "repeat_del_cis",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "norm_boundary_cis",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "norm_boundary_trans",
+      "read_count": 20,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "ALT",
+              "gatk": "G,TA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "FORMAT/AD",
+              "gatk": "0,10,10",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "FORMAT/GQ",
+              "gatk": "99",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "FORMAT/GT",
+              "gatk": "1/2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "FORMAT/PL",
+              "gatk": "674,419,390,285,0,390",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "POS",
+              "gatk": "263",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "REF",
+              "gatk": "GA",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "ALT",
+              "gatk": "G,TA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "FORMAT/AD",
+              "gatk": "0,10,10",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "FORMAT/GQ",
+              "gatk": "99",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "FORMAT/GT",
+              "gatk": "1/2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "FORMAT/PL",
+              "gatk": "742,419,390,350,0,390",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "POS",
+              "gatk": "263",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:263:GA:G,TA",
+              "field": "REF",
+              "gatk": "GA",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "new_cis",
+      "read_count": 4,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "new_trans",
+      "read_count": 4,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": true,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": true,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "low_coverage",
+      "read_count": 2,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": false,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": false,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "partial_span",
+      "read_count": 4,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:421:G:T",
+              "field": "ALT",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GQ",
+              "gatk": "77",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/PL",
+              "gatk": "77,0,77",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "POS",
+              "gatk": "421",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "REF",
+              "gatk": "G",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "ALT",
+              "gatk": "TA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GQ",
+              "gatk": "69",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/PL",
+              "gatk": "69,0,69",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "POS",
+              "gatk": "440",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "REF",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:421:G:T",
+              "field": "ALT",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/PL",
+              "gatk": "78,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "POS",
+              "gatk": "421",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "REF",
+              "gatk": "G",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "ALT",
+              "gatk": "TA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/PL",
+              "gatk": "78,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "POS",
+              "gatk": "440",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "REF",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "spanning_snp",
+      "read_count": 4,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "ALT",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "FORMAT/PL",
+              "gatk": "78,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "POS",
+              "gatk": "440",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "REF",
+              "gatk": "TTCA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "ALT",
+              "gatk": "*,G",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "FORMAT/AD",
+              "gatk": "0,2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "FORMAT/GT",
+              "gatk": "1/2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "FORMAT/PL",
+              "gatk": "168,84,78,84,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "POS",
+              "gatk": "442",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "REF",
+              "gatk": "C",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "ALT",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "FORMAT/PL",
+              "gatk": "78,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "POS",
+              "gatk": "440",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:TTCA:T",
+              "field": "REF",
+              "gatk": "TTCA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "ALT",
+              "gatk": "*,G",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "FORMAT/AD",
+              "gatk": "0,2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "FORMAT/GT",
+              "gatk": "1/2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "FORMAT/PL",
+              "gatk": "168,84,78,84,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "POS",
+              "gatk": "442",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:442:C:*,G",
+              "field": "REF",
+              "gatk": "C",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "leading_gap",
+      "read_count": 4,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": false,
+          "target_differences": []
+        },
+        {
+          "mode": "controlled",
+          "admitted": false,
+          "target_differences": []
+        }
+      ]
+    },
+    {
+      "case": "duplicate_name",
+      "read_count": 4,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:421:G:T",
+              "field": "ALT",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GQ",
+              "gatk": "77",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/PL",
+              "gatk": "77,0,77",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "POS",
+              "gatk": "421",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "REF",
+              "gatk": "G",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "ALT",
+              "gatk": "TA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GQ",
+              "gatk": "69",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/PL",
+              "gatk": "69,0,69",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "POS",
+              "gatk": "440",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "REF",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:421:G:T",
+              "field": "ALT",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/PL",
+              "gatk": "78,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "POS",
+              "gatk": "421",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "REF",
+              "gatk": "G",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "ALT",
+              "gatk": "TA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/PL",
+              "gatk": "78,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "POS",
+              "gatk": "440",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "REF",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "late_N",
+      "read_count": 4,
+      "comparisons": [
+        {
+          "mode": "default",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:421:G:T",
+              "field": "ALT",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GQ",
+              "gatk": "77",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/PL",
+              "gatk": "77,0,77",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "POS",
+              "gatk": "421",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "REF",
+              "gatk": "G",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "ALT",
+              "gatk": "TA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GQ",
+              "gatk": "69",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/PL",
+              "gatk": "69,0,69",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "POS",
+              "gatk": "440",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "REF",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "admitted": false,
+          "target_differences": [
+            {
+              "site": "chr1:421:G:T",
+              "field": "ALT",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "FORMAT/PL",
+              "gatk": "78,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "POS",
+              "gatk": "421",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:421:G:T",
+              "field": "REF",
+              "gatk": "G",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "ALT",
+              "gatk": "TA",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "CHROM",
+              "gatk": "chr1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/AD",
+              "gatk": "2,2",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GQ",
+              "gatk": "78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/GT",
+              "gatk": "0/1",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "FORMAT/PL",
+              "gatk": "78,0,78",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "POS",
+              "gatk": "440",
+              "rust": null,
+              "status": "missing_rust"
+            },
+            {
+              "site": "chr1:440:T:TA",
+              "field": "REF",
+              "gatk": "T",
+              "rust": null,
+              "status": "missing_rust"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "independent test-only candidate flow; expected unsupported cases are reported separately and cannot turn total refusal into a passing gate"
+}

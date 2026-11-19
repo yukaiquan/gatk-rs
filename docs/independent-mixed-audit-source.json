@@ -1,0 +1,18 @@
+{
+  "baseline": "770ad078cc68c48e21736beecd639279e90082aa",
+  "upstream": "GATK 4.7.0.0",
+  "reused_provenance": [
+    "mixed-event-mapping-source.json",
+    "mixed-pl-trace-source.json",
+    "bam-multi-region-source.json",
+    "bam-indel-vcf-source.json"
+  ],
+  "independently_authored": [
+    "tests/bam_mixed_candidate_audit.rs",
+    "scripts/independent_mixed_audit.py",
+    "scripts/independent_mixed_guards.py",
+    "scripts/independent_mixed_summary.py"
+  ],
+  "new_runtime_dependencies": [],
+  "public_opt_in_enabled": false
+}

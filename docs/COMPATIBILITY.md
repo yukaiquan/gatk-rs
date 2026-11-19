@@ -670,3 +670,5 @@ Milestone 88: mixed SNP/short-indel calling remains blocked; joint assembly evid
 Milestone 89 adds experimental disjoint mixed-event diagnostic components (`--mixed-events`), not a mixed BAM caller. See MIXED-EVENT-MAPPING.md for per-field full-command differences, normalized overlap refusal and the multiallelic boundary blocker. Existing defaults remain unchanged.
 
 Milestone 90: actual full-command traces locate mixed PL preparation/normalization differences; bounded GQ/AD diagnostics are opt-in with `--mixed-events --annotations`. See MIXED-PL-TRACE.md. Mixed BAM-to-VCF remains refused, with no default changes.
+
+Milestone 91 provides an independent **test-only** BAM mixed-candidate audit. The release gate fails on two controlled repeat-insertion PL differences; no public mixed-calling opt-in is enabled. See INDEPENDENT-MIXED-AUDIT.md for scope, negative cases and reproduction.

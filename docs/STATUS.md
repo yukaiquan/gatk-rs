@@ -1,3 +1,13 @@
+# Milestone 91 — Independent BAM mixed candidate audit; release gate blocked — 2026-11-19
+
+Added a test-only native BAM/FASTA-to-candidate adapter with no original candidate/read/quality inputs or site hints. It derives the common read span, uses fixed 100-base reference flanks, and composes native assembly, PCR, likelihood normalization, mixed mapping and GQ/AD. Complete read-sequence retention, disjoint biallelic sites, high-quality same-span evidence and all-or-error artifact construction are enforced. No public mixed opt-in is enabled and production defaults are unchanged.
+
+22 synthetic inputs run 44 original full HaplotypeCaller commands. Fifteen profiles are admitted and seven refused per configuration. Default coordinates/REF/ALT/GT/PL/GQ/AD match all 30 admitted records. Controlled coordinates/REF/ALT/GT/GQ/AD match 30/30, but two repeat-insertion PL values differ: native 290,0,290 vs original 290,0,291. The compatibility gate remains false. Zero padding had eight differences; fixed padding reduces them but is not original adaptive activity/window equivalence. Next work must resolve native indel-aware windows rather than tune output values.
+
+93 existing tests plus 22 adapter/shared checks pass (one input-driven audit test ignored by plain cargo test and explicitly executed by scripts), along with 65 example test executions, formatting, strict Clippy and prior mixed-event/annotation/retained-indel suites. True overlap, multiallelic, low-coverage, partial-span, duplicate, leading-gap and N evidence refuse; late CRC/truncation tests leave no artifact. No dependency or imported source added; existing notices retained. See INDEPENDENT-MIXED-AUDIT.md and independent-mixed-* reports. Publish exact tested tree against private 770ad07 without force; do not present the test adapter as a released caller.
+
+---
+
 # Milestone 90 — Traced mixed PL discrepancy and explicit GQ/AD — 2026-11-19
 
 Reduced mixed SNP+insertion PL mismatch to four synthetic reads. Twelve actual full GATK commands export their PairHMM inputs (default, controlled and default-with-EXACT ablation). Candidate sets match after reference flank extension and native reassembly; 384 identical-input pairs agree with original EXACT within 8.89e-16. Default raw-component preparation omitted PCR adjustment; controlled insertion raw PL 79,0,79 needs existing Q45 flooring to match 78,0,78. Native PCR quality arrays reproduce the default trace exactly. PCR-corrected raw PL matches 22/24 comparisons, and PCR plus normalization matches 24/24; no recurrence or genotype formula was altered.
