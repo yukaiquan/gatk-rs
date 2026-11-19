@@ -23,3 +23,8 @@ This is a reproducible BAM + FASTA -> pileup -> SNP likelihood validation path, 
 Activity posterior computation, read-derived HQ metadata, streaming activity-region readiness, read/reference attachment, local assembly, realignment and full genotyping remain missing. Existing smoothing/HQ propagation/forced region geometry still operate on supplied numeric activity states. No complete calling claim is made.
 
 Pinned Apache-2.0 sources and hashes are listed in activity-evidence-source.json. Original LICENSE/NOTICE are retained. Rust, fixtures and the test adapter are independently authored; original Java sources, JARs, generated classes and BAM fixtures remain ignored. No dependency or external genomic dataset was added; existing component-specific obligations still apply.
+
+
+## Later integration
+
+Milestone 67 adds PL conversion and the single-sample default-prior SNP posterior plus ordinary smoothing/forced-region composition. See ACTIVITY-POSTERIOR.md; the broader caller limitations described above remain.

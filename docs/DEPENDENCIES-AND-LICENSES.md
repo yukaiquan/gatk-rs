@@ -169,3 +169,8 @@ No new dependency or genomic dataset. Existing Apache-2.0 ActivityProfile/State/
 ## Milestone 66: SNP evidence
 
 No dependency added. Pinned Apache-2.0 ReferenceConfidenceModel, RefVsAnyResult, HaplotypeCallerEngine, QualityUtils and MathUtils sources/hashes are recorded in activity-evidence-source.json. Rust, test adapter and synthetic fixtures are independently authored; upstream license/notices retained. Original source/JAR and generated test data remain ignored.
+
+
+## Milestone 67: SNP posterior
+
+No runtime dependency added. Independent relative beta-binomial recurrence is compared to the original GATK/Commons Math calculation via the test-only JAR; no Commons Math implementation was copied. GATK Apache-2.0 and HTSJDK MIT source hashes are in activity-posterior-source.json. GenotypeBuilder and GenotypeLikelihoods headers match the retained 2012 Broad Institute MIT notice. Existing upstream notices remain intact.

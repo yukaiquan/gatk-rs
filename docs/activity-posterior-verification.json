@@ -1,0 +1,30 @@
+{
+  "source_sha256": "e937d666e602de739f4f85f275a07adcf172f7284e1fdbf20d0ed5d537b602f8",
+  "unit_tests": 62,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "Single-sample SNP posterior and composed synthetic evidence/ordinary smoothing/forced regions; targeted regression, not full-command audit",
+  "results": [
+    {
+      "runner": "activity_posterior_differential",
+      "exit": 0,
+      "sha256": "0ec55d64d723da5781cd3d871826d452ffa6b6cbe95e1534171401ee710b3c34"
+    },
+    {
+      "runner": "activity_evidence_differential",
+      "exit": 0,
+      "sha256": "4a7eef6dc4deba6b17a9771ffa812269f7ab0bb627f762fbfa101f29e6ac3200"
+    },
+    {
+      "runner": "activity_differential",
+      "exit": 0,
+      "sha256": "16fa382ab55f194a0091f1af740a9fd5f8750b7c281f78e410902780b4198993"
+    },
+    {
+      "runner": "activity_regions_differential",
+      "exit": 0,
+      "sha256": "ffac7ca92d25a51593b5305e5eefe237a77ff7dc932009ae87ac5812389ee283"
+    }
+  ]
+}

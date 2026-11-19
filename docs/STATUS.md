@@ -1,3 +1,15 @@
+# Milestone 67 — Single-sample SNP activity posterior and regions — 2026-11-19
+
+Connected bounded SNP evidence through integer PL conversion, default beta-binomial population prior and original reference-maximum gates to activity posterior; a developer pipeline continues through ordinary smoothing and forced region geometry. Discovery uses max(2, requested ploidy). An independently authored relative-prior recurrence avoids a new gamma dependency; finite differential tests establish numerical tolerance, not bit identity or universal compatibility.
+
+14897 numerical profiles match original PLs and zero gates; maximum posterior error is 4.67e-15. Nine composed synthetic profiles, including both BAM/FASTA block layouts, match original region coordinates and flags exactly. Twenty posterior/pipeline invalid-resource cases preserve stdout. Prior SNP evidence, ordinary smoothing and forced-region suites pass, together with 62 unit tests, formatting, strict Clippy and release build. Results and frozen verification are in activity-posterior-results.json and activity-posterior-verification.json; no full-command audit is claimed.
+
+Scope: single sample, default SNP prior, unit alternate weighting, no indel/soft-clip adjacency, effective ploidy 2..8, batch ordinary states and forced completion. General caller filters, read-derived HQ metadata, multi-sample/non-default priors, streaming, assembly and genotyping remain missing. Outputs are activity-region evidence, not variant calls. No external genomic data or runtime dependency added; Apache-2.0/MIT provenance and notices retained.
+
+Private main checked at 238db06. Publication preserves its history, checks exact tree identity and uses an expected-head fast-forward update without force. Existing BAI/CSI behavior is unchanged. See ACTIVITY-POSTERIOR.md for the concrete interface and limitations.
+
+---
+
 # Milestone 66 — BAM/reference SNP likelihood evidence — 2026-11-19
 
 Added bounded preassembly reference-vs-any SNP likelihood evidence and a reproducible synthetic BAM + FASTA -> native Pileup -> likelihood path. The independent original-JAR adapter reads the same BAM/reference and calls original ReferenceConfidenceModel. Outputs are genotype log10 likelihoods and accepted depths, not activity probabilities or variant calls. PL conversion, original genotyping priors/posterior and read-derived HQ metadata remain missing, so this stage is not connected directly to activity smoothing.

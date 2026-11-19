@@ -38,3 +38,6 @@ HQ-soft-clip activity propagation references pinned Apache-2.0 GATK sources in d
 
 
 SNP reference-vs-any evidence research targets pinned Apache-2.0 GATK sources in docs/activity-evidence-source.json. Rust, synthetic BAM/reference fixtures and the original-JAR adapter are independently authored; original license and notices remain retained.
+
+
+Single-sample activity posterior research references pinned Apache-2.0 GATK and MIT HTSJDK sources in docs/activity-posterior-source.json. The HTSJDK GenotypeBuilder and GenotypeLikelihoods 2012 Broad Institute MIT header is retained in docs/third-party-notices/HTSJDK-5.0.0-AbstractVCFCodec-LICENSE.txt. Rust recurrence, test adapters and synthetic inputs are independently authored; no new upstream implementation is copied or linked into Rust.

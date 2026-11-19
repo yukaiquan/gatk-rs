@@ -159,3 +159,8 @@ Sorted-sample selection: run select_samples_differential.py (32 plain/BGZF compa
 ## SNP evidence (milestone 66)
 
 Run `python3 scripts/activity_evidence_differential.py` for original-JAR numerical comparisons and synthetic BAM/FASTA-to-evidence validation. See docs/ACTIVITY-EVIDENCE.md for restricted SNP domain, numerical tolerance and missing posterior/caller stages.
+
+
+## SNP activity posterior (milestone 67)
+
+Run `python3 scripts/activity_posterior_differential.py` for PL/posterior and composed SNP/BAM-to-region tests. It regenerates the previous synthetic BAM/FASTA evidence fixtures. See docs/ACTIVITY-POSTERIOR.md for restricted scope and numerical/resource bounds.

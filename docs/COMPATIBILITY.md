@@ -579,3 +579,8 @@ Supplied ordinary and numeric HIGH_QUALITY_SOFT_CLIPS states now share a bounded
 ## SNP evidence checkpoint (milestone 66)
 
 The new activity_evidence library computes bounded preassembly SNP-only reference-vs-any genotype log10 likelihoods. Synthetic native BAM/FASTA/Pileup evidence matches original ReferenceConfidenceModel; no activity posterior, HQ inference or caller command is implemented. CIGAR/event exclusion is a caller precondition. See ACTIVITY-EVIDENCE.md for domain, numeric tolerance and missing steps.
+
+
+## SNP activity posterior checkpoint (milestone 67)
+
+Single-sample default-prior SNP likelihoods now pass through HTSJDK-compatible PL rounding and original-style reference-maximum gates to a bounded activity posterior. The developer example connects this to ordinary smoothing and forced regions, including a synthetic BAM/FASTA validation path. No caller command, multi-sample/non-default priors, indels, read-derived HQ or streaming region readiness is provided. See ACTIVITY-POSTERIOR.md for numeric bounds, tolerance and preconditions.

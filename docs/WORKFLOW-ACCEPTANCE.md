@@ -74,3 +74,8 @@ Milestone 65 supplies HQ-soft-clip metadata propagation through smoothing and fo
 ## Milestone 66: read-derived likelihood substage
 
 Synthetic BAM + FASTA -> native Pileup -> SNP-only genotype likelihoods is differentially verified against original GATK 4.7.0.0. These are likelihoods, not activity probabilities. PL conversion and original genotyping priors/posterior remain necessary before connecting this evidence to existing smoothing and forced regions. Full user variant-calling workflows are still incomplete. See ACTIVITY-EVIDENCE.md.
+
+
+## Milestone 67: SNP evidence to activity regions
+
+The restricted single-sample SNP evidence path now includes PL conversion, default-prior activity posterior, ordinary smoothing and forced regions, tested through original component composition on synthetic data including BAM/FASTA. This supersedes the milestone-66 posterior gap within that domain. Full caller read filtering, multi-sample/indel/HQ handling, streaming, assembly and genotyping remain missing. Results are activity evidence, not called variants; see ACTIVITY-POSTERIOR.md.
