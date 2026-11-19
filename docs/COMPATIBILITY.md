@@ -717,3 +717,7 @@ Milestone 103 validates reference-identical reads shared across overlapping padd
 ranges of two quiet requests. Physical index chunk repetition is distinguished
 from genuine record multiplicity; nonreference sharing and changed ownership
 remain refused. Defaults unchanged; see [scope](SHARED-DOMAINS.md).
+
+### Milestone 104: shared SNP admission (test path only)
+
+One shared SNP locus is admitted under an explicit ignored-test option only when uniquely owned and removed before assembly from all nonowner active padded regions. Original full-command target fields and intermediate evidence are compared; remaining shared-variant and general interval cases are not established. [Evidence and limits](SHARED-SNP.md). This is not a newly supported public GATK command.

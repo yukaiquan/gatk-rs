@@ -71,3 +71,9 @@ General gate 4 remains blocked: shared cross-break evidence, overlapping padding
 An explicit test option admits overlapping padded evidence and reference-identical shared reads for two quiet requests. It preserves distinct physical records, merges repeated physical query chunks and compares joint/separate evidence and target fields against stock GATK. An index omitting a shared record fails full-scan auditing. [Scope](SHARED-DOMAINS.md).
 
 General gate 4 remains blocked: shared nonreference evidence, ownership changes, external candidate semantics, general intervals and scalable integrity remain unsupported. Duplicate QNAMEs still fail explicitly rather than being collapsed. Defaults and public commands remain unchanged.
+
+## Milestone 104 update: one shared SNP locus
+
+An explicit test option admits one shared SNP locus only with unique ownership and pre-assembly clipping outside all nonowner active padded spans. Joint/separate scan/BAI/CSI comparisons include both directions, actual attachments, clipping, candidates and target fields. [Scope](SHARED-SNP.md).
+
+General gate 4 remains blocked: shared indels, multiple shared loci, events within foreign active padding, zero-active-domain output, general interval semantics and scalable integrity remain unsupported. No default or public command changes.

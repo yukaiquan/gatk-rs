@@ -1,0 +1,297 @@
+{
+  "stage": 104,
+  "baseline": "a3b4cd4699910b48290e47975b25224d4b50a766",
+  "bounded_shared_snp_subgate_passed": true,
+  "general_interval_release_gate_passed": false,
+  "complete_original_comparisons": 44,
+  "native_mode_checks": 88,
+  "boundary_refusals": 56,
+  "option_guard_refusals": 12,
+  "empty_domain_refusals": 8,
+  "separate_original_boundary_observations": 12,
+  "separate_original_inactive_observations": 4,
+  "target_field_differences_in_admitted_cases": 0,
+  "stock_original_attachments_compared": true,
+  "pre_assembly_clipping_verified": true,
+  "joint_separate_regional_evidence_compared": true,
+  "mandatory_full_scan_audit": true,
+  "no_speedup_claim": true,
+  "public_command_enabled": false,
+  "test_counts": {
+    "all-tests": {
+      "passed": 198,
+      "ignored": 5
+    },
+    "examples": {
+      "passed": 65,
+      "ignored": 0
+    }
+  },
+  "historical_regression": {
+    "stage": 104,
+    "preceding_stages": {
+      "stage": 103,
+      "preceding_stages": {
+        "stage": 102,
+        "preceding_stages": {
+          "stage": 101,
+          "preceding_stages": {
+            "stage": 100,
+            "preceding_stages": {
+              "stage": 99,
+              "stage98_complete_positive_commands": 6,
+              "stage98_original_negative_commands": 6,
+              "stage98_native_negative_checks": 14,
+              "stage98_clipping_checks": 12,
+              "stage98_component_clipping_checks": 24,
+              "stage98_component_refusals": 8,
+              "preceding_stages": {
+                "stage": 98,
+                "stage97_positive_commands": 6,
+                "stage97_negative_original_commands": 10,
+                "stage97_native_negative_checks": 18,
+                "stage97_clipping_checks": 12,
+                "stage97_activity_loci": 3000,
+                "preceding_stages": {
+                  "stage": 97,
+                  "previous_stage96_positive_commands": 8,
+                  "previous_stage96_negative_original_commands": 6,
+                  "previous_stage96_native_negative_checks": 14,
+                  "previous_stage96_clipping_checks": 16,
+                  "previous_stage96_activity_loci": 4000,
+                  "preceding_three_stages": {
+                    "stage": 96,
+                    "prior_profiles": [
+                      26,
+                      8,
+                      9
+                    ],
+                    "complete_original_commands": 86,
+                    "prior_clipping_checks": 40,
+                    "prior93_direct_trimmer_cases": 34,
+                    "prior93_window_trace_commands": 6,
+                    "prior93_corruption_guards": 2,
+                    "all_positive_fields_and_admissions_unchanged": true,
+                    "all_negative_refusals_and_output_protection_unchanged": true,
+                    "historical_reports_restored": true
+                  },
+                  "all_comparisons_unchanged": true,
+                  "historical_reports_restored": true
+                },
+                "all_comparisons_unchanged": true,
+                "historical_reports_restored": true
+              },
+              "all_comparisons_unchanged": true,
+              "historical_reports_restored": true
+            },
+            "stage99_complete_comparisons": 36,
+            "stage99_partial_observations": 8,
+            "stage99_index_refusals": 20,
+            "all_comparisons_unchanged": true,
+            "historical_reports_restored": true
+          },
+          "stage100_complete_comparisons": 48,
+          "stage100_interval_observations": 8,
+          "stage100_refusals": 72,
+          "all_comparisons_unchanged": true,
+          "historical_reports_restored": true
+        },
+        "stage101_complete_comparisons": 28,
+        "stage101_refusals": 50,
+        "all_comparisons_unchanged": true,
+        "historical_reports_restored": true
+      },
+      "stage102_complete_comparisons": 56,
+      "stage102_refusals": 60,
+      "all_comparisons_unchanged": true,
+      "historical_reports_restored": true
+    },
+    "stage103_complete_comparisons": 44,
+    "stage103_refusals": 50,
+    "all_comparisons_unchanged": true,
+    "historical_reports_restored": true
+  },
+  "synthetic_input_hashes": [
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/bai/reads.bam",
+      "sha256": "accb9c00cccf141f1d319115ac8fff7e68eea2a23232dcfd9b7cb265c5c7dfcb"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/bai/reads.bam.bai",
+      "sha256": "cc2183a122741cd81de11df6b243067bb18adb482a5c20f0062ac942e4ca8bd5"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/bai/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/bai/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/bai/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/csi/reads.bam",
+      "sha256": "accb9c00cccf141f1d319115ac8fff7e68eea2a23232dcfd9b7cb265c5c7dfcb"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/csi/reads.bam.csi",
+      "sha256": "f49c86e1cc10b3854250685dd66173d072315c2775b553613563eb95b619c125"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/csi/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/csi/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/shared-snp/right_shared_snp/csi/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/bai/reads.bam",
+      "sha256": "b35d5864019971c5cd5f8467a9f04d394b2002e803508a640b2ee0de9f27d9e2"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/bai/reads.bam.bai",
+      "sha256": "9d8859cb1c2841615616f9da06bc675ad14bc64333ccd9402a5e238347d6061f"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/bai/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/bai/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/bai/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/csi/reads.bam",
+      "sha256": "b35d5864019971c5cd5f8467a9f04d394b2002e803508a640b2ee0de9f27d9e2"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/csi/reads.bam.csi",
+      "sha256": "ff86dc5a3650f6e3d297602b76c41375e5da164494043d700820befae4cb0fe2"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/csi/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/csi/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_delete/csi/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/bai/reads.bam",
+      "sha256": "f55bedb05fffbfcdc1ff483c2902fab9cebdd1d656a99843ddf0be8dff6b8323"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/bai/reads.bam.bai",
+      "sha256": "c7792ff422fb0b720d8b62ec21f754560d740ba3a2595ab0a019b649b7355869"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/bai/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/bai/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/bai/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/csi/reads.bam",
+      "sha256": "f55bedb05fffbfcdc1ff483c2902fab9cebdd1d656a99843ddf0be8dff6b8323"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/csi/reads.bam.csi",
+      "sha256": "b6408e50830bd141aaeece9fd5a8b933e20e212c55564cc446ee3f65624994b3"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/csi/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/csi/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/shared-snp/shared_snp_insert/csi/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/bai/reads.bam",
+      "sha256": "bfe531dad4f917a0f1185439d0871888232f7ddbdd4d4a81a375c7aa2952ec40"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/bai/reads.bam.bai",
+      "sha256": "cc2183a122741cd81de11df6b243067bb18adb482a5c20f0062ac942e4ca8bd5"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/bai/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/bai/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/bai/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/csi/reads.bam",
+      "sha256": "bfe531dad4f917a0f1185439d0871888232f7ddbdd4d4a81a375c7aa2952ec40"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/csi/reads.bam.csi",
+      "sha256": "f49c86e1cc10b3854250685dd66173d072315c2775b553613563eb95b619c125"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/csi/ref.fa",
+      "sha256": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/csi/ref.fa.fai",
+      "sha256": "6d20f029d34c9ad420903e3b31fead6f6511d4b12b7f7beffef73702ff70eebe"
+    },
+    {
+      "path": "tests/work/shared-snp-inactive/one_event/csi/ref.dict",
+      "sha256": "7c0bec9cb5f478cd0e9eddd0a5a70553851d44572267cfd45383568ef65219d0"
+    }
+  ],
+  "sha256": {
+    "NOTICE": "86e6b0a22624c8a38a97bc0e4a0ef9c8fe42465d63a08661bf370d753870de99",
+    "docs/CALLER-RELEASE-GATES.md": "961e24dc4343015f94d6980a41dd87f53c4758ac398b86425bcfb3eb181dc09d",
+    "docs/SHARED-SNP.md": "345b55b5c52d48d67aec980535d3feca725105974e54e364cc38c15d12861335",
+    "docs/shared-snp-boundaries.json": "7ee72917d7b035ce4deb1156a85caf060b08b5d72f1a4e34f5f25f0cafa60322",
+    "docs/shared-snp-evidence.json": "53a8bb0d41f0d8898f091c5b192d66f3c7238ef9a30a91a3fcd7a28528b9874f",
+    "docs/shared-snp-inactive.json": "f205a899b50ce9fe3fd12576eafd9fc26036c8c810740afd5f01a57f617f96cb",
+    "docs/shared-snp-options.json": "652a61d071efa57220f85013f4e902670b788c49bb27fde4a589b5adbd49cbb3",
+    "docs/shared-snp-regression.json": "60aad8b3c55876ec227c61499d4cbdd505fc37775e53b24df7cad7a2c08c325c",
+    "docs/shared-snp-results.json": "a61094d72e58256309af4634a90fac17ab49002e30f2a8bad6f697d8135a961d",
+    "docs/shared-snp-source.json": "afb9f66287e8850b3fd144e7df57c80c0cdb8e4a703d52d91aa4ff48a1b7d9ba",
+    "scripts/shared_snp_audit.py": "5bc06a0436cc308467645abc1d2a4507ee52b1d29d5106bb9c9382537286668b",
+    "scripts/shared_snp_boundaries.py": "6c1a797a0ebe24439dcdddd67dd195c39122f782c5bf460ae2d1f09b09c095ed",
+    "scripts/shared_snp_evidence.py": "f162dc7fe4af00b17868be4fa3d36aad26df388c467128d4d04f8e0da04e948a",
+    "scripts/shared_snp_inactive.py": "e213a7e6b655ef095e7149dc370a4272dba471f02039051752091b71e4cd4606",
+    "scripts/shared_snp_options.py": "740274ededb2838f04799514dd4e2ebf0b1a33404d15d45590976a8684b6c458",
+    "scripts/shared_snp_regression.py": "94fde746f04fdf7c60cd56976c9a900f0b7cbf0274e58f43337547b5bcfe4a43",
+    "scripts/shared_snp_sources.py": "89d2a813b24a407e48bc7342ebb1e201435b96a0f994f6a3aa195e98ee478c1d",
+    "scripts/shared_snp_verify.py": "240cc2b869d43cee1602385d1eb5dcae2c30d740410bf4d95369d1851a198511",
+    "tests/bam_ownership_audit.rs": "9700f946f486738a466787fe828c29c32d0eda6e17d9e382ce1b838e7eababf0"
+  }
+}

@@ -237,6 +237,12 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             return Err("shared-domain audit requires disconnected and padded-read options".into());
         }
     };
+    let shared_snp = match std::env::var("GATK_RS_OWNERSHIP_SHARED_SNP").as_deref() {
+        Ok("1") if shared_domains => true,
+        Err(std::env::VarError::NotPresent) => false,
+        _ => return Err("shared SNP audit requires shared-domain option".into()),
+    };
+    let mut shared_snp_events = Vec::new();
     let evidence_domains: Vec<_> = domains
         .iter()
         .map(|&(a, z)| {
@@ -390,16 +396,37 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             }
         }
         // This manifest checks completeness only; it never seeds candidate assembly.
-        for e in mixed_haplotype_events(
+        let read_events = mixed_haplotype_events(
             &name,
             r.position as u32 + 1,
             &bases[r.position as usize..r.alignment_end() as usize],
             &r.bases,
-        )? {
+        )?;
+        let external = read_events
+            .iter()
+            .any(|e| !domains.iter().any(|&(a, z)| e.start >= a && e.end <= z));
+        let eligible_shared_snp = shared_snp && (shared_evidence || external);
+        if eligible_shared_snp && !read_events.is_empty() {
+            if read_events.len() != 1
+                || read_events[0].reference.len() != 1
+                || read_events[0].alternate.len() != 1
+            {
+                return Err(
+                    "shared SNP audit requires exactly one SNP per shared or external read".into(),
+                );
+            }
+            shared_snp_events.push((read_events[0].start, read_events[0].end, external));
+        }
+        for e in read_events {
+            if eligible_shared_snp && external {
+                // Defer admission until activity is known. This event must be outside
+                // every active padded region, so clipping removes it before assembly.
+                continue;
+            }
             if padded_reads && !domains.iter().any(|&(a, z)| e.start >= a && e.end <= z) {
                 return Err("out-of-domain event in padded evidence remains unsupported".into());
             }
-            if shared_domains && shared_evidence {
+            if shared_domains && shared_evidence && !eligible_shared_snp {
                 return Err("nonreference shared evidence remains unsupported".into());
             }
             if e.reference.len() != e.alternate.len() && r.cigar.len() == 3 {
@@ -466,6 +493,27 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     let active: Vec<_> = regions.iter().filter(|r| r.active).collect();
     if active.is_empty() || active.len() > 2 {
         return Err("require one or two active regions".into());
+    }
+    if shared_snp_events
+        .iter()
+        .map(|&(start, end, _)| (start, end))
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+        > 1
+    {
+        return Err("shared SNP audit supports one shared event locus".into());
+    }
+    for &(start, end, external) in &shared_snp_events {
+        let owner = if external {
+            None
+        } else {
+            Some(event_ownership::owner(start, end, &regions)?)
+        };
+        for (id, region) in regions.iter().enumerate().filter(|(_, r)| r.active) {
+            if Some(id) != owner && start <= region.padded_end && end >= region.padded_start {
+                return Err("shared SNP intersects foreign active padding".into());
+            }
+        }
     }
     for &(raw, normalized, end) in &normalized_gaps {
         let a = event_ownership::owner(raw, raw, &regions);

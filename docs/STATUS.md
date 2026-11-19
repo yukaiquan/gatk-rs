@@ -1,4 +1,12 @@
-# Current status — Milestone 103 — 2026-11-19
+# Current status — Milestone 104 — 2026-11-19
+
+**This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement.** Defaults and public commands are unchanged.
+
+An explicit ignored-test option admits one shared SNP locus whose event is uniquely owned and clipped outside every nonowner active padded span before assembly. Joint/separate scan/BAI/CSI behavior is compared with fixed original GATK, including both sharing directions and intermediate evidence. Shared indels, multiple shared events/loci, foreign-padding candidates and changed ownership remain refused without output. A standalone zero-active domain also remains unsupported, separately observed against original diagnostics.
+
+Evidence: [scope](SHARED-SNP.md), [complete comparisons](shared-snp-results.json), [clipping and evidence](shared-snp-evidence.json), [refusals](shared-snp-boundaries.json), [option guards](shared-snp-options.json), [historical regression](shared-snp-regression.json), [verification](shared-snp-verification.json), [source and licenses](shared-snp-source.json). See [release gates](CALLER-RELEASE-GATES.md).
+
+# Milestone 103 snapshot — 2026-11-19
 
 **This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Defaults are unchanged.
 
