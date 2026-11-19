@@ -117,7 +117,7 @@ for name in ['repeat_shift','outside_evidence']:
   for model in ['CONSERVATIVE','NONE']:
    p,out,tr=call(folder,model,access,['chr1:385-736'],'negative-'+access+'-'+model);assert p.returncode,p.stderr
    if name=='outside_evidence':assert 'must contain every retained read completely' in p.stderr,p.stderr
-   else:assert 'owner' in p.stderr or 'normaliz' in p.stderr,p.stderr
+   else:assert p.stderr.split('Err` value: ')[-1].split('\n')[0]=='"unresolved boundary insertion: original EventMap omits it"',p.stderr
    negative.append(dict(case=name,model=model,index=access,no_output_or_trace=True,reason=p.stderr.split('Err` value: ')[-1].split('\n')[0]))
 # Independent original interval calls are observations, never assumed equivalent to a merged invocation.
 folder=W/'insertion'/'bai'

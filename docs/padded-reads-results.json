@@ -1,0 +1,6642 @@
+{
+  "stage": 101,
+  "profiles": [
+    {
+      "case": "left_cross",
+      "index": "bai",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "left_cross",
+      "index": "bai",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "left_cross",
+      "index": "csi",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "left_cross",
+      "index": "csi",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "right_cross",
+      "index": "bai",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "right_cross",
+      "index": "bai",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "right_cross",
+      "index": "csi",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "right_cross",
+      "index": "csi",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "both_cross",
+      "index": "bai",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "both_cross",
+      "index": "bai",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "both_cross",
+      "index": "csi",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "both_cross",
+      "index": "csi",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "padded_only",
+      "index": "bai",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "left_external",
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019",
+            "right_external"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "left_external",
+          "1"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "right_external",
+          "3"
+        ],
+        [
+          "OUTSIDE",
+          "1",
+          "left_external"
+        ],
+        [
+          "OUTSIDE",
+          "3",
+          "right_external"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "padded_only",
+      "index": "bai",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "left_external",
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019",
+            "right_external"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "left_external",
+          "1"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "right_external",
+          "3"
+        ],
+        [
+          "OUTSIDE",
+          "1",
+          "left_external"
+        ],
+        [
+          "OUTSIDE",
+          "3",
+          "right_external"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "padded_only",
+      "index": "csi",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "left_external",
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019",
+            "right_external"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "left_external",
+          "1"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "right_external",
+          "3"
+        ],
+        [
+          "OUTSIDE",
+          "1",
+          "left_external"
+        ],
+        [
+          "OUTSIDE",
+          "3",
+          "right_external"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "padded_only",
+      "index": "csi",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "left_external",
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019",
+            "right_external"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "left_external",
+          "1"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "right_external",
+          "3"
+        ],
+        [
+          "OUTSIDE",
+          "1",
+          "left_external"
+        ],
+        [
+          "OUTSIDE",
+          "3",
+          "right_external"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "unrelated",
+      "index": "bai",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "EXCLUDE",
+          "far_left",
+          "outside_padded_shard"
+        ],
+        [
+          "EXCLUDE",
+          "far_right",
+          "outside_padded_shard"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "unrelated",
+      "index": "bai",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "EXCLUDE",
+          "far_left",
+          "outside_padded_shard"
+        ],
+        [
+          "EXCLUDE",
+          "far_right",
+          "outside_padded_shard"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "unrelated",
+      "index": "csi",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "EXCLUDE",
+          "far_left",
+          "outside_padded_shard"
+        ],
+        [
+          "EXCLUDE",
+          "far_right",
+          "outside_padded_shard"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "unrelated",
+      "index": "csi",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "EXCLUDE",
+          "far_left",
+          "outside_padded_shard"
+        ],
+        [
+          "EXCLUDE",
+          "far_right",
+          "outside_padded_shard"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "shard_unused",
+      "index": "bai",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "shard_left",
+          "no_active_padding"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "shard_right",
+          "no_active_padding"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "shard_unused",
+      "index": "bai",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "shard_left",
+          "no_active_padding"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "shard_right",
+          "no_active_padding"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "shard_unused",
+      "index": "csi",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "shard_left",
+          "no_active_padding"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "shard_right",
+          "no_active_padding"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "shard_unused",
+      "index": "csi",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "shard_left",
+          "no_active_padding"
+        ],
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "shard_right",
+          "no_active_padding"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "flagged_duplicate",
+      "index": "bai",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "flagged_duplicate",
+      "index": "bai",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "flagged_duplicate",
+      "index": "csi",
+      "configuration": "default",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "344,0,345",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "387,0,387",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    },
+    {
+      "case": "flagged_duplicate",
+      "index": "csi",
+      "configuration": "controlled",
+      "cores": [
+        [
+          408,
+          493
+        ],
+        [
+          614,
+          688
+        ]
+      ],
+      "details": [
+        {
+          "core": [
+            "408",
+            "493"
+          ],
+          "padded": [
+            "308",
+            "593"
+          ],
+          "window": [
+            375,
+            525
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        },
+        {
+          "core": [
+            "614",
+            "688"
+          ],
+          "padded": [
+            "514",
+            "788"
+          ],
+          "window": [
+            631,
+            671
+          ],
+          "attached_names": [
+            "r000",
+            "r001",
+            "r002",
+            "r003",
+            "r004",
+            "r005",
+            "r006",
+            "r007",
+            "r008",
+            "r009",
+            "r010",
+            "r011",
+            "r012",
+            "r013",
+            "r014",
+            "r015",
+            "r016",
+            "r017",
+            "r018",
+            "r019"
+          ],
+          "candidates_exact": true,
+          "prepared_reads_exact": true,
+          "component_attachment_exact": true,
+          "original_attached_names_exact": true
+        }
+      ],
+      "selection": [
+        [
+          "SELECT",
+          "r000",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r001",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r002",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r003",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r004",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r005",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r006",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r007",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r008",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r009",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r010",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r011",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r012",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r013",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r014",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r015",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r016",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r017",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r018",
+          "1,3"
+        ],
+        [
+          "SELECT",
+          "r019",
+          "1,3"
+        ]
+      ],
+      "target_fields_exact": true,
+      "scan_index_trace_exact": true,
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "390,0,390",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "651",
+            "C",
+            "G"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "388,0,388",
+            "GQ": "99",
+            "AD": "10,10"
+          }
+        }
+      ]
+    }
+  ],
+  "public_command_enabled": false
+}

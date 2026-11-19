@@ -200,6 +200,23 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     let (domain_start, domain_end) = (*domain_start as u32, *domain_end as u32);
     let domain_len = (domain_end - domain_start + 1) as usize;
     let partial_domain = domain_start != 1 || domain_end != len;
+    let padded_reads = match std::env::var("GATK_RS_OWNERSHIP_PADDED_READS").as_deref() {
+        Ok("1") if quiet_interval => true,
+        Err(std::env::VarError::NotPresent) => false,
+        _ => return Err("padded-read audit requires explicit quiet-interval option".into()),
+    };
+    let (evidence_start, evidence_end) = if padded_reads {
+        (
+            domain_start.saturating_sub(100).max(1),
+            domain_end.saturating_add(100).min(len),
+        )
+    } else {
+        (domain_start, domain_end)
+    };
+    let evidence_query = interval::IntervalSet::new(vec![interval::Interval::parse(&format!(
+        "{name}:{evidence_start}-{evidence_end}"
+    ))?]);
+    let mut selections = Vec::new();
     let indexed = match std::env::var("GATK_RS_OWNERSHIP_INDEXED").as_deref() {
         Ok("1") => true,
         Err(std::env::VarError::NotPresent) => false,
@@ -210,7 +227,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         let index = bam_index::BamIndex::adjacent(Path::new(&args[0]), bam.references.len())?;
         let header_end = bam.reader.virtual_position();
         let mut bytes = 0usize;
-        index.visit(&mut bam, &regions_query, |r| {
+        index.visit(&mut bam, &evidence_query, |r| {
             bytes = bytes.saturating_add(r.bases.len() + r.qualities.len() + r.cigar.len() * 8);
             if queried.len() >= 1024 || bytes > 8 * 1024 * 1024 {
                 return Err("indexed caller record budget".into());
@@ -233,8 +250,8 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         if indexed
             && r.reference == 0
             && r.position >= 0
-            && r.position < domain_end as i32
-            && r.alignment_end() >= domain_start as i32
+            && r.position < evidence_end as i32
+            && r.alignment_end() >= evidence_start as i32
         {
             if queried.get(query_position) != Some(&r) {
                 return Err("caller BAI/CSI query disagrees with full scan; rebuild index".into());
@@ -270,13 +287,25 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         {
             return Err("unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads".into());
         }
-        if r.position < domain_start as i32 - 1 || r.alignment_end() > domain_end as i32 {
+        if !padded_reads
+            && (r.position < domain_start as i32 - 1 || r.alignment_end() > domain_end as i32)
+        {
             return Err("quiet interval must contain every retained read completely".into());
         }
         if !names.insert(r.read_name.clone()) || r.position < last_position {
             return Err("duplicate read name or unsorted input".into());
         }
         last_position = r.position;
+        if padded_reads
+            && (r.position >= evidence_end as i32 || r.alignment_end() < evidence_start as i32)
+        {
+            selections.push(format!(
+                "EXCLUDE\t{}\toutside_padded_shard\n",
+                String::from_utf8_lossy(&r.read_name)
+            ));
+            continue;
+        }
+
         if records.len() >= 256 {
             return Err("retained read budget 256".into());
         }
@@ -286,6 +315,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             match op {
                 0 => {
                     for j in 0..n as usize {
+                        if rp + j < domain_start as usize - 1 || rp + j >= domain_end as usize {
+                            continue;
+                        }
                         let adjacent = (j == 0 && index > 0)
                             || (j + 1 == n as usize && index + 1 < r.cigar.len());
                         pile[rp + j - (domain_start as usize - 1)].push((
@@ -299,10 +331,12 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
                 }
                 1 => qp += n as usize,
                 2 => {
-                    for p in &mut pile[rp - (domain_start as usize - 1)
-                        ..rp + n as usize - (domain_start as usize - 1)]
-                    {
-                        p.push((true, 30, true));
+                    for coordinate in rp..rp + n as usize {
+                        if coordinate >= domain_start as usize - 1
+                            && coordinate < domain_end as usize
+                        {
+                            pile[coordinate - (domain_start as usize - 1)].push((true, 30, true));
+                        }
                     }
                     rp += n as usize;
                 }
@@ -316,6 +350,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             &bases[r.position as usize..r.alignment_end() as usize],
             &r.bases,
         )? {
+            if padded_reads && (e.start < domain_start || e.end > domain_end) {
+                return Err("out-of-domain event in padded evidence remains unsupported".into());
+            }
             if e.reference.len() != e.alternate.len() && r.cigar.len() == 3 {
                 normalized_gaps.push((r.position as u32 + r.cigar[0].0, e.start, e.end));
             }
@@ -379,6 +416,36 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         }
     }
     let mut trace = String::new();
+    if padded_reads {
+        trace.push_str(&format!(
+            "EVIDENCE_DOMAIN\t{evidence_start}\t{evidence_end}\n"
+        ));
+        for selection in selections {
+            trace.push_str(&selection);
+        }
+        for r in &records {
+            let ids: Vec<_> = regions
+                .iter()
+                .enumerate()
+                .filter(|(_, region)| {
+                    region.active
+                        && r.position < region.padded_end as i32
+                        && r.alignment_end() >= region.padded_start as i32
+                })
+                .map(|(id, _)| id.to_string())
+                .collect();
+            trace.push_str(&format!(
+                "SELECT\t{}\t{}\n",
+                String::from_utf8_lossy(&r.read_name),
+                if ids.is_empty() {
+                    "no_active_padding".to_owned()
+                } else {
+                    ids.join(",")
+                }
+            ));
+        }
+    }
+
     if partial_domain {
         trace.push_str(&format!(
             "DOMAIN\t{domain_start}\t{domain_end}\tquiet_guard_51\n"

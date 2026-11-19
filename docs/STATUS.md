@@ -1,4 +1,12 @@
-# Current status — Milestone 100 — 2026-11-19
+# Current status — Milestone 101 — 2026-11-19
+
+**This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Defaults are unchanged.
+
+An explicit test-only extension separates requested activity loci from padded read evidence. Crossing reads and external reference flanks can attach to active padding; unrelated reads are explicitly accounted for. The native scan, BAI and CSI paths are checked against complete original GATK interval commands, actual per-region attachment diagnostics, candidates, prepared reads and target VCF fields. General intervals and external variation remain unsupported.
+
+Evidence: [scope](PADDED-READS.md), [complete comparisons](padded-reads-results.json), [refusals](padded-reads-boundaries.json), [historical regression](padded-reads-regression.json), [verification](padded-reads-verification.json), [source and licenses](padded-reads-source.json). The scope document clarifies the actual earlier failure reason of the historical `repeat_shift` fixture and records the new direct ownership-guard test. See [release gates](CALLER-RELEASE-GATES.md).
+
+## Milestone 100 snapshot — 2026-11-19
 
 **This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Production defaults and native BAI/CSI behavior are unchanged.
 

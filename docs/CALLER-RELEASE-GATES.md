@@ -53,3 +53,9 @@ index integrity still require validation before releasing a caller.
 An explicit test-only option computes activity within a contiguous union containing all retained reads and requiring inactive smoothing guards. Whole, single, overlapping and abutting unions pass the bounded dual-configuration BAI/CSI/scan suite. Abutting ranges in one invocation are merged by the default upstream rule; this does not prove separately invoked partition invariance. See [scope and evidence](QUIET-INTERVALS.md).
 
 General gate 4 remains blocked: disconnected domains, truncated/outside evidence, candidate-near endpoints, normalized ownership changes and scalable integrity are not supported. The original-only tight/split/disjoint observations are not native compatibility claims. Default test behavior and public commands remain unchanged.
+
+## Milestone 101 update: external padded evidence
+
+The explicit test path allows crossing reads and external reference-only flanks within a contiguous quiet domain's padded evidence shard. Actual stock-caller attachment names, candidates, prepared reads and target fields are compared across scan/BAI/CSI. Unrelated records are explicitly excluded or marked unassigned; an index omitting a padded external read fails its complete-scan audit. [Scope and limitations](PADDED-READS.md).
+
+General gate 4 remains blocked. Outside-domain events, active endpoint/partition semantics, disconnected requests and scalable integrity are unsupported. This is still an environment-driven test adapter, not a public command or a default change.

@@ -135,3 +135,7 @@ Test-only pysam/HTSlib notices rechecked; see docs/caller-index-source.json.
 Milestone 100: test-only quiet-domain traversal follows pinned GATK interval
 union, activity-locus and padded read-shard semantics. Broad Institute Apache-2.0
 attribution retained; see docs/quiet-interval-source.json. No new dependency.
+
+Milestone 101: test-only padded evidence orchestration follows pinned GATK
+read-shard, region-attachment and genotyping-window semantics. Broad Institute
+Apache-2.0 attribution retained; see docs/padded-reads-source.json. No new dependency.

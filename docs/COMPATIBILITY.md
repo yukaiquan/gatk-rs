@@ -702,3 +702,8 @@ retained evidence and inactive endpoint guards. BAI/CSI and scan comparisons
 cover merged adjacent/overlapping requests; independently partitioned calls and
 general interval semantics remain blocked. Defaults and public commands unchanged.
 See [scope](QUIET-INTERVALS.md) and [release gates](CALLER-RELEASE-GATES.md).
+
+Milestone 101 adds test-only padded external read evidence while computing activity
+only within the quiet contiguous request. Stock GATK attachment diagnostics and
+VCF fields are compared with scan/BAI/CSI. Outside-domain variation and general
+intervals remain blocked; see [scope](PADDED-READS.md). Defaults unchanged.
