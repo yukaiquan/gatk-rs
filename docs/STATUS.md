@@ -1,3 +1,15 @@
+# Milestone 63 — Ordinary activity-probability smoothing — 2026-11-19 (Asia/Singapore)
+
+Added a bounded batch Gaussian/adaptive smoothing library for contiguous Type.NONE activity probabilities. It reproduces original kernel normalization/radius selection, accumulation order, edge truncation without renormalization and unflushed right-tail behavior. Output includes kernel, numeric profile and strict per-position threshold flags; these are not assembly-region intervals. Inputs must already be activity probabilities: read-derived inference and HIGH_QUALITY_SOFT_CLIPS propagation are not implemented.
+
+369 original-JAR/synthetic profiles pass with exact radius/length/flag agreement and maximum absolute numeric difference 6.617444900424222e-24. Twenty-two invalid/resource/no-partial-output cases pass. Coverage includes default and extreme kernels, adaptive/fixed windows, impulses/zeros, interval/contig edges, seeded profiles, neighboring floating thresholds, 100000 states and signed-32-bit coordinate boundaries. All inputs are synthetic; no biological calling claim is made.
+
+All 53 unit tests, formatting, strict Clippy and release build pass. Existing 628-case clipping/capping/PairHMM integration is rerun and frozen source/runner hashes are in activity-verification.json. Binary command source is unchanged and no new full-command audit is claimed. No dependency added; pinned Apache-2.0 provenance and existing notices are retained. See ACTIVITY.md for API, bounds and right-tail semantics.
+
+Private remote was confirmed at 3345062 before work. Publication preserves ancestry, checks local/remote tree identity and uses an expected-head fast-forward update without force. Activity inference, HQ-soft-clip propagation, final region readiness/splitting/extension, assembly and genotyping remain outstanding; no HaplotypeCaller command is exposed.
+
+---
+
 # Milestone 62 — Terminal soft-clipping foundation — 2026-11-19 (Asia/Singapore)
 
 Added bounded mapped terminal soft-to-hard clipping with synchronized base/insertion/deletion quality slicing. The developer probe connects clipping to the existing quality-capping and exact-log PairHMM stages. It handles canonical terminal H/S and retained aligned-edge cores with internal I/D/N/=/X; ambiguous boundary structures, all-soft/empty/unmapped reads and full record/tag rewriting are explicitly unsupported. This adds no GATK command and does not expose HaplotypeCaller.

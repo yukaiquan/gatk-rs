@@ -57,3 +57,7 @@ Milestone 61 integrates the pinned post-PCR MAPQ/minimum-quality stage with the 
 ## Terminal soft-clipping checkpoint (milestone 62)
 
 Milestone 62 connects supported mapped terminal soft-clip removal to quality capping and exact-log PairHMM in a developer probe. Original-read and synthetic-flank comparisons validate this bounded sequence of operations, not full caller preprocessing. PCR/DRAGstr, record/tag handling, active regions, assembly and genotyping remain incomplete.
+
+## Activity smoothing checkpoint (milestone 63)
+
+Milestone 63 adds an independently verified ordinary activity-probability smoothing stage. Inputs are already computed probabilities; no BAM-to-activity inference or region extraction is exposed. Synthetic original-runtime comparisons establish numeric filtering semantics only. HQ-soft-clip propagation, assembly-region partitioning, local assembly and genotyping remain missing.

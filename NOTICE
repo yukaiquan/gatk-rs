@@ -29,3 +29,5 @@ PairHMM likelihood research targets pinned Apache-2.0 GATK 4.7.0.0 sources recor
 Post-PCR quality-capping research reuses the Apache-2.0 GATK sources recorded in docs/caller-quality-source.json. Rust and the original-JAR reflective test adapter are independently authored; original notices remain retained.
 
 Terminal read-clipping research uses pinned Apache-2.0 GATK sources in docs/read-clipping-source.json. Rust and the original-JAR adapter are independently authored; original notices remain retained and genomic input data are not redistributed.
+
+Ordinary activity-probability filtering research targets pinned Apache-2.0 GATK sources listed in docs/activity-source.json. The Rust implementation, synthetic profiles and direct-original-JAR test adapter are independently authored; original notices remain retained.

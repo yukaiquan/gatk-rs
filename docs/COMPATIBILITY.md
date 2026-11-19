@@ -562,3 +562,7 @@ The reusable `caller_quality` module now matches pinned GATK MAPQ capping, minim
 ## Terminal soft-clipping checkpoint (milestone 62)
 
 The `read_clipping` library implements bounded mapped terminal S-to-H removal with synchronized BQ/IQ/DQ slices. Supported CIGAR cores start/end aligned and exclude adjacent gaps/internal clips. Exact fields and downstream capped PairHMM likelihoods are compared to original GATK on both strands. Full record/tag rewriting, arbitrary coordinate clipping and empty/unmapped results remain unsupported. See READ-CLIPPING.md; no public GATK command is added.
+
+## Activity smoothing checkpoint (milestone 63)
+
+The `activity` library now filters contiguous ordinary (Type.NONE) activity probabilities with the pinned Gaussian/adaptive kernel and unflushed-tail semantics. It returns numeric arrays and strict threshold flags, not assembly regions. See ACTIVITY.md for bounds, edge behavior and differences. Read-derived probabilities, HIGH_QUALITY_SOFT_CLIPS propagation, region readiness/splitting/extensions and complete caller integration remain unimplemented.

@@ -1,0 +1,185 @@
+{
+  "baseline": "GATK 4.7.0.0 BandPassActivityProfile Type.NONE unflushed state array; flags are strict threshold comparisons, not assembly regions",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "group": "kernels",
+      "profiles": 126,
+      "numeric_values": 15945,
+      "radii_lengths_flags_exact": true,
+      "max_absolute_error": 6.617444900424222e-24,
+      "input_sha256": "318a7ec3539c7a62e8e20a334636e8ef2753214c849ed6c61d2f37c3b3826887",
+      "pass": true
+    },
+    {
+      "group": "edge_and_tail",
+      "profiles": 36,
+      "numeric_values": 4706,
+      "radii_lengths_flags_exact": true,
+      "max_absolute_error": 0,
+      "input_sha256": "eb974ee0db619b8d7cfa021d36cfe35abc25fc43c218e283767e61c6444570dd",
+      "pass": true
+    },
+    {
+      "group": "seeded",
+      "profiles": 200,
+      "numeric_values": 40396,
+      "radii_lengths_flags_exact": true,
+      "max_absolute_error": 7.174648137343064e-43,
+      "input_sha256": "509ea0e40c4a7bff134bfccb309dfe350671f0c21a5291c239a2b733c10b2253",
+      "pass": true
+    },
+    {
+      "group": "threshold_boundaries",
+      "profiles": 4,
+      "numeric_values": 16,
+      "radii_lengths_flags_exact": true,
+      "max_absolute_error": 0,
+      "input_sha256": "495162648245b9185ce7bcff8c56e596752b09e35b2cb7af7d1b289923d049ec",
+      "pass": true
+    },
+    {
+      "group": "maximum_profiles",
+      "profiles": 3,
+      "numeric_values": 120204,
+      "radii_lengths_flags_exact": true,
+      "max_absolute_error": 0,
+      "input_sha256": "9119a8eebfa09a0d2632a38a074293af7d5cdb4a50cc812f23dd8e2a6ca4c774",
+      "pass": true
+    }
+  ],
+  "safety": [
+    {
+      "case": "negative",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "greater_than_one",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "nan",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "infinity",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "sigma_zero",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "sigma_nan",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "sigma_small",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "sigma_large",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "radius",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "zero_start",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "outside_contig",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "contig_overflow",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "threshold",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "empty",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "input_length",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "work_budget",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "bad_bool",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "columns",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "bytes",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "profile_count",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "output_bytes",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    },
+    {
+      "case": "aggregate_work",
+      "exit": 2,
+      "no_partial_stdout": true,
+      "pass": true
+    }
+  ]
+}

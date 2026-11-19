@@ -152,3 +152,7 @@ No dependency change. Existing pinned Apache-2.0 PairHMMLikelihoodCalculationEng
 ## Terminal soft-clipping checkpoint (milestone 62)
 
 No dependency change. Pinned Apache-2.0 GATK clipping/CIGAR source provenance and hashes are retained in read-clipping-source.json. Rust and the direct-original-JAR adapter are independently authored. Upstream source, Java classes and original genomic inputs are not redistributed; existing original-data license qualifications remain intact.
+
+## Activity smoothing checkpoint (milestone 63)
+
+No dependency added. Pinned Apache-2.0 activity profile and MathUtils source references/hashes are in activity-source.json. Rust and the direct-JAR adapter are independently authored. Tests use synthetic probabilities and the existing ignored reference runtime; no new genomic dataset or copied upstream implementation is redistributed.

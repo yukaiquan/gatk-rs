@@ -1,0 +1,22 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/activityprofile/ActivityProfile.java",
+    "sha256": "d6bae288ef8bbdbc1212bbb909e91eaeaf3f3718242758c205adfd68d4d5288a",
+    "license": "Apache-2.0; retained GATK license"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/activityprofile/ActivityProfileState.java",
+    "sha256": "ec107fc4729ea5a0bbce17eadeb2081399a9dff97ed57e22d444c327dd35da66",
+    "license": "Apache-2.0; retained GATK license"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/activityprofile/BandPassActivityProfile.java",
+    "sha256": "572cf74f811fc72dde21cefb3d83569c1608a23b9ffd4d5833efd6f8590dbfc4",
+    "license": "Apache-2.0; retained GATK license"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/MathUtils.java",
+    "sha256": "e93929598f62079ff761945450d1d43524e4870e6b612ddaed1469323b0d93c3",
+    "license": "Apache-2.0; GATK repository LICENSE retained"
+  }
+]
