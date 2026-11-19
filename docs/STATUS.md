@@ -1,3 +1,15 @@
+# Milestone 83 — Partial-region paired VCF — 2026-11-19
+
+Added separate `--paired-partial` for complete single-M pairs that both intersect the explicit interval and remain overlapping after clipping. The admitted adapter-free domain uses either both TLEN zero or consistent forward-left/reverse-right outer-span TLEN. Original primary metadata verifies mate identity before clipping; retained reads are clipped, sorted using the pinned mapped-coordinate comparator and then overlap-adjusted/capped. Per-mate clipped lengths remain distinct. Outside/filtered/orphan/disjoint/too-short mates and adapter-dependent metadata reject. Default and prior explicit modes remain unchanged.
+
+Eight synthetic prepared-quality/component-VCF profiles match original methods, including clipped-position ties with actual order changes, conflicts, contained/overhanging mates, zero/consistent TLEN and cross-block BAM. Sixteen BAI/CSI comparisons match full scan. Seven domain/late-corruption plus four index failures suppress output; valid BAI and CSI also preserve outside-mate rejection after successful audit. Existing six exact-span paired profiles/twelve index checks and eight unpaired indel profiles/sixteen index checks pass. All 84 default unit tests, 22 example tests, formatting, strict Clippy and release build pass. A new regression verifies refreshed BAM layout caches after clipping; cached reference/read lengths now track changed CIGAR/bases correctly. See BAM-PARTIAL-PAIRED-VCF.md and verification.
+
+Pinned finalizeRegion source establishes clip-before-sort-before-overlap ordering and original singleton handling. This composition deliberately uses explicit intervals and RG identity isolation, rejects incomplete selected pairs and does not implement full finalization, general adapter clipping or complete HaplotypeCaller. All new inputs are synthetic, no runtime dependency added, and Apache-2.0 source hashes/notices are retained.
+
+Publish only against unchanged private main 542bee4, preserving ancestry and exact tested tree via expected-head fast-forward without force.
+
+---
+
 # Milestone 82 — Opt-in exact-span paired VCF — 2026-11-19
 
 Connected strict per-RG/QNAME identity, original-verified overlap quality adjustment and the existing experimental BAM-to-VCF path under `--paired-overlap`. Both selected mates must be complete, single-M, same-contig and exactly span the explicit region. Global primary identity checks precede selected-pair completeness; orphan/filtered/outside/partial mates reject. Equal bases cap at Q20, conflicts become Q0, followed by existing quality capping and per-read EXACT likelihoods. Default nonpaired behavior is unchanged; partial modes cannot combine. A paired-evidence developer option exposes prepared arrays for independent comparison.

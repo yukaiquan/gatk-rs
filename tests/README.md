@@ -221,3 +221,5 @@ Run `python3 scripts/fragment_quality_differential.py` for 930 original Fragment
 Run `python3 scripts/bam_fragments_differential.py` for per-RG original fragment classification, a raw-original cross-RG counterexample, BAI/CSI equivalence and strict-guard failures. See docs/BAM-FRAGMENTS.md for intentional differences.
 
 Run `python3 scripts/bam_paired_vcf_differential.py` for original prepared pair qualities, component VCF fields, index equality, mate/selection failures and empty-output checks.
+
+Run `python3 scripts/bam_partial_paired_vcf_differential.py` for original clip-sort-overlap quality ordering, field comparison, BAI/CSI equality and rejected incomplete/adapter-dependent pairs.

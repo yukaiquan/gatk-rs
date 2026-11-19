@@ -86,3 +86,6 @@ Milestone 81 fragment identification references pinned Broad Institute GATK Frag
 
 
 Milestone 82 paired VCF integration reuses the pinned GATK Apache-2.0 fragment collection/quality/capping provenance and existing notices. New orchestration and synthetic tests add no runtime dependency or external dataset. See docs/bam-paired-vcf-source.json; original Java sources/JAR remain excluded from redistribution.
+
+
+Milestone 83 ordering research references pinned GATK AssemblyBasedCallerUtils.java and ReadCoordinateComparator.java under the retained Apache-2.0 license, alongside previous clipping/fragment provenance. Source hashes and bounded-policy differences are in docs/bam-partial-paired-vcf-source.json. New orchestration/synthetic fixtures add no runtime dependency; original sources/JAR remain excluded from redistribution.

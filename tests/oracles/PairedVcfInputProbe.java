@@ -6,6 +6,7 @@ import htsjdk.samtools.*;
 import htsjdk.samtools.reference.*;
 import org.broadinstitute.hellbender.utils.read.*;
 import org.broadinstitute.hellbender.utils.fragments.*;
+import org.broadinstitute.hellbender.utils.clipping.ReadClipper;
 import org.broadinstitute.hellbender.tools.walkers.haplotypecaller.PairHMMLikelihoodCalculationEngine;
 /** Independent HTSJDK BAM/FASTA decode and original ReadUtils/default quality capping. */
 public final class PairedVcfInputProbe {
@@ -20,9 +21,18 @@ public final class PairedVcfInputProbe {
    List<GATKRead> retained=new ArrayList<>();Map<String,List<GATKRead>> groups=new LinkedHashMap<>();
    for(SAMRecord rec:reader){
     if(rec.getReadUnmappedFlag() || rec.isSecondaryAlignment() || rec.getSupplementaryAlignmentFlag() || rec.getReadFailsVendorQualityCheckFlag() || rec.getDuplicateReadFlag() || !rec.getReferenceName().equals(contig) || rec.getAlignmentEnd()<start || rec.getAlignmentStart()>end || rec.getMappingQuality()<20 || rec.getMappingQuality()==255)continue;
-    if(!rec.getReadPairedFlag() || rec.getAlignmentStart()!=start || rec.getAlignmentEnd()!=end)throw new IllegalArgumentException("outside paired adapter domain");
-    GATKRead read=new SAMRecordToGATKReadAdapter(rec);retained.add(read);groups.computeIfAbsent(read.getReadGroup(),x->new ArrayList<>()).add(read);
+    if(!rec.getReadPairedFlag() || (args.length==6 && (rec.getAlignmentStart()!=start || rec.getAlignmentEnd()!=end)))throw new IllegalArgumentException("outside paired adapter domain");
+    GATKRead read=new SAMRecordToGATKReadAdapter(rec);
+    if(args.length==7) {
+     read=ReadClipper.hardClipLowQualEnds(ReadClipper.hardClipSoftClippedBases(read),(byte)17);
+     GATKRead adapter=ReadClipper.hardClipAdaptorSequence(read);
+     if(adapter.getStart()!=read.getStart() || !adapter.getCigar().equals(read.getCigar()) || !Arrays.equals(adapter.getBases(),read.getBases()))throw new IllegalArgumentException("adapter trimming outside scope");
+     read=ReadClipper.hardClipToRegion(adapter,start,end);
+    }
+    retained.add(read);
    }
+   if(args.length==7)retained.sort(new ReadCoordinateComparator(reader.getFileHeader()));
+   for(GATKRead read:retained)groups.computeIfAbsent(read.getReadGroup(),x->new ArrayList<>()).add(read);
    for(List<GATKRead> list:groups.values()) {
     FragmentCollection<GATKRead> fragments=FragmentCollection.create(list);
     if(!fragments.getSingletonReads().isEmpty())throw new IllegalArgumentException("complete selected pairs required");

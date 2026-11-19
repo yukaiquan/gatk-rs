@@ -91,6 +91,18 @@ fn reciprocal(a: &bam::Record, b: &bam::Record) -> bool {
         && (a.flags & 32 != 0) == (b.flags & 16 != 0)
         && (b.flags & 32 != 0) == (a.flags & 16 != 0)
 }
+fn adapter_free(a: &bam::Record, b: &bam::Record) -> bool {
+    if a.fragment_length == 0 && b.fragment_length == 0 {
+        return true;
+    }
+    let (f, r) = if a.flags & 16 == 0 { (a, b) } else { (b, a) };
+    let span = f.alignment_end().max(r.alignment_end()) - f.position;
+    f.flags & 16 == 0
+        && r.flags & 16 != 0
+        && f.position <= r.position
+        && f.fragment_length == span
+        && r.fragment_length == -span
+}
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args: Vec<_> = std::env::args().skip(1).collect();
     let mut indexed = false;
@@ -98,9 +110,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut indel = false;
     let mut paired = false;
     let mut evidence = false;
+    let mut paired_partial = false;
     while args.len() > 6 {
         match args.pop().as_deref() {
             Some("--indexed-audit") if !indexed => indexed = true,
+            Some("--paired-partial") if !paired_partial => paired_partial = true,
             Some("--paired-evidence") if !evidence => evidence = true,
             Some("--paired-overlap") if !paired => paired = true,
             Some("--partial-indel") if !indel => indel = true,
@@ -108,6 +122,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             _ => return Err("unknown or duplicate option".into()),
         }
     }
+    if paired_partial && (paired || partial || indel) {
+        return Err("paired-partial is a standalone mode".into());
+    }
+    paired |= paired_partial;
     partial |= indel;
     if evidence && !paired {
         return Err("paired-evidence requires paired-overlap".into());
@@ -117,9 +135,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     if args.len() != 6 {
         return Err(
-            "BAM FASTA CONTIG START END K [--partial-aligned|--partial-indel] [--paired-overlap [--paired-evidence]] [--indexed-audit] required; stdout only".into(),
+            "BAM FASTA CONTIG START END K [--partial-aligned|--partial-indel] [--paired-overlap|--paired-partial] [--paired-evidence] [--indexed-audit] required; stdout only".into(),
         );
     }
+    partial |= paired_partial;
     let (start, end, k): (u32, u32, usize) = (args[3].parse()?, args[4].parse()?, args[5].parse()?);
     if start == 0 || end < start || end - start + 1 > 512 || !(2..=31).contains(&k) {
         return Err("require positive region <=512 bases and k 2..31".into());
@@ -352,7 +371,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 start,
                 end,
             )?;
-            if clipped.bases.len() <= k {
+            if clipped.bases.len() <= k || (paired_partial && clipped.bases.len() < 10) {
                 return Err("retained partial read must be longer than k".into());
             }
             let left = clipped.start - (r.position as u32 + 1);
@@ -369,6 +388,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             // Keep the in-memory record consistent; no BAM is emitted.
             r.bases = clipped.bases;
             r.qualities = clipped.base_qualities;
+            r.refresh_clipped_layout();
+        }
+        if paired_partial && r.bases.len() < 10 {
+            return Err("paired-partial retained read length must be at least 10".into());
         }
         if reads.len() + pending.len() >= 128 {
             return Err("selected read budget 128".into());
@@ -385,9 +408,36 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     if paired {
         for v in pair_map.values() {
+            if paired_partial && v.len() == 2 && !adapter_free(&v[0], &v[1]) {
+                return Err("paired-partial requires adapter-free consistent fragment span or both TLEN zero".into());
+            }
             if v.len() == 2 && !reciprocal(&v[0], &v[1]) {
                 return Err("inconsistent reciprocal mate identity".into());
             }
+        }
+        if paired_partial {
+            pending.sort_by(|a, b| {
+                (
+                    a.position,
+                    a.flags & 16 != 0,
+                    &a.read_name,
+                    a.flags,
+                    a.mapping_quality,
+                    a.mate_reference,
+                    a.mate_position,
+                    a.fragment_length,
+                )
+                    .cmp(&(
+                        b.position,
+                        b.flags & 16 != 0,
+                        &b.read_name,
+                        b.flags,
+                        b.mapping_quality,
+                        b.mate_reference,
+                        b.mate_position,
+                        b.fragment_length,
+                    ))
+            });
         }
         let mut selected: HashMap<(Vec<u8>, Vec<u8>), Vec<usize>> = HashMap::new();
         for (i, r) in pending.iter().enumerate() {
@@ -405,7 +455,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
             let (i, j) = (indices[0], indices[1]);
             let (a, b) = (&pending[i], &pending[j]);
-            if !reciprocal(a, b) {
+            if paired_partial
+                && (a.position as i64 + a.bases.len() as i64 <= b.position as i64
+                    || b.position as i64 + b.bases.len() as i64 <= a.position as i64)
+            {
+                return Err("paired-partial mates must overlap after clipping".into());
+            }
+            if !paired_partial && !reciprocal(a, b) {
                 return Err("inconsistent selected pair".into());
             }
             let aq = Qualities {
@@ -419,6 +475,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 deletions: vec![45; b.bases.len()],
             };
             let cigar = format!("{}M", a.bases.len());
+            let other_cigar = format!("{}M", b.bases.len());
             let (aq, bq) = adjust_overlap(
                 AlignedMate {
                     name: std::str::from_utf8(&a.read_name)?,
@@ -432,7 +489,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     name: std::str::from_utf8(&b.read_name)?,
                     contig: &args[2],
                     start: b.position as u32 + 1,
-                    cigar: &cigar,
+                    cigar: &other_cigar,
                     bases: &b.bases,
                     qualities: &bq,
                 },
@@ -510,6 +567,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             "##gatk_rust_bam_policy=Full_scan_exact_span_paired_overlap_Q20_conflict0_pre_BQ18_MAPQ20_gap45_GCP10_no_PCR_indel_adjustment_raw_likelihoods",
             1,
         )
+    } else {
+        vcf
+    };
+    let vcf = if paired_partial {
+        vcf.replacen("##gatk_rust_bam_policy=Full_scan_single_M_partial_hard_clipped_unpaired_MAPQ20_BQ18_no_PCR_no_BI_BD_gap45_GCP10_raw_likelihoods","##gatk_rust_bam_policy=Full_scan_paired_partial_clip_sort_overlap_Q20_conflict0_adapter_free_pre_BQ18_MAPQ20_gap45_GCP10_raw_likelihoods",1)
     } else {
         vcf
     };

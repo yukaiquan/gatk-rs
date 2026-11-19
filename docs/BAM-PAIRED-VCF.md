@@ -20,3 +20,6 @@ Existing file/region/read/index/graph budgets apply. The paired identity buffer 
 Six synthetic profiles cover concordant mates, conflicting SNP bases, RG-isolated same names, MAPQ20/60, reversed encounter order and normal/cross-record BGZF layouts. Prepared native quality arrays match actual original FragmentCollection + FragmentUtils + quality capping output byte-for-byte. Supported VCF fields match independently composed original graph/EventMap/EXACT PairHMM/genotype calculations and original HTSJDK reading. Twelve BAI/CSI comparisons match scan VCF. Twelve mate/selection/late-corruption failures and four index failures produce no partial VCF; structural mate guards also test evidence-output suppression. Existing nonpaired exact-span and internal-indel differential suites remain regressions.
 
 No new runtime dependency or biological dataset. All added fixtures are synthetic. Existing Apache-2.0 sources/notices and provenance are retained in bam-paired-vcf-source.json. No complete upstream command is newly counted.
+
+
+Milestone 83 adds a separate [partial-region paired option](BAM-PARTIAL-PAIRED-VCF.md) for adapter-free single-M mates that both remain valid and overlap after clipping. It follows the verified clip-sort-adjust sequence, rejects outside/incomplete mates and leaves earlier modes unchanged.

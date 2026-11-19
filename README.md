@@ -178,3 +178,5 @@ A standalone [known-pair overlap quality component](docs/FRAGMENT-QUALITY.md) ma
 An independent [strict BAM fragment diagnostic](docs/BAM-FRAGMENTS.md) now checks primary paired records and interval/index visibility; default calling remains unchanged.
 
 An opt-in [exact-span paired BAM-to-VCF experiment](docs/BAM-PAIRED-VCF.md) now connects strict mate identity and overlap-quality adjustment; default behavior and general paired-caller limitations remain.
+
+The explicit [partial-region paired experiment](docs/BAM-PARTIAL-PAIRED-VCF.md) supports adapter-free complete single-M pairs with original-checked clipping/order/quality handling.

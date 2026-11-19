@@ -1,0 +1,28 @@
+{
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyBasedCallerUtils.java",
+      "sha256": "10ceb86bacd0876aa4510b485b46f427aaa0ed57a91c901c434a6f2b6c4eead2",
+      "license": "Apache-2.0; existing GATK root license/notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/read/ReadCoordinateComparator.java",
+      "sha256": "826818c4cae8efae9cd66eb915942aa6e009f4d57eca731f596f891cfc7c4201",
+      "license": "Apache-2.0; existing GATK root license/notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/read/ReadUtils.java",
+      "sha256": "6d24c39a8d06bc51ca33f308e5c5f0ddf7d411551112840b53c39ea6eed594b5",
+      "license": "Apache-2.0; existing GATK root license/notices retained",
+      "methods": "hasWellDefinedFragmentSize/getAdaptorBoundary; conservative no-op adapter subset"
+    }
+  ],
+  "reused_provenance": [
+    "bam-paired-vcf-source.json",
+    "bam-partial-vcf-source.json",
+    "read-clipping-source.json"
+  ],
+  "new_runtime_dependencies": [],
+  "data": "new independently generated synthetic paired BAM/FASTA/indexes",
+  "policy": "adapter-free clip-sort-adjust-cap component subset; RG safety partition and rejection of incomplete selected pairs differ from full original flow"
+}

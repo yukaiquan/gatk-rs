@@ -1,0 +1,9 @@
+{
+  "stage": 83,
+  "original_clipped_sorted_quality_and_VCF_profiles": 8,
+  "BAI_CSI_scan_profiles": 16,
+  "failure_cases": 7,
+  "index_failure_cases": 4,
+  "valid_index_outside_mate_rejections": 2,
+  "scope": "adapter-free overlapping retained single-M pairs; original clip-sort-adjust-cap components, not full HaplotypeCaller; outside mate rejected"
+}
