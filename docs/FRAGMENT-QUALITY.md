@@ -20,3 +20,6 @@ The example reads 19 tab-separated fields per row: name, contig, start, CIGAR, b
 The deterministic synthetic suite compares 930 profiles to the actual pinned Java FragmentUtils method. The oracle also flips strand flags while retaining alignment-oriented sequence. Every quality array matches exactly; 930 swapped-order profiles check result ordering. Thirteen late-invalid cases test name mismatch, zero/overflow coordinates, unsupported CIGAR, alphabet, missing/invalid qualities, policy and cap bounds with empty stdout. The existing indel BAM-to-VCF differential suite verifies default pipeline behavior, including continued rejection of pairing. See fragment-quality-results.json and fragment-quality-verification.json.
 
 The source URL/hash and Apache-2.0 attribution are retained in fragment-quality-source.json and NOTICE. No new runtime dependency or external biological dataset is introduced; the Java oracle and upstream source stay ignored and are not linked into Rust.
+
+
+Milestone 81 provides a separate [strict BAM fragment diagnostic](BAM-FRAGMENTS.md): per-RG name grouping, reciprocal metadata guards and interval/index audits. It does not enable paired reads in the caller or invoke overlap-quality adjustment.

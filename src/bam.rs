@@ -229,6 +229,8 @@ impl<R: Read> Bam<R> {
 /// layout and auxiliary payload are validated even when the record is filtered.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record {
+    #[allow(dead_code)]
+    pub read_name: Vec<u8>,
     pub reference: i32,
     pub position: i32,
     pub flags: u16,
@@ -240,8 +242,8 @@ pub struct Record {
     /// Used by the experimental caller bridge; counting/pileup need not inspect it.
     #[allow(dead_code)]
     pub has_indel_quality_tags: bool,
-    mate_reference: i32,
-    mate_position: i32,
+    pub mate_reference: i32,
+    pub mate_position: i32,
     fragment_length: i32,
     reference_length: u64,
     sequence_length: usize,
@@ -460,6 +462,7 @@ impl<R: Read> Bam<R> {
             })
             .collect();
         Ok(Some(Record {
+            read_name: name[..name.len() - 1].to_vec(),
             bases,
             qualities: quality.to_vec(),
             cigar,

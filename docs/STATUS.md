@@ -1,3 +1,15 @@
+# Milestone 81 — Strict BAM fragment diagnostic — 2026-11-19
+
+Added an independent one-contig/single-M BAM diagnostic with explicit mapped-primary selection, RG/QNAME partitioning, unique mate roles and reciprocal coordinate/strand guards. Same-key ambiguity rejects, duplicate-marked/non-primary/QC-failed reads are excluded, and full-file validation precedes interval classification. P identifies visible overlapping pairs; S does not imply a proven orphan. Native BAI/CSI retrieval is audited against full-scan original records before pairing. QNAME is now retained by the shared decoder and included in decoded-record equality. No default caller integration or pairing activation.
+
+Twenty per-RG original FragmentCollection profiles and forty BAI/CSI scan comparisons pass, including interval edges and same-name RG collisions. A raw-original counterexample confirms that unpartitioned GATK can pair cross-RG names; Rust partitioning/identity checks are intentional stricter policy, not claimed upstream behavior. Thirteen ambiguity/header/metadata/order/late-corruption/stale-index failures pass. Additional guards verify non-single-M, out-of-reference and unmapped-core rejection, exactly 4,096 keys with a late existing mate, and 4,097-key refusal without stdout. Existing BAM counting and twelve indexed VCF/fourteen failure regressions pass, along with 83 default unit tests, formatting, strict Clippy and release build. See BAM-FRAGMENTS.md and bam-fragments-verification.json.
+
+All new inputs are synthetic; no runtime dependency added. Pinned Apache-2.0 FragmentCollection provenance and existing notices retained. Multi-contig, general CIGARs, TLEN/proper-pair/sample relationship validation, complete mate resolution and paired calling remain missing. Scope and policy differences are explicit.
+
+Publish only against unchanged private main 4b21991, preserving ancestry and exact tested tree with expected-head fast-forward; never force.
+
+---
+
 # Milestone 80 — Explicit mate overlap quality component — 2026-11-19
 
 Added an independent single-M known-pair `fragment_quality::adjust_overlap` library and TSV developer probe. Equal overlap bases are capped at a supplied SNV half-quality (default20); conflicts optionally become Q0; an optional indel half-quality caps explicit insertion/deletion qualities throughout overlap. Results preserve argument order without modifying inputs. Mate identity is a caller precondition; this does not discover BAM pairs, validate reciprocal mate metadata, or enable paired evidence in the existing caller.

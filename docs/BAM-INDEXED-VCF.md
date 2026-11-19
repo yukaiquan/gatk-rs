@@ -19,3 +19,5 @@ No runtime dependencies or copied source added. Existing BAI/CSI and caller prov
 
 
 Milestone 78 adds opt-in [single-M partial-read clipping](BAM-PARTIAL-VCF.md) to the experimental BAM bridge, combinable with audited BAI/CSI. Default exact-span behavior and all general-caller limitations remain; partial indels/pairing and short retained evidence reject explicitly. No new upstream command is counted.
+
+Milestone 81 adds validated QNAME to the shared decoded BAM Record. Current decoded-record index audits therefore compare names too; ignored auxiliary tags are still not byte-identity checks.

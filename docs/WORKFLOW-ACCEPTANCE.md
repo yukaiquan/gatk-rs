@@ -138,3 +138,6 @@ Milestone 79 adds a separate `--partial-indel` opt-in for [retained internal sho
 
 
 Milestone 80 adds an independent [known-pair overlap quality component](FRAGMENT-QUALITY.md) for single-M alignments. Original base/indel quality behavior is verified on explicit mate pairs; no BAM pairing or caller integration is enabled, and existing paired-read rejection remains.
+
+
+Milestone 81 provides a separate [strict BAM fragment diagnostic](BAM-FRAGMENTS.md): per-RG name grouping, reciprocal metadata guards and interval/index audits. It does not enable paired reads in the caller or invoke overlap-quality adjustment.

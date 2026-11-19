@@ -1,0 +1,5 @@
+{
+  "strict_domain_rejections": 3,
+  "exact_4096_keys_with_late_existing_mate": true,
+  "key_budget_overflow_no_stdout": true
+}

@@ -217,3 +217,5 @@ Run `python3 scripts/bam_partial_vcf_differential.py` for original clipping/qual
 Run `python3 scripts/bam_indel_vcf_differential.py` for original internal-indel clipping/quality/likelihood and VCF field comparison, index equality and failed-output preservation.
 
 Run `python3 scripts/fragment_quality_differential.py` for 930 original FragmentUtils quality-array profiles, strand and input-order checks, and late-error buffering. Inputs are synthetic explicit mates; this is not BAM pair-discovery testing.
+
+Run `python3 scripts/bam_fragments_differential.py` for per-RG original fragment classification, a raw-original cross-RG counterexample, BAI/CSI equivalence and strict-guard failures. See docs/BAM-FRAGMENTS.md for intentional differences.

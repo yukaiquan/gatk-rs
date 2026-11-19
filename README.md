@@ -174,3 +174,5 @@ The experimental bridge additionally supports [bounded partial aligned reads](do
 A separate [bounded internal-indel clipping mode](docs/BAM-INDEL-VCF.md) extends partial-read input when both gap flanks survive; indel-boundary cuts remain unsupported.
 
 A standalone [known-pair overlap quality component](docs/FRAGMENT-QUALITY.md) matches the original single-M domain; it does not yet enable paired-read calling.
+
+An independent [strict BAM fragment diagnostic](docs/BAM-FRAGMENTS.md) now checks primary paired records and interval/index visibility; default calling remains unchanged.

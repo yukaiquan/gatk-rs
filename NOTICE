@@ -80,3 +80,6 @@ Milestone 79 retained-indel clipping reuses pinned Apache-2.0 GATK ReadClipper/C
 
 
 Milestone 80 overlap quality adjustment references Broad Institute GATK FragmentUtils.java at pinned commit 0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8, under the retained Apache-2.0 GATK license. Attribution and source hash are in docs/fragment-quality-source.json. The bounded Rust module and synthetic adapter/tests add no runtime dependency; the original Java source/JAR are not redistributed or linked into Rust.
+
+
+Milestone 81 fragment identification references pinned Broad Institute GATK FragmentCollection.java under the retained Apache-2.0 license. Source hash and explicit strict-policy differences are recorded in docs/bam-fragments-source.json. New Rust orchestration and synthetic tests add no runtime dependency; original Java source/JAR are not distributed or linked into Rust.
