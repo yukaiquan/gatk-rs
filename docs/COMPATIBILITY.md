@@ -661,3 +661,6 @@ Milestone 85 adds [opt-in multiple SNPs within one active core](REGIONAL-SNPS.md
 
 
 Milestone 86 adds [full HaplotypeCaller command comparisons](HAPLOTYPECALLER-E2E.md), separate from prior component probes. Optional fixed Q45 symmetric likelihood processing resolves measured PL gaps; controlled GT/PL match all tested records, while default PCR-dependent PL differences and missing confidence/annotations remain. Raw default behavior, strict rejection, native BAI/CSI scope and partial-command classification remain unchanged.
+
+
+Milestone 87 adds an [explicit read-oriented PCR quality model](PCR-ERROR-MODEL.md), with original repeat/unit/quality-array comparisons and actual HC default/controlled command reports. The prior PCR residual is repaired; a distinct default k-setting-sensitive boundary residual and long-repeat rejection remain. PairHMM recursion, existing refusal bounds, sparse-output limitations and partial command classification are unchanged.

@@ -1,0 +1,15 @@
+{
+  "stage": 87,
+  "profiles": 7604,
+  "repeat_unit_and_count_positions": 196924,
+  "models": [
+    "NONE",
+    "CONSERVATIVE",
+    "AGGRESSIVE",
+    "HOSTILE"
+  ],
+  "exact_original_arrays_and_units": true,
+  "last_base_unchanged": true,
+  "invalid_buffered_cases": 6,
+  "scope": "read-oriented original repeat search unit lengths1..8 capped20, PCR before general quality capping; no reference-based or reverse-complement transformation"
+}

@@ -1,0 +1,114 @@
+{
+  "stage": 87,
+  "default_PL": {
+    "chr1:980:G:T": "387,0,387",
+    "chr1:985:T:A": "387,0,387"
+  },
+  "controlled_PL": {
+    "chr1:980:G:T": "387,0,390",
+    "chr1:985:T:A": "387,0,390"
+  },
+  "rust_NONE_PL": {
+    "chr1:980:G:T": "388,0,390",
+    "chr1:985:T:A": "388,0,390"
+  },
+  "rust_CONSERVATIVE_PL": {
+    "chr1:980:G:T": "387,0,390",
+    "chr1:985:T:A": "387,0,390"
+  },
+  "ablations": [
+    {
+      "setting": "exact_only",
+      "command": [
+        "java",
+        "-XX:-UsePerfData",
+        "-Xmx512m",
+        "-jar",
+        "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "tests/work/pcr-caller-e2e/right_boundary/ref.fa",
+        "-I",
+        "tests/work/pcr-caller-e2e/right_boundary/reads.bam",
+        "-O",
+        "tests/work/pcr-caller-e2e/right_boundary/ablation-exact_only.vcf",
+        "--pair-hmm-implementation",
+        "EXACT"
+      ],
+      "PL": {
+        "chr1:980:G:T": "387,0,387",
+        "chr1:985:T:A": "387,0,387"
+      }
+    },
+    {
+      "setting": "no_pcr_only",
+      "command": [
+        "java",
+        "-XX:-UsePerfData",
+        "-Xmx512m",
+        "-jar",
+        "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "tests/work/pcr-caller-e2e/right_boundary/ref.fa",
+        "-I",
+        "tests/work/pcr-caller-e2e/right_boundary/reads.bam",
+        "-O",
+        "tests/work/pcr-caller-e2e/right_boundary/ablation-no_pcr_only.vcf",
+        "--pcr-indel-model",
+        "NONE"
+      ],
+      "PL": {
+        "chr1:980:G:T": "388,0,388",
+        "chr1:985:T:A": "388,0,388"
+      }
+    },
+    {
+      "setting": "k15_only",
+      "command": [
+        "java",
+        "-XX:-UsePerfData",
+        "-Xmx512m",
+        "-jar",
+        "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "tests/work/pcr-caller-e2e/right_boundary/ref.fa",
+        "-I",
+        "tests/work/pcr-caller-e2e/right_boundary/reads.bam",
+        "-O",
+        "tests/work/pcr-caller-e2e/right_boundary/ablation-k15_only.vcf",
+        "--kmer-size",
+        "15"
+      ],
+      "PL": {
+        "chr1:980:G:T": "387,0,390",
+        "chr1:985:T:A": "387,0,390"
+      }
+    },
+    {
+      "setting": "java_sw_only",
+      "command": [
+        "java",
+        "-XX:-UsePerfData",
+        "-Xmx512m",
+        "-jar",
+        "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "tests/work/pcr-caller-e2e/right_boundary/ref.fa",
+        "-I",
+        "tests/work/pcr-caller-e2e/right_boundary/reads.bam",
+        "-O",
+        "tests/work/pcr-caller-e2e/right_boundary/ablation-java_sw_only.vcf",
+        "--smith-waterman",
+        "JAVA"
+      ],
+      "PL": {
+        "chr1:980:G:T": "387,0,387",
+        "chr1:985:T:A": "387,0,387"
+      }
+    }
+  ],
+  "scope": "single synthetic right-boundary repeat fixture; changing one original command setting does not prove general upstream equivalence"
+}

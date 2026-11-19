@@ -1,3 +1,17 @@
+# Milestone 87 — Original PCR quality model and repeat-context command comparison — 2026-11-19
+
+Added a bounded read-oriented PCR module with the original repeat-unit search (1..8), forward/backward fallback, repeat-count cap 20 and NONE/CONSERVATIVE/AGGRESSIVE/HOSTILE rate factors. It caps insertion/deletion opening qualities at read offsets 0..length-2, leaves the last base unchanged, and does not raise preexisting lower qualities. Explicit `--pcr-model CONSERVATIVE` applies it after existing clipping and before ordinary quality capping. Default NONE, strict input/manifest/refusal policies and PairHMM source/recurrence are unchanged.
+
+All 7,604 original-method profiles and 196,924 positional repeat/unit results match exactly, including both quality arrays, direction, mixed/long repeats, low qualities and terminal positions. Twenty-seven actual full HC commands cover nine synthetic contexts in default, controlled CONSERVATIVE and controlled NONE configurations. Eight contexts are admitted: default GT matches 16/16 and PL 14/16; controlled GT/PL matches 32/32. The prior trans default-PCR PL residual is repaired (388,0,390 to 387,0,390). One long-repeat context remains rejected by Rust despite original calls; original-only records and rejection are explicit and excluded from admitted-match denominators.
+
+Two default PL residuals remain at the right-boundary repeat fixture. Four full-command ablations show k=15 alone reproduces Rust's 387,0,390 instead of default 387,0,387; EXACT-only or JAVA-SW-only does not, while PCR-NONE-only changes to 388,0,388. This is a measured k-setting-sensitive residual, not proof of an internal path cause and not a reason to alter PairHMM. Short indels, general default assembly, confidence/annotations, phasing and gVCF remain unsupported here. Full per-field results are retained, rather than equating component success with command equality.
+
+All 90 default tests, 22 example tests, formatting, strict Clippy and release build pass. Twelve caller guards across non-NONE models preserve indel/paired/partial-coverage/late-corruption refusals and input bytes; six invalid diagnostic cases suppress output. The prior fourteen-command baseline reruns with identical before/after field comparisons when PCR is not selected; its historical report is retained. All fixtures are synthetic nonpathogen data; no runtime dependency or upstream implementation is added. Pinned Apache-2.0 source hashes/notices and unchanged PairHMM hash are recorded.
+
+See PCR-ERROR-MODEL.md, pcr-error-{source,results,verification}.json, pcr-caller-e2e-results.json, pcr-boundary-ablation-results.json and pcr-guard-results.json. Publish against unchanged private main 0462075 using the exact tested tree and expected-head fast-forward without force.
+
+---
+
 # Milestone 86 — Actual full HaplotypeCaller baseline and likelihood repair — 2026-11-19
 
 Established reproducible full GATK 4.7.0.0 HaplotypeCaller command comparisons, not substituted component probes, from identical hashed synthetic BAM/FASTA/FAI/dictionary inputs. Six cis/trans/contig-boundary/cross-BGZF profiles run both default and labeled controlled configurations. Twelve primary commands plus two repeated cis commands and four one-setting ablations are recorded. Per-site/per-field reports retain before/after values, missing fields, commands, inputs, engine evidence, runtime and canonical record hashes.

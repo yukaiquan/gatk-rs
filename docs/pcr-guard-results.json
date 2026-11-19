@@ -1,0 +1,66 @@
+{
+  "stage": 87,
+  "cases": [
+    {
+      "case": "indel",
+      "model": "CONSERVATIVE",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "indel",
+      "model": "AGGRESSIVE",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "indel",
+      "model": "HOSTILE",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "paired",
+      "model": "CONSERVATIVE",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "paired",
+      "model": "AGGRESSIVE",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "paired",
+      "model": "HOSTILE",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "partial_site",
+      "model": "CONSERVATIVE",
+      "error": "multi-SNP evidence must cover every regional site"
+    },
+    {
+      "case": "partial_site",
+      "model": "AGGRESSIVE",
+      "error": "multi-SNP evidence must cover every regional site"
+    },
+    {
+      "case": "partial_site",
+      "model": "HOSTILE",
+      "error": "multi-SNP evidence must cover every regional site"
+    },
+    {
+      "case": "late_corruption",
+      "model": "CONSERVATIVE",
+      "error": "truncated BAM record size: failed to fill whole buffer"
+    },
+    {
+      "case": "late_corruption",
+      "model": "AGGRESSIVE",
+      "error": "truncated BAM record size: failed to fill whole buffer"
+    },
+    {
+      "case": "late_corruption",
+      "model": "HOSTILE",
+      "error": "truncated BAM record size: failed to fill whole buffer"
+    }
+  ],
+  "all_no_stdout_and_input_unchanged": true
+}

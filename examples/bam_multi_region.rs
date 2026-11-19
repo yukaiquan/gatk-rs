@@ -73,6 +73,15 @@ use gatk_rust::{
 };
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args: Vec<_> = std::env::args().skip(1).collect();
+    let mut pcr_name = "NONE".to_owned();
+    if let Some(i) = args.iter().position(|s| s == "--pcr-model") {
+        if i + 1 >= args.len() {
+            return Err("--pcr-model requires a value".into());
+        }
+        args.remove(i);
+        pcr_name = args.remove(i);
+    }
+    let pcr = gatk_rust::pcr_error::Model::parse(&pcr_name)?;
     let fixed = args
         .iter()
         .position(|s| s == "--caller-fixed-likelihoods")
@@ -88,7 +97,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         args.pop();
     }
     if args.len() != 3 {
-        return Err("BAM FASTA K [--multi-snps] [--caller-fixed-likelihoods] [--plan]".into());
+        return Err(
+            "BAM FASTA K [--multi-snps] [--caller-fixed-likelihoods] [--pcr-model MODEL] [--plan]"
+                .into(),
+        );
     }
     let k: usize = args[2].parse()?;
     if !(2..=31).contains(&k) {
@@ -263,10 +275,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             if c.bases.len() <= k {
                 return Err("short region-attached evidence unsupported".into());
             }
-            let q = cap_qualities(
-                &c.base_qualities,
+            let (ins, del) = gatk_rust::pcr_error::adjust(
+                &c.bases,
                 &c.insertion_qualities,
                 &c.deletion_qualities,
+                pcr,
+            )?;
+            let q = cap_qualities(
+                &c.base_qualities,
+                &ins,
+                &del,
                 r.mapping_quality,
                 CappingPolicy::default(),
             )?;
@@ -334,6 +352,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         merge_snp_regions
     };
     let mut vcf = merge(&regions, &outputs, &observed)?;
+    if pcr != gatk_rust::pcr_error::Model::None {
+        vcf = vcf.replacen(
+            "#CHROM",
+            &format!(
+                "##gatk_rust_pcr_model={pcr_name}_read_oriented_before_quality_capping\n#CHROM"
+            ),
+            1,
+        );
+    }
     if fixed {
         vcf = vcf.replacen("#CHROM","##gatk_rust_likelihood_policy=Fixed_Q45_symmetric_error_rate_0.02_reject_any_evidence_discard\n#CHROM",1);
     }

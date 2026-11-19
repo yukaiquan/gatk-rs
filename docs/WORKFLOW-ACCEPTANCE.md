@@ -156,3 +156,6 @@ Milestone 85 extends the synthetic BAM activity/assembly/genotype composition to
 
 
 Milestone 86 compares actual original HaplotypeCaller default/controlled commands on six identical synthetic BAM/FASTA profiles. Full field-level reports retain missing QUAL/annotations and residual default-PCR differences; an explicit fixed-likelihood mode repairs a demonstrated PL gap. This is bounded command-level evidence, not completion of HaplotypeCaller, gVCF or the full user workflow. See HAPLOTYPECALLER-E2E.md.
+
+
+Milestone 87 validates default CONSERVATIVE PCR adjustment in the synthetic full-command matrix and separates a remaining default-assembly/k boundary difference. Controlled CONSERVATIVE/NONE comparisons agree on admitted records; the long-repeat original-only calls remain explicitly rejected by Rust. No short-indel, confidence or gVCF workflow is enabled. See PCR-ERROR-MODEL.md.

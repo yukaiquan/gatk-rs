@@ -249,3 +249,6 @@ Milestone 85 regional SNP mapping references pinned Broad Institute GATK Assembl
 
 
 Milestone 86 full-command baseline and fixed-likelihood policy reuse pinned Apache-2.0 GATK likelihood/default definitions; source hashes are in docs/haplotypecaller-e2e-source.json and referenced existing provenance. Existing Broad Institute and dependency notices remain retained. New orchestration, policy wrapper and synthetic fixtures are project-authored; no runtime dependency or upstream implementation is added. Original Java source/JAR and generated BAM/VCF remain excluded from redistribution.
+
+
+Milestone 87 PCR quality research references pinned Broad Institute GATK PairHMMLikelihoodCalculationEngine, ReadLikelihoodCalculationEngine and GATKVariantContextUtils under the retained Apache-2.0 license. Source hashes and prior notices are listed in docs/pcr-error-source.json. New bounded Rust implementation, thin original-method probe and synthetic tests are project-authored; PairHMM recursion is unchanged. No new runtime dependency, copied upstream implementation or external dataset is added; upstream Java/JAR remain excluded from redistribution.

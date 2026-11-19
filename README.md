@@ -189,3 +189,6 @@ The explicit [`--multi-snps` regional extension](docs/REGIONAL-SNPS.md) now supp
 
 
 An [actual full HaplotypeCaller comparison](docs/HAPLOTYPECALLER-E2E.md) now records default and controlled commands from identical synthetic BAM/FASTA, with every VCF field before/after repair. The explicit `--caller-fixed-likelihoods` option fixes a measured PL flooring gap; remaining default-PCR and missing-confidence/annotation differences are documented.
+
+
+An explicit [PCR error model](docs/PCR-ERROR-MODEL.md), selected with `--pcr-model CONSERVATIVE`, repairs the prior default-PCR PL residual. Repeat/quality arrays match original methods; full-command comparisons retain a separate right-boundary k-setting residual and long-repeat refusal. Default NONE behavior is preserved.

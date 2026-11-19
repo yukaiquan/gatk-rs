@@ -232,3 +232,6 @@ Run `python3 scripts/regional_snps_differential.py` for actual original event me
 
 
 Run `python3 scripts/haplotypecaller_e2e.py` for full original HaplotypeCaller default/controlled commands, input hashes, per-field before/after VCF comparisons and repeated-command records. Then run `python3 scripts/haplotypecaller_ablation.py` for four one-setting full-command checks of the default trans PL residual. These scripts are explicitly command-level; earlier component suites remain separately labeled.
+
+
+Run `python3 scripts/pcr_error_differential.py` for exact original repeat/quality arrays; `python3 scripts/pcr_caller_e2e.py` for actual HC default and controlled PCR/NONE fields; then `python3 scripts/pcr_boundary_ablation.py` for the boundary residual. `python3 scripts/pcr_guard_checks.py` verifies strict no-partial-output refusal across all non-NONE models. See docs/PCR-ERROR-MODEL.md.

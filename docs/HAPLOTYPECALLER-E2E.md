@@ -88,3 +88,6 @@ Every per-site input/output value, missing record and field status is retained i
 The new explicit mode also rejects partial-site evidence, indel input and late BAM corruption without partial stdout or input modification. A shared-policy unit test verifies both Q45 flooring and refusal to discard poor-model evidence. Existing multi-SNP component/default-guard regressions and the original likelihood-postprocessing differential suite remain separate from the command-level report. See `haplotypecaller-e2e-verification.json`.
 
 Source/default-policy hashes and existing Apache-2.0/MIT notices are referenced in `haplotypecaller-e2e-source.json`. All data are independently generated synthetic sequences; no runtime dependency, upstream implementation or external dataset is added or redistributed.
+
+
+Milestone 87 adds explicit PCR adjustment and a new full-command report in [PCR-ERROR-MODEL.md](PCR-ERROR-MODEL.md). The historical no-PCR results above remain unchanged; the new model repairs the trans PCR residual while separately recording a k-sensitive boundary residual.
