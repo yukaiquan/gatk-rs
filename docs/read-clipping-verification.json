@@ -1,0 +1,25 @@
+{
+  "source_sha256": "c98f8c740170dad6fbd4c01245c34e43a78eed7d67d837cfb70115cb4f0d7fdf",
+  "unit_tests": 50,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "Clipping integration plus quality and PairHMM regressions; no full-command audit",
+  "results": [
+    {
+      "runner": "caller_quality_differential",
+      "exit": 0,
+      "sha256": "a30729a6a746d68076c3254c35cc1c1227656a1debd5a23d58f0b10252434700"
+    },
+    {
+      "runner": "pairhmm_differential",
+      "exit": 0,
+      "sha256": "1cc2a8a185c546e8b0dc879bb0a13010d070d67a0d6dcbae0d4399fc6ff70045"
+    },
+    {
+      "runner": "read_clipping_differential",
+      "exit": 0,
+      "sha256": "1249a9a8f3973a84ecf0b84de8d96a29e63cf8a54b673d701b8623bf91ed5d44"
+    }
+  ]
+}

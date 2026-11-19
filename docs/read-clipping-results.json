@@ -1,0 +1,195 @@
+{
+  "baseline": "GATK 4.7.0.0 hardClipSoftClippedBases -> capMinimumReadQualities -> Log10PairHMM(true)",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "real_source_sha256": "07a37d4487b3944c7a5b82ce23ebf7318a03358b78cd3aa4c2512ec63206f358",
+  "real_scope": "Original mapped read sequence/base-quality/CIGAR/position/MAPQ; synthetic IQ/DQ and haplotypes; separate explicitly synthetic soft-flank derivations",
+  "cases": [
+    {
+      "group": "terminal_combinations",
+      "reads": 256,
+      "both_strands_checked_in_oracle": true,
+      "fields_exact": true,
+      "max_absolute_log10_error": 8.881784197001252e-16,
+      "input_sha256": "303c0fcf0a56d26ea94c993aba482e12df1a73a184adbfc0993202970833b3a1",
+      "pass": true
+    },
+    {
+      "group": "internal_cigars",
+      "reads": 32,
+      "both_strands_checked_in_oracle": true,
+      "fields_exact": true,
+      "max_absolute_log10_error": 4.440892098500626e-16,
+      "input_sha256": "54747b3bb6258caaf914450b51105b6900a6df0c5a9fa80d142184771789d82c",
+      "pass": true
+    },
+    {
+      "group": "seeded",
+      "reads": 300,
+      "both_strands_checked_in_oracle": true,
+      "fields_exact": true,
+      "max_absolute_log10_error": 1.7763568394002505e-15,
+      "input_sha256": "847b4d39c00ce606a02e83e3c44fa8187a1309c2c4bb0aa16c13516c794c1d43",
+      "pass": true
+    },
+    {
+      "group": "real_reads",
+      "reads": 20,
+      "both_strands_checked_in_oracle": true,
+      "fields_exact": true,
+      "max_absolute_log10_error": 3.552713678800501e-15,
+      "input_sha256": "a9517386c0bf8c8a0bba1e92ace2c6c562c0c7e27d9b9937ca4d29fae54b0f9e",
+      "pass": true
+    },
+    {
+      "group": "real_reads_added_soft_flanks",
+      "reads": 20,
+      "both_strands_checked_in_oracle": true,
+      "fields_exact": true,
+      "max_absolute_log10_error": 1.7763568394002505e-15,
+      "input_sha256": "86eecab6b30c0bea2ef0885d3b0068ca1ec5aa0ead1acbed33a7c24905f3e707",
+      "pass": true
+    }
+  ],
+  "safety": [
+    {
+      "case": "cigar_*",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_0M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_08M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_8",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_8Q",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_8S",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_2S2D6M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_6M2I",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_4M1I1D3M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_2M2S4M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_4M4M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_2147483647H1S7M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_8H",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_42949672960M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_4M1P4M",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_8M1H1S",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "zero_start",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "overflow_start",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "alphabet",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "missing_quality",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "short_quality",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "bad_mapq",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "input_budget",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "pair_budget",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "read_budget",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "cigar_budget",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "element_budget",
+      "exit": 2,
+      "pass": true
+    },
+    {
+      "case": "aggregate_cells",
+      "exit": 2,
+      "pass": true
+    }
+  ]
+}

@@ -148,3 +148,7 @@ No new Cargo dependency. Pinned GATK Log10PairHMM, PairHMMModel, PairHMM, MathUt
 ## Milestone 61: post-PCR quality capping
 
 No dependency change. Existing pinned Apache-2.0 PairHMMLikelihoodCalculationEngine/QualityUtils references are reused with hashes in caller-quality-source.json. The Rust implementation and reflective original-JAR adapter are independently authored; original code/classes and genomic fixtures are not redistributed. Existing source and data-license qualifications remain intact.
+
+## Terminal soft-clipping checkpoint (milestone 62)
+
+No dependency change. Pinned Apache-2.0 GATK clipping/CIGAR source provenance and hashes are retained in read-clipping-source.json. Rust and the direct-original-JAR adapter are independently authored. Upstream source, Java classes and original genomic inputs are not redistributed; existing original-data license qualifications remain intact.

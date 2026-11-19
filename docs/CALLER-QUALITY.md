@@ -32,3 +32,7 @@ The nine TSV fields are haplotype, read, base/insertion/deletion quality lists, 
 48 unit tests include the existing binary tests and explicit ordering, signed boundaries, input immutability and rejection checks. The existing 17892-pair exact-log differential is rerun; `caller-quality-verification.json` records frozen source and runner hashes. Binary command sources are unchanged. This targeted regression is not a new full-command audit.
 
 Source provenance is in `caller-quality-source.json`; upstream references are Apache-2.0 and original notices remain retained. No Cargo dependency was added. Rust and test adapters are newly authored; upstream implementation, generated Java classes and original genomic inputs remain ignored. The original fixture's separate data-license restriction remains documented in `pileup-real-source.json`; those data are not redistributed.
+
+## Terminal soft-clipping checkpoint (milestone 62)
+
+A separate `read_clipping` module now removes supported terminal soft clips and slices all three explicit quality arrays before this stage. See READ-CLIPPING.md for restrictions; full record/tag handling and PCR/DRAGstr processing remain absent.

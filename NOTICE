@@ -27,3 +27,5 @@ Native TBI indexing research consulted HTSJDK 5.0.0 TabixIndexCreator.java, Copy
 PairHMM likelihood research targets pinned Apache-2.0 GATK 4.7.0.0 sources recorded in docs/pairhmm-source.json. The Rust rolling-row implementation and original-JAR test adapter are independently authored; no Java implementation is linked into the Rust binary, and original genomic data are not redistributed. Broad Institute license and notices are retained as above.
 
 Post-PCR quality-capping research reuses the Apache-2.0 GATK sources recorded in docs/caller-quality-source.json. Rust and the original-JAR reflective test adapter are independently authored; original notices remain retained.
+
+Terminal read-clipping research uses pinned Apache-2.0 GATK sources in docs/read-clipping-source.json. Rust and the original-JAR adapter are independently authored; original notices remain retained and genomic input data are not redistributed.

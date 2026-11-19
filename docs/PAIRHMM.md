@@ -31,3 +31,7 @@ The Apache-2.0 GATK references and exact hashes are in `pairhmm-source.json`. Ex
 ## Quality-capping integration
 
 The separate `caller_quality` module now provides the pinned post-PCR MAPQ/minimum-quality capping stage and a constant continuation array. Its `as_pairhmm()` output feeds this raw likelihood API. See CALLER-QUALITY.md: it still requires already clipped/oriented quality arrays and does not supply PCR/DRAGstr adjustments, missing-tag defaults or a complete caller. The raw likelihood API itself is unchanged.
+
+## Terminal soft-clipping checkpoint (milestone 62)
+
+The developer `read_clipping` probe now exercises supported terminal soft-clip removal followed by quality capping and this raw likelihood core. It is still not a complete calling command; see READ-CLIPPING.md.

@@ -558,3 +558,7 @@ A separate Rust library now implements bounded raw read/haplotype log10 likeliho
 ## Post-PCR quality capping (milestone 61)
 
 The reusable `caller_quality` module now matches pinned GATK MAPQ capping, minimum-quality replacement and signed-byte boundary behavior, with exact-array and downstream PairHMM comparisons. See CALLER-QUALITY.md for strict input bounds and the separate developer probe. Missing-quality imputation, BI/BD defaults, clipping, PCR/DRAGstr models, assembly and complete caller behavior remain unsupported. No public GATK command is added.
+
+## Terminal soft-clipping checkpoint (milestone 62)
+
+The `read_clipping` library implements bounded mapped terminal S-to-H removal with synchronized BQ/IQ/DQ slices. Supported CIGAR cores start/end aligned and exclude adjacent gaps/internal clips. Exact fields and downstream capped PairHMM likelihoods are compared to original GATK on both strands. Full record/tag rewriting, arbitrary coordinate clipping and empty/unmapped results remain unsupported. See READ-CLIPPING.md; no public GATK command is added.

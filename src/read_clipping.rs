@@ -1,0 +1,225 @@
+//! Bounded terminal soft-to-hard clipping for mapped, canonical read slices.
+//! Does not rewrite SAM/BAM records or auxiliary tags. See docs/READ-CLIPPING.md.
+use crate::pairhmm::MAX_SEQUENCE_LENGTH;
+
+pub struct MappedReadSlice<'a> {
+    pub start: u32,
+    pub cigar: &'a str,
+    pub bases: &'a [u8],
+    pub base_qualities: &'a [u8],
+    pub insertion_qualities: &'a [u8],
+    pub deletion_qualities: &'a [u8],
+}
+#[derive(Debug, PartialEq, Eq)]
+pub struct ClippedRead {
+    pub start: u32,
+    pub cigar: String,
+    pub bases: Vec<u8>,
+    pub base_qualities: Vec<u8>,
+    pub insertion_qualities: Vec<u8>,
+    pub deletion_qualities: Vec<u8>,
+}
+fn aligned(op: u8) -> bool {
+    b"M=X".contains(&op)
+}
+fn parse(cigar: &str) -> Result<Vec<(u32, u8)>, &'static str> {
+    if cigar.is_empty() || cigar.len() > 8192 {
+        return Err("CIGAR length outside 1..8192");
+    }
+    let mut ops = Vec::new();
+    let mut n = 0u32;
+    let mut digits = 0;
+    for b in cigar.bytes() {
+        if b.is_ascii_digit() {
+            if digits == 0 && b == b'0' {
+                return Err("zero/leading-zero CIGAR length");
+            }
+            n = n
+                .checked_mul(10)
+                .and_then(|n| n.checked_add(u32::from(b - b'0')))
+                .ok_or("CIGAR count overflow")?;
+            digits += 1;
+        } else {
+            if digits == 0 || n > i32::MAX as u32 || !b"MIDNSH=X".contains(&b) {
+                return Err("unsupported CIGAR element");
+            }
+            if ops.last().is_some_and(|&(_, op)| op == b) {
+                return Err("adjacent identical CIGAR operators unsupported");
+            }
+            ops.push((n, b));
+            if ops.len() > 1024 {
+                return Err("CIGAR element limit");
+            }
+            n = 0;
+            digits = 0;
+        }
+    }
+    if digits != 0 || ops.is_empty() {
+        return Err("incomplete CIGAR");
+    }
+    Ok(ops)
+}
+/// Removes only terminal S operations (inside optional terminal H), preserving
+/// already oriented bases and slicing all explicit quality arrays identically.
+/// The retained core must begin/end in M/=/X and contain no adjacent gap ops.
+/// Thus no reference bases are removed, and the one-based alignment start stays fixed.
+pub fn hard_clip_soft_ends(read: MappedReadSlice<'_>) -> Result<ClippedRead, &'static str> {
+    let len = read.bases.len();
+    if len == 0 || len > MAX_SEQUENCE_LENGTH {
+        return Err("read length must be 1..4096");
+    }
+    if read.start == 0 || read.start > i32::MAX as u32 {
+        return Err("invalid mapped start");
+    }
+    if read.bases.iter().any(|b| !b"ACGTN".contains(b)) {
+        return Err("unsupported read alphabet");
+    }
+    for q in [
+        read.base_qualities,
+        read.insertion_qualities,
+        read.deletion_qualities,
+    ] {
+        if q.len() != len || q.contains(&255) {
+            return Err("quality lengths or missing quality unsupported");
+        }
+    }
+    let ops = parse(read.cigar)?;
+    let (mut first, mut end) = (0, ops.len());
+    let (mut lh, mut rh, mut left, mut right) = (0, 0, 0, 0);
+    if ops[first].1 == b'H' {
+        lh = ops[first].0;
+        first += 1;
+    }
+    if end > first && ops[end - 1].1 == b'H' {
+        rh = ops[end - 1].0;
+        end -= 1;
+    }
+    if end > first && ops[first].1 == b'S' {
+        left = ops[first].0;
+        first += 1;
+    }
+    if end > first && ops[end - 1].1 == b'S' {
+        right = ops[end - 1].0;
+        end -= 1;
+    }
+    if first >= end || !aligned(ops[first].1) || !aligned(ops[end - 1].1) {
+        return Err("retained core must begin/end with aligned bases");
+    }
+    let (mut consumed, mut reference) = (u64::from(left) + u64::from(right), 0u64);
+    let mut previous_gap = false;
+    for &(n, op) in &ops[first..end] {
+        if !b"MIDN=X".contains(&op) {
+            return Err("internal clipping unsupported");
+        }
+        let gap = !aligned(op);
+        if previous_gap && gap {
+            return Err("adjacent gap operators unsupported");
+        }
+        previous_gap = gap;
+        if b"MI=X".contains(&op) {
+            consumed += u64::from(n);
+        }
+        if b"MDN=X".contains(&op) {
+            reference += u64::from(n);
+        }
+    }
+    if consumed != len as u64 {
+        return Err("CIGAR/read length mismatch");
+    }
+    if u64::from(read.start) + reference - 1 > i32::MAX as u64 {
+        return Err("reference span overflow");
+    }
+    lh = lh
+        .checked_add(left)
+        .filter(|n| *n <= i32::MAX as u32)
+        .ok_or("left hard clip overflow")?;
+    rh = rh
+        .checked_add(right)
+        .filter(|n| *n <= i32::MAX as u32)
+        .ok_or("right hard clip overflow")?;
+    let mut cigar = String::new();
+    if lh > 0 {
+        cigar.push_str(&format!("{lh}H"));
+    }
+    for (n, op) in &ops[first..end] {
+        cigar.push_str(&format!("{n}{}", char::from(*op)));
+    }
+    if rh > 0 {
+        cigar.push_str(&format!("{rh}H"));
+    }
+    let slice = |v: &[u8]| v[left as usize..len - right as usize].to_vec();
+    Ok(ClippedRead {
+        start: read.start,
+        cigar,
+        bases: slice(read.bases),
+        base_qualities: slice(read.base_qualities),
+        insertion_qualities: slice(read.insertion_qualities),
+        deletion_qualities: slice(read.deletion_qualities),
+    })
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn synchronized_slices_and_idempotence() {
+        let bases = b"ACGTACGT";
+        let q = [1, 2, 3, 4, 5, 6, 7, 8];
+        let a = hard_clip_soft_ends(MappedReadSlice {
+            start: 10,
+            cigar: "3H2S4M2S5H",
+            bases,
+            base_qualities: &q,
+            insertion_qualities: &q,
+            deletion_qualities: &q,
+        })
+        .unwrap();
+        assert_eq!(a.cigar, "5H4M7H");
+        assert_eq!(a.bases, b"GTAC");
+        assert_eq!(a.base_qualities, [3, 4, 5, 6]);
+        assert_eq!(a.start, 10);
+        assert_eq!(q, [1, 2, 3, 4, 5, 6, 7, 8]);
+        let b = hard_clip_soft_ends(MappedReadSlice {
+            start: a.start,
+            cigar: &a.cigar,
+            bases: &a.bases,
+            base_qualities: &a.base_qualities,
+            insertion_qualities: &a.insertion_qualities,
+            deletion_qualities: &a.deletion_qualities,
+        })
+        .unwrap();
+        assert_eq!(a, b);
+    }
+    #[test]
+    fn malformed_and_ambiguous_boundaries_fail() {
+        for cigar in [
+            "",
+            "*",
+            "0M",
+            "08M",
+            "8",
+            "8Q",
+            "8S",
+            "2S2D6M",
+            "6M2I",
+            "4M1I1D3M",
+            "2M2S4M",
+            "4M4M",
+            "2147483647H1S7M",
+            "8H",
+            "42949672960M",
+        ] {
+            assert!(
+                hard_clip_soft_ends(MappedReadSlice {
+                    start: 1,
+                    cigar,
+                    bases: b"ACGTACGT",
+                    base_qualities: &[30; 8],
+                    insertion_qualities: &[40; 8],
+                    deletion_qualities: &[40; 8]
+                })
+                .is_err(),
+                "{cigar}"
+            );
+        }
+    }
+}

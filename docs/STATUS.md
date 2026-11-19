@@ -1,3 +1,15 @@
+# Milestone 62 — Terminal soft-clipping foundation — 2026-11-19 (Asia/Singapore)
+
+Added bounded mapped terminal soft-to-hard clipping with synchronized base/insertion/deletion quality slicing. The developer probe connects clipping to the existing quality-capping and exact-log PairHMM stages. It handles canonical terminal H/S and retained aligned-edge cores with internal I/D/N/=/X; ambiguous boundary structures, all-soft/empty/unmapped reads and full record/tag rewriting are explicitly unsupported. This adds no GATK command and does not expose HaplotypeCaller.
+
+628 direct original-GATK comparisons pass, each evaluated with both strand flags. Alignment start, CIGAR, bases and clipped/capped quality arrays match exactly; maximum downstream log10 error is 3.552713678800501e-15. Twenty original reads and twenty synthetic soft-flank derivatives complement terminal combinations, seeded structures and length/CIGAR boundaries. Twenty-eight invalid-input/resource/no-partial-output cases pass. Original data remain ignored, with synthetic indel qualities and candidate haplotypes explicitly identified.
+
+All 50 unit tests, formatting, strict Clippy and release builds pass. Existing 162333-case quality-capping and 17892-case PairHMM suites are rerun; read-clipping-verification.json records source/runner hashes. Existing binary command sources are unchanged and no full-command audit is claimed. Apache-2.0 source provenance is pinned in read-clipping-source.json; no dependency added. See READ-CLIPPING.md for exact API boundaries and remaining calling work.
+
+Private remote main was verified at 2f9ea68 before implementation. Publication must preserve remote ancestry, compare the uploaded tree with the local commit and use an expected-head fast-forward update without force. Full record-aware clipping, PCR/DRAGstr, active regions, assembly, realignment and genotyping remain outstanding.
+
+---
+
 # Milestone 61 — Post-PCR quality capping — 2026-11-19 (Asia/Singapore)
 
 Added a reusable quality-capping module feeding the existing exact-log PairHMM core. It reproduces original MAPQ-before-threshold ordering, minimum usable quality 6, signed-byte threshold boundaries and constant gap continuation. Input arrays are copied and preserved. This is the post-PCR capping stage only; clipping, PCR/DRAGstr models and missing-quality imputation are not implemented, and no HaplotypeCaller command is exposed.

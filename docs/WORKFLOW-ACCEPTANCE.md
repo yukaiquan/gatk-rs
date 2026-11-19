@@ -53,3 +53,7 @@ Milestone 60 adds raw read/haplotype log10 likelihood evaluation with direct ori
 ## Quality-capping checkpoint
 
 Milestone 61 integrates the pinned post-PCR MAPQ/minimum-quality stage with the raw PairHMM core and verifies exact adjusted arrays and downstream likelihoods, including real BAM base qualities/MAPQ with synthetic candidate/indel inputs. It assumes clipping and PCR adjustment have already been handled externally or explicitly disabled; neither step is implemented. Active regions, local assembly and complete calling remain future stages.
+
+## Terminal soft-clipping checkpoint (milestone 62)
+
+Milestone 62 connects supported mapped terminal soft-clip removal to quality capping and exact-log PairHMM in a developer probe. Original-read and synthetic-flank comparisons validate this bounded sequence of operations, not full caller preprocessing. PCR/DRAGstr, record/tag handling, active regions, assembly and genotyping remain incomplete.
