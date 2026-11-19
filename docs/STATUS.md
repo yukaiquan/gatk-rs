@@ -1,3 +1,17 @@
+# Milestone 85 — Opt-in multiple SNPs per active region — 2026-11-19
+
+Added `--multi-snps` to the restricted small-contig BAM composition. Complete regional haplotype/read PairHMM rows are computed once, then original-defined per-site reference/alternate membership max-marginalizes those rows into diploid GL/PL and unphased GT. A haplotype carrying another SNP remains reference at the current site when it has no current event. This is not independent pileup guessing or a phase assignment. Default one-site mode remains unchanged.
+
+Original GATK 4.7.0.0 EventMap, event merging and createAlleleMapper are invoked directly by the new oracle, followed by original marginalization and genotype methods. Fifty-four explicit matrix profiles verify cis/trans/four-haplotype, adjacent/separated SNPs and reversed haplotype order: maps, marginalized likelihoods, PL and GT match exactly; GL tolerance is 1e-9. Eight synthetic BAM profiles emit twenty component-matched SNP records across single/multiple active cores, with ordinary/cross-record BGZF and reversed evidence order; original VariantsToTable reads each result. Eight default-mode refusals preserve the previous constraint. Six BAM failure cases and three late-invalid component cases suppress partial output.
+
+New core endpoint/sorting tests cover multiple records, reversed region/result order, duplicate positions, cross-core padding and incomplete manifests. All 88 default tests, 22 example tests, formatting, strict Clippy and release build pass. The milestone 84 eight-profile default regression also passes, including original activity/region/field comparison and previous failure cases. See REGIONAL-SNPS.md and regional-snps-{results,verification,source}.json.
+
+The explicit mode requires every attached read to cover every regional candidate SNP; unsupported partial-site evidence rejects. At most 16 biallelic SNP sites per active core are supported; multi-allelic, indel, overlapping/ambiguous events and duplicate haplotypes reject. Full original site-specific evidence selection, general finalization/postprocessing, phasing, annotations, emission/confidence and HaplotypeCaller end-to-end equivalence remain absent. Existing high-quality unpaired single-M, full-scan and complete admitted-mismatch/core ownership guards remain. No general caller or complete upstream command is claimed.
+
+All new inputs are synthetic; no new runtime dependency or copied upstream implementation. Pinned Apache-2.0 source hashes and existing HTSJDK MIT attribution/notices are retained. Publish against unchanged private main d1dd0c5 with the exact tested tree and expected-head fast-forward, preserving ancestry without force.
+
+---
+
 # Milestone 84 — Restricted multi-region BAM-to-VCF composition — 2026-11-19
 
 Connected whole-small-contig BAM/FASTA evidence to SNP activity posterior, smoothing, forced active regions, padded clipping/attachment, local DAG assembly, exact-log PairHMM and diploid genotype/VCF composition in `bam_multi_region`. Each active core must own exactly one isolated SNP; all admitted-read nonreference positions must match exactly one emitted record. Duplicate, padding-owned, missing, inactive/unassembled, multi-allelic or within-region multi-site evidence rejects before stdout. Results are sorted with a common header; all-reference input is explicitly unsupported.

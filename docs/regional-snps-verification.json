@@ -1,0 +1,21 @@
+{
+  "source_sha256": "5dc2de74ffce1a781c36ecc81c8f0c177569098f18f557badef6d536085a9202",
+  "unit_tests": 88,
+  "example_unit_tests": 22,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "Opt-in biallelic SNP sites using complete regional haplotype matrices; original components only, no full HaplotypeCaller E2E equivalence",
+  "results": [
+    {
+      "runner": "regional_snps_differential",
+      "exit": 0,
+      "sha256": "a1863feab272621761c464b4d2012298410017c9ec6ece726929a2d5c56f7b31"
+    },
+    {
+      "runner": "bam_multi_region_differential",
+      "exit": 0,
+      "sha256": "a45a3b7e9fb72527e67107391184f59840df770cb38f7c76d5080c17e78f91f9"
+    }
+  ]
+}

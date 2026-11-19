@@ -655,3 +655,6 @@ Milestone 83 adds a separate [partial-region paired option](BAM-PARTIAL-PAIRED-V
 
 
 Milestone 84 connects a [restricted whole-contig multi-region SNP experiment](BAM-MULTI-REGION.md). Multiple distant sites in separate active cores can be emitted together; duplicate, padding-owned or uncovered admitted mismatches reject the entire output. No new upstream command is counted as complete; within-region multiple variants, full caller semantics and general noisy inputs remain unsupported.
+
+
+Milestone 85 adds [opt-in multiple SNPs within one active core](REGIONAL-SNPS.md). Site maps reuse full regional haplotype likelihoods; ambiguous/multi-allelic/non-SNP events and reads not covering all regional sites reject. Default one-site constraints, ownership and complete mismatch coverage remain. Validation is original-component comparison, not full HaplotypeCaller equivalence or a new complete command.

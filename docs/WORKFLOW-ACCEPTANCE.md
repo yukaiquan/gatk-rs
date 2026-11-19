@@ -150,3 +150,6 @@ Milestone 83 adds a separate [partial-region paired option](BAM-PARTIAL-PAIRED-V
 
 
 Milestone 84 adds a synthetic small-contig BAM → activity → multiple isolated active cores → assembly/genotype → merged VCF acceptance path. Original components verify geometry and per-site fields, and original VariantsToTable reads the merged file. This does not establish full HaplotypeCaller, gVCF or the complete user workflow. See BAM-MULTI-REGION.md for the strict mismatch coverage/ownership contract.
+
+
+Milestone 85 extends the synthetic BAM activity/assembly/genotype composition to cis/trans and adjacent SNPs within a core, using original event merging/allele mapping and complete regional haplotype likelihood matrices. This is not full-original-command end-to-end validation; gVCF, complete emission/confidence, paired/indel calling and general inputs remain unsupported. See REGIONAL-SNPS.md.

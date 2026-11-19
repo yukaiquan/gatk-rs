@@ -12,6 +12,7 @@ pub mod experimental_vcf;
 pub mod fragment_quality;
 pub mod haplotype_alignment;
 pub mod likelihood_postprocess;
+pub mod multi_site;
 pub mod pairhmm;
 pub mod read_clipping;
 pub mod read_threading;

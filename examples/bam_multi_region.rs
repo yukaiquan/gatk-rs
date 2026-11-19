@@ -67,18 +67,23 @@ use gatk_rust::{
     activity_regions::{RegionConfig, finalize_profile},
     caller_quality::{CappingPolicy, cap_qualities},
     candidate_likelihoods::{PreparedRead, assemble_and_score},
-    experimental_vcf::render_single_site_vcf,
+    experimental_vcf::{render_multi_snp_vcf, render_single_site_vcf},
     read_clipping::{MappedReadSlice, hard_clip_aligned_region},
-    region_calls::merge_snp_regions,
+    region_calls::{merge_multi_snp_regions, merge_snp_regions},
 };
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args: Vec<_> = std::env::args().skip(1).collect();
+    let multi = args
+        .iter()
+        .position(|s| s == "--multi-snps")
+        .map(|i| args.remove(i))
+        .is_some();
     let plan = args.last().is_some_and(|s| s == "--plan");
     if plan {
         args.pop();
     }
     if args.len() != 3 {
-        return Err("BAM FASTA K [--plan]".into());
+        return Err("BAM FASTA K [--multi-snps] [--plan]".into());
     }
     let k: usize = args[2].parse()?;
     if !(2..=31).contains(&k) {
@@ -270,9 +275,34 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             });
         }
         let scored = assemble_and_score(k, reference, &segments, 0, &reads)?;
+        if multi {
+            let gs = gatk_rust::multi_site::genotype_snps(
+                &scored.assembly,
+                &scored.log10_likelihoods,
+                &name,
+                region.padded_start,
+            )?;
+            let first = gs.first().ok_or("no sites")?.event.start;
+            let last = gs.last().ok_or("no sites")?.event.end;
+            if records
+                .iter()
+                .filter(|r| {
+                    r.position < region.padded_end as i32
+                        && r.alignment_end() >= region.padded_start as i32
+                })
+                .any(|r| r.position >= first as i32 || r.alignment_end() < last as i32)
+            {
+                return Err("multi-SNP evidence must cover every regional site".into());
+            }
+        }
+        let render = if multi {
+            render_multi_snp_vcf
+        } else {
+            render_single_site_vcf
+        };
         outputs.push((
             index,
-            render_single_site_vcf(
+            render(
                 &scored.assembly,
                 &scored.log10_likelihoods,
                 &name,
@@ -282,8 +312,28 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             )?,
         ));
     }
-    let vcf = merge_snp_regions(&regions, &outputs, &observed)?;
-    print!("{}",vcf.replacen("#CHROM","##gatk_rust_region_policy=Whole_small_contig_SNP_only_one_candidate_per_active_core_all_admitted_mismatches_accounted\n#CHROM",1));
+    let merge = if multi {
+        merge_multi_snp_regions
+    } else {
+        merge_snp_regions
+    };
+    let mut vcf = merge(&regions, &outputs, &observed)?;
+    if multi {
+        vcf = vcf.replacen("#CHROM", "##gatk_rust_multisite_policy=Explicit_SNP_only_full_regional_haplotype_likelihoods_all_reads_cover_all_sites_no_phasing\n#CHROM", 1);
+    }
+    let policy = if multi {
+        "Whole_small_contig_SNP_only_multiple_candidates_per_active_core_all_admitted_mismatches_accounted"
+    } else {
+        "Whole_small_contig_SNP_only_one_candidate_per_active_core_all_admitted_mismatches_accounted"
+    };
+    print!(
+        "{}",
+        vcf.replacen(
+            "#CHROM",
+            &format!("##gatk_rust_region_policy={policy}\n#CHROM"),
+            1
+        )
+    );
     Ok(())
 }
 fn main() {

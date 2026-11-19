@@ -226,3 +226,6 @@ Run `python3 scripts/bam_partial_paired_vcf_differential.py` for original clip-s
 
 
 Run `python3 scripts/bam_multi_region_differential.py` for original whole-contig activity/region geometry, per-region assembly/PairHMM/genotype field comparisons, merged VCF interoperability, full-scan sidecar independence and fail-closed unsupported evidence. All fixtures are synthetic. See docs/BAM-MULTI-REGION.md.
+
+
+Run `python3 scripts/regional_snps_differential.py` for actual original event merging/haplotype allele mapping, full-matrix marginalization/GL/PL/GT, synthetic regional BAM composition, default rejection and failed-output preservation. `bam_multi_region_differential.py` continues to verify unchanged default behavior.

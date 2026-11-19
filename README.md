@@ -183,3 +183,6 @@ The explicit [partial-region paired experiment](docs/BAM-PARTIAL-PAIRED-VCF.md) 
 
 
 A separate [multi-region SNP experiment](docs/BAM-MULTI-REGION.md) now connects whole-small-contig BAM activity, assembly and genotyping. It emits one SNP per active core and rejects incomplete mismatch coverage; it is not complete HaplotypeCaller.
+
+
+The explicit [`--multi-snps` regional extension](docs/REGIONAL-SNPS.md) now supports multiple biallelic SNPs in one active core using complete haplotype likelihood rows. Default limits and fail-closed coverage remain; this is component-validated experimental calling, not full HaplotypeCaller.

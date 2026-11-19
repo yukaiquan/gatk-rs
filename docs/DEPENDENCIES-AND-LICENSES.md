@@ -243,3 +243,6 @@ Milestone 83 ordering research references pinned GATK AssemblyBasedCallerUtils.j
 
 
 Milestone 84 multi-region orchestration reuses pinned GATK Apache-2.0 and HTSJDK MIT components/provenance listed in docs/bam-multi-region-source.json. Existing upstream licenses, attribution and notices remain retained. New Rust orchestration, coverage guards, thin oracle extension and synthetic tests are project-authored; no runtime dependency, copied upstream implementation or external dataset is added. Original Java sources/JAR are not redistributed or linked into Rust.
+
+
+Milestone 85 regional SNP mapping references pinned Broad Institute GATK AssemblyBasedCallerUtils and HaplotypeCallerGenotypingEngine under the retained Apache-2.0 license. Exact hashes and existing component provenance are in docs/regional-snps-source.json; HTSJDK MIT notices remain retained. New Rust mapping/orchestration, thin original-method adapter and synthetic tests are project-authored. No new runtime dependency or upstream implementation is copied or linked into Rust; original sources/JAR are not redistributed.
