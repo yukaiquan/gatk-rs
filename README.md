@@ -170,3 +170,5 @@ Command inventory classifications were reconciled to the actual 11 partial dispa
 Native BAI/CSI querying is now available in the experimental BAM-to-VCF example through [mandatory full-scan audit mode](docs/BAM-INDEXED-VCF.md); this validates evidence completeness without claiming speedup or general caller compatibility.
 
 The experimental bridge additionally supports [bounded partial aligned reads](docs/BAM-PARTIAL-VCF.md) via `--partial-aligned`, with original-checked clipping and BAI/CSI audit equivalence.
+
+A separate [bounded internal-indel clipping mode](docs/BAM-INDEL-VCF.md) extends partial-read input when both gap flanks survive; indel-boundary cuts remain unsupported.

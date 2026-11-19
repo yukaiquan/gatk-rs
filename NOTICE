@@ -74,3 +74,6 @@ Milestone 77 reuses existing native BAI/CSI and BAM/VCF modules without new runt
 
 
 Milestone 78 partial-read clipping research reuses pinned GATK Apache-2.0 ReadClipper, ClippingOp and AssemblyRegion sources; hashes and existing notice references are recorded in docs/bam-partial-vcf-source.json. New bounded Rust logic and synthetic fixtures are project-authored; no Java implementation is linked and no runtime dependency added. Existing human alignment regression inputs are ignored and not redistributed.
+
+
+Milestone 79 retained-indel clipping reuses pinned Apache-2.0 GATK ReadClipper/ClippingOp/CigarUtils provenance and existing notices. New Rust logic and synthetic tests are authored for this project; no new runtime dependency or copied upstream implementation. See docs/bam-indel-vcf-source.json.

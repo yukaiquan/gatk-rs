@@ -2,12 +2,15 @@
 use gatk_rust::{
     caller_quality::{CappingPolicy, cap_qualities},
     pairhmm::log10_likelihood,
-    read_clipping::{MappedReadSlice, hard_clip_aligned_region, hard_clip_soft_ends},
+    read_clipping::{
+        MappedReadSlice, hard_clip_aligned_region, hard_clip_internal_indel_region,
+        hard_clip_soft_ends,
+    },
 };
 use std::io::{self, Read};
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if !args.is_empty() && args.len() != 2 {
+    if !args.is_empty() && args.len() != 2 && !(args.len() == 3 && args[2] == "indel") {
         return Err("stdin only".into());
     }
     let mut text = String::new();
@@ -41,6 +44,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         };
         let c = if args.is_empty() {
             hard_clip_soft_ends(read)?
+        } else if args.len() == 3 {
+            hard_clip_internal_indel_region(read, args[0].parse()?, args[1].parse()?)?
         } else {
             hard_clip_aligned_region(read, args[0].parse()?, args[1].parse()?)?
         };

@@ -1,3 +1,15 @@
+# Milestone 79 — Retained internal-indel partial reads — 2026-11-19
+
+Added `--partial-indel`, extending the experimental bridge to M-I-M/M-D-M reads with one <=32-base gap strictly inside retained aligned flanks. The clipping helper updates reference start, H/M/gap/M/H CIGAR and all quality slices; the bridge retains consistent in-memory fields. Boundary cuts removing/touching a flank, partial complex gaps and pairing reject. Old single-M/default modes retain their scopes. No complete upstream command is added.
+
+Twenty-six original clipping/CIGAR/coordinate/quality/EXACT PairHMM profiles pass, including one-base retained flanks and both orientations in the oracle. Eight original-component VCF flows derive insertion/deletion candidates from partial alternate evidence; sixteen BAI/CSI/full-scan comparisons pass. Five rejected-domain and four empty/corrupt-index cases preserve inputs and emit no stdout. Existing 13 partial-read VCF/26 index comparisons and 12 indexed VCF/14 failure cases pass, with 83 default unit tests, 21 bridge example tests, formatting, strict Clippy and release build. After keeping internal clipped CIGAR consistent, all 21 saved original-validated partial/indel VCF outputs reproduce exactly. See BAM-INDEL-VCF.md and bam-indel-vcf-verification.json.
+
+Only synthetic inputs introduced, no new dependency or copied upstream implementation. Pinned Apache-2.0 clipping source hashes reverified and notices retained. This is bounded original-component conformance, not complete HaplotypeCaller output equivalence; explicit interval, unpaired/high-quality, raw likelihood, sparse VCF and graph limitations remain. General indel-boundary clipping is deliberately unsupported rather than approximated.
+
+Publication targets unchanged private main e622057 with preserved ancestry, exact tested tree and expected-head fast-forward, never force.
+
+---
+
 # Milestone 78 — Bounded partial-read BAM-to-VCF — 2026-11-19
 
 Added opt-in `--partial-aligned` for single-M unpaired reads overlapping the explicit interval. The reusable helper hard-clips overhang, updates coordinates/CIGAR and slices all quality arrays; the bridge uses retained bases/qualities without padding. Original exact-span short-indel support remains. Partial indels, pairing, low-quality/ambiguous original bases, custom BI/BD and retained reads no longer than k are rejected. Default exact-span behavior is unchanged. Indexed audit still compares original records before clipping.

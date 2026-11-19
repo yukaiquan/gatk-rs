@@ -15,7 +15,7 @@ use gatk_rust::{
     caller_quality::{CappingPolicy, cap_qualities},
     candidate_likelihoods::{PreparedRead, assemble_and_score},
     experimental_vcf::render_single_site_vcf,
-    read_clipping::{MappedReadSlice, hard_clip_aligned_region},
+    read_clipping::{MappedReadSlice, hard_clip_aligned_region, hard_clip_internal_indel_region},
 };
 use std::{collections::HashMap, fmt, fs::File, path::Path};
 #[derive(Debug, PartialEq)]
@@ -66,16 +66,19 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args: Vec<_> = std::env::args().skip(1).collect();
     let mut indexed = false;
     let mut partial = false;
+    let mut indel = false;
     while args.len() > 6 {
         match args.pop().as_deref() {
             Some("--indexed-audit") if !indexed => indexed = true,
+            Some("--partial-indel") if !indel => indel = true,
             Some("--partial-aligned") if !partial => partial = true,
             _ => return Err("unknown or duplicate option".into()),
         }
     }
+    partial |= indel;
     if args.len() != 6 {
         return Err(
-            "BAM FASTA CONTIG START END K [--partial-aligned] [--indexed-audit] required; stdout VCF only".into(),
+            "BAM FASTA CONTIG START END K [--partial-aligned|--partial-indel] [--indexed-audit] required; stdout VCF only".into(),
         );
     }
     let (start, end, k): (u32, u32, usize) = (args[3].parse()?, args[4].parse()?, args[5].parse()?);
@@ -229,14 +232,24 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             return Err("selected bases must be ACGT with complete qualities 18..93".into());
         }
         if partial && !exact {
-            if r.cigar.len() != 1 || r.cigar[0].1 != 0 {
+            if !indel && (r.cigar.len() != 1 || r.cigar[0].1 != 0) {
                 return Err("partial overlap requires single-M CIGAR".into());
             }
             let gap = vec![45; r.bases.len()];
-            let clipped = hard_clip_aligned_region(
+            let clip = if indel {
+                hard_clip_internal_indel_region
+            } else {
+                hard_clip_aligned_region
+            };
+            let cigar: String = r
+                .cigar
+                .iter()
+                .map(|(n, op)| format!("{n}{}", char::from(b"MIDNSHP=X"[*op as usize])))
+                .collect();
+            let clipped = clip(
                 MappedReadSlice {
                     start: r.position as u32 + 1,
-                    cigar: &format!("{}M", r.cigar[0].0),
+                    cigar: &cigar,
                     bases: &r.bases,
                     base_qualities: &r.qualities,
                     insertion_qualities: &gap,
@@ -248,8 +261,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             if clipped.bases.len() <= k {
                 return Err("retained partial read must be longer than k".into());
             }
+            let left = clipped.start - (r.position as u32 + 1);
+            let right = (r.alignment_end() as u32).saturating_sub(end);
+            r.cigar[0].0 -= left;
+            r.cigar.last_mut().expect("validated nonempty CIGAR").0 -= right;
+            if left > 0 {
+                r.cigar.insert(0, (left, 5));
+            }
+            if right > 0 {
+                r.cigar.push((right, 5));
+            }
             r.position = clipped.start as i32 - 1;
-            r.cigar = vec![(clipped.bases.len() as u32, 0)];
+            // Keep the in-memory record consistent; no BAM is emitted.
             r.bases = clipped.bases;
             r.qualities = clipped.base_qualities;
         }
@@ -297,6 +320,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             "##gatk_rust_bam_policy=Full_scan_single_M_partial_hard_clipped_unpaired",
             1,
         )
+    } else {
+        vcf
+    };
+    let vcf = if indel {
+        vcf.replacen("##gatk_rust_bam_policy=Full_scan_single_M_partial_hard_clipped_unpaired", "##gatk_rust_bam_policy=Full_scan_retained_internal_indel_partial_hard_clipped_unpaired", 1)
     } else {
         vcf
     };

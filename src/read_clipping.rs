@@ -205,6 +205,62 @@ pub fn hard_clip_aligned_region(
     Ok(c)
 }
 
+/// Clip only aligned flanks around one retained internal short indel.
+/// Cuts touching/removing the gap or an adjacent aligned flank are rejected.
+pub fn hard_clip_internal_indel_region(
+    read: MappedReadSlice<'_>,
+    start: u32,
+    end: u32,
+) -> Result<ClippedRead, &'static str> {
+    let ops = parse(read.cigar)?;
+    if ops.len() == 1 {
+        return hard_clip_aligned_region(read, start, end);
+    }
+    if ops.len() != 3
+        || ops[0].1 != b'M'
+        || ops[2].1 != b'M'
+        || !b"ID".contains(&ops[1].1)
+        || ops[1].0 > 32
+    {
+        return Err("partial indel requires M-(I/D <=32)-M");
+    }
+    if start == 0 || end < start || end > i32::MAX as u32 {
+        return Err("invalid clipping region");
+    }
+    let mut c = hard_clip_soft_ends(read)?;
+    let span = ops[0].0 + ops[2].0 + if ops[1].1 == b'D' { ops[1].0 } else { 0 };
+    let read_end = c.start.checked_add(span - 1).ok_or("alignment overflow")?;
+    let left = start.saturating_sub(c.start);
+    let right = read_end.saturating_sub(end);
+    if left >= ops[0].0 || right >= ops[2].0 {
+        return Err("clipping boundary touches or removes indel flank");
+    }
+    let stop = c.bases.len() - right as usize;
+    c.start += left;
+    c.cigar = format!(
+        "{}{}M{}{}{}M{}",
+        if left > 0 {
+            format!("{left}H")
+        } else {
+            String::new()
+        },
+        ops[0].0 - left,
+        ops[1].0,
+        char::from(ops[1].1),
+        ops[2].0 - right,
+        if right > 0 {
+            format!("{right}H")
+        } else {
+            String::new()
+        }
+    );
+    c.bases = c.bases[left as usize..stop].to_vec();
+    c.base_qualities = c.base_qualities[left as usize..stop].to_vec();
+    c.insertion_qualities = c.insertion_qualities[left as usize..stop].to_vec();
+    c.deletion_qualities = c.deletion_qualities[left as usize..stop].to_vec();
+    Ok(c)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -296,6 +352,31 @@ mod tests {
                 )
                 .is_err()
             );
+        }
+    }
+    #[test]
+    fn internal_indel_keeps_flanks_and_rejects_boundary_cuts() {
+        for (cigar, len, end, expected) in [
+            ("7M2I30M", 39, 102, "6H1M2I1M29H"),
+            ("7M2D30M", 37, 104, "6H1M2D1M29H"),
+        ] {
+            let bases = vec![b'A'; len];
+            let q = vec![30; len];
+            let input = || MappedReadSlice {
+                start: 95,
+                cigar,
+                bases: &bases,
+                base_qualities: &q,
+                insertion_qualities: &q,
+                deletion_qualities: &q,
+            };
+            let c = hard_clip_internal_indel_region(input(), 101, end).unwrap();
+            assert_eq!(c.start, 101);
+            assert_eq!(c.cigar, expected);
+            assert_eq!(c.bases.len(), if cigar.contains('I') { 4 } else { 2 });
+            for (left, right) in [(102, end), (101, end - 1), (0, end), (101, 100)] {
+                assert!(hard_clip_internal_indel_region(input(), left, right).is_err());
+            }
         }
     }
 }

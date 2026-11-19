@@ -1,0 +1,27 @@
+{
+  "source_sha256": "29974c2f32cc11519a842f8a66fdfe6e626b2b0d28a676521e47087701493a59",
+  "unit_tests": 83,
+  "bridge_example_unit_tests": 21,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "retained internal-indel clipping; original component VCF comparisons, not complete caller",
+  "results": [
+    {
+      "runner": "bam_indel_vcf_differential",
+      "exit": 0,
+      "sha256": "92fd22dbe012a470e163482cb33025bcf67a74e0214b987b3ab19ac0a35699dd"
+    },
+    {
+      "runner": "bam_partial_vcf_differential",
+      "exit": 0,
+      "sha256": "3184a9a2c7ade1544779808d523df26cef5f65cbc2787190a5e6896047404251"
+    },
+    {
+      "runner": "bam_indexed_vcf_differential",
+      "exit": 0,
+      "sha256": "f32fcdb7d5384b7d1ffdd9b497dbbf014bfc59a1ed4853206cdafbe641702ec0"
+    }
+  ],
+  "final_internal_CIGAR_consistency_change": "21 saved original-validated partial and indel VCFs reproduced byte for byte"
+}
