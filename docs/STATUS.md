@@ -1,3 +1,15 @@
+# Milestone 82 — Opt-in exact-span paired VCF — 2026-11-19
+
+Connected strict per-RG/QNAME identity, original-verified overlap quality adjustment and the existing experimental BAM-to-VCF path under `--paired-overlap`. Both selected mates must be complete, single-M, same-contig and exactly span the explicit region. Global primary identity checks precede selected-pair completeness; orphan/filtered/outside/partial mates reject. Equal bases cap at Q20, conflicts become Q0, followed by existing quality capping and per-read EXACT likelihoods. Default nonpaired behavior is unchanged; partial modes cannot combine. A paired-evidence developer option exposes prepared arrays for independent comparison.
+
+Six synthetic profiles exactly match original prepared quality output and independently composed original VCF component fields, including conflicts, concordant evidence, RG collisions, reversed order and cross-record BGZF. Twelve BAI/CSI comparisons match full scan. Twelve pairing/selection/late-corruption failures and four index failures emit no partial VCF; structural failures also suppress evidence output. Existing six nonpaired BAM bridge flows/eighteen failures and eight internal-indel flows/sixteen index comparisons/nine failures pass. All 83 default tests, 21 bridge example tests, formatting, strict Clippy and release build pass. Four mode/default-pair rejection checks pass; six saved original-validated VCFs reproduce after final RG payload budget accounting. See BAM-PAIRED-VCF.md and bam-paired-vcf-verification.json.
+
+This explicit fixed-policy experiment does not implement general paired HaplotypeCaller, fragment-level same-haplotype likelihood grouping, paired clipping, activity discovery or quality-based assembly segmentation. Sparse VCF/no fabricated confidence limitations remain. New inputs are synthetic, no runtime dependency added; pinned Apache-2.0 fragment/capping provenance and notices retained. No complete upstream command is counted.
+
+Publish only against unchanged private main c4d9a62, preserving ancestry and exact tested tree with expected-head fast-forward without force.
+
+---
+
 # Milestone 81 — Strict BAM fragment diagnostic — 2026-11-19
 
 Added an independent one-contig/single-M BAM diagnostic with explicit mapped-primary selection, RG/QNAME partitioning, unique mate roles and reciprocal coordinate/strand guards. Same-key ambiguity rejects, duplicate-marked/non-primary/QC-failed reads are excluded, and full-file validation precedes interval classification. P identifies visible overlapping pairs; S does not imply a proven orphan. Native BAI/CSI retrieval is audited against full-scan original records before pairing. QNAME is now retained by the shared decoder and included in decoded-record equality. No default caller integration or pairing activation.

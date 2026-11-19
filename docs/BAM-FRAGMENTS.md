@@ -29,3 +29,6 @@ Twenty original per-RG profiles cover normal and cross-block BGZF, overlapping/e
 All new fixtures are synthetic. Source hash and Apache-2.0 attribution are in bam-fragments-source.json and retained notices. No runtime dependency added; original source/JAR remain ignored. Multi-contig input, non-single-M records, general pairing and integration into calling remain future work.
 
 Run `python3 scripts/bam_fragments_guards.py` after building the example for non-single-M/out-of-reference/unmapped-core rejection and the exact 4,096-key boundary with a late existing mate; 4,097 keys reject without stdout.
+
+
+Milestone 82 connects the bounded components through an [explicit exact-span paired VCF option](BAM-PAIRED-VCF.md). It requires complete single-M pairs, rejects other paired scenarios and leaves default calling unchanged; this is not complete paired HaplotypeCaller behavior.

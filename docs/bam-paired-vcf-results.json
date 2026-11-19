@@ -1,0 +1,8 @@
+{
+  "stage": 82,
+  "original_prepared_quality_and_VCF_profiles": 6,
+  "BAI_CSI_scan_profiles": 12,
+  "paired_guard_and_late_failure_cases": 12,
+  "index_failure_cases": 4,
+  "scope": "explicit exact-span complete single-M pairs, per-RG original overlap Q20/conflict0 then cap/EXACT components; not complete paired HaplotypeCaller"
+}

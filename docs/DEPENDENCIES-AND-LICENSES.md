@@ -234,3 +234,6 @@ Milestone 80 overlap quality adjustment references Broad Institute GATK Fragment
 
 
 Milestone 81 fragment identification references pinned Broad Institute GATK FragmentCollection.java under the retained Apache-2.0 license. Source hash and explicit strict-policy differences are recorded in docs/bam-fragments-source.json. New Rust orchestration and synthetic tests add no runtime dependency; original Java source/JAR are not distributed or linked into Rust.
+
+
+Milestone 82 paired VCF integration reuses the pinned GATK Apache-2.0 fragment collection/quality/capping provenance and existing notices. New orchestration and synthetic tests add no runtime dependency or external dataset. See docs/bam-paired-vcf-source.json; original Java sources/JAR remain excluded from redistribution.

@@ -176,3 +176,5 @@ A separate [bounded internal-indel clipping mode](docs/BAM-INDEL-VCF.md) extends
 A standalone [known-pair overlap quality component](docs/FRAGMENT-QUALITY.md) matches the original single-M domain; it does not yet enable paired-read calling.
 
 An independent [strict BAM fragment diagnostic](docs/BAM-FRAGMENTS.md) now checks primary paired records and interval/index visibility; default calling remains unchanged.
+
+An opt-in [exact-span paired BAM-to-VCF experiment](docs/BAM-PAIRED-VCF.md) now connects strict mate identity and overlap-quality adjustment; default behavior and general paired-caller limitations remain.
