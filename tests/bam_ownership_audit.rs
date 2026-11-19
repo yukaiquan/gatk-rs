@@ -161,7 +161,8 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     }
     // Default test contract requires the whole contig. The explicit quiet-domain
     // audit additionally admits one contiguous union with complete evidence and
-    // inactive smoothing guards; it does not implement general interval calling.
+    // inactive smoothing guards. A separate opt-in admits two independently
+    // finalized domains with disjoint evidence; neither is general interval calling.
     let interval_text = std::env::var("GATK_RS_OWNERSHIP_INTERVALS").ok();
     let regions_query = interval::IntervalSet::new(
         interval_text
@@ -192,30 +193,62 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
                 .into(),
         );
     }
-    let [(domain_start, domain_end)] = ranges.as_slice() else {
+    let disconnected = match std::env::var("GATK_RS_OWNERSHIP_DISCONNECTED").as_deref() {
+        Ok("1") if quiet_interval => true,
+        Err(std::env::VarError::NotPresent) => false,
+        _ => return Err("disconnected audit requires quiet-interval option".into()),
+    };
+    if ranges.len() != 1 && !disconnected {
         return Err(
             "quiet interval requires one contiguous union; disjoint domains unsupported".into(),
         );
+    }
+    if ranges.is_empty() || ranges.len() > 2 {
+        return Err("disconnected audit supports one or two requested domains".into());
+    }
+    let domains: Vec<_> = ranges.iter().map(|&(a, z)| (a as u32, z as u32)).collect();
+    let domain_start = domains[0].0;
+    let domain_end = domains[domains.len() - 1].1;
+    let domain_len: usize = domains.iter().map(|(a, z)| (z - a + 1) as usize).sum();
+    let partial_domain = domains != vec![(1, len)];
+    // Gaps have no activity storage slots; this is not whole-contig evaluation.
+    let locus_index = |coordinate: usize| {
+        let mut offset = 0;
+        for &(a, z) in &domains {
+            if coordinate >= a as usize - 1 && coordinate < z as usize {
+                return Some(offset + coordinate - (a as usize - 1));
+            }
+            offset += (z - a + 1) as usize;
+        }
+        None
     };
-    let (domain_start, domain_end) = (*domain_start as u32, *domain_end as u32);
-    let domain_len = (domain_end - domain_start + 1) as usize;
-    let partial_domain = domain_start != 1 || domain_end != len;
     let padded_reads = match std::env::var("GATK_RS_OWNERSHIP_PADDED_READS").as_deref() {
         Ok("1") if quiet_interval => true,
         Err(std::env::VarError::NotPresent) => false,
         _ => return Err("padded-read audit requires explicit quiet-interval option".into()),
     };
-    let (evidence_start, evidence_end) = if padded_reads {
-        (
-            domain_start.saturating_sub(100).max(1),
-            domain_end.saturating_add(100).min(len),
-        )
-    } else {
-        (domain_start, domain_end)
-    };
-    let evidence_query = interval::IntervalSet::new(vec![interval::Interval::parse(&format!(
-        "{name}:{evidence_start}-{evidence_end}"
-    ))?]);
+    if disconnected && !padded_reads {
+        return Err("disconnected audit requires padded-read option".into());
+    }
+    let evidence_domains: Vec<_> = domains
+        .iter()
+        .map(|&(a, z)| {
+            if padded_reads {
+                (a.saturating_sub(100).max(1), z.saturating_add(100).min(len))
+            } else {
+                (a, z)
+            }
+        })
+        .collect();
+    if evidence_domains.windows(2).any(|w| w[0].1 >= w[1].0) {
+        return Err("overlapping disconnected evidence padding unsupported".into());
+    }
+    let evidence_query = interval::IntervalSet::new(
+        evidence_domains
+            .iter()
+            .map(|(a, z)| interval::Interval::parse(&format!("{name}:{a}-{z}")))
+            .collect::<Result<Vec<_>, _>>()?,
+    );
     let mut selections = Vec::new();
     let indexed = match std::env::var("GATK_RS_OWNERSHIP_INDEXED").as_deref() {
         Ok("1") => true,
@@ -250,8 +283,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         if indexed
             && r.reference == 0
             && r.position >= 0
-            && r.position < evidence_end as i32
-            && r.alignment_end() >= evidence_start as i32
+            && evidence_query.overlaps(&name, r.position.saturating_add(1), r.alignment_end())
         {
             if queried.get(query_position) != Some(&r) {
                 return Err("caller BAI/CSI query disagrees with full scan; rebuild index".into());
@@ -297,7 +329,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         }
         last_position = r.position;
         if padded_reads
-            && (r.position >= evidence_end as i32 || r.alignment_end() < evidence_start as i32)
+            && !evidence_query.overlaps(&name, r.position.saturating_add(1), r.alignment_end())
         {
             selections.push(format!(
                 "EXCLUDE\t{}\toutside_padded_shard\n",
@@ -306,6 +338,15 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             continue;
         }
 
+        if disconnected
+            && evidence_domains
+                .iter()
+                .filter(|&&(a, z)| r.position < z as i32 && r.alignment_end() >= a as i32)
+                .count()
+                > 1
+        {
+            return Err("read crosses disconnected evidence domains".into());
+        }
         if records.len() >= 256 {
             return Err("retained read budget 256".into());
         }
@@ -315,12 +356,12 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             match op {
                 0 => {
                     for j in 0..n as usize {
-                        if rp + j < domain_start as usize - 1 || rp + j >= domain_end as usize {
+                        let Some(locus) = locus_index(rp + j) else {
                             continue;
-                        }
+                        };
                         let adjacent = (j == 0 && index > 0)
                             || (j + 1 == n as usize && index + 1 < r.cigar.len());
-                        pile[rp + j - (domain_start as usize - 1)].push((
+                        pile[locus].push((
                             adjacent || r.bases[qp + j] != bases[rp + j],
                             r.qualities[qp + j],
                             false,
@@ -332,10 +373,8 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
                 1 => qp += n as usize,
                 2 => {
                     for coordinate in rp..rp + n as usize {
-                        if coordinate >= domain_start as usize - 1
-                            && coordinate < domain_end as usize
-                        {
-                            pile[coordinate - (domain_start as usize - 1)].push((true, 30, true));
+                        if let Some(locus) = locus_index(coordinate) {
+                            pile[locus].push((true, 30, true));
                         }
                     }
                     rp += n as usize;
@@ -350,7 +389,7 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             &bases[r.position as usize..r.alignment_end() as usize],
             &r.bases,
         )? {
-            if padded_reads && (e.start < domain_start || e.end > domain_end) {
+            if padded_reads && !domains.iter().any(|&(a, z)| e.start >= a && e.end <= z) {
                 return Err("out-of-domain event in padded evidence remains unsupported".into());
             }
             if e.reference.len() != e.alternate.len() && r.cigar.len() == 3 {
@@ -377,33 +416,43 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
         })
         .collect::<Result<_, _>>()?;
     let config = BandPass::default();
-    if partial_domain {
-        let guard = config.max_radius + 1;
-        if probs.len() < 2 * guard
-            || probs[..guard]
-                .iter()
-                .chain(probs[probs.len() - guard..].iter())
-                .any(|p| *p != 0.0)
-        {
-            return Err("quiet interval endpoints require a zero-evidence smoothing guard".into());
+    // A discontinuity finalizes the preceding profile; never smooth across a gap.
+    let mut regions = Vec::new();
+    let mut offset = 0;
+    for &(a, z) in &domains {
+        let count = (z - a + 1) as usize;
+        let domain_probs = &probs[offset..offset + count];
+        if partial_domain {
+            let guard = config.max_radius + 1;
+            if count < 2 * guard
+                || domain_probs[..guard]
+                    .iter()
+                    .chain(domain_probs[count - guard..].iter())
+                    .any(|p| *p != 0.0)
+            {
+                return Err(
+                    "quiet interval endpoints require a zero-evidence smoothing guard".into(),
+                );
+            }
         }
+        let profile = smooth_none_states(a, len, domain_probs, config)?;
+        if partial_domain
+            && (profile.probabilities[0] != 0.0 || profile.probabilities[count - 1] != 0.0)
+        {
+            return Err("quiet interval endpoint is not inactive".into());
+        }
+        regions.extend(finalize_profile(
+            &profile,
+            len,
+            RegionConfig {
+                active_threshold: config.active_threshold,
+                min_size: 50,
+                max_size: 300,
+                padding: 100,
+            },
+        )?);
+        offset += count;
     }
-    let profile = smooth_none_states(domain_start, len, &probs, config)?;
-    if partial_domain
-        && (profile.probabilities[0] != 0.0 || profile.probabilities[domain_len - 1] != 0.0)
-    {
-        return Err("quiet interval endpoint is not inactive".into());
-    }
-    let regions = finalize_profile(
-        &profile,
-        len,
-        RegionConfig {
-            active_threshold: config.active_threshold,
-            min_size: 50,
-            max_size: 300,
-            padding: 100,
-        },
-    )?;
     let active: Vec<_> = regions.iter().filter(|r| r.active).collect();
     if active.is_empty() || active.len() > 2 {
         return Err("require one or two active regions".into());
@@ -417,9 +466,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     }
     let mut trace = String::new();
     if padded_reads {
-        trace.push_str(&format!(
-            "EVIDENCE_DOMAIN\t{evidence_start}\t{evidence_end}\n"
-        ));
+        for &(a, z) in &evidence_domains {
+            trace.push_str(&format!("EVIDENCE_DOMAIN\t{a}\t{z}\n"));
+        }
         for selection in selections {
             trace.push_str(&selection);
         }
@@ -447,9 +496,9 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
     }
 
     if partial_domain {
-        trace.push_str(&format!(
-            "DOMAIN\t{domain_start}\t{domain_end}\tquiet_guard_51\n"
-        ));
+        for &(a, z) in &domains {
+            trace.push_str(&format!("DOMAIN\t{a}\t{z}\tquiet_guard_51\n"));
+        }
     }
     if indexed {
         trace.push_str(&format!(
@@ -457,11 +506,13 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             query_position
         ));
     }
-    for (i, p) in probs.iter().enumerate() {
-        trace.push_str(&format!(
-            "ACTIVITY\t{}\t{p:.17e}\n",
-            i + domain_start as usize
-        ));
+    let mut offset = 0;
+    for &(a, z) in &domains {
+        for coordinate in a..=z {
+            let p = probs[offset];
+            trace.push_str(&format!("ACTIVITY\t{coordinate}\t{p:.17e}\n"));
+            offset += 1;
+        }
     }
     for r in &regions {
         trace.push_str(&format!(

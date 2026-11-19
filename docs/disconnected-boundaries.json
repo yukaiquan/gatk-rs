@@ -1,0 +1,697 @@
+{
+  "stage": 102,
+  "negative_checks": [
+    {
+      "case": "second_partial",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "second_partial",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "second_partial",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "second_partial",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "second_partial",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "second_partial",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"short or partial-site evidence unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "bridge",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"read crosses disconnected evidence domains\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "bridge",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"read crosses disconnected evidence domains\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "bridge",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"read crosses disconnected evidence domains\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "bridge",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"read crosses disconnected evidence domains\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "bridge",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"read crosses disconnected evidence domains\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "bridge",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"read crosses disconnected evidence domains\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "duplicate",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"duplicate read name or unsorted input\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_padding",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"overlapping disconnected evidence padding unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_padding",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"overlapping disconnected evidence padding unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_padding",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"overlapping disconnected evidence padding unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_padding",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"overlapping disconnected evidence padding unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_padding",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"overlapping disconnected evidence padding unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_padding",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"overlapping disconnected evidence padding unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "active_endpoint",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"quiet interval endpoints require a zero-evidence smoothing guard\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "active_endpoint",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"quiet interval endpoints require a zero-evidence smoothing guard\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "active_endpoint",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"quiet interval endpoints require a zero-evidence smoothing guard\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "active_endpoint",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"quiet interval endpoints require a zero-evidence smoothing guard\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "active_endpoint",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"quiet interval endpoints require a zero-evidence smoothing guard\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "active_endpoint",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"quiet interval endpoints require a zero-evidence smoothing guard\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "candidate_break",
+      "index": "scan",
+      "model": "CONSERVATIVE",
+      "reason": "\"out-of-domain event in padded evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "candidate_break",
+      "index": "scan",
+      "model": "NONE",
+      "reason": "\"out-of-domain event in padded evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "candidate_break",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"out-of-domain event in padded evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "candidate_break",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"out-of-domain event in padded evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "candidate_break",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"out-of-domain event in padded evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "candidate_break",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"out-of-domain event in padded evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "missing",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "missing",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "corrupt",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "corrupt",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "stale_second_domain",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "stale_second_domain",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "ambiguous",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "ambiguous",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "damaged_bam",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "damaged_bam",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "invalid_position",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "reason": "\"unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "invalid_position",
+      "index": "bai",
+      "model": "NONE",
+      "reason": "\"unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "missing",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "missing",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"missing BAM BAI/CSI index\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "corrupt",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "corrupt",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "stale_second_domain",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "stale_second_domain",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"caller BAI/CSI query disagrees with full scan; rebuild index\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "ambiguous",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "ambiguous",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"ambiguous BAM indexes: multiple BAI/CSI sidecars exist\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "damaged_bam",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "damaged_bam",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "invalid_position",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "reason": "\"unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "invalid_position",
+      "index": "csi",
+      "model": "NONE",
+      "reason": "\"unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\"",
+      "no_output_or_trace": true
+    }
+  ],
+  "original_observations": [
+    {
+      "case": "bridge",
+      "configuration": "default",
+      "intervals": [
+        "chr1:101-350",
+        "chr1:651-900"
+      ],
+      "original_cores": [
+        [
+          214,
+          288
+        ],
+        [
+          708,
+          793
+        ]
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "750",
+            "T",
+            "TA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"read crosses disconnected evidence domains\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "bridge",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:101-350",
+        "chr1:651-900"
+      ],
+      "original_cores": [
+        [
+          214,
+          288
+        ],
+        [
+          708,
+          793
+        ]
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "750",
+            "T",
+            "TA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"read crosses disconnected evidence domains\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_padding",
+      "configuration": "default",
+      "intervals": [
+        "chr1:101-450",
+        "chr1:601-900"
+      ],
+      "original_cores": [
+        [
+          214,
+          288
+        ],
+        [
+          708,
+          793
+        ]
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "750",
+            "T",
+            "TA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"overlapping disconnected evidence padding unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "overlapping_padding",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:101-450",
+        "chr1:601-900"
+      ],
+      "original_cores": [
+        [
+          214,
+          288
+        ],
+        [
+          708,
+          793
+        ]
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "251",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "750",
+            "T",
+            "TA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"overlapping disconnected evidence padding unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "candidate_break",
+      "configuration": "default",
+      "intervals": [
+        "chr1:101-250",
+        "chr1:651-900"
+      ],
+      "original_cores": [
+        [
+          708,
+          793
+        ]
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "750",
+            "T",
+            "TA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"out-of-domain event in padded evidence remains unsupported\"",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "candidate_break",
+      "configuration": "controlled",
+      "intervals": [
+        "chr1:101-250",
+        "chr1:651-900"
+      ],
+      "original_cores": [
+        [
+          708,
+          793
+        ]
+      ],
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "750",
+            "T",
+            "TA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        }
+      ],
+      "native_refused": true,
+      "reason": "\"out-of-domain event in padded evidence remains unsupported\"",
+      "no_output_or_trace": true
+    }
+  ]
+}

@@ -139,3 +139,7 @@ attribution retained; see docs/quiet-interval-source.json. No new dependency.
 Milestone 101: test-only padded evidence orchestration follows pinned GATK
 read-shard, region-attachment and genotyping-window semantics. Broad Institute
 Apache-2.0 attribution retained; see docs/padded-reads-source.json. No new dependency.
+
+Milestone 102: test-only disconnected-domain traversal follows pinned GATK
+activity-profile discontinuity, padded read-union and genotyping-window semantics.
+Broad Institute Apache-2.0 attribution retained; see docs/disconnected-source.json.

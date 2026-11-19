@@ -1,4 +1,12 @@
-# Current status — Milestone 101 — 2026-11-19
+# Current status — Milestone 102 — 2026-11-19
+
+**This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Defaults are unchanged.
+
+An explicit test-only path independently computes activity over up to two disconnected quiet requested domains with nonoverlapping padded evidence. Joint, separate, reordered/duplicated requests and justified whole-contig equivalence are compared with fixed original GATK and native scan/BAI/CSI. A gap-only SNP demonstrates why whole-contig output need not equal interval output. Cross-break reads/candidates and broader interval semantics remain refused without partial output.
+
+Evidence: [scope](DISCONNECTED-INTERVALS.md), [complete comparisons and relationships](disconnected-results.json), [refusals and original observations](disconnected-boundaries.json), [historical regression](disconnected-regression.json), [verification](disconnected-verification.json), [source and licenses](disconnected-source.json). See [release gates](CALLER-RELEASE-GATES.md).
+
+## Milestone 101 snapshot — 2026-11-19
 
 **This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Defaults are unchanged.
 

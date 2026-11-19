@@ -59,3 +59,9 @@ General gate 4 remains blocked: disconnected domains, truncated/outside evidence
 The explicit test path allows crossing reads and external reference-only flanks within a contiguous quiet domain's padded evidence shard. Actual stock-caller attachment names, candidates, prepared reads and target fields are compared across scan/BAI/CSI. Unrelated records are explicitly excluded or marked unassigned; an index omitting a padded external read fails its complete-scan audit. [Scope and limitations](PADDED-READS.md).
 
 General gate 4 remains blocked. Outside-domain events, active endpoint/partition semantics, disconnected requests and scalable integrity are unsupported. This is still an environment-driven test adapter, not a public command or a default change.
+
+## Milestone 102 update: two disconnected quiet domains
+
+The test-only flow independently finalizes at most two requested domains with nonoverlapping padded evidence. Joint/separate/reordered requests and scan/BAI/CSI match fixed original GATK in the defined subset. Whole-contig equality is checked only when additional unrequested variation is absent; counterexamples are separately reported. [Scope](DISCONNECTED-INTERVALS.md).
+
+General gate 4 remains blocked: shared cross-break evidence, overlapping padding, nonquiet endpoints, more than two domains, outside-domain eligible events and scalable integrity remain unsupported. No default or public command changes.

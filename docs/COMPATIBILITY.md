@@ -707,3 +707,8 @@ Milestone 101 adds test-only padded external read evidence while computing activ
 only within the quiet contiguous request. Stock GATK attachment diagnostics and
 VCF fields are compared with scan/BAI/CSI. Outside-domain variation and general
 intervals remain blocked; see [scope](PADDED-READS.md). Defaults unchanged.
+
+Milestone 102 validates two disconnected quiet domains in the bounded test caller,
+with independent activity and scan/BAI/CSI comparisons. Joint/separate equivalence
+is checked only in the admitted subset; original whole-contig differences are
+reported explicitly. General intervals remain blocked. See [scope](DISCONNECTED-INTERVALS.md).
