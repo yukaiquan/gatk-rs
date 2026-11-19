@@ -172,3 +172,5 @@ Native BAI/CSI querying is now available in the experimental BAM-to-VCF example 
 The experimental bridge additionally supports [bounded partial aligned reads](docs/BAM-PARTIAL-VCF.md) via `--partial-aligned`, with original-checked clipping and BAI/CSI audit equivalence.
 
 A separate [bounded internal-indel clipping mode](docs/BAM-INDEL-VCF.md) extends partial-read input when both gap flanks survive; indel-boundary cuts remain unsupported.
+
+A standalone [known-pair overlap quality component](docs/FRAGMENT-QUALITY.md) matches the original single-M domain; it does not yet enable paired-read calling.

@@ -640,3 +640,6 @@ Milestone 78 adds opt-in [single-M partial-read clipping](BAM-PARTIAL-VCF.md) to
 
 
 Milestone 79 adds a separate `--partial-indel` opt-in for [retained internal short indels](BAM-INDEL-VCF.md), preserving at least one aligned base on both sides. Cuts touching/removing gap flanks reject; prior single-M mode and all complete-caller limitations remain.
+
+
+Milestone 80 adds an independent [known-pair overlap quality component](FRAGMENT-QUALITY.md) for single-M alignments. Original base/indel quality behavior is verified on explicit mate pairs; no BAM pairing or caller integration is enabled, and existing paired-read rejection remains.

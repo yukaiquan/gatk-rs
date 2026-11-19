@@ -1,3 +1,15 @@
+# Milestone 80 — Explicit mate overlap quality component — 2026-11-19
+
+Added an independent single-M known-pair `fragment_quality::adjust_overlap` library and TSV developer probe. Equal overlap bases are capped at a supplied SNV half-quality (default20); conflicts optionally become Q0; an optional indel half-quality caps explicit insertion/deletion qualities throughout overlap. Results preserve argument order without modifying inputs. Mate identity is a caller precondition; this does not discover BAM pairs, validate reciprocal mate metadata, or enable paired evidence in the existing caller.
+
+All six quality arrays exactly match original GATK 4.7.0.0 FragmentUtils on 930 synthetic profiles; the oracle checks both strand orientations and another 930 swapped-input cases verify result order. Same/conflicting/N bases, disjoint and single-base overlap, containment, unequal lengths/qualities, different contigs, cap policies and high coordinates are covered. Thirteen late-invalid cases emit no stdout. The existing 26 indel-clipping profiles, eight original-component VCF flows, sixteen BAI/CSI comparisons and nine input/index failures pass, including continued pairing rejection. All 83 default unit tests, formatting, strict Clippy and release build pass. See FRAGMENT-QUALITY.md and fragment-quality-verification.json.
+
+Original FragmentUtils documents unresolved overlap alignment with indels; this implementation rejects non-single-M CIGARs. Missing indel-tag defaults, actual pair discovery, flags/read groups/reciprocal coordinates, clipping and downstream fragment evidence grouping remain unimplemented. No complete upstream command or full caller equivalence is claimed. All new data are synthetic, no runtime dependency added; pinned Apache-2.0 source hash and attribution retained.
+
+Publish only against unchanged private main 9c6ae5d, retaining ancestry and exact tested tree via expected-head fast-forward without force.
+
+---
+
 # Milestone 79 — Retained internal-indel partial reads — 2026-11-19
 
 Added `--partial-indel`, extending the experimental bridge to M-I-M/M-D-M reads with one <=32-base gap strictly inside retained aligned flanks. The clipping helper updates reference start, H/M/gap/M/H CIGAR and all quality slices; the bridge retains consistent in-memory fields. Boundary cuts removing/touching a flank, partial complex gaps and pairing reject. Old single-M/default modes retain their scopes. No complete upstream command is added.

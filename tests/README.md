@@ -215,3 +215,5 @@ Run `python3 scripts/bam_indexed_vcf_differential.py` for 12 indexed VCF flows, 
 Run `python3 scripts/bam_partial_vcf_differential.py` for original clipping/quality/coordinate/HMM checks, original component VCF comparisons, BAI/CSI equality and rejected-domain preservation. See docs/BAM-PARTIAL-VCF.md.
 
 Run `python3 scripts/bam_indel_vcf_differential.py` for original internal-indel clipping/quality/likelihood and VCF field comparison, index equality and failed-output preservation.
+
+Run `python3 scripts/fragment_quality_differential.py` for 930 original FragmentUtils quality-array profiles, strand and input-order checks, and late-error buffering. Inputs are synthetic explicit mates; this is not BAM pair-discovery testing.

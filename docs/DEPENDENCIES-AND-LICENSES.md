@@ -228,3 +228,6 @@ Milestone 78 partial-read clipping research reuses pinned GATK Apache-2.0 ReadCl
 
 
 Milestone 79 retained-indel clipping reuses pinned Apache-2.0 GATK ReadClipper/ClippingOp/CigarUtils provenance and existing notices. New Rust logic and synthetic tests are authored for this project; no new runtime dependency or copied upstream implementation. See docs/bam-indel-vcf-source.json.
+
+
+Milestone 80 overlap quality adjustment references Broad Institute GATK FragmentUtils.java at pinned commit 0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8, under the retained Apache-2.0 GATK license. Attribution and source hash are in docs/fragment-quality-source.json. The bounded Rust module and synthetic adapter/tests add no runtime dependency; the original Java source/JAR are not redistributed or linked into Rust.

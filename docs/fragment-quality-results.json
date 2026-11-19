@@ -1,0 +1,10 @@
+{
+  "stage": 80,
+  "original_profiles": 930,
+  "both_orientations_checked_by_oracle": true,
+  "exact_quality_arrays": true,
+  "input_order_symmetry_profiles": 930,
+  "late_failure_no_stdout_cases": 13,
+  "input_sha256": "c21496376607a0b04832df9c4227c314ef0959d55da5278862b3d58e55459293",
+  "scope": "known explicit single-M pairs, base and explicit indel quality adjustment only; no BAM pairing or caller integration"
+}
