@@ -64,7 +64,7 @@ use gatk_rust::{
     multi_site::genotype_mixed_sites,
     pcr_error::{Model, adjust},
 };
-fn run(args: &[String], padding: u32) -> Result<String, Box<dyn std::error::Error>> {
+fn run(args: &[String], padding: u32) -> Result<(String, String), Box<dyn std::error::Error>> {
     if args.len() != 3 && args.len() != 5 {
         return Err(
             "--audit-only BAM FASTA [--pcr-model NONE|CONSERVATIVE] required; no site/region hints"
@@ -257,6 +257,37 @@ fn run(args: &[String], padding: u32) -> Result<String, Box<dyn std::error::Erro
     if indels != 1 || calls.len() < 2 {
         return Err("require exactly one short indel and at least one nonoverlapping SNP".into());
     }
+    let mut trace = format!(
+        "REF\t{}\t{}\t{}\n",
+        contig,
+        start,
+        String::from_utf8_lossy(&reference)
+    );
+    let floats = |v: &[f64]| {
+        v.iter()
+            .map(|x| format!("{x:.17e}"))
+            .collect::<Vec<_>>()
+            .join(",")
+    };
+    let qualities = |v: &[u8]| v.iter().map(u8::to_string).collect::<Vec<_>>().join(",");
+    for r in &reads {
+        trace.push_str(&format!(
+            "READ\t{}\t{}\t{}\t{}\t{}\n",
+            String::from_utf8_lossy(&r.bases),
+            qualities(&r.base_qualities),
+            qualities(&r.insertion_open),
+            qualities(&r.deletion_open),
+            qualities(&r.gap_continuation)
+        ));
+    }
+    for (i, h) in scored.assembly.candidates.iter().enumerate() {
+        trace.push_str(&format!(
+            "HAP\t{}\t{}\t{}\n",
+            String::from_utf8_lossy(&h.bases),
+            floats(&scored.log10_likelihoods[i]),
+            floats(&post.filtered[i])
+        ));
+    }
     let mut body = String::new();
     for g in calls {
         let e = &g.event;
@@ -265,6 +296,24 @@ fn run(args: &[String], padding: u32) -> Result<String, Box<dyn std::error::Erro
         if g.likelihoods.genotype != Some([0, 1]) || a.gq < 30 || depth.iter().any(|n| *n < 2) {
             return Err("require heterozygous GQ>=30 and at least two informative reads per allele at every site".into());
         }
+        let gl = g.likelihoods.log10_genotypes;
+        let best = gl.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let unrounded = gl.map(|v| -10.0 * (v - best));
+        trace.push_str(&format!(
+            "SITE\t{}\t{}\t{}\t{}\t{};{}\t{}\t{}\n",
+            e.start,
+            String::from_utf8_lossy(&e.reference),
+            String::from_utf8_lossy(&e.alternate),
+            g.haplotype_alleles
+                .iter()
+                .map(u8::to_string)
+                .collect::<Vec<_>>()
+                .join(","),
+            floats(&g.likelihoods.allele_likelihoods[0]),
+            floats(&g.likelihoods.allele_likelihoods[1]),
+            floats(&gl),
+            floats(&unrounded)
+        ));
         let pl = g
             .likelihoods
             .pl
@@ -284,9 +333,12 @@ fn run(args: &[String], padding: u32) -> Result<String, Box<dyn std::error::Erro
             depth[1]
         ));
     }
-    Ok(format!(
-        "##fileformat=VCFv4.2\n##source=gatk-rust-experimental-same-span-mixed-candidates\n##gatk_rust_scope=Bounded_candidate_flow_not_complete_HaplotypeCaller\n##gatk_rust_unavailable=QUAL_FILTER_INFO_DP_phasing_reference_confidence\n##gatk_rust_pcr_model={}\n##gatk_rust_inferred_interval={}:{}-{}\n##contig=<ID={},length={}>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Unphased diploid genotype\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Phred-scaled genotype likelihoods\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype quality capped at 99\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Informative allele depths\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\n{}",
-        model_name, contig, start, end, contig, length, sample, body
+    Ok((
+        format!(
+            "##fileformat=VCFv4.2\n##source=gatk-rust-experimental-same-span-mixed-candidates\n##gatk_rust_scope=Bounded_candidate_flow_not_complete_HaplotypeCaller\n##gatk_rust_unavailable=QUAL_FILTER_INFO_DP_phasing_reference_confidence\n##gatk_rust_pcr_model={}\n##gatk_rust_inferred_interval={}:{}-{}\n##contig=<ID={},length={}>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Unphased diploid genotype\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Phred-scaled genotype likelihoods\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype quality capped at 99\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Informative allele depths\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\n{}",
+            model_name, contig, start, end, contig, length, sample, body
+        ),
+        trace,
     ))
 }
 #[test]
@@ -300,7 +352,7 @@ fn audit() {
         .unwrap_or_else(|_| "100".into())
         .parse()
         .expect("audit padding");
-    let value = run(
+    let (value, trace) = run(
         &[
             "--audit-only".to_owned(),
             bam,
@@ -311,5 +363,8 @@ fn audit() {
         padding,
     )
     .unwrap();
+    if let Ok(path) = std::env::var("GATK_RS_AUDIT_TRACE") {
+        std::fs::write(path, trace).expect("write complete diagnostic trace");
+    }
     std::fs::write(output, value).expect("write complete audit artifact");
 }

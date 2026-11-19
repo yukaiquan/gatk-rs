@@ -1,3 +1,13 @@
+# Milestone 92 — First numeric divergence traced to haplotype window length — 2026-11-19
+
+The two controlled repeat-insertion PL failures arise before marginalization/rounding. Native reference candidates span 281 bases, original candidates 173; the same insertion candidates are 282 vs 174. Both exact PairHMM implementations initialize with log10(1/haplotype_length). The measured raw score shift follows that length term (maximum residual 8.05e-16, not an acceptance tolerance). Identical native inputs produce exactly equal original/native raw, normalized, marginalized, GL and PL values. Original Java on the native window reproduces native PL; candidate/read reordering preserves integer results.
+
+ALT/ALT unrounded PL is 290.407782... for the native window versus 290.503821... for the original, so both correctly round to different integers across 290.5. Eighteen exact below/at/above half-integer tests pass against original methods. All 22 prior profiles and 44 complete original commands rerun with exactly unchanged record comparisons and admission decisions. Default remains 30/30; controlled retains two PL failures. No tolerance, tuned output, changed denominator or public opt-in is introduced. The remaining requirement is native indel-aware adaptive window/boundary behavior.
+
+Only test diagnostics and reports change. Standard Rust tests, formatting, strict Clippy and existing diploid differential pass; licenses and source provenance are retained without a new dependency. See MIXED-ROUNDING-ROOT.md and mixed-rounding-{root,regression}-results.json. Safely publish the exact verified tree against private 7fdcd69, preserving history without force.
+
+---
+
 # Milestone 91 — Independent BAM mixed candidate audit; release gate blocked — 2026-11-19
 
 Added a test-only native BAM/FASTA-to-candidate adapter with no original candidate/read/quality inputs or site hints. It derives the common read span, uses fixed 100-base reference flanks, and composes native assembly, PCR, likelihood normalization, mixed mapping and GQ/AD. Complete read-sequence retention, disjoint biallelic sites, high-quality same-span evidence and all-or-error artifact construction are enforced. No public mixed opt-in is enabled and production defaults are unchanged.

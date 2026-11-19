@@ -109,3 +109,5 @@ Milestone 89 mixed-event normalization and allele-mapping research reuses pinned
 Milestone 90 trace/annotation research consults pinned GATK PairHMM, likelihood engine and DepthPerAlleleBySample (Apache-2.0) and HTSJDK GenotypeLikelihoods, GenotypeBuilder, VCFEncoder and IntGenotypeFieldAccessors (MIT; Broad Institute attribution retained). See docs/mixed-pl-trace-source.json. Original methods are invoked only by independently authored test adapters; no upstream implementation or biological dataset is redistributed and no dependency is added.
 
 Milestone 91 independently authored BAM candidate audit reuses existing native components and their retained GATK Apache-2.0/HTSJDK MIT provenance. No dependency, copied upstream implementation or biological dataset is added. See docs/independent-mixed-audit-source.json.
+
+Milestone 92 numerical investigation reuses pinned GATK Log10PairHMM (Apache-2.0) and HTSJDK GenotypeLikelihoods (MIT) with existing notices. Independently authored test diagnostics invoke original methods; no upstream implementation, dependency or biological dataset is added. See docs/mixed-rounding-source.json.

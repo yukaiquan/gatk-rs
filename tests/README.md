@@ -243,3 +243,5 @@ Milestone 89 adds experimental disjoint mixed-event diagnostic components (`--mi
 Milestone 90: actual full-command traces locate mixed PL preparation/normalization differences; bounded GQ/AD diagnostics are opt-in with `--mixed-events --annotations`. See ../docs/MIXED-PL-TRACE.md. Mixed BAM-to-VCF remains refused, with no default changes.
 
 Milestone 91 provides an independent **test-only** BAM mixed-candidate audit. The release gate fails on two controlled repeat-insertion PL differences; no public mixed-calling opt-in is enabled. See ../docs/INDEPENDENT-MIXED-AUDIT.md for scope, negative cases and reproduction.
+
+Milestone 92 traces the two residual PL failures to differing candidate-window lengths and PairHMM initialization, not a rounding implementation bug. No tolerance or public mixed opt-in is added. See ../docs/MIXED-ROUNDING-ROOT.md for exact-stage and rounding-boundary evidence.
