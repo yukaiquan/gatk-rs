@@ -84,3 +84,8 @@ The restricted single-sample SNP evidence path now includes PL conversion, defau
 ## Milestone 68: independent assembly graph foundation
 
 Already-usable sequence strings can be threaded into a bounded, unpruned unique-kmer graph with original-compatible support and reference recovery. This is not yet connected to active-region read/reference selection and does not produce candidate haplotypes or variants. Synthetic graph tests pass; full user calling workflows remain incomplete. See READ-THREADING.md.
+
+
+## Milestone 69: pruned graph candidates
+
+The independent sequence graph foundation now produces fixed-threshold-pruned graphs and bounded complete candidate sequences/scores. Reference sequences survive pruning, and multi-candidate/rejection boundaries are tested. This is not yet a region-to-read-to-haplotype calling workflow; near-tie candidate order differs in two tested cases. See ASSEMBLY-PATHS.md.

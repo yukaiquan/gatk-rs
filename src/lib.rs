@@ -3,6 +3,7 @@ pub mod activity;
 pub mod activity_evidence;
 pub mod activity_posterior;
 pub mod activity_regions;
+pub mod assembly_paths;
 pub mod caller_quality;
 pub mod pairhmm;
 pub mod read_clipping;

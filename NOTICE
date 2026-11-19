@@ -44,3 +44,6 @@ Single-sample activity posterior research references pinned Apache-2.0 GATK and 
 
 
 Unique-kmer read-threading research references pinned Apache-2.0 GATK graph sources in docs/threading-source.json. Rust graph construction/reference recovery, synthetic fixtures and original-JAR adapter are independently authored; upstream license and notices remain retained.
+
+
+Fixed-chain graph pruning and candidate path research references pinned Apache-2.0 GATK sources in docs/graph-pruning-source.json. Rust, synthetic fixtures and the original-JAR adapter are independently authored; existing upstream license and notices remain retained.

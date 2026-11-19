@@ -29,3 +29,8 @@ All 64 unit tests, formatting, strict Clippy and release build pass. The existin
 Pinned Apache-2.0 sources/hashes are recorded in threading-source.json. Existing upstream LICENSE/NOTICE and dependency-specific obligations remain intact. Rust, synthetic fixtures and original-JAR adapter are independently authored. No runtime dependency, original source/JAR or external genomic dataset is added to the repository. Oracle classes and original sources remain ignored.
 
 The next integration work includes attaching trimmed/oriented reads and padded reference bases to active regions, then validating assembly preprocessing and graph transformations. Existing BAI/CSI support and SNP activity-region pipeline remain unchanged. This milestone is a graph-building substage, not an end-to-end BAM-to-haplotype assembler.
+
+
+## Later graph processing
+
+Milestone 69 adds fixed-threshold chain pruning and bounded complete reference-endpoint candidate extraction in ASSEMBLY-PATHS.md. The threading module itself retains the unpruned contract and repeat/cycle restrictions above; complete assembly remains absent.

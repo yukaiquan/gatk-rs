@@ -179,3 +179,8 @@ No runtime dependency added. Independent relative beta-binomial recurrence is co
 ## Milestone 68: read threading
 
 No runtime dependency added. Pinned Apache-2.0 read-threading/graph source hashes are in threading-source.json. Rust graph implementation, synthetic fixtures and original-JAR adapter are independently authored; original Java source/JAR stays ignored. Existing notices and component license obligations remain retained.
+
+
+## Milestone 69: graph pruning and paths
+
+No runtime dependency added. Pinned Apache-2.0 graph pruning, ranking, sequence comparator, graph cleanup and sample-support sources are recorded in graph-pruning-source.json. Rust, oracle adapter and synthetic fixtures are independently authored; original implementation/JAR remain ignored and existing notices retained.

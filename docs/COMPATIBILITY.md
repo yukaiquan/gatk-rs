@@ -589,3 +589,8 @@ Single-sample default-prior SNP likelihoods now pass through HTSJDK-compatible P
 ## Read-threading graph checkpoint (milestone 68)
 
 A bounded reference-first, single-sample, unique-kmer unpruned graph now matches original vertices, edge total multiplicities/reference flags and recovered reference sequence. Backward support and read order are preserved. Repeated kmers, internal reference-source reuse and cycles are explicitly rejected; complex indel reconstruction, pruning, dangling recovery, region read attachment and haplotype generation remain absent. See READ-THREADING.md.
+
+
+## Graph pruning and candidate paths checkpoint (milestone 69)
+
+Fixed-threshold whole-chain pruning and complete bounded reference-endpoint path extraction now extend the unique-kmer DAG. Pruned graphs and candidate sets match the original in the synthetic corpus; scores agree within 1e-12, while two near-tie order differences are explicitly retained. More than 256 candidates is rejected, not truncated. Adaptive/multi-sample pruning, repeated/cyclic graphs, full assembly and calling remain missing. See ASSEMBLY-PATHS.md.

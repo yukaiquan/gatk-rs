@@ -1,3 +1,15 @@
+# Milestone 69 — Fixed-chain pruning and bounded candidate paths — 2026-11-19
+
+Extended the unique-kmer DAG with fixed-threshold chain pruning and complete reference-endpoint path enumeration. A chain survives if it contains any reference edge or any edge meeting the threshold. Candidate scores follow original outgoing-support penalties, including dead-end denominators. Reference sequence retention is checked. More than 256 candidates fails explicitly; this is not original top-K truncation.
+
+425 synthetic profiles match pruned graphs and 1829 candidate sequences, including 266 multi-candidate profiles. Maximum per-sequence score error is 8.89e-16. Two profiles have near-tie ordering differences due to floating-point log10 behavior; these remain documented, not presented as exact ranking parity. Nine invalid/resource cases preserve stdout. Original oracle confirms >=257 paths for the rejection fixture. The 250-profile threading regression, all 66 unit tests, formatting, strict Clippy and release build pass. See assembly-paths-results.json and assembly-paths-verification.json.
+
+Only one anonymous sample, fixed pruning and the existing bounded unique-kmer acyclic input domain are supported. Adaptive pruning, region read attachment, repeat/cycle/complex-indel recovery, alignment, large-scale top-K extraction and genotyping remain missing. Outputs are unaligned graph candidate sequences, not variants or complete HaplotypeCaller results. Only synthetic data used, no dependency added, Apache-2.0 provenance/notices retained.
+
+Private main checked at 3cfb61f. Publication preserves remote ancestry and local tree identity with an expected-head fast-forward update, never force. Existing BAI/CSI and activity-region behavior are unchanged. See ASSEMBLY-PATHS.md for precise limits and the ranking difference.
+
+---
+
 # Milestone 68 — Unique-kmer threading and reference recovery — 2026-11-19
 
 Added an independent unpruned assembly graph foundation for reference-first, one-sample, unit-count sequence input. Total edge support reproduces the original backward-counting step and encounter-order behavior, and reference bases are recovered by traversing reference edges. The bounded domain rejects repeated kmers, internal reference-source reuse and cycles; no complex indel reconstruction or repeat resolution is claimed.

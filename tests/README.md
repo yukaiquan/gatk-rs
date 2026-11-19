@@ -169,3 +169,8 @@ Run `python3 scripts/activity_posterior_differential.py` for PL/posterior and co
 ## Bounded read-threading graph (milestone 68)
 
 Run `python3 scripts/threading_differential.py` to compare canonical vertices, edge support/reference flags and reference recovery against the pinned original graph classes. See docs/READ-THREADING.md for explicit repeat/cycle and assembly limitations.
+
+
+## Fixed-chain pruning and candidate paths (milestone 69)
+
+Run `python3 scripts/assembly_paths_differential.py`. It requires exact pruned graphs/candidate sets, bounded score error and no material ranking inversion, and reports near-tie ordering differences explicitly. See docs/ASSEMBLY-PATHS.md for reference preservation, path budgets and remaining assembly limitations.
