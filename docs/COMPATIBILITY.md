@@ -624,3 +624,8 @@ One isolated biallelic event can now combine candidate/read likelihoods via orig
 ## Experimental VCF checkpoint (milestone 75)
 
 A developer pipeline exports one isolated candidate genotype as VCF 4.2 with verified CHROM/POS/REF/ALT/GT/PL, explicit experimental metadata and absent QUAL/FILTER/INFO/GQ/DP/AD. Filters are not asserted PASS. Original component comparison plus independent HTSJDK/GATK reading establishes the stated field/interoperability scope, not full caller equivalence. See EXPERIMENTAL-VCF.md; upstream command classifications do not change.
+
+
+## BAM/FASTA experimental bridge checkpoint (milestone 76)
+
+A developer example now reads bounded BAM plus indexed/audited plain FASTA and reaches the single-site experimental VCF pipeline for explicit exact-span unpaired reads. Full-scan selection, MAPQ/BQ limits, absent-BI/BD Q45 defaults, PCR-disabled preparation and fixed pruning are explicit; unsupported overlap/clipping and complex cases fail. See BAM-EXPERIMENTAL-VCF.md. This adds no complete upstream command or general caller compatibility.

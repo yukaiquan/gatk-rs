@@ -1,0 +1,196 @@
+//! Experimental full-span unpaired BAM/FASTA bridge. No full HaplotypeCaller.
+#[allow(dead_code)]
+#[path = "../src/bam.rs"]
+mod bam;
+#[allow(dead_code)]
+#[path = "../src/reference.rs"]
+mod reference;
+use gatk_rust::{
+    caller_quality::{CappingPolicy, cap_qualities},
+    candidate_likelihoods::{PreparedRead, assemble_and_score},
+    experimental_vcf::render_single_site_vcf,
+};
+use std::{collections::HashMap, fmt, fs::File, path::Path};
+#[derive(Debug, PartialEq)]
+struct Failure {
+    message: String,
+}
+impl Failure {
+    fn malformed(s: impl Into<String>) -> Self {
+        Self { message: s.into() }
+    }
+}
+impl From<String> for Failure {
+    fn from(message: String) -> Self {
+        Self { message }
+    }
+}
+impl From<&str> for Failure {
+    fn from(s: &str) -> Self {
+        s.to_owned().into()
+    }
+}
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.message)
+    }
+}
+impl std::error::Error for Failure {}
+fn bounded_file(path: &Path) -> Result<File, Box<dyn std::error::Error>> {
+    let f = File::open(path)?;
+    let m = f.metadata()?;
+    if !m.is_file() || m.len() > 64 * 1024 * 1024 {
+        return Err("input must be a regular file <=64 MiB".into());
+    }
+    Ok(f)
+}
+fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    if args.len() != 6 {
+        return Err("BAM FASTA CONTIG START END K required; stdout VCF only".into());
+    }
+    let (start, end, k): (u32, u32, usize) = (args[3].parse()?, args[4].parse()?, args[5].parse()?);
+    if start == 0 || end < start || end - start + 1 > 512 || !(2..=31).contains(&k) {
+        return Err("require positive region <=512 bases and k 2..31".into());
+    }
+    let reference_path = Path::new(&args[1]);
+    drop(bounded_file(reference_path)?);
+    let mut reference = reference::Reference::open(reference_path)?;
+    let mut bam = bam::Bam::new(bounded_file(Path::new(&args[0]))?)?;
+    if bam.references.len() != reference.entries.len()
+        || bam
+            .references
+            .iter()
+            .zip(&reference.entries)
+            .any(|(b, f)| b.name != f.name || b.length as u64 != f.length)
+    {
+        return Err("BAM and FASTA dictionaries must match exactly".into());
+    }
+    let rid = bam
+        .references
+        .iter()
+        .position(|r| r.name == args[2])
+        .ok_or("unknown contig")?;
+    let length = bam.references[rid].length as u32;
+    if end > length {
+        return Err("region exceeds contig".into());
+    }
+    let bases = reference.fetch(rid, start as u64, end as u64)?;
+    let mut groups = HashMap::new();
+    let mut sample = None;
+    for line in bam.text.lines().filter(|l| l.starts_with("@RG\t")) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let ids: Vec<_> = fields
+            .iter()
+            .filter_map(|s| s.strip_prefix("ID:"))
+            .collect();
+        let sms: Vec<_> = fields
+            .iter()
+            .filter_map(|s| s.strip_prefix("SM:"))
+            .collect();
+        if ids.len() != 1
+            || sms.len() != 1
+            || ids[0].is_empty()
+            || sms[0].is_empty()
+            || groups
+                .insert(ids[0].as_bytes().to_vec(), sms[0].to_owned())
+                .is_some()
+        {
+            return Err("each read group needs unique ID and one sample".into());
+        }
+        if sample.as_ref().is_some_and(|s| s != sms[0]) {
+            return Err("multiple samples unsupported".into());
+        }
+        sample = Some(sms[0].to_owned());
+    }
+    let sample = sample.ok_or("single-sample read groups required")?;
+    let mut reads = Vec::new();
+    let mut segments = Vec::new();
+    let mut count = 0usize;
+    while let Some(r) = bam.next_record()? {
+        count += 1;
+        if count > 100000 {
+            return Err("BAM scan record budget".into());
+        }
+        // Decode every record through EOF; selected records are qualified below.
+        if r.flags & (4 | 256 | 512 | 1024 | 2048) != 0
+            || r.reference != rid as i32
+            || r.position < 0
+            || r.alignment_end() < start as i32
+            || r.position as u32 >= end
+        {
+            continue;
+        }
+        if r.mapping_quality < 20 || r.mapping_quality == 255 {
+            continue;
+        }
+        if r.flags & !16 != 0 {
+            return Err("selected reads must be unpaired primary alignments".into());
+        }
+        if !r.well_formed(&bam.references)
+            || r.read_group
+                .as_ref()
+                .is_none_or(|g| !groups.contains_key(g))
+        {
+            return Err("selected read is malformed or has unknown read group".into());
+        }
+        if r.position as u32 + 1 != start || r.alignment_end() as u32 != end {
+            return Err("selected read must span the exact requested reference interval".into());
+        }
+        if r.cigar
+            .iter()
+            .any(|(_, op)| !matches!(op, 0 | 1 | 2 | 7 | 8))
+            || r.cigar.iter().filter(|(_, op)| matches!(op, 1 | 2)).count() > 1
+        {
+            return Err(
+                "selected CIGAR supports aligned bases and at most one indel; no clipping/skips"
+                    .into(),
+            );
+        }
+        if r.has_indel_quality_tags {
+            return Err("BI/BD tagged qualities unsupported in BAM bridge".into());
+        }
+        if r.bases.iter().any(|b| !b"ACGT".contains(b))
+            || r.qualities.iter().any(|&q| !(18..=93).contains(&q))
+        {
+            return Err("selected bases must be ACGT with complete qualities 18..93".into());
+        }
+        if reads.len() >= 128 {
+            return Err("selected read budget 128".into());
+        }
+        let gap = vec![45; r.bases.len()];
+        let q = cap_qualities(
+            &r.qualities,
+            &gap,
+            &gap,
+            r.mapping_quality,
+            CappingPolicy::default(),
+        )?;
+        segments.push(r.bases.clone());
+        reads.push(PreparedRead {
+            bases: r.bases,
+            base_qualities: q.bases,
+            insertion_open: q.insertion_open,
+            deletion_open: q.deletion_open,
+            gap_continuation: q.gap_continuation,
+        });
+    }
+    let scored = assemble_and_score(k, &bases, &segments, 0, &reads)?;
+    let vcf = render_single_site_vcf(
+        &scored.assembly,
+        &scored.log10_likelihoods,
+        &args[2],
+        start,
+        length,
+        &sample,
+    )?;
+    let vcf=vcf.replacen("#CHROM", "##gatk_rust_bam_policy=Full_scan_exact_span_unpaired_MAPQ20_BQ18_no_PCR_no_BI_BD_gap45_GCP10_raw_likelihoods\n#CHROM",1);
+    print!("{vcf}");
+    Ok(())
+}
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("{e}");
+        std::process::exit(2);
+    }
+}

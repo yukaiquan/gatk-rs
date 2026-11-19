@@ -119,3 +119,8 @@ The synthetic candidate-event/EXACT-PairHMM path now reaches an independently ve
 ## Milestone 75: experimental prepared-input VCF artifact
 
 Supported synthetic reference/assembly segments and prepared reads now reach a standalone single-record VCF example. Candidate records can retain 0/0 or ./.; this is not original caller emission policy. No full BAM-to-VCF pipeline, annotations, calibrated confidence, multi-site or reference-confidence output is provided. See EXPERIMENTAL-VCF.md for reproducible sample artifacts and independent original reader checks.
+
+
+## Milestone 76: actual BAM/FASTA input to experimental VCF
+
+Synthetic BAM/FASTA files now reach independent-reader-validated experimental VCF without a user-prepared TSV. The initial domain requires full-span unpaired reads in an explicit small region, and uses a bounded full scan rather than index traversal. Typical paired/partially overlapping workflows, full region discovery, confidence and formal emission remain missing. See BAM-EXPERIMENTAL-VCF.md for the accepted input and original-component comparison.

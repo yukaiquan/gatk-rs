@@ -204,3 +204,8 @@ Run `python3 scripts/diploid_genotyping_differential.py`. It separately compares
 ## Experimental single-site VCF (milestone 75)
 
 Run `python3 scripts/experimental_vcf_differential.py` for original component fields, independent HTSJDK decoding, actual GATK VariantsToTable reading, missing-annotation checks and fixture reproduction. Paired synthetic VCF/input examples are in tests/fixtures/experimental-vcf. `--write-fixtures` intentionally regenerates them after validation. See docs/EXPERIMENTAL-VCF.md; this is not full HaplotypeCaller equivalence.
+
+
+## BAM/FASTA experimental VCF bridge (milestone 76)
+
+Run `python3 scripts/bam_experimental_vcf_differential.py`. It generates actual synthetic BAM/FASTA inputs, verifies original decoding/quality preparation and independently composed original VCF fields, exercises cross-block and CRLF layouts, and checks failure input preservation/empty stdout. See docs/BAM-EXPERIMENTAL-VCF.md for explicit full-scan and exact-span restrictions.

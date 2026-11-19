@@ -65,3 +65,6 @@ Diploid genotype marginalization/GL/PL/assignment research references pinned Apa
 
 
 Experimental VCF serialization/interoperability research references pinned MIT HTSJDK sources in docs/experimental-vcf-source.json. The 2013 Broad Institute VCFFileReader MIT header is retained at docs/third-party-notices/HTSJDK-5.0.0-VCFFileReader-LICENSE.txt alongside existing notices. New Rust serialization, original-reader adapter and synthetic fixtures are authored for this project; original Java implementation is not linked into Rust.
+
+
+Experimental BAM/FASTA bridge research reuses pinned GATK Apache-2.0 and HTSJDK MIT sources/format readers, with provenance in docs/bam-experimental-vcf-source.json and referenced existing records. Original notices remain retained. New bridge, thin original-decoder/default-quality adapter and synthetic tests are project-authored; no original Java implementation is linked into Rust.

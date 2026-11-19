@@ -214,3 +214,8 @@ No runtime dependency or external genomic data added. Pinned GATK Apache-2.0 and
 ## Milestone 75: experimental VCF
 
 No runtime dependency or external genomic input added. Pinned HTSJDK MIT encoder/reader provenance is in experimental-vcf-source.json; the exact 2013 Broad Institute VCFFileReader MIT header is retained in third-party-notices/HTSJDK-5.0.0-VCFFileReader-LICENSE.txt. Existing GATK/HTSJDK notices remain; new serializer, adapter and synthetic fixtures are project-authored.
+
+
+## Milestone 76: BAM/FASTA bridge
+
+No dependency or external biological data added. Pinned Apache-2.0 ReadUtils/default-quality and PairHMM capping source hashes are reverified in bam-experimental-vcf-source.json, with references to retained BAM/FASTA/VCF provenance and notices. Native parser reuse exposes BI/BD presence without copying Java code. The new example, original-reader/capping adapter and synthetic inputs are project-authored.

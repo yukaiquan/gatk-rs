@@ -1,3 +1,15 @@
+# Milestone 76 — Bounded BAM/FASTA to experimental VCF — 2026-11-19
+
+Connected native BAM/BGZF and audited FASTA/FAI/dictionary readers directly to the experimental candidate/likelihood/genotype/VCF path. A developer example takes an explicit <=512-base region and k, derives the single sample and reference length from validated headers, selects exact-span unpaired reads, applies original-style missing-BI/BD Q45 defaults and MAPQ quality capping, and buffers VCF until the entire scan/computation succeeds. The shared BAM decoder now exposes BI/BD presence so custom qualities are explicitly rejected rather than silently replaced.
+
+Six synthetic actual BAM/FASTA flows match original input decoding/capping, independently composed original graph/events/EXACT PairHMM/genotype fields and HTSJDK VCF decoding. SNP/insertion/deletion cover normal and cross-record BGZF block layouts, CRLF FASTA, reverse flags, MAPQ20/60 and excluded reads. Actual GATK VariantsToTable confirms three normal outputs. Six sidecar checks confirm deliberate full-scan independence. Eighteen failure cases require empty stdout, unchanged input bytes and no new temporary files, with guard-specific reasons checked. Existing 27 BAM-count differential profiles, 28 BAM safety cases and 12 experimental VCF flows pass, as do 81 default unit tests, six bridge-example reader tests, formatting, strict Clippy and release build. See bam-experimental-vcf-results.json and bam-experimental-vcf-verification.json.
+
+This first bridge is a bounded full scan, not indexed traversal; BAI/CSI support in existing commands is unchanged. Only exact-span primary unpaired ACGT reads with MAPQ>=20 (excluding255), BQ18..93 and no clipping/BI/BD are admitted. Selected unsupported overlap/pairing/quality cases fail explicitly. PCR adjustment, low-quality assembly segmentation, activity-region discovery, general clipping/attachment, typical paired-end workflows, complex sites, calibrated confidence and formal caller emission remain missing. Raw likelihoods/fixed pruning0 are explicit. No new upstream command is counted and no complete HaplotypeCaller equivalence is claimed. See BAM-EXPERIMENTAL-VCF.md for reproduction and missing fields.
+
+Only independently generated synthetic inputs used; no runtime dependency added. Reverified pinned Apache-2.0 default-quality/capping provenance and existing GATK/HTSJDK notices retained. Private main checked at 433fb0a; publication preserves ancestry and exact tree identity through an expected-head fast-forward update without force.
+
+---
+
 # Milestone 75 — Experimental end-to-end single-site VCF artifact — 2026-11-19
 
 Added an explicitly experimental prepared-reference/assembly/read -> candidate -> likelihood -> bounded diploid assignment -> one-record VCF path. It emits verified CHROM/POS/REF/ALT/GT/PL, a supplied contig length/sample, and clear experimental metadata. ID/QUAL/FILTER/INFO are missing/unapplied; no PASS, GQ, DP, AD, annotations or confidence values are invented. Candidate records can carry 0/0 or ./., distinct from original caller emission policy. No new upstream command is registered.

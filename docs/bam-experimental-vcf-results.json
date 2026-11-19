@@ -1,0 +1,9 @@
+{
+  "stage": 76,
+  "BAM_FASTA_original_component_flows": 6,
+  "independent_HTSJDK_VCF_reads": 6,
+  "GATK_VariantsToTable_reads": 3,
+  "sidecar_independence_checks": 6,
+  "failure_input_preservation_and_no_partial_stdout": 18,
+  "scope": "explicit full scan, exact-span unpaired primary reads, MAPQ>=20 except255, BQ>=18, missing BI/BD Q45 default, PCR disabled, one isolated site; no full HaplotypeCaller equivalence"
+}

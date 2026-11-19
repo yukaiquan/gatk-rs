@@ -42,3 +42,6 @@ This is original **component/field conformance and file interoperability**, not 
 No runtime dependency or external genomic data is added. Pinned HTSJDK VCF encoder/reader provenance is in experimental-vcf-source.json; the reader's 2013 Broad Institute MIT header is retained at third-party-notices/HTSJDK-5.0.0-VCFFileReader-LICENSE.txt. The existing GATK Apache-2.0 and HTSJDK MIT notices and prior-stage provenance remain intact. New Rust serialization, thin Java reader adapter and synthetic fixtures are authored for this project; original sources/JAR remain ignored.
 
 Full read/region qualification, general assembly, multiple/overlapping sites and alternate alleles, genotype priors, GQ/QUAL, formal caller emission/filtering, annotations, reference confidence and complete HaplotypeCaller remain missing. Existing graph ranking limitations and native BAI/CSI scope are unchanged; experimental stdout output does not imply new BAM input support or a completed upstream command.
+
+
+Milestone 76 adds a [bounded BAM/FASTA input bridge](BAM-EXPERIMENTAL-VCF.md) upstream of this serializer. It supersedes the prepared-TSV-only input limitation for its explicit exact-span unpaired-read domain; the general caller/annotation/confidence limitations remain.

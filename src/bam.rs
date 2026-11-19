@@ -236,6 +236,9 @@ pub struct Record {
     pub qualities: Vec<u8>,
     pub cigar: Vec<(u32, u8)>,
     pub read_group: Option<Vec<u8>>,
+    /// Used by the experimental caller bridge; counting/pileup need not inspect it.
+    #[allow(dead_code)]
+    pub has_indel_quality_tags: bool,
     mate_reference: i32,
     mate_position: i32,
     fragment_length: i32,
@@ -460,6 +463,7 @@ impl<R: Read> Bam<R> {
             qualities: quality.to_vec(),
             cigar,
             read_group,
+            has_indel_quality_tags: tags.contains(b"BI") || tags.contains(b"BD"),
             mate_reference: mate,
             mate_position,
             fragment_length: signed(28),
