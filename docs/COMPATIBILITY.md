@@ -1,7 +1,7 @@
-# Compatibility contract — interval union scans
+# Compatibility contract — verified partial commands and components
 
 Baseline: GATK 4.7.0.0, commit `0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8`.
-Official runtime inventory: 308 commands including bundled Picard, recorded in tool-inventory.json. CountVariants, VariantsToTable, MakeVcfSampleNameMap, GetSampleName, CountReads, FastaReferenceMaker, Pileup, SelectVariants, VariantFiltration, GatherVcfs and IndexFeatureFile have partial implementations. This inventory is the public runtime help surface, not a claim to enumerate hidden tools, library APIs, workflows or all parameter combinations.
+Official runtime inventory: 308 commands including bundled Picard, recorded in tool-inventory.json. CountVariants, VariantsToTable, MakeVcfSampleNameMap, GetSampleName, CountReads, FastaReferenceMaker, Pileup, SelectVariants, VariantFiltration, GatherVcfs and IndexFeatureFile have partial implementations. This inventory is the public runtime help surface, not a claim to enumerate hidden tools, library APIs, workflows or all parameter combinations. Milestone 71 reconciled stale inventory statuses to these 11 partial commands; see TOOL-INVENTORY.md. Diagnostic examples and reusable libraries do not count as upstream command implementations, and help-command counts are not an overall completion percentage.
 
 | Surface | Implemented | Remaining |
 |---|---|---|
@@ -599,3 +599,8 @@ Fixed-threshold whole-chain pruning and complete bounded reference-endpoint path
 ## Candidate/read matrix checkpoint (milestone 70)
 
 Bounded pruned graph candidates now feed raw EXACT PairHMM matrices with explicit prepared reads/qualities. Candidate-major rows preserve the returned candidate order and input-read columns; graph scores are not used as priors. Missing/invalid preparation and matrix budgets fail before PairHMM work. Caller normalization/filtering, reference alignment/event extraction and genotyping remain absent; near-tie candidate ranking differences persist. See CANDIDATE-LIKELIHOODS.md.
+
+
+## Likelihood postprocessing checkpoint (milestone 71)
+
+Single-sample original-style likelihood flooring and non-dynamic capped fixed-error filtering now extend the candidate matrix pipeline. The reference is resolved by sequence, qualified lengths are explicit, and retained/rejected original read indices are preserved. This is not sum-to-one normalization, dynamic filtering, genotype calculation or a new upstream command. See LIKELIHOOD-POSTPROCESS.md; other caller gaps and known ranking differences remain.

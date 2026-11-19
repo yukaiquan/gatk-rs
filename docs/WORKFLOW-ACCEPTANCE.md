@@ -94,3 +94,8 @@ The independent sequence graph foundation now produces fixed-threshold-pruned gr
 ## Milestone 70: candidate strings to raw read likelihoods
 
 An independently verified synthetic sequence graph -> candidate -> prepared-read likelihood matrix path is now available. It is not yet an active-region/BAM-to-variant workflow: read attachment/preparation, reference alignment, caller normalization/filtering and genotyping remain missing. Graph score and likelihood are separate; see CANDIDATE-LIKELIHOODS.md.
+
+
+## Milestone 71: postprocessed candidate likelihoods
+
+The synthetic sequence candidate -> raw PairHMM -> likelihood flooring -> fixed-error filtering path is independently compared with original components. Read identities remain available through original indices. Dynamic qualification, reference alignment/event extraction, general read attachment and genotyping remain missing. HaplotypeCaller is still not an implemented command; see LIKELIHOOD-POSTPROCESS.md and TOOL-INVENTORY.md.

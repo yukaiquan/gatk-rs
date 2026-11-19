@@ -189,3 +189,8 @@ No runtime dependency added. Pinned Apache-2.0 graph pruning, ranking, sequence 
 ## Milestone 70: candidate/read likelihood bridge
 
 No dependency or external dataset added. Consolidated pinned Apache-2.0 provenance is in candidate-likelihoods-source.json, reusing and reverifying graph and PairHMM sources. New Rust integration and synthetic runner are independently authored; original JAR/source remain ignored and existing license notices retained.
+
+
+## Milestone 71: likelihood postprocessing
+
+No runtime dependency added. Reverified Apache-2.0 source records are in likelihood-normalization-source.json; Rust flooring/filtering, original-method adapter and synthetic fixtures are independently authored. Original source/JAR stay ignored; existing license notices retained. The command inventory status correction adds no implementation or third-party code.

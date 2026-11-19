@@ -1,0 +1,30 @@
+{
+  "milestone": 71,
+  "basis": "Actual src/main.rs command dispatch and documented tested subset contracts; public upstream help catalog is not a completeness denominator",
+  "registered_partial_commands": [
+    "CountReads",
+    "CountVariants",
+    "FastaReferenceMaker",
+    "GatherVcfs",
+    "GetSampleName",
+    "IndexFeatureFile",
+    "MakeVcfSampleNameMap",
+    "Pileup",
+    "SelectVariants",
+    "VariantFiltration",
+    "VariantsToTable"
+  ],
+  "previous_partial_commands": [
+    "CountVariants",
+    "GetSampleName",
+    "MakeVcfSampleNameMap",
+    "VariantsToTable"
+  ],
+  "catalog_status_counts": {
+    "not_implemented": 297,
+    "partial": 11
+  },
+  "fully_implemented_commands": 0,
+  "dispatcher_sha256": "7cf9d1901411d91b5eb29383150715554073986b0608b2e2894c569fae407ec2",
+  "excluded": "Rust diagnostic examples, reusable calling libraries and work-in-progress HaplotypeCaller components are not upstream commands"
+}

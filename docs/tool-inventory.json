@@ -189,7 +189,8 @@
     "tool": "CountReads",
     "origin": "GATK",
     "description": "Count reads in a SAM/BAM/CRAM file",
-    "status": "not_implemented"
+    "status": "partial",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "CountReadsSpark",
@@ -237,7 +238,8 @@
     "tool": "Pileup",
     "origin": "GATK",
     "description": "Prints read alignments in samtools pileup format",
-    "status": "not_implemented"
+    "status": "partial",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "PileupSpark",
@@ -574,7 +576,8 @@
     "origin": "GATK",
     "description": "Emit a single sample name",
     "status": "partial",
-    "scope": "Single local uncompressed UTF-8 SAM header; ordered distinct RG/SM names and optional URL encoding; no BAM/CRAM/multi-input/header merge."
+    "scope": "Single local uncompressed UTF-8 SAM header; ordered distinct RG/SM names and optional URL encoding; no BAM/CRAM/multi-input/header merge.",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "IdentifyContaminant",
@@ -856,7 +859,8 @@
     "tool": "IndexFeatureFile",
     "origin": "GATK",
     "description": "Creates an index for a feature file, e.g. VCF or BED file.",
-    "status": "not_implemented"
+    "status": "partial",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "ParallelCopyGCSDirectoryIntoHDFSSpark",
@@ -1288,7 +1292,8 @@
     "tool": "FastaReferenceMaker",
     "origin": "GATK",
     "description": "Create snippets of a fasta file",
-    "status": "not_implemented"
+    "status": "partial",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "FindBadGenomicKmersSpark",
@@ -1563,7 +1568,8 @@
     "interval_list_scope": "Local uncompressed UTF-8 canonical SAM-header/five-column interval_list; include/exclude; 8 MiB and 100000 intervals/sequences per file; explicit strict header/dictionary rejection.",
     "eager_genotype_scope": "Unsorted VCF sample names under Java UTF-16 order trigger shared genotype validation before filtering/interval selection; GL array-size/hexadecimal numeric/token-budget restrictions apply.",
     "gq_scope": "Java round-to-long then narrow-to-int decimal GQ, including NaN/infinity/overflow and missing sentinel clearing; hexadecimal floats unsupported.",
-    "gl_scope": "Bounded GL-to-PL normalization and explicit PL precedence; maximum 100000 decoded likelihoods, no hexadecimal syntax. Shared eager-decoding limits apply; table selection semantics are recorded under VariantsToTable."
+    "gl_scope": "Bounded GL-to-PL normalization and explicit PL precedence; maximum 100000 decoded likelihoods, no hexadecimal syntax. Shared eager-decoding limits apply; table selection semantics are recorded under VariantsToTable.",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "CountVariantsSpark",
@@ -1690,7 +1696,8 @@
     "gl_scope": "Bounded GL-to-PL normalization and PL precedence; direct GL selection is missing (NA or EMD error); automatic GL headers append PL if absent; numeric/100000-value limits remain.",
     "info_wildcard_scope": "Single terminal-star INFO prefix (or *): one sorted deduplicated Java-string value column, scalar in split output, NA for no match; 100000 matching-key cap; no GF or embedded wildcards.",
     "quality_scope": "QUAL getter round-trip scaling and normal decimal/scientific output, missing -10.0, NaN/Infinity; nonzero subnormal results explicitly rejected; existing raw numeric grammar unchanged.",
-    "automatic_scope": "No selectors: standard fields then declared INFO; FORMAT with GT first and sorted samples; GL adds PL if absent. Header <=8 MiB; <=4096 declared definitions per INFO/FORMAT class plus at most one implicit PL selector."
+    "automatic_scope": "No selectors: standard fields then declared INFO; FORMAT with GT first and sorted samples; GL adds PL if absent. Header <=8 MiB; <=4096 declared definitions per INFO/FORMAT class plus at most one implicit PL selector.",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "ApplyVQSR",
@@ -1768,7 +1775,8 @@
     "tool": "VariantFiltration",
     "origin": "GATK",
     "description": "Filter variant calls based on INFO and/or FORMAT annotations",
-    "status": "not_implemented"
+    "status": "partial",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "VariantRecalibrator",
@@ -1786,7 +1794,8 @@
     "tool": "GatherVcfs",
     "origin": "Picard",
     "description": "Gathers multiple VCF files from a scatter operation into a single VCF file",
-    "status": "not_implemented"
+    "status": "partial",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "GatherVcfsCloud",
@@ -1816,7 +1825,8 @@
     "tool": "MakeVcfSampleNameMap",
     "origin": "Picard",
     "description": "Creates a TSV from sample name to VCF/GVCF path, with one line per input.",
-    "status": "partial"
+    "status": "partial",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "MergeVcfs",
@@ -1846,7 +1856,8 @@
     "tool": "SelectVariants",
     "origin": "GATK",
     "description": "Select a subset of variants from a VCF file",
-    "status": "not_implemented"
+    "status": "partial",
+    "compatibility_contract": "docs/COMPATIBILITY.md"
   },
   {
     "tool": "SortVcf",

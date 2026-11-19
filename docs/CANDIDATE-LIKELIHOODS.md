@@ -37,3 +37,8 @@ Sixteen invalid/resource cases preserve stdout, including missing scoring input,
 Active-region read/reference attachment, general read preparation/PCR models, reference alignment and event extraction, adaptive/multi-sample assembly, repeat/cycle/complex-indel recovery, likelihood normalization/filtering, allele marginalization, genotype priors/calling and gVCF/reference-confidence output remain incomplete. Candidate graph strings and their likelihoods are not called variants. Native BAI/CSI behavior is unchanged and not newly connected to a calling command.
 
 Pinned Apache-2.0 source records are consolidated in candidate-likelihoods-source.json from the existing graph and PairHMM provenance. Source hashes were reverified. Upstream LICENSE/NOTICE and component-specific notices remain retained. New Rust integration, fixture runner and prior test adapters are independently authored; no runtime dependency, original implementation or external genomic data is added to the distributed repository. Original source/JAR and test-generated artifacts remain ignored.
+
+
+## Later opt-in postprocessing
+
+Milestone 71 adds `--fixed-postprocess CAP INCLUDE_REFERENCE ERROR_RATE` to the developer example and a reusable likelihood_postprocess module. The default raw matrix contract remains unchanged. See LIKELIHOOD-POSTPROCESS.md for precise flooring/filtering behavior and retained/rejected column indices; broader caller limitations above remain.

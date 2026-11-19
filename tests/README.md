@@ -179,3 +179,8 @@ Run `python3 scripts/assembly_paths_differential.py`. It requires exact pruned g
 ## Candidate/read likelihood matrices (milestone 70)
 
 Run `python3 scripts/candidate_likelihoods_differential.py`. It uses only synthetic inputs and the original graph and EXACT PairHMM adapters, compares matrix rows by candidate bases, preserves read-column identity and tests explicit preflight/output-protection failures. See docs/CANDIDATE-LIKELIHOODS.md.
+
+
+## Likelihood flooring/filtering (milestone 71)
+
+Run `python3 scripts/likelihood_postprocess_differential.py` for original tagged/untagged qualified-length comparisons and synthetic graph/PairHMM/postprocessing composition. The candidate_likelihoods default raw mode is also regression-tested. See docs/LIKELIHOOD-POSTPROCESS.md; command-inventory reconciliation is recorded separately in docs/TOOL-INVENTORY.md.

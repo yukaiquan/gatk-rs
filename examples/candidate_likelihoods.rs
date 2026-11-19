@@ -3,9 +3,18 @@
 use gatk_rust::candidate_likelihoods::{PreparedRead, assemble_and_score};
 use std::io::{self, Read};
 fn run() -> Result<(), Box<dyn std::error::Error>> {
-    if std::env::args_os().len() != 1 {
-        return Err("stdin only".into());
-    }
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    let post = if args.is_empty() {
+        None
+    } else if args.len() == 4 && args[0] == "--fixed-postprocess" {
+        Some(gatk_rust::likelihood_postprocess::FixedPostprocess {
+            log10_cap: args[1].parse()?,
+            include_reference_in_best: args[2].parse()?,
+            expected_error_rate: args[3].parse()?,
+        })
+    } else {
+        return Err("stdin only or --fixed-postprocess CAP INCLUDE_REFERENCE ERROR_RATE".into());
+    };
     let mut input = String::new();
     io::stdin()
         .take(8 * 1024 * 1024 + 1)
@@ -54,8 +63,37 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         f[3].parse()?,
         &reads,
     )?;
-    let mut output = format!("reads\t{}\tcells\t{}\n", r.read_count, r.evaluated_cells);
-    for (candidate, row) in r.assembly.candidates.iter().zip(&r.log10_likelihoods) {
+    let processed = post
+        .map(|p| {
+            gatk_rust::likelihood_postprocess::process_candidates(
+                &r,
+                &reads.iter().map(|x| x.bases.len()).collect::<Vec<_>>(),
+                p,
+            )
+        })
+        .transpose()?;
+    let values = processed
+        .as_ref()
+        .map_or(&r.log10_likelihoods, |p| &p.filtered);
+    let count = processed
+        .as_ref()
+        .map_or(r.read_count, |p| p.retained_indices.len());
+    let mut output = format!("reads\t{}\tcells\t{}\n", count, r.evaluated_cells);
+    if let Some(p) = &processed {
+        let ids = |v: &[usize]| {
+            if v.is_empty() {
+                ".".to_string()
+            } else {
+                v.iter().map(usize::to_string).collect::<Vec<_>>().join(",")
+            }
+        };
+        output.push_str(&format!(
+            "retained\t{}\nrejected\t{}\n",
+            ids(&p.retained_indices),
+            ids(&p.rejected_indices)
+        ));
+    }
+    for (candidate, row) in r.assembly.candidates.iter().zip(values) {
         output.push_str(&format!(
             "{}\t{:.17e}\t{}\n",
             String::from_utf8_lossy(&candidate.bases),

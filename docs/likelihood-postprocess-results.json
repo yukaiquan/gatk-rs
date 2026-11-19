@@ -1,0 +1,10 @@
+{
+  "stage": 71,
+  "original_matrix_profiles": 557,
+  "tagged_and_untagged_oracle_modes": 2,
+  "exact_normalized_values_and_column_indices": true,
+  "composed_candidate_pairhmm_profiles": 18,
+  "matrix_rejections": 16,
+  "pipeline_rejections": 3,
+  "scope": "single-sample likelihood flooring and non-dynamic capped fixed-error filtering, explicit qualified lengths; no full caller"
+}

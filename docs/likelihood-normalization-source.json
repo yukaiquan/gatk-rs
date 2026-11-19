@@ -1,0 +1,17 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/genotyper/AlleleLikelihoods.java",
+    "sha256": "fd7134e2835fc777e892328c2e09893841f900ab9f08c6f1a497bc751ad0cce2",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/ReadLikelihoodCalculationEngine.java",
+    "sha256": "1fe841d3e44f70ca943ddc340008b2f126533b9d93966f90dfe0d5176b732b1c",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/PairHMMLikelihoodCalculationEngine.java",
+    "sha256": "8ce570a11695d06dadd3226cc50ac4d1c1dcb32e9758949751ecac2e2c4aaf6b",
+    "license": "Apache-2.0; GATK repository LICENSE retained"
+  }
+]

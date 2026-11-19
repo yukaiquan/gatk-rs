@@ -1,3 +1,15 @@
+# Milestone 71 — Likelihood flooring, fixed filtering and inventory reconciliation — 2026-11-19
+
+Connected candidate matrices to original-style likelihood flooring and non-dynamic fixed-error filtering. Qualified read lengths are explicit, reference row selection uses candidate sequence, and retained/rejected original indices preserve identity. Single-allele/no-evidence/all-infinite boundaries are defined; inputs are not mutated and partial outputs are not published. This is not probability-sum normalization or genotype calling.
+
+557 matrix profiles match original values and retained/deleted indices exactly in both transient-tag and untagged modes. Eighteen synthetic original graph -> EXACT PairHMM -> postprocessing compositions pass. Sixteen matrix and three integrated invalid cases preserve stdout. The 63-profile raw matrix regression, all 71 unit tests, formatting, strict Clippy and release build pass. See likelihood-postprocess-results.json and likelihood-postprocess-verification.json.
+
+The tool inventory's four partial statuses were stale: actual dispatch and existing compatibility contracts confirm 11 partial commands, 297 unimplemented and none fully implemented in the 308-public-help catalog. Updated statuses and audit are in tool-inventory.json/tool-inventory-audit.json; TOOL-INVENTORY.md explains that diagnostic examples/libraries are not upstream commands and command-count ratios are not overall completion percentages. HaplotypeCaller remains unimplemented as a command.
+
+Only synthetic data used; no runtime dependency added and Apache-2.0 provenance/notices retained. Dynamic filtering, general read attachment/preparation, reference alignment/events, marginalization and genotyping remain missing; existing assembly limits and near-tie ranking differences persist. Private main checked at e403988; publication preserves ancestry and tree identity via expected-head fast-forward update without force.
+
+---
+
 # Milestone 70 — Assembly candidate/read raw likelihood matrix — 2026-11-19
 
 Connected bounded fixed-pruning graph candidates to the existing exact-log PairHMM core using explicit prepared-read bases and four quality arrays. Results keep candidate rows and original read columns, including duplicates; graph scores remain separate and are not priors. Every read, candidate length, pair and aggregate budget is checked before PairHMM work. No caller normalization/filtering or genotype calculation is silently substituted.

@@ -50,3 +50,6 @@ Fixed-chain graph pruning and candidate path research references pinned Apache-2
 
 
 Candidate/read likelihood matrix integration reuses pinned Apache-2.0 GATK graph and PairHMM research sources recorded in docs/candidate-likelihoods-source.json. Rust integration and synthetic tests are independently authored; upstream license and notices remain retained.
+
+
+Likelihood flooring and fixed-error filtering research references pinned Apache-2.0 GATK sources in docs/likelihood-normalization-source.json. Rust integration, synthetic fixtures and the original-method adapter are independently authored; existing upstream license and notices remain retained.
