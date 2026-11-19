@@ -1,0 +1,27 @@
+{
+  "source_sha256": "659f4e5db5413c3e50d69fa537746b8c0a461b65e0ed9bfcb5ee4baa5eb5fc8f",
+  "unit_tests": 81,
+  "bam_bridge_example_unit_tests": 21,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "native BAI/CSI query with mandatory decoded-evidence full-scan audit; not speedup or complete caller",
+  "results": [
+    {
+      "runner": "bam_indexed_vcf_differential",
+      "sha256": "c09ba1327ae3708a55382f991e4ed33cae6be257b7ad36da85a32c9ca438243e"
+    },
+    {
+      "runner": "bam_experimental_vcf_differential",
+      "sha256": "2b27827a919e4c7e1987b4dc0772408e66c9c526664ba910d4ced0a18d9bbefa"
+    },
+    {
+      "runner": "bai_differential",
+      "sha256": "66c5920fca48dc600a8efe3dc0a6c568d06986427788c8498a846422eedd4e26"
+    },
+    {
+      "runner": "csi_differential",
+      "sha256": "7ee967056a960691d6d4990470a18b4249c5646eb2b4be296bd17ecac726dac0"
+    }
+  ]
+}

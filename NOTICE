@@ -68,3 +68,6 @@ Experimental VCF serialization/interoperability research references pinned MIT H
 
 
 Experimental BAM/FASTA bridge research reuses pinned GATK Apache-2.0 and HTSJDK MIT sources/format readers, with provenance in docs/bam-experimental-vcf-source.json and referenced existing records. Original notices remain retained. New bridge, thin original-decoder/default-quality adapter and synthetic tests are project-authored; no original Java implementation is linked into Rust.
+
+
+Milestone 77 reuses existing native BAI/CSI and BAM/VCF modules without new runtime dependencies or copied upstream source. Provenance and retained notices are referenced in docs/bam-indexed-vcf-source.json. New fixtures are synthetic; the existing CSI regression also reads an ignored upstream human HG18 BAM fixture whose separate data license remains unresolved. No upstream dataset or Java binary is redistributed.

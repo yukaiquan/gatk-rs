@@ -1,3 +1,13 @@
+# Milestone 77 — Audited BAI/CSI experimental VCF — 2026-11-19
+
+Added optional native BAI/CSI interval retrieval to the BAM/FASTA experimental VCF bridge, with mandatory full-scan decoded-evidence comparison. Index mismatch and late corruption prevent all stdout. This validates index query completeness for the requested interval; it does not accelerate I/O or relax exact-span/unpaired/single-site restrictions. No new upstream command or full HaplotypeCaller compatibility is claimed.
+
+Twelve synthetic indexed flows match full-scan VCF, original indexed counts and original VCF reading; two duplicate/overlapping-chunk cases and fourteen failures pass. Existing BAM/FASTA original-component suite, BAI/CSI regressions, 81 default unit tests and 21 example tests pass. Formatting, strict Clippy and release build pass. See BAM-INDEXED-VCF.md and bam-indexed-vcf-verification.json. Existing CSI regression includes a nonpathogenic human HG18 upstream fixture, excluded from redistribution; independent data license remains unresolved. No new runtime dependency; existing notices retained.
+
+Private remote main checked at 623ca1a. Publication must preserve ancestry and exact tested tree via expected-head fast-forward without force.
+
+---
+
 # Milestone 76 — Bounded BAM/FASTA to experimental VCF — 2026-11-19
 
 Connected native BAM/BGZF and audited FASTA/FAI/dictionary readers directly to the experimental candidate/likelihood/genotype/VCF path. A developer example takes an explicit <=512-base region and k, derives the single sample and reference length from validated headers, selects exact-span unpaired reads, applies original-style missing-BI/BD Q45 defaults and MAPQ quality capping, and buffers VCF until the entire scan/computation succeeds. The shared BAM decoder now exposes BI/BD presence so custom qualities are explicitly rejected rather than silently replaced.

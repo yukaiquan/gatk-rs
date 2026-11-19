@@ -48,3 +48,8 @@ Eighteen failure cases cover late truncation/garbage, unsupported pairing/clippi
 No dependency or external biological dataset added. Reverified pinned Apache-2.0 ReadUtils/PairHMM provenance and reused BAM/FASTA/VCF research records are listed in bam-experimental-vcf-source.json. Existing GATK Apache-2.0 and HTSJDK MIT notices remain retained. New bridge, original-method adapter and synthetic fixtures are project-authored; original Java implementations/JAR remain ignored.
 
 Paired/partial reads, real clipping/attachment, low-quality assembly segmentation, custom BI/BD/PCR handling, indexed bridge traversal, general assembly/region discovery, multiple sites/ALT, priors, calibrated confidence, annotations and formal caller emission remain missing. There is no new upstream command registration; the inventory remains 11 partial commands. Existing BAI/CSI and near-tie graph ranking limitations remain unchanged.
+
+
+## Audited BAI/CSI experimental VCF (milestone 77)
+
+The BAM/FASTA example now offers `--indexed-audit`: actual native BAI/CSI interval queries are checked against all decoded overlapping full-scan records before output. Missing/ambiguous/stale or corrupt indexes reject; no fallback or speedup claim. Exact-span unpaired/single-site restrictions remain. See [BAM-INDEXED-VCF.md](BAM-INDEXED-VCF.md) for bounded audit semantics and verification; no additional upstream command is counted.

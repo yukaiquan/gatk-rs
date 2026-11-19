@@ -1,0 +1,13 @@
+{
+  "stage": 77,
+  "reused_provenance": [
+    "bai-source.json",
+    "csi-source.json",
+    "bam-experimental-vcf-source.json",
+    "pileup-real-source.json"
+  ],
+  "new_runtime_dependencies": [],
+  "new_tests": "independently generated synthetic BAM/FASTA/index inputs",
+  "existing_CSI_regression": "ignored upstream human HG18 alignment fixture; separate data license unresolved; not redistributed",
+  "implementation": "new orchestration reuses existing Rust modules; upstream notices retained; no new copied source"
+}

@@ -124,3 +124,8 @@ Supported synthetic reference/assembly segments and prepared reads now reach a s
 ## Milestone 76: actual BAM/FASTA input to experimental VCF
 
 Synthetic BAM/FASTA files now reach independent-reader-validated experimental VCF without a user-prepared TSV. The initial domain requires full-span unpaired reads in an explicit small region, and uses a bounded full scan rather than index traversal. Typical paired/partially overlapping workflows, full region discovery, confidence and formal emission remain missing. See BAM-EXPERIMENTAL-VCF.md for the accepted input and original-component comparison.
+
+
+## Audited BAI/CSI experimental VCF (milestone 77)
+
+The BAM/FASTA example now offers `--indexed-audit`: actual native BAI/CSI interval queries are checked against all decoded overlapping full-scan records before output. Missing/ambiguous/stale or corrupt indexes reject; no fallback or speedup claim. Exact-span unpaired/single-site restrictions remain. See [BAM-INDEXED-VCF.md](BAM-INDEXED-VCF.md) for bounded audit semantics and verification; no additional upstream command is counted.

@@ -227,6 +227,7 @@ impl<R: Read> Bam<R> {
 
 /// Fields needed for the pinned default well-formed-read filter. The full record
 /// layout and auxiliary payload are validated even when the record is filtered.
+#[derive(Clone, Debug, PartialEq)]
 pub struct Record {
     pub reference: i32,
     pub position: i32,

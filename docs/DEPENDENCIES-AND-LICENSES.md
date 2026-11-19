@@ -219,3 +219,6 @@ No runtime dependency or external genomic input added. Pinned HTSJDK MIT encoder
 ## Milestone 76: BAM/FASTA bridge
 
 No dependency or external biological data added. Pinned Apache-2.0 ReadUtils/default-quality and PairHMM capping source hashes are reverified in bam-experimental-vcf-source.json, with references to retained BAM/FASTA/VCF provenance and notices. Native parser reuse exposes BI/BD presence without copying Java code. The new example, original-reader/capping adapter and synthetic inputs are project-authored.
+
+
+Milestone 77 reuses existing native BAI/CSI and BAM/VCF modules without new runtime dependencies or copied upstream source. Provenance and retained notices are referenced in docs/bam-indexed-vcf-source.json. New fixtures are synthetic; the existing CSI regression also reads an ignored upstream human HG18 BAM fixture whose separate data license remains unresolved. No upstream dataset or Java binary is redistributed.

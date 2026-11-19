@@ -1,0 +1,10 @@
+{
+  "stage": 77,
+  "GATK_BAI_HTSlib_CSI_indexed_VCF_flows": 12,
+  "GATK_indexed_read_count_comparisons": 12,
+  "GATK_VCF_field_reads": 12,
+  "exact_default_vs_indexed_record_audit_and_VCF": true,
+  "overlapping_duplicate_chunk_cases": 2,
+  "failure_no_partial_output_cases": 14,
+  "scope": "mandatory full-scan audit for native BAI/CSI query, no speedup claim; exact-span single-site limits unchanged"
+}

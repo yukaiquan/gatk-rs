@@ -629,3 +629,8 @@ A developer pipeline exports one isolated candidate genotype as VCF 4.2 with ver
 ## BAM/FASTA experimental bridge checkpoint (milestone 76)
 
 A developer example now reads bounded BAM plus indexed/audited plain FASTA and reaches the single-site experimental VCF pipeline for explicit exact-span unpaired reads. Full-scan selection, MAPQ/BQ limits, absent-BI/BD Q45 defaults, PCR-disabled preparation and fixed pruning are explicit; unsupported overlap/clipping and complex cases fail. See BAM-EXPERIMENTAL-VCF.md. This adds no complete upstream command or general caller compatibility.
+
+
+## Audited BAI/CSI experimental VCF (milestone 77)
+
+The BAM/FASTA example now offers `--indexed-audit`: actual native BAI/CSI interval queries are checked against all decoded overlapping full-scan records before output. Missing/ambiguous/stale or corrupt indexes reject; no fallback or speedup claim. Exact-span unpaired/single-site restrictions remain. See [BAM-INDEXED-VCF.md](BAM-INDEXED-VCF.md) for bounded audit semantics and verification; no additional upstream command is counted.
