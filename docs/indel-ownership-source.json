@@ -1,0 +1,38 @@
+{
+  "stage": 97,
+  "baseline": "a2f776bef96509908f2d4ccb74433e916a36f5b0",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerGenotypingEngine.java",
+      "sha256": "ec884b1c13077800b56ed940183c159676c2d1500b262ed175dfadbe8f94c238",
+      "license": "Apache-2.0; retained Broad Institute attribution"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyRegionTrimmer.java",
+      "sha256": "55656b20672bcc900ff156ed6cb7d06bfb2bbec5a5f8482ba387dcae135be38b",
+      "license": "Apache-2.0; retained Broad Institute attribution"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyResultSet.java",
+      "sha256": "f8613f0bc31c3532e8305fb07ce5c6f7c0ac6905d662f9f2ae01f965eb73fc83",
+      "license": "Apache-2.0; retained Broad Institute attribution"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/haplotype/Haplotype.java",
+      "sha256": "efea1c3257317347723a1c9eca6ddf0a16e260415ccb9342c9288b0596c35004",
+      "license": "Apache-2.0; retained Broad Institute attribution"
+    }
+  ],
+  "reused_provenance": [
+    "indel-activity-source.json",
+    "activity-attachment-source.json",
+    "event-window-source.json"
+  ],
+  "new_dependencies": [],
+  "original_sources_or_jar_redistributed": false,
+  "stricter_policy": "whole normalized event must lie in unique core; local short indels with shared reference reads only; projected events must retain identity; foreign indels and candidate merges remain refused",
+  "additional_provenance": [
+    "docs/indel-activity-source.json",
+    "docs/event-window-source.json"
+  ]
+}

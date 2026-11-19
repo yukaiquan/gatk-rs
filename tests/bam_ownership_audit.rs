@@ -403,7 +403,11 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
             if h.bases.len() <= prefix + suffix {
                 return Err("nonreference trim flank".into());
             }
-            expected.push(h.bases[prefix..h.bases.len() - suffix].to_vec());
+            let projected = h.bases[prefix..h.bases.len() - suffix].to_vec();
+            let before = mixed_haplotype_events(&name, region.padded_start, reference, &h.bases)?;
+            let after = mixed_haplotype_events(&name, left, trimmed_ref, &projected)?;
+            event_ownership::verify_projection(&before, &after, left, right)?;
+            expected.push(projected);
         }
         expected.sort();
         let before = expected.len();

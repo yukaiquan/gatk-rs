@@ -37,6 +37,32 @@ pub fn select(
     }
     Ok(owned)
 }
+/// Every retained allele must keep its complete coordinates and identity after
+/// window projection. In particular, trimming must not move an indel anchor.
+pub fn verify_projection(
+    before: &[CandidateEvent],
+    after: &[CandidateEvent],
+    left: u32,
+    right: u32,
+) -> Result<(), &'static str> {
+    if left == 0 || right < left {
+        return Err("invalid projected window");
+    }
+    let mut retained = Vec::new();
+    for e in before {
+        if e.end < left || e.start > right {
+            continue;
+        }
+        if e.start < left || e.end > right {
+            return Err("projection cuts event or anchor");
+        }
+        retained.push(e.clone());
+    }
+    if retained != after {
+        return Err("projection changes event identity or normalization");
+    }
+    Ok(())
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -100,4 +126,22 @@ mod tests {
         foreign.alternate = b"AT".to_vec();
         assert!(select(&[own, foreign], 0, &r).is_err());
     }
+}
+
+#[test]
+fn projected_deletion_must_keep_anchor_and_normalization() {
+    let e = CandidateEvent {
+        contig: "c".into(),
+        start: 50,
+        end: 51,
+        reference: b"AT".to_vec(),
+        alternate: b"A".to_vec(),
+    };
+    assert!(verify_projection(std::slice::from_ref(&e), std::slice::from_ref(&e), 40, 60).is_ok());
+    assert!(verify_projection(std::slice::from_ref(&e), &[], 51, 60).is_err());
+    assert!(verify_projection(std::slice::from_ref(&e), &[], 40, 50).is_err());
+    let mut shifted = e.clone();
+    shifted.start -= 1;
+    shifted.end -= 1;
+    assert!(verify_projection(&[e], &[shifted], 40, 60).is_err());
 }

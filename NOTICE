@@ -119,3 +119,7 @@ Milestone 94 repeated-clipping and activity-attachment integration follows pinne
 Milestone 95 pre-assembly indel observations and repeated short-indel clipping are modified bounded Rust implementations following pinned Broad Institute GATK ReferenceConfidenceModel, HaplotypeCallerEngine, ReadClipper and ClippingOp semantics (Apache-2.0). Existing attribution and licenses are retained; hashes and original test-only APIs are recorded in docs/indel-activity-source.json. No new runtime dependency, upstream Java/JAR or biological dataset is redistributed.
 
 Milestone 96 bounded overlapping-padding ownership follows pinned Broad Institute GATK HaplotypeCallerGenotypingEngine, AssemblyRegionTrimmer, AssemblyResultSet and Haplotype semantics (Apache-2.0). The test-only Rust adaptation is stricter about whole-event ownership and allows only verified SNP-overlap projection/deduplication. Source hashes and previous provenance are in docs/overlap-ownership-source.json; existing attribution and licenses remain retained. No dependency or upstream implementation/data is redistributed.
+
+Milestone 97: test-only retained-event projection checks and local short-indel
+ownership validation follow the pinned GATK 4.7.0.0 event/trimming semantics.
+Broad Institute Apache-2.0 attribution retained; see docs/indel-ownership-source.json.

@@ -1,0 +1,70 @@
+{
+  "stage": 97,
+  "baseline": "a2f776bef96509908f2d4ccb74433e916a36f5b0",
+  "strict_gate_passed": true,
+  "positive_original_commands": 6,
+  "negative_original_commands": 10,
+  "native_negative_checks": 18,
+  "target_records_across_both_configurations": 12,
+  "target_differences": 0,
+  "clipping_flows": 12,
+  "attached_records": 180,
+  "twice_clipped_records": 180,
+  "exact_activity_loci": 3000,
+  "candidate_projection": "two to two, no merges in all twelve regional comparisons",
+  "test_counts": {
+    "cargo": {
+      "passed": 197,
+      "ignored": 5
+    },
+    "examples": {
+      "passed": 65,
+      "ignored": 0
+    }
+  },
+  "clippy_all_targets_warnings_denied": true,
+  "prior_regressions": {
+    "stage": 97,
+    "previous_stage96_positive_commands": 8,
+    "previous_stage96_negative_original_commands": 6,
+    "previous_stage96_native_negative_checks": 14,
+    "previous_stage96_clipping_checks": 16,
+    "previous_stage96_activity_loci": 4000,
+    "preceding_three_stages": {
+      "stage": 96,
+      "prior_profiles": [
+        26,
+        8,
+        9
+      ],
+      "complete_original_commands": 86,
+      "prior_clipping_checks": 40,
+      "prior93_direct_trimmer_cases": 34,
+      "prior93_window_trace_commands": 6,
+      "prior93_corruption_guards": 2,
+      "all_positive_fields_and_admissions_unchanged": true,
+      "all_negative_refusals_and_output_protection_unchanged": true,
+      "historical_reports_restored": true
+    },
+    "all_comparisons_unchanged": true,
+    "historical_reports_restored": true
+  },
+  "public_command_enabled": false,
+  "production_defaults_and_BAI_CSI_unchanged": true,
+  "sha256": {
+    "docs/INDEL-OWNERSHIP.md": "19bf478f619daf1d717de86a760de3b84efbd76913546534fde986f026d112d6",
+    "docs/indel-ownership-call-matrix.json": "dda277ccd9b999b86ce88733d9e61254701e557dac31552d98ff12ff373f6c47",
+    "docs/indel-ownership-clipping-results.json": "fe79a9041f225275e192b245e6363315fc12fe688c528fb15a1e66b263d38fa3",
+    "docs/indel-ownership-initial-gap.json": "ccf7dd1412cb2c1b3a279d3b1b4288807e9107fd5a6d0568111c463e49ff6324",
+    "docs/indel-ownership-regression.json": "0c8661bca978bae3c5a0916c7426c68df1e7a07cd1cc301885db510a6ad3f8fc",
+    "docs/indel-ownership-results.json": "6c2af9fb91eba14a2617c20da4a01ad2c19c3d5f62ef83d8bdfdb16704b98a5b",
+    "docs/indel-ownership-source.json": "a1e94476acc639922fa7abc40e5c245de5125535bf73a428839603a76dd104d1",
+    "scripts/indel_ownership_audit.py": "475e33202df314f8ec7d1def6b5315f8b405f5ff2cfc919e010960f772054276",
+    "scripts/indel_ownership_clipping.py": "068684ddf47edbdc5c5fcb574e2e6fc10b60cee4a1510e3eee3dc4e4c8d825a6",
+    "scripts/indel_ownership_evidence.py": "fa36e1570500f12f1d0e6474471701067077479ea475833b8102f322f33278ff",
+    "scripts/indel_ownership_regression.py": "0d77ce613be138f488b0f8b1947f353126b73b8becdf9b4d869b00997bd07b80",
+    "scripts/indel_ownership_verify.py": "93526bb44460f6f6068f0e998e9a9e731d331613c728562db63b41a73664c508",
+    "tests/bam_ownership_audit.rs": "0b475fe25cfc0ca517637175a8475176bc96f2c807b1c4e30bbd44a5796d0662",
+    "tests/support/event_ownership.rs": "2a14b8aaae8e300391350125800657418b3433d6a0c31f2ce018734c882f0d37"
+  }
+}

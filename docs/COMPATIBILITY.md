@@ -682,3 +682,8 @@ Milestone 94 adds a test-only, independent SNP activity/attachment path for vari
 Milestone 95 adds a separate test-only short-indel activity/attachment path for varied-span unpaired reads, one or two unambiguously owned active cores, and nonoverlapping SNP-plus-indel events. Original activity probabilities, two-stage clipping and complete-command fields are checked independently; unsupported ownership, gap cuts and merging remain refused. See INDEL-ACTIVITY-ATTACHMENT.md and indel-activity-verification.json. Production defaults and BAI/CSI remain unchanged.
 
 Milestone 96 introduces a separate SNP-only overlapping-padding ownership audit. Shared reads and identical projected-candidate deduplication are checked against original full commands; mixed/indel overlap, normalization ownership shifts and endpoint recovery gaps remain refused. See OVERLAP-OWNERSHIP.md and the current STATUS.md; milestone 91/92 PL failures are historical, resolved by milestone 93 in the newer trimmed path. No production command/default changes.
+
+Milestone 97 validates local biallelic short indels in two overlapping padded
+regions with shared reference reads, without candidate merging. The test adapter
+checks projected event identity and rejects anchor/normalization changes. This
+is not a public calling command; see [scope and evidence](INDEL-OWNERSHIP.md).
