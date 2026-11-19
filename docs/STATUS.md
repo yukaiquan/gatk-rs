@@ -1,3 +1,15 @@
+# Milestone 68 — Unique-kmer threading and reference recovery — 2026-11-19
+
+Added an independent unpruned assembly graph foundation for reference-first, one-sample, unit-count sequence input. Total edge support reproduces the original backward-counting step and encounter-order behavior, and reference bases are recovered by traversing reference edges. The bounded domain rejects repeated kmers, internal reference-source reuse and cycles; no complex indel reconstruction or repeat resolution is claimed.
+
+250 synthetic graph profiles match original GATK vertices, edge multiplicities/reference flags and recovered reference exactly (32324 vertices, 32443 edges). Fifteen invalid/resource cases preserve stdout. All 64 unit tests, formatting, strict Clippy and release build pass; the existing SNP posterior-to-region workflow and its evidence/BAM fixtures are rerun. See threading-results.json and threading-verification.json; this is targeted regression, not a complete assembly audit.
+
+Input reads must already be usable sequence segments. Activity-region read/reference attachment, quality segmentation, pruning, dangling recovery, haplotype enumeration/scoring and full calling remain absent. Outputs are graphs, not variants. Only independently generated synthetic data were used; no dependency added and Apache-2.0 source provenance/notices retained.
+
+Private main checked at 91e8249. Publication preserves ancestry and exact tree identity through an expected-head fast-forward update without force. Existing BAI/CSI and activity-region support are unchanged. See READ-THREADING.md for concrete limits and reproduction.
+
+---
+
 # Milestone 67 — Single-sample SNP activity posterior and regions — 2026-11-19
 
 Connected bounded SNP evidence through integer PL conversion, default beta-binomial population prior and original reference-maximum gates to activity posterior; a developer pipeline continues through ordinary smoothing and forced region geometry. Discovery uses max(2, requested ploidy). An independently authored relative-prior recurrence avoids a new gamma dependency; finite differential tests establish numerical tolerance, not bit identity or universal compatibility.

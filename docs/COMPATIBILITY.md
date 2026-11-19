@@ -584,3 +584,8 @@ The new activity_evidence library computes bounded preassembly SNP-only referenc
 ## SNP activity posterior checkpoint (milestone 67)
 
 Single-sample default-prior SNP likelihoods now pass through HTSJDK-compatible PL rounding and original-style reference-maximum gates to a bounded activity posterior. The developer example connects this to ordinary smoothing and forced regions, including a synthetic BAM/FASTA validation path. No caller command, multi-sample/non-default priors, indels, read-derived HQ or streaming region readiness is provided. See ACTIVITY-POSTERIOR.md for numeric bounds, tolerance and preconditions.
+
+
+## Read-threading graph checkpoint (milestone 68)
+
+A bounded reference-first, single-sample, unique-kmer unpruned graph now matches original vertices, edge total multiplicities/reference flags and recovered reference sequence. Backward support and read order are preserved. Repeated kmers, internal reference-source reuse and cycles are explicitly rejected; complex indel reconstruction, pruning, dangling recovery, region read attachment and haplotype generation remain absent. See READ-THREADING.md.

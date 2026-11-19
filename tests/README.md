@@ -164,3 +164,8 @@ Run `python3 scripts/activity_evidence_differential.py` for original-JAR numeric
 ## SNP activity posterior (milestone 67)
 
 Run `python3 scripts/activity_posterior_differential.py` for PL/posterior and composed SNP/BAM-to-region tests. It regenerates the previous synthetic BAM/FASTA evidence fixtures. See docs/ACTIVITY-POSTERIOR.md for restricted scope and numerical/resource bounds.
+
+
+## Bounded read-threading graph (milestone 68)
+
+Run `python3 scripts/threading_differential.py` to compare canonical vertices, edge support/reference flags and reference recovery against the pinned original graph classes. See docs/READ-THREADING.md for explicit repeat/cycle and assembly limitations.

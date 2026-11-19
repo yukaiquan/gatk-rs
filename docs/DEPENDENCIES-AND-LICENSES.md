@@ -174,3 +174,8 @@ No dependency added. Pinned Apache-2.0 ReferenceConfidenceModel, RefVsAnyResult,
 ## Milestone 67: SNP posterior
 
 No runtime dependency added. Independent relative beta-binomial recurrence is compared to the original GATK/Commons Math calculation via the test-only JAR; no Commons Math implementation was copied. GATK Apache-2.0 and HTSJDK MIT source hashes are in activity-posterior-source.json. GenotypeBuilder and GenotypeLikelihoods headers match the retained 2012 Broad Institute MIT notice. Existing upstream notices remain intact.
+
+
+## Milestone 68: read threading
+
+No runtime dependency added. Pinned Apache-2.0 read-threading/graph source hashes are in threading-source.json. Rust graph implementation, synthetic fixtures and original-JAR adapter are independently authored; original Java source/JAR stays ignored. Existing notices and component license obligations remain retained.

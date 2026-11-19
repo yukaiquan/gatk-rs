@@ -6,3 +6,4 @@ pub mod activity_regions;
 pub mod caller_quality;
 pub mod pairhmm;
 pub mod read_clipping;
+pub mod read_threading;

@@ -79,3 +79,8 @@ Synthetic BAM + FASTA -> native Pileup -> SNP-only genotype likelihoods is diffe
 ## Milestone 67: SNP evidence to activity regions
 
 The restricted single-sample SNP evidence path now includes PL conversion, default-prior activity posterior, ordinary smoothing and forced regions, tested through original component composition on synthetic data including BAM/FASTA. This supersedes the milestone-66 posterior gap within that domain. Full caller read filtering, multi-sample/indel/HQ handling, streaming, assembly and genotyping remain missing. Results are activity evidence, not called variants; see ACTIVITY-POSTERIOR.md.
+
+
+## Milestone 68: independent assembly graph foundation
+
+Already-usable sequence strings can be threaded into a bounded, unpruned unique-kmer graph with original-compatible support and reference recovery. This is not yet connected to active-region read/reference selection and does not produce candidate haplotypes or variants. Synthetic graph tests pass; full user calling workflows remain incomplete. See READ-THREADING.md.

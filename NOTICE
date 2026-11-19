@@ -41,3 +41,6 @@ SNP reference-vs-any evidence research targets pinned Apache-2.0 GATK sources in
 
 
 Single-sample activity posterior research references pinned Apache-2.0 GATK and MIT HTSJDK sources in docs/activity-posterior-source.json. The HTSJDK GenotypeBuilder and GenotypeLikelihoods 2012 Broad Institute MIT header is retained in docs/third-party-notices/HTSJDK-5.0.0-AbstractVCFCodec-LICENSE.txt. Rust recurrence, test adapters and synthetic inputs are independently authored; no new upstream implementation is copied or linked into Rust.
+
+
+Unique-kmer read-threading research references pinned Apache-2.0 GATK graph sources in docs/threading-source.json. Rust graph construction/reference recovery, synthetic fixtures and original-JAR adapter are independently authored; upstream license and notices remain retained.
