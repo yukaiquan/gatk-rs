@@ -5,6 +5,7 @@ import java.lang.reflect.Method;
 import htsjdk.samtools.*;
 import htsjdk.samtools.reference.*;
 import org.broadinstitute.hellbender.utils.read.*;
+import org.broadinstitute.hellbender.utils.clipping.ReadClipper;
 import org.broadinstitute.hellbender.tools.walkers.haplotypecaller.PairHMMLikelihoodCalculationEngine;
 /** Independent HTSJDK BAM/FASTA decode and original ReadUtils/default quality capping. */
 public final class BamVcfInputProbe {
@@ -18,10 +19,12 @@ public final class BamVcfInputProbe {
    List<String> segments=new ArrayList<>(),rows=new ArrayList<>();
    for(SAMRecord rec:reader){
     if(rec.getReadUnmappedFlag() || rec.isSecondaryAlignment() || rec.getSupplementaryAlignmentFlag() || rec.getReadFailsVendorQualityCheckFlag() || rec.getDuplicateReadFlag() || !rec.getReferenceName().equals(contig) || rec.getAlignmentEnd()<start || rec.getAlignmentStart()>end || rec.getMappingQuality()<20 || rec.getMappingQuality()==255)continue;
-    if(rec.getReadPairedFlag() || rec.getAlignmentStart()!=start || rec.getAlignmentEnd()!=end)throw new IllegalArgumentException("outside adapter domain");
-    GATKRead read=new SAMRecordToGATKReadAdapter(rec);byte[] b=read.getBaseQualities(),i=ReadUtils.getBaseInsertionQualities(read),d=ReadUtils.getBaseDeletionQualities(read),g=new byte[b.length];Arrays.fill(g,(byte)10);
+    if(rec.getReadPairedFlag() || (args.length==6 && (rec.getAlignmentStart()!=start || rec.getAlignmentEnd()!=end)))throw new IllegalArgumentException("outside adapter domain");
+    GATKRead read=new SAMRecordToGATKReadAdapter(rec);
+    if(args.length==7)read=ReadClipper.hardClipToRegion(read,start,end);
+    byte[] b=read.getBaseQualities(),i=ReadUtils.getBaseInsertionQualities(read),d=ReadUtils.getBaseDeletionQualities(read),g=new byte[b.length];Arrays.fill(g,(byte)10);
     cap.invoke(null,read,b,i,d,(byte)18,false);
-    String seq=rec.getReadString();segments.add(seq);rows.add(seq+"\t"+q(b)+"\t"+q(i)+"\t"+q(d)+"\t"+q(g));
+    String seq=new String(read.getBases(),java.nio.charset.StandardCharsets.US_ASCII);segments.add(seq);rows.add(seq+"\t"+q(b)+"\t"+q(i)+"\t"+q(d)+"\t"+q(g));
    }
    System.out.println(sample+"\t"+length);
    System.out.println(contig+"\t"+start+"\t"+args[5]+"\t"+bases+"\t"+String.join(",",segments)+"\t0");

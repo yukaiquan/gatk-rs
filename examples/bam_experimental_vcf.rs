@@ -1,4 +1,4 @@
-//! Experimental full-span unpaired BAM/FASTA bridge. No full HaplotypeCaller.
+//! Experimental unpaired BAM/FASTA bridge with bounded partial-read opt-in.
 #[allow(dead_code)]
 #[path = "../src/bam.rs"]
 mod bam;
@@ -15,6 +15,7 @@ use gatk_rust::{
     caller_quality::{CappingPolicy, cap_qualities},
     candidate_likelihoods::{PreparedRead, assemble_and_score},
     experimental_vcf::render_single_site_vcf,
+    read_clipping::{MappedReadSlice, hard_clip_aligned_region},
 };
 use std::{collections::HashMap, fmt, fs::File, path::Path};
 #[derive(Debug, PartialEq)]
@@ -63,13 +64,18 @@ fn bounded_file(path: &Path) -> Result<File, Box<dyn std::error::Error>> {
 }
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args: Vec<_> = std::env::args().skip(1).collect();
-    let indexed = args.last().is_some_and(|s| s == "--indexed-audit");
-    if indexed {
-        args.pop();
+    let mut indexed = false;
+    let mut partial = false;
+    while args.len() > 6 {
+        match args.pop().as_deref() {
+            Some("--indexed-audit") if !indexed => indexed = true,
+            Some("--partial-aligned") if !partial => partial = true,
+            _ => return Err("unknown or duplicate option".into()),
+        }
     }
     if args.len() != 6 {
         return Err(
-            "BAM FASTA CONTIG START END K [--indexed-audit] required; stdout VCF only".into(),
+            "BAM FASTA CONTIG START END K [--partial-aligned] [--indexed-audit] required; stdout VCF only".into(),
         );
     }
     let (start, end, k): (u32, u32, usize) = (args[3].parse()?, args[4].parse()?, args[5].parse()?);
@@ -200,7 +206,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         {
             return Err("selected read is malformed or has unknown read group".into());
         }
-        if r.position as u32 + 1 != start || r.alignment_end() as u32 != end {
+        let exact = r.position as u32 + 1 == start && r.alignment_end() as u32 == end;
+        if !partial && !exact {
             return Err("selected read must span the exact requested reference interval".into());
         }
         if r.cigar
@@ -220,6 +227,31 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             || r.qualities.iter().any(|&q| !(18..=93).contains(&q))
         {
             return Err("selected bases must be ACGT with complete qualities 18..93".into());
+        }
+        if partial && !exact {
+            if r.cigar.len() != 1 || r.cigar[0].1 != 0 {
+                return Err("partial overlap requires single-M CIGAR".into());
+            }
+            let gap = vec![45; r.bases.len()];
+            let clipped = hard_clip_aligned_region(
+                MappedReadSlice {
+                    start: r.position as u32 + 1,
+                    cigar: &format!("{}M", r.cigar[0].0),
+                    bases: &r.bases,
+                    base_qualities: &r.qualities,
+                    insertion_qualities: &gap,
+                    deletion_qualities: &gap,
+                },
+                start,
+                end,
+            )?;
+            if clipped.bases.len() <= k {
+                return Err("retained partial read must be longer than k".into());
+            }
+            r.position = clipped.start as i32 - 1;
+            r.cigar = vec![(clipped.bases.len() as u32, 0)];
+            r.bases = clipped.bases;
+            r.qualities = clipped.base_qualities;
         }
         if reads.len() >= 128 {
             return Err("selected read budget 128".into());
@@ -256,6 +288,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let vcf=vcf.replacen("#CHROM", "##gatk_rust_bam_policy=Full_scan_exact_span_unpaired_MAPQ20_BQ18_no_PCR_no_BI_BD_gap45_GCP10_raw_likelihoods\n#CHROM",1);
     let vcf = if indexed {
         vcf.replacen("#CHROM","##gatk_rust_index_policy=Native_BAI_CSI_query_with_mandatory_full_scan_record_audit_no_speedup_claim\n#CHROM",1)
+    } else {
+        vcf
+    };
+    let vcf = if partial {
+        vcf.replacen(
+            "##gatk_rust_bam_policy=Full_scan_exact_span_unpaired",
+            "##gatk_rust_bam_policy=Full_scan_single_M_partial_hard_clipped_unpaired",
+            1,
+        )
     } else {
         vcf
     };

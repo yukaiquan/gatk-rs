@@ -211,3 +211,5 @@ Run `python3 scripts/experimental_vcf_differential.py` for original component fi
 Run `python3 scripts/bam_experimental_vcf_differential.py`. It generates actual synthetic BAM/FASTA inputs, verifies original decoding/quality preparation and independently composed original VCF fields, exercises cross-block and CRLF layouts, and checks failure input preservation/empty stdout. See docs/BAM-EXPERIMENTAL-VCF.md for explicit full-scan and exact-span restrictions.
 
 Run `python3 scripts/bam_indexed_vcf_differential.py` for 12 indexed VCF flows, two overlapping-chunk cases and fourteen failure checks. See docs/BAM-INDEXED-VCF.md.
+
+Run `python3 scripts/bam_partial_vcf_differential.py` for original clipping/quality/coordinate/HMM checks, original component VCF comparisons, BAI/CSI equality and rejected-domain preservation. See docs/BAM-PARTIAL-VCF.md.

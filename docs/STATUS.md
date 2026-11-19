@@ -1,3 +1,15 @@
+# Milestone 78 — Bounded partial-read BAM-to-VCF — 2026-11-19
+
+Added opt-in `--partial-aligned` for single-M unpaired reads overlapping the explicit interval. The reusable helper hard-clips overhang, updates coordinates/CIGAR and slices all quality arrays; the bridge uses retained bases/qualities without padding. Original exact-span short-indel support remains. Partial indels, pairing, low-quality/ambiguous original bases, custom BI/BD and retained reads no longer than k are rejected. Default exact-span behavior is unchanged. Indexed audit still compares original records before clipping.
+
+Twenty-eight profiles match original ReadClipper coordinates/CIGAR/qualities and capped EXACT PairHMM (both strands checked by oracle). Thirteen synthetic BAM/VCF flows match independently composed original graph/events/likelihood/genotype fields and HTSJDK decoding; one derives the alternate candidate from a partial read. Twenty-six BAI/CSI comparisons match full scan. Five rejected-domain cases preserve inputs and emit no stdout. Existing six BAM bridge flows/eighteen failures, twelve indexed flows/fourteen failures and 628 soft-clipping regression profiles pass. Repeated-run cleanup was fixed in the owned synthetic-index fixture after leftover sidecars exposed a test-harness failure. All 82 default unit tests, 21 bridge example tests, formatting, strict Clippy and release build pass. See BAM-PARTIAL-VCF.md and bam-partial-vcf-verification.json.
+
+This is bounded original-component conformance, not full HaplotypeCaller equivalence. Explicit interval replaces automatic padded-region discovery; input order is retained rather than implementing AssemblyRegion.trim sorting, and quality checks are stricter before clipping. Prior graph/annotation/confidence/single-site limitations remain. No complete upstream command is added. Pinned Apache-2.0 clipping/region source hashes and existing notices retained; no new runtime dependency or dataset. Existing clipping regression includes ignored nonpathogenic human HG18 data with unresolved independent data license; not redistributed.
+
+Private remote main checked at 1185977; publish only with unchanged expected head, preserved ancestry and exact tested tree, never force.
+
+---
+
 # Milestone 77 — Audited BAI/CSI experimental VCF — 2026-11-19
 
 Added optional native BAI/CSI interval retrieval to the BAM/FASTA experimental VCF bridge, with mandatory full-scan decoded-evidence comparison. Index mismatch and late corruption prevent all stdout. This validates index query completeness for the requested interval; it does not accelerate I/O or relax exact-span/unpaired/single-site restrictions. No new upstream command or full HaplotypeCaller compatibility is claimed.

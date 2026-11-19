@@ -1,0 +1,8 @@
+{
+  "stage": 78,
+  "original_clip_coordinate_CIGAR_quality_likelihood_profiles": 28,
+  "original_component_VCF_flows": 13,
+  "BAI_CSI_scan_equivalence_flows": 26,
+  "failure_preservation_cases": 5,
+  "scope": "single-M partial reads, explicit hard clipping; independent original components, not complete HaplotypeCaller"
+}

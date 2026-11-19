@@ -157,6 +157,54 @@ pub fn hard_clip_soft_ends(read: MappedReadSlice<'_>) -> Result<ClippedRead, &'s
         deletion_qualities: slice(read.deletion_qualities),
     })
 }
+/// Hard-clip a single-M mapped read to a one-based inclusive reference region.
+/// No-overlap and non-M CIGARs are rejected; retained coordinates and all quality
+/// arrays use the same intersection. BAM bases are already alignment-oriented.
+pub fn hard_clip_aligned_region(
+    read: MappedReadSlice<'_>,
+    start: u32,
+    end: u32,
+) -> Result<ClippedRead, &'static str> {
+    if start == 0 || end < start || end > i32::MAX as u32 {
+        return Err("invalid clipping region");
+    }
+    let ops = parse(read.cigar)?;
+    if ops.len() != 1 || ops[0].1 != b'M' {
+        return Err("partial overlap requires single-M CIGAR");
+    }
+    let mut c = hard_clip_soft_ends(read)?;
+    let read_end = c
+        .start
+        .checked_add(c.bases.len() as u32 - 1)
+        .ok_or("alignment overflow")?;
+    if read_end > i32::MAX as u32 || c.start > end || read_end < start {
+        return Err("alignment outside clipping region");
+    }
+    let left = start.saturating_sub(c.start) as usize;
+    let right = read_end.saturating_sub(end) as usize;
+    let stop = c.bases.len() - right;
+    c.start += left as u32;
+    c.cigar = format!(
+        "{}{}M{}",
+        if left > 0 {
+            format!("{left}H")
+        } else {
+            String::new()
+        },
+        stop - left,
+        if right > 0 {
+            format!("{right}H")
+        } else {
+            String::new()
+        }
+    );
+    c.bases = c.bases[left..stop].to_vec();
+    c.base_qualities = c.base_qualities[left..stop].to_vec();
+    c.insertion_qualities = c.insertion_qualities[left..stop].to_vec();
+    c.deletion_qualities = c.deletion_qualities[left..stop].to_vec();
+    Ok(c)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -219,6 +267,34 @@ mod tests {
                 })
                 .is_err(),
                 "{cigar}"
+            );
+        }
+    }
+    #[test]
+    fn region_clipping_rejects_invalid_coordinates_and_shapes() {
+        for (read_start, cigar, start, end) in [
+            (10, "8M", 0, 12),
+            (10, "8M", 12, 11),
+            (10, "8M", 1, 9),
+            (10, "8M", 18, 20),
+            (i32::MAX as u32, "8M", 1, i32::MAX as u32),
+            (10, "4M1I3M", 11, 15),
+            (10, "8=", 11, 15),
+        ] {
+            assert!(
+                hard_clip_aligned_region(
+                    MappedReadSlice {
+                        start: read_start,
+                        cigar,
+                        bases: b"ACGTACGT",
+                        base_qualities: &[30; 8],
+                        insertion_qualities: &[40; 8],
+                        deletion_qualities: &[40; 8],
+                    },
+                    start,
+                    end
+                )
+                .is_err()
             );
         }
     }

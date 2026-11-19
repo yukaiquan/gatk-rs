@@ -2,11 +2,12 @@
 use gatk_rust::{
     caller_quality::{CappingPolicy, cap_qualities},
     pairhmm::log10_likelihood,
-    read_clipping::{MappedReadSlice, hard_clip_soft_ends},
+    read_clipping::{MappedReadSlice, hard_clip_aligned_region, hard_clip_soft_ends},
 };
 use std::io::{self, Read};
 fn run() -> Result<(), Box<dyn std::error::Error>> {
-    if std::env::args_os().len() != 1 {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args.is_empty() && args.len() != 2 {
         return Err("stdin only".into());
     }
     let mut text = String::new();
@@ -30,14 +31,19 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .iter()
             .map(|s| s.split(',').map(str::parse).collect())
             .collect::<Result<_, _>>()?;
-        let c = hard_clip_soft_ends(MappedReadSlice {
+        let read = MappedReadSlice {
             start: f[1].parse()?,
             cigar: f[0],
             bases: f[2].as_bytes(),
             base_qualities: &q[0],
             insertion_qualities: &q[1],
             deletion_qualities: &q[2],
-        })?;
+        };
+        let c = if args.is_empty() {
+            hard_clip_soft_ends(read)?
+        } else {
+            hard_clip_aligned_region(read, args[0].parse()?, args[1].parse()?)?
+        };
         cells = cells.saturating_add(c.bases.len().saturating_mul(f[7].len()));
         if cells > 20000000 {
             return Err("cell budget".into());

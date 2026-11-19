@@ -168,3 +168,5 @@ VariantFiltration milestone 56: `python scripts/filtration_differential.py` chec
 Command inventory classifications were reconciled to the actual 11 partial dispatch entries; see [TOOL-INVENTORY.md](docs/TOOL-INVENTORY.md). Diagnostic examples/libraries are not additional implemented upstream commands, and command counts are not an overall completion percentage.
 
 Native BAI/CSI querying is now available in the experimental BAM-to-VCF example through [mandatory full-scan audit mode](docs/BAM-INDEXED-VCF.md); this validates evidence completeness without claiming speedup or general caller compatibility.
+
+The experimental bridge additionally supports [bounded partial aligned reads](docs/BAM-PARTIAL-VCF.md) via `--partial-aligned`, with original-checked clipping and BAI/CSI audit equivalence.

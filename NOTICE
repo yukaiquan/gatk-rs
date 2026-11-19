@@ -71,3 +71,6 @@ Experimental BAM/FASTA bridge research reuses pinned GATK Apache-2.0 and HTSJDK 
 
 
 Milestone 77 reuses existing native BAI/CSI and BAM/VCF modules without new runtime dependencies or copied upstream source. Provenance and retained notices are referenced in docs/bam-indexed-vcf-source.json. New fixtures are synthetic; the existing CSI regression also reads an ignored upstream human HG18 BAM fixture whose separate data license remains unresolved. No upstream dataset or Java binary is redistributed.
+
+
+Milestone 78 partial-read clipping research reuses pinned GATK Apache-2.0 ReadClipper, ClippingOp and AssemblyRegion sources; hashes and existing notice references are recorded in docs/bam-partial-vcf-source.json. New bounded Rust logic and synthetic fixtures are project-authored; no Java implementation is linked and no runtime dependency added. Existing human alignment regression inputs are ignored and not redistributed.

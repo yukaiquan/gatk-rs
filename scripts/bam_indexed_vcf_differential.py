@@ -35,6 +35,9 @@ for kind,(alt,cigar) in alts.items():
    assert fields[4]=='/'.join({'0':v[3],'1':v[4],'.':'.'}[g] for g in v[9].split(':')[0].split('/'));flows+=1
 # Controlled chunks expose duplicate normalization and stale omission behavior.
 folder=W/'synthetic-index';folder.mkdir(exist_ok=True);bam=folder/'reads.bam';fa=folder/'ref.fa';write_reference(fa,[('syn',genome)])
+# This owned fixture deliberately leaves both sidecars at the end; reset on rerun.
+for kind in ['bai','csi']:
+ pathlib.Path(str(bam)+'.'+kind).unlink(missing_ok=True)
 r1=rec(name='reference');r2=rec(alts['snp'][0],name='alternate');raw=h+r1+r2;good=bgzf(raw);bam.write_bytes(good);args=[bam,fa,'syn',101,125,7];expected=run([binary]+args)
 U=lambda n:struct.pack('<I',n);Q=lambda n:struct.pack('<Q',n)
 def idx(kind,chunks):

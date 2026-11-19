@@ -1,0 +1,26 @@
+{
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/clipping/ReadClipper.java",
+      "sha256": "7c29fe724fab4c307738b151205e45ed8f5d1ac06acfe4e6599f9bd161c22051",
+      "license": "Apache-2.0; existing GATK license retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/clipping/ClippingOp.java",
+      "sha256": "8da2bd70ce85f2ad852c1642e38f97e2f63335ad66e8147deee7e446816f0eb2",
+      "license": "Apache-2.0; existing GATK license retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/AssemblyRegion.java",
+      "sha256": "95099570da561b2a561d57954dbfb8ef205fb730ae052b1f207576b16627faf9",
+      "license": "Apache-2.0"
+    }
+  ],
+  "reused_provenance": [
+    "bam-experimental-vcf-source.json",
+    "bam-indexed-vcf-source.json",
+    "read-clipping-source.json"
+  ],
+  "new_runtime_dependencies": [],
+  "data": "new synthetic fixtures; existing soft-clipping regression includes ignored human HG18 fixture with unresolved independent data license"
+}
