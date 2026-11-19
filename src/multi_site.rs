@@ -14,6 +14,27 @@ pub fn genotype_snps(
     contig: &str,
     start: u32,
 ) -> Result<Vec<CandidateGenotype>, &'static str> {
+    genotype_sites(assembly, matrix, contig, start, false)
+}
+/// Experimental disjoint biallelic SNP/one-short-gap haplotypes. Not a caller.
+pub fn genotype_mixed_sites(
+    assembly: &AssemblyPaths,
+    matrix: &[Vec<f64>],
+    contig: &str,
+    start: u32,
+) -> Result<Vec<CandidateGenotype>, &'static str> {
+    genotype_sites(assembly, matrix, contig, start, true)
+}
+fn genotype_sites(
+    assembly: &AssemblyPaths,
+    matrix: &[Vec<f64>],
+    contig: &str,
+    start: u32,
+    mixed: bool,
+) -> Result<Vec<CandidateGenotype>, &'static str> {
+    if mixed && (assembly.candidates.is_empty() || assembly.candidates.len() > 256) {
+        return Err("require 1..256 candidate haplotypes");
+    }
     if matrix.len() != assembly.candidates.len()
         || !assembly
             .candidates
@@ -23,24 +44,52 @@ pub fn genotype_snps(
         return Err("matching haplotype matrix and reference candidate required");
     }
     let mut unique = BTreeSet::new();
-    if assembly
-        .candidates
-        .iter()
-        .any(|c| c.bases.len() != assembly.graph.reference_bases.len() || !unique.insert(&c.bases))
-    {
-        return Err("unique full-span equal-length haplotypes required");
+    if assembly.candidates.iter().any(|c| {
+        (!mixed && c.bases.len() != assembly.graph.reference_bases.len())
+            || !unique.insert(&c.bases)
+    }) {
+        return Err(if mixed {
+            "unique candidate haplotypes required"
+        } else {
+            "unique full-span equal-length haplotypes required"
+        });
     }
-    let events = assembly_events(contig, start, assembly)?;
+    let events = if mixed {
+        let mut work = 0usize;
+        for c in &assembly.candidates {
+            work = work.saturating_add(
+                (c.bases.len() + 20).saturating_mul(assembly.graph.reference_bases.len() + 20),
+            );
+            if work > 5_000_000 {
+                return Err("candidate alignment work budget");
+            }
+        }
+        assembly
+            .candidates
+            .iter()
+            .map(|c| {
+                crate::candidate_events::mixed_haplotype_events(
+                    contig,
+                    start,
+                    &assembly.graph.reference_bases,
+                    &c.bases,
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?
+    } else {
+        assembly_events(contig, start, assembly)?
+    };
     let mut sites = BTreeMap::new();
     for hap in &events {
         let mut positions = BTreeSet::new();
         for e in hap {
-            if e.start != e.end
-                || e.reference.len() != 1
-                || e.alternate.len() != 1
-                || !b"ACGT".contains(&e.reference[0])
-                || !b"ACGT".contains(&e.alternate[0])
-                || !positions.insert(e.start)
+            if !mixed
+                && (e.start != e.end
+                    || e.reference.len() != 1
+                    || e.alternate.len() != 1
+                    || !b"ACGT".contains(&e.reference[0])
+                    || !b"ACGT".contains(&e.alternate[0])
+                    || !positions.insert(e.start))
             {
                 return Err("only distinct unambiguous SNP events supported");
             }
@@ -53,7 +102,17 @@ pub fn genotype_snps(
         }
     }
     if sites.is_empty() || sites.len() > 16 {
-        return Err("require 1..16 distinct SNP sites");
+        return Err(if mixed {
+            "require 1..16 distinct sites"
+        } else {
+            "require 1..16 distinct SNP sites"
+        });
+    }
+    if mixed {
+        let ordered: Vec<_> = sites.values().collect();
+        if ordered.windows(2).any(|w| w[0].end >= w[1].start) {
+            return Err("overlapping or spanning-deletion sites unsupported");
+        }
     }
     let mut result = Vec::new();
     for (_, event) in sites {
@@ -74,6 +133,32 @@ pub fn genotype_snps(
 mod tests {
     use super::*;
     use crate::assembly_paths::{CandidatePath, prune_and_extract};
+    #[test]
+    fn mixed_spanning_deletion_rejects_whole_collection() {
+        let mut a = prune_and_extract(
+            15,
+            b"TCGGTGAGTTCGCTTGAAGATGATGAGTACGAATACAGTGCAGCACATCACTAGCTGTCAATCTCACAATTACTCGTCATG",
+            &[],
+            0,
+        )
+        .unwrap();
+        a.candidates = [
+            "TCGGTGAGTTCGCTTGAAGATGATGAGTACGAATACAGTGCAGCACATCACTAGCTGTCAATCTCACAATTACTCGTCATG",
+            "TCGGTGAGTTCGCTTGAAGATGATGAGTACGAATATGCAGCACATCACTAGCTGTCAATCTCACAATTACTCGTCATG",
+            "TCGGTGAGTTCGCTTGAAGATGATGAGTACGAATACCGTGCAGCACATCACTAGCTGTCAATCTCACAATTACTCGTCATG",
+        ]
+        .iter()
+        .map(|s| CandidatePath {
+            bases: s.as_bytes().to_vec(),
+            score: 0.,
+        })
+        .collect();
+        let matrix = vec![vec![-8., -1.], vec![-1., -8.], vec![-8., -1.]];
+        assert_eq!(
+            genotype_mixed_sites(&a, &matrix, "chr1", 101).unwrap_err(),
+            "overlapping or spanning-deletion sites unsupported"
+        );
+    }
     #[test]
     fn cis_and_trans_use_full_haplotype_rows() {
         let mut a = prune_and_extract(7, b"AACGTTGCACTGATCGATGCTACGA", &[], 0).unwrap();

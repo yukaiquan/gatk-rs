@@ -5,6 +5,12 @@ use gatk_rust::{
 };
 use std::io::{self, Read};
 fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    let mixed = match args.as_slice() {
+        [] => false,
+        [x] if x == "--mixed-events" => true,
+        _ => return Err("only --mixed-events supported".into()),
+    };
     let mut input = String::new();
     io::stdin()
         .take(8 * 1024 * 1024 + 1)
@@ -37,7 +43,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     .collect::<Result<Vec<f64>, _>>()
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let g = genotype_snps(&a, &matrix, f[0], f[1].parse()?)?;
+        let g = if mixed {
+            gatk_rust::multi_site::genotype_mixed_sites(&a, &matrix, f[0], f[1].parse()?)?
+        } else {
+            genotype_snps(&a, &matrix, f[0], f[1].parse()?)?
+        };
         let sites: Vec<_> = g
             .iter()
             .map(|x| {

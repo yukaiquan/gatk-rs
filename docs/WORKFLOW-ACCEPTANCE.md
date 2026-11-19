@@ -161,3 +161,5 @@ Milestone 86 compares actual original HaplotypeCaller default/controlled command
 Milestone 87 validates default CONSERVATIVE PCR adjustment in the synthetic full-command matrix and separates a remaining default-assembly/k boundary difference. Controlled CONSERVATIVE/NONE comparisons agree on admitted records; the long-repeat original-only calls remain explicitly rejected by Rust. No short-indel, confidence or gVCF workflow is enabled. See PCR-ERROR-MODEL.md.
 
 Milestone 88: mixed SNP/short-indel calling remains blocked; joint assembly evidence and actual original command comparisons are documented in MIXED-EVENT-ACCEPTANCE.md. No production option or default changed; normalized overlapping-event acceptance is unverified.
+
+Milestone 89 adds experimental disjoint mixed-event diagnostic components (`--mixed-events`), not a mixed BAM caller. See MIXED-EVENT-MAPPING.md for per-field full-command differences, normalized overlap refusal and the multiallelic boundary blocker. Existing defaults remain unchanged.

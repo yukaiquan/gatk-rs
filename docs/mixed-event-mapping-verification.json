@@ -1,0 +1,24 @@
+{
+  "stage": 89,
+  "source_sha256": "5ac7de78751c4f8ce464a28c2722efaea658fd306fd753e92020ddb00602d4a3",
+  "unit_tests": 92,
+  "example_test_executions": 65,
+  "fmt": true,
+  "clippy_all_targets": true,
+  "release_examples": true,
+  "default_BAM_admission_unchanged": true,
+  "mixed_BAM_caller_enabled": false,
+  "previous_differentials_passed": [
+    "haplotype_alignment_differential",
+    "candidate_events_differential",
+    "bam_indel_vcf_differential",
+    "regional_snps_differential"
+  ],
+  "runners": {
+    "scripts/mixed_event_mapping.py": "cd8aa92fa0b1ee2030d318cf60b2cb083636dbb8cabb096bbde69b3e9ed8ee00",
+    "scripts/mixed_event_guards.py": "e7336d8ecd5f2a598b434938dd5a699a6276b5f5d323cb53257d0ec2fbc37f63",
+    "scripts/mixed_event_summary.py": "8e69259d6a944b413f7657fc32191c0607e0ec2892f49097b45db22e1a94bbe4"
+  },
+  "pairhmm_source_sha256": "1a1bf501aded414db11f2789f9fc581c20109f88cb199db74aeddad4969e7fff",
+  "limits": "component API only; PL differences remain vs full caller; no GQ/AD and no mixed BAM caller"
+}

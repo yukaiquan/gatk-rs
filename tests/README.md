@@ -237,3 +237,5 @@ Run `python3 scripts/haplotypecaller_e2e.py` for full original HaplotypeCaller d
 Run `python3 scripts/pcr_error_differential.py` for exact original repeat/quality arrays; `python3 scripts/pcr_caller_e2e.py` for actual HC default and controlled PCR/NONE fields; then `python3 scripts/pcr_boundary_ablation.py` for the boundary residual. `python3 scripts/pcr_guard_checks.py` verifies strict no-partial-output refusal across all non-NONE models. See docs/PCR-ERROR-MODEL.md.
 
 Milestone 88: mixed SNP/short-indel calling remains blocked; joint assembly evidence and actual original command comparisons are documented in ../docs/MIXED-EVENT-ACCEPTANCE.md. No production option or default changed; normalized overlapping-event acceptance is unverified.
+
+Milestone 89 adds experimental disjoint mixed-event diagnostic components (`--mixed-events`), not a mixed BAM caller. See ../docs/MIXED-EVENT-MAPPING.md for per-field full-command differences, normalized overlap refusal and the multiallelic boundary blocker. Existing defaults remain unchanged.

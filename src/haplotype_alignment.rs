@@ -164,6 +164,21 @@ pub fn align(
 /// Padded SOFTCLIP caller CIGAR, restricted to M-only substitutions or one pure
 /// indel <=32 bases. Mixed substitutions+indel and compound gaps fail explicitly.
 pub fn align_haplotype(reference: &[u8], candidate: &[u8]) -> Result<Alignment, &'static str> {
+    align_haplotype_mode(reference, candidate, false)
+}
+/// Experimental one-gap normalization. A shift may only cross matching bases,
+/// preserving every substitution; compound gaps remain unsupported.
+pub fn align_mixed_haplotype(
+    reference: &[u8],
+    candidate: &[u8],
+) -> Result<Alignment, &'static str> {
+    align_haplotype_mode(reference, candidate, true)
+}
+fn align_haplotype_mode(
+    reference: &[u8],
+    candidate: &[u8],
+    mixed: bool,
+) -> Result<Alignment, &'static str> {
     if reference.is_empty()
         || candidate.is_empty()
         || reference.len() > 512
@@ -236,7 +251,7 @@ pub fn align_haplotype(reference: &[u8], candidate: &[u8]) -> Result<Alignment, 
     if r != reference.len() || a != candidate.len() {
         return Err("partial reference coverage needs unsupported fallback");
     }
-    if gaps.len() > 1 || (!gaps.is_empty() && mismatches > 0) {
+    if gaps.len() > 1 || (!mixed && !gaps.is_empty() && mismatches > 0) {
         return Err("compound indels or mixed substitution/indel unsupported");
     }
     if let Some(&(mut pos, length, op)) = gaps.first() {
@@ -244,7 +259,10 @@ pub fn align_haplotype(reference: &[u8], candidate: &[u8]) -> Result<Alignment, 
             return Err("indel length exceeds 32");
         }
         let sequence = if op == 'I' { candidate } else { reference };
-        while pos > 0 && sequence[pos - 1] == sequence[pos + length - 1] {
+        while pos > 0
+            && (!mixed || reference[pos - 1] == candidate[pos - 1])
+            && sequence[pos - 1] == sequence[pos + length - 1]
+        {
             pos -= 1;
         }
         let right = if op == 'I' {

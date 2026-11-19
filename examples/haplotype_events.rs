@@ -23,8 +23,10 @@ fn format_events(events: &[CandidateEvent]) -> String {
 }
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    let mixed = args.as_slice() == ["--mixed-events"];
     let assembly = match args.as_slice() {
         [] => false,
+        [x] if x == "--mixed-events" => false,
         [x] if x == "--assembly" => true,
         _ => return Err("only --assembly is supported".into()),
     };
@@ -73,7 +75,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             if cells > 20_000_000 {
                 return Err("batch work budget".into());
             }
-            let events = haplotype_events(f[0], f[1].parse()?, f[2].as_bytes(), f[3].as_bytes())?;
+            let events = if mixed {
+                gatk_rust::candidate_events::mixed_haplotype_events(
+                    f[0],
+                    f[1].parse()?,
+                    f[2].as_bytes(),
+                    f[3].as_bytes(),
+                )?
+            } else {
+                haplotype_events(f[0], f[1].parse()?, f[2].as_bytes(), f[3].as_bytes())?
+            };
             output.push_str(&format!("{}\n", format_events(&events)));
         }
     }

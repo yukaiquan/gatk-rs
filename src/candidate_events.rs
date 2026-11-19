@@ -94,6 +94,34 @@ pub fn haplotype_events(
     let alignment = align_haplotype(reference, candidate)?;
     extract(contig, start, reference, candidate, &alignment)
 }
+/// Experimental single-gap plus substitutions; overlapping anchors are rejected.
+/// Full candidate reconstruction is required, so extraction cannot silently omit evidence.
+pub fn mixed_haplotype_events(
+    contig: &str,
+    start: u32,
+    reference: &[u8],
+    candidate: &[u8],
+) -> Result<Vec<CandidateEvent>, &'static str> {
+    validate_location(contig, start, reference.len())?;
+    let alignment = crate::haplotype_alignment::align_mixed_haplotype(reference, candidate)?;
+    let events = extract(contig, start, reference, candidate, &alignment)?;
+    let mut reconstructed = Vec::new();
+    let mut cursor = 0usize;
+    for e in &events {
+        let offset = (e.start - start) as usize;
+        if offset < cursor {
+            return Err("overlapping mixed event reference spans unsupported");
+        }
+        reconstructed.extend_from_slice(&reference[cursor..offset]);
+        reconstructed.extend_from_slice(&e.alternate);
+        cursor = offset + e.reference.len();
+    }
+    reconstructed.extend_from_slice(&reference[cursor..]);
+    if reconstructed != candidate {
+        return Err("mixed events do not reconstruct candidate");
+    }
+    Ok(events)
+}
 /// One event list per candidate, in unchanged candidate order; no merging/genotyping.
 /// Any unsupported candidate rejects the complete collection.
 pub fn assembly_events(
@@ -113,6 +141,21 @@ pub fn assembly_events(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mixed_normalization_preserves_substitution_and_default_refusal() {
+        let reference =
+            b"ACGTGCTAGCATCGATCGTAAAAAAAAAAAAAGCTAGCTACGTACGATCGTAGCATCGATCGATCGTAGCATCGTACGTAGC";
+        let candidate =
+            b"ACGTGCTAGCATCGATCGTCAAAAAAAAAAAGCTAGCTACGTACGATCGTAGCATCGATCGATCGTAGCATCGTACGTAGC";
+        assert!(haplotype_events("chr1", 101, reference, candidate).is_err());
+        let e = mixed_haplotype_events("chr1", 101, reference, candidate).unwrap();
+        assert_eq!(e.len(), 2);
+        assert!(e.iter().any(|x| x.reference.len() != x.alternate.len()));
+        assert!(
+            e.iter()
+                .any(|x| x.reference.len() == 1 && x.alternate.len() == 1)
+        );
+    }
     #[test]
     fn coordinates_and_anchors() {
         let e = haplotype_events("syn", 101, b"ACGT", b"AGGT").unwrap();

@@ -1,0 +1,3145 @@
+{
+  "stage": 89,
+  "cases": 14,
+  "full_commands": 28,
+  "component_mapping_profiles_admitted": 13,
+  "component_mapping_profiles_rejected": 1,
+  "field_metrics_against_raw_component": {
+    "default": {
+      "POS:equal": 26,
+      "REF:equal": 26,
+      "ALT:equal": 26,
+      "FORMAT/GT:equal": 26,
+      "FORMAT/PL:different": 26,
+      "FORMAT/GQ:missing_rust": 27,
+      "FORMAT/AD:missing_rust": 27,
+      "POS:missing_rust": 1,
+      "REF:missing_rust": 1,
+      "ALT:missing_rust": 1,
+      "FORMAT/GT:missing_rust": 1,
+      "FORMAT/PL:missing_rust": 1
+    },
+    "controlled": {
+      "POS:equal": 26,
+      "REF:equal": 26,
+      "ALT:equal": 26,
+      "FORMAT/GT:equal": 26,
+      "FORMAT/PL:equal": 15,
+      "FORMAT/GQ:missing_rust": 27,
+      "FORMAT/AD:missing_rust": 27,
+      "FORMAT/PL:different": 11,
+      "POS:missing_rust": 1,
+      "REF:missing_rust": 1,
+      "ALT:missing_rust": 1,
+      "FORMAT/GT:missing_rust": 1,
+      "FORMAT/PL:missing_rust": 1
+    }
+  },
+  "profiles": [
+    {
+      "case": "ins_cis",
+      "phase_fixture": "cis",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:270:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "270",
+                  "rust": "270",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "344,0,335",
+                  "rust": "394,0,395",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:270:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:270:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "270",
+                  "rust": "270",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "394,0,395",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:270:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "ins_trans",
+      "phase_fixture": "trans",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:270:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "270",
+                  "rust": "270",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "344,0,335",
+                  "rust": "394,0,395",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:270:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:270:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "270",
+                  "rust": "270",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "394,0,395",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:270:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "del_cis",
+      "phase_fixture": "cis",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:267:CG:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "267",
+                  "rust": "267",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "CG",
+                  "rust": "CG",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "284,0,276",
+                  "rust": "335,0,334",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:267:CG:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:267:CG:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "267",
+                  "rust": "267",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "CG",
+                  "rust": "CG",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "334,0,334",
+                  "rust": "335,0,334",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:267:CG:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "del_trans",
+      "phase_fixture": "trans",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:267:CG:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "267",
+                  "rust": "267",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "CG",
+                  "rust": "CG",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "284,0,276",
+                  "rust": "335,0,334",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:267:CG:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:267:CG:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "267",
+                  "rust": "267",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "CG",
+                  "rust": "CG",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "334,0,334",
+                  "rust": "335,0,334",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:267:CG:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "repeat_ins_cis",
+      "phase_fixture": "cis",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "222,0,222",
+                  "rust": "290,0,291",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "290,0,291",
+                  "rust": "290,0,291",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "repeat_del_trans",
+      "phase_fixture": "trans",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:GA:G",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "226,0,226",
+                  "rust": "295,0,294",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:GA:G",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:GA:G",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "295,0,294",
+                  "rust": "295,0,294",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:GA:G",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "left_ins_cis",
+      "phase_fixture": "cis",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:21:T:A",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "21",
+                  "rust": "21",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "T",
+                  "rust": "T",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:40:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "40",
+                  "rust": "40",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "344,0,345",
+                  "rust": "394,0,395",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:21:T:A",
+              "core": {
+                "contig": "chr1",
+                "start": 1,
+                "end": 83
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:40:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 1,
+                "end": 83
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:21:T:A",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "21",
+                  "rust": "21",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "T",
+                  "rust": "T",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:40:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "40",
+                  "rust": "40",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "394,0,395",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:21:T:A",
+              "core": {
+                "contig": "chr1",
+                "start": 1,
+                "end": 83
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:40:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 1,
+                "end": 83
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "right_del_trans",
+      "phase_fixture": "trans",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:940:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "940",
+                  "rust": "940",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:959:AT:A",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "959",
+                  "rust": "959",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "AT",
+                  "rust": "AT",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "315,0,314",
+                  "rust": "365,0,364",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:940:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 903,
+                "end": 1000
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:959:AT:A",
+              "core": {
+                "contig": "chr1",
+                "start": 903,
+                "end": 1000
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:940:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "940",
+                  "rust": "940",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:959:AT:A",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "959",
+                  "rust": "959",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "AT",
+                  "rust": "AT",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "365,0,364",
+                  "rust": "365,0,364",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:940:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 903,
+                "end": 1000
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:959:AT:A",
+              "core": {
+                "contig": "chr1",
+                "start": 903,
+                "end": 1000
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "overlap_ins",
+      "phase_fixture": "cis",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 2,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:269:G:GT",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "269",
+                  "rust": "269",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GT",
+                  "rust": "GT",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "806,0,807",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:270:G:A",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "270",
+                  "rust": "270",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "806,0,807",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:269:G:GT",
+              "core": {
+                "contig": "chr1",
+                "start": 228,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:270:G:A",
+              "core": {
+                "contig": "chr1",
+                "start": 228,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:269:G:GT",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "269",
+                  "rust": "269",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GT",
+                  "rust": "GT",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "806,0,807",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:270:G:A",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "270",
+                  "rust": "270",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "806,0,807",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:269:G:GT",
+              "core": {
+                "contig": "chr1",
+                "start": 228,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:270:G:A",
+              "core": {
+                "contig": "chr1",
+                "start": 228,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "overlap_del",
+      "phase_fixture": "cis",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 2,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:267:CG:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "267",
+                  "rust": "267",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "CG",
+                  "rust": "CG",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "781,0,779",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:271:G:T",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "271",
+                  "rust": "271",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "T",
+                  "rust": "T",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "781,0,779",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:267:CG:C",
+              "core": {
+                "contig": "chr1",
+                "start": 226,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:271:G:T",
+              "core": {
+                "contig": "chr1",
+                "start": 226,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:267:CG:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "267",
+                  "rust": "267",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "CG",
+                  "rust": "CG",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "781,0,779",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:271:G:T",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "271",
+                  "rust": "271",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "T",
+                  "rust": "T",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "781,0,779",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:267:CG:C",
+              "core": {
+                "contig": "chr1",
+                "start": 226,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:271:G:T",
+              "core": {
+                "contig": "chr1",
+                "start": 226,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "repeat_ins_trans",
+      "phase_fixture": "trans",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "222,0,222",
+                  "rust": "290,0,291",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:G:GA",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "290,0,291",
+                  "rust": "290,0,291",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:G:GA",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "repeat_del_cis",
+      "phase_fixture": "cis",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 4,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "387,0,387",
+                  "rust": "388,0,388",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:GA:G",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "226,0,226",
+                  "rust": "295,0,294",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:GA:G",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:251:A:C",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "251",
+                  "rust": "251",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "C",
+                  "rust": "C",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "388,0,388",
+                  "rust": "388,0,388",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:GA:G",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "GA",
+                  "rust": "GA",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "295,0,294",
+                  "rust": "295,0,294",
+                  "status": "equal"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:251:A:C",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:GA:G",
+              "core": {
+                "contig": "chr1",
+                "start": 214,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "norm_boundary_cis",
+      "phase_fixture": "cis",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 2,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": true,
+      "mapping_error": "",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:262:G:GT",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "262",
+                  "rust": "262",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GT",
+                  "rust": "GT",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "733,0,734",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:G:A",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "733,0,734",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:262:G:GT",
+              "core": {
+                "contig": "chr1",
+                "start": 222,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:G:A",
+              "core": {
+                "contig": "chr1",
+                "start": 222,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:262:G:GT",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "262",
+                  "rust": "262",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "GT",
+                  "rust": "GT",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "733,0,734",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            },
+            {
+              "site": "chr1:263:G:A",
+              "presence": "both",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": "263",
+                  "status": "equal"
+                },
+                "REF": {
+                  "gatk": "G",
+                  "rust": "G",
+                  "status": "equal"
+                },
+                "ALT": {
+                  "gatk": "A",
+                  "rust": "A",
+                  "status": "equal"
+                },
+                "FORMAT/GT": {
+                  "gatk": "0/1",
+                  "rust": "0/1",
+                  "status": "equal"
+                },
+                "FORMAT/PL": {
+                  "gatk": "390,0,390",
+                  "rust": "733,0,734",
+                  "status": "different"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": true
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:262:G:GT",
+              "core": {
+                "contig": "chr1",
+                "start": 222,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            },
+            {
+              "site": "chr1:263:G:A",
+              "core": {
+                "contig": "chr1",
+                "start": 222,
+                "end": 313
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "norm_boundary_trans",
+      "phase_fixture": "trans",
+      "equivalent_candidate_sets": true,
+      "event_profiles_matched": 3,
+      "event_profiles_rejected": 0,
+      "allele_mapping_and_marginalization_match_original_component": false,
+      "mapping_error": "multiple alternate alleles at one site unsupported",
+      "raw_component_fields_vs_complete_command": [
+        {
+          "mode": "default",
+          "records": [
+            {
+              "site": "chr1:263:GA:G,TA",
+              "presence": "gatk_only",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "REF": {
+                  "gatk": "GA",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "ALT": {
+                  "gatk": "G,TA",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/GT": {
+                  "gatk": "1/2",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/PL": {
+                  "gatk": "674,419,390,285,0,390",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "0,10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": false
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:263:GA:G,TA",
+              "core": {
+                "contig": "chr1",
+                "start": 222,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        },
+        {
+          "mode": "controlled",
+          "records": [
+            {
+              "site": "chr1:263:GA:G,TA",
+              "presence": "gatk_only",
+              "fields": {
+                "POS": {
+                  "gatk": "263",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "REF": {
+                  "gatk": "GA",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "ALT": {
+                  "gatk": "G,TA",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/GT": {
+                  "gatk": "1/2",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/PL": {
+                  "gatk": "742,419,390,350,0,390",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/GQ": {
+                  "gatk": "99",
+                  "rust": null,
+                  "status": "missing_rust"
+                },
+                "FORMAT/AD": {
+                  "gatk": "0,10,10",
+                  "rust": null,
+                  "status": "missing_rust"
+                }
+              },
+              "original_event_on_assembled_candidate": false
+            }
+          ],
+          "original_core_ownership": [
+            {
+              "site": "chr1:263:GA:G,TA",
+              "core": {
+                "contig": "chr1",
+                "start": 222,
+                "end": 316
+              },
+              "reference_span_within_core": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "warning": "raw component output is NOT a VCF caller; full BAM Rust routes still reject; GT/PL metrics exclude no records and missing values stay missing; GQ/AD are not implemented"
+}

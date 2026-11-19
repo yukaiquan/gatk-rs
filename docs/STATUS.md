@@ -1,3 +1,13 @@
+# Milestone 89 — Experimental disjoint mixed events and allele mapping — 2026-11-19
+
+Implemented explicit diagnostic `--mixed-events` for one-short-gap plus substitution event normalization and disjoint biallelic site mapping. Complete candidate reconstruction and whole-collection overlap/spanning-deletion/multiallelic rejection prevent silent evidence loss. Defaults and BAM caller admission remain unchanged.
+
+All 49 assembled candidate event profiles match the original. Thirteen of fourteen mixed mapping profiles match original membership, marginalized likelihoods and GL/PL/GT; the normalization-boundary trans case is multiallelic and rejects. Twenty-eight full GATK 4.7.0.0 commands provide 27 original records per configuration: 26 match component coordinate/REF/ALT/GT, one is unavailable. Raw component PL matches 0/26 default and 15/26 controlled; GQ/AD are absent. This is component progress, not mixed BAM-to-VCF completion. The next concrete blocker is indel-aware activity/evidence ownership and complete caller likelihood preprocessing.
+
+The normalization corpus matches 155 admitted profiles and explicitly rejects 17; true normalized cross-haplotype overlap, duplicate/multiallelic inputs and boundary guards suppress output. All 92 default tests, 65 example test executions, formatting and strict Clippy pass; prior alignment, event, retained-indel and regional-SNP differentials pass unchanged. Synthetic nonpathogen data only; existing source attribution and license notices retained, no new dependency. See MIXED-EVENT-MAPPING.md and mixed-event-mapping-{results,summary,source,verification}.json. Publish exact verified tree against private 1233a61 without force.
+
+---
+
 # Milestone 88 — Mixed-event acceptance and explicit blockers — 2026-11-19
 
 Joint assembly/PairHMM evidence passes for ten synthetic SNP plus short-indel profiles: 36 candidates, 720 original HMM entries, maximum error 1.78e-15. Twenty actual full GATK 4.7.0.0 commands yield 40 records traced to assembled candidate events and original active cores. Rust mixed event normalization and SNP-only site mapping remain blockers; no mixed caller is enabled and no genotype/VCF compatibility is claimed. Attempted overlapping-anchor edits normalize to disjoint events, so true normalized overlap remains unverified. Native failures suppress output. Production code/options are unchanged; 90 tests, formatting, Clippy and prior indel/multi-SNP differentials pass. See MIXED-EVENT-ACCEPTANCE.md and mixed-event JSON reports. Publish exact tree against f0adb3b without force.
