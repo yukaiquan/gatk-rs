@@ -153,3 +153,6 @@ Milestone 84 adds a synthetic small-contig BAM → activity → multiple isolate
 
 
 Milestone 85 extends the synthetic BAM activity/assembly/genotype composition to cis/trans and adjacent SNPs within a core, using original event merging/allele mapping and complete regional haplotype likelihood matrices. This is not full-original-command end-to-end validation; gVCF, complete emission/confidence, paired/indel calling and general inputs remain unsupported. See REGIONAL-SNPS.md.
+
+
+Milestone 86 compares actual original HaplotypeCaller default/controlled commands on six identical synthetic BAM/FASTA profiles. Full field-level reports retain missing QUAL/annotations and residual default-PCR differences; an explicit fixed-likelihood mode repairs a demonstrated PL gap. This is bounded command-level evidence, not completion of HaplotypeCaller, gVCF or the full user workflow. See HAPLOTYPECALLER-E2E.md.

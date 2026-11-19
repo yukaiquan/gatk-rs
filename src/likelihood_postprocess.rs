@@ -109,6 +109,29 @@ pub fn process_candidates(
     }
     normalize_and_filter(&raw.log10_likelihoods, refs[0], qualified_lengths, policy)
 }
+/// Fixed ordinary GATK policy: Q45 mismapping floor, symmetric, error rate .02.
+/// Reject rather than silently discard evidence in strict manifest-audited callers.
+pub fn process_caller_fixed(
+    raw: &CandidateLikelihoods,
+    qualified_lengths: &[usize],
+) -> Result<ProcessedLikelihoods, &'static str> {
+    let result = process_candidates(
+        raw,
+        qualified_lengths,
+        FixedPostprocess {
+            log10_cap: -4.5,
+            include_reference_in_best: true,
+            expected_error_rate: 0.02,
+        },
+    )?;
+    if !result.rejected_indices.is_empty() {
+        return Err(
+            "fixed caller policy would discard evidence; strict caller refuses partial evidence",
+        );
+    }
+    Ok(result)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -149,5 +172,29 @@ mod tests {
         let mut q = p();
         q.log10_cap = 0.0;
         assert!(normalize_and_filter(&[vec![-1.]], 0, &[1], q).is_err());
+    }
+    #[test]
+    fn strict_caller_policy_floors_but_never_discards() {
+        use crate::assembly_paths::{CandidatePath, prune_and_extract};
+        let mut assembly = prune_and_extract(2, b"ACGT", &[], 0).unwrap();
+        assembly.candidates.push(CandidatePath {
+            bases: b"AGGT".to_vec(),
+            score: 0.,
+        });
+        let mut raw = CandidateLikelihoods {
+            assembly,
+            log10_likelihoods: vec![vec![-2., -11.], vec![-11., -2.]],
+            read_count: 2,
+            evaluated_cells: 0,
+        };
+        let p = process_caller_fixed(&raw, &[81, 81]).unwrap();
+        assert_eq!(p.filtered, vec![vec![-2., -6.5], vec![-6.5, -2.]]);
+        raw.log10_likelihoods[0][1] = -9.;
+        raw.log10_likelihoods[1][1] = -9.;
+        assert!(
+            process_caller_fixed(&raw, &[81, 81])
+                .unwrap_err()
+                .contains("discard evidence")
+        );
     }
 }

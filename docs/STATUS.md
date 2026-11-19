@@ -1,3 +1,17 @@
+# Milestone 86 — Actual full HaplotypeCaller baseline and likelihood repair — 2026-11-19
+
+Established reproducible full GATK 4.7.0.0 HaplotypeCaller command comparisons, not substituted component probes, from identical hashed synthetic BAM/FASTA/FAI/dictionary inputs. Six cis/trans/contig-boundary/cross-BGZF profiles run both default and labeled controlled configurations. Twelve primary commands plus two repeated cis commands and four one-setting ablations are recorded. Per-site/per-field reports retain before/after values, missing fields, commands, inputs, engine evidence, runtime and canonical record hashes.
+
+Fixed a real shared-region pipeline gap through explicit `--caller-fixed-likelihoods`: Q45 symmetric flooring and ordinary .02 error qualification now precede allele marginalization. Any qualification-discarded read rejects the strict caller rather than being silently dropped. Raw behavior and prior rejection contracts remain unchanged without the flag. Cis PL changes from 835,0,835 to 390,0,390, matching both full original configurations. Controlled GT/PL matches 12/12 tested per-site comparisons; default GT matches 12/12 and PL 10/12. Twenty-two of twenty-four PL differences are resolved, counting two BGZF layouts/configuration repetitions rather than unique variants.
+
+The remaining default trans site has original PL 387,0,390 versus Rust 388,0,390. A full-command one-setting ablation shows PCR-NONE alone reproduces the Rust value for this fixture; changing only EXACT PairHMM, k15 or JAVA Smith-Waterman does not. Rust lacks the default CONSERVATIVE PCR model. QUAL, INFO and AD/DP/GQ remain absent, FORMAT and headers differ, and textual FILTER dots do not establish filtering equivalence. HAPLOTYPECALLER-E2E.md enumerates unbalanced input traversal, read preprocessing, assembly, likelihood, emission and annotation steps. No complete HaplotypeCaller equivalence is claimed, and short indels remain rejected.
+
+All 89 default tests, 22 example tests, formatting, strict Clippy and release build pass. The prior 54-matrix/eight-BAM multi-SNP suite, default refusal checks, and likelihood postprocessing's 557 original matrix profiles/18 compositions pass. Three explicit-mode input/late-corruption guards suppress stdout and preserve inputs; a unit test verifies refusal to discard poorly modeled evidence. All new fixtures are synthetic nonpathogen data; no runtime dependency or copied upstream implementation. Pinned Apache-2.0 defaults/source hashes and existing notices are retained.
+
+See haplotypecaller-e2e-{results,verification,source}.json and haplotypecaller-ablation-results.json. Publish only against unchanged private main afb4fb0, using the exact tested tree and expected-head fast-forward without force.
+
+---
+
 # Milestone 85 — Opt-in multiple SNPs per active region — 2026-11-19
 
 Added `--multi-snps` to the restricted small-contig BAM composition. Complete regional haplotype/read PairHMM rows are computed once, then original-defined per-site reference/alternate membership max-marginalizes those rows into diploid GL/PL and unphased GT. A haplotype carrying another SNP remains reference at the current site when it has no current event. This is not independent pileup guessing or a phase assignment. Default one-site mode remains unchanged.

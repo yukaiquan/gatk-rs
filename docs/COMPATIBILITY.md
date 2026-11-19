@@ -658,3 +658,6 @@ Milestone 84 connects a [restricted whole-contig multi-region SNP experiment](BA
 
 
 Milestone 85 adds [opt-in multiple SNPs within one active core](REGIONAL-SNPS.md). Site maps reuse full regional haplotype likelihoods; ambiguous/multi-allelic/non-SNP events and reads not covering all regional sites reject. Default one-site constraints, ownership and complete mismatch coverage remain. Validation is original-component comparison, not full HaplotypeCaller equivalence or a new complete command.
+
+
+Milestone 86 adds [full HaplotypeCaller command comparisons](HAPLOTYPECALLER-E2E.md), separate from prior component probes. Optional fixed Q45 symmetric likelihood processing resolves measured PL gaps; controlled GT/PL match all tested records, while default PCR-dependent PL differences and missing confidence/annotations remain. Raw default behavior, strict rejection, native BAI/CSI scope and partial-command classification remain unchanged.

@@ -186,3 +186,6 @@ A separate [multi-region SNP experiment](docs/BAM-MULTI-REGION.md) now connects 
 
 
 The explicit [`--multi-snps` regional extension](docs/REGIONAL-SNPS.md) now supports multiple biallelic SNPs in one active core using complete haplotype likelihood rows. Default limits and fail-closed coverage remain; this is component-validated experimental calling, not full HaplotypeCaller.
+
+
+An [actual full HaplotypeCaller comparison](docs/HAPLOTYPECALLER-E2E.md) now records default and controlled commands from identical synthetic BAM/FASTA, with every VCF field before/after repair. The explicit `--caller-fixed-likelihoods` option fixes a measured PL flooring gap; remaining default-PCR and missing-confidence/annotation differences are documented.

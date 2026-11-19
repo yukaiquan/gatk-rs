@@ -246,3 +246,6 @@ Milestone 84 multi-region orchestration reuses pinned GATK Apache-2.0 and HTSJDK
 
 
 Milestone 85 regional SNP mapping references pinned Broad Institute GATK AssemblyBasedCallerUtils and HaplotypeCallerGenotypingEngine under the retained Apache-2.0 license. Exact hashes and existing component provenance are in docs/regional-snps-source.json; HTSJDK MIT notices remain retained. New Rust mapping/orchestration, thin original-method adapter and synthetic tests are project-authored. No new runtime dependency or upstream implementation is copied or linked into Rust; original sources/JAR are not redistributed.
+
+
+Milestone 86 full-command baseline and fixed-likelihood policy reuse pinned Apache-2.0 GATK likelihood/default definitions; source hashes are in docs/haplotypecaller-e2e-source.json and referenced existing provenance. Existing Broad Institute and dependency notices remain retained. New orchestration, policy wrapper and synthetic fixtures are project-authored; no runtime dependency or upstream implementation is added. Original Java source/JAR and generated BAM/VCF remain excluded from redistribution.

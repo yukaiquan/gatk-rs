@@ -37,3 +37,6 @@ See `bam-multi-region-results.json` for measured profiles/failures and `bam-mult
 
 
 Milestone 85 adds an explicit `--multi-snps` option described in [REGIONAL-SNPS.md](REGIONAL-SNPS.md). The one-SNP-per-core rules above remain the default; the option retains all core ownership and complete mismatch coverage requirements.
+
+
+Milestone 86 adds explicit `--caller-fixed-likelihoods` for either regional serialization mode; see [HAPLOTYPECALLER-E2E.md](HAPLOTYPECALLER-E2E.md). It applies the verified fixed Q45 symmetric likelihood policy and rejects any evidence discard. Raw default behavior and strict ownership/coverage constraints remain unchanged.

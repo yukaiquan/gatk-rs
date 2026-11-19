@@ -73,6 +73,11 @@ use gatk_rust::{
 };
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args: Vec<_> = std::env::args().skip(1).collect();
+    let fixed = args
+        .iter()
+        .position(|s| s == "--caller-fixed-likelihoods")
+        .map(|i| args.remove(i))
+        .is_some();
     let multi = args
         .iter()
         .position(|s| s == "--multi-snps")
@@ -83,7 +88,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         args.pop();
     }
     if args.len() != 3 {
-        return Err("BAM FASTA K [--multi-snps] [--plan]".into());
+        return Err("BAM FASTA K [--multi-snps] [--caller-fixed-likelihoods] [--plan]".into());
     }
     let k: usize = args[2].parse()?;
     if !(2..=31).contains(&k) {
@@ -275,10 +280,21 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             });
         }
         let scored = assemble_and_score(k, reference, &segments, 0, &reads)?;
+        let processed = if fixed {
+            Some(gatk_rust::likelihood_postprocess::process_caller_fixed(
+                &scored,
+                &reads.iter().map(|r| r.bases.len()).collect::<Vec<_>>(),
+            )?)
+        } else {
+            None
+        };
+        let values = processed
+            .as_ref()
+            .map_or(&scored.log10_likelihoods, |p| &p.filtered);
         if multi {
             let gs = gatk_rust::multi_site::genotype_snps(
                 &scored.assembly,
-                &scored.log10_likelihoods,
+                values,
                 &name,
                 region.padded_start,
             )?;
@@ -304,7 +320,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             index,
             render(
                 &scored.assembly,
-                &scored.log10_likelihoods,
+                values,
                 &name,
                 region.padded_start,
                 len,
@@ -318,6 +334,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         merge_snp_regions
     };
     let mut vcf = merge(&regions, &outputs, &observed)?;
+    if fixed {
+        vcf = vcf.replacen("#CHROM","##gatk_rust_likelihood_policy=Fixed_Q45_symmetric_error_rate_0.02_reject_any_evidence_discard\n#CHROM",1);
+    }
     if multi {
         vcf = vcf.replacen("#CHROM", "##gatk_rust_multisite_policy=Explicit_SNP_only_full_regional_haplotype_likelihoods_all_reads_cover_all_sites_no_phasing\n#CHROM", 1);
     }

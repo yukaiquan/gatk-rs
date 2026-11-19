@@ -27,3 +27,6 @@ The pipeline retains the previous full-scan policy; it does not change existing 
 Synthetic BAM tests connect activity, regions, assembly, full PairHMM matrices and multi-site VCF. Their comparison independently invokes the corresponding original components and original VariantsToTable reads each merged file. **This is a runnable restricted Rust BAM-to-VCF composition with original component-level differential validation, not an end-to-end comparison with the full original HaplotypeCaller command.** No equivalence is claimed for QUAL, confidence, annotations, filtering/emission, phase, caller sensitivity or missing workflow steps.
 
 See `regional-snps-results.json` and `regional-snps-verification.json` for measured results. Source hashes and retained Apache-2.0/MIT attribution are in `regional-snps-source.json`; no runtime dependency, copied upstream implementation or external dataset is added.
+
+
+Milestone 86 adds a separate full-command baseline and optional `--caller-fixed-likelihoods`; see [HAPLOTYPECALLER-E2E.md](HAPLOTYPECALLER-E2E.md). The earlier component results remain component-only; raw behavior is unchanged without the new flag.

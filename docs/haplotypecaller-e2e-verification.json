@@ -1,0 +1,31 @@
+{
+  "source_sha256": "2fb96213d6ba5558e306ddd550ac5b7b351499124fb3f8a609b2646fab787b0c",
+  "unit_tests": 89,
+  "example_unit_tests": 22,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "actual full HC default/controlled command comparison; fixed likelihood repair; default PCR and annotation/confidence differences explicitly retained",
+  "results": [
+    {
+      "runner": "haplotypecaller_e2e",
+      "exit": 0,
+      "sha256": "434e3570022bab3082ad6d264ff544db37b8b17f6d359b330e7cecedd42eb81f"
+    },
+    {
+      "runner": "haplotypecaller_ablation",
+      "exit": 0,
+      "sha256": "543b2a64dabee6956255231611e0b9509226e44a570df11b85d68af738786550"
+    },
+    {
+      "runner": "regional_snps_differential",
+      "exit": 0,
+      "sha256": "a1863feab272621761c464b4d2012298410017c9ec6ece726929a2d5c56f7b31"
+    },
+    {
+      "runner": "likelihood_postprocess_differential",
+      "exit": 0,
+      "sha256": "58a23c85d33d31d71bc3f0ef4240fdbeaa4351e530969941da8ab49ae4af6fb2"
+    }
+  ]
+}

@@ -229,3 +229,6 @@ Run `python3 scripts/bam_multi_region_differential.py` for original whole-contig
 
 
 Run `python3 scripts/regional_snps_differential.py` for actual original event merging/haplotype allele mapping, full-matrix marginalization/GL/PL/GT, synthetic regional BAM composition, default rejection and failed-output preservation. `bam_multi_region_differential.py` continues to verify unchanged default behavior.
+
+
+Run `python3 scripts/haplotypecaller_e2e.py` for full original HaplotypeCaller default/controlled commands, input hashes, per-field before/after VCF comparisons and repeated-command records. Then run `python3 scripts/haplotypecaller_ablation.py` for four one-setting full-command checks of the default trans PL residual. These scripts are explicitly command-level; earlier component suites remain separately labeled.
