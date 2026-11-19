@@ -6,9 +6,11 @@ use gatk_rust::{
 use std::io::{self, Read};
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    let annotations = args.iter().any(|x| x == "--annotations");
     let mixed = match args.as_slice() {
         [] => false,
         [x] if x == "--mixed-events" => true,
+        [x, y] if x == "--mixed-events" && y == "--annotations" => true,
         _ => return Err("only --mixed-events supported".into()),
     };
     let mut input = String::new();
@@ -48,6 +50,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         } else {
             genotype_snps(&a, &matrix, f[0], f[1].parse()?)?
         };
+        let annotation_values = if annotations {
+            g.iter()
+                .map(|x| gatk_rust::diploid_genotyping::annotate_biallelic(&x.likelihoods))
+                .collect::<Result<Vec<_>, _>>()?
+        } else {
+            vec![]
+        };
         let sites: Vec<_> = g
             .iter()
             .map(|x| {
@@ -85,6 +94,23 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                         .join(","),
                     l.genotype
                         .map_or("./.".to_owned(), |v| format!("{}/{}", v[0], v[1]))
+                )
+            })
+            .collect();
+        let sites: Vec<_> = sites
+            .into_iter()
+            .enumerate()
+            .map(|(i, s)| {
+                if !annotations {
+                    return s;
+                }
+                let a = &annotation_values[i];
+                format!(
+                    "{}\t{}\t{}",
+                    s,
+                    a.gq,
+                    a.allele_depths
+                        .map_or(".".to_owned(), |d| format!("{},{}", d[0], d[1]))
                 )
             })
             .collect();

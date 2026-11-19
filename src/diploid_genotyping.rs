@@ -94,6 +94,51 @@ pub fn marginalize_and_genotype(
         genotype,
     })
 }
+/// Original best-genotype GQ before VCF serialization capping and informative AD.
+/// Only for likelihoods returned by `marginalize_and_genotype`; no-call AD is absent.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SiteAnnotations {
+    pub gq: i32,
+    pub allele_depths: Option<[usize; 2]>,
+}
+pub fn annotate_biallelic(
+    likelihoods: &DiploidLikelihoods,
+) -> Result<SiteAnnotations, &'static str> {
+    let mut sorted = likelihoods.log10_genotypes;
+    if sorted.iter().any(|x| x.is_nan() || *x == f64::INFINITY) {
+        return Err("invalid genotype likelihoods for annotations");
+    }
+    sorted.sort_by(|a, b| b.total_cmp(a));
+    let phred = 10.0 * (sorted[0] - sorted[1]);
+    if !phred.is_finite() || phred.round() > i32::MAX as f64 {
+        return Err("GQ outside supported finite integer range");
+    }
+    let gq = phred.round() as i32;
+    let m = &likelihoods.allele_likelihoods;
+    if m[0].len() != m[1].len() || m[0].len() > 128 {
+        return Err("invalid annotation matrix");
+    }
+    let mut depths = [0; 2];
+    for (&a, &b) in m[0].iter().zip(&m[1]) {
+        if a.is_nan()
+            || b.is_nan()
+            || a > 0.0
+            || b > 0.0
+            || (a == f64::NEG_INFINITY && b == f64::NEG_INFINITY)
+        {
+            return Err("invalid annotation allele likelihood");
+        }
+        if a - b > 0.2 {
+            depths[0] += 1;
+        } else if b - a > 0.2 {
+            depths[1] += 1;
+        }
+    }
+    Ok(SiteAnnotations {
+        gq,
+        allele_depths: likelihoods.genotype.map(|_| depths),
+    })
+}
 #[derive(Debug)]
 pub struct CandidateGenotype {
     pub event: CandidateEvent,
@@ -144,6 +189,21 @@ pub fn genotype_site(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn annotation_information_boundary_and_no_call() {
+        let l = marginalize_and_genotype(&[vec![0., -0.2, -0.201], vec![-0.2, 0., 0.]], &[0, 1])
+            .unwrap();
+        let a = annotate_biallelic(&l).unwrap();
+        assert_eq!(a.allele_depths, Some([0, 1]));
+        let tied = marginalize_and_genotype(&[vec![-1.], vec![-1.]], &[0, 1]).unwrap();
+        assert_eq!(
+            annotate_biallelic(&tied).unwrap(),
+            SiteAnnotations {
+                gq: 0,
+                allele_depths: None
+            }
+        );
+    }
     #[test]
     fn max_not_sum_and_ties() {
         let r =

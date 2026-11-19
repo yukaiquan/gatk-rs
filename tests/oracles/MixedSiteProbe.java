@@ -34,7 +34,16 @@ public final class MixedSiteProbe {
     GenotypeLikelihoods gl=GenotypeLikelihoodCalculator.log10GenotypeLikelihoods(2,result.sampleMatrix(0));Genotype original=new GenotypeBuilder("sample",Arrays.asList(Allele.NO_CALL,Allele.NO_CALL)).make();GenotypeBuilder gb=new GenotypeBuilder(original);
     GATKVariantContextUtils.makeGenotypeCall(2,gb,GenotypeAssignmentMethod.USE_PLS_TO_ASSIGN,gl.getAsVector(),vc.getAlleles(),original,null);
     StringJoiner gt=new StringJoiner("/");for(Allele a:gb.make().getAlleles())gt.add(a.isNoCall()?".":Integer.toString(vc.getAlleles().indexOf(a)));StringJoiner pl=new StringJoiner(",");for(int p:gl.getAsPLs())pl.add(Integer.toString(p));
-    out.add(vc.getContig()+","+pos+","+vc.getEnd()+","+vc.getReference().getDisplayString()+","+vc.getAlternateAllele(0).getDisplayString()+"\t"+groups+"\t"+values(m[0])+";"+values(m[1])+"\t"+values(gl.getAsVector())+"\t"+pl+"\t"+gt);
+    String annotation="";
+    if(args.length==1 && args[0].equals("--annotations")) {
+     Genotype g=gb.make();String ad=".";
+     if(g.isCalled()) {
+      java.lang.reflect.Method method=org.broadinstitute.hellbender.tools.walkers.annotator.DepthPerAlleleBySample.class.getDeclaredMethod("annotateWithLikelihoods",VariantContext.class,Genotype.class,Set.class,AlleleLikelihoods.class);method.setAccessible(true);
+      int[] counts=(int[])method.invoke(null,vc,g,new LinkedHashSet<>(vc.getAlleles()),result);ad=counts[0]+","+counts[1];
+     }
+     annotation="\t"+g.getGQ()+"\t"+ad;
+    }
+    out.add(vc.getContig()+","+pos+","+vc.getEnd()+","+vc.getReference().getDisplayString()+","+vc.getAlternateAllele(0).getDisplayString()+"\t"+groups+"\t"+values(m[0])+";"+values(m[1])+"\t"+values(gl.getAsVector())+"\t"+pl+"\t"+gt+annotation);
    }
    System.out.println(out);
   }

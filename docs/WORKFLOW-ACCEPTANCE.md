@@ -163,3 +163,5 @@ Milestone 87 validates default CONSERVATIVE PCR adjustment in the synthetic full
 Milestone 88: mixed SNP/short-indel calling remains blocked; joint assembly evidence and actual original command comparisons are documented in MIXED-EVENT-ACCEPTANCE.md. No production option or default changed; normalized overlapping-event acceptance is unverified.
 
 Milestone 89 adds experimental disjoint mixed-event diagnostic components (`--mixed-events`), not a mixed BAM caller. See MIXED-EVENT-MAPPING.md for per-field full-command differences, normalized overlap refusal and the multiallelic boundary blocker. Existing defaults remain unchanged.
+
+Milestone 90: actual full-command traces locate mixed PL preparation/normalization differences; bounded GQ/AD diagnostics are opt-in with `--mixed-events --annotations`. See MIXED-PL-TRACE.md. Mixed BAM-to-VCF remains refused, with no default changes.

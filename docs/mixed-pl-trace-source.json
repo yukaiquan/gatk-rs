@@ -1,0 +1,51 @@
+{
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/pairhmm/PairHMM.java",
+      "sha256": "88986c641929f3be7eef319568305fb45367b843ddf4bff0f06a032946e07af1",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/PairHMMLikelihoodCalculationEngine.java",
+      "sha256": "8ce570a11695d06dadd3226cc50ac4d1c1dcb32e9758949751ecac2e2c4aaf6b",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/LikelihoodEngineArgumentCollection.java",
+      "sha256": "f5b5c3416e7ab721278052102c3967bc0b3fb6d62b4b591af61cfa0838528168",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/annotator/DepthPerAlleleBySample.java",
+      "sha256": "578ef531035fec3d0e76ffef16595371677b24d822b7d4d7f73139d9b79926e0",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/variantcontext/GenotypeLikelihoods.java",
+      "sha256": "8e2039559d025cecd26abb2ed7bd190f5641c0736297cac10cf3aeed3a591b77",
+      "license": "MIT; existing and file-specific Broad Institute notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/variantcontext/GenotypeBuilder.java",
+      "sha256": "b1834a263a038b81615e3bcd63086570ee0d0b2092be2141fa2975175066a200",
+      "license": "MIT; existing and file-specific Broad Institute notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/vcf/VCFEncoder.java",
+      "sha256": "e22508583db744a657456f9119c07f20145001f08cd056411dc9bf632811bcb6",
+      "license": "MIT; existing and file-specific Broad Institute notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samtools/htsjdk/fb578787cd8aa2f5b3900b0f3150993d5841e013/src/main/java/htsjdk/variant/variantcontext/writer/IntGenotypeFieldAccessors.java",
+      "sha256": "d3ad7a870236322819f99855da384bf98b1353eee954de8d33ad3884d6c8a5ef",
+      "license": "MIT; existing and file-specific Broad Institute notices retained"
+    }
+  ],
+  "reused_provenance": [
+    "mixed-event-mapping-source.json",
+    "pcr-error-source.json",
+    "likelihood-postprocess-source.json",
+    "diploid-genotyping-source.json"
+  ],
+  "new_runtime_dependencies": []
+}

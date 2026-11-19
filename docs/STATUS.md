@@ -1,3 +1,13 @@
+# Milestone 90 — Traced mixed PL discrepancy and explicit GQ/AD — 2026-11-19
+
+Reduced mixed SNP+insertion PL mismatch to four synthetic reads. Twelve actual full GATK commands export their PairHMM inputs (default, controlled and default-with-EXACT ablation). Candidate sets match after reference flank extension and native reassembly; 384 identical-input pairs agree with original EXACT within 8.89e-16. Default raw-component preparation omitted PCR adjustment; controlled insertion raw PL 79,0,79 needs existing Q45 flooring to match 78,0,78. Native PCR quality arrays reproduce the default trace exactly. PCR-corrected raw PL matches 22/24 comparisons, and PCR plus normalization matches 24/24; no recurrence or genotype formula was altered.
+
+Added explicit `multi_site_genotype --mixed-events --annotations` diagnostics for raw GQ and informative AD. 190 original-method profiles pass; all 24 traced full-command GT/PL/GQ/AD comparisons match. The existing six-column default output and mixed BAM refusal remain. Native default AVX debug values are not claimed numerically identical to EXACT; no final PL effect is observed in this bounded set. Four input profiles and three configurations do not establish general caller compatibility.
+
+93 default tests, 65 example test executions, formatting and strict Clippy pass. Prior regional-SNP, mixed-event guards and likelihood-postprocess differentials pass; eight actual mixed BAM entry-point refusals suppress output. No dependencies added; Apache-2.0/MIT source attribution retained. See MIXED-PL-TRACE.md and mixed-{pl-trace,pl-ablation,annotation} reports. Next blocker remains indel-aware activity/evidence ownership before any mixed BAM-to-VCF opt-in. Publish verified exact tree against private 54d294e with expected-head fast-forward only.
+
+---
+
 # Milestone 89 — Experimental disjoint mixed events and allele mapping — 2026-11-19
 
 Implemented explicit diagnostic `--mixed-events` for one-short-gap plus substitution event normalization and disjoint biallelic site mapping. Complete candidate reconstruction and whole-collection overlap/spanning-deletion/multiallelic rejection prevent silent evidence loss. Defaults and BAM caller admission remain unchanged.
