@@ -35,3 +35,5 @@ Remaining calling steps include full record-aware clipping/tag handling, PCR/DRA
 ## Explicit repeated region clipping
 
 Milestone 94 adds `hard_clip_aligned_region_preserving_hard_clips` for `H?-M-H?` reads, preserving accumulated terminal hard clips across repeated region cuts. Quality arrays are sliced with bases and overflow is rejected. The existing single-M API keeps its previous input policy. See ACTIVITY-ATTACHMENT.md for original two-stage differential coverage; this does not enable arbitrary indel/soft-clip chaining or broaden default commands.
+
+Milestone 95 additionally provides `hard_clip_internal_indel_region_preserving_hard_clips` for one retained short gap with optional existing H, plus `retained_indel_reference_span`. Cuts touching/removing indel flanks are rejected; original APIs retain their previous admission policies. See INDEL-ACTIVITY-ATTACHMENT.md for insertion/deletion chaining and original differential scope.

@@ -291,6 +291,111 @@ pub fn hard_clip_internal_indel_region(
     Ok(c)
 }
 
+/// Explicit repeated clipping with one retained internal short indel and optional
+/// existing terminal H. Cuts touching/removing a gap flank are still rejected.
+/// The historical indel clipping API retains its original admission policy.
+pub fn hard_clip_internal_indel_region_preserving_hard_clips(
+    read: MappedReadSlice<'_>,
+    start: u32,
+    end: u32,
+) -> Result<ClippedRead, &'static str> {
+    let ops = parse(read.cigar)?;
+    let mut first = 0;
+    let mut last = ops.len();
+    let mut old_left = 0;
+    let mut old_right = 0;
+    if ops[first].1 == b'H' {
+        old_left = ops[first].0;
+        first += 1;
+    }
+    if last > first && ops[last - 1].1 == b'H' {
+        last -= 1;
+        old_right = ops[last].0;
+    }
+    let core = &ops[first..last];
+    if matches!(core, [(_, b'M')]) {
+        return hard_clip_aligned_region_preserving_hard_clips(read, start, end);
+    }
+    if !matches!(core,[(a,b'M'),(g,b'I'|b'D'),(b,b'M')] if *a>0 && *b>0 && *g<=32) {
+        return Err("repeated indel clipping requires H?-M-(I/D<=32)-M-H?");
+    }
+    let cigar = core
+        .iter()
+        .map(|(n, op)| format!("{n}{}", char::from(*op)))
+        .collect::<String>();
+    let mut c = hard_clip_internal_indel_region(
+        MappedReadSlice {
+            cigar: &cigar,
+            ..read
+        },
+        start,
+        end,
+    )?;
+    let clipped = parse(&c.cigar)?;
+    let mut a = 0;
+    let mut z = clipped.len();
+    if clipped[a].1 == b'H' {
+        old_left = old_left
+            .checked_add(clipped[a].0)
+            .ok_or("hard clip overflow")?;
+        a += 1;
+    }
+    if z > a && clipped[z - 1].1 == b'H' {
+        z -= 1;
+        old_right = old_right
+            .checked_add(clipped[z].0)
+            .ok_or("hard clip overflow")?;
+    }
+    if old_left > i32::MAX as u32 || old_right > i32::MAX as u32 {
+        return Err("hard clip overflow");
+    }
+    c.cigar = format!(
+        "{}{}{}",
+        if old_left > 0 {
+            format!("{old_left}H")
+        } else {
+            String::new()
+        },
+        clipped[a..z]
+            .iter()
+            .map(|(n, o)| format!("{n}{}", char::from(*o)))
+            .collect::<String>(),
+        if old_right > 0 {
+            format!("{old_right}H")
+        } else {
+            String::new()
+        }
+    );
+    Ok(c)
+}
+/// Reference span of the validated aligned/one-gap shape used by the bounded
+/// repeated-clipping path; hard clips and insertions do not consume reference.
+pub fn retained_indel_reference_span(cigar: &str) -> Result<u32, &'static str> {
+    let ops = parse(cigar)?;
+    let mut a = 0;
+    let mut z = ops.len();
+    if ops[a].1 == b'H' {
+        a += 1;
+    }
+    if z > a && ops[z - 1].1 == b'H' {
+        z -= 1;
+    }
+    if !matches!(
+        &ops[a..z],
+        [(_, b'M')] | [(_, b'M'), (1..=32, b'I' | b'D'), (_, b'M')]
+    ) {
+        return Err("unsupported retained span CIGAR");
+    }
+    ops[a..z]
+        .iter()
+        .filter(|(_, o)| *o != b'I')
+        .try_fold(0u32, |sum, (n, _)| {
+            sum.checked_add(*n)
+                .filter(|s| *s <= i32::MAX as u32)
+                .ok_or("reference span overflow")
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -466,6 +571,60 @@ mod repeated_region_tests {
                 )
                 .is_err()
             );
+        }
+    }
+}
+
+#[cfg(test)]
+mod repeated_indel_tests {
+    use super::*;
+    #[test]
+    fn accumulate_indel_clips_without_cutting_gap() {
+        for (cigar, bases, span) in [
+            ("2H8M1I8M3H", b"ACGTACGTGACGTACGT".as_slice(), 16),
+            ("2H8M1D8M3H", b"ACGTACGTACGTACGT".as_slice(), 17),
+        ] {
+            let q = vec![40; bases.len()];
+            let make = || MappedReadSlice {
+                start: 100,
+                cigar,
+                bases,
+                base_qualities: &q,
+                insertion_qualities: &q,
+                deletion_qualities: &q,
+            };
+            let a =
+                hard_clip_internal_indel_region_preserving_hard_clips(make(), 102, 112).unwrap();
+            let b = hard_clip_internal_indel_region_preserving_hard_clips(
+                MappedReadSlice {
+                    start: a.start,
+                    cigar: &a.cigar,
+                    bases: &a.bases,
+                    base_qualities: &a.base_qualities,
+                    insertion_qualities: &a.insertion_qualities,
+                    deletion_qualities: &a.deletion_qualities,
+                },
+                104,
+                111,
+            )
+            .unwrap();
+            assert_eq!(
+                b,
+                hard_clip_internal_indel_region_preserving_hard_clips(make(), 104, 111).unwrap()
+            );
+            assert_eq!(retained_indel_reference_span(cigar).unwrap(), span);
+            assert_eq!(retained_indel_reference_span(&b.cigar).unwrap(), 8);
+            for bounds in [(108, 112), (102, 107)] {
+                assert!(
+                    hard_clip_internal_indel_region_preserving_hard_clips(
+                        make(),
+                        bounds.0,
+                        bounds.1
+                    )
+                    .is_err()
+                );
+            }
+            assert!(hard_clip_internal_indel_region(make(), 102, 112).is_err());
         }
     }
 }

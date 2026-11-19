@@ -1,5 +1,5 @@
-//! Pre-assembly reference-vs-any SNP likelihood evidence, not activity probability.
-//! Only ordinary aligned bases without adjacent indel/soft-clip events are supported.
+//! Pre-assembly reference-vs-any likelihood evidence, not activity probability.
+//! SNP adapter plus explicitly classified non-flow indel observations.
 #[derive(Debug)]
 pub struct SnpEvidence {
     pub reference_depth: usize,
@@ -42,16 +42,42 @@ pub fn snp_likelihoods(
     {
         return Err("unsupported base or quality; only ACGTN and 0..127");
     }
+    let observations: Vec<_> = bases
+        .iter()
+        .zip(qualities)
+        .map(|(&base, &quality)| (base != reference, quality, false))
+        .collect();
+    ref_vs_any_likelihoods(&observations, ploidy, min_quality)
+}
+
+/// Pre-assembly non-flow observations: (is_alt, quality, is_deletion).
+/// The caller must derive indel adjacency from CIGAR. Deletions use the pinned
+/// reference-model deletion quality and bypass the ordinary minimum-BQ gate.
+/// No soft-clip propagation, flow model or alternate-read weighting is implied.
+pub fn ref_vs_any_likelihoods(
+    observations: &[(bool, u8, bool)],
+    ploidy: usize,
+    min_quality: u8,
+) -> Result<SnpEvidence, &'static str> {
+    if !(1..=8).contains(&ploidy)
+        || min_quality > 127
+        || observations.len() > 10000
+        || observations
+            .iter()
+            .any(|&(alt, q, del)| q > 127 || (del && !alt))
+    {
+        return Err("invalid pre-assembly evidence, ploidy or quality");
+    }
     let lp = (ploidy as f64).log10();
     let mut gl = vec![0.0; ploidy + 1];
     let (mut rd, mut ad) = (0, 0);
-    for (&base, &quality) in bases.iter().zip(qualities) {
-        if quality <= min_quality {
+    for &(is_alt, quality, deletion) in observations {
+        if quality <= min_quality && !deletion {
             continue;
         }
         let correct = (1.0 - 10f64.powf(-0.1 * f64::from(quality))).log10();
         let wrong = -0.1 * f64::from(quality) + (1.0 / 3.0f64).log10();
-        let (r, a) = if base == reference {
+        let (r, a) = if !is_alt {
             rd += 1;
             (correct, wrong)
         } else {
@@ -97,5 +123,22 @@ mod tests {
         assert!(snp_likelihoods(b'A', b"A", &[255], 2, 0).is_err());
         assert!(snp_likelihoods(b'A', b"A", &[30], 0, 0).is_err());
         assert!(snp_likelihoods(b'A', &vec![b'A'; 10001], &vec![30; 10001], 2, 0).is_err());
+    }
+}
+
+#[cfg(test)]
+mod indel_observation_tests {
+    use super::*;
+    #[test]
+    fn deletion_bypasses_base_quality_gate_but_must_be_nonreference() {
+        let x = ref_vs_any_likelihoods(
+            &[(false, 40, false), (true, 30, true), (true, 18, false)],
+            2,
+            30,
+        )
+        .unwrap();
+        assert_eq!((x.reference_depth, x.nonreference_depth), (1, 1));
+        assert!(ref_vs_any_likelihoods(&[(false, 30, true)], 2, 18).is_err());
+        assert!(ref_vs_any_likelihoods(&[(true, 255, true)], 2, 18).is_err());
     }
 }
