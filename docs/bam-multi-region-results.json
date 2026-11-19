@@ -1,0 +1,129 @@
+{
+  "stage": 84,
+  "profiles": [
+    {
+      "sites": [
+        251,
+        751
+      ],
+      "bgzf_chunk_bytes": 60000,
+      "active_regions": 2,
+      "geometry": "1,213,1,313,0;214,288,114,388,1;289,588,189,688,0;589,713,489,813,0;714,788,614,888,1;789,1000,689,1000,0",
+      "records_exact_original_components": true
+    },
+    {
+      "sites": [
+        251,
+        751
+      ],
+      "bgzf_chunk_bytes": 31,
+      "active_regions": 2,
+      "geometry": "1,213,1,313,0;214,288,114,388,1;289,588,189,688,0;589,713,489,813,0;714,788,614,888,1;789,1000,689,1000,0",
+      "records_exact_original_components": true
+    },
+    {
+      "sites": [
+        201,
+        501,
+        801
+      ],
+      "bgzf_chunk_bytes": 60000,
+      "active_regions": 3,
+      "geometry": "1,163,1,263,0;164,238,64,338,1;239,463,139,563,0;464,538,364,638,1;539,763,439,863,0;764,838,664,938,1;839,1000,739,1000,0",
+      "records_exact_original_components": true
+    },
+    {
+      "sites": [
+        201,
+        501,
+        801
+      ],
+      "bgzf_chunk_bytes": 31,
+      "active_regions": 3,
+      "geometry": "1,163,1,263,0;164,238,64,338,1;239,463,139,563,0;464,538,364,638,1;539,763,439,863,0;764,838,664,938,1;839,1000,739,1000,0",
+      "records_exact_original_components": true
+    },
+    {
+      "sites": [
+        251,
+        451
+      ],
+      "bgzf_chunk_bytes": 60000,
+      "active_regions": 2,
+      "geometry": "1,213,1,313,0;214,288,114,388,1;289,413,189,513,0;414,488,314,588,1;489,788,389,888,0;789,1000,689,1000,0",
+      "records_exact_original_components": true
+    },
+    {
+      "sites": [
+        251,
+        451
+      ],
+      "bgzf_chunk_bytes": 31,
+      "active_regions": 2,
+      "geometry": "1,213,1,313,0;214,288,114,388,1;289,413,189,513,0;414,488,314,588,1;489,788,389,888,0;789,1000,689,1000,0",
+      "records_exact_original_components": true
+    },
+    {
+      "sites": [
+        51,
+        951
+      ],
+      "bgzf_chunk_bytes": 60000,
+      "active_regions": 2,
+      "geometry": "1,13,1,113,0;14,88,1,188,1;89,388,1,488,0;389,688,289,788,0;689,913,589,1000,0;914,988,814,1000,1;989,1000,889,1000,0",
+      "records_exact_original_components": true
+    },
+    {
+      "sites": [
+        51,
+        951
+      ],
+      "bgzf_chunk_bytes": 31,
+      "active_regions": 2,
+      "geometry": "1,13,1,113,0;14,88,1,188,1;89,388,1,488,0;389,688,289,788,0;689,913,589,1000,0;914,988,814,1000,1;989,1000,889,1000,0",
+      "records_exact_original_components": true
+    }
+  ],
+  "original_activity_loci": 8000,
+  "max_abs_activity_error": 0.0,
+  "full_scan_sidecar_independence_checks": 16,
+  "fail_closed_cases": [
+    {
+      "case": "two_sites_one_region",
+      "error": "only one isolated biallelic event across all candidates supported"
+    },
+    {
+      "case": "paired_primary",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "low_quality",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "indel_primary",
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M reads"
+    },
+    {
+      "case": "multi_allelic",
+      "error": "multi-allelic observed site unsupported"
+    },
+    {
+      "case": "inactive_mismatch",
+      "error": "active-region or observed-SNP coverage incomplete"
+    },
+    {
+      "case": "all_reference",
+      "error": "nonempty regions and observed SNP manifest required"
+    },
+    {
+      "case": "edge_mismatch",
+      "error": "no alternate candidate event"
+    },
+    {
+      "case": "late_truncation",
+      "error": "truncated BAM record size: failed to fill whole buffer"
+    }
+  ],
+  "scope": "whole small contig; one isolated biallelic SNP per active core; original component composition, not full HaplotypeCaller"
+}

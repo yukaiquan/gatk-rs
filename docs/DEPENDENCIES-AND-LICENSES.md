@@ -240,3 +240,6 @@ Milestone 82 paired VCF integration reuses the pinned GATK Apache-2.0 fragment c
 
 
 Milestone 83 ordering research references pinned GATK AssemblyBasedCallerUtils.java and ReadCoordinateComparator.java under the retained Apache-2.0 license, alongside previous clipping/fragment provenance. Source hashes and bounded-policy differences are in docs/bam-partial-paired-vcf-source.json. New orchestration/synthetic fixtures add no runtime dependency; original sources/JAR remain excluded from redistribution.
+
+
+Milestone 84 multi-region orchestration reuses pinned GATK Apache-2.0 and HTSJDK MIT components/provenance listed in docs/bam-multi-region-source.json. Existing upstream licenses, attribution and notices remain retained. New Rust orchestration, coverage guards, thin oracle extension and synthetic tests are project-authored; no runtime dependency, copied upstream implementation or external dataset is added. Original Java sources/JAR are not redistributed or linked into Rust.

@@ -180,3 +180,6 @@ An independent [strict BAM fragment diagnostic](docs/BAM-FRAGMENTS.md) now check
 An opt-in [exact-span paired BAM-to-VCF experiment](docs/BAM-PAIRED-VCF.md) now connects strict mate identity and overlap-quality adjustment; default behavior and general paired-caller limitations remain.
 
 The explicit [partial-region paired experiment](docs/BAM-PARTIAL-PAIRED-VCF.md) supports adapter-free complete single-M pairs with original-checked clipping/order/quality handling.
+
+
+A separate [multi-region SNP experiment](docs/BAM-MULTI-REGION.md) now connects whole-small-contig BAM activity, assembly and genotyping. It emits one SNP per active core and rejects incomplete mismatch coverage; it is not complete HaplotypeCaller.

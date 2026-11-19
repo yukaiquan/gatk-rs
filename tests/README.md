@@ -223,3 +223,6 @@ Run `python3 scripts/bam_fragments_differential.py` for per-RG original fragment
 Run `python3 scripts/bam_paired_vcf_differential.py` for original prepared pair qualities, component VCF fields, index equality, mate/selection failures and empty-output checks.
 
 Run `python3 scripts/bam_partial_paired_vcf_differential.py` for original clip-sort-overlap quality ordering, field comparison, BAI/CSI equality and rejected incomplete/adapter-dependent pairs.
+
+
+Run `python3 scripts/bam_multi_region_differential.py` for original whole-contig activity/region geometry, per-region assembly/PairHMM/genotype field comparisons, merged VCF interoperability, full-scan sidecar independence and fail-closed unsupported evidence. All fixtures are synthetic. See docs/BAM-MULTI-REGION.md.

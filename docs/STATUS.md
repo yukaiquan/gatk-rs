@@ -1,3 +1,17 @@
+# Milestone 84 — Restricted multi-region BAM-to-VCF composition — 2026-11-19
+
+Connected whole-small-contig BAM/FASTA evidence to SNP activity posterior, smoothing, forced active regions, padded clipping/attachment, local DAG assembly, exact-log PairHMM and diploid genotype/VCF composition in `bam_multi_region`. Each active core must own exactly one isolated SNP; all admitted-read nonreference positions must match exactly one emitted record. Duplicate, padding-owned, missing, inactive/unassembled, multi-allelic or within-region multi-site evidence rejects before stdout. Results are sorted with a common header; all-reference input is explicitly unsupported.
+
+Eight synthetic profiles cover two/three sites, overlapping padded spans, contig-end padding and 31-byte cross-record BGZF. All 8,000 raw activity probabilities match original components (observed max absolute error zero), smoothing is within 1e-11, geometry is exact, and all 18 SNP coordinate/allele/GT/PL records match independently composed GATK 4.7.0.0 methods. Original VariantsToTable reads all merged files. Sixteen invalid-sidecar independence checks establish the new example's explicit full-scan policy, not indexed equivalence. Nine rejected-domain/late-corruption cases suppress output, including a weak inactive mismatch reaching the final coverage guard. Library tests cover adjacent core endpoints, output ordering, missing/duplicate/swapped ownership and contig disagreement.
+
+All 86 default tests, 22 example tests, formatting, strict Clippy and release build pass. Existing six BAM bridge original-component flows and eighteen input-preservation/empty-output failures also pass. See BAM-MULTI-REGION.md and bam-multi-region-{results,verification,source}.json.
+
+The manifest is a conservative admitted-evidence audit, not a sensitivity guarantee or production noise model. Scope remains one small contig, unpaired high-quality single-M evidence and one SNP per active core; full caller finalization, within-region multi-site genotyping, paired/indel/noisy-data calling, gVCF and full HaplotypeCaller remain unimplemented here. Existing native BAI/CSI paths are unchanged; this new example is full-scan only. All new data are synthetic; no runtime dependency or upstream implementation is added, and existing Apache-2.0/MIT provenance and notices are retained.
+
+Publish against unchanged private main c798561 with an exact tested tree and expected-head fast-forward, preserving remote ancestry without force.
+
+---
+
 # Milestone 83 — Partial-region paired VCF — 2026-11-19
 
 Added separate `--paired-partial` for complete single-M pairs that both intersect the explicit interval and remain overlapping after clipping. The admitted adapter-free domain uses either both TLEN zero or consistent forward-left/reverse-right outer-span TLEN. Original primary metadata verifies mate identity before clipping; retained reads are clipped, sorted using the pinned mapped-coordinate comparator and then overlap-adjusted/capped. Per-mate clipped lengths remain distinct. Outside/filtered/orphan/disjoint/too-short mates and adapter-dependent metadata reject. Default and prior explicit modes remain unchanged.

@@ -147,3 +147,6 @@ Milestone 82 connects the bounded components through an [explicit exact-span pai
 
 
 Milestone 83 adds a separate [partial-region paired option](BAM-PARTIAL-PAIRED-VCF.md) for adapter-free single-M mates that both remain valid and overlap after clipping. It follows the verified clip-sort-adjust sequence, rejects outside/incomplete mates and leaves earlier modes unchanged.
+
+
+Milestone 84 adds a synthetic small-contig BAM → activity → multiple isolated active cores → assembly/genotype → merged VCF acceptance path. Original components verify geometry and per-site fields, and original VariantsToTable reads the merged file. This does not establish full HaplotypeCaller, gVCF or the complete user workflow. See BAM-MULTI-REGION.md for the strict mismatch coverage/ownership contract.

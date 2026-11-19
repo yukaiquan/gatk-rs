@@ -15,3 +15,4 @@ pub mod likelihood_postprocess;
 pub mod pairhmm;
 pub mod read_clipping;
 pub mod read_threading;
+pub mod region_calls;

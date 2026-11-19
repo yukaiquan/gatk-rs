@@ -15,11 +15,11 @@ public final class ActivityEvidenceProbe {
         StringJoiner gl=new StringJoiner(",");for(double x:r.genotypeLikelihoods)gl.add(Double.toString(x));return r.refDepth+"\t"+r.nonRefDepth+"\t"+gl;
     }
     public static void main(String[] args)throws Exception {
-        if(args.length==2) {
+        if(args.length==2 || (args.length==3 && args[2].equals("whole"))) {
             try(SamReader bam=SamReaderFactory.makeDefault().open(new File(args[0]));ReferenceSequenceFile fasta=ReferenceSequenceFileFactory.getReferenceSequenceFile(new File(args[1]))) {
                 byte[] ref=fasta.getSequence("chr1").getBases();List<GATKRead> all=new ArrayList<>();
                 for(SAMRecord rec:bam){if(rec.getReadUnmappedFlag() || rec.getCigar().numCigarElements()!=1 || rec.getCigar().getCigarElement(0).getOperator()!=CigarOperator.M || (rec.getFlags()!=0 && rec.getFlags()!=16))throw new IllegalArgumentException("M-only mapped synthetic fixture required");all.add(new SAMRecordToGATKReadAdapter(rec));}
-                for(int pos=1;pos<=80;pos++){List<GATKRead> reads=new ArrayList<>();List<Integer> offsets=new ArrayList<>();for(GATKRead read:all)if(read.getStart()<=pos && read.getEnd()>=pos){reads.add(read);offsets.add(pos-read.getStart());}System.out.println(evaluate(bam.getFileHeader(),reads,offsets,pos,ref[pos-1],2,20));}
+                for(int pos=1;pos<=(args.length==3?ref.length:80);pos++){List<GATKRead> reads=new ArrayList<>();List<Integer> offsets=new ArrayList<>();for(GATKRead read:all)if(read.getStart()<=pos && read.getEnd()>=pos){reads.add(read);offsets.add(pos-read.getStart());}System.out.println(evaluate(bam.getFileHeader(),reads,offsets,pos,ref[pos-1],2,args.length==3?18:20));}
             }return;
         }
         BufferedReader in=new BufferedReader(new InputStreamReader(System.in));SAMFileHeader h=new SAMFileHeader();h.addSequence(new SAMSequenceRecord("chr1",1000));

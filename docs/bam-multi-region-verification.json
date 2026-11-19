@@ -1,0 +1,21 @@
+{
+  "source_sha256": "35eb61d4681f69c4985479402af93726b950d14be86be3831b34727c3237cdc2",
+  "unit_tests": 86,
+  "multi_region_example_unit_tests": 22,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "whole-small-contig SNP-only multi-region composition; exact observed mismatch coverage; not full HaplotypeCaller",
+  "results": [
+    {
+      "runner": "bam_multi_region_differential",
+      "exit": 0,
+      "sha256": "a45a3b7e9fb72527e67107391184f59840df770cb38f7c76d5080c17e78f91f9"
+    },
+    {
+      "runner": "bam_experimental_vcf_differential",
+      "exit": 0,
+      "sha256": "2b27827a919e4c7e1987b4dc0772408e66c9c526664ba910d4ced0a18d9bbefa"
+    }
+  ]
+}
