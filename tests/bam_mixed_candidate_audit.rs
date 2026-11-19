@@ -5,6 +5,8 @@ mod bam;
 #[allow(dead_code)]
 #[path = "../src/bam_index.rs"]
 mod bam_index;
+#[path = "support/event_window.rs"]
+mod event_window;
 #[allow(dead_code)]
 #[path = "../src/interval.rs"]
 mod interval;
@@ -64,7 +66,11 @@ use gatk_rust::{
     multi_site::genotype_mixed_sites,
     pcr_error::{Model, adjust},
 };
-fn run(args: &[String], padding: u32) -> Result<(String, String), Box<dyn std::error::Error>> {
+fn run(
+    args: &[String],
+    padding: u32,
+    event_trim: bool,
+) -> Result<(String, String), Box<dyn std::error::Error>> {
     if args.len() != 3 && args.len() != 5 {
         return Err(
             "--audit-only BAM FASTA [--pcr-model NONE|CONSERVATIVE] required; no site/region hints"
@@ -237,6 +243,84 @@ fn run(args: &[String], padding: u32) -> Result<(String, String), Box<dyn std::e
     }) {
         return Err("candidate graph failed to retain complete read sequence evidence".into());
     }
+    // Assemble independently first. Events, never oracle sites, determine the scoring window.
+    let (scored, reference, start, end) = if event_trim {
+        if padding != 100 {
+            return Err("event trim requires broad assembly padding".into());
+        }
+        let mut events = Vec::new();
+        for h in &scored.assembly.candidates {
+            events.extend(gatk_rust::candidate_events::mixed_haplotype_events(
+                &contig, start, &reference, &h.bases,
+            )?);
+        }
+        let genome = fasta.fetch(0, 1, length as u64)?;
+        let (left, right) = event_window::window(
+            &events,
+            &genome,
+            (original_start, original_end as u32),
+            (start, end as u32),
+        )?;
+        // Read clipping is deliberately not approximated in this adapter.
+        if left > original_start || right < original_end as u32 {
+            return Err("event window would require unvalidated read clipping".into());
+        }
+        let prefix = (left - start) as usize;
+        let suffix = (end as u32 - right) as usize;
+        let trimmed_ref = reference[prefix..reference.len() - suffix].to_vec();
+        let mut expected = Vec::new();
+        for h in &scored.assembly.candidates {
+            if h.bases.len() <= prefix + suffix
+                || h.bases[..prefix] != reference[..prefix]
+                || h.bases[h.bases.len() - suffix..] != reference[reference.len() - suffix..]
+            {
+                return Err("trim would cross candidate differences".into());
+            }
+            expected.push(h.bases[prefix..h.bases.len() - suffix].to_vec());
+        }
+        expected.sort();
+        if expected.windows(2).any(|w| w[0] == w[1]) {
+            return Err("trim would merge candidate identities".into());
+        }
+        let trimmed = assemble_and_score(15, &trimmed_ref, &segments, 0, &reads)?;
+        let mut actual: Vec<_> = trimmed
+            .assembly
+            .candidates
+            .iter()
+            .map(|h| h.bases.clone())
+            .collect();
+        actual.sort();
+        if actual != expected {
+            return Err("trimmed assembly changed candidate set".into());
+        }
+        // Require coordinates and alleles to survive trimming exactly.
+        let mut old = Vec::new();
+        let mut new = Vec::new();
+        for h in &scored.assembly.candidates {
+            old.extend(gatk_rust::candidate_events::mixed_haplotype_events(
+                &contig, start, &reference, &h.bases,
+            )?);
+        }
+        for h in &trimmed.assembly.candidates {
+            new.extend(gatk_rust::candidate_events::mixed_haplotype_events(
+                &contig,
+                left,
+                &trimmed_ref,
+                &h.bases,
+            )?);
+        }
+        let key = |e: &gatk_rust::candidate_events::CandidateEvent| {
+            (e.start, e.end, e.reference.clone(), e.alternate.clone())
+        };
+        old.sort_by_key(key);
+        new.sort_by_key(key);
+        if old != new {
+            return Err("trimmed event map changed".into());
+        }
+        (trimmed, trimmed_ref, left, right as i32)
+    } else {
+        (scored, reference, start, end)
+    };
     let post = process_candidates(
         &scored,
         &reads.iter().map(|r| r.bases.len()).collect::<Vec<_>>(),
@@ -361,10 +445,44 @@ fn audit() {
             model,
         ],
         padding,
+        std::env::var("GATK_RS_AUDIT_EVENT_TRIM").is_ok_and(|v| v == "1"),
     )
     .unwrap();
     if let Ok(path) = std::env::var("GATK_RS_AUDIT_TRACE") {
         std::fs::write(path, trace).expect("write complete diagnostic trace");
     }
     std::fs::write(output, value).expect("write complete audit artifact");
+}
+
+#[test]
+#[ignore = "input-driven original trimmer differential"]
+fn window_probe() {
+    let input = std::fs::read_to_string(std::env::var("GATK_RS_WINDOW_INPUT").unwrap()).unwrap();
+    let mut output = String::new();
+    for line in input.lines() {
+        let f: Vec<_> = line.split('\t').collect();
+        let events: Vec<_> = f[5]
+            .split(';')
+            .map(|s| {
+                let e: Vec<_> = s.split(',').collect();
+                let start: u32 = e[0].parse().unwrap();
+                gatk_rust::candidate_events::CandidateEvent {
+                    contig: "chr1".into(),
+                    start,
+                    end: start + e[1].len() as u32 - 1,
+                    reference: e[1].as_bytes().to_vec(),
+                    alternate: e[2].as_bytes().to_vec(),
+                }
+            })
+            .collect();
+        let w = event_window::window(
+            &events,
+            f[0].as_bytes(),
+            (f[1].parse().unwrap(), f[2].parse().unwrap()),
+            (f[3].parse().unwrap(), f[4].parse().unwrap()),
+        )
+        .unwrap();
+        output.push_str(&format!("{}\t{}\n", w.0, w.1));
+    }
+    std::fs::write(std::env::var("GATK_RS_WINDOW_OUTPUT").unwrap(), output).unwrap();
 }

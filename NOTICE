@@ -111,3 +111,5 @@ Milestone 90 trace/annotation research consults pinned GATK PairHMM, likelihood 
 Milestone 91 independently authored BAM candidate audit reuses existing native components and their retained GATK Apache-2.0/HTSJDK MIT provenance. No dependency, copied upstream implementation or biological dataset is added. See docs/independent-mixed-audit-source.json.
 
 Milestone 92 numerical investigation reuses pinned GATK Log10PairHMM (Apache-2.0) and HTSJDK GenotypeLikelihoods (MIT) with existing notices. Independently authored test diagnostics invoke original methods; no upstream implementation, dependency or biological dataset is added. See docs/mixed-rounding-source.json.
+
+Milestone 93 bounded event-window implementation adapts the default AssemblyRegionTrimmer and GATKVariantContextUtils tandem-repeat semantics from Broad Institute GATK 4.7.0.0 (Apache-2.0). It is a modified Rust implementation with stricter supported-input checks. Source hashes, upstream paths and reused semantics are recorded in docs/event-window-source.json. Existing license and attribution are retained; no runtime dependency, upstream Java/JAR or external biological dataset is redistributed.

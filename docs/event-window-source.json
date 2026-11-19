@@ -1,0 +1,39 @@
+{
+  "stage": 93,
+  "baseline": "2187dbc12cfa2cd920f2bb8e31ec854c9c530cc0",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyRegionTrimmer.java",
+      "sha256": "55656b20672bcc900ff156ed6cb7d06bfb2bbec5a5f8482ba387dcae135be38b",
+      "license": "Apache-2.0; Broad Institute notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyResultSet.java",
+      "sha256": "f8613f0bc31c3532e8305fb07ce5c6f7c0ac6905d662f9f2ae01f965eb73fc83",
+      "license": "Apache-2.0; Broad Institute notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/engine/spark/AssemblyRegionArgumentCollection.java",
+      "sha256": "163bcfeba13433b4977257906e1abc1fa12626e73740a52e695cdd1e3acd560d",
+      "license": "Apache-2.0; Broad Institute notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/annotator/TandemRepeat.java",
+      "sha256": "e11a8a6d5c7305a1a07e0746ae403fc3d6fd5c8d8fe348ff9af86ac360f331b9",
+      "license": "Apache-2.0; Broad Institute notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/variant/GATKVariantContextUtils.java",
+      "sha256": "f5817c91d515007cd8df2900ca72405411baba2d0f0a810fc2ebb9fdc03c043a",
+      "license": "Apache-2.0; Broad Institute notices retained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerEngine.java",
+      "sha256": "991889aaa6ab05edb23f7d2e3899839b5b10ec30511ff27c267af76808aba42f",
+      "license": "Apache-2.0; Broad Institute notices retained"
+    }
+  ],
+  "new_runtime_dependencies": [],
+  "modified_implementation": "tests/support/event_window.rs ports bounded default trimming/repeat semantics; narrower refusal policy documented",
+  "original_sources_and_jar_redistributed": false
+}

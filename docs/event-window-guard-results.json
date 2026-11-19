@@ -1,0 +1,20 @@
+{
+  "stage": 93,
+  "public_example_absent": true,
+  "cases": [
+    {
+      "case": "late_crc",
+      "exit": 101,
+      "error": "\nthread 'audit' (126) panicked at tests/bam_mixed_candidate_audit.rs:450:6:\ncalled `Result::unwrap()` on an `Err` value: Failure { code: 3, message: \"invalid BAM/BGZF data: corrupt gzip stream does not have a matching checksum\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "artifact_absent": true,
+      "PATH_empty": true
+    },
+    {
+      "case": "late_truncation",
+      "exit": 101,
+      "error": "\nthread 'audit' (128) panicked at tests/bam_mixed_candidate_audit.rs:450:6:\ncalled `Result::unwrap()` on an `Err` value: Failure { code: 3, message: \"invalid BAM/BGZF data: failed to fill whole buffer\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "artifact_absent": true,
+      "PATH_empty": true
+    }
+  ]
+}

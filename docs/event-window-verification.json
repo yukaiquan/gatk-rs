@@ -1,0 +1,48 @@
+{
+  "stage": 93,
+  "profiles": {
+    "default": {
+      "admitted": 19,
+      "expected_refusals": 7,
+      "records": 38,
+      "target_field_mismatches": 0
+    },
+    "controlled": {
+      "admitted": 19,
+      "expected_refusals": 7,
+      "records": 38,
+      "target_field_mismatches": 0
+    }
+  },
+  "full_original_HaplotypeCaller_commands": 52,
+  "trace_HaplotypeCaller_commands": 6,
+  "direct_original_trimmer_cases": 34,
+  "actual_window_candidate_and_prepared_read_trace_matches": 6,
+  "default_checks": 117,
+  "example_checks": 65,
+  "input_driven_ignored_tests": 2,
+  "late_corruption_guards": 2,
+  "fmt": true,
+  "clippy_all_targets": true,
+  "diploid_differential": true,
+  "strict_selected_field_gate_passed": true,
+  "tolerance_acceptance": false,
+  "public_opt_in_enabled": false,
+  "reason_not_promoted": "full activity-region/read-trimming integration remains unverified; current audit requires one shared read span and refuses clipping or candidate merging",
+  "historical_default_audit_changed": false,
+  "production_defaults_and_BAI_CSI_changed": false,
+  "hashes": {
+    "tests/bam_mixed_candidate_audit.rs": "edf37a49d3743a3f234216aea5532ec96bfe23c07d16a3b273179ff4bc909604",
+    "tests/support/event_window.rs": "62324497a9ec1d1f37795e8d99a79125f25e0c8e5f964386cc8a28e8a76080f5",
+    "tests/oracles/EventWindowProbe.java": "c6d462c3e65ed11dc353f448a73e089b196850ab568b0d3735b2bf617d7ba00b",
+    "scripts/event_window_audit.py": "6348e8b35c35a4a6b9982975f3122b4ccb22885718d88f560e5965f61ee658d1",
+    "scripts/event_window_differential.py": "3ee1749f61b4fdb3f1d79639b88672476cd79589352395653733827d66a56393",
+    "scripts/event_window_trace.py": "cee9de028464355d11485cd54a51fdd4b05f6ed5053a41758fe7e142f779339c",
+    "scripts/event_window_guards.py": "be1fe248f66f761a3f72881cdb5b5ef91119c8cc916a1607c95a80cc8c2d730b",
+    "docs/event-window-source.json": "86cc422d1c48a2b8fcb5434fb06114b215e101d5834d9f91a894cdf232f7742a",
+    "docs/event-window-audit-results.json": "0918fa55de324bb5dd412c8fd064dc564357010de4e9f7e9a0cd47a37fd92ea1",
+    "docs/event-window-trace-results.json": "e4dbc0acd09f207d698cc1e14cf677878166acfe3ec123d497cbedfb532e1f48",
+    "docs/event-window-unit-results.json": "cde51a86d5e8e2169e284bb6e629e9da701858c152c0df5c8f5aac11982b273d",
+    "docs/event-window-guard-results.json": "fb57fb53efa3cad88a8b217ec009d41026cc536388bc50267fa9385bb9a59ae9"
+  }
+}

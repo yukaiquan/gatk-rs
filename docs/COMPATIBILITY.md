@@ -674,3 +674,5 @@ Milestone 90: actual full-command traces locate mixed PL preparation/normalizati
 Milestone 91 provides an independent **test-only** BAM mixed-candidate audit. The release gate fails on two controlled repeat-insertion PL differences; no public mixed-calling opt-in is enabled. See INDEPENDENT-MIXED-AUDIT.md for scope, negative cases and reproduction.
 
 Milestone 92 traces the two residual PL failures to differing candidate-window lengths and PairHMM initialization, not a rounding implementation bug. No tolerance or public mixed opt-in is added. See MIXED-ROUNDING-ROOT.md for exact-stage and rounding-boundary evidence.
+
+Milestone 93 adds event-aware post-assembly windows to the independent test adapter, using original SNP/indel/STR padding semantics. The historical broad-window audit remains reproducible; production defaults and BAI/CSI are unchanged. See EVENT-WINDOW.md and event-window-verification.json for strict full-command and direct-trimmer evidence, explicit input refusals and remaining activity/read-trimming gaps. This is not a public mixed caller.
