@@ -1,3 +1,15 @@
+# Milestone 73 — Anchored candidate events and coordinates — 2026-11-19
+
+Connected verified haplotype CIGARs to candidate-event extraction with one-based inclusive coordinates and REF/ALT. Separate SNPs (maxMnpDistance=0), including adjacent substitutions, and one pure anchored short indel are supported. Assembly candidate identities/order and per-candidate event lists are retained; any unsupported candidate fails the whole result. This representation contains no genotype, quality or confidence and is not a complete call or VCF output.
+
+2,208 synthetic profiles were compared with original CigarUtils/EventMap. All 1,159 accepted profiles match exactly and contain 1,280 events; applying their events reconstructs each candidate. The 687 explicitly rejected boundary profiles correspond to original empty event lists, while 362 compound/mixed profiles remain unsupported. Eight explicit endpoint/local-slice cases confirm the boundary policy. Eighteen original graph-to-event compositions cover 27 candidates and nine events. Thirteen invalid-row batches, four resource cases and three assembly failures preserve stdout. The prior 2,808-pair alignment/1,473-profile caller CIGAR suite and 63-profile raw likelihood suite pass, as do all 76 unit tests, formatting, strict Clippy and release build. See candidate-events-results.json and candidate-events-verification.json.
+
+Leading indels and terminal insertions are rejected rather than silently omitted as in original EventMap, including repeat shifts to a reference-slice boundary. This is an explicit stricter boundary contract, not universal compatibility. General complex events, nonzero MNP distance, cross-haplotype allele merging/marginalization, genotyping and full HaplotypeCaller remain missing. No upstream command status changes; existing BAI/CSI and assembly ranking limitations remain.
+
+Only deterministic synthetic strings used; no runtime dependency added. Apache-2.0 source hashes and original license/notices retained. Private main checked at 36871e6; publication preserves remote ancestry and exact local tree via expected-head fast-forward update without force. See CANDIDATE-EVENTS.md.
+
+---
+
 # Milestone 72 — Bounded candidate-to-reference alignment — 2026-11-19
 
 Added fixed-score Java-style affine SOFTCLIP/INDEL alignment and a restricted padded caller CIGAR builder. Substitutions and one pure indel <=32 bases support original-style endpoint/tie rules and left alignment. The graph candidate wrapper preflights aggregate work, preserves order and fails the complete batch for unsupported candidates. Compound/mixed events, partial reference coverage and assembler fallback remain explicitly unsupported.

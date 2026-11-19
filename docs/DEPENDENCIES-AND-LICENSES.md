@@ -199,3 +199,8 @@ No runtime dependency added. Reverified Apache-2.0 source records are in likelih
 ## Milestone 72: haplotype alignment
 
 No runtime dependency or external genomic dataset added. Pinned Apache-2.0 Java aligner, CigarUtils, assembler and scoring configuration source hashes are retained in haplotype-alignment-source.json. Original sources/JAR remain ignored; new Rust code, original-method adapter and synthetic fixtures accompany existing upstream license/notices.
+
+
+## Milestone 73: candidate events
+
+No runtime dependency or external genomic data added. Pinned Apache-2.0 EventMap, Event and Haplotype provenance is in candidate-events-source.json, alongside the existing alignment provenance. Original source/JAR stay ignored; project-authored Rust extraction, synthetic tests and original-method adapter retain existing license/notices.

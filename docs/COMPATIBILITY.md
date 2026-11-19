@@ -609,3 +609,8 @@ Single-sample original-style likelihood flooring and non-dynamic capped fixed-er
 ## Candidate/reference alignment checkpoint (milestone 72)
 
 Fixed-score Java-style SOFTCLIP/INDEL alignment and a restricted padded caller CIGAR builder are available as library/developer interfaces. The caller domain accepts M-only substitutions or a single pure indel <=32 bases, rejects compound/mixed cases and missing reference coverage, and preserves candidate order with all-or-error output. See HAPLOTYPE-ALIGNMENT.md. Event extraction, general assembler fallbacks, allele marginalization and genotyping remain absent; the 11 partial-command inventory does not change.
+
+
+## Candidate-event checkpoint (milestone 73)
+
+Supported full-span aligned candidates now yield separate SNPs (maxMnpDistance=0) or one anchored pure short indel, matching original EventMap coordinates and alleles. Leading indels and terminal insertions are explicitly rejected where original EventMap omits them; no reference call is inferred. Candidate identities/order are retained without merging. Genotyping, confidence, complex events and full calling remain absent; see CANDIDATE-EVENTS.md. No upstream command classification changes.

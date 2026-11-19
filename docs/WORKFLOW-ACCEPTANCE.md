@@ -104,3 +104,8 @@ The synthetic sequence candidate -> raw PairHMM -> likelihood flooring -> fixed-
 ## Milestone 72: aligned candidate strings
 
 The synthetic graph -> candidate -> reference CIGAR path is compared with the original graph classes and CigarUtils, within the explicitly restricted substitution/single-pure-indel domain. This supersedes the reference-alignment gap only within that domain. Event extraction and full BAM-to-variant calling remain incomplete; no HaplotypeCaller command is exposed. See HAPLOTYPE-ALIGNMENT.md.
+
+
+## Milestone 73: candidate event representation
+
+The bounded synthetic graph -> candidate -> CIGAR -> candidate-event path is now compared with original components. This supersedes the event-extraction gap only for SNPs and a single pure anchored short indel; unresolved boundaries are explicit errors. These events lack genotypes, likelihood marginalization, confidence and full BAM-to-call orchestration. See CANDIDATE-EVENTS.md; HaplotypeCaller remains unimplemented.

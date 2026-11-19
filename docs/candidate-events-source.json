@@ -1,0 +1,17 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/haplotype/EventMap.java",
+    "sha256": "8b6df639eab5bfb253458ae93cbd925420f1d25ea5ecc4362171abe5e2b0fe3e",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/haplotype/Event.java",
+    "sha256": "54f1ce26fd14ea9ff2f65c5eae40022687fa9776b4f318112ec900adaa4f65c2",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/haplotype/Haplotype.java",
+    "sha256": "efea1c3257317347723a1c9eca6ddf0a16e260415ccb9342c9288b0596c35004",
+    "license": "Apache-2.0"
+  }
+]

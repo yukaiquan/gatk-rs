@@ -56,3 +56,6 @@ Likelihood flooring and fixed-error filtering research references pinned Apache-
 
 
 Haplotype/reference alignment research references pinned Apache-2.0 GATK sources recorded in docs/haplotype-alignment-source.json. The Rust bounded alignment, synthetic fixtures and thin original-method adapter are authored for this project; existing original license and notices remain retained. No original Java implementation is linked into Rust.
+
+
+Candidate-event extraction research references pinned Apache-2.0 GATK sources recorded in docs/candidate-events-source.json and the existing alignment sources. New Rust code, synthetic fixtures and the thin original-method adapter are authored for this project; existing original license and notices remain retained. No original Java implementation is linked into Rust.

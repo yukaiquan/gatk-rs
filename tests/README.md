@@ -189,3 +189,8 @@ Run `python3 scripts/likelihood_postprocess_differential.py` for original tagged
 ## Haplotype/reference alignment (milestone 72)
 
 Run `python3 scripts/haplotype_alignment_differential.py`. It compares raw Java alignment and original padded caller CIGARs, reports explicitly rejected exhaustive short cases, verifies synthetic original graph/alignment composition and error stdout protection. See docs/HAPLOTYPE-ALIGNMENT.md for the single-pure-indel restriction and deferred events/genotyping.
+
+
+## Candidate events (milestone 73)
+
+Run `python3 scripts/candidate_events_differential.py` for original CigarUtils/EventMap comparisons, synthetic graph-to-event composition, candidate reconstruction, boundary anchoring and output protection. The zero-MNP-distance SNP/single-pure-indel domain and explicit original-omission divergence are documented in docs/CANDIDATE-EVENTS.md. These are candidate events, not genotypes or complete calls.

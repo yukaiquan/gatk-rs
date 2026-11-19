@@ -5,6 +5,7 @@ pub mod activity_posterior;
 pub mod activity_regions;
 pub mod assembly_paths;
 pub mod caller_quality;
+pub mod candidate_events;
 pub mod candidate_likelihoods;
 pub mod haplotype_alignment;
 pub mod likelihood_postprocess;

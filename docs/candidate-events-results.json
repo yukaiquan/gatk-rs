@@ -1,0 +1,35 @@
+{
+  "stage": 73,
+  "baseline": "GATK 4.7.0.0 CigarUtils + EventMap, maxMnpDistance=0",
+  "data": "deterministic synthetic strings, seed 470073",
+  "profiles": 2208,
+  "accepted_exact_by_class": {
+    "identical": 33,
+    "snp": 93,
+    "insertion": 449,
+    "deletion": 210,
+    "multiple_snps": 6,
+    "exhaustive_short": 368
+  },
+  "rejected_by_class": {
+    "insertion": 331,
+    "deletion": 186,
+    "exhaustive_short": 532
+  },
+  "rejection_reasons": {
+    "unresolved boundary insertion: original EventMap omits it": 433,
+    "unanchored boundary deletion: original EventMap omits it": 254,
+    "compound indels or mixed substitution/indel unsupported": 362
+  },
+  "accepted_events": 1280,
+  "all_accepted_events_reconstruct_candidate": true,
+  "resource_output_protection": 4,
+  "boundary_rejections_confirmed_original_empty": 687,
+  "explicit_boundary_cases": 8,
+  "original_graph_event_flows": 18,
+  "graph_candidate_paths": 27,
+  "graph_events": 9,
+  "invalid_batch_output_protection": 13,
+  "invalid_assembly_output_protection": 3,
+  "scope": "candidate events only; no genotypes or complete calling; boundary rejection intentionally stricter than original omission"
+}

@@ -27,3 +27,6 @@ This supplies aligned candidate CIGARs, not variant events or genotypes. General
 ## Provenance
 
 Pinned Apache-2.0 research source URLs and SHA-256 digests are in `haplotype-alignment-source.json`. Rust code, synthetic runner and thin Java adapter are authored for this project using the documented upstream behavior; original license/notices remain retained. No runtime dependency, upstream JAR/source or external genomic dataset is added to the repository.
+
+
+Milestone 73 adds [restricted candidate-event extraction](CANDIDATE-EVENTS.md) downstream of this module. It supersedes the event-extraction gap only for the documented anchored SNP/single-pure-indel domain; general complex-event handling and genotyping remain absent.
