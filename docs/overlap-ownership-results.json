@@ -1,0 +1,1682 @@
+{
+  "stage": 96,
+  "public_opt_in_enabled": false,
+  "profiles": [
+    {
+      "case": "shared_two_snps",
+      "input_hashes": {
+        "reads.bam": "51a8e13310f5bdf2f17ea457368de014382fdc84c46a1d022fc93c85e7f769f1",
+        "ref.fa": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+      },
+      "comparisons": [
+        {
+          "mode": "default",
+          "native_exit": 0,
+          "error": "",
+          "command": [
+            "java",
+            "-XX:-UsePerfData",
+            "-Xmx512m",
+            "-jar",
+            "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+            "HaplotypeCaller",
+            "-R",
+            "tests/work/overlap-ownership/shared_two_snps/ref.fa",
+            "-I",
+            "tests/work/overlap-ownership/shared_two_snps/reads.bam",
+            "-O",
+            "tests/work/overlap-ownership/shared_two_snps/original-default.vcf",
+            "--assembly-region-out",
+            "tests/work/overlap-ownership/shared_two_snps/original-default.igv",
+            "--pair-hmm-results-file",
+            "tests/work/overlap-ownership/shared_two_snps/original-default.pairs"
+          ],
+          "native_regions": [
+            [
+              214,
+              288
+            ],
+            [
+              314,
+              388
+            ]
+          ],
+          "original_regions": [
+            [
+              214,
+              288
+            ],
+            [
+              314,
+              388
+            ]
+          ],
+          "regions_equal": true,
+          "windows_equal": true,
+          "evidence": [
+            {
+              "native_window": [
+                231,
+                271
+              ],
+              "original_window": [
+                231,
+                271
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            },
+            {
+              "native_window": [
+                331,
+                371
+              ],
+              "original_window": [
+                331,
+                371
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            }
+          ],
+          "target_differences": [],
+          "records": 2,
+          "ownership": [
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            }
+          ],
+          "shared_reads": 20,
+          "unique_final_positions": true,
+          "strict_pass": true
+        },
+        {
+          "mode": "controlled",
+          "native_exit": 0,
+          "error": "",
+          "command": [
+            "java",
+            "-XX:-UsePerfData",
+            "-Xmx512m",
+            "-jar",
+            "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+            "HaplotypeCaller",
+            "-R",
+            "tests/work/overlap-ownership/shared_two_snps/ref.fa",
+            "-I",
+            "tests/work/overlap-ownership/shared_two_snps/reads.bam",
+            "-O",
+            "tests/work/overlap-ownership/shared_two_snps/original-controlled.vcf",
+            "--assembly-region-out",
+            "tests/work/overlap-ownership/shared_two_snps/original-controlled.igv",
+            "--pair-hmm-results-file",
+            "tests/work/overlap-ownership/shared_two_snps/original-controlled.pairs",
+            "--pair-hmm-implementation",
+            "EXACT",
+            "--pcr-indel-model",
+            "NONE",
+            "--kmer-size",
+            "15",
+            "--smith-waterman",
+            "JAVA",
+            "--native-pair-hmm-threads",
+            "1"
+          ],
+          "native_regions": [
+            [
+              214,
+              288
+            ],
+            [
+              314,
+              388
+            ]
+          ],
+          "original_regions": [
+            [
+              214,
+              288
+            ],
+            [
+              314,
+              388
+            ]
+          ],
+          "regions_equal": true,
+          "windows_equal": true,
+          "evidence": [
+            {
+              "native_window": [
+                231,
+                271
+              ],
+              "original_window": [
+                231,
+                271
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            },
+            {
+              "native_window": [
+                331,
+                371
+              ],
+              "original_window": [
+                331,
+                371
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            }
+          ],
+          "target_differences": [],
+          "records": 2,
+          "ownership": [
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            }
+          ],
+          "shared_reads": 20,
+          "unique_final_positions": true,
+          "strict_pass": true
+        }
+      ]
+    },
+    {
+      "case": "shared_partial",
+      "input_hashes": {
+        "reads.bam": "372a28c36cdf3e59e22a69d646a01c20d16d701203202710aa526ef4f7ddc103",
+        "ref.fa": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+      },
+      "comparisons": [
+        {
+          "mode": "default",
+          "native_exit": 0,
+          "error": "",
+          "command": [
+            "java",
+            "-XX:-UsePerfData",
+            "-Xmx512m",
+            "-jar",
+            "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+            "HaplotypeCaller",
+            "-R",
+            "tests/work/overlap-ownership/shared_partial/ref.fa",
+            "-I",
+            "tests/work/overlap-ownership/shared_partial/reads.bam",
+            "-O",
+            "tests/work/overlap-ownership/shared_partial/original-default.vcf",
+            "--assembly-region-out",
+            "tests/work/overlap-ownership/shared_partial/original-default.igv",
+            "--pair-hmm-results-file",
+            "tests/work/overlap-ownership/shared_partial/original-default.pairs"
+          ],
+          "native_regions": [
+            [
+              214,
+              288
+            ],
+            [
+              314,
+              388
+            ]
+          ],
+          "original_regions": [
+            [
+              214,
+              288
+            ],
+            [
+              314,
+              388
+            ]
+          ],
+          "regions_equal": true,
+          "windows_equal": true,
+          "evidence": [
+            {
+              "native_window": [
+                231,
+                271
+              ],
+              "original_window": [
+                231,
+                271
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            },
+            {
+              "native_window": [
+                331,
+                371
+              ],
+              "original_window": [
+                331,
+                371
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            }
+          ],
+          "target_differences": [],
+          "records": 2,
+          "ownership": [
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            }
+          ],
+          "shared_reads": 20,
+          "unique_final_positions": true,
+          "strict_pass": true
+        },
+        {
+          "mode": "controlled",
+          "native_exit": 0,
+          "error": "",
+          "command": [
+            "java",
+            "-XX:-UsePerfData",
+            "-Xmx512m",
+            "-jar",
+            "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+            "HaplotypeCaller",
+            "-R",
+            "tests/work/overlap-ownership/shared_partial/ref.fa",
+            "-I",
+            "tests/work/overlap-ownership/shared_partial/reads.bam",
+            "-O",
+            "tests/work/overlap-ownership/shared_partial/original-controlled.vcf",
+            "--assembly-region-out",
+            "tests/work/overlap-ownership/shared_partial/original-controlled.igv",
+            "--pair-hmm-results-file",
+            "tests/work/overlap-ownership/shared_partial/original-controlled.pairs",
+            "--pair-hmm-implementation",
+            "EXACT",
+            "--pcr-indel-model",
+            "NONE",
+            "--kmer-size",
+            "15",
+            "--smith-waterman",
+            "JAVA",
+            "--native-pair-hmm-threads",
+            "1"
+          ],
+          "native_regions": [
+            [
+              214,
+              288
+            ],
+            [
+              314,
+              388
+            ]
+          ],
+          "original_regions": [
+            [
+              214,
+              288
+            ],
+            [
+              314,
+              388
+            ]
+          ],
+          "regions_equal": true,
+          "windows_equal": true,
+          "evidence": [
+            {
+              "native_window": [
+                231,
+                271
+              ],
+              "original_window": [
+                231,
+                271
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            },
+            {
+              "native_window": [
+                331,
+                371
+              ],
+              "original_window": [
+                331,
+                371
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            }
+          ],
+          "target_differences": [],
+          "records": 2,
+          "ownership": [
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                214,
+                288
+              ],
+              "position": 251,
+              "REF": "T",
+              "ALT": "A",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                314,
+                388
+              ],
+              "position": 351,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            }
+          ],
+          "shared_reads": 20,
+          "unique_final_positions": true,
+          "strict_pass": true
+        }
+      ]
+    },
+    {
+      "case": "near_left_shared",
+      "input_hashes": {
+        "reads.bam": "b98e1b85b3961d72029b832f861d6cc50e3c1e22094fedec1da3e8f3da17ce2a",
+        "ref.fa": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+      },
+      "comparisons": [
+        {
+          "mode": "default",
+          "native_exit": 0,
+          "error": "",
+          "command": [
+            "java",
+            "-XX:-UsePerfData",
+            "-Xmx512m",
+            "-jar",
+            "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+            "HaplotypeCaller",
+            "-R",
+            "tests/work/overlap-ownership/near_left_shared/ref.fa",
+            "-I",
+            "tests/work/overlap-ownership/near_left_shared/reads.bam",
+            "-O",
+            "tests/work/overlap-ownership/near_left_shared/original-default.vcf",
+            "--assembly-region-out",
+            "tests/work/overlap-ownership/near_left_shared/original-default.igv",
+            "--pair-hmm-results-file",
+            "tests/work/overlap-ownership/near_left_shared/original-default.pairs"
+          ],
+          "native_regions": [
+            [
+              4,
+              78
+            ],
+            [
+              104,
+              178
+            ]
+          ],
+          "original_regions": [
+            [
+              4,
+              78
+            ],
+            [
+              104,
+              178
+            ]
+          ],
+          "regions_equal": true,
+          "windows_equal": true,
+          "evidence": [
+            {
+              "native_window": [
+                21,
+                61
+              ],
+              "original_window": [
+                21,
+                61
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            },
+            {
+              "native_window": [
+                121,
+                161
+              ],
+              "original_window": [
+                121,
+                161
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            }
+          ],
+          "target_differences": [],
+          "records": 2,
+          "ownership": [
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                4,
+                78
+              ],
+              "position": 41,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                104,
+                178
+              ],
+              "position": 141,
+              "REF": "C",
+              "ALT": "G",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                4,
+                78
+              ],
+              "position": 41,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                104,
+                178
+              ],
+              "position": 141,
+              "REF": "C",
+              "ALT": "G",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                4,
+                78
+              ],
+              "position": 41,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                104,
+                178
+              ],
+              "position": 141,
+              "REF": "C",
+              "ALT": "G",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                4,
+                78
+              ],
+              "position": 41,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                104,
+                178
+              ],
+              "position": 141,
+              "REF": "C",
+              "ALT": "G",
+              "foreign": false
+            }
+          ],
+          "shared_reads": 20,
+          "unique_final_positions": true,
+          "strict_pass": true
+        },
+        {
+          "mode": "controlled",
+          "native_exit": 0,
+          "error": "",
+          "command": [
+            "java",
+            "-XX:-UsePerfData",
+            "-Xmx512m",
+            "-jar",
+            "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+            "HaplotypeCaller",
+            "-R",
+            "tests/work/overlap-ownership/near_left_shared/ref.fa",
+            "-I",
+            "tests/work/overlap-ownership/near_left_shared/reads.bam",
+            "-O",
+            "tests/work/overlap-ownership/near_left_shared/original-controlled.vcf",
+            "--assembly-region-out",
+            "tests/work/overlap-ownership/near_left_shared/original-controlled.igv",
+            "--pair-hmm-results-file",
+            "tests/work/overlap-ownership/near_left_shared/original-controlled.pairs",
+            "--pair-hmm-implementation",
+            "EXACT",
+            "--pcr-indel-model",
+            "NONE",
+            "--kmer-size",
+            "15",
+            "--smith-waterman",
+            "JAVA",
+            "--native-pair-hmm-threads",
+            "1"
+          ],
+          "native_regions": [
+            [
+              4,
+              78
+            ],
+            [
+              104,
+              178
+            ]
+          ],
+          "original_regions": [
+            [
+              4,
+              78
+            ],
+            [
+              104,
+              178
+            ]
+          ],
+          "regions_equal": true,
+          "windows_equal": true,
+          "evidence": [
+            {
+              "native_window": [
+                21,
+                61
+              ],
+              "original_window": [
+                21,
+                61
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            },
+            {
+              "native_window": [
+                121,
+                161
+              ],
+              "original_window": [
+                121,
+                161
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            }
+          ],
+          "target_differences": [],
+          "records": 2,
+          "ownership": [
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                4,
+                78
+              ],
+              "position": 41,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                104,
+                178
+              ],
+              "position": 141,
+              "REF": "C",
+              "ALT": "G",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                4,
+                78
+              ],
+              "position": 41,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 1,
+              "owner_core": [
+                104,
+                178
+              ],
+              "position": 141,
+              "REF": "C",
+              "ALT": "G",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                4,
+                78
+              ],
+              "position": 41,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                104,
+                178
+              ],
+              "position": 141,
+              "REF": "C",
+              "ALT": "G",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                4,
+                78
+              ],
+              "position": 41,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                104,
+                178
+              ],
+              "position": 141,
+              "REF": "C",
+              "ALT": "G",
+              "foreign": false
+            }
+          ],
+          "shared_reads": 20,
+          "unique_final_positions": true,
+          "strict_pass": true
+        }
+      ]
+    },
+    {
+      "case": "near_right_shared",
+      "input_hashes": {
+        "reads.bam": "b538607c65ee2df1af9881c272c7b8173844f1602e2cd78d567c06ef6656a7a6",
+        "ref.fa": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+      },
+      "comparisons": [
+        {
+          "mode": "default",
+          "native_exit": 0,
+          "error": "",
+          "command": [
+            "java",
+            "-XX:-UsePerfData",
+            "-Xmx512m",
+            "-jar",
+            "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+            "HaplotypeCaller",
+            "-R",
+            "tests/work/overlap-ownership/near_right_shared/ref.fa",
+            "-I",
+            "tests/work/overlap-ownership/near_right_shared/reads.bam",
+            "-O",
+            "tests/work/overlap-ownership/near_right_shared/original-default.vcf",
+            "--assembly-region-out",
+            "tests/work/overlap-ownership/near_right_shared/original-default.igv",
+            "--pair-hmm-results-file",
+            "tests/work/overlap-ownership/near_right_shared/original-default.pairs"
+          ],
+          "native_regions": [
+            [
+              824,
+              898
+            ],
+            [
+              924,
+              998
+            ]
+          ],
+          "original_regions": [
+            [
+              824,
+              898
+            ],
+            [
+              924,
+              998
+            ]
+          ],
+          "regions_equal": true,
+          "windows_equal": true,
+          "evidence": [
+            {
+              "native_window": [
+                841,
+                881
+              ],
+              "original_window": [
+                841,
+                881
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            },
+            {
+              "native_window": [
+                941,
+                981
+              ],
+              "original_window": [
+                941,
+                981
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            }
+          ],
+          "target_differences": [],
+          "records": 2,
+          "ownership": [
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                824,
+                898
+              ],
+              "position": 861,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                924,
+                998
+              ],
+              "position": 961,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                824,
+                898
+              ],
+              "position": 861,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                924,
+                998
+              ],
+              "position": 961,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 5,
+              "owner_core": [
+                824,
+                898
+              ],
+              "position": 861,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 5,
+              "owner_core": [
+                924,
+                998
+              ],
+              "position": 961,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 5,
+              "owner_core": [
+                824,
+                898
+              ],
+              "position": 861,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 5,
+              "owner_core": [
+                924,
+                998
+              ],
+              "position": 961,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            }
+          ],
+          "shared_reads": 20,
+          "unique_final_positions": true,
+          "strict_pass": true
+        },
+        {
+          "mode": "controlled",
+          "native_exit": 0,
+          "error": "",
+          "command": [
+            "java",
+            "-XX:-UsePerfData",
+            "-Xmx512m",
+            "-jar",
+            "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+            "HaplotypeCaller",
+            "-R",
+            "tests/work/overlap-ownership/near_right_shared/ref.fa",
+            "-I",
+            "tests/work/overlap-ownership/near_right_shared/reads.bam",
+            "-O",
+            "tests/work/overlap-ownership/near_right_shared/original-controlled.vcf",
+            "--assembly-region-out",
+            "tests/work/overlap-ownership/near_right_shared/original-controlled.igv",
+            "--pair-hmm-results-file",
+            "tests/work/overlap-ownership/near_right_shared/original-controlled.pairs",
+            "--pair-hmm-implementation",
+            "EXACT",
+            "--pcr-indel-model",
+            "NONE",
+            "--kmer-size",
+            "15",
+            "--smith-waterman",
+            "JAVA",
+            "--native-pair-hmm-threads",
+            "1"
+          ],
+          "native_regions": [
+            [
+              824,
+              898
+            ],
+            [
+              924,
+              998
+            ]
+          ],
+          "original_regions": [
+            [
+              824,
+              898
+            ],
+            [
+              924,
+              998
+            ]
+          ],
+          "regions_equal": true,
+          "windows_equal": true,
+          "evidence": [
+            {
+              "native_window": [
+                841,
+                881
+              ],
+              "original_window": [
+                841,
+                881
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            },
+            {
+              "native_window": [
+                941,
+                981
+              ],
+              "original_window": [
+                941,
+                981
+              ],
+              "candidates_equal": true,
+              "prepared_read_multisets_equal": true,
+              "native_reads": 20,
+              "original_reads": 20
+            }
+          ],
+          "target_differences": [],
+          "records": 2,
+          "ownership": [
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                824,
+                898
+              ],
+              "position": 861,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                924,
+                998
+              ],
+              "position": 961,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                824,
+                898
+              ],
+              "position": 861,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 3,
+              "owner_core": [
+                924,
+                998
+              ],
+              "position": 961,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 5,
+              "owner_core": [
+                824,
+                898
+              ],
+              "position": 861,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 5,
+              "owner_core": [
+                924,
+                998
+              ],
+              "position": 961,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            },
+            {
+              "assembly_region_index": 5,
+              "owner_core": [
+                824,
+                898
+              ],
+              "position": 861,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": true
+            },
+            {
+              "assembly_region_index": 5,
+              "owner_core": [
+                924,
+                998
+              ],
+              "position": 961,
+              "REF": "A",
+              "ALT": "C",
+              "foreign": false
+            }
+          ],
+          "shared_reads": 20,
+          "unique_final_positions": true,
+          "strict_pass": true
+        }
+      ]
+    }
+  ],
+  "negative_checks": [
+    {
+      "case": "paired",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "error": "\nthread 'audit' (465) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "paired",
+      "model": "NONE",
+      "exit": 101,
+      "error": "\nthread 'audit' (467) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "partial_sites",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "error": "\nthread 'audit' (469) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"short or partial-site evidence unsupported\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "partial_sites",
+      "model": "NONE",
+      "exit": 101,
+      "error": "\nthread 'audit' (471) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"short or partial-site evidence unsupported\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "foreign_indel",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "error": "\nthread 'audit' (473) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"overlapping mixed/indel event ownership remains unsupported\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "foreign_indel",
+      "model": "NONE",
+      "exit": 101,
+      "error": "\nthread 'audit' (475) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"overlapping mixed/indel event ownership remains unsupported\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "foreign_indel",
+      "original_mode": "default",
+      "original_active_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          514,
+          588
+        ]
+      ],
+      "original_calls": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "344,0,345"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "551",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "387,0,387"
+          }
+        }
+      ],
+      "native_not_promoted": true
+    },
+    {
+      "case": "foreign_indel",
+      "original_mode": "controlled",
+      "original_active_cores": [
+        [
+          408,
+          493
+        ],
+        [
+          514,
+          588
+        ]
+      ],
+      "original_calls": [
+        {
+          "site": [
+            "chr1",
+            "450",
+            "A",
+            "AG"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "390,0,390"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "551",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "10,10",
+            "GQ": "99",
+            "PL": "388,0,388"
+          }
+        }
+      ],
+      "native_not_promoted": true
+    },
+    {
+      "case": "core_endpoint",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "error": "\nthread 'audit' (575) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"active core has no owned event\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "core_endpoint",
+      "model": "NONE",
+      "exit": 101,
+      "error": "\nthread 'audit' (577) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"active core has no owned event\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "core_endpoint",
+      "original_mode": "default",
+      "original_active_cores": [
+        [
+          963,
+          1000
+        ]
+      ],
+      "original_calls": [],
+      "native_not_promoted": true
+    },
+    {
+      "case": "core_endpoint",
+      "original_mode": "controlled",
+      "original_active_cores": [
+        [
+          963,
+          1000
+        ]
+      ],
+      "original_calls": [],
+      "native_not_promoted": true
+    },
+    {
+      "case": "repeat_shift",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "error": "\nthread 'audit' (671) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"normalization changes or obscures active-core ownership\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "model": "NONE",
+      "exit": 101,
+      "error": "\nthread 'audit' (673) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: \"normalization changes or obscures active-core ownership\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "repeat_shift",
+      "original_mode": "default",
+      "original_active_cores": [
+        [
+          407,
+          492
+        ]
+      ],
+      "original_calls": [],
+      "native_not_promoted": true
+    },
+    {
+      "case": "repeat_shift",
+      "original_mode": "controlled",
+      "original_active_cores": [
+        [
+          407,
+          492
+        ]
+      ],
+      "original_calls": [],
+      "native_not_promoted": true
+    },
+    {
+      "case": "late_crc",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "error": "\nthread 'audit' (765) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: Failure { code: 3, message: \"invalid BAM/BGZF data: corrupt gzip stream does not have a matching checksum\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_crc",
+      "model": "NONE",
+      "exit": 101,
+      "error": "\nthread 'audit' (767) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: Failure { code: 3, message: \"invalid BAM/BGZF data: corrupt gzip stream does not have a matching checksum\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_truncation",
+      "model": "CONSERVATIVE",
+      "exit": 101,
+      "error": "\nthread 'audit' (769) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: Failure { code: 3, message: \"invalid BAM/BGZF data: failed to fill whole buffer\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    },
+    {
+      "case": "late_truncation",
+      "model": "NONE",
+      "exit": 101,
+      "error": "\nthread 'audit' (771) panicked at tests/bam_ownership_audit.rs:584:30:\ncalled `Result::unwrap()` on an `Err` value: Failure { code: 3, message: \"invalid BAM/BGZF data: failed to fill whole buffer\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+      "no_output_or_trace": true
+    }
+  ],
+  "strict_gate_passed": true,
+  "original_intermediates_used_by_native": false
+}

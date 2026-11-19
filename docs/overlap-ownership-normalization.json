@@ -1,0 +1,12 @@
+{
+  "stage": 96,
+  "raw_CIGAR_insertion_anchor": 449,
+  "native_event": "chr1,399,399,T,TA",
+  "original_component_event": "chr1,399,399,T,TA",
+  "same_BAM_full_original_active_core": [
+    407,
+    492
+  ],
+  "normalized_start_outside_core": true,
+  "scope": "component normalization on the same synthetic read/reference span; full original negative-case output is recorded separately"
+}

@@ -1,0 +1,71 @@
+{
+  "stage": 96,
+  "root_cause": "discarding foreign SNPs projects several broad candidate paths to identical regional sequences; original trim merges these",
+  "first_observed_profile": {
+    "case": "shared_two_snps",
+    "input_hashes": {
+      "reads.bam": "51a8e13310f5bdf2f17ea457368de014382fdc84c46a1d022fc93c85e7f769f1",
+      "ref.fa": "3ae8621d30c7e3196b752517ab1980e65bf8d7121b14b7b43f3205e4a65f1a9b"
+    },
+    "comparisons": [
+      {
+        "mode": "default",
+        "native_exit": 101,
+        "error": "\nthread 'audit' (72) panicked at tests/bam_ownership_audit.rs:563:30:\ncalled `Result::unwrap()` on an `Err` value: \"candidate merge unsupported\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "command": [
+          "java",
+          "-XX:-UsePerfData",
+          "-Xmx512m",
+          "-jar",
+          "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+          "HaplotypeCaller",
+          "-R",
+          "tests/work/overlap-ownership/shared_two_snps/ref.fa",
+          "-I",
+          "tests/work/overlap-ownership/shared_two_snps/reads.bam",
+          "-O",
+          "tests/work/overlap-ownership/shared_two_snps/original-default.vcf",
+          "--assembly-region-out",
+          "tests/work/overlap-ownership/shared_two_snps/original-default.igv",
+          "--pair-hmm-results-file",
+          "tests/work/overlap-ownership/shared_two_snps/original-default.pairs"
+        ],
+        "strict_pass": false
+      },
+      {
+        "mode": "controlled",
+        "native_exit": 101,
+        "error": "\nthread 'audit' (74) panicked at tests/bam_ownership_audit.rs:563:30:\ncalled `Result::unwrap()` on an `Err` value: \"candidate merge unsupported\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+        "command": [
+          "java",
+          "-XX:-UsePerfData",
+          "-Xmx512m",
+          "-jar",
+          "upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+          "HaplotypeCaller",
+          "-R",
+          "tests/work/overlap-ownership/shared_two_snps/ref.fa",
+          "-I",
+          "tests/work/overlap-ownership/shared_two_snps/reads.bam",
+          "-O",
+          "tests/work/overlap-ownership/shared_two_snps/original-controlled.vcf",
+          "--assembly-region-out",
+          "tests/work/overlap-ownership/shared_two_snps/original-controlled.igv",
+          "--pair-hmm-results-file",
+          "tests/work/overlap-ownership/shared_two_snps/original-controlled.pairs",
+          "--pair-hmm-implementation",
+          "EXACT",
+          "--pcr-indel-model",
+          "NONE",
+          "--kmer-size",
+          "15",
+          "--smith-waterman",
+          "JAVA",
+          "--native-pair-hmm-threads",
+          "1"
+        ],
+        "strict_pass": false
+      }
+    ]
+  }
+}

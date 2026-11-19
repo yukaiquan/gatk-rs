@@ -1,3 +1,24 @@
+# Current status — Milestone 96 — 2026-11-19
+
+**This remains a bounded Rust compatibility project, not a complete GATK/HaplotypeCaller replacement. No public mixed calling command is enabled.** Production defaults and native BAI/CSI behavior are unchanged.
+
+The newest test-only path handles overlapping padded regions for independently assembled SNP candidates: shared reads may contribute to both cores, identical projected SNP haplotypes are deduplicated, and each site is emitted once by its core. Mixed/indel overlap, core-crossing events and normalization that changes ownership remain explicit refusals. Exact-endpoint and repeat-shift fixtures are negative evidence, not newly supported calling cases.
+
+| Stage | Current finding | Evidence |
+|---|---|---|
+| 96 | Bounded SNP overlap ownership and duplicate-free output; explicit endpoint/normalization restrictions | [Scope and results](OVERLAP-OWNERSHIP.md), [full-command comparisons](overlap-ownership-results.json), [exact calls](overlap-ownership-call-matrix.json), [verification](overlap-ownership-verification.json) |
+| 95 | Varied-span short-indel and nonoverlapping SNP+indel activity/attachment passes its bounded dual-configuration suite | [Scope](INDEL-ACTIVITY-ATTACHMENT.md), [verification](indel-activity-verification.json) |
+| 94 | Varied-span SNP reads, independent activity cores and repeated clipping pass the bounded suite | [Scope](ACTIVITY-ATTACHMENT.md), [verification](activity-attachment-verification.json) |
+| 93 | Event-aware post-assembly trimming resolves the two historical repeat-insertion PL differences | [Root-cause fix](EVENT-WINDOW.md), [verification](event-window-verification.json) |
+
+Latest regression evidence: [three preceding stages](overlap-ownership-prior-results.json). New source/license provenance: [pinned sources](overlap-ownership-source.json). The next gap is correct overlapping indel-bearing candidate ownership and reference-coordinate trimming; default admission must not be widened merely because component tests pass.
+
+## Historical snapshots below
+
+The following entries preserve what was known at each earlier milestone. In particular, **the milestone 91/92 two-PL failure is historical and was resolved by milestone 93 in the newer event-trimmed path**. Its old broad-window diagnostic still reproduces the failure intentionally. Old “gate blocked” statements and old publication SHAs are not the current status; use the current evidence links above. This distinction does not imply full caller compatibility.
+
+---
+
 # Milestone 92 — First numeric divergence traced to haplotype window length — 2026-11-19
 
 The two controlled repeat-insertion PL failures arise before marginalization/rounding. Native reference candidates span 281 bases, original candidates 173; the same insertion candidates are 282 vs 174. Both exact PairHMM implementations initialize with log10(1/haplotype_length). The measured raw score shift follows that length term (maximum residual 8.05e-16, not an acceptance tolerance). Identical native inputs produce exactly equal original/native raw, normalized, marginalized, GL and PL values. Original Java on the native window reproduces native PL; candidate/read reordering preserves integer results.
