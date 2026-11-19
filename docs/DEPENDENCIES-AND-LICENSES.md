@@ -204,3 +204,8 @@ No runtime dependency or external genomic dataset added. Pinned Apache-2.0 Java 
 ## Milestone 73: candidate events
 
 No runtime dependency or external genomic data added. Pinned Apache-2.0 EventMap, Event and Haplotype provenance is in candidate-events-source.json, alongside the existing alignment provenance. Original source/JAR stay ignored; project-authored Rust extraction, synthetic tests and original-method adapter retain existing license/notices.
+
+
+## Milestone 74: diploid genotyping foundation
+
+No runtime dependency or external genomic data added. Pinned GATK Apache-2.0 and HTSJDK MIT source hashes are in diploid-genotyping-source.json; existing Broad Institute license/notices are retained, including the HTSJDK 2012 MIT notice. Project-authored Rust, synthetic tests and original-method adapter do not redistribute original source/JAR.

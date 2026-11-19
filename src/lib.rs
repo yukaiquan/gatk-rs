@@ -7,6 +7,7 @@ pub mod assembly_paths;
 pub mod caller_quality;
 pub mod candidate_events;
 pub mod candidate_likelihoods;
+pub mod diploid_genotyping;
 pub mod haplotype_alignment;
 pub mod likelihood_postprocess;
 pub mod pairhmm;

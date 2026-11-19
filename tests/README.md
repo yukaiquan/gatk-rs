@@ -194,3 +194,8 @@ Run `python3 scripts/haplotype_alignment_differential.py`. It compares raw Java 
 ## Candidate events (milestone 73)
 
 Run `python3 scripts/candidate_events_differential.py` for original CigarUtils/EventMap comparisons, synthetic graph-to-event composition, candidate reconstruction, boundary anchoring and output protection. The zero-MNP-distance SNP/single-pure-indel domain and explicit original-omission divergence are documented in docs/CANDIDATE-EVENTS.md. These are candidate events, not genotypes or complete calls.
+
+
+## Diploid genotyping foundation (milestone 74)
+
+Run `python3 scripts/diploid_genotyping_differential.py`. It separately compares exact max marginalization, tolerant GL, exact PL and configured assignment, then composes original graph/events/EXACT PairHMM (with explicit postprocessing) for SNP and short indels. See docs/DIPLOID-GENOTYPING.md for bounds, rounding and no-call semantics, and the distinction from formal caller output.

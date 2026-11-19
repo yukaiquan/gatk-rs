@@ -109,3 +109,8 @@ The synthetic graph -> candidate -> reference CIGAR path is compared with the or
 ## Milestone 73: candidate event representation
 
 The bounded synthetic graph -> candidate -> CIGAR -> candidate-event path is now compared with original components. This supersedes the event-extraction gap only for SNPs and a single pure anchored short indel; unresolved boundaries are explicit errors. These events lack genotypes, likelihood marginalization, confidence and full BAM-to-call orchestration. See CANDIDATE-EVENTS.md; HaplotypeCaller remains unimplemented.
+
+
+## Milestone 74: bounded genotype likelihoods and assignment
+
+The synthetic candidate-event/EXACT-PairHMM path now reaches an independently verified isolated-site diploid result, with optional explicit fixed postprocessing. This supersedes the genotyping gap only for the documented biallelic fresh-genotype assignment domain. Full read qualification, overlapping/multiallelic sites, priors/confidence, annotations, formal VCF/gVCF and complete user calling workflows remain missing. See DIPLOID-GENOTYPING.md.

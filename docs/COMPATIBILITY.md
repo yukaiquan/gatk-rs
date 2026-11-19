@@ -614,3 +614,8 @@ Fixed-score Java-style SOFTCLIP/INDEL alignment and a restricted padded caller C
 ## Candidate-event checkpoint (milestone 73)
 
 Supported full-span aligned candidates now yield separate SNPs (maxMnpDistance=0) or one anchored pure short indel, matching original EventMap coordinates and alleles. Leading indels and terminal insertions are explicitly rejected where original EventMap omits them; no reference call is inferred. Candidate identities/order are retained without merging. Genotyping, confidence, complex events and full calling remain absent; see CANDIDATE-EVENTS.md. No upstream command classification changes.
+
+
+## Diploid genotyping checkpoint (milestone 74)
+
+One isolated biallelic event can now combine candidate/read likelihoods via original-style maximum marginalization, quantized diploid GL, HTSJDK PL and explicit USE_PLS_TO_ASSIGN semantics. The boundary contract, no-evidence behavior and low-confidence reference no-call gate are documented in DIPLOID-GENOTYPING.md. Multiple sites/alternate alleles, priors, GQ/QUAL, formal VCF and full caller genotyping remain unsupported. No command status changes.

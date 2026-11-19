@@ -1,0 +1,25 @@
+{
+  "source_sha256": "989ae3545f124b7246cff6822e10ed1f00c6be857176b0f94f288e047acfe0f4",
+  "unit_tests": 80,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "Single isolated biallelic diploid foundation, original matrix/PL/assignment plus original component composition; targeted event/postprocessing regression, not full caller",
+  "results": [
+    {
+      "runner": "diploid_genotyping_differential",
+      "exit": 0,
+      "sha256": "29c7aa034ff110ddd0c6367e6f5e438190fa43d6532128d9d9b721e6892447f2"
+    },
+    {
+      "runner": "candidate_events_differential",
+      "exit": 0,
+      "sha256": "763d8a3779c14a5507d732b1d2de6f9027a7cc771c827c377dd43b1063ce16b6"
+    },
+    {
+      "runner": "likelihood_postprocess_differential",
+      "exit": 0,
+      "sha256": "58a23c85d33d31d71bc3f0ef4240fdbeaa4351e530969941da8ab49ae4af6fb2"
+    }
+  ]
+}

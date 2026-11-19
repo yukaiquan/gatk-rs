@@ -33,3 +33,6 @@ Results and frozen hashes/checks are in candidate-events-results.json and candid
 ## Sources and licenses
 
 Pinned Apache-2.0 EventMap, Event and Haplotype source URLs/hashes are recorded in candidate-events-source.json; the alignment dependency retains haplotype-alignment-source.json. Existing original license/notices are retained. New Rust code, synthetic fixtures and thin original-method adapter are authored for this project. No runtime dependency, original source/JAR or external genomic dataset is added to version control.
+
+
+Milestone 74 adds a downstream [single-site diploid foundation](DIPLOID-GENOTYPING.md). The event-extraction API itself remains genotype-free; the separate bridge supports only the documented isolated biallelic case and is not a complete caller.

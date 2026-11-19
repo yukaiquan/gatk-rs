@@ -1,3 +1,15 @@
+# Milestone 74 — Single-site diploid likelihoods, PL and assignment — 2026-11-19
+
+Connected the restricted candidate-event and haplotype/read likelihood foundations for one isolated biallelic site. Maximum haplotype-to-allele marginalization, original quantized heterozygous GL summation, HTSJDK PL rounding/saturation and explicit USE_PLS_TO_ASSIGN behavior are independently verified. The assignment contract uses a fresh unannotated original no-call genotype and retains the original low-confidence reference no-call gate; it does not add population priors or claim complete caller assignment.
+
+910 synthetic matrix profiles match marginalized likelihoods, PLs and GT exactly; maximum GL absolute error is 1.43e-14. Half-integer PL boundaries, tied/near-tied GL, saturation, zero evidence and one-sided zero probability are covered. Fifteen original graph/event/EXACT PairHMM/genotype compositions cover SNP, insertion and deletion evidence; six additional original fixed-postprocessing flows include all evidence filtered away. Ten invalid matrix batches and two invalid site profiles preserve stdout; targeted unit tests assert the multiple-site/multiple-ALT rejection reason. Prior 2,208 event profiles and 557 likelihood-postprocessing profiles pass, with all 80 unit tests, formatting, strict Clippy and release build. See diploid-genotyping-results.json and diploid-genotyping-verification.json.
+
+The library returns candidate event identity, allele labels, marginalized likelihoods, three GL/PL values and a bounded diploid assignment. Multiple sites/alternate alleles, complex/overlapping events, general read overlap qualification, priors/posteriors, GQ/QUAL, annotations, formal VCF/gVCF output and full HaplotypeCaller remain missing. No new upstream command is counted; graph ranking limitations and BAI/CSI scope remain unchanged. See DIPLOID-GENOTYPING.md.
+
+Only deterministic synthetic inputs used; no runtime dependency added. Pinned GATK Apache-2.0 and HTSJDK MIT provenance and original notices retained. Private main checked at 4506f59; publication preserves remote ancestry and exact local tree through an expected-head fast-forward update without force.
+
+---
+
 # Milestone 73 — Anchored candidate events and coordinates — 2026-11-19
 
 Connected verified haplotype CIGARs to candidate-event extraction with one-based inclusive coordinates and REF/ALT. Separate SNPs (maxMnpDistance=0), including adjacent substitutions, and one pure anchored short indel are supported. Assembly candidate identities/order and per-candidate event lists are retained; any unsupported candidate fails the whole result. This representation contains no genotype, quality or confidence and is not a complete call or VCF output.

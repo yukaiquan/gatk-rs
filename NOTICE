@@ -59,3 +59,6 @@ Haplotype/reference alignment research references pinned Apache-2.0 GATK sources
 
 
 Candidate-event extraction research references pinned Apache-2.0 GATK sources recorded in docs/candidate-events-source.json and the existing alignment sources. New Rust code, synthetic fixtures and the thin original-method adapter are authored for this project; existing original license and notices remain retained. No original Java implementation is linked into Rust.
+
+
+Diploid genotype marginalization/GL/PL/assignment research references pinned Apache-2.0 GATK and MIT HTSJDK sources in docs/diploid-genotyping-source.json. Existing Broad Institute notices remain retained, including the HTSJDK 2012 MIT header at docs/third-party-notices/HTSJDK-5.0.0-AbstractVCFCodec-LICENSE.txt. New Rust code, synthetic tests and thin original-method adapter are authored for this project; no Java implementation is linked into Rust.
