@@ -1,3 +1,15 @@
+# Milestone 65 — HQ-soft-clip activity propagation — 2026-11-19 (Asia/Singapore)
+
+Added numeric HIGH_QUALITY_SOFT_CLIPS state handling alongside ordinary activity states. Extents truncate toward zero, cap at the base propagation distance plus selected filter radius and clip to contig bounds. The pinned band-pass implementation repeats Gaussian kernels at the original locus for each derived state; Rust reproduces this exact behavior without re-centering, multiplication shortcuts or probability clamping. Results feed the existing forced-region geometry stage.
+
+378 direct original-JAR profiles pass with exactly matching parsed numeric arrays in this corpus and exact radii/lengths/flags/core/padded regions. Outputs above one (up to 61 in these tests) are preserved. Ten invalid metadata/work/no-partial-output cases pass. Coverage includes fractional and zero extents, saturation by propagation/radius, contig edges, mixed states, zeros and seeded inputs. Inputs are supplied synthetic states, not activity/HQ evidence inferred from reads.
+
+All 57 unit tests, formatting, strict Clippy and release build pass. Existing 369 ordinary-state and 939 forced-region profiles are rerun because accumulation is shared; frozen source and runner hashes are in activity-hq-verification.json. No full-command audit is claimed. Apache-2.0 provenance and notices are retained, no dependency or genomic dataset added. See ACTIVITY-HQ.md for exact numeric semantics and bounds.
+
+Private remote was confirmed at 378576b before implementation. Publication preserves ancestry, verifies tree identity and uses expected-head fast-forward updates without force. Streaming readiness, incremental pops, BAM-derived activity/HQ metadata, region read/reference attachment, local assembly and genotyping remain missing. This stage does not expose HaplotypeCaller or claim end-to-end BAM-to-activity compatibility.
+
+---
+
 # Milestone 64 — Forced activity-region partitioning and padding — 2026-11-19 (Asia/Singapore)
 
 Connected the ordinary-state activity smoother to bounded forced region completion. Excess smoothing tail is removed; strict threshold runs are split at transitions/maximum sizes, long active runs use the pinned local-minimum/tie rules, and padding is clipped to contig boundaries. Output is nonmutating batch region geometry, not a streaming profile or assembled/called variants.

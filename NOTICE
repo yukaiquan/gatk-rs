@@ -33,3 +33,5 @@ Terminal read-clipping research uses pinned Apache-2.0 GATK sources in docs/read
 Ordinary activity-probability filtering research targets pinned Apache-2.0 GATK sources listed in docs/activity-source.json. The Rust implementation, synthetic profiles and direct-original-JAR test adapter are independently authored; original notices remain retained.
 
 Forced activity-region partitioning/padding research uses pinned Apache-2.0 GATK sources in docs/activity-regions-source.json. Rust, synthetic profiles and original-JAR adapter are independently authored; original notices remain retained.
+
+HQ-soft-clip activity propagation references pinned Apache-2.0 GATK sources in docs/activity-hq-source.json. Rust, synthetic state inputs and the original-JAR adapter are independently authored; original notices remain retained.

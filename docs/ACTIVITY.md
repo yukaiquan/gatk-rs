@@ -37,3 +37,7 @@ Pinned Apache-2.0 GATK ActivityProfile, ActivityProfileState, BandPassActivityPr
 ## Forced region checkpoint (milestone 64)
 
 The separate `activity_regions` module now consumes this profile after input ends: it trims the excess right tail, partitions active/inactive runs with pinned local-minimum cuts and clips padding to the contig. See ACTIVITY-REGIONS.md. The smoothing API itself still returns unflushed probabilities; streaming readiness and HIGH_QUALITY_SOFT_CLIPS propagation remain absent.
+
+## HQ activity checkpoint (milestone 65)
+
+The separate `smooth_hq_states` entry point now handles supplied numeric HQ-soft-clip metadata, including original repeated-center kernel accumulation. Ordinary calls keep Type.NONE behavior. See ACTIVITY-HQ.md for truncation, bounds and compatibility details; metadata inference and streaming readiness remain absent.

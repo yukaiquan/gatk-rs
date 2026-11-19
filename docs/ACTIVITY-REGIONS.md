@@ -35,3 +35,7 @@ The Java adapter directly invokes the original BandPassActivityProfile and origi
 All 56 unit tests, formatting, strict Clippy and release builds pass. Existing 369-profile smoothing and 628-read clipping/capping/PairHMM integration differentials are rerun; source and runner hashes are in `activity-regions-verification.json`. This is targeted regression, not a new full-command audit. Existing binary command source is unchanged.
 
 Apache-2.0 source provenance is recorded in `activity-regions-source.json` (ActivityProfile and AssemblyRegion), with earlier smoothing provenance retained separately. Rust code, synthetic cases and test adapter are independently authored. No Cargo dependency was added; original Java implementations/JAR, generated adapter classes and test working data remain ignored. Existing upstream licenses and notices are retained.
+
+## HQ activity checkpoint (milestone 65)
+
+The HQ-aware activity smoother can now feed this existing forced-region API. It preserves the pinned repeated-center kernel behavior and may produce values above one. See ACTIVITY-HQ.md. Streaming readiness and read-derived activity/HQ metadata are still not implemented.

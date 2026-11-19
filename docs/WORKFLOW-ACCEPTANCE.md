@@ -65,3 +65,7 @@ Milestone 63 adds an independently verified ordinary activity-probability smooth
 ## Forced region checkpoint (milestone 64)
 
 Milestone 64 connects ordinary-state smoothing to forced final region partitioning and padding. Synthetic direct-JAR tests establish exact region geometry and flags, including long active runs and contig edges. Input activity inference, streaming readiness, HQ-soft-clip propagation, region/read/reference attachment and complete assembly/calling remain missing.
+
+## HQ activity checkpoint (milestone 65)
+
+Milestone 65 supplies HQ-soft-clip metadata propagation through smoothing and forced region geometry, using synthetic numeric states and original-runtime comparisons. It does not derive activity or HQ extents from reads and therefore does not yet establish BAM-to-activity end-to-end compatibility. Streaming readiness, read/reference attachment, assembly and genotyping remain missing.

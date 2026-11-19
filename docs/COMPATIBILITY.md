@@ -570,3 +570,7 @@ The `activity` library now filters contiguous ordinary (Type.NONE) activity prob
 ## Forced region checkpoint (milestone 64)
 
 The `activity_regions` library now implements bounded forced completion for finalized contiguous single-contig probabilities, with strict threshold classification, maximum-size/local-minimum cuts, tail trimming and contig-clipped padding. Coordinates/flags match original forced-region extraction in the documented suite. Streaming readiness, HQ-soft-clip propagation, read attachment, assembly and genotyping remain unsupported. See ACTIVITY-REGIONS.md; no public GATK command is added.
+
+## HQ activity checkpoint (milestone 65)
+
+Supplied ordinary and numeric HIGH_QUALITY_SOFT_CLIPS states now share a bounded original-compatible band-pass implementation. Extents truncate, cap at base propagation plus selected radius and clip to contig boundaries; kernels repeat at the original center exactly as pinned GATK does. No probability clamping. Forced-region integration is tested; raw metadata inference and streaming readiness remain unsupported. See ACTIVITY-HQ.md.

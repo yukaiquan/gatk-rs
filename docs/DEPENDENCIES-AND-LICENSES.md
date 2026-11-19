@@ -160,3 +160,7 @@ No dependency added. Pinned Apache-2.0 activity profile and MathUtils source ref
 ## Forced region checkpoint (milestone 64)
 
 No dependency change. Pinned Apache-2.0 ActivityProfile and AssemblyRegion references/hashes are in activity-regions-source.json; prior smoothing provenance and original notices remain retained. Rust, synthetic profiles and direct-JAR adapter are independently authored. No upstream implementation or new genomic dataset is redistributed.
+
+## HQ activity checkpoint (milestone 65)
+
+No new dependency or genomic dataset. Existing Apache-2.0 ActivityProfile/State/BandPass sources are reused with hashes in activity-hq-source.json. Independent Rust and direct-JAR adapters preserve the observed repeated-center behavior; original license/notices remain retained.

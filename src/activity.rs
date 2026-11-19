@@ -1,5 +1,5 @@
-//! Batch Gaussian smoothing for GATK BandPassActivityProfile Type.NONE states.
-//! No raw activity inference, HQ-soft-clip propagation or assembly-region splitting.
+//! Batch Gaussian smoothing for GATK ordinary and HQ-soft-clip activity states.
+//! No raw activity inference or streaming readiness; forced regions are a separate module.
 #[derive(Clone, Copy)]
 pub struct BandPass {
     pub max_radius: usize,
@@ -51,6 +51,44 @@ pub fn smooth_none_states(
     probabilities: &[f64],
     config: BandPass,
 ) -> Result<ActivityProfile, &'static str> {
+    smooth_states(start, contig_len, probabilities, config, None)
+}
+/// Adds pinned GATK HIGH_QUALITY_SOFT_CLIPS handling. None means an ordinary
+/// state; Some(n) supplies an finite nonnegative HQ-clip extent (fractional values truncate), not a read-derived estimate.
+/// The pinned band-pass implementation repeats kernels at the original locus.
+/// Outputs may exceed one and are intentionally not clamped.
+pub fn smooth_hq_states(
+    start: u32,
+    contig_len: u32,
+    probabilities: &[f64],
+    clips: &[Option<f64>],
+    max_propagation: usize,
+    config: BandPass,
+) -> Result<ActivityProfile, &'static str> {
+    if clips.len() != probabilities.len()
+        || max_propagation > 1000
+        || clips
+            .iter()
+            .flatten()
+            .any(|&n| !n.is_finite() || n < 0.0 || n > f64::from(i32::MAX))
+    {
+        return Err("invalid HQ metadata or propagation bound");
+    }
+    smooth_states(
+        start,
+        contig_len,
+        probabilities,
+        config,
+        Some((clips, max_propagation)),
+    )
+}
+fn smooth_states(
+    start: u32,
+    contig_len: u32,
+    probabilities: &[f64],
+    config: BandPass,
+    hq: Option<(&[Option<f64>], usize)>,
+) -> Result<ActivityProfile, &'static str> {
     if probabilities.is_empty() || probabilities.len() > 100000 {
         return Err("activity input length must be 1..100000");
     }
@@ -86,6 +124,23 @@ pub fn smooth_none_states(
         }
     }
     let weights = kernel(radius, config.sigma);
+    let mut repetitions = vec![1usize; probabilities.len()];
+    let mut work = 0usize;
+    for (i, count) in repetitions.iter_mut().enumerate() {
+        if let Some((clips, maximum)) = hq
+            && let Some(extent) = clips[i]
+        {
+            let distance = (extent as usize).min(maximum + radius);
+            let position = u64::from(start) + i as u64;
+            *count = 1
+                + distance.min((position - 1) as usize)
+                + distance.min((u64::from(contig_len) - position) as usize);
+        }
+        work = work.saturating_add(count.saturating_mul(2 * radius + 1));
+        if work > 20_000_000 {
+            return Err("HQ propagation work budget exceeded");
+        }
+    }
     let capacity = (contig_len - start + 1) as usize;
     let length = probabilities
         .iter()
@@ -96,8 +151,10 @@ pub fn smooth_none_states(
     let mut values = vec![0.0; length];
     for (i, &p) in probabilities.iter().enumerate() {
         if p > 0.0 {
-            for j in i.saturating_sub(radius)..=(i + radius).min(capacity - 1) {
-                values[j] += p * weights[j + radius - i];
+            for _ in 0..repetitions[i] {
+                for j in i.saturating_sub(radius)..=(i + radius).min(capacity - 1) {
+                    values[j] += p * weights[j + radius - i];
+                }
             }
         }
     }
@@ -117,6 +174,44 @@ pub fn smooth_none_states(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn hq_repeats_original_locus_without_clamping() {
+        assert!(
+            smooth_hq_states(
+                1,
+                10000,
+                &[0.5; 500],
+                &[Some(1000.0); 500],
+                1000,
+                BandPass::default()
+            )
+            .is_err()
+        );
+        let c = BandPass {
+            max_radius: 0,
+            ..BandPass::default()
+        };
+        assert_eq!(
+            smooth_hq_states(5, 20, &[0.5], &[Some(2.9)], 2, c)
+                .unwrap()
+                .probabilities,
+            [2.5]
+        );
+        assert_eq!(
+            smooth_hq_states(1, 20, &[0.5], &[Some(2.9)], 2, c)
+                .unwrap()
+                .probabilities,
+            [1.5]
+        );
+        assert_eq!(
+            smooth_hq_states(5, 20, &[0.0], &[Some(2.9)], 2, c)
+                .unwrap()
+                .probabilities,
+            [0.0]
+        );
+        assert!(smooth_hq_states(5, 20, &[0.5], &[], 2, c).is_err());
+        assert!(smooth_hq_states(5, 20, &[0.5], &[Some(2.9)], 1001, c).is_err());
+    }
     #[test]
     fn identity_strict_threshold_and_no_zero_tail() {
         let p = [0.0, 0.002, 1.0, 0.0];

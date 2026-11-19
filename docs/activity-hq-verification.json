@@ -1,0 +1,25 @@
+{
+  "source_sha256": "b388f8355687a783057ed41aaea97773211c3fa471748eafab7fc8a1088fbdc4",
+  "unit_tests": 57,
+  "fmt": true,
+  "clippy": true,
+  "release_build": true,
+  "scope": "HQ propagation, ordinary activity and forced-region differentials; not a full-command audit",
+  "results": [
+    {
+      "runner": "activity_hq_differential",
+      "exit": 0,
+      "sha256": "a84b07ba42132d27dcca62f6a293056d45e8b1007ec5e4a6b52873f91188e248"
+    },
+    {
+      "runner": "activity_differential",
+      "exit": 0,
+      "sha256": "16fa382ab55f194a0091f1af740a9fd5f8750b7c281f78e410902780b4198993"
+    },
+    {
+      "runner": "activity_regions_differential",
+      "exit": 0,
+      "sha256": "ffac7ca92d25a51593b5305e5eefe237a77ff7dc932009ae87ac5812389ee283"
+    }
+  ]
+}
