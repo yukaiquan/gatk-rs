@@ -83,3 +83,9 @@ General gate 4 remains blocked: shared indels, multiple shared loci, events with
 **Promotion remains blocked; no new entry is enabled.** [The gate-by-gate user milestone assessment](EXPERIMENTAL-CALLER-MILESTONE.md) identifies the common-flow extraction and actual executable acceptance work. The [I/O witness](caller-entry-gate-audit.json) demonstrates that the current ignored-test wrapper can leave a trace after VCF write failure: gate 5 is not satisfied by input-validation refusal tests.
 
 The fallback shared-indel test option admits one unshifted one-base insertion/deletion outside every nonowner active padded span. Joint/separate scan/BAI/CSI comparisons include actual original clipping/candidate/read evidence. [Scope](SHARED-INDEL.md). This does not clear the combined experimental-command gates. Default behavior and public commands remain unchanged.
+
+## Milestone 106 update: ordinary output failure rollback
+
+The current ownership test entry stages both complete byte strings and uses a reusable Unix no-clobber writer. Existing paths are preserved; ordinary write/publication failures are rolled back when cleanup remains available. The milestone-105 partial-trace witness is fixed for this entry. [Contract, evidence and limitations](OUTPUT-PUBLICATION.md).
+
+Gate 5 is **partially addressed, not a crash-atomic two-file transaction**. Different-parent/cross-filesystem pairs are rejected. Process termination and obstructed cleanup may leave artifacts and require an explicit future recovery/output design. Prefer one primary VCF commit with diagnostics independent, or one appropriately atomically published directory bundle. No experimental entry is enabled; the common calling flow and other gates remain blocked.

@@ -13,6 +13,7 @@ pub mod fragment_quality;
 pub mod haplotype_alignment;
 pub mod likelihood_postprocess;
 pub mod multi_site;
+pub mod output_pair;
 pub mod pairhmm;
 pub mod pcr_error;
 pub mod read_clipping;

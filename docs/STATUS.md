@@ -1,4 +1,12 @@
-# Current status — Milestone 105 — 2026-11-19
+# Current status — Milestone 106 — 2026-11-20
+
+**No experimental caller entry is released.** This stage fixes output failures in the existing ownership test entry without changing calling algorithms or model defaults.
+
+Both completed outputs are staged, synchronized and published without replacing existing entries. Normal errors roll back this attempt's files when cleanup remains possible. The original VCF-directory/partial-trace witness is fixed. Two files are not a crash-atomic transaction; termination, concurrent replacement and cleanup failure limits are documented. Different-parent pairs are explicitly unsupported.
+
+Evidence: [output contract and tests](OUTPUT-PUBLICATION.md), [actual caller scenarios](output-publication-results.json), [historical regression](output-publication-regression.json), [verification](output-publication-verification.json). See [user milestone](EXPERIMENTAL-CALLER-MILESTONE.md) and [release gates](CALLER-RELEASE-GATES.md). The milestone-105 I/O report below is historical.
+
+# Milestone 105 snapshot — 2026-11-19
 
 **No experimental caller entry is released.** The existing release gates remain in force. The [user-milestone assessment](EXPERIMENTAL-CALLER-MILESTONE.md) maps current runnable utilities/examples/tests to concrete blockers, including test-only orchestration and reproduced nontransactional trace/VCF writes.
 

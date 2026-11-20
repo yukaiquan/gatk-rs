@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce entry blockers on owned scratch artifacts; never exercise user files."""
+"""Historical milestone-105 witness (b485a32); use output_publication_audit.py on current HEAD."""
 import pathlib,subprocess,json,os,hashlib
 R=pathlib.Path(__file__).resolve().parents[1];W=R/'tests/work/caller-entry-gates';W.mkdir(exist_ok=True)
 b=subprocess.check_output([R/'scripts/cargo-local','test','--release','--locked','--test','bam_ownership_audit','--no-run','--message-format=json'],cwd=R,text=True)

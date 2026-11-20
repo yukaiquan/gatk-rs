@@ -938,6 +938,11 @@ fn run() -> Result<(String, String), Box<dyn std::error::Error>> {
 #[ignore = "input-driven independent activity attachment audit"]
 fn audit() {
     let (vcf, trace) = run().unwrap();
-    std::fs::write(std::env::var("GATK_RS_OWNERSHIP_TRACE").unwrap(), trace).unwrap();
-    std::fs::write(std::env::var("GATK_RS_OWNERSHIP_OUTPUT").unwrap(), vcf).unwrap();
+    let output = std::env::var("GATK_RS_OWNERSHIP_OUTPUT").unwrap();
+    let diagnostic = std::env::var("GATK_RS_OWNERSHIP_TRACE").unwrap();
+    gatk_rust::output_pair::write_new_pair(
+        (Path::new(&output), vcf.as_bytes()),
+        (Path::new(&diagnostic), trace.as_bytes()),
+    )
+    .unwrap();
 }

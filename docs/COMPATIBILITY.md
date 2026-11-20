@@ -725,3 +725,7 @@ One shared SNP locus is admitted under an explicit ignored-test option only when
 ### Milestone 105: shared one-base indel and caller-entry reassessment
 
 A separate ignored-test option validates uniquely owned, unshifted shared one-base insertions/deletions and pre-assembly removal from nonowner padding. [Evidence and limits](SHARED-INDEL.md). The [user milestone](EXPERIMENTAL-CALLER-MILESTONE.md) remains blocked, including an actual trace/VCF I/O atomicity failure. This is not a new public command or a generally usable caller.
+
+### Milestone 106: output safety in the ownership test entry
+
+The test entry now uses a same-parent, no-clobber staged writer with ordinary-error rollback. This changes unsafe overwrite behavior into explicit refusal. It fixes the earlier partial-trace I/O witness without changing numerical calling results or public tools. [Limits](OUTPUT-PUBLICATION.md) distinguish normal rollback from crash/concurrency/cleanup-failure guarantees. No caller command is added.

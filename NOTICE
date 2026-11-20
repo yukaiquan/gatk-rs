@@ -159,3 +159,8 @@ region sharing and hard-clipping semantics, reusing existing Rust components.
 Broad Institute Apache-2.0 and existing BAI/CSI/pysam attribution retained;
 see docs/shared-indel-source.json. No new runtime dependency or upstream
 source/binary redistribution.
+
+Milestone 106: output_pair and its failure/publication tests are original project
+code using standard libraries and existing synthetic fixture helpers. No new
+runtime dependency or third-party source is added. Existing upstream and
+component attribution remains unchanged.
