@@ -1,4 +1,10 @@
-# Current status — Milestone 110 — 2026-11-22
+# Current status — Milestone 111 — 2026-11-22
+
+**An isolated developer example can run independently; no public caller CLI is registered or released.** `bounded_caller_dev` invokes the shared API with five explicit parameters, one quiet contiguous interval and one new ordinary VCF. Native BAI/CSI, synthetic variant/reference cases and strict format/output refusals are validated without Java at runtime. Algorithms, defaults, reference formats and M5 remain unchanged.
+
+[Build, frozen contract and limitations](DEVELOPER-ENTRY.md), [acceptance](developer-entry-results.json), [regressions](developer-entry-regression.json). All existing release gates remain in force.
+
+# Milestone 110 snapshot — 2026-11-22
 
 **Validation only; no caller CLI enabled.** Fifteen synthetic resource cases ran against two clean builds of the same shared API. Accepted boundary fixtures reproduce identical output; over-limit input is explicitly rejected without output. Native BAI and CSI record limits are both covered. No runtime budgets, defaults, reference formats or M5 behavior changed.
 

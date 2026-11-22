@@ -26,6 +26,22 @@ pub fn write_new_pair(first: (&Path, &[u8]), second: (&Path, &[u8])) -> io::Resu
     }
 }
 
+/// Publish one complete file with the same no-clobber and rollback contract.
+pub fn write_new_file(path: &Path, data: &[u8]) -> io::Result<()> {
+    #[cfg(unix)]
+    {
+        unix::publish_many(&[(path, data)], &mut |_, _| Ok(()))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = (path, data);
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "publication requires Unix",
+        ))
+    }
+}
+
 #[cfg(unix)]
 mod unix {
     use std::os::unix::{
@@ -197,14 +213,23 @@ mod unix {
         second: (&Path, &[u8]),
         check: &mut impl FnMut(Step, &Path) -> io::Result<()>,
     ) -> io::Result<()> {
-        let outputs = [destination(first.0)?, destination(second.0)?];
-        if outputs[0] == outputs[1] {
+        if destination(first.0)? == destination(second.0)? {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
                 "outputs resolve to the same path",
             ));
         }
-        if outputs[0].parent() != outputs[1].parent() {
+        publish_many(&[first, second], check)
+    }
+    pub(super) fn publish_many(
+        items: &[(&Path, &[u8])],
+        check: &mut impl FnMut(Step, &Path) -> io::Result<()>,
+    ) -> io::Result<()> {
+        let outputs: Vec<_> = items
+            .iter()
+            .map(|(p, _)| destination(p))
+            .collect::<io::Result<_>>()?;
+        if outputs.iter().any(|p| p.parent() != outputs[0].parent()) {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
                 "outputs require the same canonical parent directory",
@@ -216,7 +241,7 @@ mod unix {
         let parent = outputs[0].parent().unwrap();
         let mut attempt = Attempt::new(parent)?;
         let operation = (|| {
-            for (i, data) in [first.1, second.1].iter().enumerate() {
+            for (i, (_, data)) in items.iter().enumerate() {
                 let p = attempt.directory.join(i.to_string());
                 let mut file = OpenOptions::new()
                     .write(true)
@@ -302,6 +327,35 @@ mod unix {
             fn drop(&mut self) {
                 fs::remove_dir_all(&self.0).unwrap();
             }
+        }
+        #[test]
+        fn single_file_publication_and_failures() {
+            let s = Scratch::new();
+            let (a, _) = s.paths();
+            for fail in [
+                Step::PartialWrite(0),
+                Step::Synced(0),
+                Step::BeforeLink(0),
+                Step::Linked(0),
+                Step::BeforeCleanup,
+                Step::BeforeDirectorySync,
+            ] {
+                assert!(
+                    publish_many(&[(&a, b"vcf")], &mut |step, _| {
+                        if step == fail {
+                            Err(io::Error::other("injected"))
+                        } else {
+                            Ok(())
+                        }
+                    })
+                    .is_err()
+                );
+                assert!(s.names().is_empty());
+            }
+            super::super::write_new_file(&a, b"vcf").unwrap();
+            assert!(super::super::write_new_file(&a, b"replace").is_err());
+            assert_eq!(fs::read(&a).unwrap(), b"vcf");
+            assert_eq!(s.names(), ["calls.vcf"]);
         }
         #[test]
         fn success_exact_bytes_without_staging() {

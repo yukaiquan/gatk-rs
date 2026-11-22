@@ -1,0 +1,380 @@
+{
+  "stage": 111,
+  "clean_locked_offline_build": true,
+  "independent_runtime_empty_environment": true,
+  "checks": [
+    {
+      "case": "snp",
+      "index": "bai",
+      "access": "scan",
+      "records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "access": "indexed",
+      "records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "access": "scan",
+      "records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "access": "indexed",
+      "records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "mixed",
+      "index": "bai",
+      "access": "scan",
+      "records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "mixed",
+      "index": "bai",
+      "access": "indexed",
+      "records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "mixed",
+      "index": "csi",
+      "access": "scan",
+      "records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "mixed",
+      "index": "csi",
+      "access": "indexed",
+      "records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "reference",
+      "index": "bai",
+      "access": "scan",
+      "records": [],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "reference",
+      "index": "bai",
+      "access": "indexed",
+      "records": [],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "reference",
+      "index": "csi",
+      "access": "scan",
+      "records": [],
+      "fields_exact": true,
+      "empty_PATH": true
+    },
+    {
+      "case": "reference",
+      "index": "csi",
+      "access": "indexed",
+      "records": [],
+      "fields_exact": true,
+      "empty_PATH": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "compressed",
+      "exit": 2,
+      "reason": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported",
+      "unchanged": true
+    },
+    {
+      "case": "gdot",
+      "exit": 2,
+      "reason": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported",
+      "unchanged": true
+    },
+    {
+      "case": "gvcf",
+      "exit": 2,
+      "reason": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported",
+      "unchanged": true
+    },
+    {
+      "case": "gdotgz",
+      "exit": 2,
+      "reason": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported",
+      "unchanged": true
+    },
+    {
+      "case": "unknownformat",
+      "exit": 2,
+      "reason": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported",
+      "unchanged": true
+    },
+    {
+      "case": "erc",
+      "exit": 2,
+      "reason": "bounded_caller_dev: unknown, duplicate or missing argument; use --help",
+      "unchanged": true
+    },
+    {
+      "case": "unknown",
+      "exit": 2,
+      "reason": "bounded_caller_dev: unknown, duplicate or missing argument; use --help",
+      "unchanged": true
+    },
+    {
+      "case": "duplicate",
+      "exit": 2,
+      "reason": "bounded_caller_dev: unknown, duplicate or missing argument; use --help",
+      "unchanged": true
+    },
+    {
+      "case": "missing",
+      "exit": 2,
+      "reason": "bounded_caller_dev: unknown, duplicate or missing argument; use --help",
+      "unchanged": true
+    },
+    {
+      "case": "disconnected",
+      "exit": 2,
+      "reason": "bounded_caller_dev: exactly one explicit contiguous interval required",
+      "unchanged": true
+    },
+    {
+      "case": "existing",
+      "exit": 2,
+      "reason": "bounded_caller_dev: output already exists",
+      "unchanged": true
+    },
+    {
+      "case": "active_endpoint",
+      "exit": 2,
+      "reason": "bounded_caller_dev: quiet interval must contain every retained read completely",
+      "no_output": true
+    },
+    {
+      "case": "past_end",
+      "exit": 2,
+      "reason": "bounded_caller_dev: interval exceeds contig length",
+      "no_output": true
+    },
+    {
+      "case": "empty",
+      "exit": 2,
+      "reason": "bounded_caller_dev: quiet interval must contain every retained read completely",
+      "no_output": true
+    },
+    {
+      "case": "corrupt_bam",
+      "exit": 2,
+      "reason": "bounded_caller_dev: invalid BAM/BGZF data: failed to fill whole buffer",
+      "no_new_output": true
+    },
+    {
+      "case": "missing_fai",
+      "exit": 2,
+      "reason": "bounded_caller_dev: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/developer-entry-nbg77lyx/snp/ref.fa.fai: No such file or directory (os error 2)",
+      "no_new_output": true
+    },
+    {
+      "case": "missing_index",
+      "exit": 2,
+      "reason": "bounded_caller_dev: missing BAM BAI/CSI index",
+      "no_new_output": true
+    },
+    {
+      "case": "missing_parent",
+      "exit": 2,
+      "reason": "bounded_caller_dev: No such file or directory (os error 2)",
+      "no_new_output": true
+    },
+    {
+      "case": "directory",
+      "exit": 2,
+      "reason": "bounded_caller_dev: output already exists",
+      "no_new_output": true
+    },
+    {
+      "case": "dangling_symlink",
+      "exit": 2,
+      "reason": "bounded_caller_dev: output already exists",
+      "no_new_output": true
+    }
+  ],
+  "original_commands": 6,
+  "original_version": "4.7.0.0",
+  "public_CLI_registered": false
+}

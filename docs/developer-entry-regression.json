@@ -1,0 +1,18 @@
+{
+  "stage": 111,
+  "counts": {
+    "tests": {
+      "passed": 201,
+      "ignored": 6
+    },
+    "examples": {
+      "passed": 65,
+      "ignored": 0
+    }
+  },
+  "publication_scenarios": 13,
+  "old_publication_results_unchanged": true,
+  "clippy": true,
+  "fmt": true,
+  "full_historical_chain_rerun": false
+}
