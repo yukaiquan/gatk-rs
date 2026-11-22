@@ -164,3 +164,9 @@ Milestone 106: output_pair and its failure/publication tests are original projec
 code using standard libraries and existing synthetic fixture helpers. No new
 runtime dependency or third-party source is added. Existing upstream and
 component attribution remains unchanged.
+
+Milestone 107: the existing bounded caller orchestration and event ownership/window
+helpers were moved from test adapters into a shared Rust library API. Their existing
+upstream references, license records and limitations remain in docs. New typed
+configuration, adapter and synthetic verification code are original project work.
+No new third-party implementation, runtime dependency or dataset was added.

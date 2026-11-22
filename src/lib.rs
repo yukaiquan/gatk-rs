@@ -19,3 +19,15 @@ pub mod pcr_error;
 pub mod read_clipping;
 pub mod read_threading;
 pub mod region_calls;
+
+#[allow(dead_code)]
+mod bam;
+#[allow(dead_code)]
+mod bam_index;
+mod format_error;
+#[allow(dead_code)]
+mod interval;
+#[allow(dead_code)]
+mod reference;
+use format_error::Failure;
+pub mod bounded_caller;

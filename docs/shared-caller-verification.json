@@ -1,0 +1,173 @@
+{
+  "stage": 107,
+  "remote_baseline": "300e0bf963b80fd02ffe8ec3adc035ab1a3ef9d9",
+  "baseline": {
+    "remote_commit": "300e0bf963b80fd02ffe8ec3adc035ab1a3ef9d9",
+    "source_tree": "ff95a8a93572f7dac4d93a32ff5718ca4ac1fabc",
+    "executable_sha256": "b9295e2ccfe33ea209a8ee3d7500eecc1ffde8f95fce0a26a40cc1836a0aaebc",
+    "isolated_build": true,
+    "toolchain": "cargo 1.100.0 (3acc79c0c 2026-11-05)"
+  },
+  "shared_compute_api_verified": true,
+  "indexed_traversal_calling_rendering_tail_unchanged": true,
+  "helper_migration": [
+    {
+      "name": "event_ownership",
+      "original_sha256": "2a14b8aaae8e300391350125800657418b3433d6a0c31f2ce018734c882f0d37",
+      "current_sha256": "e9b0ff96fca6169b9078364f3cbdc66d946670b066bdfda63156a67b40e7a27a",
+      "only_crate_import_changed": true
+    },
+    {
+      "name": "event_window",
+      "original_sha256": "62324497a9ec1d1f37795e8d99a79125f25e0c8e5f964386cc8a28e8a76080f5",
+      "current_sha256": "a03cfcd3372541a400d02a21c48aa1004f3a78632f2981c21b209a9a1d5c7d47",
+      "only_crate_import_changed": true
+    }
+  ],
+  "library_environment_or_subprocess_dependency": false,
+  "public_main_unchanged": true,
+  "new_command_enabled": false,
+  "numerical_admission_not_expanded": true,
+  "rust_tests": {
+    "tests": {
+      "passed": 200,
+      "ignored": 6
+    },
+    "examples": {
+      "passed": 65,
+      "ignored": 0
+    }
+  },
+  "complete_original_commands": 6,
+  "new_scan_index_comparisons": 18,
+  "typed_profile_byte_comparisons": 7,
+  "new_refusal_comparisons": 6,
+  "legacy_output_scenarios": 13,
+  "historical_regression": {
+    "stage": 107,
+    "historical_regression": {
+      "stage": 106,
+      "preceding_stages": {
+        "stage": 105,
+        "preceding_stages": {
+          "stage": 104,
+          "preceding_stages": {
+            "stage": 103,
+            "preceding_stages": {
+              "stage": 102,
+              "preceding_stages": {
+                "stage": 101,
+                "preceding_stages": {
+                  "stage": 100,
+                  "preceding_stages": {
+                    "stage": 99,
+                    "stage98_complete_positive_commands": 6,
+                    "stage98_original_negative_commands": 6,
+                    "stage98_native_negative_checks": 14,
+                    "stage98_clipping_checks": 12,
+                    "stage98_component_clipping_checks": 24,
+                    "stage98_component_refusals": 8,
+                    "preceding_stages": {
+                      "stage": 98,
+                      "stage97_positive_commands": 6,
+                      "stage97_negative_original_commands": 10,
+                      "stage97_native_negative_checks": 18,
+                      "stage97_clipping_checks": 12,
+                      "stage97_activity_loci": 3000,
+                      "preceding_stages": {
+                        "stage": 97,
+                        "previous_stage96_positive_commands": 8,
+                        "previous_stage96_negative_original_commands": 6,
+                        "previous_stage96_native_negative_checks": 14,
+                        "previous_stage96_clipping_checks": 16,
+                        "previous_stage96_activity_loci": 4000,
+                        "preceding_three_stages": {
+                          "stage": 96,
+                          "prior_profiles": [
+                            26,
+                            8,
+                            9
+                          ],
+                          "complete_original_commands": 86,
+                          "prior_clipping_checks": 40,
+                          "prior93_direct_trimmer_cases": 34,
+                          "prior93_window_trace_commands": 6,
+                          "prior93_corruption_guards": 2,
+                          "all_positive_fields_and_admissions_unchanged": true,
+                          "all_negative_refusals_and_output_protection_unchanged": true,
+                          "historical_reports_restored": true
+                        },
+                        "all_comparisons_unchanged": true,
+                        "historical_reports_restored": true
+                      },
+                      "all_comparisons_unchanged": true,
+                      "historical_reports_restored": true
+                    },
+                    "all_comparisons_unchanged": true,
+                    "historical_reports_restored": true
+                  },
+                  "stage99_complete_comparisons": 36,
+                  "stage99_partial_observations": 8,
+                  "stage99_index_refusals": 20,
+                  "all_comparisons_unchanged": true,
+                  "historical_reports_restored": true
+                },
+                "stage100_complete_comparisons": 48,
+                "stage100_interval_observations": 8,
+                "stage100_refusals": 72,
+                "all_comparisons_unchanged": true,
+                "historical_reports_restored": true
+              },
+              "stage101_complete_comparisons": 28,
+              "stage101_refusals": 50,
+              "all_comparisons_unchanged": true,
+              "historical_reports_restored": true
+            },
+            "stage102_complete_comparisons": 56,
+            "stage102_refusals": 60,
+            "all_comparisons_unchanged": true,
+            "historical_reports_restored": true
+          },
+          "stage103_complete_comparisons": 44,
+          "stage103_refusals": 50,
+          "all_comparisons_unchanged": true,
+          "historical_reports_restored": true
+        },
+        "stage104_complete_comparisons": 44,
+        "stage104_refusals": 76,
+        "all_comparisons_unchanged": true,
+        "historical_reports_restored": true
+      },
+      "stage105_complete_comparisons": 48,
+      "stage105_refusals": 86,
+      "all_comparisons_unchanged": true,
+      "historical_reports_restored": true
+    },
+    "actual_output_scenarios": 13,
+    "normal_failure_rollback_verified": true,
+    "historical_reports_restored": true
+  },
+  "remaining_gates": "Common research API extracted; accepted user entry, final contract, general intervals/empty domains, scale/resource and entry I/O gates remain incomplete.",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "source_license": "Existing project code moved/reused with original source/license records retained; no new third-party source or runtime dependency.",
+  "sha256": {
+    "NOTICE": "7e28d09166b292ab00403717c39978a3ad9ccbd1a5f25035af4855611b0b91e6",
+    "docs/EXPERIMENTAL-CALLER-MILESTONE.md": "65d141c1222fe55aea2f269b78fc03655273a00e4ee5db460dd8666bac23dd13",
+    "docs/SHARED-CALLER.md": "d6473013b87f711eb32fe425a73ee4989e188cc20e570d7e5abe5e4f0b5a54c7",
+    "docs/shared-caller-api-results.json": "539da47b5b9cf1f397fe6ac031adb6fe6daf73831c921b6864e4b7d17559588b",
+    "docs/shared-caller-regression.json": "cab60e2ba8341258983b01c6db5be23c56b51223358967e0ef4a9aeac426f53d",
+    "scripts/shared_caller_api_audit.py": "d37a793b63952f92bb932fa780fe6da49808e0919497c784fbb506c4ebe5f416",
+    "scripts/shared_caller_baseline.py": "a29ce6e17b82308cc492be6cfc1031cc192a05b58e86f2939728127b84abc17d",
+    "scripts/shared_caller_regression.py": "ab93bf76b22d74cf5bfe1a7c6a01694cd3e21c4d93c08b69ab63d05e759e6623",
+    "scripts/shared_caller_verify.py": "b89da2346bf17223dbac4c3c60321a4bb0ba6e39c3c6a2893be41ab5e76c618d",
+    "src/bounded_caller/event_ownership.rs": "e9b0ff96fca6169b9078364f3cbdc66d946670b066bdfda63156a67b40e7a27a",
+    "src/bounded_caller/event_window.rs": "a03cfcd3372541a400d02a21c48aa1004f3a78632f2981c21b209a9a1d5c7d47",
+    "src/bounded_caller/mod.rs": "db306d3c698d37472cdc8a451b90f69c52d6cef85c94d554a5bfc775c7be0e9b",
+    "src/format_error.rs": "b6bf4bc056057ce02ab118b9c633941b860599c7ff5498c465cb5535eb804e92",
+    "src/lib.rs": "5b191170476e0f51060360960d807d14f75f32f057e4f65ba544119600677c39",
+    "tests/bam_ownership_audit.rs": "d3212838b5ac773e7c48737ee9946423f7ea829cb7bff444f5037331bdc51fef",
+    "tests/bounded_caller_api.rs": "2f325b5c6d46288a2bd6dc5a2ab4f1fd8743298442d96c83791ced0ea7c0fa84",
+    "tests/support/event_ownership.rs": "5109845917e04d6a1e1ebdec7bb0a71e46abdda4151109814f9eb1581d29e2ed",
+    "tests/support/event_window.rs": "d48f69f12195510575adf77fce24ace10152fae26408fd01527358ccf1ca3a06"
+  }
+}

@@ -89,3 +89,7 @@ The fallback shared-indel test option admits one unshifted one-base insertion/de
 The current ownership test entry stages both complete byte strings and uses a reusable Unix no-clobber writer. Existing paths are preserved; ordinary write/publication failures are rolled back when cleanup remains available. The milestone-105 partial-trace witness is fixed for this entry. [Contract, evidence and limitations](OUTPUT-PUBLICATION.md).
 
 Gate 5 is **partially addressed, not a crash-atomic two-file transaction**. Different-parent/cross-filesystem pairs are rejected. Process termination and obstructed cleanup may leave artifacts and require an explicit future recovery/output design. Prefer one primary VCF commit with diagnostics independent, or one appropriately atomically published directory bundle. No experimental entry is enabled; the common calling flow and other gates remain blocked.
+
+## Milestone 107: common library orchestration
+
+The explicit `bounded_caller::call(&Config)` API now owns the activity, assembly, ownership, likelihood and genotyping flow; event helpers are shared library code. Historical and direct typed-configuration tests call that flow. New synthetic same-input comparisons preserve baseline bytes and agreed GATK fields, including native BAI/CSI. Gate 1's extraction is complete, but the user-entry portion and gates 2–6 still require acceptance; no command is opened and no admission is broadened. See [shared caller scope and concrete remaining gaps](SHARED-CALLER.md).

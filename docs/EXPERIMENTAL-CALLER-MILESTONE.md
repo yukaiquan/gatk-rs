@@ -1,6 +1,6 @@
 # User milestone: an independently runnable experimental caller
 
-Assessment updated at milestone 106, against the existing seven gates in CALLER-RELEASE-GATES.md: **not ready to expose a new entry**, including in the private repository. Repository visibility does not satisfy a release gate. No HaplotypeCaller or new experimental CLI is registered in this stage.
+Assessment updated at milestone 107, against the existing seven gates in CALLER-RELEASE-GATES.md: **not ready to expose a new entry**, including in the private repository. Repository visibility does not satisfy a release gate. No HaplotypeCaller or new experimental CLI is registered in this stage.
 
 The intended deliverable is one explicitly named Rust experiment accepting documented BAM, indexed FASTA, intervals and output options. It must run without Java, fixtures, original intermediate files or supplied variant positions, produce only advertised verified VCF fields, and reject inputs outside a mechanically checked contract without partial output. It is not a promise of upstream HaplotypeCaller equivalence.
 
@@ -8,14 +8,14 @@ The intended deliverable is one explicitly named Rust experiment accepting docum
 
 - The existing binary exposes the utility subsets listed by `./scripts/cargo-local run --release -- --help`. Those utilities do not constitute a variant caller.
 - Existing `examples/bam_experimental_vcf.rs` and `examples/bam_multi_region.rs` are historical bounded experiments. They do not compose all later activity/ownership/index semantics or satisfy the current calling release gates.
-- `tests/bam_ownership_audit.rs` independently consumes BAM/FASTA and intervals, calls real Rust activity, assembly, likelihood and genotyping implementations, and runs with an empty PATH during comparisons. It remains an environment-driven ignored test. The surrounding Python audit scripts generate fixtures and invoke the original oracle for comparison; they are not a user-input calling interface.
+- `tests/bam_ownership_audit.rs` independently consumes BAM/FASTA and intervals, calls real Rust activity, assembly, likelihood and genotyping implementations, and runs with an empty PATH during comparisons. Its environment-driven ignored test is now a thin adapter to the explicit `bounded_caller::call` library API. The surrounding Python audit scripts generate fixtures and invoke the original oracle for comparison; they are not a user-input calling interface.
 - `python scripts/shared_indel_audit.py` reproduces the new shared-indel comparison fixtures. It requires the pinned oracle/test environment and does not call variants in an arbitrary user dataset.
 
 ## Gate-by-gate decision
 
 | Existing gate | Current finding | Concrete acceptance work still required |
 |---|---|---|
-| 1. One independent library flow and entry | **Blocked.** Numerical/format components are shared library implementations, but orchestration is in `tests/bam_ownership_audit.rs`; event ownership/window helpers are under `tests/support`. No common library caller is reused by an entry. | Extract one explicit configuration/input API with no environment/oracle dependency; make audits call that same flow; preserve every admission/refusal and result before adding any entry. |
+| 1. One independent library flow and entry | **Partial.** Orchestration and event helpers now live in the environment-independent `bounded_caller` library. Both historical and direct typed-API audits reuse it; no user entry is enabled. | The extraction is verified in milestone 107. A future accepted entry must reuse this exact flow, and all remaining gates must pass together before it is enabled. |
 | 2. Frozen mechanically enforced contract | **Partial.** Current adapter enforces one sample/contig, unpaired selected primary reads, MAPQ 60/BQ 40, bounded CIGAR/depth/assembly and reference/index checks. Calls must be diploid heterozygous with GQ >=30 and at least two informative reads for each allele; read disqualification is refused. Latest shared event gates are explicit. | Freeze one coherent entry-level contract rather than an accumulation of environment flags; prove checks for every excluded format/read/allele/ownership case. Do not reinterpret successful small fixtures as a broader contract. |
 | 3. Same-input complete original comparisons | **Partial.** The audit compares active cores, actual attachments, original clipping, final candidates/prepared reads and CHROM/POS/REF/ALT/GT/PL/GQ/AD in the stated synthetic subset. | New independent and representative larger nonpathogen inputs, both models, boundaries and mixed events through the eventual common flow. Keep QUAL, FILTER/INFO annotations, phasing and gVCF excluded unless independently implemented and verified. |
 | 4. Combined interval/index invariance | **Partial.** Scan/BAI/CSI are compared in bounded whole/quiet/disconnected/shared cases; mandatory complete-record scans reject incomplete indexes. | General allowed partition boundaries, zero-active-domain output, shared events touching foreign padding, normalized ownership changes and scalable integrity remain unresolved. Compare semantically equivalent requests; do not call the whole contig then filter. |
@@ -31,6 +31,10 @@ The historical I/O witness is in [entry-gate audit](caller-entry-gate-audit.json
 
 ## Next milestone acceptance order
 
-1. Freeze the bounded caller contract and extract the independent orchestration into one library flow. Reuse it in existing audits; no new entry or relaxed admissions during extraction.
+1. The bounded orchestration extraction is complete in milestone 107; keep audits on this same flow. Finish acceptance of the final advertised contract without relaxing admissions or enabling an entry prematurely.
 2. Close the remaining contract-specific interval/empty-region and input/resource gates using new independent data and existing regressions. Record unsupported cases explicitly.
 3. Only once all seven existing gates pass together, add an explicitly experimental entry to that exact flow, verify clean-checkout operation with Java/oracle paths absent and test end-user output/failure behavior. Then report a runnable user milestone rather than another component count.
+
+## Milestone 107 evidence
+
+[Shared caller scope](SHARED-CALLER.md), [fresh API/complete-command comparisons](shared-caller-api-results.json), [historical regressions](shared-caller-regression.json), and [verification](shared-caller-verification.json). Typed profiles replace independent switches inside the library. The old test adapter remains compatible for admitted input and tested refusals; multiply-invalid first-error precedence is not guaranteed. New reference size is 1600 bases, still within the old 2000-base cap. No production or experimental CLI is opened.

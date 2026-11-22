@@ -1,4 +1,10 @@
-# Current status — Milestone 106 — 2026-11-20
+# Current status — Milestone 107 — 2026-11-22
+
+**No experimental caller command is released.** The bounded independent caller is now a shared Rust library API with typed configuration; the historical test and a direct API harness call the same implementation. No calling model/default or numerical admission is changed. New synthetic 1600-base references verify baseline output bytes and complete GATK target fields in scan/BAI/CSI modes.
+
+Evidence: [scope and release gaps](SHARED-CALLER.md), [fresh comparisons](shared-caller-api-results.json), [historical regressions](shared-caller-regression.json), [verification](shared-caller-verification.json). General intervals, empty active domains, resource-scale acceptance and a final user entry remain unresolved. Output publication retains milestone 106's limits.
+
+# Milestone 106 snapshot — 2026-11-20
 
 **No experimental caller entry is released.** This stage fixes output failures in the existing ownership test entry without changing calling algorithms or model defaults.
 

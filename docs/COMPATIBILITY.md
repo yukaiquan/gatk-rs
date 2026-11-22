@@ -729,3 +729,7 @@ A separate ignored-test option validates uniquely owned, unshifted shared one-ba
 ### Milestone 106: output safety in the ownership test entry
 
 The test entry now uses a same-parent, no-clobber staged writer with ordinary-error rollback. This changes unsafe overwrite behavior into explicit refusal. It fixes the earlier partial-trace I/O witness without changing numerical calling results or public tools. [Limits](OUTPUT-PUBLICATION.md) distinguish normal rollback from crash/concurrency/cleanup-failure guarantees. No caller command is added.
+
+## Milestone 107 — shared bounded calling API
+
+The independent ownership calling test now delegates to `bounded_caller::call` with typed configuration; event ownership/window helpers are library code. This is a research API, not a newly registered tool or broader calling compatibility claim. Fresh synthetic same-input comparisons and preserved historical regressions are documented in [SHARED-CALLER.md](SHARED-CALLER.md). All public command registrations and defaults remain unchanged.
