@@ -1,0 +1,545 @@
+{
+  "stage": 110,
+  "baseline": "a1eee36dc6a8044a7dfa40de6deda47065464d67",
+  "builds": [
+    {
+      "source_tree": "8c39b582fdab7aeb6ae454854f8d56581fd8fadc",
+      "clean_target": true,
+      "offline_locked": true,
+      "executable_sha256": "8c4fbf32f3b1fef0ba0642582c3ab74787b304ba30030ee80542a97100317a5e"
+    },
+    {
+      "source_tree": "8c39b582fdab7aeb6ae454854f8d56581fd8fadc",
+      "clean_target": true,
+      "offline_locked": true,
+      "executable_sha256": "8c4fbf32f3b1fef0ba0642582c3ab74787b304ba30030ee80542a97100317a5e"
+    }
+  ],
+  "checks": [
+    {
+      "case": "reference_2000",
+      "reference_length": 2000,
+      "retained_records": 16,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": true,
+      "results": [
+        {
+          "build": 0,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0122,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0089,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "7f082d96c4d4b2223f99712c7154c9f0755c32163470a6c1eedd3e1c6e6c3932",
+        "ref.dict": "d58af0ac49ce1c2158e5f6e5643382cf6ba3b9f04f4ffb4a5ad7efe8a8ea2a08",
+        "ref.fa.fai": "e27965a1e9f09c9de63e4f02681e419af579c5d0b7202af82dd866ea20a2135b",
+        "reads.bam": "8248f13aad914ee5bfb4194f217cc7eca96f10547e82c6c035d0c8967c97bafe"
+      }
+    },
+    {
+      "case": "reference_2001",
+      "reference_length": 2001,
+      "retained_records": 20,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "\"whole contig length 1..2000 required\"",
+          "seconds_observed": 0.0029,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "\"whole contig length 1..2000 required\"",
+          "seconds_observed": 0.0024,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "b1e7bfa4194a58b0a854f31f86171f588cc98ce9a56e6899b8c23bca3be0ec94",
+        "ref.dict": "b76467a9d923954e5b831a51fffbfdf63c4dfc9a100478a43a41c2810011f534",
+        "ref.fa.fai": "79d8cfb735ef867294452e39d79bbd06a999375bfdd64b9d9c25bdde96ded3d1",
+        "reads.bam": "edda8341bbe328f2cfc26dcfefb7bcbf1931a03abe294789f26726613b2cb34c"
+      }
+    },
+    {
+      "case": "read_512",
+      "reference_length": 512,
+      "retained_records": 4,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": true,
+      "results": [
+        {
+          "build": 0,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0058,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0057,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "8f33f632b99e4a113e91370d117e61b22fba7facc993adbf99ddab7cba06bbf5",
+        "ref.dict": "f6fdb4006687275c5638b1fba5d41cd501c7c9e0bafd24ae169666301fbf9924",
+        "ref.fa.fai": "3d389594441c93ec4f85f2bffbaa1c39c51f55d84087c557d74a2b7e56dc3707",
+        "reads.bam": "d43131299642bacc4855e780993d7ef3d316e69c53666795d1088937451a102e"
+      }
+    },
+    {
+      "case": "read_513",
+      "reference_length": 513,
+      "retained_records": 4,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "\"unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\"",
+          "seconds_observed": 0.0051,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "\"unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\"",
+          "seconds_observed": 0.0031,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "99820e184f9d85c8ab2b2f946ce1d756389d26cd641736c8ab041d8ace752ea9",
+        "ref.dict": "1a521647345cf7a1f90463fe0c4929e1f0bbaf2c6bb501a75c073dc45b7cca1e",
+        "ref.fa.fai": "468b3005beec77968e40f729f71613f0f00306f1aefd706e53768a6db4daa595",
+        "reads.bam": "0f18dc3c618c70a19388075b71abf2bb59764e7e2175de7eb8e90ce5ed078a06"
+      }
+    },
+    {
+      "case": "retained_256",
+      "reference_length": 400,
+      "retained_records": 256,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": true,
+      "results": [
+        {
+          "build": 0,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0132,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0134,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "9aaaa8c3c7c68fb1b00ee4a7396d1c8c4eaa28803cd129edea9e7ddfe2e7e2cd",
+        "ref.dict": "a6b2fb8f547d08c2a8d81a7ed09ea6127f2d2f55bad12702d81fc91c627e2b69",
+        "ref.fa.fai": "9b4b1ef22b9ba37b4064207bfa190259f4691b25da109012c31fd924b9af9b79",
+        "reads.bam": "3d3e607856d9f7186f61d167064d27e9ccc7e2ec4430736f0ec83944d3d3f600"
+      }
+    },
+    {
+      "case": "retained_257",
+      "reference_length": 400,
+      "retained_records": 257,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "\"retained read budget 256\"",
+          "seconds_observed": 0.0042,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "\"retained read budget 256\"",
+          "seconds_observed": 0.0039,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "9aaaa8c3c7c68fb1b00ee4a7396d1c8c4eaa28803cd129edea9e7ddfe2e7e2cd",
+        "ref.dict": "a6b2fb8f547d08c2a8d81a7ed09ea6127f2d2f55bad12702d81fc91c627e2b69",
+        "ref.fa.fai": "9b4b1ef22b9ba37b4064207bfa190259f4691b25da109012c31fd924b9af9b79",
+        "reads.bam": "4bf17b3afc98a1390764b247c4195ac4873f1eb8519468710c78ba73aa199b1d"
+      }
+    },
+    {
+      "case": "indexed_1024_bai",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 1020,
+      "access": "bai",
+      "expected_success": true,
+      "results": [
+        {
+          "build": 0,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0093,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0096,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "17d9e3b39434a1484a5a5d90bf42c9606d52535d0dc60fb5e23f0ec2c87ffc6e",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "4c3a7e5be2d3a586ce12aa791251321cbca3d1ad66943a683c93aa33e93f5da0",
+        "reads.bam.bai": "d997c94d8fb5486fd306199c21274644776c5fc95e8611b7874aff38d47da813"
+      }
+    },
+    {
+      "case": "indexed_1025_bai",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 1021,
+      "access": "bai",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "Failure { code: 2, message: \"indexed caller record budget\" }",
+          "seconds_observed": 0.005,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "Failure { code: 2, message: \"indexed caller record budget\" }",
+          "seconds_observed": 0.0047,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "17d9e3b39434a1484a5a5d90bf42c9606d52535d0dc60fb5e23f0ec2c87ffc6e",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "0dafbae2603bd85ab139bdfde95a086a30a211f06410774b809a3e510d4f00a1",
+        "reads.bam.bai": "ffd8d81bb15acd70f517d91ee76e72020630a4bc2c2d27b01c57d771fc06db3f"
+      }
+    },
+    {
+      "case": "indexed_1024_csi",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 1020,
+      "access": "csi",
+      "expected_success": true,
+      "results": [
+        {
+          "build": 0,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0101,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.0099,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "17d9e3b39434a1484a5a5d90bf42c9606d52535d0dc60fb5e23f0ec2c87ffc6e",
+        "reads.bam.csi": "e016ddecd481bec3191c5a746375d453b3ad3f8a75a63efff3c868e0157d696d",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "4c3a7e5be2d3a586ce12aa791251321cbca3d1ad66943a683c93aa33e93f5da0"
+      }
+    },
+    {
+      "case": "indexed_1025_csi",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 1021,
+      "access": "csi",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "Failure { code: 2, message: \"indexed caller record budget\" }",
+          "seconds_observed": 0.0059,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "Failure { code: 2, message: \"indexed caller record budget\" }",
+          "seconds_observed": 0.0043,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "17d9e3b39434a1484a5a5d90bf42c9606d52535d0dc60fb5e23f0ec2c87ffc6e",
+        "reads.bam.csi": "03f42aa1bbc7a3613ecbaef5ec7738a26c3910386eab9a01b82e94dae30ea560",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "0dafbae2603bd85ab139bdfde95a086a30a211f06410774b809a3e510d4f00a1"
+      }
+    },
+    {
+      "case": "scan_100000",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 99996,
+      "access": "scan",
+      "expected_success": true,
+      "results": [
+        {
+          "build": 0,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.1523,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 0,
+          "reason": null,
+          "seconds_observed": 0.147,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "17d9e3b39434a1484a5a5d90bf42c9606d52535d0dc60fb5e23f0ec2c87ffc6e",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "7238287bc12eb3744f1e4575abc8f2b1474f63abe34523cefdb78bfaed6052ea"
+      }
+    },
+    {
+      "case": "scan_100001",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 99997,
+      "access": "scan",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "\"scan budget\"",
+          "seconds_observed": 0.082,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "\"scan budget\"",
+          "seconds_observed": 0.0825,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "17d9e3b39434a1484a5a5d90bf42c9606d52535d0dc60fb5e23f0ec2c87ffc6e",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "100faa091b02f516fa831a8035d073561a53f737334a14289c29f9869c8ce3cf"
+      }
+    },
+    {
+      "case": "bam_size_exact_invalid",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "Failure { code: 2, message: \"invalid BAM/BGZF data: requires standard BGZF framing\" }",
+          "seconds_observed": 0.0045,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "Failure { code: 2, message: \"invalid BAM/BGZF data: requires standard BGZF framing\" }",
+          "seconds_observed": 0.0032,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "17d9e3b39434a1484a5a5d90bf42c9606d52535d0dc60fb5e23f0ec2c87ffc6e",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351"
+      }
+    },
+    {
+      "case": "bam_size_over",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "\"input must be a regular file <=64 MiB\"",
+          "seconds_observed": 0.0043,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "\"input must be a regular file <=64 MiB\"",
+          "seconds_observed": 0.0031,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "17d9e3b39434a1484a5a5d90bf42c9606d52535d0dc60fb5e23f0ec2c87ffc6e",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "91990977345985aaf03af1358f4f989d7eaf985b58529efb72f613c588f6599a"
+      }
+    },
+    {
+      "case": "fasta_size_over",
+      "reference_length": 200,
+      "retained_records": 4,
+      "filtered_records": 0,
+      "access": "scan",
+      "expected_success": false,
+      "results": [
+        {
+          "build": 0,
+          "exit": 101,
+          "reason": "\"input must be a regular file <=64 MiB\"",
+          "seconds_observed": 0.0035,
+          "not_killed_by_limit": true
+        },
+        {
+          "build": 1,
+          "exit": 101,
+          "reason": "\"input must be a regular file <=64 MiB\"",
+          "seconds_observed": 0.0028,
+          "not_killed_by_limit": true
+        }
+      ],
+      "reproducible_result": true,
+      "input_files_unchanged": true,
+      "no_output_on_failure": true,
+      "no_staging": true,
+      "input_sha256": {
+        "ref.fa": "91990977345985aaf03af1358f4f989d7eaf985b58529efb72f613c588f6599a",
+        "ref.dict": "b64cdd92fed6ebcc79bfd034980bc55c44e3c29e22929b6c05bbd07cfd4030bc",
+        "ref.fa.fai": "4296ff8ad2546d9bef79ee406e49e335ce4caad5f05801e2d077f899fcd24d0f",
+        "reads.bam": "c7ea38eee0da83dc48ee5083c61271ce7dd91ba157b97ec05afb7f2169212433"
+      }
+    }
+  ],
+  "synthetic_only": true,
+  "PATH_empty": true,
+  "child_limits": {
+    "address_space_bytes": 536870912,
+    "CPU_seconds": 30,
+    "wall_timeout_seconds": 240
+  },
+  "temporary_directory_removed": true,
+  "budgets_unchanged": true,
+  "CLI_enabled": false,
+  "scope": "Clean test-harness builds of the same shared API, not acceptance of a public argv parser or a performance benchmark; exact-size invalid BAM is a guard-order probe only."
+}

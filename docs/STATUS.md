@@ -1,4 +1,10 @@
-# Current status — Milestone 109 — 2026-11-22
+# Current status — Milestone 110 — 2026-11-22
+
+**Validation only; no caller CLI enabled.** Fifteen synthetic resource cases ran against two clean builds of the same shared API. Accepted boundary fixtures reproduce identical output; over-limit input is explicitly rejected without output. Native BAI and CSI record limits are both covered. No runtime budgets, defaults, reference formats or M5 behavior changed.
+
+[Scope and remaining gates](RESOURCE-BOUNDARIES.md), [resource results](resource-boundary-results.json), [selected regressions](resource-boundary-regression.json). This is limited resource evidence, not complete caller release acceptance.
+
+# Milestone 109 snapshot — 2026-11-22
 
 **Validation only; no caller CLI or implementation expansion.** The existing quiet contiguous single-interval subset passed same-input GATK comparisons for single, duplicate, overlapping, reversed and adjacent requests, plus independently checked exact-read-edge intervals. Scan/BAI/CSI produce identical admitted calls without duplicates; invalid/unsupported requests leave no output.
 

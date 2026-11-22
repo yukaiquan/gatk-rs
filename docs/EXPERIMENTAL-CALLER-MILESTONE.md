@@ -46,3 +46,7 @@ The shared API adds an explicit `CoveredReference` inactive policy, while the hi
 ## Milestone 109: quiet contiguous interval acceptance
 
 The existing single-domain profile passed equivalent single/duplicate/overlap/reversed/adjacent request checks and separate exact-read-edge comparisons in scan/BAI/CSI. No implementation was widened. Cut-read, active-endpoint and disconnected requests that original GATK can process remain explicit rejections in this profile. General intervals, resource/input contracts and final entry acceptance still block CLI release. See [interval acceptance](INTERVAL-ACCEPTANCE.md).
+
+## Milestone 110: resource validation
+
+Two clean builds reproduce 15 synthetic resource cases, including native BAI/CSI query-record limits and scan/retained/read/reference/file guards. No limits or admission rules changed. This is partial resource and reproducibility evidence; standalone CLI, broader resource/input contracts and combined release acceptance remain outstanding. [Scope, evidence and remaining gates](RESOURCE-BOUNDARIES.md). No command is enabled.

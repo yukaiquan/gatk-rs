@@ -101,3 +101,7 @@ The explicit `bounded_caller::call(&Config)` API now owns the activity, assembly
 ## Milestone 109: interval validation without expansion
 
 The existing quiet contiguous single-domain subset is verified for equivalent request unions and independently checked exact-read-edge intervals, with native scan/BAI/CSI consistency and request-domain activity traces. Unsupported boundaries and invalid coordinates remain rejected. This is scoped gate-4 evidence, not general interval support or CLI approval; all implementation/default/reference/M5 behavior is unchanged. See [scope and evidence](INTERVAL-ACCEPTANCE.md).
+
+## Milestone 110: resource validation
+
+Two clean builds reproduce 15 synthetic resource cases, including native BAI/CSI query-record limits and scan/retained/read/reference/file guards. No limits or admission rules changed. This is partial resource and reproducibility evidence; standalone CLI, broader resource/input contracts and combined release acceptance remain outstanding. [Scope, evidence and remaining gates](RESOURCE-BOUNDARIES.md). No command is enabled.
