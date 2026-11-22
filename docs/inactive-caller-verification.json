@@ -1,0 +1,45 @@
+{
+  "stage": 108,
+  "baseline": "160fe7085634b2090a882b4bc56073c958c62c2f",
+  "original_commands": 28,
+  "rust_matrix_checks": 112,
+  "opt_in_successes": 16,
+  "refusals": 96,
+  "additional_guards": 7,
+  "existing_active_policies_byte_equal": true,
+  "existing_gatk_scan_index_comparisons": 18,
+  "existing_profile_checks": 7,
+  "existing_default_refusals": 6,
+  "output_safety_scenarios": 13,
+  "tests": {
+    "tests": {
+      "passed": 200,
+      "ignored": 6
+    },
+    "examples": {
+      "passed": 65,
+      "ignored": 0
+    }
+  },
+  "strict_clippy": true,
+  "reference_and_M5_unchanged": true,
+  "default_reject_preserved": true,
+  "CLI_enabled": false,
+  "historical_evidence_preserved": true,
+  "entire_historical_chain_rerun": false,
+  "scope": "One fully covered, zero-evidence, exact-reference single-M domain; WholeContig/QuietInterval only; depth 4..128; other inactive cases refused.",
+  "license": "Original project code and synthetic tests; existing licenses retained; no new runtime dependency or real data.",
+  "sha256": {
+    "src/bounded_caller/mod.rs": "6c624da04b1d1a3d7c3f7a582b31ddc8402a98bd4d9b1353e334530ed0df5b3b",
+    "tests/bam_ownership_audit.rs": "ebe94296a1163c6c810dc27f104393b3b76c4672f59a935dcef847eace2af562",
+    "tests/bounded_caller_api.rs": "3a75c7a8565b53d5a3a170ce489b591d208a98b8057e6b2dce6f80155a6fbf89",
+    "docs/INACTIVE-CALLER.md": "32ffc4d70f21b852dddf486fc5f5cb48ba029c1df5af29ac95bf1a6666ebc29c",
+    "NOTICE": "6cb3dcda243e107bf3337bac7e66b8e4cd762c178e11e6a5d992c359f644c329",
+    "scripts/inactive_caller_verify.py": "fab4ca7b99d173fd5597a91e4529818a2695fdb5d5034af6d5965d4df5d96bd1",
+    "scripts/inactive_caller_guards.py": "ad0447e8bd19f8db3125fba29bfddb6fc4662e1e8ce7b40147af0be011ef19f6",
+    "scripts/inactive_caller_audit.py": "16a5290f44bf2b44b9e6793d310d0c3a9e46c6564cc76474a8a22adb16282722",
+    "docs/inactive-caller-results.json": "8ce6dfadd1b2bdaf134f568781d62791cdd23d4611da6100a896b77f6f307dd8",
+    "docs/inactive-caller-observations.json": "82ba77b5cf45bd019c5838ffe614fc79f6626a735e2a42f48348a0628c928ec3",
+    "docs/inactive-caller-guards.json": "b2f590afd1868b69e4059beaeb7d74312d7b0ca14b600a1cf7c238a320d97feb"
+  }
+}

@@ -733,3 +733,7 @@ The test entry now uses a same-parent, no-clobber staged writer with ordinary-er
 ## Milestone 107 — shared bounded calling API
 
 The independent ownership calling test now delegates to `bounded_caller::call` with typed configuration; event ownership/window helpers are library code. This is a research API, not a newly registered tool or broader calling compatibility claim. Fresh synthetic same-input comparisons and preserved historical regressions are documented in [SHARED-CALLER.md](SHARED-CALLER.md). All public command registrations and defaults remain unchanged.
+
+## Milestone 108 update
+
+`Config.inactive` is an explicit typed policy; `Reject` preserves the old behavior. `CoveredReference` admits only the fully covered single-domain, exact-reference, zero-activity subset documented in [INACTIVE-CALLER.md](INACTIVE-CALLER.md). Empty BAM, uncovered/low-depth domains and general inactive-domain semantics remain unsupported. No command is opened, no reference format or M5 handling is changed, and all seven release gates have not passed together.

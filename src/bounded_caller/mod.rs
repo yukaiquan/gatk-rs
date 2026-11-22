@@ -70,6 +70,13 @@ pub enum Clipping {
     InternalIndel,
     DisjointIndel,
 }
+/// Empty output is opt-in and limited to fully covered reference-only domains.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum InactivePolicy {
+    #[default]
+    Reject,
+    CoveredReference,
+}
 /// Explicit research API configuration. No candidate positions or oracle inputs.
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -81,6 +88,7 @@ pub struct Config {
     pub evidence: EvidenceProfile,
     pub read_access: ReadAccess,
     pub clipping: Clipping,
+    pub inactive: InactivePolicy,
 }
 /// Complete in-memory result. Callers choose an independently validated publication policy.
 #[derive(Debug, PartialEq, Eq)]
@@ -126,6 +134,11 @@ fn hard_clip_aligned_region(
 /// Compute only. An error never publishes a VCF, trace, or temporary output.
 /// This bounded research API does not establish general HaplotypeCaller compatibility.
 pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
+    let allow_covered_reference = config.inactive == InactivePolicy::CoveredReference
+        && matches!(
+            config.evidence,
+            EvidenceProfile::WholeContig | EvidenceProfile::QuietInterval
+        );
     let args = [&config.bam, &config.fasta];
     let pcr = crate::pcr_error::Model::parse(config.pcr_model.name())?;
     let (quiet_interval, padded_reads, disconnected, shared_domains, shared_snp, shared_indel) =
@@ -515,7 +528,18 @@ pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
         offset += count;
     }
     let active: Vec<_> = regions.iter().filter(|r| r.active).collect();
-    if active.is_empty() || active.len() > 2 {
+    // Never turn absence of activity alone into evidence for a reference result.
+    // The full input/index validation above completes before this admission check.
+    let covered_reference = allow_covered_reference
+        && domains.len() == 1
+        && observed.is_empty()
+        && probs.iter().all(|p| *p == 0.0)
+        && pile.iter().all(|locus| (4..=128).contains(&locus.len()))
+        && records.iter().all(|r| {
+            matches!(r.cigar.as_slice(), [(_, 0)])
+                && r.bases == bases[r.position as usize..r.alignment_end() as usize]
+        });
+    if (active.is_empty() && !covered_reference) || active.len() > 2 {
         return Err("require one or two active regions".into());
     }
     if shared_snp_events
@@ -921,12 +945,16 @@ pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
     if body.len() != observed.len() {
         return Err("observed mismatch omitted".into());
     }
-    let vcf = format!(
+    let mut vcf = format!(
         "##fileformat=VCFv4.2\n##source=gatk-rust-test-only-overlapping-padding-ownership\n##contig=<ID={},length={}>\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Likelihoods\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype quality\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Informative allele depths\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\n{}\n",
         name,
         len,
         sample,
         body.values().cloned().collect::<Vec<_>>().join("\n")
     );
+    if body.is_empty() {
+        // Keep the header's newline, but do not emit a blank data record.
+        vcf.pop();
+    }
     Ok(CallOutput { vcf, trace })
 }

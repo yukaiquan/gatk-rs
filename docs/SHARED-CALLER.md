@@ -58,3 +58,7 @@ The compute API has no output path and returns nothing on error. Publication rem
 Still unresolved: a fully accepted user entry and coherent final advertised subset; general partition/empty-domain and foreign-padding/normalization behavior; scalable index integrity; representative larger/repetitive/adversarial input validation; final command parser, header and output failure/recovery checks. New 1600-base fixtures are additional independent evidence inside the existing small-reference limit, not a performance demonstration or grounds to widen admission. Gate 1 is partial until an accepted entry reuses this exact flow. Gates 2–6 remain partial/blocked; gate 7 must keep reporting these limits.
 
 No new third-party source or Cargo dependency is introduced. Existing project implementations and their source/license records are moved/reused; LICENSE, NOTICE and dependency notices remain. The original GATK binary and synthetic working data stay ignored and are not distributed in the Rust repository.
+
+## Milestone 108 update
+
+`Config.inactive` is an explicit typed policy; `Reject` preserves the old behavior. `CoveredReference` admits only the fully covered single-domain, exact-reference, zero-activity subset documented in [INACTIVE-CALLER.md](INACTIVE-CALLER.md). Empty BAM, uncovered/low-depth domains and general inactive-domain semantics remain unsupported. No command is opened, no reference format or M5 handling is changed, and all seven release gates have not passed together.

@@ -93,3 +93,7 @@ Gate 5 is **partially addressed, not a crash-atomic two-file transaction**. Diff
 ## Milestone 107: common library orchestration
 
 The explicit `bounded_caller::call(&Config)` API now owns the activity, assembly, ownership, likelihood and genotyping flow; event helpers are shared library code. Historical and direct typed-configuration tests call that flow. New synthetic same-input comparisons preserve baseline bytes and agreed GATK fields, including native BAI/CSI. Gate 1's extraction is complete, but the user-entry portion and gates 2–6 still require acceptance; no command is opened and no admission is broadened. See [shared caller scope and concrete remaining gaps](SHARED-CALLER.md).
+
+## Milestone 108 update
+
+`Config.inactive` is an explicit typed policy; `Reject` preserves the old behavior. `CoveredReference` admits only the fully covered single-domain, exact-reference, zero-activity subset documented in [INACTIVE-CALLER.md](INACTIVE-CALLER.md). Empty BAM, uncovered/low-depth domains and general inactive-domain semantics remain unsupported. No command is opened, no reference format or M5 handling is changed, and all seven release gates have not passed together.

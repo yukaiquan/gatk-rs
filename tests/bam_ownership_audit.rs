@@ -1,5 +1,7 @@
 //! Historical environment adapter for the shared, explicit library calling API.
-use gatk_rust::bounded_caller::{self, Clipping, Config, EvidenceProfile, PcrModel, ReadAccess};
+use gatk_rust::bounded_caller::{
+    self, Clipping, Config, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess,
+};
 use std::{env, path::Path};
 fn flag(name: &str, error: &'static str) -> Result<bool, Box<dyn std::error::Error>> {
     match env::var(name).as_deref() {
@@ -98,6 +100,7 @@ fn run() -> Result<bounded_caller::CallOutput, Box<dyn std::error::Error>> {
         evidence,
         read_access,
         clipping,
+        inactive: InactivePolicy::Reject,
     })
 }
 #[test]

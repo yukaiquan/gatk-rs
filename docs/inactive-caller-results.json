@@ -1,0 +1,3479 @@
+{
+  "stage": 108,
+  "synthetic_only": true,
+  "reference_sha256": "3fd202c5ca4a048062898c8cf407468275d8cc578f060ee8fe29245a0210699f",
+  "cases": [
+    {
+      "case": "covered_whole",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_whole",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_whole",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_whole",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_whole",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_whole",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_whole",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_whole",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_whole",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_whole",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_whole",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_whole",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_whole",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_whole",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_whole",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_whole",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_interval",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_interval",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_interval",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_interval",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_interval",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_interval",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_interval",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_interval",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_interval",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_interval",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_interval",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_interval",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_interval",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_interval",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "covered_interval",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "covered_interval",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 0,
+      "rust_header_only": true,
+      "no_output_on_failure": true,
+      "reason": null
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "uncovered_tail",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "empty_bam",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "no_coverage_interval",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          701,
+          1000,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "low_depth",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          1,
+          300,
+          0
+        ],
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          900,
+          0
+        ],
+        [
+          901,
+          1200,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "reject",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "interval_edge_uncovered",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "policy": "covered_reference",
+      "original_exit": 0,
+      "original_records": 0,
+      "original_regions": [
+        [
+          301,
+          600,
+          0
+        ],
+        [
+          601,
+          700,
+          0
+        ]
+      ],
+      "original_sample": "synthetic108",
+      "rust_exit": 101,
+      "rust_header_only": false,
+      "no_output_on_failure": true,
+      "reason": "\"require one or two active regions\""
+    }
+  ]
+}

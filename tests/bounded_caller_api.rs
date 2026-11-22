@@ -1,5 +1,7 @@
 //! Direct typed-API audit harness. Environment reads belong only to this test.
-use gatk_rust::bounded_caller::{self, Clipping, Config, EvidenceProfile, PcrModel, ReadAccess};
+use gatk_rust::bounded_caller::{
+    self, Clipping, Config, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess,
+};
 use std::{env, path::Path};
 #[test]
 #[ignore = "synthetic inputs supplied by scripts/shared_caller_api_audit.py"]
@@ -31,6 +33,11 @@ fn explicit_config() {
             _ => panic!("invalid harness access"),
         },
         clipping: Clipping::DisjointIndel,
+        inactive: match env::var("GATK_RS_API_INACTIVE").as_deref() {
+            Ok("covered_reference") => InactivePolicy::CoveredReference,
+            Ok("reject") | Err(env::VarError::NotPresent) => InactivePolicy::Reject,
+            _ => panic!("invalid harness inactive policy"),
+        },
     };
     let result = bounded_caller::call(&config).unwrap();
     // Repeated invocation in the same process must not rely on hidden mutable state.

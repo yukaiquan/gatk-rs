@@ -1,6 +1,6 @@
 # User milestone: an independently runnable experimental caller
 
-Assessment updated at milestone 107, against the existing seven gates in CALLER-RELEASE-GATES.md: **not ready to expose a new entry**, including in the private repository. Repository visibility does not satisfy a release gate. No HaplotypeCaller or new experimental CLI is registered in this stage.
+Assessment updated at milestone 108, against the existing seven gates in CALLER-RELEASE-GATES.md: **not ready to expose a new entry**, including in the private repository. Repository visibility does not satisfy a release gate. No HaplotypeCaller or new experimental CLI is registered in this stage.
 
 The intended deliverable is one explicitly named Rust experiment accepting documented BAM, indexed FASTA, intervals and output options. It must run without Java, fixtures, original intermediate files or supplied variant positions, produce only advertised verified VCF fields, and reject inputs outside a mechanically checked contract without partial output. It is not a promise of upstream HaplotypeCaller equivalence.
 
@@ -38,3 +38,7 @@ The historical I/O witness is in [entry-gate audit](caller-entry-gate-audit.json
 ## Milestone 107 evidence
 
 [Shared caller scope](SHARED-CALLER.md), [fresh API/complete-command comparisons](shared-caller-api-results.json), [historical regressions](shared-caller-regression.json), and [verification](shared-caller-verification.json). Typed profiles replace independent switches inside the library. The old test adapter remains compatible for admitted input and tested refusals; multiply-invalid first-error precedence is not guaranteed. New reference size is 1600 bases, still within the old 2000-base cap. No production or experimental CLI is opened.
+
+## Milestone 108: narrow inactive-domain result
+
+The shared API adds an explicit `CoveredReference` inactive policy, while the historical adapter retains `Reject`. Only a single fully covered (4–128 eligible reads at every requested base), exact-reference, single-M, zero-evidence domain in WholeContig/QuietInterval is admitted. The original empty BAM/no-coverage outcomes were observed separately and remain outside Rust admission. This reduces one gate-4 gap; general empty-domain, input/resource and user-entry gates remain open. M5 is deferred unchanged. See [scope and evidence](INACTIVE-CALLER.md). No CLI is enabled.

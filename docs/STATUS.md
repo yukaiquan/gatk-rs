@@ -1,4 +1,10 @@
-# Current status — Milestone 107 — 2026-11-22
+# Current status — Milestone 108 — 2026-11-22
+
+**No caller CLI is released.** An explicit shared-API policy now permits header-only variant VCF for a single fully covered reference-only inactive domain. Default rejection is unchanged. Empty BAM, no coverage, coverage gaps, weak alternate evidence and unsupported profiles remain rejected. The original comparisons distinguish these cases rather than equating their empty outputs.
+
+[Scope and remaining gates](INACTIVE-CALLER.md), [initial observations](inactive-caller-observations.json), [verified matrix](inactive-caller-results.json), [guards](inactive-caller-guards.json), [verification](inactive-caller-verification.json). Reference formats and M5 handling are unchanged.
+
+# Milestone 107 snapshot — 2026-11-22
 
 **No experimental caller command is released.** The bounded independent caller is now a shared Rust library API with typed configuration; the historical test and a direct API harness call the same implementation. No calling model/default or numerical admission is changed. New synthetic 1600-base references verify baseline output bytes and complete GATK target fields in scan/BAI/CSI modes.
 

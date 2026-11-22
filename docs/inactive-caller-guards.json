@@ -1,0 +1,55 @@
+{
+  "stage": 108,
+  "guards": [
+    {
+      "case": "weak_variant",
+      "refused": true,
+      "existing_files_unchanged": true,
+      "no_new_output_or_staging": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "depth129",
+      "refused": true,
+      "existing_files_unchanged": true,
+      "no_new_output_or_staging": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "late_crc",
+      "refused": true,
+      "existing_files_unchanged": true,
+      "no_new_output_or_staging": true,
+      "reason": "Failure { code: 3, message: \"invalid BAM/BGZF data: corrupt gzip stream does not have a matching checksum\" }"
+    },
+    {
+      "case": "corrupt_bai",
+      "refused": true,
+      "existing_files_unchanged": true,
+      "no_new_output_or_staging": true,
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }"
+    },
+    {
+      "case": "corrupt_csi",
+      "refused": true,
+      "existing_files_unchanged": true,
+      "no_new_output_or_staging": true,
+      "reason": "Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }"
+    },
+    {
+      "case": "unsupported_profile",
+      "refused": true,
+      "existing_files_unchanged": true,
+      "no_new_output_or_staging": true,
+      "reason": "\"require one or two active regions\""
+    },
+    {
+      "case": "output_collision",
+      "refused": true,
+      "existing_files_unchanged": true,
+      "no_new_output_or_staging": true,
+      "reason": "Custom { kind: AlreadyExists, error: \"output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/inactive-guards/output_collision/result.vcf\" }"
+    }
+  ],
+  "active_call_both_policies_byte_identical": true
+}

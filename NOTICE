@@ -170,3 +170,7 @@ helpers were moved from test adapters into a shared Rust library API. Their exis
 upstream references, license records and limitations remain in docs. New typed
 configuration, adapter and synthetic verification code are original project work.
 No new third-party implementation, runtime dependency or dataset was added.
+
+Milestone 108: a bounded opt-in inactive-domain admission guard and synthetic
+verification were authored for this project. Existing source/license records
+remain; no third-party implementation, runtime dependency or real dataset added.
