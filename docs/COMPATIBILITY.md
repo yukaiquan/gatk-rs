@@ -737,3 +737,7 @@ The independent ownership calling test now delegates to `bounded_caller::call` w
 ## Milestone 108 update
 
 `Config.inactive` is an explicit typed policy; `Reject` preserves the old behavior. `CoveredReference` admits only the fully covered single-domain, exact-reference, zero-activity subset documented in [INACTIVE-CALLER.md](INACTIVE-CALLER.md). Empty BAM, uncovered/low-depth domains and general inactive-domain semantics remain unsupported. No command is opened, no reference format or M5 handling is changed, and all seven release gates have not passed together.
+
+## Milestone 109: interval validation without expansion
+
+The existing quiet contiguous single-domain subset is verified for equivalent request unions and independently checked exact-read-edge intervals, with native scan/BAI/CSI consistency and request-domain activity traces. Unsupported boundaries and invalid coordinates remain rejected. This is scoped gate-4 evidence, not general interval support or CLI approval; all implementation/default/reference/M5 behavior is unchanged. See [scope and evidence](INTERVAL-ACCEPTANCE.md).

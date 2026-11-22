@@ -1,4 +1,10 @@
-# Current status — Milestone 108 — 2026-11-22
+# Current status — Milestone 109 — 2026-11-22
+
+**Validation only; no caller CLI or implementation expansion.** The existing quiet contiguous single-interval subset passed same-input GATK comparisons for single, duplicate, overlapping, reversed and adjacent requests, plus independently checked exact-read-edge intervals. Scan/BAI/CSI produce identical admitted calls without duplicates; invalid/unsupported requests leave no output.
+
+[Scope, observed differences and remaining gates](INTERVAL-ACCEPTANCE.md), [union matrix](interval-acceptance-results.json), [edge matrix](interval-edge-results.json), [selected regressions](interval-acceptance-regression.json), [verification](interval-acceptance-verification.json). Default behavior, reference formats and M5 remain unchanged.
+
+# Milestone 108 snapshot — 2026-11-22
 
 **No caller CLI is released.** An explicit shared-API policy now permits header-only variant VCF for a single fully covered reference-only inactive domain. Default rejection is unchanged. Empty BAM, no coverage, coverage gaps, weak alternate evidence and unsupported profiles remain rejected. The original comparisons distinguish these cases rather than equating their empty outputs.
 

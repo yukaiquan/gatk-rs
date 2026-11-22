@@ -1,0 +1,5748 @@
+{
+  "stage": 109,
+  "baseline": "5fd7e98e8870908453cc0883594b4df17649a79f",
+  "synthetic_only": true,
+  "original_version": "4.7.0.0",
+  "original_commands": 72,
+  "checks": [
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          537,
+          1
+        ],
+        [
+          538,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "single",
+      "requests": [
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "duplicate",
+      "requests": [
+        "chr1:301-750",
+        "chr1:301-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "overlap",
+      "requests": [
+        "chr1:301-560",
+        "chr1:500-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "reversed_overlap",
+      "requests": [
+        "chr1:500-750",
+        "chr1:301-560"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    },
+    {
+      "case": "snp_insertion",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "request_form": "adjacent",
+      "requests": [
+        "chr1:301-550",
+        "chr1:551-750"
+      ],
+      "records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "G",
+            "T"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        },
+        {
+          "site": [
+            "chr1",
+            "550",
+            "C",
+            "CA"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "PL": "468,0,468",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        }
+      ],
+      "original_regions": [
+        [
+          301,
+          462,
+          0
+        ],
+        [
+          463,
+          593,
+          1
+        ],
+        [
+          594,
+          750,
+          0
+        ]
+      ],
+      "fields_exact": true,
+      "equivalent_request_bytes_exact": true,
+      "request_activity_only": true,
+      "duplicate_output_absent": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "cuts_read",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:401-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "cuts_read",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:401-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "active_endpoint",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:500-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "active_endpoint",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:500-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "disconnected",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:301-550",
+        "chr1:600-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval requires one contiguous union; disjoint domains unsupported\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "disconnected",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:301-550",
+        "chr1:600-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval requires one contiguous union; disjoint domains unsupported\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "zero_start",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:0-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"supported interval syntax is contig or contig:start-end with positive decimal coordinates\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "EAD_FOR_SAMTOOLS : false\n02:51:06.333 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:06.333 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:06.334 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:06.334 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:06.334 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:06.334 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:06.334 INFO  HaplotypeCaller - Initializing engine\n02:51:06.482 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:06\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=119537664\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Failed to parse Genome Location string: chr1:0-750: Invalid interval. Contig:chr1 start:0 end:750\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "zero_start",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:0-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"supported interval syntax is contig or contig:start-end with positive decimal coordinates\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "EAD_FOR_SAMTOOLS : false\n02:51:06.333 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:06.333 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:06.334 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:06.334 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:06.334 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:06.334 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:06.334 INFO  HaplotypeCaller - Initializing engine\n02:51:06.482 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:06\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=119537664\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Failed to parse Genome Location string: chr1:0-750: Invalid interval. Contig:chr1 start:0 end:750\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_end",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:301-1601"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:51:08.125 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:08.125 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:08.125 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:08.125 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:08.126 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:08.126 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:08.126 INFO  HaplotypeCaller - Initializing engine\n02:51:08.268 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:08\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=127926272\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 301-1601 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_end",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:301-1601"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:51:08.125 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:08.125 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:08.125 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:08.125 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:08.126 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:08.126 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:08.126 INFO  HaplotypeCaller - Initializing engine\n02:51:08.268 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:08\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=127926272\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 301-1601 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_contig",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:51:10.007 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:10.007 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:10.008 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:10.008 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:10.008 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:10.008 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:10.008 INFO  HaplotypeCaller - Initializing engine\n02:51:10.115 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:10\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=112197632\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_contig",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:51:10.007 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:10.007 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:10.008 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:10.008 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:10.008 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:10.008 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:10.008 INFO  HaplotypeCaller - Initializing engine\n02:51:10.115 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:10\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=112197632\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "unknown",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "missing:301-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval contig absent from VCF dictionary\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "ler - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n02:51:11.866 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:11.866 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:11.866 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:11.866 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:11.866 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:11.866 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:11.867 INFO  HaplotypeCaller - Initializing engine\n02:51:12.012 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:12\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=115343360\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Query interval \"missing:301-750\" is not valid for this input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "unknown",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "missing:301-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval contig absent from VCF dictionary\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "ler - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n02:51:11.866 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:11.866 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:11.866 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:11.866 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:11.866 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:11.866 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:11.867 INFO  HaplotypeCaller - Initializing engine\n02:51:12.012 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:12\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=115343360\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Query interval \"missing:301-750\" is not valid for this input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "whole_hides_invalid",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1",
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:51:13.845 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:13.845 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:13.846 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:13.846 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:13.846 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:13.846 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:13.846 INFO  HaplotypeCaller - Initializing engine\n02:51:13.998 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:13\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=131072000\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "whole_hides_invalid",
+      "index": "bai",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1",
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:51:13.845 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:13.845 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:13.846 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:13.846 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:13.846 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:13.846 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:13.846 INFO  HaplotypeCaller - Initializing engine\n02:51:13.998 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:13\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=131072000\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "cuts_read",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:401-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "cuts_read",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:401-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "active_endpoint",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:500-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "active_endpoint",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:500-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "disconnected",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:301-550",
+        "chr1:600-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval requires one contiguous union; disjoint domains unsupported\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "disconnected",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:301-550",
+        "chr1:600-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval requires one contiguous union; disjoint domains unsupported\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "zero_start",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:0-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"supported interval syntax is contig or contig:start-end with positive decimal coordinates\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "READ_FOR_SAMTOOLS : false\n02:51:35.442 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:35.442 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:35.443 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:35.443 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:35.443 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:35.443 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:35.443 INFO  HaplotypeCaller - Initializing engine\n02:51:35.560 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:35\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=99614720\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Failed to parse Genome Location string: chr1:0-750: Invalid interval. Contig:chr1 start:0 end:750\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "zero_start",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:0-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"supported interval syntax is contig or contig:start-end with positive decimal coordinates\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "READ_FOR_SAMTOOLS : false\n02:51:35.442 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:35.442 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:35.443 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:35.443 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:35.443 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:35.443 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:35.443 INFO  HaplotypeCaller - Initializing engine\n02:51:35.560 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:35\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=99614720\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Failed to parse Genome Location string: chr1:0-750: Invalid interval. Contig:chr1 start:0 end:750\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_end",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:301-1601"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:51:37.471 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:37.471 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:37.471 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:37.471 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:37.471 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:37.471 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:37.472 INFO  HaplotypeCaller - Initializing engine\n02:51:37.644 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:37\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=136314880\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 301-1601 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_end",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:301-1601"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:51:37.471 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:37.471 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:37.471 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:37.471 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:37.471 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:37.471 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:37.472 INFO  HaplotypeCaller - Initializing engine\n02:51:37.644 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:37\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=136314880\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 301-1601 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_contig",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:51:39.625 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:39.626 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:39.626 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:39.626 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:39.626 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:39.626 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:39.626 INFO  HaplotypeCaller - Initializing engine\n02:51:39.747 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:39\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=94371840\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_contig",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:51:39.625 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:39.626 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:39.626 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:39.626 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:39.626 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:39.626 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:39.626 INFO  HaplotypeCaller - Initializing engine\n02:51:39.747 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:39\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=94371840\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "unknown",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "missing:301-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval contig absent from VCF dictionary\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "ller - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n02:51:41.659 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:41.659 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:41.659 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:41.659 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:41.659 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:41.659 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:41.660 INFO  HaplotypeCaller - Initializing engine\n02:51:41.760 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:41\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=94371840\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Query interval \"missing:301-750\" is not valid for this input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "unknown",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "missing:301-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval contig absent from VCF dictionary\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "ller - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n02:51:41.659 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:41.659 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:41.659 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:41.659 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:41.659 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:41.659 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:41.660 INFO  HaplotypeCaller - Initializing engine\n02:51:41.760 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:41\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=94371840\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Query interval \"missing:301-750\" is not valid for this input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "whole_hides_invalid",
+      "index": "bai",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1",
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:51:43.717 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:43.717 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:43.717 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:43.718 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:43.718 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:43.718 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:43.718 INFO  HaplotypeCaller - Initializing engine\n02:51:43.850 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:43\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=137363456\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "whole_hides_invalid",
+      "index": "bai",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1",
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:51:43.717 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:51:43.717 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:51:43.717 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:51:43.718 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:51:43.718 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:51:43.718 INFO  HaplotypeCaller - Requester pays: disabled\n02:51:43.718 INFO  HaplotypeCaller - Initializing engine\n02:51:43.850 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:51:43\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=137363456\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "cuts_read",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:401-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "cuts_read",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:401-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "active_endpoint",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:500-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "active_endpoint",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:500-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "disconnected",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:301-550",
+        "chr1:600-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval requires one contiguous union; disjoint domains unsupported\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "disconnected",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:301-550",
+        "chr1:600-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval requires one contiguous union; disjoint domains unsupported\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "zero_start",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:0-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"supported interval syntax is contig or contig:start-end with positive decimal coordinates\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "EAD_FOR_SAMTOOLS : false\n02:52:05.105 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:05.106 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:05.106 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:05.106 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:05.106 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:05.106 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:05.106 INFO  HaplotypeCaller - Initializing engine\n02:52:05.238 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:05\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=131072000\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Failed to parse Genome Location string: chr1:0-750: Invalid interval. Contig:chr1 start:0 end:750\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "zero_start",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:0-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"supported interval syntax is contig or contig:start-end with positive decimal coordinates\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "EAD_FOR_SAMTOOLS : false\n02:52:05.105 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:05.106 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:05.106 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:05.106 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:05.106 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:05.106 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:05.106 INFO  HaplotypeCaller - Initializing engine\n02:52:05.238 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:05\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=131072000\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Failed to parse Genome Location string: chr1:0-750: Invalid interval. Contig:chr1 start:0 end:750\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_end",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:301-1601"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:52:06.883 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:06.883 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:06.883 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:06.883 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:06.884 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:06.884 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:06.884 INFO  HaplotypeCaller - Initializing engine\n02:52:07.013 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:07\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=123731968\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 301-1601 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_end",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:301-1601"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:52:06.883 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:06.883 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:06.883 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:06.883 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:06.884 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:06.884 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:06.884 INFO  HaplotypeCaller - Initializing engine\n02:52:07.013 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:07\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=123731968\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 301-1601 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_contig",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:52:08.955 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:08.955 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:08.955 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:08.955 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:08.955 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:08.956 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:08.956 INFO  HaplotypeCaller - Initializing engine\n02:52:09.091 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:09\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=91226112\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_contig",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:52:08.955 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:08.955 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:08.955 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:08.955 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:08.955 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:08.956 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:08.956 INFO  HaplotypeCaller - Initializing engine\n02:52:09.091 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:09\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=91226112\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "unknown",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "missing:301-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval contig absent from VCF dictionary\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "ler - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n02:52:10.954 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:10.954 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:10.954 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:10.954 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:10.955 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:10.955 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:10.955 INFO  HaplotypeCaller - Initializing engine\n02:52:11.127 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:11\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=134217728\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Query interval \"missing:301-750\" is not valid for this input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "unknown",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "missing:301-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval contig absent from VCF dictionary\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "ler - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n02:52:10.954 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:10.954 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:10.954 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:10.954 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:10.955 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:10.955 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:10.955 INFO  HaplotypeCaller - Initializing engine\n02:52:11.127 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:11\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=134217728\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Query interval \"missing:301-750\" is not valid for this input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "whole_hides_invalid",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "scan",
+      "requests": [
+        "chr1",
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:52:13.067 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:13.067 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:13.067 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:13.067 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:13.067 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:13.067 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:13.068 INFO  HaplotypeCaller - Initializing engine\n02:52:13.223 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:13\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=117440512\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "whole_hides_invalid",
+      "index": "csi",
+      "model": "CONSERVATIVE",
+      "access": "indexed",
+      "requests": [
+        "chr1",
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:52:13.067 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:13.067 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:13.067 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:13.067 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:13.067 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:13.067 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:13.068 INFO  HaplotypeCaller - Initializing engine\n02:52:13.223 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:13\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=117440512\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "cuts_read",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:401-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "cuts_read",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:401-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "active_endpoint",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:500-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "active_endpoint",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:500-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval must contain every retained read completely\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "disconnected",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:301-550",
+        "chr1:600-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval requires one contiguous union; disjoint domains unsupported\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "disconnected",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:301-550",
+        "chr1:600-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "\"quiet interval requires one contiguous union; disjoint domains unsupported\"",
+      "original_exit": 0,
+      "original_records": [
+        {
+          "site": [
+            "chr1",
+            "500",
+            "T",
+            "A"
+          ],
+          "fields": {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        }
+      ],
+      "original_diagnostic": null
+    },
+    {
+      "case": "zero_start",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:0-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"supported interval syntax is contig or contig:start-end with positive decimal coordinates\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "EAD_FOR_SAMTOOLS : false\n02:52:34.026 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:34.027 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:34.027 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:34.027 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:34.027 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:34.027 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:34.027 INFO  HaplotypeCaller - Initializing engine\n02:52:34.137 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:34\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=133169152\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Failed to parse Genome Location string: chr1:0-750: Invalid interval. Contig:chr1 start:0 end:750\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "zero_start",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:0-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"supported interval syntax is contig or contig:start-end with positive decimal coordinates\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "EAD_FOR_SAMTOOLS : false\n02:52:34.026 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:34.027 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:34.027 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:34.027 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:34.027 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:34.027 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:34.027 INFO  HaplotypeCaller - Initializing engine\n02:52:34.137 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:34\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=133169152\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Failed to parse Genome Location string: chr1:0-750: Invalid interval. Contig:chr1 start:0 end:750\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_end",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:301-1601"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:52:36.179 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:36.179 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:36.179 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:36.180 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:36.180 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:36.180 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:36.180 INFO  HaplotypeCaller - Initializing engine\n02:52:36.320 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:36\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=132120576\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 301-1601 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_end",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:301-1601"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OOLS : false\n02:52:36.179 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:36.179 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:36.179 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:36.180 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:36.180 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:36.180 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:36.180 INFO  HaplotypeCaller - Initializing engine\n02:52:36.320 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:36\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=132120576\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 301-1601 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_contig",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:52:38.450 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:38.450 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:38.451 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:38.451 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:38.451 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:38.451 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:38.451 INFO  HaplotypeCaller - Initializing engine\n02:52:38.613 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:38\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=116391936\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "past_contig",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:52:38.450 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:38.450 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:38.451 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:38.451 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:38.451 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:38.451 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:38.451 INFO  HaplotypeCaller - Initializing engine\n02:52:38.613 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:38\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=116391936\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "unknown",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "missing:301-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval contig absent from VCF dictionary\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "ler - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n02:52:40.774 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:40.774 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:40.774 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:40.775 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:40.775 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:40.775 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:40.775 INFO  HaplotypeCaller - Initializing engine\n02:52:40.922 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:40\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=100663296\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Query interval \"missing:301-750\" is not valid for this input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "unknown",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "missing:301-750"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval contig absent from VCF dictionary\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "ler - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n02:52:40.774 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:40.774 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:40.774 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:40.775 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:40.775 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:40.775 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:40.775 INFO  HaplotypeCaller - Initializing engine\n02:52:40.922 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:40\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=100663296\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Query interval \"missing:301-750\" is not valid for this input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "whole_hides_invalid",
+      "index": "csi",
+      "model": "NONE",
+      "access": "scan",
+      "requests": [
+        "chr1",
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:52:42.992 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:42.992 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:42.992 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:42.993 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:42.993 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:42.993 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:42.993 INFO  HaplotypeCaller - Initializing engine\n02:52:43.146 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:43\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=132120576\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "case": "whole_hides_invalid",
+      "index": "csi",
+      "model": "NONE",
+      "access": "indexed",
+      "requests": [
+        "chr1",
+        "chr1:1601-1800"
+      ],
+      "rust_refused": true,
+      "no_output": true,
+      "reason": "Failure { code: 2, message: \"interval exceeds contig length\" }",
+      "original_exit": 2,
+      "original_records": null,
+      "original_diagnostic": "OLS : false\n02:52:42.992 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n02:52:42.992 INFO  HaplotypeCaller - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n02:52:42.992 INFO  HaplotypeCaller - Deflater: IntelDeflater\n02:52:42.993 INFO  HaplotypeCaller - Inflater: IntelInflater\n02:52:42.993 INFO  HaplotypeCaller - GCS max retries/reopens: 20\n02:52:42.993 INFO  HaplotypeCaller - Requester pays: disabled\n02:52:42.993 INFO  HaplotypeCaller - Initializing engine\n02:52:43.146 INFO  HaplotypeCaller - Shutting down engine\n[November 23, 2026, 2:52:43\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.haplotypecaller.HaplotypeCaller done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=132120576\n***********************************************************************\n\nA USER ERROR has occurred: Badly formed genome unclippedLoc: Parameters to GenomeLocParser are incorrect:The genome loc coordinates 1601-1800 exceed the contig size (1600)\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    }
+  ],
+  "input_sha256": {
+    "snp": {
+      "ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "ref.dict": "08e2f61c80d287a6b53ebd5409175420e3ec20f35a50a346fd93f4a0825006c1",
+      "ref.fa.fai": "0e1c59fae49b1044728800a237259dc4702a1815b9719f9a4b9b65f8b3ac1678",
+      "reads.bam": "630bf6fdc94299491b0aa6ccb0b4f69e0d05ea39ed18d7f153935add0c5de8bc"
+    },
+    "snp_insertion": {
+      "ref.fa": "b490bea3b7a1c2fb7ab632a228738685f7a0cee8eff87812e6f85bd483f8de42",
+      "ref.dict": "eb4e6701176ce20ecf91be7fc94ff7c23ae2ac819610a9b5d38624a982467d57",
+      "ref.fa.fai": "0e1c59fae49b1044728800a237259dc4702a1815b9719f9a4b9b65f8b3ac1678",
+      "reads.bam": "09f0367392acb2edb08b81dc247ad4cf051ce6138c5206310efadd42cc2aeb52"
+    }
+  },
+  "temporary_fixtures_removed": true,
+  "implementation_expanded": false,
+  "CLI_enabled": false
+}

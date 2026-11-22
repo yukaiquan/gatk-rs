@@ -1,6 +1,6 @@
 # User milestone: an independently runnable experimental caller
 
-Assessment updated at milestone 108, against the existing seven gates in CALLER-RELEASE-GATES.md: **not ready to expose a new entry**, including in the private repository. Repository visibility does not satisfy a release gate. No HaplotypeCaller or new experimental CLI is registered in this stage.
+Assessment updated at milestone 109, against the existing seven gates in CALLER-RELEASE-GATES.md: **not ready to expose a new entry**, including in the private repository. Repository visibility does not satisfy a release gate. No HaplotypeCaller or new experimental CLI is registered in this stage.
 
 The intended deliverable is one explicitly named Rust experiment accepting documented BAM, indexed FASTA, intervals and output options. It must run without Java, fixtures, original intermediate files or supplied variant positions, produce only advertised verified VCF fields, and reject inputs outside a mechanically checked contract without partial output. It is not a promise of upstream HaplotypeCaller equivalence.
 
@@ -42,3 +42,7 @@ The historical I/O witness is in [entry-gate audit](caller-entry-gate-audit.json
 ## Milestone 108: narrow inactive-domain result
 
 The shared API adds an explicit `CoveredReference` inactive policy, while the historical adapter retains `Reject`. Only a single fully covered (4–128 eligible reads at every requested base), exact-reference, single-M, zero-evidence domain in WholeContig/QuietInterval is admitted. The original empty BAM/no-coverage outcomes were observed separately and remain outside Rust admission. This reduces one gate-4 gap; general empty-domain, input/resource and user-entry gates remain open. M5 is deferred unchanged. See [scope and evidence](INACTIVE-CALLER.md). No CLI is enabled.
+
+## Milestone 109: quiet contiguous interval acceptance
+
+The existing single-domain profile passed equivalent single/duplicate/overlap/reversed/adjacent request checks and separate exact-read-edge comparisons in scan/BAI/CSI. No implementation was widened. Cut-read, active-endpoint and disconnected requests that original GATK can process remain explicit rejections in this profile. General intervals, resource/input contracts and final entry acceptance still block CLI release. See [interval acceptance](INTERVAL-ACCEPTANCE.md).
