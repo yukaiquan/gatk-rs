@@ -1,0 +1,383 @@
+//! Strict synthetic native-producer slice; not a general CombineGVCFs command.
+#[allow(dead_code)]
+#[path = "../native-gvcf-oracle/block.rs"]
+mod block;
+#[allow(dead_code)]
+#[path = "combine_gvcfs_dev.rs"]
+mod bounded;
+#[path = "../native-gvcf-oracle/schema.rs"]
+mod schema;
+use gatk_rust::output_pair::write_new_file;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+struct Snp {
+    pos: u32,
+    alt: String,
+    dp: u32,
+    gq: u32,
+    ad: String,
+    pl: String,
+    sb: String,
+    info: BTreeMap<String, String>,
+}
+enum Record {
+    Ref(block::Block),
+    Snp(Snp),
+}
+impl Record {
+    fn start(&self) -> u32 {
+        match self {
+            Self::Ref(b) => b.start,
+            Self::Snp(s) => s.pos,
+        }
+    }
+    fn end(&self) -> u32 {
+        match self {
+            Self::Ref(b) => b.end,
+            Self::Snp(s) => s.pos,
+        }
+    }
+}
+fn num(s: &str) -> Result<u32> {
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("decimal integer required".into());
+    }
+    let v: u32 = s.parse()?;
+    if v > 1_000_000 {
+        return Err("numeric budget exceeded".into());
+    }
+    Ok(v)
+}
+fn vector(s: &str, n: usize) -> Result<Vec<u32>> {
+    let v = s.split(',').map(num).collect::<Result<Vec<_>>>()?;
+    if v.len() != n {
+        return Err("field cardinality".into());
+    }
+    Ok(v)
+}
+fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Record>> {
+    let mut records: Vec<Record> = Vec::new();
+    for line in &h.records {
+        let f: Vec<_> = line.split('\t').collect();
+        if f.len() != 10 || f[0] != contig || f[2] != "." || f[6] != "." {
+            return Err("unsupported record layout/filter".into());
+        }
+        let pos = num(f[1])?;
+        if pos == 0
+            || pos as usize > bases.len()
+            || f[3].as_bytes() != &bases[pos as usize - 1..pos as usize]
+        {
+            return Err("reference mismatch".into());
+        }
+        if let Some(previous) = records.last()
+            && pos != previous.end() + 1
+        {
+            return Err("producer coverage must be contiguous".into());
+        }
+        let record = if f[4] == "<NON_REF>" {
+            if f[5] != "." {
+                return Err("reference-block QUAL unsupported".into());
+            }
+            let b = block::Block::decode(f[1], f[7], f[8], f[9], false)?;
+            if b.end as usize > bases.len() {
+                return Err("block outside reference".into());
+            }
+            Record::Ref(b)
+        } else {
+            let alt = f[4]
+                .strip_suffix(",<NON_REF>")
+                .ok_or("only one concrete SNP plus NON_REF")?;
+            if alt.len() != 1 || !b"ACGT".contains(&alt.as_bytes()[0]) || alt == f[3] {
+                return Err("non-SNP allele unsupported".into());
+            }
+            let qual: f64 = f[5].parse()?;
+            if !qual.is_finite() || qual < 0.0 {
+                return Err("invalid SNP QUAL".into());
+            }
+            if f[8] != "GT:AD:DP:GQ:PL:SB" {
+                return Err("native SNP FORMAT must include exactly GT/AD/DP/GQ/PL/SB".into());
+            }
+            let v: Vec<_> = f[9].split(':').collect();
+            let ["0/1", ad, dp, gq, pl, sb] = v.as_slice() else {
+                return Err("only unphased diploid heterozygous SNP".into());
+            };
+            let (dp, gq) = (num(dp)?, num(gq)?);
+            let ads = vector(ad, 3)?;
+            let pls = vector(pl, 6)?;
+            let sbs = vector(sb, 4)?;
+            let gq_from_pl = pls
+                .iter()
+                .enumerate()
+                .filter(|(i, _)| *i != 1)
+                .map(|(_, v)| *v)
+                .min()
+                .unwrap()
+                .min(99);
+            if dp == 0
+                || gq != gq_from_pl
+                || gq == 0
+                || pls[1] != 0
+                || pls.iter().enumerate().any(|(i, v)| i != 1 && *v == 0)
+                || ads[0] == 0
+                || ads[1] == 0
+                || ads[2] != 0
+                || ads[0] + ads[1] != dp
+                || sbs[0] + sbs[1] != ads[0]
+                || sbs[2] + sbs[3] != ads[1]
+                || sbs[1] != 0
+                || sbs[3] != 0
+            {
+                return Err("unverified SNP likelihood/depth/GQ or non-forward-only SB".into());
+            }
+            let mut info = BTreeMap::new();
+            for term in f[7].split(';') {
+                let (k, v) = term.split_once('=').ok_or("INFO value required")?;
+                if info.insert(k.to_string(), v.to_string()).is_some() {
+                    return Err("duplicate INFO".into());
+                }
+            }
+            let expected = [
+                "BaseQRankSum",
+                "DP",
+                "ExcessHet",
+                "MLEAC",
+                "MLEAF",
+                "MQRankSum",
+                "RAW_MQandDP",
+                "ReadPosRankSum",
+            ];
+            if info.keys().map(String::as_str).collect::<Vec<_>>() != expected {
+                return Err("unsupported native annotation set".into());
+            }
+            if num(&info["DP"])? != dp || vector(&info["MLEAC"], 2)? != [1, 0] {
+                return Err("inconsistent SNP INFO depth/count".into());
+            }
+            let af = info["MLEAF"]
+                .split(',')
+                .map(str::parse::<f64>)
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            if af != [0.5, 0.0] {
+                return Err("unverified allele frequency".into());
+            }
+            let mq = vector(&info["RAW_MQandDP"], 2)?;
+            if mq[1] != dp {
+                return Err("raw MQ depth mismatch".into());
+            }
+            for k in ["BaseQRankSum", "ExcessHet", "MQRankSum", "ReadPosRankSum"] {
+                let x: f64 = info[k].parse()?;
+                if !x.is_finite() || x.abs() > 1000.0 {
+                    return Err("annotation numeric budget".into());
+                }
+            }
+            // Original merger removes stale counts/frequencies, clears QUAL and GT,
+            // preserves SB/raw MQ and single-contributor rank-sum evidence.
+            info.remove("MLEAC");
+            info.remove("MLEAF");
+            Record::Snp(Snp {
+                pos,
+                alt: alt.into(),
+                dp,
+                gq,
+                ad: (*ad).into(),
+                pl: (*pl).into(),
+                sb: (*sb).into(),
+                info,
+            })
+        };
+        records.push(record);
+    }
+    Ok(records)
+}
+fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
+    let (name, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
+    let contig = name.strip_prefix('>').ok_or("FASTA name")?;
+    if contig.is_empty()
+        || contig.len() > 100
+        || !contig
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"_.-".contains(&c))
+    {
+        return Err("reference identifier".into());
+    }
+    let bases: Vec<_> = sequence.lines().flat_map(str::bytes).collect();
+    if bases.is_empty() || bases.len() > 4096 || !bases.iter().all(|c| b"ACGT".contains(c)) {
+        return Err("bounded ACGT reference".into());
+    }
+    let mut headers = [
+        schema::validate(a, contig, bases.len())?,
+        schema::validate(b, contig, bases.len())?,
+    ];
+    headers.sort_by_key(|h| h.sample);
+    if headers[0].sample == headers[1].sample {
+        return Err("duplicate samples".into());
+    }
+    let tracks = [
+        decode(&headers[0], contig, &bases)?,
+        decode(&headers[1], contig, &bases)?,
+    ];
+    if tracks.iter().any(Vec::is_empty) {
+        return Err("empty producer track".into());
+    }
+    if tracks[0][0].start() != tracks[1][0].start()
+        || tracks[0].last().unwrap().end() != tracks[1].last().unwrap().end()
+    {
+        return Err("equal producer interval required".into());
+    }
+    if tracks
+        .iter()
+        .flatten()
+        .filter(|r| matches!(r, Record::Snp(_)))
+        .count()
+        != 1
+    {
+        return Err("exactly one SNP across inputs required".into());
+    }
+    let mut output = String::new();
+    for line in &headers[0].raw {
+        if line.starts_with("##") && !line.starts_with("##GATKCommandLine=") {
+            output.push_str(line);
+            output.push('\n');
+        }
+    }
+    for h in &headers {
+        let original = h
+            .raw
+            .iter()
+            .find(|l| l.starts_with("##GATKCommandLine="))
+            .unwrap();
+        output.push_str(&original.replacen(
+            "ID=HaplotypeCaller,",
+            &format!("ID=HaplotypeCaller_{},", h.sample),
+            1,
+        ));
+        output.push('\n');
+    }
+    output.push_str("##source=gatk-rust-native-combine-dev\n");
+    output.push_str(&format!(
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\t{}\n",
+        headers[0].sample, headers[1].sample
+    ));
+    let boundaries: BTreeSet<_> = tracks
+        .iter()
+        .flatten()
+        .flat_map(|r| [r.start(), r.end() + 1])
+        .collect();
+    let bounds: Vec<_> = boundaries.into_iter().collect();
+    for w in bounds.windows(2) {
+        let (pos, end) = (w[0], w[1] - 1);
+        let active: Vec<_> = tracks
+            .iter()
+            .map(|t| {
+                t.iter()
+                    .find(|r| r.start() <= pos && r.end() >= end)
+                    .ok_or("coverage gap")
+            })
+            .collect::<std::result::Result<_, _>>()?;
+        let snp = active.iter().find_map(|r| {
+            if let Record::Snp(s) = r {
+                Some(s)
+            } else {
+                None
+            }
+        });
+        let mut values = Vec::new();
+        for r in &active {
+            values.push(match r {
+                Record::Ref(b) => {
+                    let p = b.pl;
+                    if snp.is_some() {
+                        format!(
+                            "./.:.:{}:{}:{}:{},{},{},{},{},{}",
+                            b.dp, b.gq, b.min_dp, p[0], p[1], p[2], p[1], p[2], p[2]
+                        )
+                    } else {
+                        format!(
+                            "./.:{}:{}:{}:{},{},{}",
+                            b.dp, b.gq, b.min_dp, p[0], p[1], p[2]
+                        )
+                    }
+                }
+                Record::Snp(s) => format!("./.:{}:{}:{}:.:{}:{}", s.ad, s.dp, s.gq, s.pl, s.sb),
+            });
+        }
+        let (alt, info, fmt) = if let Some(s) = snp {
+            let mut info = s.info.clone();
+            let depth: u32 = active
+                .iter()
+                .map(|r| match r {
+                    Record::Ref(b) => b.min_dp,
+                    Record::Snp(s) => s.dp,
+                })
+                .sum();
+            info.insert("DP".into(), depth.to_string());
+            (
+                format!("{},<NON_REF>", s.alt),
+                info.iter()
+                    .map(|(k, v)| format!("{k}={v}"))
+                    .collect::<Vec<_>>()
+                    .join(";"),
+                "GT:AD:DP:GQ:MIN_DP:PL:SB",
+            )
+        } else {
+            (
+                "<NON_REF>".into(),
+                if pos == end {
+                    ".".into()
+                } else {
+                    format!("END={end}")
+                },
+                "GT:DP:GQ:MIN_DP:PL",
+            )
+        };
+        output.push_str(&format!(
+            "{contig}\t{pos}\t.\t{}\t{alt}\t.\t.\t{info}\t{fmt}\t{}\t{}\n",
+            bases[pos as usize - 1] as char,
+            values[0],
+            values[1]
+        ));
+    }
+    Ok(output)
+}
+fn run() -> Result<()> {
+    let args = std::env::args_os().skip(1).collect::<Vec<_>>();
+    let [r, a, b, o] = args.as_slice() else {
+        return Err("usage: native_combine_gvcfs_dev REF.fa A.g.vcf B.g.vcf NEW.g.vcf".into());
+    };
+    let dest = Path::new(o);
+    let name = dest
+        .file_name()
+        .and_then(|s| s.to_str())
+        .ok_or("output name")?;
+    if name
+        .strip_suffix(".g.vcf")
+        .is_none_or(|s| s.trim().is_empty())
+    {
+        return Err("plain new .g.vcf required".into());
+    }
+    for suffix in [".idx", ".tbi", ".csi"] {
+        let mut p = dest.as_os_str().to_os_string();
+        p.push(suffix);
+        match fs::symlink_metadata(Path::new(&p)) {
+            Ok(_) => return Err("existing index sidecar".into()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+            Err(e) => return Err(e.into()),
+        }
+    }
+    let text = merge(
+        &bounded::read_small(Path::new(r))?,
+        &bounded::read_small(Path::new(a))?,
+        &bounded::read_small(Path::new(b))?,
+    )?;
+    write_new_file(dest, text.as_bytes())?;
+    Ok(())
+}
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("native_combine_gvcfs_dev: {e}");
+        std::process::exit(2);
+    }
+}
