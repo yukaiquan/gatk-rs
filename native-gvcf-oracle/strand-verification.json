@@ -1,0 +1,181 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "synthetic_only": true,
+  "cases": [
+    {
+      "case": "forward",
+      "input_hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.bam": "1b90c2694ef87713b6c6718f3cb644971fe35bd82138aa6b813aa1ffe89a4cd5",
+        "B.bam": "eb22ab2a78dfcc1d701854795b83d77d8aa53b1e7023bdc48ae12faa50f7c314",
+        "A.g.vcf": "5ce07afdbd0d665e3d0f6a68bdd8b338679fc43c697b8f9253481cbc769f01bc",
+        "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3",
+        "original.g.vcf": "aff07f62156717c9d26d1daaf0948b54b0f0eb9109801d91529d576e2f808253",
+        "original.vcf": "e84880be83cde2bd3405f47709a65fc4f55e2a4301e9a31cb435a618234e859b"
+      },
+      "bam_strands": {
+        "A": [
+          12,
+          0,
+          12,
+          0
+        ],
+        "B": [
+          24,
+          0,
+          0,
+          0
+        ]
+      },
+      "producer_sb": "12,0,12,0",
+      "merged_sb": "12,0,12,0",
+      "merged_records": 40,
+      "final_row": "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+      "FS": "0.000",
+      "SOR": "0.693",
+      "reverse_order_exact": true
+    },
+    {
+      "case": "mixed",
+      "input_hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.bam": "6009302d83cd79e404b58f427a28641b201b23e1d06ba76328b17561fbfb9aba",
+        "B.bam": "feeab83add29de6805649583786c700b9ee018f825344357c081d963036b6341",
+        "A.g.vcf": "0f0489e6b127b222afa03cc4c6f5117879522e615a90c7c1bae6fa4a52ca77fd",
+        "B.g.vcf": "7606c240a93d23107ec0ea16ff5666f6ec5b4c2f193a0cc2cabdbd0593669e81",
+        "original.g.vcf": "a6660508255f8024dc022dcc96075daea133ecfb2bc1ac56dc4798b369bb8ff6",
+        "original.vcf": "81c858ef11a28958e693e2521c57a2c7c7c24c15bdb556a40e7c2dfbb61e75b3"
+      },
+      "bam_strands": {
+        "A": [
+          9,
+          3,
+          2,
+          10
+        ],
+        "B": [
+          12,
+          12,
+          0,
+          0
+        ]
+      },
+      "producer_sb": "9,3,2,10",
+      "merged_sb": "9,3,2,10",
+      "merged_records": 40,
+      "final_row": "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+      "FS": "19.109",
+      "SOR": "2.610",
+      "reverse_order_exact": true
+    },
+    {
+      "case": "balanced",
+      "input_hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.bam": "f9dad07dfcd6227a9f9877078c8eead6dee1959de7762b5b3feacf554eca3a14",
+        "B.bam": "feeab83add29de6805649583786c700b9ee018f825344357c081d963036b6341",
+        "A.g.vcf": "3683a5b80697d546e1bb841c44a935e5d073f46412f48d2ef5673fbb0c542d40",
+        "B.g.vcf": "0efe5cf898b2d4fa32b8d25e7c7942dffcc88d4ae27efd8eacdeb9faf7311856",
+        "original.g.vcf": "4127d4ef5459b80c08030cc83c608bd43d2eed6321eb0f2ab68e4617daac899e",
+        "original.vcf": "c227b09502bfbaed3af5f7d4678cc6d606ea09ffd66f1e906d6b98d211cb3d02"
+      },
+      "bam_strands": {
+        "A": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "B": [
+          12,
+          12,
+          0,
+          0
+        ]
+      },
+      "producer_sb": "6,6,6,6",
+      "merged_sb": "6,6,6,6",
+      "merged_records": 40,
+      "final_row": "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+      "FS": "0.000",
+      "SOR": "0.693",
+      "reverse_order_exact": true
+    },
+    {
+      "case": "flipped_all",
+      "input_hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.bam": "8b970a06f0645bd545f718a470e0a37b70dfac33803b79b384a401dfd9f998ed",
+        "B.bam": "79a08bc99fb79bc7871701ecb4f7846691e18a5d28123205f26027082bf7739c",
+        "A.g.vcf": "2ed5dca86c2184463ce62358c992b64016e40839725cfbeff7500fe5ee994558",
+        "B.g.vcf": "5022f338666c25c1bd995682ca652f6876288516f9f2cfe4837d3c556465b681",
+        "original.g.vcf": "f35656027de5e1d3f9db4fda55e7e4cb7cb37207317adcb0174e5d682f6159d8",
+        "original.vcf": "3dca98518086c28080501df69499ee86323b3acd9648faaa9301b8cebaeb97db"
+      },
+      "bam_strands": {
+        "A": [
+          3,
+          9,
+          10,
+          2
+        ],
+        "B": [
+          12,
+          12,
+          0,
+          0
+        ]
+      },
+      "producer_sb": "3,9,10,2",
+      "merged_sb": "3,9,10,2",
+      "merged_records": 40,
+      "final_row": "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+      "FS": "19.109",
+      "SOR": "2.610",
+      "reverse_order_exact": true
+    },
+    {
+      "case": "flipped_reference",
+      "input_hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.bam": "6009302d83cd79e404b58f427a28641b201b23e1d06ba76328b17561fbfb9aba",
+        "B.bam": "79a08bc99fb79bc7871701ecb4f7846691e18a5d28123205f26027082bf7739c",
+        "A.g.vcf": "17a471fb13e1bba190378640b0cef56fe38555d5ef6c12505e6d36f72373bee6",
+        "B.g.vcf": "82da0ac403ae035161ea3eebcae90131c1c95f625cb7b5faf76e4479753da71f",
+        "original.g.vcf": "5f3fcba2dd3c5a16df8012f152bab30cf600df35a5e0242e83dca72cc8ad004d",
+        "original.vcf": "d6b48eb68abea052895e20023509e59f215a852be7ede31f4ed0c2bf4d57a9f0"
+      },
+      "bam_strands": {
+        "A": [
+          9,
+          3,
+          2,
+          10
+        ],
+        "B": [
+          12,
+          12,
+          0,
+          0
+        ]
+      },
+      "producer_sb": "9,3,2,10",
+      "merged_sb": "9,3,2,10",
+      "merged_records": 40,
+      "final_row": "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+      "FS": "19.109",
+      "SOR": "2.610",
+      "reverse_order_exact": true
+    }
+  ],
+  "rejected": [
+    "inconsistent_sb",
+    "missing_sb",
+    "extra_sb_count",
+    "negative_sb",
+    "phasing",
+    "unknown_annotation",
+    "wrong_gq"
+  ],
+  "comparison": "All intermediate fields (INFO numeric spelling normalized exactly) and complete final VCF data rows"
+}

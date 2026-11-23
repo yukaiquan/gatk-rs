@@ -43,7 +43,7 @@ text=inputs[0].read_text();native_snp=next(l for l in text.splitlines() if not l
 mutations={
  'unknown_annotation':text.replace('BaseQRankSum=0.000;','X=1;BaseQRankSum=0.000;'),
  'missing_raw_mq':text.replace('RAW_MQandDP=86400,24;',''),
- 'non_forward_sb':text.replace(':12,0,12,0',':6,6,6,6'),
+ 'inconsistent_reverse_sb':text.replace(':12,0,12,0',':6,7,6,6'),
  'inconsistent_sb':text.replace(':12,0,12,0',':11,0,12,0'),
  'uncapped_gq100':text.replace(':24:99:465,',':24:100:465,'),
  'wrong_gq98':text.replace(':24:99:465,',':24:98:465,'),

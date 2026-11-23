@@ -128,10 +128,10 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
                 || ads[0] + ads[1] != dp
                 || sbs[0] + sbs[1] != ads[0]
                 || sbs[2] + sbs[3] != ads[1]
-                || sbs[1] != 0
-                || sbs[3] != 0
             {
-                return Err("unverified SNP likelihood/depth/GQ or non-forward-only SB".into());
+                return Err(
+                    "unverified SNP likelihood/depth/GQ or inconsistent four-count SB".into(),
+                );
             }
             let mut info = BTreeMap::new();
             for term in f[7].split(';') {
