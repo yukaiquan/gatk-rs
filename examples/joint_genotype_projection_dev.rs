@@ -66,9 +66,8 @@ fn parse_vector<const N: usize>(value: &str) -> Result<[u16; N], String> {
         .try_into()
         .map_err(|_| "invalid cardinality".to_string())
 }
-fn run() -> Result<(), String> {
-    let args = std::env::args().skip(1).collect::<Vec<_>>();
-    let [dp, gq, min_dp, pl, ad] = args.as_slice() else {
+pub fn project_fields(args: &[String]) -> Result<String, String> {
+    let [dp, gq, min_dp, pl, ad] = args else {
         return Err(
             "usage: joint_genotype_projection_dev DP GQ MIN_DP PL AD (dot for absent field)".into(),
         );
@@ -105,16 +104,21 @@ fn run() -> Result<(), String> {
         }
     };
     let p = project(input)?;
-    if let Some((dp, gq, pl, ad)) = p.fields {
-        println!(
+    Ok(if let Some((dp, gq, pl, ad)) = p.fields {
+        format!(
             "{}\t{}\t{}\t{},{},{}\t{},{}",
             p.gt, dp, gq, pl[0], pl[1], pl[2], ad[0], ad[1]
-        );
+        )
     } else {
-        println!("{}\t.\t.\t.\t.", p.gt);
-    }
+        format!("{}\t.\t.\t.\t.", p.gt)
+    })
+}
+fn run() -> Result<(), String> {
+    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    println!("{}", project_fields(&args)?);
     Ok(())
 }
+
 fn main() {
     if let Err(e) = run() {
         eprintln!("joint_genotype_projection_dev: {e}");

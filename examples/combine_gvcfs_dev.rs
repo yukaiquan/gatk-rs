@@ -69,7 +69,7 @@ struct Track {
     records: BTreeMap<usize, Record>,
 }
 
-fn read_small(path: &Path) -> Result<String> {
+pub fn read_small(path: &Path) -> Result<String> {
     if !fs::metadata(path)?.is_file() {
         return Err("input must be a regular file".into());
     }
@@ -259,7 +259,7 @@ fn read_track(text: &str, contig: &str, bases: &[u8]) -> Result<Track> {
     })
 }
 
-fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
+pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
     let (contig, bases) = parse_ref(reference)?;
     let mut tracks = [
         read_track(a, contig, &bases)?,
