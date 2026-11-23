@@ -335,7 +335,7 @@ pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
             || !(matches!(r.cigar.as_slice(), [(_, 0)])
                 || matches!(r.cigar.as_slice(),[(a,0),(g,1|2),(b,0)] if *a>0 && *b>0 && (1..=32).contains(g)))
             || r.has_indel_quality_tags
-            // With BQ fixed at 40, MAPQ 40..60 preserves capped qualities.
+            // Quality admission expands only for the validated developer configuration.
             || (r.mapping_quality != 60
                 && (config.evidence != EvidenceProfile::QuietInterval
                     || config.pcr_model != PcrModel::Conservative
@@ -344,7 +344,13 @@ pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
             || r.bases.len() > 512
             || r.bases.len() <= k
             || r.bases.iter().any(|b| !b"ACGT".contains(b))
-            || r.qualities.iter().any(|q| *q != 40)
+            || r.qualities.iter().any(|q| {
+                *q != 40
+                    && (config.evidence != EvidenceProfile::QuietInterval
+                        || config.pcr_model != PcrModel::Conservative
+                        || config.clipping != Clipping::DisjointIndel
+                        || !(39..=41).contains(q))
+            })
             || r.read_group
                 .as_ref()
                 .is_none_or(|g| !groups.contains_key(g))

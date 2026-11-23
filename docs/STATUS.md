@@ -1,4 +1,10 @@
-# Current status — Milestone 113 — 2026-11-23
+# Current status — Milestone 114 — 2026-11-23
+
+**Nonuniform BQ 39..41 is admitted in the existing developer configuration at MAPQ 40..60.** Other configurations remain restricted. Synthetic quality-array and full-call comparisons cover mapping-quality capping, SNP/short insertion/reference-only outcomes, scan/BAI/CSI and out-of-range refusal. No algorithms, budgets, main CLI or gVCF are added.
+
+[Scope and reproduction](NONUNIFORM-BQ.md), [complete calls](nonuniform-bq-results.json), [preprocessing](nonuniform-bq-preprocessing.json), [original-path regression](nonuniform-bq-regression.json).
+
+# Milestone 113 snapshot — 2026-11-23
 
 **A narrow quality compatibility improvement: MAPQ 40..60 at fixed BQ 40.** Admission expands only for the developer entry's existing quiet-interval/conservative-PCR/disjoint-clipping configuration. Other profiles remain at MAPQ 60. Synthetic complete-call, quality-array, BAI/CSI and refusal checks cover the new boundary; budgets, no-coverage rejection and no-clobber publication remain unchanged. No public CLI/gVCF release.
 

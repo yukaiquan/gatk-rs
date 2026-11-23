@@ -1,0 +1,9 @@
+{
+  "stage": 114,
+  "synthetic_only": true,
+  "cases": 24,
+  "capped_arrays_exact": true,
+  "scope": "Quality arrays only; full command agreement is separately tested",
+  "input_sha256": "a6a323419cd6c92c58189650c3c2ef969859d602a5c9db244f4e51e6fbf991b0",
+  "original_jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365"
+}
