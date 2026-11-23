@@ -1,0 +1,34 @@
+{
+  "synthetic_only": true,
+  "unchanged_producer_sha256": {
+    "A.g.vcf": "629f8513b414c8ce85003d23a0d09a9560c64fc7d98d2bc73259e61595848433",
+    "B.g.vcf": "bfbd8be3f4dcc82ca675644cac9e07305ad435e69c9b8e1fd957f1eed2f38963"
+  },
+  "original_diagnostic": "native_gvcf_schema_dev: producer schema validated for A and B (184 preserved header lines; 65 default bands each); whole-file merge NOT admitted: sample=A chr1:451 SNP/variant not admitted: QUAL=457.64 INFO=[BaseQRankSum,DP,ExcessHet,MLEAC,MLEAF,MQRankSum,RAW_MQandDP,ReadPosRankSum] FORMAT=[GT:AD:DP:GQ:PL:SB] sample-values=[0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0]; annotation/SB propagation and capped-GQ projection require implementation",
+  "invalid_headers_rejected": {
+    "missing_lowqual": "native_gvcf_schema_dev: missing producer declaration: ##FILTER=<ID=LowQual,Description=\"Low quality\">",
+    "duplicate_lowqual": "native_gvcf_schema_dev: duplicate metadata line",
+    "wrong_description": "native_gvcf_schema_dev: unexpected or conflicting producer declaration: ##FILTER=<ID=LowQual",
+    "wrong_format_type": "native_gvcf_schema_dev: unexpected or conflicting producer declaration: ##FORMAT=<ID=SB,Number=4,Type=Float",
+    "unknown_info": "native_gvcf_schema_dev: unexpected or conflicting producer declaration: ##INFO=<ID=X,Number=1,Type=Integer",
+    "missing_band": "native_gvcf_schema_dev: missing producer declaration: ##GVCFBlock0-1=minGQ=0(inclusive),maxGQ=1(exclusive)",
+    "wrong_band_boundary": "native_gvcf_schema_dev: unexpected or conflicting producer declaration: ##GVCFBlock0-1=minGQ=0(inclusive),maxGQ=2(exclusive)",
+    "duplicate_band": "native_gvcf_schema_dev: duplicate metadata line",
+    "wrong_version": "native_gvcf_schema_dev: requires HaplotypeCaller 4.7.0.0 provenance fields",
+    "unclosed_command": "native_gvcf_schema_dev: unterminated provenance quote",
+    "inner_quote": "native_gvcf_schema_dev: unescaped inner provenance quote",
+    "missing_command": "native_gvcf_schema_dev: missing HaplotypeCaller provenance",
+    "duplicate_command": "native_gvcf_schema_dev: duplicate producer provenance",
+    "wrong_contig_length": "native_gvcf_schema_dev: unexpected or conflicting producer declaration: ##contig=<ID=chr1,length=901>",
+    "extra_sample": "native_gvcf_schema_dev: one simple sample name required",
+    "wrong_source": "native_gvcf_schema_dev: unexpected or conflicting producer declaration: ##source=CombineGVCFs",
+    "wrong_fileformat": "native_gvcf_schema_dev: fileformat must be first and VCFv4.2"
+  },
+  "invariance_checks": [
+    "metadata order",
+    "comma inside quoted provenance"
+  ],
+  "duplicate_sample_rejected": true,
+  "merge_admitted": false,
+  "no_java_or_block_oracle_repeated": true
+}
