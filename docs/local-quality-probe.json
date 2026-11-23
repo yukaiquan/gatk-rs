@@ -1,0 +1,2508 @@
+{
+  "stage": 115,
+  "candidate_only": true,
+  "synthetic_only": true,
+  "original_version": "4.7.0.0",
+  "checks": [
+    {
+      "case": "snp",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "345,0,345"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "345,0,345",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "345,0,345"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "345,0,345",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "345,0,345"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "345,0,345",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "441,0,441"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "441,0,441",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "441,0,441"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "441,0,441",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "441,0,441"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "441,0,441",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 2,
+      "original_records": [],
+      "rust_records": null,
+      "matched": false,
+      "reason": "bounded_caller_dev: require one or two active regions"
+    },
+    {
+      "case": "snp",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 2,
+      "original_records": [],
+      "rust_records": null,
+      "matched": false,
+      "reason": "bounded_caller_dev: require one or two active regions"
+    },
+    {
+      "case": "snp",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 2,
+      "original_records": [],
+      "rust_records": null,
+      "matched": false,
+      "reason": "bounded_caller_dev: require one or two active regions"
+    },
+    {
+      "case": "snp",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "345,0,345"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "345,0,345",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "345,0,345"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "345,0,345",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "345,0,345"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "345,0,345",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "441,0,441"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "441,0,441",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "441,0,441"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "441,0,441",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "441,0,441"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "441,0,441",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 2,
+      "original_records": [
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": null,
+      "matched": false,
+      "reason": "bounded_caller_dev: event has no unique active-core start owner"
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 2,
+      "original_records": [
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": null,
+      "matched": false,
+      "reason": "bounded_caller_dev: event has no unique active-core start owner"
+    },
+    {
+      "case": "mixed",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 2,
+      "original_records": [
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": null,
+      "matched": false,
+      "reason": "bounded_caller_dev: event has no unique active-core start owner"
+    },
+    {
+      "case": "mixed",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "rust_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "PL": "465,0,465",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "PL": "413,0,414",
+            "GQ": "99",
+            "AD": "12,12"
+          }
+        ]
+      ],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "near35",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site38",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "left30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "right30",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "left10",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "site10",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "scan",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "indexed",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": "baseline",
+      "mapq": 40,
+      "access": "csi",
+      "expected_acceptance": true,
+      "exit": 0,
+      "original_records": [],
+      "rust_records": [],
+      "matched": true,
+      "reason": null
+    }
+  ],
+  "original_commands": 24
+}

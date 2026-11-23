@@ -131,6 +131,25 @@ fn hard_clip_aligned_region(
         )
     }
 }
+// The local-quality tier permits at most one contiguous run of <=5 bases
+// below BQ39. Keeping the count and span bounded prevents silently admitting
+// long or separated low-quality segments not covered by complete-call evidence.
+fn supported_base_qualities(qualities: &[u8], developer: bool) -> bool {
+    if !developer {
+        return qualities.iter().all(|q| *q == 40);
+    }
+    if qualities.iter().any(|q| !(30..=41).contains(q)) {
+        return false;
+    }
+    let low: Vec<_> = qualities
+        .iter()
+        .enumerate()
+        .filter(|(_, q)| **q < 39)
+        .map(|(i, _)| i)
+        .collect();
+    low.is_empty() || (low.len() <= 5 && low[low.len() - 1] - low[0] + 1 == low.len())
+}
+
 /// Compute only. An error never publishes a VCF, trace, or temporary output.
 /// This bounded research API does not establish general HaplotypeCaller compatibility.
 pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
@@ -344,13 +363,10 @@ pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
             || r.bases.len() > 512
             || r.bases.len() <= k
             || r.bases.iter().any(|b| !b"ACGT".contains(b))
-            || r.qualities.iter().any(|q| {
-                *q != 40
-                    && (config.evidence != EvidenceProfile::QuietInterval
-                        || config.pcr_model != PcrModel::Conservative
-                        || config.clipping != Clipping::DisjointIndel
-                        || !(39..=41).contains(q))
-            })
+            || !supported_base_qualities(&r.qualities,
+                config.evidence == EvidenceProfile::QuietInterval
+                    && config.pcr_model == PcrModel::Conservative
+                    && config.clipping == Clipping::DisjointIndel)
             || r.read_group
                 .as_ref()
                 .is_none_or(|g| !groups.contains_key(g))

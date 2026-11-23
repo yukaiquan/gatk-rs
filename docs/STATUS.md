@@ -1,4 +1,10 @@
-# Current status — Milestone 114 — 2026-11-23
+# Current status — Milestone 115 — 2026-11-23
+
+**A single short local quality-reduction tier is admitted.** In the existing developer configuration, each read may contain one contiguous BQ30..38 run of at most five bases, with the remainder BQ39..41 and MAPQ40..60. Interior and terminal fixtures are separately checked. Lower-quality active-region/ownership differences are preserved as reproducible failures, not admitted. No main CLI/gVCF or resource-limit expansion.
+
+[Scope, reproduction and remaining boundaries](LOCAL-QUALITY.md), [candidate differences](local-quality-probe.json), [final calls/refusals](local-quality-results.json), [preprocessing](local-quality-preprocessing.json), [regressions](local-quality-regression.json). This round stops here.
+
+# Milestone 114 snapshot — 2026-11-23
 
 **Nonuniform BQ 39..41 is admitted in the existing developer configuration at MAPQ 40..60.** Other configurations remain restricted. Synthetic quality-array and full-call comparisons cover mapping-quality capping, SNP/short insertion/reference-only outcomes, scan/BAI/CSI and out-of-range refusal. No algorithms, budgets, main CLI or gVCF are added.
 
