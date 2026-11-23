@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Clean-build independent developer entry; synthetic fixtures and original oracle only."""
-import pathlib,subprocess,tempfile,tarfile,io,os,json,random,hashlib
+import pathlib,subprocess,tempfile,tarfile,io,os,json,random,hashlib,argparse
 from bam_fixtures import header,record,bgzf
 from fasta_fixtures import write_reference
 R=pathlib.Path(__file__).resolve().parents[1];W=R/'tests/work';PY=R/'upstream/csi-oracle-venv/bin/python';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar'
@@ -14,13 +14,18 @@ def records(p):
   if line.startswith('#'):continue
   f=line.split('\t');rows.append([f[0],f[1],f[3],f[4],{k:v for k,v in zip(f[8].split(':'),f[9].split(':')) if k in ['GT','PL','GQ','AD']}])
  return rows
+parser=argparse.ArgumentParser();parser.add_argument('--executable',type=pathlib.Path);options=parser.parse_args()
 checks=[];guards=[]
 with tempfile.TemporaryDirectory(prefix='developer-entry-',dir=W) as tmp:
- root=pathlib.Path(tmp);build=root/'build';build.mkdir()
- with tarfile.open(fileobj=io.BytesIO(subprocess.check_output(['git','archive','HEAD'],cwd=R))) as tar:tar.extractall(build,filter='data')
- for p in ['src/output_pair.rs','examples/bounded_caller_dev.rs']:(build/p).write_bytes((R/p).read_bytes())
- ok([R/'scripts/cargo-local','build','--manifest-path',build/'Cargo.toml','--target-dir',build/'target','--release','--locked','--offline','--example','bounded_caller_dev'])
- exe=build/'target/release/examples/bounded_caller_dev'
+ root=pathlib.Path(tmp)
+ if options.executable:
+  exe=options.executable.resolve();assert exe.is_file()
+ else:
+  build=root/'build';build.mkdir()
+  with tarfile.open(fileobj=io.BytesIO(subprocess.check_output(['git','archive','HEAD'],cwd=R))) as tar:tar.extractall(build,filter='data')
+  for p in ['src/output_pair.rs','examples/bounded_caller_dev.rs']:(build/p).write_bytes((R/p).read_bytes())
+  ok([R/'scripts/cargo-local','build','--manifest-path',build/'Cargo.toml','--target-dir',build/'target','--release','--locked','--offline','--example','bounded_caller_dev'])
+  exe=build/'target/release/examples/bounded_caller_dev'
  env={'PATH':'','GATK_RS_API_BAM':'poison','GATK_RS_OWNERSHIP_BAM':'poison'}
  for case in ['snp','mixed','reference']:
   d=root/case;d.mkdir();rng=random.Random(710703 if case=='mixed' else 710701);genome=''.join(rng.choice('ACGT') for _ in range(1600));write_reference(d/'ref.fa',[('chr1',genome)])
@@ -77,5 +82,5 @@ with tempfile.TemporaryDirectory(prefix='developer-entry-',dir=W) as tmp:
   if restore:restore[0].write_bytes(restore[1])
   guards.append(dict(case=name,exit=p.returncode,reason=p.stderr.strip(),no_new_output=True))
  assert not list(root.rglob('.gatk-rust-output-*'))
- result=dict(stage=111,clean_locked_offline_build=True,independent_runtime_empty_environment=True,checks=checks,guards=guards,original_commands=6,original_version='4.7.0.0',public_CLI_registered=False)
+ result=dict(stage=111,clean_locked_offline_build=options.executable is None,externally_built_executable=options.executable is not None,independent_runtime_empty_environment=True,checks=checks,guards=guards,original_commands=6,original_version='4.7.0.0',public_CLI_registered=False)
 (R/'docs/developer-entry-results.json').write_text(json.dumps(result,indent=2)+'\n');print('Developer entry passed',len(checks),len(guards))

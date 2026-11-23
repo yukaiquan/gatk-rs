@@ -1,4 +1,10 @@
-# Current status — Milestone 111 — 2026-11-22
+# Current status — Milestone 112 — 2026-11-23
+
+**Standard Cargo cold build and independent executable acceptance verified.** The milestone-111 developer example builds from an exported source tree outside the repository, with freshly downloaded Rust 1.100.0, empty dependency caches and a fresh target directory. Its synthetic scan/BAI/CSI, ordinary VCF and refusal checks pass with no Java/Python on runtime PATH. No algorithm, admission, dependency or public CLI changes.
+
+[Reproducible build procedure and limits](STANDARD-CARGO-BUILD.md), [complete build/acceptance evidence](cold-build-results.json). This reuses the host OS/linker and rustup bootstrap, not existing installed toolchain or crate caches. Release gates remain unchanged.
+
+# Milestone 111 snapshot — 2026-11-22
 
 **An isolated developer example can run independently; no public caller CLI is registered or released.** `bounded_caller_dev` invokes the shared API with five explicit parameters, one quiet contiguous interval and one new ordinary VCF. Native BAI/CSI, synthetic variant/reference cases and strict format/output refusals are validated without Java at runtime. Algorithms, defaults, reference formats and M5 remain unchanged.
 
