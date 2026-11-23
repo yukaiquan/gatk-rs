@@ -1,0 +1,1979 @@
+{
+  "stage": 113,
+  "candidate_only": false,
+  "synthetic_only": true,
+  "original_version": "4.7.0.0",
+  "checks": [
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "468,0,468"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "468,0,468"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "T",
+          "A",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "468,0,468"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "465,0,465"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "453,0,453"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "468,0,468"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "468,0,468"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "mixed",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [
+        [
+          "chr1",
+          "500",
+          "G",
+          "T",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "468,0,468"
+          }
+        ],
+        [
+          "chr1",
+          "550",
+          "C",
+          "CA",
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "GQ": "99",
+            "PL": "413,0,414"
+          }
+        ]
+      ],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 40,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 41,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 59,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "scan",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "indexed",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 50,
+      "access": "csi",
+      "accepted": true,
+      "original_records": [],
+      "exact_fields": true,
+      "reason": null
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 39,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 61,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 40,
+      "mapq": 255,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 39,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "scan",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "indexed",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "reference",
+      "base_quality": 41,
+      "mapq": 60,
+      "access": "csi",
+      "accepted": false,
+      "original_records": [],
+      "exact_fields": false,
+      "reason": "bounded_caller_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    }
+  ],
+  "original_commands": 30,
+  "scope_guards": [
+    {
+      "profile": "whole",
+      "model": "CONSERVATIVE",
+      "refused": true,
+      "no_output": true
+    },
+    {
+      "profile": "padded",
+      "model": "CONSERVATIVE",
+      "refused": true,
+      "no_output": true
+    },
+    {
+      "profile": "disconnected",
+      "model": "CONSERVATIVE",
+      "refused": true,
+      "no_output": true
+    },
+    {
+      "profile": "shared_reference",
+      "model": "CONSERVATIVE",
+      "refused": true,
+      "no_output": true
+    },
+    {
+      "profile": "shared_snp",
+      "model": "CONSERVATIVE",
+      "refused": true,
+      "no_output": true
+    },
+    {
+      "profile": "shared_indel",
+      "model": "CONSERVATIVE",
+      "refused": true,
+      "no_output": true
+    },
+    {
+      "profile": "quiet",
+      "model": "NONE",
+      "refused": true,
+      "no_output": true
+    }
+  ]
+}

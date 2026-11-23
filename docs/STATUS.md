@@ -1,4 +1,10 @@
-# Current status — Milestone 112 — 2026-11-23
+# Current status — Milestone 113 — 2026-11-23
+
+**A narrow quality compatibility improvement: MAPQ 40..60 at fixed BQ 40.** Admission expands only for the developer entry's existing quiet-interval/conservative-PCR/disjoint-clipping configuration. Other profiles remain at MAPQ 60. Synthetic complete-call, quality-array, BAI/CSI and refusal checks cover the new boundary; budgets, no-coverage rejection and no-clobber publication remain unchanged. No public CLI/gVCF release.
+
+[Exact scope and reproduction](QUALITY-BOUNDARY.md), [complete-call evidence](quality-boundary-results.json), [preprocessing](quality-boundary-preprocessing.json), [regression](quality-boundary-regression.json).
+
+# Milestone 112 snapshot — 2026-11-23
 
 **Standard Cargo cold build and independent executable acceptance verified.** The milestone-111 developer example builds from an exported source tree outside the repository, with freshly downloaded Rust 1.100.0, empty dependency caches and a fresh target directory. Its synthetic scan/BAI/CSI, ordinary VCF and refusal checks pass with no Java/Python on runtime PATH. No algorithm, admission, dependency or public CLI changes.
 

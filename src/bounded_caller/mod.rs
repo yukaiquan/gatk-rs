@@ -335,7 +335,12 @@ pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
             || !(matches!(r.cigar.as_slice(), [(_, 0)])
                 || matches!(r.cigar.as_slice(),[(a,0),(g,1|2),(b,0)] if *a>0 && *b>0 && (1..=32).contains(g)))
             || r.has_indel_quality_tags
-            || r.mapping_quality != 60
+            // With BQ fixed at 40, MAPQ 40..60 preserves capped qualities.
+            || (r.mapping_quality != 60
+                && (config.evidence != EvidenceProfile::QuietInterval
+                    || config.pcr_model != PcrModel::Conservative
+                    || config.clipping != Clipping::DisjointIndel
+                    || !(40..=60).contains(&r.mapping_quality)))
             || r.bases.len() > 512
             || r.bases.len() <= k
             || r.bases.iter().any(|b| !b"ACGT".contains(b))

@@ -1,0 +1,21 @@
+{
+  "stage": 113,
+  "old_calls": 12,
+  "old_refusals": 20,
+  "publication_scenarios": 13,
+  "current_binary_used": true,
+  "historical_evidence_preserved": true,
+  "counts": {
+    "tests": {
+      "passed": 201,
+      "ignored": 6
+    },
+    "examples": {
+      "passed": 65,
+      "ignored": 0
+    }
+  },
+  "clippy": true,
+  "fmt": true,
+  "full_historical_chain_rerun": false
+}
