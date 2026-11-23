@@ -1,0 +1,180 @@
+//! Shared bounded joint workflow; merge validators supply canonical intermediates.
+#[allow(dead_code)]
+#[path = "../examples/joint_genotype_projection_dev.rs"]
+mod projection;
+#[path = "../joint-oracle/site-qual/model.rs"]
+mod quality;
+#[path = "strand_annotations.rs"]
+mod strands;
+use gatk_rust::output_pair::write_new_file;
+use std::{collections::BTreeMap, fs, path::Path};
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+pub fn joint(merged: &str) -> Result<String> {
+    joint_mode(merged, false)
+}
+
+/// Caller must use the strict native merge validator first.
+pub fn native_joint(merged: &str) -> Result<String> {
+    joint_mode(merged, true)
+}
+
+fn joint_mode(merged: &str, native: bool) -> Result<String> {
+    // Only the existing merge() validator can supply this canonical intermediate.
+    let header = merged
+        .lines()
+        .find(|l| l.starts_with("#CHROM\t"))
+        .ok_or("missing header")?;
+    let names: Vec<_> = header.split('\t').skip(9).collect();
+    if names.len() != 2 {
+        return Err("requires two samples".into());
+    }
+    let rows: Vec<_> = merged
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .collect();
+    let variants: Vec<_> = rows.iter().filter(|f| f[4] != "<NON_REF>").collect();
+    if variants.len() != 1 {
+        return Err("exactly one real SNP required".into());
+    }
+    let f = variants[0];
+    let alt = f[4].strip_suffix(",<NON_REF>").ok_or("unsupported ALT")?;
+    let keys: Vec<_> = f[8].split(':').collect();
+    let samples: Vec<BTreeMap<_, _>> = f[9..]
+        .iter()
+        .map(|s| keys.iter().copied().zip(s.split(':')).collect())
+        .collect();
+    // Native entry deliberately remains narrower than the component contracts.
+    let annotations = if native {
+        for sample in &samples {
+            let dp: u32 = sample.get("DP").ok_or("native DP required")?.parse()?;
+            if dp == 0 || dp > 200 {
+                return Err("native joint requires DP 1..200".into());
+            }
+            let pl = sample.get("PL").ok_or("native PL required")?;
+            if *pl == "0,0,0,0,0,0" {
+                return Err("native flat likelihoods unverified".into());
+            }
+        }
+        let sb: Vec<_> = samples.iter().filter_map(|s| s.get("SB")).collect();
+        if sb.len() != 1 {
+            return Err("exactly one native SB contributor required".into());
+        }
+        let counts: [u32; 4] = sb[0]
+            .split(',')
+            .map(str::parse)
+            .collect::<std::result::Result<Vec<_>, _>>()?
+            .try_into()
+            .map_err(|_| "SB cardinality")?;
+        let (fs, sor) = strands::annotations(counts)?;
+        format!(";FS={fs};SOR={sor}")
+    } else {
+        String::new()
+    };
+    let mut evidence = [quality::Evidence::Missing, quality::Evidence::Missing];
+    let mut total_depth = 0_u32;
+    for (i, s) in samples.iter().enumerate() {
+        if let Some(pl) = s.get("PL").filter(|p| **p != ".") {
+            let depth: u32 = s.get("DP").ok_or("PL requires DP")?.parse()?;
+            let pl: [u32; 6] = pl
+                .split(',')
+                .map(str::parse)
+                .collect::<std::result::Result<Vec<_>, _>>()?
+                .try_into()
+                .map_err(|_| "six likelihoods required")?;
+            evidence[i] = quality::Evidence::Present { depth, pl };
+            total_depth = total_depth.checked_add(depth).ok_or("depth overflow")?;
+        }
+    }
+    // Infer site before projection; DP0 is NOT missing and flat PL is not removed.
+    let q = quality::calculate(&evidence)?;
+    let _convergence_iterations = q.iterations;
+    if native && (q.qual < 30.0 || q.snp_qual < 30.0) {
+        return Err("native low-confidence output is unverified".into());
+    }
+    let mut values = Vec::new();
+    let (mut ac, mut an) = (0, 0);
+    for sample in &samples {
+        let args: Vec<String> = ["DP", "GQ", "MIN_DP", "PL", "AD"]
+            .iter()
+            .map(|k| sample.get(k).copied().unwrap_or(".").to_string())
+            .collect();
+        let text = if native {
+            projection::project_fields_capped(&args)?
+        } else {
+            projection::project_fields(&args)?
+        };
+        let p: Vec<_> = text.split('\t').collect();
+        match p[0] {
+            "0/0" => an += 2,
+            "0/1" => {
+                an += 2;
+                ac += 1;
+            }
+            "1/1" => {
+                an += 2;
+                ac += 2;
+            }
+            "./." => (),
+            _ => return Err("unsupported genotype".into()),
+        }
+        values.push(if p[1] == "." {
+            "./.".to_string()
+        } else {
+            format!("{}:{}:{}:{}:{}", p[0], p[4], p[1], p[2], p[3])
+        });
+    }
+    let contig = merged
+        .lines()
+        .find(|l| l.starts_with("##contig="))
+        .ok_or("missing contig")?;
+    let mut output =
+        format!("##fileformat=VCFv4.2\n##source=gatk-rust-bounded-joint-dev\n{contig}\n");
+    output.push_str("##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in called genotypes\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total called alleles\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Input depth at the site\">\n");
+    if native {
+        output = output.replace("gatk-rust-bounded-joint-dev", "gatk-rust-native-joint-dev");
+        output.push_str("##INFO=<ID=FS,Number=1,Type=Float,Description=\"Phred-scaled two-sided Fisher strand test\">\n##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">\n");
+        output.push_str("##gatk_rust_omitted_INFO=AF,BaseQRankSum,ExcessHet,MLEAC,MLEAF,MQ,MQRankSum,QD,ReadPosRankSum\n");
+    }
+    for line in merged.lines().filter(|l| {
+        l.starts_with("##FORMAT=")
+            && !l.starts_with("##FORMAT=<ID=MIN_DP,")
+            && (!native || !l.starts_with("##FORMAT=<ID=SB,"))
+    }) {
+        output.push_str(line);
+        output.push('\n');
+    }
+    output.push_str(header);
+    output.push('\n');
+    // Restricted, fixed-default threshold; low-confidence result is header-only.
+    if q.qual >= 30.0 && q.snp_qual >= 30.0 {
+        output.push_str(&format!("{}\t{}\t.\t{}\t{}\t{:.2}\t.\tAC={ac};AN={an};DP={total_depth}{annotations}\tGT:AD:DP:GQ:PL\t{}\t{}\n",f[0],f[1],f[3],alt,q.qual,values[0],values[1]));
+    }
+    Ok(output)
+}
+/// Plain VCF only, new destination and no pre-existing index sidecars.
+pub fn publish(dest: &Path, output: &str) -> Result<()> {
+    let name = dest
+        .file_name()
+        .and_then(|x| x.to_str())
+        .ok_or("invalid output path")?;
+    let stem = name
+        .strip_suffix(".vcf")
+        .filter(|s| !s.trim().is_empty())
+        .ok_or("plain .vcf required")?;
+    if stem.ends_with(".g") || stem.ends_with(".gvcf") {
+        return Err("gVCF output unsupported".into());
+    }
+    for suffix in [".idx", ".tbi", ".csi"] {
+        let mut p = dest.as_os_str().to_os_string();
+        p.push(suffix);
+        match fs::symlink_metadata(Path::new(&p)) {
+            Ok(_) => return Err("existing output index sidecar".into()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+            Err(e) => return Err(e.into()),
+        }
+    }
+    write_new_file(dest, output.as_bytes())?;
+    Ok(())
+}

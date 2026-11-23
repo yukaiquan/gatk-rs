@@ -19,6 +19,10 @@ struct Projection {
 }
 
 fn project(input: Evidence) -> Result<Projection, &'static str> {
+    project_with_cap(input, false)
+}
+
+fn project_with_cap(input: Evidence, cap: bool) -> Result<Projection, &'static str> {
     let Evidence::Covered { dp, pl, ad } = input else {
         return Ok(Projection {
             gt: "./.",
@@ -29,7 +33,7 @@ fn project(input: Evidence) -> Result<Projection, &'static str> {
     let retained = [rr, ra, aa];
     let mut ordered = retained;
     ordered.sort_unstable();
-    if dp == 0 || ordered[0] != 0 || ordered[1] > 99 {
+    if dp == 0 || ordered[0] != 0 || (!cap && ordered[1] > 99) {
         return Err("requires positive coverage, normalized retained PL, and measured GQ bounds");
     }
     let flat = retained == [0; 3];
@@ -53,7 +57,7 @@ fn project(input: Evidence) -> Result<Projection, &'static str> {
     };
     Ok(Projection {
         gt,
-        fields: Some((dp, ordered[1], retained, ad)),
+        fields: Some((dp, ordered[1].min(99), retained, ad)),
     })
 }
 
@@ -67,6 +71,15 @@ fn parse_vector<const N: usize>(value: &str) -> Result<[u16; N], String> {
         .map_err(|_| "invalid cardinality".to_string())
 }
 pub fn project_fields(args: &[String]) -> Result<String, String> {
+    project_fields_with_cap(args, false)
+}
+
+/// Explicit native-producer mode: VCF GQ is capped at 99, PL remains unmodified.
+pub fn project_fields_capped(args: &[String]) -> Result<String, String> {
+    project_fields_with_cap(args, true)
+}
+
+fn project_fields_with_cap(args: &[String], cap: bool) -> Result<String, String> {
     let [dp, gq, min_dp, pl, ad] = args else {
         return Err(
             "usage: joint_genotype_projection_dev DP GQ MIN_DP PL AD (dot for absent field)".into(),
@@ -97,13 +110,22 @@ pub fn project_fields(args: &[String]) -> Result<String, String> {
         } else {
             let mut retained = [pl[0], pl[1], pl[2]];
             retained.sort_unstable();
-            if retained[1] != gq {
+            if (if cap {
+                retained[1].min(99)
+            } else {
+                retained[1]
+            }) != gq
+            {
                 return Err("GQ inconsistent with bounded retained likelihoods".into());
             }
             Evidence::Covered { dp, pl, ad }
         }
     };
-    let p = project(input)?;
+    let p = if cap {
+        project_with_cap(input, true)?
+    } else {
+        project(input)?
+    };
     Ok(if let Some((dp, gq, pl, ad)) = p.fields {
         format!(
             "{}\t{}\t{}\t{},{},{}\t{},{}",
@@ -130,6 +152,30 @@ fn main() {
 mod tests {
     use super::*;
     use Evidence::*;
+
+    #[test]
+    fn capped_mode_preserves_likelihoods_and_old_contract() {
+        for second in [98, 99, 100, 465] {
+            let args = [
+                "24".into(),
+                second.min(99).to_string(),
+                ".".into(),
+                format!("{second},0,{second},501,501,1002"),
+                "12,12,0".into(),
+            ];
+            let output = project_fields_capped(&args).unwrap();
+            assert_eq!(
+                output,
+                format!("0/1\t24\t{}\t{second},0,{second}\t12,12", second.min(99))
+            );
+            assert_eq!(project_fields(&args).is_ok(), second <= 99);
+            let mut bad = args.clone();
+            bad[1] = "100".into();
+            assert!(project_fields_capped(&bad).is_err());
+            bad[1] = "97".into();
+            assert!(project_fields_capped(&bad).is_err());
+        }
+    }
 
     #[test]
     fn measured_genotype_projection() {

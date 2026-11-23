@@ -1,3 +1,9 @@
+# Native gVCF joint development milestone — 2026-11-23
+
+Two unmodified synthetic HaplotypeCaller gVCFs now pass through the existing Rust merge and shared Rust joint workflow into an ordinary VCF, with no Java at runtime. Five strand cases and GQ boundary diagnostics match every emitted field, including FS/SOR. Nine original INFO annotations remain explicitly omitted: this is not complete-row parity or a general caller release. Strict two-sample, single-SNP development scope and output protection remain.
+
+[Contract and reproduction](../native-gvcf-oracle/JOINT.md), [measured evidence](../native-gvcf-oracle/joint-verification.json). Historical snapshots below retain their original scope.
+
 # Current status — Milestone 116 — 2026-11-23
 
 **Diagnostic delivery; production source and admission unchanged.** Fixed-MAPQ Q9/10/11/17/18/19 tests separate activity, tail clipping, assembly run/start and PairHMM boundaries. Q10 SNP-only refusal occurs after zero activity; mixed Q10 refusal occurs when candidate SNP500 is outside the insertion-driven active core508–593. Changing only activity threshold18 to10 does not change either Q10 witness. No claimed general root-cause fix or new low-quality support.

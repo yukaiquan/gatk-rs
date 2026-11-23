@@ -5,6 +5,7 @@ mod block;
 #[allow(dead_code)]
 #[path = "combine_gvcfs_dev.rs"]
 mod bounded;
+pub use bounded::read_small;
 #[path = "../native-gvcf-oracle/schema.rs"]
 mod schema;
 use gatk_rust::output_pair::write_new_file;
@@ -192,7 +193,7 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
     }
     Ok(records)
 }
-fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
+pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
     let (name, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
     let contig = name.strip_prefix('>').ok_or("FASTA name")?;
     if contig.is_empty()
