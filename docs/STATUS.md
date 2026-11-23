@@ -1,4 +1,10 @@
-# Current status — Milestone 115 — 2026-11-23
+# Current status — Milestone 116 — 2026-11-23
+
+**Diagnostic delivery; production source and admission unchanged.** Fixed-MAPQ Q9/10/11/17/18/19 tests separate activity, tail clipping, assembly run/start and PairHMM boundaries. Q10 SNP-only refusal occurs after zero activity; mixed Q10 refusal occurs when candidate SNP500 is outside the insertion-driven active core508–593. Changing only activity threshold18 to10 does not change either Q10 witness. No claimed general root-cause fix or new low-quality support.
+
+[Stage boundaries and limits](LOW-QUALITY-STAGES.md), [stage measurements](low-quality-stages.json), [36 full original calls and isolated traces](low-quality-pipeline.json), [verification and counterfactual summary](low-quality-verification.json). No new full historical regression was run because production code is unchanged.
+
+# Milestone 115 snapshot — 2026-11-23
 
 **A single short local quality-reduction tier is admitted.** In the existing developer configuration, each read may contain one contiguous BQ30..38 run of at most five bases, with the remainder BQ39..41 and MAPQ40..60. Interior and terminal fixtures are separately checked. Lower-quality active-region/ownership differences are preserved as reproducible failures, not admitted. No main CLI/gVCF or resource-limit expansion.
 

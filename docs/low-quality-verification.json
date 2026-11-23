@@ -1,0 +1,29 @@
+{
+  "stage": 116,
+  "baseline_tree": "1c3d4fe4e7814409715e42e1153f27f74d72abb6",
+  "production_source_and_admission_unchanged": true,
+  "production_refusals": 36,
+  "candidate_runs": 72,
+  "original_commands": 36,
+  "counterfactual_summary": {
+    "18": {
+      "equal_VCF_records": 26,
+      "refused": 10,
+      "successful_but_different": 0
+    },
+    "10": {
+      "equal_VCF_records": 32,
+      "refused": 4,
+      "successful_but_different": 0
+    }
+  },
+  "full_historical_regression_rerun": false,
+  "sha256": {
+    "docs/low-quality-stages.json": "d0964013488bc0399cbeb2a49f7dabf202c4a81eae22f9849ec09c2f75ed7125",
+    "docs/low-quality-pipeline.json": "c149f0b0508c36ecbe647a131a4fa2129e4438a6561da0fa15f5d6ca8a76b941",
+    "scripts/low_quality_stages.py": "6917dd4301a0a70b002537e727644ae9d8ec7d45aa8f7f55a3fc324c35977c82",
+    "scripts/low_quality_pipeline.py": "ee41adb377a3dd99914dc24e09a14a226571d8727fc6fb84ef626dd69c9d6a76",
+    "tests/oracles/LowQualityStagesProbe.java": "ae2310ac62591ccd0a1e41a15fbf43a0dac6bd58abd834184186494d070f1bf7",
+    "tests/oracles/LowQualityActivityProbe.java": "e2316c247b9cbbd548efe15c06e014d0e6f5257f4cbcab2aae7fc3e9fe21b462"
+  }
+}
