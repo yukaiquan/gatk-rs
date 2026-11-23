@@ -1,0 +1,40 @@
+{
+  "stage": "117-supplement",
+  "original_version": "4.7.0.0",
+  "original_commands": 1,
+  "assembly_candidates": [
+    {
+      "contig": "chr1",
+      "position": 500,
+      "reference": "G",
+      "alternate": "T",
+      "info": "."
+    },
+    {
+      "contig": "chr1",
+      "position": 550,
+      "reference": "C",
+      "alternate": "CA",
+      "info": "."
+    }
+  ],
+  "final_records": [
+    [
+      "chr1",
+      "550",
+      "C",
+      "CA",
+      {
+        "GT": "0/1",
+        "AD": "12,12",
+        "GQ": "99",
+        "PL": "413,0,414"
+      }
+    ]
+  ],
+  "original_regions": "#track graphType=line\nChromosome\tStart\tEnd\tFeature\tAssemblyRegions\nchr1\t300\t301\tend-marker\t0.00000\nchr1\t300\t507\tsize=207\t-1.00000\nchr1\t507\t508\tend-marker\t0.00000\nchr1\t507\t593\tsize=86\t1.00000\nchr1\t593\t594\tend-marker\t0.00000\nchr1\t593\t750\tsize=157\t-1.00000\n",
+  "fixture_sha256": {
+    "reads.bam": "e9199653dee3412d47eba52b6ac44dbf004f4bb91ff8ee5349e704ffe8f1c8d8",
+    "ref.fa": "b490bea3b7a1c2fb7ab632a228738685f7a0cee8eff87812e6f85bd483f8de42"
+  }
+}

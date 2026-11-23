@@ -33,3 +33,9 @@ The next precise implementation target is separating **events eligible for outpu
 - `python scripts/core_boundary_verify.py`: validates recorded boundary behavior and unchanged production source/dependencies and milestone-116 evidence.
 
 [Complete observations](core-boundary-calls.json), [verification](core-boundary-verification.json). The independent Java adapter invokes the pinned original method; existing Apache-2.0 source/license notices apply. No dependencies, external Rust source, main CLI or gVCF support were added. This round stops at the concrete blocker rather than admitting an unverified fix.
+
+## One-command original assembly witness
+
+The requested follow-up ran exactly one additional stock GATK command on the original SNP500 + insertion550 fixture, adding `--debug-assembly-variants-out` to a fresh scratch VCF. The original assembly candidate VCF contains **500 G>T and 550 C>CA**; final VCF contains only insertion550, while the active core remains508–593. Thus SNP500 is assembled and excluded later, rather than absent from assembly. This still does not expose every post-trim haplotype or prove that deleting its bases is safe.
+
+[Single-command evidence and fixture hashes](core-boundary-assembly-witness.json); reproduce with `python scripts/core_boundary_assembly_witness.py`. No matrix was repeated, no runtime/admission changes were made, and CombineGVCFs work remains untouched.
