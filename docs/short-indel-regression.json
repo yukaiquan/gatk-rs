@@ -1,0 +1,18 @@
+{
+  "baseline_remote": "f56e44283e26b079aa36cbda3b9dbdb1a00f7441",
+  "complete_original_workflows": 6,
+  "original_subset_comparisons": 2,
+  "new_guards": 19,
+  "new_publisher_races": 3,
+  "existing_snp_combination_comparisons": 72,
+  "existing_snp_combination_guards": 34,
+  "existing_genotype_array_vcf": 12,
+  "existing_genotype_array_chains": 2,
+  "existing_genotype_array_workflows": 4,
+  "existing_genotype_array_guards": 16,
+  "existing_genotype_array_races": 4,
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass"
+}

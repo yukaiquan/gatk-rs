@@ -1,3 +1,7 @@
+# Final VCF short-indel workflow — 2026-11-24
+
+From private main `f56e442`, sample subsets now accept anchored biallelic 1–20-base insertions/deletions alongside SNPs. Six complete original VCF/TSV workflow comparisons and two standalone subset comparisons match pinned GATK 4.7.0.0; nineteen guards and three publication races pass. REF validation and deletion/interval overlap are exercised. [Contract](SHORT-INDEL-WORKFLOW.md), [evidence](short-indel-workflow-results.json), [regression](short-indel-regression.json). Existing 72 SNP combinations/34 guards and genotype-array chains regress; 488 Rust tests pass, six ignored, Clippy/fmt pass. No indel genotype filtration or unused-ALT removal; no BAM indel discovery, pending integration or other-project changes. Historical milestones follow.
+
 # Genotype AD/PL payloads and native workflow — 2026-11-24
 
 From private main `f6ba2af`, bounded biallelic SNP genotype filtration preserves standard AD/PL and composes with subset/no-call in RustVcfWorkflow. [Contract and command](GENOTYPE-ARRAYS-WORKFLOW.md), [original evidence](genotype-arrays-results.json), [regressions](genotype-arrays-regression.json). Twelve complete VCF comparisons, two complete VCF/TSV chains and four native workflows match pinned GATK 4.7.0.0. Sixteen guards and four publication races pass; prior genotype/unfiltered/site workflows regress. 488 Rust tests pass, six ignored, Clippy/fmt pass. No array JEXL, multiallelic genotype filtration, pending BAM/joint integration, dependencies or other-project changes. Historical milestones follow.

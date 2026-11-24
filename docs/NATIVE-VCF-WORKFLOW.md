@@ -1,5 +1,7 @@
 # Native local VCF workflow
 
+Update: bounded biallelic anchored 1–20-base indels now pass sample selection and the native downstream workflow; [current scope and evidence](SHORT-INDEL-WORKFLOW.md). Genotype filtration and unused-ALT removal on indels remain unsupported.
+
 Optional [genotype filtration and no-call selection](GENOTYPE-ARRAYS-WORKFLOW.md) now precede the original workflow stages; defaults remain unchanged.
 
 Optional [hard-filter stage](WORKFLOW-FILTERING.md) now runs after selection and before indexing; without filter arguments the original path remains unchanged.

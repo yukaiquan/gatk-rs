@@ -1,0 +1,214 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "events": [
+    [
+      10,
+      "A",
+      "AT"
+    ],
+    [
+      20,
+      "AC",
+      "A"
+    ],
+    [
+      30,
+      "A",
+      "C"
+    ],
+    [
+      40,
+      "A",
+      "AGCT"
+    ],
+    [
+      50,
+      "ACGT",
+      "A"
+    ],
+    [
+      70,
+      "A",
+      "AA"
+    ],
+    [
+      80,
+      "AA",
+      "A"
+    ],
+    [
+      100,
+      "A",
+      "ACCCCCCCCCCCCCCCCCCCC"
+    ],
+    [
+      130,
+      "ACCCCCCCCCCCCCCCCCCCC",
+      "A"
+    ]
+  ],
+  "workflows": [
+    {
+      "case": "plain-whole",
+      "complete_vcf_tsv_exact": true,
+      "original_reads_rust_index": true,
+      "existing_preserved": true,
+      "vcf": "##fileformat=VCFv4.2\n##FILTER=<ID=Old,Description=\"Old\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">\n##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">\n##contig=<ID=chr1,length=200>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tC\nchr1\t10\t.\tA\tAT\t30\t.\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\nchr1\t20\t.\tAC\tA\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t30\t.\tA\tC\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t40\t.\tA\tAGCT\t30\tOld\tAC=2;AF=0.667;AN=3;DP=14\tGT:AD:DP:GQ:PL\t0/.:2,0:2:10:5,5,5\t1/1:0,12:12:40:80,40,0\nchr1\t50\t.\tACGT\tA\t30\t.\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\nchr1\t70\t.\tA\tAA\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t80\t.\tAA\tA\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t100\t.\tA\tACCCCCCCCCCCCCCCCCCCC\t30\t.\tAC=2;AF=0.667;AN=3;DP=14\tGT:AD:DP:GQ:PL\t0/.:2,0:2:10:5,5,5\t1/1:0,12:12:40:80,40,0\nchr1\t130\t.\tACCCCCCCCCCCCCCCCCCCC\tA\t30\t.\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\n",
+      "tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\tA.GT\tA.DP\tA.GQ\tA.AD\tC.GT\tC.DP\tC.GQ\tC.AD\nchr1\t10\tA\tAT\tPASS\t3\t4\t0.750\tA/AT\t12\t30\t8,4\tAT/AT\t12\t40\t0,12\nchr1\t20\tAC\tA\tPASS\t2\t2\t1.00\tAC|A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t30\tA\tC\tPASS\t2\t2\t1.00\t./.\tNA\tNA\tNA\tC/C\t12\t40\t0,12\nchr1\t40\tA\tAGCT\tOld\t2\t3\t0.667\tA/.\t2\t10\t2,0\tAGCT/AGCT\t12\t40\t0,12\nchr1\t50\tACGT\tA\tPASS\t3\t4\t0.750\tACGT/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t70\tA\tAA\tPASS\t2\t2\t1.00\tA|AA\t12\t30\t8,4\tAA/AA\t12\t40\t0,12\nchr1\t80\tAA\tA\tPASS\t2\t2\t1.00\t./.\tNA\tNA\tNA\tA/A\t12\t40\t0,12\nchr1\t100\tA\tACCCCCCCCCCCCCCCCCCCC\tPASS\t2\t3\t0.667\tA/.\t2\t10\t2,0\tACCCCCCCCCCCCCCCCCCCC/ACCCCCCCCCCCCCCCCCCCC\t12\t40\t0,12\nchr1\t130\tACCCCCCCCCCCCCCCCCCCC\tA\tPASS\t3\t4\t0.750\tACCCCCCCCCCCCCCCCCCCC/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\n"
+    },
+    {
+      "case": "plain-overlap",
+      "complete_vcf_tsv_exact": true,
+      "original_reads_rust_index": true,
+      "existing_preserved": true,
+      "vcf": "##fileformat=VCFv4.2\n##FILTER=<ID=Old,Description=\"Old\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">\n##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">\n##contig=<ID=chr1,length=200>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tC\nchr1\t20\t.\tAC\tA\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t30\t.\tA\tC\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t130\t.\tACCCCCCCCCCCCCCCCCCCC\tA\t30\t.\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\n",
+      "tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\tA.GT\tA.DP\tA.GQ\tA.AD\tC.GT\tC.DP\tC.GQ\tC.AD\nchr1\t20\tAC\tA\tPASS\t2\t2\t1.00\tAC|A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t30\tA\tC\tPASS\t2\t2\t1.00\t./.\tNA\tNA\tNA\tC/C\t12\t40\t0,12\nchr1\t130\tACCCCCCCCCCCCCCCCCCCC\tA\tPASS\t3\t4\t0.750\tACCCCCCCCCCCCCCCCCCCC/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\n"
+    },
+    {
+      "case": "plain-filtered",
+      "complete_vcf_tsv_exact": true,
+      "original_reads_rust_index": true,
+      "existing_preserved": true,
+      "vcf": "##fileformat=VCFv4.2\n##FILTER=<ID=LowQual,Description=\"QUAL < 40.0\">\n##FILTER=<ID=Old,Description=\"Old\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">\n##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">\n##contig=<ID=chr1,length=200>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tC\nchr1\t10\t.\tA\tAT\t30\tLowQual\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\nchr1\t20\t.\tAC\tA\t30\tLowQual\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t30\t.\tA\tC\t30\tLowQual\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t40\t.\tA\tAGCT\t30\tLowQual;Old\tAC=2;AF=0.667;AN=3;DP=14\tGT:AD:DP:GQ:PL\t0/.:2,0:2:10:5,5,5\t1/1:0,12:12:40:80,40,0\nchr1\t50\t.\tACGT\tA\t30\tLowQual\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\nchr1\t70\t.\tA\tAA\t30\tLowQual\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t80\t.\tAA\tA\t30\tLowQual\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t100\t.\tA\tACCCCCCCCCCCCCCCCCCCC\t30\tLowQual\tAC=2;AF=0.667;AN=3;DP=14\tGT:AD:DP:GQ:PL\t0/.:2,0:2:10:5,5,5\t1/1:0,12:12:40:80,40,0\nchr1\t130\t.\tACCCCCCCCCCCCCCCCCCCC\tA\t30\tLowQual\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\n",
+      "tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\tA.GT\tA.DP\tA.GQ\tA.AD\tC.GT\tC.DP\tC.GQ\tC.AD\nchr1\t10\tA\tAT\tLowQual\t3\t4\t0.750\tA/AT\t12\t30\t8,4\tAT/AT\t12\t40\t0,12\nchr1\t20\tAC\tA\tLowQual\t2\t2\t1.00\tAC|A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t30\tA\tC\tLowQual\t2\t2\t1.00\t./.\tNA\tNA\tNA\tC/C\t12\t40\t0,12\nchr1\t40\tA\tAGCT\tLowQual,Old\t2\t3\t0.667\tA/.\t2\t10\t2,0\tAGCT/AGCT\t12\t40\t0,12\nchr1\t50\tACGT\tA\tLowQual\t3\t4\t0.750\tACGT/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t70\tA\tAA\tLowQual\t2\t2\t1.00\tA|AA\t12\t30\t8,4\tAA/AA\t12\t40\t0,12\nchr1\t80\tAA\tA\tLowQual\t2\t2\t1.00\t./.\tNA\tNA\tNA\tA/A\t12\t40\t0,12\nchr1\t100\tA\tACCCCCCCCCCCCCCCCCCCC\tLowQual\t2\t3\t0.667\tA/.\t2\t10\t2,0\tACCCCCCCCCCCCCCCCCCCC/ACCCCCCCCCCCCCCCCCCCC\t12\t40\t0,12\nchr1\t130\tACCCCCCCCCCCCCCCCCCCC\tA\tLowQual\t3\t4\t0.750\tACCCCCCCCCCCCCCCCCCCC/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\n"
+    },
+    {
+      "case": "bgzf-whole",
+      "complete_vcf_tsv_exact": true,
+      "original_reads_rust_index": true,
+      "existing_preserved": true,
+      "vcf": "##fileformat=VCFv4.2\n##FILTER=<ID=Old,Description=\"Old\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">\n##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">\n##contig=<ID=chr1,length=200>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tC\nchr1\t10\t.\tA\tAT\t30\t.\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\nchr1\t20\t.\tAC\tA\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t30\t.\tA\tC\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t40\t.\tA\tAGCT\t30\tOld\tAC=2;AF=0.667;AN=3;DP=14\tGT:AD:DP:GQ:PL\t0/.:2,0:2:10:5,5,5\t1/1:0,12:12:40:80,40,0\nchr1\t50\t.\tACGT\tA\t30\t.\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\nchr1\t70\t.\tA\tAA\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t80\t.\tAA\tA\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t100\t.\tA\tACCCCCCCCCCCCCCCCCCCC\t30\t.\tAC=2;AF=0.667;AN=3;DP=14\tGT:AD:DP:GQ:PL\t0/.:2,0:2:10:5,5,5\t1/1:0,12:12:40:80,40,0\nchr1\t130\t.\tACCCCCCCCCCCCCCCCCCCC\tA\t30\t.\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\n",
+      "tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\tA.GT\tA.DP\tA.GQ\tA.AD\tC.GT\tC.DP\tC.GQ\tC.AD\nchr1\t10\tA\tAT\tPASS\t3\t4\t0.750\tA/AT\t12\t30\t8,4\tAT/AT\t12\t40\t0,12\nchr1\t20\tAC\tA\tPASS\t2\t2\t1.00\tAC|A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t30\tA\tC\tPASS\t2\t2\t1.00\t./.\tNA\tNA\tNA\tC/C\t12\t40\t0,12\nchr1\t40\tA\tAGCT\tOld\t2\t3\t0.667\tA/.\t2\t10\t2,0\tAGCT/AGCT\t12\t40\t0,12\nchr1\t50\tACGT\tA\tPASS\t3\t4\t0.750\tACGT/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t70\tA\tAA\tPASS\t2\t2\t1.00\tA|AA\t12\t30\t8,4\tAA/AA\t12\t40\t0,12\nchr1\t80\tAA\tA\tPASS\t2\t2\t1.00\t./.\tNA\tNA\tNA\tA/A\t12\t40\t0,12\nchr1\t100\tA\tACCCCCCCCCCCCCCCCCCCC\tPASS\t2\t3\t0.667\tA/.\t2\t10\t2,0\tACCCCCCCCCCCCCCCCCCCC/ACCCCCCCCCCCCCCCCCCCC\t12\t40\t0,12\nchr1\t130\tACCCCCCCCCCCCCCCCCCCC\tA\tPASS\t3\t4\t0.750\tACCCCCCCCCCCCCCCCCCCC/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\n"
+    },
+    {
+      "case": "bgzf-overlap",
+      "complete_vcf_tsv_exact": true,
+      "original_reads_rust_index": true,
+      "existing_preserved": true,
+      "vcf": "##fileformat=VCFv4.2\n##FILTER=<ID=Old,Description=\"Old\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">\n##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">\n##contig=<ID=chr1,length=200>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tC\nchr1\t20\t.\tAC\tA\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t30\t.\tA\tC\t30\t.\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t130\t.\tACCCCCCCCCCCCCCCCCCCC\tA\t30\t.\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\n",
+      "tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\tA.GT\tA.DP\tA.GQ\tA.AD\tC.GT\tC.DP\tC.GQ\tC.AD\nchr1\t20\tAC\tA\tPASS\t2\t2\t1.00\tAC|A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t30\tA\tC\tPASS\t2\t2\t1.00\t./.\tNA\tNA\tNA\tC/C\t12\t40\t0,12\nchr1\t130\tACCCCCCCCCCCCCCCCCCCC\tA\tPASS\t3\t4\t0.750\tACCCCCCCCCCCCCCCCCCCC/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\n"
+    },
+    {
+      "case": "bgzf-filtered",
+      "complete_vcf_tsv_exact": true,
+      "original_reads_rust_index": true,
+      "existing_preserved": true,
+      "vcf": "##fileformat=VCFv4.2\n##FILTER=<ID=LowQual,Description=\"QUAL < 40.0\">\n##FILTER=<ID=Old,Description=\"Old\">\n##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">\n##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">\n##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">\n##contig=<ID=chr1,length=200>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tC\nchr1\t10\t.\tA\tAT\t30\tLowQual\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\nchr1\t20\t.\tAC\tA\t30\tLowQual\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t30\t.\tA\tC\t30\tLowQual\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t40\t.\tA\tAGCT\t30\tLowQual;Old\tAC=2;AF=0.667;AN=3;DP=14\tGT:AD:DP:GQ:PL\t0/.:2,0:2:10:5,5,5\t1/1:0,12:12:40:80,40,0\nchr1\t50\t.\tACGT\tA\t30\tLowQual\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\nchr1\t70\t.\tA\tAA\t30\tLowQual\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:FT:GQ:PL\t0|1:8,4:12:Low:30:30,0,60\t1/1:0,12:12:PASS:40:80,40,0\nchr1\t80\t.\tAA\tA\t30\tLowQual\tAC=2;AF=1.00;AN=2;DP=12\tGT:AD:DP:GQ:PL\t./.\t1/1:0,12:12:40:80,40,0\nchr1\t100\t.\tA\tACCCCCCCCCCCCCCCCCCCC\t30\tLowQual\tAC=2;AF=0.667;AN=3;DP=14\tGT:AD:DP:GQ:PL\t0/.:2,0:2:10:5,5,5\t1/1:0,12:12:40:80,40,0\nchr1\t130\t.\tACCCCCCCCCCCCCCCCCCCC\tA\t30\tLowQual\tAC=3;AF=0.750;AN=4;DP=24\tGT:AD:DP:GQ:PL\t0/1:8,4:12:30:30,0,60\t1/1:0,12:12:40:80,40,0\n",
+      "tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\tA.GT\tA.DP\tA.GQ\tA.AD\tC.GT\tC.DP\tC.GQ\tC.AD\nchr1\t10\tA\tAT\tLowQual\t3\t4\t0.750\tA/AT\t12\t30\t8,4\tAT/AT\t12\t40\t0,12\nchr1\t20\tAC\tA\tLowQual\t2\t2\t1.00\tAC|A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t30\tA\tC\tLowQual\t2\t2\t1.00\t./.\tNA\tNA\tNA\tC/C\t12\t40\t0,12\nchr1\t40\tA\tAGCT\tLowQual,Old\t2\t3\t0.667\tA/.\t2\t10\t2,0\tAGCT/AGCT\t12\t40\t0,12\nchr1\t50\tACGT\tA\tLowQual\t3\t4\t0.750\tACGT/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\nchr1\t70\tA\tAA\tLowQual\t2\t2\t1.00\tA|AA\t12\t30\t8,4\tAA/AA\t12\t40\t0,12\nchr1\t80\tAA\tA\tLowQual\t2\t2\t1.00\t./.\tNA\tNA\tNA\tA/A\t12\t40\t0,12\nchr1\t100\tA\tACCCCCCCCCCCCCCCCCCCC\tLowQual\t2\t3\t0.667\tA/.\t2\t10\t2,0\tACCCCCCCCCCCCCCCCCCCC/ACCCCCCCCCCCCCCCCCCCC\t12\t40\t0,12\nchr1\t130\tACCCCCCCCCCCCCCCCCCCC\tA\tLowQual\t3\t4\t0.750\tACCCCCCCCCCCCCCCCCCCC/A\t12\t30\t8,4\tA/A\t12\t40\t0,12\n"
+    }
+  ],
+  "subsets": [
+    {
+      "case": "nocall",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "original-counts",
+      "complete_vcf_exact": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "long",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "long",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "long-workflow",
+      "exit": 2
+    },
+    {
+      "case": "complex",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "complex",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "complex-workflow",
+      "exit": 2
+    },
+    {
+      "case": "two-alt",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "two-alt",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "two-alt-workflow",
+      "exit": 2
+    },
+    {
+      "case": "symbolic",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "symbolic",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "symbolic-workflow",
+      "exit": 2
+    },
+    {
+      "case": "star",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "star",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "star-workflow",
+      "exit": 2
+    },
+    {
+      "case": "unused",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "unused",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "genotype-indel",
+      "exit": 2
+    },
+    {
+      "case": "late-ref-mismatch",
+      "exit": 2
+    }
+  ],
+  "races": [
+    {
+      "case": 0,
+      "one_winner_complete": true
+    },
+    {
+      "case": 1,
+      "one_winner_complete": true
+    },
+    {
+      "case": 2,
+      "one_winner_complete": true
+    }
+  ]
+}

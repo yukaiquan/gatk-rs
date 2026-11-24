@@ -1,4 +1,4 @@
-//! Strict, independently verified diploid one/two-ALT SNP sample subsetting.
+//! Strict, independently verified diploid SNP and bounded biallelic short-indel subsetting.
 use crate::Failure;
 use std::collections::{BTreeMap, HashSet};
 
@@ -148,17 +148,35 @@ impl Subset {
         let alternates: Vec<_> = cols[4].split(',').collect();
         let mut alleles = HashSet::new();
         alleles.insert(cols[3]);
-        if self.columns.is_empty()
-            || cols[3].len() != 1
-            || !b"ACGT".contains(&cols[3].as_bytes()[0])
-            || !(1..=2).contains(&alternates.len())
-            || alternates
+        let snps = cols[3].len() == 1
+            && b"ACGT".contains(&cols[3].as_bytes()[0])
+            && (1..=2).contains(&alternates.len())
+            && alternates
                 .iter()
-                .any(|a| a.len() != 1 || !b"ACGT".contains(&a.as_bytes()[0]) || !alleles.insert(*a))
-        {
+                .all(|a| a.len() == 1 && b"ACGT".contains(&a.as_bytes()[0]) && alleles.insert(*a));
+        // Bounded final-VCF payload handling, not variant normalization or calling.
+        // Retain the original POS/REF/ALT; no allele trimming is needed in this slice.
+        let short_indel = alternates.len() == 1 && {
+            let reference = cols[3].as_bytes();
+            let alternate = alternates[0].as_bytes();
+            !reference.is_empty()
+                && !alternate.is_empty()
+                && reference.len().max(alternate.len()) <= 21
+                && reference.len().min(alternate.len()) == 1
+                && reference.len() != alternate.len()
+                && reference[0] == alternate[0]
+                && reference
+                    .iter()
+                    .chain(alternate)
+                    .all(|b| b"ACGT".contains(b))
+        };
+        if self.columns.is_empty() || !(snps || short_indel) {
             return Err(Failure::from(
-                "subset requires distinct A/C/G/T SNP alleles with one or two ALT",
+                "subset requires one/two-ALT SNPs or a biallelic anchored insertion/deletion of 1-20 bases",
             ));
+        }
+        if short_indel && self.remove_unused {
+            return Err("unused-ALT removal for indels is not yet supported".into());
         }
         let allele_count = alternates.len() + 1;
         if cols[5] != "." {

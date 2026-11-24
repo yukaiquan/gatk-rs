@@ -328,3 +328,5 @@ The table FILTER enumeration module is independently authored from pinned behavi
 The bounded genotype FT filtering module and synthetic differential audit are independently authored, verified against GATK 4.7.0.0 executable behavior, and add no dependencies or copied upstream implementation. Existing Apache/source attribution remains applicable.
 
 The genotype AD/PL payload extension and native workflow composition are independently authored and verified with wholly synthetic pinned-GATK comparisons. No new dependencies or copied upstream implementation were added; existing attribution remains applicable.
+
+The short-indel final-VCF subset extension and its synthetic workflow audit are independently authored against pinned GATK executable behavior. No upstream source/test fixtures or dependencies were added; existing attribution remains applicable.

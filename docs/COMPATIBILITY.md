@@ -826,3 +826,7 @@ VariantFiltration now supports named DP/GQ integer comparisons and `isHet == 1` 
 ## Genotype AD/PL payloads and native integration
 
 Bounded genotype filtering now preserves standard biallelic AD/PL and can precede selection/no-call inside RustVcfWorkflow. [Actual field semantics, stage order and acceptance](GENOTYPE-ARRAYS-WORKFLOW.md) supersede the earlier four-field restriction; no array expressions or multiallelic/indel expansion.
+
+## Final VCF short-indel sample subsets
+
+The existing SNP sample subset path also accepts biallelic anchored concrete 1–20-base insertion/deletion records. Native selection/index/REF+count validation/table and optional scalar site filtration are original-verified. No indel genotype filtration or unused-ALT removal; other schema limits remain. [Scope and evidence](SHORT-INDEL-WORKFLOW.md). This is final-VCF processing, not BAM indel calling.

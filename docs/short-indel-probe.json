@@ -1,0 +1,5 @@
+{
+  "original_select_exit": 0,
+  "rust_exit": 2,
+  "stderr": "ERROR: SelectVariants exited 2: subset requires distinct A/C/G/T SNP alleles with one or two ALT\n"
+}

@@ -1,5 +1,7 @@
 # SelectVariants interval files and coordinate subtraction
 
+Update: bounded biallelic anchored 1–20-base indels now pass sample selection and the native downstream workflow; [current scope and evidence](SHORT-INDEL-WORKFLOW.md). Genotype filtration and unused-ALT removal on indels remain unsupported.
+
 From private main `78d2170`, `-L`/`--intervals` and `-XL`/`--exclude-intervals` accept local uncompressed `.bed` and `.interval_list` files in addition to literal contigs/closed ranges. Includes are unioned, exclusions are unioned, then exclusion coordinates are subtracted. With exclusions only, the declared VCF dictionary supplies the included territory. Existing plain/BGZF input and output, sample selection and FT/no-call/ALT-removal combinations remain available.
 
 ```sh
