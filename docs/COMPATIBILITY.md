@@ -765,3 +765,7 @@ The bounded `-sn` path now accepts declared GT/AD/DP/GQ/PL, reorders present fie
 ## Retained two-ALT SelectVariants sample subsets
 
 The existing2–128-sample proper-subset path accepts ordinary SNPs with one or two distinct ALT, preserving original ALT and GT/AD/PL indices while recomputing per-ALT AC/AF.24 full CLI comparisons/244 rows and38 guards pass. `--remove-unused-alternates` remains refused; two separate original diagnostics demonstrate GT/AD/PL remapping and GQ changes. Other field/resource bounds remain. [Evidence](SELECT-SUBSET-MULTIALLELIC.md).
+
+## Biallelic sample-subset FORMAT/FT
+
+FT is supported on biallelic records: filtered genotypes remain in output but are excluded from AC/AN/AF/DP; eligible missing/zero depth and conditional FT/PASS output match original. Number=1 header repair and standard Number=. preservation are independently verified.27 full CLI comparisons/270 rows and26 guards pass. Multiallelic FT and optional no-call/ALT transformations still reject. [Evidence](SELECT-SUBSET-FT.md).

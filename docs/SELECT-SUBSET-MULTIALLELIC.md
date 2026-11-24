@@ -1,5 +1,7 @@
 # SelectVariants: retain both ALT alleles during sample selection
 
+Separate current extension: [biallelic FORMAT/FT](SELECT-SUBSET-FT.md). Two-ALT records with FT remain refused; this retained-two-ALT path is unchanged.
+
 Baseline private main `16543fc`. The existing formal sample-selection path now accepts SNP records with one or two distinct single-base A/C/G/T ALT alleles, keeping every original ALT. Two-ALT records require Number=A INFO arrays of length2, AD length3 and diploid PL length6. The 2–128 input-sample, proper-subset, known-field and plain-VCF bounds remain.
 
 ```sh

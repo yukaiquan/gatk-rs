@@ -1,3 +1,7 @@
+# SelectVariants biallelic FORMAT/FT — 2026-11-24
+
+From private main `dd6778c`, FORMAT/FT now preserves filtered genotypes but excludes them from count/depth recomputation. [Three-row witness and header rules](SELECT-SUBSET-FT.md).27 CLI comparisons match270 complete rows and full headers;26 new guards pass. DP5/99/0, FT omission/PASS and no-call behavior are confirmed. Existing single/two-ALT,128-sample and filter regressions pass;487 Rust tests pass (six ignored), strict Clippy/fmt pass. Multiallelic FT, no-call conversion and ALT removal remain refused. Pending BAM/joint integrations unchanged. Historical milestones follow.
+
 # SelectVariants retained two-ALT SNP subsets — 2026-11-24
 
 From private main `16543fc`, the formal sample subset supports one/two-ALT SNPs with allele-specific AC/AF and validated GT/AD/PL lengths, retaining all original ALT. [Usage and exact removal counterexamples](SELECT-SUBSET-MULTIALLELIC.md).24 CLI comparisons match244 complete rows and full headers;38 guards pass. Two original-only removal diagnostics are explicitly not implementation equivalence; removal remains refused. All prior biallelic/cohort/filter regressions and487 Rust tests pass (six ignored), strict Clippy/fmt pass. Pending BAM/joint integrations and other repositories unchanged. Historical milestones follow.
