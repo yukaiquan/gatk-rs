@@ -51,7 +51,7 @@ pub fn mq(raw: &str) -> Result<String, &'static str> {
 
 // Java Formatter rounds decimal digits half-up. Rust's binary fixed formatter
 // differs at e.g. 1.005. Only finite nonnegative bounded annotation values enter.
-fn decimal_two(value: f64) -> Result<String, &'static str> {
+pub(crate) fn decimal_two(value: f64) -> Result<String, &'static str> {
     if !value.is_finite() || !(0.0..=254.0).contains(&value) {
         return Err("annotation formatting bounds");
     }

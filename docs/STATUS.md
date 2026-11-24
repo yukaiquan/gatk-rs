@@ -1,3 +1,9 @@
+# Isolated shared high-QD random stream — 2026-11-24
+
+A new diagnostic Rust QD stream matches13778 original formatted events, including cached Gaussian values, ordinary/no-annotation/error operations and explicit resets. Three actual original multi-site GenotypeGVCFs commands confirm the same25.36/28.73/30.97 high-QD sequence despite intervening ordinary and no-call records; an independent AF/QD adapter matches emitted QUAL/QD and omissions.
+
+[Precise scope and remaining blockers](../native-gvcf-oracle/QD-RNG.md), [evidence including all raw differences](../native-gvcf-oracle/qd-rng-verification.json).29 raw adjusted doubles differ by one ULP; untouched native multi-site high-QD evidence and shared caller integration remain missing. Native high-QD refusal stays enabled. Existing positive/empty/error/output checks pass;309 Cargo tests pass, six existing ignored. This is a component/diagnostic milestone, not new native admission.
+
 # Native low-confidence header-only success — 2026-11-24
 
 The isolated `native_distinct_joint_dev` now emits a valid header-only VCF for the strictly validated default no-call branch. Untouched original Q20/Q20 producer inputs yield zero records; Q20/Q21 and Q21/Q21 yield one and two retained ALTs. Sixteen complete comparisons pass across native and separately labeled diagnostic pairs in both input orders. Common annotation checks run before no-call handling so malformed or unsupported evidence cannot silently become empty success.
