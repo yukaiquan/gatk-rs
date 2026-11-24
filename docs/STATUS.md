@@ -1,3 +1,9 @@
+# Native low-confidence header-only success — 2026-11-24
+
+The isolated `native_distinct_joint_dev` now emits a valid header-only VCF for the strictly validated default no-call branch. Untouched original Q20/Q20 producer inputs yield zero records; Q20/Q21 and Q21/Q21 yield one and two retained ALTs. Sixteen complete comparisons pass across native and separately labeled diagnostic pairs in both input orders. Common annotation checks run before no-call handling so malformed or unsupported evidence cannot silently become empty success.
+
+[Contract, native evidence and refusal boundary](../native-gvcf-oracle/LOWCONF-JOINT.md), [complete evidence](../native-gvcf-oracle/lowconf-joint-verification.json). Sixteen refusal cases and independent empty-VCF parsing pass. Older CLI/default scopes remain unchanged; historical entries below describe their earlier refusal behavior.
+
 # Native different-ALT single-ALT trimming — 2026-11-24
 
 The isolated `native_distinct_joint_dev` now handles one automatically removed ALT when the resulting samples are one heterozygote and one reference homozygote. Original asymmetric-SB n37/n38 evidence confirms both samples still contribute FS/SOR, while QD excludes the projected reference homozygote. Fourteen complete merge/final comparisons pass, including untouched HaplotypeCaller Q20/Q21 producer pairs in both orders and explicit diagnostic allele/sample permutations.

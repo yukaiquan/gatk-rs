@@ -74,7 +74,24 @@ pub fn joint(merged: &str) -> Result<String> {
             sb[j] = sb[j].checked_add(counts[j]).ok_or("SB overflow")?;
         }
     }
-    let call = retained::call(pls, ads)?.ok_or("low-confidence distinct site unsupported")?;
+    let inputs: BTreeMap<_, _> = f[7]
+        .split(';')
+        .map(|t| t.split_once('=').ok_or("INFO value"))
+        .collect::<std::result::Result<_, _>>()?;
+    // Validate shared annotation/input bounds even when inference produces no data row.
+    let (fs, sor) = strand::annotations(sb)?;
+    let mq = depth::mq(inputs.get("RAW_MQandDP").ok_or("raw MQ required")?)?;
+    let mut ranks = BTreeMap::new();
+    for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"] {
+        if let Some(value) = inputs.get(key) {
+            ranks.insert(key.to_string(), vcf_double(value.parse()?)?);
+        }
+    }
+    let Some(call) = retained::call(pls, ads)? else {
+        // Strict native source validation has succeeded. No confident retained ALT is a
+        // valid default GenotypeGVCFs outcome, not a generic fallback for errors.
+        return output_header(merged, header);
+    };
     if !matches!(call.keep.as_slice(), [0, 1, 2] | [0, 1] | [0, 2]) {
         return Err("unverified retention shape".into());
     }
@@ -125,10 +142,6 @@ pub fn joint(merged: &str) -> Result<String> {
     if (!trimmed && ac != [1, 1]) || (trimmed && ac != [1]) {
         return Err("distinct contributors required".into());
     }
-    let inputs: BTreeMap<_, _> = f[7]
-        .split(';')
-        .map(|t| t.split_once('=').ok_or("INFO value"))
-        .collect::<std::result::Result<_, _>>()?;
     let mut info = BTreeMap::<String, String>::new();
     info.insert("AC".into(), csv(&ac));
     info.insert("AN".into(), "4".into());
@@ -149,7 +162,6 @@ pub fn joint(merged: &str) -> Result<String> {
             .collect::<std::result::Result<Vec<_>, _>>()?
             .join(","),
     );
-    let (fs, sor) = strand::annotations(sb)?;
     info.insert("FS".into(), fs);
     info.insert("SOR".into(), sor);
     info.insert("ExcessHet".into(), excess_het(&best_pl)?);
@@ -167,15 +179,31 @@ pub fn joint(merged: &str) -> Result<String> {
             }),
         )?,
     );
-    info.insert(
-        "MQ".into(),
-        depth::mq(inputs.get("RAW_MQandDP").ok_or("raw MQ required")?)?,
-    );
-    for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"] {
-        if let Some(value) = inputs.get(key) {
-            info.insert(key.into(), vcf_double(value.parse()?)?);
-        }
-    }
+    info.insert("MQ".into(), mq);
+    info.extend(ranks);
+    let mut output = output_header(merged, header)?;
+    output.push_str(&format!(
+        "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{}\tGT:AD:DP:GQ:PL\t{}\t{}\n",
+        f[0],
+        f[1],
+        f[3],
+        call.keep[1..]
+            .iter()
+            .map(|&i| alt[i - 1])
+            .collect::<Vec<_>>()
+            .join(","),
+        call.qual,
+        info.iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect::<Vec<_>>()
+            .join(";"),
+        genotypes[0],
+        genotypes[1]
+    ));
+    Ok(output)
+}
+
+fn output_header(merged: &str, header: &str) -> Result<String> {
     let contig = merged
         .lines()
         .find(|l| l.starts_with("##contig="))
@@ -217,23 +245,5 @@ pub fn joint(merged: &str) -> Result<String> {
     }
     output.push_str(header);
     output.push('\n');
-    output.push_str(&format!(
-        "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{}\tGT:AD:DP:GQ:PL\t{}\t{}\n",
-        f[0],
-        f[1],
-        f[3],
-        call.keep[1..]
-            .iter()
-            .map(|&i| alt[i - 1])
-            .collect::<Vec<_>>()
-            .join(","),
-        call.qual,
-        info.iter()
-            .map(|(k, v)| format!("{k}={v}"))
-            .collect::<Vec<_>>()
-            .join(";"),
-        genotypes[0],
-        genotypes[1]
-    ));
     Ok(output)
 }

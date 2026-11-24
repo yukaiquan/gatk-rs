@@ -64,21 +64,8 @@ for sample in ['A','B']:
 results.append(compare('pooled-strand-bias',base/'ref.fa',inputs))
 assert 'FS=0.000;' not in results[-1]['orders'][0]['final'][0]
 
-# Production entry still rejects no-call and high-QD; trimming is exercised by verify_trim_joint.py.
+# Empty default outcomes are now independently covered by verify_lowconf_joint.py.
 negative=[]
-for name,pl in [('low-confidence','1,0,1,90,100,120')]:
- inputs={}
- for s in ['A','B']:
-  def change(f,v,i):
-   v[3]=pl.split(',')[0];v[4]=pl
-  path=copies/(name+s+'.g.vcf');path.write_text(edit(texts[s],change));inputs[s]=path
- before=snapshot(O);dest=O/(name+'.vcf');rr=run([EX,base/'ref.fa',inputs['A'],inputs['B'],dest],{'PATH':''});assert rr.returncode==2 and snapshot(O)==before,(name,rr.stderr);negative.append(dict(case=name,error=rr.stderr.strip()))
- gold_merge=O/(name+'.original.g.vcf');gold_final=O/(name+'.original.vcf')
- java('CombineGVCFs',base/'ref.fa','-V',inputs['A'],'-V',inputs['B'],'-O',gold_merge)
- java('GenotypeGVCFs',base/'ref.fa','-V',gold_merge,'-O',gold_final)
- original_rows=rows(gold_final)
- assert not original_rows
- negative[-1]['original_rows']=original_rows
 # High QUAL, AD-depth 2 per contributor is still legal merge input; four SB counts total >2 required.
 inputs={}
 for s in ['A','B']:
@@ -90,4 +77,4 @@ for suffix in ['.g.vcf','.vcf.gz','.gvcf','']:
  dest=O/('wrong'+suffix);before=snapshot(O);rr=run([EX,base/'ref.fa',base/'A.g.vcf',base/'B.g.vcf',dest],{'PATH':''});assert rr.returncode==2 and snapshot(O)==before;negative.append(dict(case='format'+suffix,error=rr.stderr.strip()))
 for suffix in ['.idx','.tbi','.csi']:
  dest=O/('side'+suffix+'.vcf');path=pathlib.Path(str(dest)+suffix);path.write_text('keep');before=snapshot(O);rr=run([EX,base/'ref.fa',base/'A.g.vcf',base/'B.g.vcf',dest],{'PATH':''});assert rr.returncode==2 and snapshot(O)==before;negative.append(dict(case=suffix,error=rr.stderr.strip()))
-(O/'verification.json').write_text(json.dumps(dict(jar_sha256=PIN,native_input_hashes=manifest,cases=results,refusals=negative,scope='all final data rows exact; two unmodified producer pairs plus four explicit diagnostic pairs'),indent=2)+'\n');print('12 complete Rust final-row comparisons; original intermediate/downstream and independent VCF parsing; 9 refusal cases; no-overwrite pass')
+(O/'verification.json').write_text(json.dumps(dict(jar_sha256=PIN,native_input_hashes=manifest,cases=results,refusals=negative,scope='all final data rows exact; two unmodified producer pairs plus four explicit diagnostic pairs'),indent=2)+'\n');print('12 complete Rust final-row comparisons; original intermediate/downstream and independent VCF parsing; 8 refusal cases; no-overwrite pass')

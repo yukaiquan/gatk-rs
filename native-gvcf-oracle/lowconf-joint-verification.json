@@ -1,0 +1,957 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "native_manifest": {
+    "q20-20": {
+      "hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.bam": "23bc30a8407a2665ddb7309dabd932e506a5fd4768497aa23a0f334858fc4213",
+        "B.bam": "eb4140185db37061a0ddae7a6d3547b7d2cb34d96260096f691a62a998f50d20",
+        "A.g.vcf": "e69d6caf5135453db26f58e0b4c91144c25c82421384ae751ddf8cae1d483b4d",
+        "B.g.vcf": "d24bba314be93eadf83c6e229909edcc45ec51055acc1c6c09f3f578c13f9483",
+        "original.g.vcf": "6c59d356aca4f8d40a242aefb9bc400e158643962983d6e9033069a955a44bb8",
+        "original.vcf": "adb1c9827b9bb4ee6b12675028f4fc74279a8ccde391de359c74aed2df253806"
+      },
+      "source": {
+        "A": [
+          "chr1\t451\t.\tT\tA,<NON_REF>\t29.64\t.\tBaseQRankSum=-1.383;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:37:37,0,78,43,84,127:2,0,2,0"
+        ],
+        "B": [
+          "chr1\t451\t.\tT\tC,<NON_REF>\t29.64\t.\tBaseQRankSum=-1.383;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:37:37,0,78,43,84,127:0,2,2,0"
+        ]
+      },
+      "final": []
+    },
+    "q20-21": {
+      "hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.bam": "23bc30a8407a2665ddb7309dabd932e506a5fd4768497aa23a0f334858fc4213",
+        "B.bam": "557696665d2477de782ce30f35df4afd1d4ff62459ea0d4f1682ae41a5d639bb",
+        "A.g.vcf": "3bec76165140d2369d677b12a3ea74988ae2656708bb532a0cfa71af0061c8cf",
+        "B.g.vcf": "23f817203d495db56a0cb7ad3be5ea8afc8f9846252dd0890ceee642906f6a93",
+        "original.g.vcf": "4efc2ea0727ff9740337c2dd2a7f69e39317593d7f71c87967dc2fb0e368f78f",
+        "original.vcf": "c6cb36c23397d70332846eb042dcb280caac7d8a02b4ad4e3d2cd77157aebc1c"
+      },
+      "source": {
+        "A": [
+          "chr1\t451\t.\tT\tA,<NON_REF>\t29.64\t.\tBaseQRankSum=-1.383;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:37:37,0,78,43,84,127:2,0,2,0"
+        ],
+        "B": [
+          "chr1\t451\t.\tT\tC,<NON_REF>\t31.64\t.\tBaseQRankSum=-1.383;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:39:39,0,78,45,84,129:0,2,2,0"
+        ]
+      },
+      "final": [
+        "chr1\t451\t.\tT\tC\t60.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.0000;FS=3.680;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=15.13;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/0:2,0:4:6:0,6,90\t0/1:2,2:4:39:39,0,78"
+      ]
+    },
+    "q21-21": {
+      "hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.bam": "ef970c7c5281b3983d4ed098f87577abb78ee21db56a0c014025b4352e93ca14",
+        "B.bam": "557696665d2477de782ce30f35df4afd1d4ff62459ea0d4f1682ae41a5d639bb",
+        "A.g.vcf": "87b16567eed4d288e8b106803453c87d987fba1ff48f340518142836fa2edc3c",
+        "B.g.vcf": "f83dc8597e00b7a5fb9a67c7ddeb92f0aead9f4a53eff3e64f0b0e96555c2003",
+        "original.g.vcf": "d5d5d3dbacdd7b2dcfd7f1969b2e8703ce73435fb32550567afd4e28e327f1ce",
+        "original.vcf": "52e45b5b1188768544aef3194bea455e1c62abc96def782efd19ee556347795e"
+      },
+      "source": {
+        "A": [
+          "chr1\t451\t.\tT\tA,<NON_REF>\t31.64\t.\tBaseQRankSum=-1.383;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:39:39,0,78,45,84,129:2,0,2,0"
+        ],
+        "B": [
+          "chr1\t451\t.\tT\tC,<NON_REF>\t31.64\t.\tBaseQRankSum=-1.383;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:39:39,0,78,45,84,129:0,2,2,0"
+        ]
+      },
+      "final": [
+        "chr1\t451\t.\tT\tC,A\t62.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=1.7609;FS=3.680;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=7.82;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/2:2,0,2:4:39:39,45,129,0,84,78\t0/1:2,2,0:4:39:39,0,78,45,84,129"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "q20-20",
+      "kind": "untouched original HaplotypeCaller output",
+      "hashes": {
+        "A": "e69d6caf5135453db26f58e0b4c91144c25c82421384ae751ddf8cae1d483b4d",
+        "B": "d24bba314be93eadf83c6e229909edcc45ec51055acc1c6c09f3f578c13f9483"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:37:37,43,127,0,84,78,43,127,84,127:2,0,2,0\t./.:2,2,0,0:4:37:37,0,78,43,84,127,43,84,127,127:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:37:37,43,127,0,84,78,43,127,84,127:2,0,2,0\t./.:2,2,0,0:4:37:37,0,78,43,84,127,43,84,127,127:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "q20-21",
+      "kind": "untouched original HaplotypeCaller output",
+      "hashes": {
+        "A": "3bec76165140d2369d677b12a3ea74988ae2656708bb532a0cfa71af0061c8cf",
+        "B": "23f817203d495db56a0cb7ad3be5ea8afc8f9846252dd0890ceee642906f6a93"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,71",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,141",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:37:37,43,127,0,84,78,43,127,84,127:2,0,2,0\t./.:2,2,0,0:4:39:39,0,78,45,84,129,45,84,129,129:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,141",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,141",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,141",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC\t60.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.0000;FS=3.680;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=15.13;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/0:2,0:4:6:0,6,90\t0/1:2,2:4:39:39,0,78"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,71",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,141",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:37:37,43,127,0,84,78,43,127,84,127:2,0,2,0\t./.:2,2,0,0:4:39:39,0,78,45,84,129,45,84,129,129:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,141",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,141",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,141",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC\t60.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.0000;FS=3.680;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=15.13;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/0:2,0:4:6:0,6,90\t0/1:2,2:4:39:39,0,78"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "q21-21",
+      "kind": "untouched original HaplotypeCaller output",
+      "hashes": {
+        "A": "87b16567eed4d288e8b106803453c87d987fba1ff48f340518142836fa2edc3c",
+        "B": "f83dc8597e00b7a5fb9a67c7ddeb92f0aead9f4a53eff3e64f0b0e96555c2003"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,71\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,141\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,141\t./.:2:6:2:0,6,71",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,141\t./.:4:12:4:0,12,141",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:39:39,45,129,0,84,78,45,129,84,129:2,0,2,0\t./.:2,2,0,0:4:39:39,0,78,45,84,129,45,84,129,129:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,141\t./.:4:12:4:0,12,141",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,141",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,141",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t62.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=1.7609;FS=3.680;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=7.82;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/2:2,0,2:4:39:39,45,129,0,84,78\t0/1:2,2,0:4:39:39,0,78,45,84,129"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,71\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,141\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,141\t./.:2:6:2:0,6,71",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,141\t./.:4:12:4:0,12,141",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:39:39,45,129,0,84,78,45,129,84,129:2,0,2,0\t./.:2,2,0,0:4:39:39,0,78,45,84,129,45,84,129,129:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,141\t./.:4:12:4:0,12,141",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,141",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,141",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t62.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=1.7609;FS=3.680;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=7.82;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/2:2,0,2:4:39:39,45,129,0,84,78\t0/1:2,2,0:4:39:39,0,78,45,84,129"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "n37-37",
+      "kind": "modified diagnostic likelihoods",
+      "hashes": {
+        "A": "94ea057d152b4c42e3e29eaa71bdb0088a58ed7f266b97126360008d060e2070",
+        "B": "022928d41217e2bff08030225d08f32d8fb74a14b8d6f8b3dd0c553015787c33"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:37:37,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:37:37,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:37:37,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:37:37,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "n37-38",
+      "kind": "modified diagnostic likelihoods",
+      "hashes": {
+        "A": "94ea057d152b4c42e3e29eaa71bdb0088a58ed7f266b97126360008d060e2070",
+        "B": "eb046eec37317db2bee825154a13d27069caf8746ba8ffbffb44e4c2fdcd4eb9"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:37:37,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:38:38,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC\t59.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.0000;FS=3.680;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=14.88;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/0:2,0:4:53:0,53,83\t0/1:2,2:4:38:38,0,80"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:37:37,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:38:38,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC\t59.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.0000;FS=3.680;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=14.88;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/0:2,0:4:53:0,53,83\t0/1:2,2:4:38:38,0,80"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "n38-37",
+      "kind": "modified diagnostic likelihoods",
+      "hashes": {
+        "A": "957339c7542739a337469a0bccab6fe932209c87be81a91bfd6910add9a75002",
+        "B": "022928d41217e2bff08030225d08f32d8fb74a14b8d6f8b3dd0c553015787c33"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:38:38,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:37:37,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t59.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.0000;FS=3.680;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=14.88;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/1:2,2:4:38:38,0,80\t0/0:2,0:4:53:0,53,83"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:38:38,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:37:37,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t59.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.0000;FS=3.680;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=14.88;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/1:2,2:4:38:38,0,80\t0/0:2,0:4:53:0,53,83"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "n38-38",
+      "kind": "modified diagnostic likelihoods",
+      "hashes": {
+        "A": "957339c7542739a337469a0bccab6fe932209c87be81a91bfd6910add9a75002",
+        "B": "eb046eec37317db2bee825154a13d27069caf8746ba8ffbffb44e4c2fdcd4eb9"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:38:38,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:38:38,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t60.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=1.7609;FS=3.680;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=7.57;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/2:2,0,2:4:38:38,90,120,0,100,80\t0/1:2,2,0:4:38:38,0,80,90,100,120"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:38:38,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:38:38,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t60.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=-1.383e+00;DP=8;ExcessHet=1.7609;FS=3.680;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=7.57;ReadPosRankSum=0.00;SOR=3.258\tGT:AD:DP:GQ:PL\t0/2:2,0,2:4:38:38,90,120,0,100,80\t0/1:2,2,0:4:38:38,0,80,90,100,120"
+          ],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "n1-1",
+      "kind": "modified diagnostic likelihoods",
+      "hashes": {
+        "A": "7313ae20faf3ac17634d1d1980ed7a63be1fd8979bb1f6f75901b1a1bd4df4d5",
+        "B": "41d6288dfa951cab3d66818ed46dea1dbd49ca4999856e0859fceb3618ae97bb"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:1:1,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:1:1,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,69\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=-1.383e+00;DP=8;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=28800,8;ReadPosRankSum=0.00\tGT:AD:DP:GQ:PL:SB\t./.:2,0,2,0:4:1:1,90,120,0,100,80,90,120,100,120:2,0,2,0\t./.:2,2,0,0:4:1:1,0,80,90,100,120,90,100,120,120:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,139\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:6:4:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t487\t.\tA\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [],
+          "rust_header": [
+            "##fileformat=VCFv4.2",
+            "##source=gatk-rust-native-distinct-joint-dev",
+            "##contig=<ID=chr1,length=900>",
+            "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele counts in called genotypes\">",
+            "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Called allele frequencies\">",
+            "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Called allele number\">",
+            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Total input depth\">",
+            "##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"AF model allele counts\">",
+            "##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele frequencies\">",
+            "##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred exact excess heterozygosity test\">",
+            "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Fisher strand bias\">",
+            "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">",
+            "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Confidence per variant depth\">",
+            "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality\">",
+            "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">",
+            "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">",
+            "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">",
+            "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">",
+            "##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">",
+            "##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">",
+            "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">",
+            "##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">",
+            "##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">",
+            "##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">",
+            "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB"
+          ]
+        }
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "case": "unknown-info",
+      "error": "native_distinct_joint_dev: unsupported native annotation set"
+    },
+    {
+      "case": "phased",
+      "error": "native_distinct_joint_dev: only unphased diploid heterozygous SNP"
+    },
+    {
+      "case": "bad-GQ",
+      "error": "native_distinct_joint_dev: unverified SNP likelihood/depth/GQ or inconsistent four-count SB"
+    },
+    {
+      "case": "bad-PL",
+      "error": "native_distinct_joint_dev: field cardinality"
+    },
+    {
+      "case": "indel",
+      "error": "native_distinct_joint_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "late-corruption",
+      "error": "native_distinct_joint_dev: unsupported record layout/filter"
+    },
+    {
+      "case": "raw-MQ-budget",
+      "error": "native_distinct_joint_dev: unsupported raw MQ moments"
+    },
+    {
+      "case": "small-SB",
+      "error": "native_distinct_joint_dev: small SB contributor unverified"
+    },
+    {
+      "case": "format.g.vcf",
+      "error": "native_distinct_joint_dev: gVCF output unsupported"
+    },
+    {
+      "case": "format.vcf.gz",
+      "error": "native_distinct_joint_dev: plain .vcf required"
+    },
+    {
+      "case": "format.gvcf",
+      "error": "native_distinct_joint_dev: plain .vcf required"
+    },
+    {
+      "case": "format",
+      "error": "native_distinct_joint_dev: plain .vcf required"
+    },
+    {
+      "case": ".idx",
+      "error": "native_distinct_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": ".tbi",
+      "error": "native_distinct_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": ".csi",
+      "error": "native_distinct_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "high-QD",
+      "error": "native_distinct_joint_dev: QD >=35 requires unimplemented shared RNG; refusing output"
+    }
+  ]
+}
