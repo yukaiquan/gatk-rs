@@ -32,7 +32,10 @@ mod reference;
 use format_error::Failure;
 pub mod bounded_caller;
 
+#[path = "../joint-oracle/site-qual/model.rs"]
+pub mod allele_frequency;
 pub mod bounded_annotations;
+pub mod isolated_snp_annotations;
 pub mod nonref_likelihoods;
 pub mod reference_confidence;
 pub mod reference_confidence_bam;

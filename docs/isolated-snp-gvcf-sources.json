@@ -1,0 +1,29 @@
+{
+  "new_source_references": [
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/utils/MannWhitneyU.java",
+      "sha256": "48c4785d766f9319917a5283daed8accd62da0d5bd3e8335aa837fcfdd52a7b5",
+      "license": "Apache-2.0",
+      "redistributed": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/tools/walkers/annotator/RankSumTest.java",
+      "sha256": "70e2da5b9bb50138097de5ab59fbd0a9d040d8f659a195c0554a02a655a94b72",
+      "license": "Apache-2.0",
+      "redistributed": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/tools/walkers/annotator/ReadPosRankSumTest.java",
+      "sha256": "e0cfc0858ffc600f5a93c026459579588c07e6002e26c223d485ed50d1cd182b",
+      "license": "Apache-2.0",
+      "redistributed": false
+    }
+  ],
+  "retained_sources": [
+    "reference-confidence-sources.json",
+    "nonref-likelihoods-source.json",
+    "../joint-oracle/site-qual/README.md",
+    "../native-gvcf-oracle/FINAL-INFO.md"
+  ],
+  "new_dependencies": []
+}

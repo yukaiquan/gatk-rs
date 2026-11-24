@@ -88,11 +88,24 @@ pub fn reference_sites(
         }
     }
     let masks: Vec<_> = reads.iter().map(|r| informative(reference, r)).collect();
+    calculate_sites(reference, reads, &masks, start, end, None)
+}
+fn calculate_sites(
+    reference: &[u8],
+    reads: &[ReferenceRead],
+    masks: &[Vec<bool>],
+    start: usize,
+    end: usize,
+    skip: Option<usize>,
+) -> Result<Vec<Site>, &'static str> {
     let mut result = Vec::new();
     for position in start..=end {
+        if skip == Some(position) {
+            continue;
+        }
         let mut qs = Vec::new();
         let mut ni = 0;
-        for (r, mask) in reads.iter().zip(&masks) {
+        for (r, mask) in reads.iter().zip(masks) {
             if position > r.start && position - 1 < r.start + r.bases.len() {
                 let offset = position - 1 - r.start;
                 qs.push(r.qualities[offset]);
@@ -266,5 +279,124 @@ mod tests {
         let mut bad = sites;
         bad[1].position = 1;
         assert!(reference_blocks(&bad).is_err());
+    }
+}
+
+/// Reference positions flanking one already independently discovered SNP.
+/// This does not infer the SNP or emit its genotype. All other mismatches reject.
+pub fn snp_flanking_sites(
+    reference: &[u8],
+    reads: &[ReferenceRead],
+    start: usize,
+    end: usize,
+    position: usize,
+    alt: u8,
+) -> Result<Vec<Site>, &'static str> {
+    if reference.is_empty()
+        || reference.len() > 4096
+        || reference.iter().any(|b| !b"ACGT".contains(b))
+        || start == 0
+        || start > end
+        || end > reference.len()
+        || position < start
+        || position > end
+        || !b"ACGT".contains(&alt)
+        || alt == reference[position - 1]
+        || reads.len() > 200
+    {
+        return Err("SNP reference/request bounds");
+    }
+    let mut masks = Vec::new();
+    for r in reads {
+        let stop = r.start.checked_add(r.bases.len()).ok_or("read overflow")?;
+        if r.bases.is_empty()
+            || stop > reference.len()
+            || r.bases.len() != r.qualities.len()
+            || r.qualities.iter().any(|q| !(20..=60).contains(q))
+            || r.bases.iter().enumerate().any(|(i, &b)| {
+                b != reference[r.start + i] && !(r.start + i + 1 == position && b == alt)
+            })
+        {
+            return Err("unsupported mismatch outside discovered SNP");
+        }
+        let n = r.bases.len();
+        let mut baseline = vec![0u32; n];
+        let mut cost = 0;
+        for i in (0..n).rev() {
+            if r.bases[i] != reference[r.start + i] {
+                cost += u32::from(r.qualities[i]);
+            }
+            baseline[i] = cost;
+        }
+        let mut informative: Vec<_> = (0..n).map(|i| n - i > 10).collect();
+        for shift in 1..=10 {
+            let dn = reference.len().saturating_sub(r.start + shift).min(n);
+            let ins = n.saturating_sub(shift);
+            let (mut dc, mut ic) = (0u32, 0u32);
+            for i in (0..n).rev() {
+                if i < dn && r.bases[i] != reference[r.start + i + shift] {
+                    dc += u32::from(r.qualities[i]);
+                }
+                if i < ins && r.bases[i + shift] != reference[r.start + i] {
+                    ic += u32::from(r.qualities[i + shift]);
+                }
+                informative[i] &= dc > baseline[i] && ic > baseline[i];
+            }
+        }
+        masks.push(informative);
+    }
+    calculate_sites(reference, reads, &masks, start, end, Some(position))
+}
+
+#[cfg(test)]
+mod snp_tests {
+    use super::*;
+    #[test]
+    fn reference_special_case_and_variant_gap() {
+        let reference = b"ACGTCAGGATCCTAGCTAGGACTACGATCGTAGCATGCATGCTAGCTAGGATCACGATCGTAGCTAGC";
+        let reads = vec![ReferenceRead {
+            start: 0,
+            bases: reference.to_vec(),
+            qualities: vec![40; reference.len()],
+        }];
+        let expected = reference_sites(reference, &reads, 1, reference.len()).unwrap();
+        for position in 1..=reference.len() {
+            let alt = if reference[position - 1] == b'A' {
+                b'C'
+            } else {
+                b'A'
+            };
+            let actual =
+                snp_flanking_sites(reference, &reads, 1, reference.len(), position, alt).unwrap();
+            assert_eq!(
+                actual,
+                expected
+                    .iter()
+                    .filter(|s| s.position != position)
+                    .cloned()
+                    .collect::<Vec<_>>()
+            );
+            assert!(
+                reference_blocks(&actual)
+                    .unwrap()
+                    .iter()
+                    .all(|b| b.end < position || b.start > position)
+            );
+        }
+        let mut bad = reads;
+        bad[0].bases[3] = b'A';
+        assert!(snp_flanking_sites(reference, &bad, 1, reference.len(), 10, b'A').is_err());
+        assert!(snp_flanking_sites(reference, &bad, 0, reference.len(), 10, b'A').is_err());
+        assert!(
+            snp_flanking_sites(
+                reference,
+                &bad,
+                1,
+                reference.len(),
+                reference.len() + 1,
+                b'A'
+            )
+            .is_err()
+        );
     }
 }

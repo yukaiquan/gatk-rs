@@ -1,10 +1,8 @@
 # gatk-rust
 
-The new [isolated SNP NON_REF module](docs/NONREF-LIKELIHOODS.md) derives six genotype likelihoods from the actual Rust caller evidence. Selected SNP fields match original gVCF, but variant annotations and neighboring block composition remain unimplemented.
+The [isolated SNP gVCF developer producer](docs/ISOLATED-SNP-GVCF.md) now writes complete single-sample SNP and reference-block data rows verified against GATK4.7.0.0. Its truthful Rust header is independently readable; the native joint merger still rejects that producer schema, so the full pure Rust BAM-to-joint workflow is not open.
 
-A new [reference-only BAM developer entry](docs/REFERENCE-ONLY-BAM.md) reads native BAM/FASTA and writes verified per-base or reference-block records. It rejects every reference mismatch; variant gVCFs and the complete caller-to-joint pipeline remain unavailable.
-
-The [caller-to-joint boundary audit](docs/CALLER-JOINT-BOUNDARY.md) reproduces why the current Rust BAM caller cannot yet supply gVCFs to `joint-mixed`: reference-confidence gVCF emission is not integrated. A new [bounded reference-confidence library](docs/REFERENCE-CONFIDENCE.md) now verifies prepared reference-only likelihoods and blocks, but does not yet supply caller gVCFs. Ordinary VCF output must not be renamed or substituted for gVCF.
+The [reference-only BAM entry](docs/REFERENCE-ONLY-BAM.md) and [NON_REF library](docs/NONREF-LIKELIHOODS.md) retain their documented contracts. Historical [caller-to-joint diagnostics](docs/CALLER-JOINT-BOUNDARY.md) remain reproducible.
 
 For three to five native gVCFs with one to five separated SNPs, the existing [cohort multi-site developer command](native-gvcf-oracle/COHORT-MIXED.md) now offers `joint-mixed`: one invocation handles single-ALT, two-ALT full-retention and single-retained-ALT sites, with strict limits and all-or-nothing output.
 

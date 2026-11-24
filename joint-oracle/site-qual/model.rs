@@ -14,6 +14,8 @@ pub struct Posterior {
     pub iterations: usize,
     /// Rounded converged expected SNP copies, not the projected GT count.
     pub mle_snp_count: u32,
+    #[allow(dead_code)] // older include-by-path diagnostics use only the concrete ALT count
+    pub mle_nonref_count: u32,
 }
 const GENOTYPES: [(usize, usize); 6] = [(0, 0), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2)];
 fn sum_log(xs: &[f64]) -> f64 {
@@ -31,6 +33,10 @@ fn posteriors(pl: &[u32; 6], freq: &[f64; 3]) -> [f64; 6] {
     let z = sum_log(&p);
     p.iter_mut().for_each(|v| *v -= z);
     p
+}
+#[allow(dead_code)] // used by the library; older diagnostics include this file separately
+pub fn calculate_single(sample: &Evidence) -> Result<Posterior, &'static str> {
+    calculate_mode(std::slice::from_ref(sample), 0.01)
 }
 pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
     calculate_mode(samples, 0.01)
@@ -109,6 +115,7 @@ fn calculate_mode(samples: &[Evidence], real_alt_pseudo: f64) -> Result<Posterio
                 snp_qual: -10.0 * no_snp,
                 iterations,
                 mle_snp_count: counts[1].round() as u32,
+                mle_nonref_count: counts[2].round() as u32,
             });
         }
     }

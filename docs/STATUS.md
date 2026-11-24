@@ -1,3 +1,11 @@
+# Complete bounded isolated-SNP gVCF producer — 2026-11-24
+
+From private main `32ebb90`, the separate `isolated_snp_gvcf_dev` entry writes a truthful Rust-header gVCF using shared independent calling, six-PL NON_REF evidence, QUAL/MLE/ExcessHet/RankSum/SB and variant-aware flanking reference blocks. Original/reference-only entries remain unchanged. [Contract and commands](ISOLATED-SNP-GVCF.md), [full evidence](isolated-snp-gvcf-results.json), [regressions](isolated-snp-gvcf-regression.json).
+
+12 fresh original same-input comparisons match all82 complete gVCF data rows; independent reading and original downstream GenotypeGVCFs match all12 final rows.132 RankSum API cases and23 failure/publication checks pass.476 all-target tests pass, six existing ignored; strict Clippy/fmt pass.8 ordinary,24 reference-only,266 NON_REF component and28 protection regressions pass. Java/Python are oracle tools only; Rust runtime PATH is empty.
+
+A real three-Rust-file trial stops at the native merger's original-only producer-schema check, with no output. C uses a labeled MAPQ60 synthetic derivative, not an unmodified ff03 input. No header spoofing or admission relaxation; full pure Rust joint workflow is not claimed. Small-sample RankSum, other variants/read shapes and general calling remain unsupported. Only gatk-rs changed, with source/license records retained. Historical scopes follow.
+
 # Isolated SNP NON_REF likelihood stage — 2026-11-24
 
 From private main `2f877ee`, reusable `nonref_likelihoods` computes two-real-allele NON_REF evidence and six diploid PLs with genotype/GQ/AD. An optional evidence interface shares the ordinary caller implementation; normal serialization and reference-only entry remain unchanged. No variant gVCF writer or full joint pipeline is opened.

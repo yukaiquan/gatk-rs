@@ -157,6 +157,8 @@ pub struct AlleleEvidence {
     pub reference: Vec<u8>,
     pub alternate: Vec<u8>,
     pub matrix: [Vec<f64>; 2],
+    /// Original record names in exactly the matrix column order.
+    pub read_names: Vec<Vec<u8>>,
 }
 /// Diagnostic evidence from the same validated caller path; does not emit gVCF.
 pub fn call_with_allele_evidence(
@@ -966,6 +968,7 @@ fn call_impl(
                     reference: e.reference.clone(),
                     alternate: e.alternate.clone(),
                     matrix: g.likelihoods.allele_likelihoods.clone(),
+                    read_names: prepared.iter().map(|(r, _)| r.read_name.clone()).collect(),
                 });
             }
             let ad = a.allele_depths.ok_or("no-call")?;

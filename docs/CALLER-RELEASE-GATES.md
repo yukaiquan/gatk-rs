@@ -109,3 +109,7 @@ Two clean builds reproduce 15 synthetic resource cases, including native BAI/CSI
 ## Milestone 111: isolated developer prototype
 
 An independently runnable Cargo example invokes the shared API through a frozen narrow argument contract and single-file no-clobber publication. It is not registered in the main CLI or released as a supported caller; existing gates are not waived. [Contract, acceptance and remaining limits](DEVELOPER-ENTRY.md).
+
+## Isolated SNP gVCF development update — 2026-11-24
+
+A separate [strict development producer](ISOLATED-SNP-GVCF.md) passes complete data-row and external-reader checks for its narrow single heterozygous SNP/Q40/single-M profile. It does not satisfy broader caller release gates, extend indexed calling, or register a production CLI. The real three-file Rust trial fails the native merger's original-producer schema; validating a truthful Rust schema and reference-track semantics remains necessary before caller-to-joint release.

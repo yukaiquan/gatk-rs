@@ -61,6 +61,10 @@ pub fn vcf_double(value: f64) -> Result<String, &'static str> {
     ))
 }
 
+/// One called diploid sample; reuse the same normalized-PL inference.
+pub fn excess_het_single(pl: &[u32; 3]) -> Result<String, &'static str> {
+    excess_het_samples(std::slice::from_ref(pl))
+}
 /// Two called diploid samples, biallelic normalized PL. No pedigree/GQ-only path.
 pub fn excess_het(pls: &[[u32; 3]; 2]) -> Result<String, &'static str> {
     excess_het_samples(pls)
