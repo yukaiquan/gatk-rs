@@ -1,5 +1,7 @@
 # Native local VCF workflow
 
+See [standard Cargo installation and a complete synthetic example](WORKFLOW-INSTALL.md) for independent installed-binary acceptance.
+
 `RustVcfWorkflow` is a Rust extension, not an upstream GATK command. It calls the existing SelectVariants, IndexFeatureFile, ValidateVariants and VariantsToTable implementations directly. Runtime needs neither Python nor Java. The independent [Python orchestrator](VCF-WORKFLOW.md) remains unchanged.
 
 ```sh

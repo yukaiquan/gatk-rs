@@ -316,3 +316,5 @@ comparison behavior (Apache-2.0 / MIT attribution above). Synthetic fixtures and
 Python standard-library orchestration are new; no external data or dependency.
 
 RustVcfWorkflow orchestration and native publication audit are original project additions. They reuse existing attributed implementations, add no dependencies, and are not upstream GATK commands. Existing source and dependency notices continue to apply.
+
+The native workflow installation audit and workflow-demo fixtures are original project additions using wholly synthetic data; no dependencies or upstream algorithm implementations were added.

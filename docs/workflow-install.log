@@ -1,0 +1,22 @@
+  Installing gatk-rust v0.1.0 (/tmp/gatk-workflow-install-wh5ifsxy/source)
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded cfg-if v1.0.5
+  Downloaded md5 v0.8.0
+  Downloaded adler2 v2.0.1
+  Downloaded simd-adler32 v0.3.10
+  Downloaded flate2 v1.1.11
+  Downloaded miniz_oxide v0.9.1
+  Downloaded crc32fast v1.5.5
+   Compiling crc32fast v1.5.5
+   Compiling adler2 v2.0.1
+   Compiling cfg-if v1.0.5
+   Compiling simd-adler32 v0.3.10
+   Compiling md5 v0.8.0
+   Compiling miniz_oxide v0.9.1
+   Compiling flate2 v1.1.11
+   Compiling gatk-rust v0.1.0 (/tmp/gatk-workflow-install-wh5ifsxy/source)
+    Finished `release` profile [optimized] target(s) in 22.68s
+  Installing /tmp/gatk-workflow-install-wh5ifsxy/install/bin/gatk-rust
+   Installed package `gatk-rust v0.1.0 (/tmp/gatk-workflow-install-wh5ifsxy/source)` (executable `gatk-rust`)
+warning: be sure to add `/tmp/gatk-workflow-install-wh5ifsxy/install/bin` to your PATH to be able to run the installed binaries

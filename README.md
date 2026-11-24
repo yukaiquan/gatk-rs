@@ -1,5 +1,7 @@
 # gatk-rust
 
+Installation and detached empty-PATH acceptance: [standard Cargo guide and runnable synthetic example](docs/WORKFLOW-INSTALL.md).
+
 Native single-command VCF workflow: [RustVcfWorkflow](docs/NATIVE-VCF-WORKFLOW.md), with no Python/Java runtime requirement.
 
 Run the local select → validate → table workflow with staged, no-overwrite directory publication: [workflow commands and exact comparison evidence](docs/VCF-WORKFLOW.md). Sample/interval selection now orders metadata like the pinned original while preserving contig order.
