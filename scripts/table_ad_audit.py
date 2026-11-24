@@ -48,5 +48,5 @@ if not a.oracle_only:
   d=O/('guard-'+name);d.mkdir();v=d/'input.vcf';v.write_text(h+rows);out=d/'output.tsv'
   q=call(['VariantsToTable','-V',str(v),'-O',str(out),*opts]);assert q.returncode!=0 and not out.exists()
   out.write_text('previous\n');q=call(['VariantsToTable','-V',str(v),'-O',str(out),*opts]);assert q.returncode!=0 and out.read_text()=='previous\n';guards.append(dict(case=name,exit=q.returncode,absent_and_preserved=True))
- report=json.loads((O/'results.json').read_text());report['guards']=guards;report['pipeline']=dict(full_selected_vcf_equal=vcfs[0]==vcfs[1],data_and_metadata_values_equal=True,header_order_difference='existing SelectVariants preserves input order of non-count metadata',table=tables[0],full_cli_chain=True)
+ report=json.loads((O/'results.json').read_text());report['guards']=guards;report['pipeline']=dict(full_selected_vcf_equal=vcfs[0]==vcfs[1],data_and_metadata_values_equal=True,header_order_difference=None if vcfs[0]==vcfs[1] else 'SelectVariants metadata order differs',table=tables[0],full_cli_chain=True)
  (O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS',len(results),'comparisons',len(guards),'guards and full select/validate/export pipeline')

@@ -22,6 +22,8 @@ Validation is buffered before opening output: invalid input, unsupported argumen
 
 ## Select → validate → export
 
+Update: the subsequent [ordered workflow milestone](VCF-WORKFLOW.md) fixes the metadata-order difference described by this historical audit. See its full ordered-VCF evidence; the original audit below remains a record of the prior result.
+
 ```sh
 ./target/debug/gatk-rust SelectVariants -V cohort.vcf -O selected.vcf.gz -sn z -OVI false --add-output-vcf-command-line false
 ./target/debug/gatk-rust IndexFeatureFile -I selected.vcf.gz

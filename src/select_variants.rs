@@ -1,4 +1,4 @@
-//! Bounded site selection with unchanged, sorted sample columns. Header/annotation text is preserved, not regenerated.
+//! Bounded site selection. Subset/interval metadata ordering follows pinned HTSJDK.
 use crate::{Failure, VcfEvent, variant_properties::Properties, visit_vcf};
 use std::{
     collections::HashSet,
@@ -277,6 +277,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     );
                 }
                 result.push('\n');
+                if subset.is_some() || region.is_some() {
+                    order_metadata(&mut result);
+                }
             }
             VcfEvent::Record(cols) => {
                 let subset_row = subset.as_ref().map(|s| s.record(cols)).transpose()?;
@@ -442,4 +445,27 @@ fn interval_match(
         return Err(Failure::malformed("record outside contig bounds"));
     }
     Ok(region.overlaps(cols[0], start, end))
+}
+
+// HTSJDK sorts metadata by its text (Java UTF-16 order), except contig
+// declarations retain dictionary order. Only called on the complete header.
+fn order_metadata(header: &mut String) {
+    let mut lines = header.lines();
+    let version = lines.next().expect("validated VCF version");
+    let mut metadata: Vec<_> = lines.collect();
+    let columns = metadata.pop().expect("validated column header");
+    metadata.sort_by(|a, b| {
+        if a.starts_with("##contig=<") && b.starts_with("##contig=<") {
+            std::cmp::Ordering::Equal
+        } else {
+            a.encode_utf16().cmp(b.encode_utf16())
+        }
+    });
+    let ordered = std::iter::once(version)
+        .chain(metadata)
+        .chain(std::iter::once(columns))
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    *header = ordered;
 }

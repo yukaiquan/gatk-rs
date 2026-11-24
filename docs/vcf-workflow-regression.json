@@ -1,0 +1,37 @@
+{
+  "workflow_exact_ordered_vcf_and_tsv_cases": 18,
+  "workflow_cleanup_guards": 6,
+  "regression_commands": [
+    [
+      "interval",
+      0
+    ],
+    [
+      "subset",
+      0
+    ],
+    [
+      "table",
+      0
+    ],
+    [
+      "tests",
+      0
+    ],
+    [
+      "clippy",
+      0
+    ]
+  ],
+  "interval_regression": "60 metadata-value/data comparisons + 30 guards",
+  "sample_subset_regression": "72 metadata-value/data comparisons + 34 guards",
+  "table_regression": "20 comparisons + 10 guards and complete CLI chain",
+  "rust_tests": {
+    "passed": 487,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy": "pass -D warnings",
+  "fmt": "pass",
+  "note": "Historical subset/interval audits sort metadata for comparison; new workflow audit compares original order without normalization."
+}

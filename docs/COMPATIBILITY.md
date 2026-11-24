@@ -798,3 +798,7 @@ Local BED3–6 and bounded interval_list work with -L/-XL coordinate subtraction
 ## Allele-specific AD table export — 2026-11-24
 
 `-ASGF AD -SMA` now emits reference/selected-ALT depth pairs; ordinary `-GF AD` remains unchanged. This supersedes the historical blanket ASGF rejection above only for the documented AD slice. [Commands, exact scope and pipeline header-order difference](TABLE-ALLELE-DEPTH.md). No new variant-calling/BAM entry.
+
+## Ordered local VCF workflow — 2026-11-24
+
+SelectVariants sample-subset and interval paths now sort metadata using Java UTF-16 text order, preserving contig declaration order. Other site-only selection paths are unchanged. [VCF-WORKFLOW.md](VCF-WORKFLOW.md) records exact full ordered VCF and final TSV checks, superseding the metadata-order difference in the preceding table workflow fixture. This does not assert arbitrary header normalization, duplicate-definition reconciliation or untested writer options.

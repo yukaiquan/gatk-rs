@@ -1,5 +1,7 @@
 # gatk-rust
 
+Run the local select → validate → table workflow with staged, no-overwrite directory publication: [workflow commands and exact comparison evidence](docs/VCF-WORKFLOW.md). Sample/interval selection now orders metadata like the pinned original while preserving contig order.
+
 VariantsToTable now exports per-ALT reference/alternate depth pairs with `-ASGF AD -SMA`: [TSV examples and select → validate → export workflow](docs/TABLE-ALLELE-DEPTH.md).
 
 ValidateVariants now checks local FASTA REF, indexed known-site IDs, ALT usage and chromosome counts after VCF processing: [explicit exclusions, commands and limitations](docs/VALIDATE-VARIANTS.md).

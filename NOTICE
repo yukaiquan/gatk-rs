@@ -309,3 +309,8 @@ VariantsToTable allele-specific AD export (2026-11-24): independently implemente
 from pinned GATK 4.7.0.0 runtime behavior of addGenotypeFieldsToRecords and verified
 with newly generated synthetic VCF fixtures. GATK Apache-2.0 / bundled HTSJDK MIT
 attribution above remains applicable; no copied data or new dependency.
+
+Local VCF workflow/header ordering (2026-11-24): metadata comparison independently
+checked against GATK 4.7.0.0 and bundled HTSJDK VCFHeaderLine/VCFContigHeaderLine
+comparison behavior (Apache-2.0 / MIT attribution above). Synthetic fixtures and
+Python standard-library orchestration are new; no external data or dependency.
