@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants now supports inclusive `--min-indel-size` / `--max-indel-size` bounds through the normal CLI. [Commands, mixed-allele semantics and original comparisons](docs/SELECT-INDEL-SIZE.md).
+
 The [pure Rust BAM-to-joint development workflow](docs/RUST-COHORT.md) now supports three to five samples at one isolated SNP, with one or two same-ALT heterozygous contributors and reference-only remaining samples. It uses the existing `rust_joint_dev` command, truthful Rust headers and explicit BAM roles. This is a strict synthetic-validated development scope, not general GATK compatibility.
 
 The single-SNP producers now accept the [continuous BQ20–40 range and within-/between-read mixtures](docs/SINGLE-SNP-QUALITY-RANGE.md), validated at every integer and representative overlapping distributions against complete original-GATK data rows. Lower, higher and unknown quality values remain rejected. Other development bounds remain.

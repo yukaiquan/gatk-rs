@@ -741,3 +741,7 @@ The independent ownership calling test now delegates to `bounded_caller::call` w
 ## Milestone 109: interval validation without expansion
 
 The existing quiet contiguous single-domain subset is verified for equivalent request unions and independently checked exact-read-edge intervals, with native scan/BAI/CSI consistency and request-domain activity traces. Unsupported boundaries and invalid coordinates remain rejected. This is scoped gate-4 evidence, not general interval support or CLI approval; all implementation/default/reference/M5 behavior is unchanged. See [scope and evidence](INTERVAL-ACCEPTANCE.md).
+
+## SelectVariants indel length bounds — 2026-11-24
+
+The real CLI supports `--min-indel-size` and `--max-indel-size` using inclusive per-ALT length differences on INDEL/MIXED records. Any out-of-range ALT rejects the whole record; non-INDEL/non-MIXED types bypass these bounds. Defaults0 and2147483647, signed32-bit inputs, original negative/inverted-bound semantics are verified. Existing mandatory index/provenance flags, sorted-sample, header preservation, resource and format limits remain. See [SELECT-INDEL-SIZE.md](SELECT-INDEL-SIZE.md) and its36 CLI comparisons/12 guards.

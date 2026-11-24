@@ -13,6 +13,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut include, mut exclude) = (HashSet::new(), HashSet::new());
     let (mut index, mut provenance, mut filtered, mut restriction) = (None, None, None, None);
     let (mut sites_only, mut nonvariants) = (None, None);
+    let (mut min_indel, mut max_indel) = (None, None);
     let (mut keep_ids, mut remove_ids) = (
         crate::id_selection::IdSet::default(),
         crate::id_selection::IdSet::default(),
@@ -37,6 +38,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--sites-only-vcf-output"
                 | "--exclude-non-variants"
                 | "--restrict-alleles-to"
+                | "--min-indel-size"
+                | "--max-indel-size"
                 | "-ids"
                 | "--keep-ids"
                 | "-xl-ids"
@@ -85,6 +88,19 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     &mut exclude
                 };
                 set.insert(value.to_owned());
+            }
+            "--min-indel-size" | "--max-indel-size" => {
+                let n = value
+                    .parse::<i32>()
+                    .map_err(|_| Failure::cli("indel size must be a signed 32-bit integer"))?;
+                let slot = if key == "--min-indel-size" {
+                    &mut min_indel
+                } else {
+                    &mut max_indel
+                };
+                if slot.replace(n).is_some() {
+                    return Err(Failure::cli("duplicate indel-size option"));
+                }
             }
             "--restrict-alleles-to" => {
                 if !["ALL", "BIALLELIC", "MULTIALLELIC"].contains(&value)
@@ -164,6 +180,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     1 + cols[4].split(',').count()
                 };
                 let chosen = (include.is_empty() || include.contains(properties.kind))
+                    && indel_sizes_match(
+                        properties.kind,
+                        cols[3],
+                        cols[4],
+                        min_indel.unwrap_or(0),
+                        max_indel.unwrap_or(i32::MAX),
+                    )
                     && (keep_ids.is_empty() || keep_ids.matches(cols[2]))
                     && !remove_ids.matches(cols[2])
                     && (!filtered.unwrap_or(false) || matches!(cols[6], "PASS" | "."))
@@ -228,4 +251,21 @@ fn polymorphic(cols: &[&str]) -> Result<bool, Failure> {
         }
     }
     Ok(alternate && !matches!(cols[4], "*" | "<*:DEL>"))
+}
+
+/// Pinned HTSJDK getIndelLengths: only INDEL/MIXED, but then every ALT
+/// contributes its length delta (including zero SNP delta and zero-length symbolic alleles).
+fn indel_sizes_match(kind: &str, reference: &str, alternate: &str, min: i32, max: i32) -> bool {
+    if !matches!(kind, "INDEL" | "MIXED") {
+        return true;
+    }
+    alternate.split(',').all(|a| {
+        let len = if a.starts_with('<') && a.ends_with('>') {
+            0
+        } else {
+            a.len()
+        };
+        let difference = len.abs_diff(reference.len()) as i64;
+        difference >= i64::from(min) && difference <= i64::from(max)
+    })
 }

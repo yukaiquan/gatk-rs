@@ -1,3 +1,7 @@
+# SelectVariants indel-size CLI compatibility — 2026-11-24
+
+From private main `569ffce`, the existing public SelectVariants command now accepts original `--min-indel-size` and `--max-indel-size` parameters. [Usage, per-ALT semantics and limits](SELECT-INDEL-SIZE.md).36 real CLI comparisons against pinned GATK4.7.0.0 match complete data rows for sites-only/sampled inputs and plain/BGZF outputs, with preserved Rust headers;12 new guards and existing selection safety cases pass.487 Rust tests (six ignored), strict Clippy/fmt pass. This is a conventional VCF tool increment: neither paired writing nor two-site joint work was touched. Historical milestones follow.
+
 # Cross-RG QNAME reference-block diagnosis — 2026-11-24
 
 From private main `9aabe5b`, original-only probes and six new synthetic counterfactual HaplotypeCaller runs identify sample-scoped QNAME pairing followed by overlap-quality capping as the cause of the observed reference-block PL discrepancy. [Causal evidence and limits](CROSS-RG-CLEANUP.md).Eight original/probe comparisons and eight retained multi-RG refusals pass; the existing12-sample/94-row diagnostic and13 guards still pass. No Rust runtime or admission change, paired file publication, joint entry, two-site work or other-project changes. Historical milestones follow.

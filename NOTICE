@@ -260,3 +260,5 @@ Restricted dangling-tail recovery references GATK 4.7.0.0 AbstractReadThreadingG
 Paired annotation identity research reuses the pinned Apache-2.0 GATK annotation sources in docs/isolated-snp-gvcf-sources.json. Independently authored typed identity integration and ordinary synthetic comparisons; existing source, license and copyright notices retained. See docs/PAIRED-ANNOTATIONS.md.
 
 Cross-RG QNAME cleanup diagnosis calls pinned GATK 4.7.0.0 FragmentCollection, AssemblyBasedCallerUtils and ReferenceConfidenceModel as test oracles only. The adapter and synthetic counterfactuals are independently authored; existing Apache-2.0 notices retained. See docs/CROSS-RG-CLEANUP.md.
+
+SelectVariants indel-size filtering independently implements observed GATK 4.7.0.0 containsIndelLargerOrSmallerThan and bundled HTSJDK VariantContext.getIndelLengths semantics. Existing Apache-2.0 GATK and MIT HTSJDK notices retained; no dependency or copied Java implementation added. See docs/SELECT-INDEL-SIZE.md.

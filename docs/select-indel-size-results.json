@@ -1,0 +1,1200 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "sites-default",
+      "args": [],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+        "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+        "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+        "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+        "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+        "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+        "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-min1",
+      "args": [
+        "--min-indel-size",
+        "1"
+      ],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+        "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+        "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+        "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-min2",
+      "args": [
+        "--min-indel-size",
+        "2"
+      ],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-max1",
+      "args": [
+        "--max-indel-size",
+        "1"
+      ],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+        "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+        "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+        "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-range",
+      "args": [
+        "--min-indel-size",
+        "2",
+        "--max-indel-size",
+        "3"
+      ],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-inverted",
+      "args": [
+        "--min-indel-size",
+        "3",
+        "--max-indel-size",
+        "1"
+      ],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-negative-min",
+      "args": [
+        "--min-indel-size",
+        "-1"
+      ],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+        "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+        "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+        "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+        "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+        "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+        "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-negative-max",
+      "args": [
+        "--max-indel-size",
+        "-1"
+      ],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-combined",
+      "args": [
+        "--min-indel-size",
+        "1",
+        "--max-indel-size",
+        "2",
+        "-select-type",
+        "INDEL",
+        "--exclude-filtered"
+      ],
+      "input_sha256": "72f2426dd459968226b516232c2d11b6e21cd431ca8a44c6b5cf6230a2e4057d",
+      "original_exit": 0,
+      "original": [
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t."
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t."
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-default",
+      "args": [],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-min1",
+      "args": [
+        "--min-indel-size",
+        "1"
+      ],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-min2",
+      "args": [
+        "--min-indel-size",
+        "2"
+      ],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-max1",
+      "args": [
+        "--max-indel-size",
+        "1"
+      ],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-range",
+      "args": [
+        "--min-indel-size",
+        "2",
+        "--max-indel-size",
+        "3"
+      ],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-inverted",
+      "args": [
+        "--min-indel-size",
+        "3",
+        "--max-indel-size",
+        "1"
+      ],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-negative-min",
+      "args": [
+        "--min-indel-size",
+        "-1"
+      ],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\tATTT\t30\tq\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tACGT\tA\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tA\tAT,ATTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\tC,<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,AT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tAC\tA,ACTTT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tAC\t<DEL>,ACT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-negative-max",
+      "args": [
+        "--max-indel-size",
+        "-1"
+      ],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tAC\tGT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t91\tv9\tA\t<DEL>\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t*\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-combined",
+      "args": [
+        "--min-indel-size",
+        "1",
+        "--max-indel-size",
+        "2",
+        "-select-type",
+        "INDEL",
+        "--exclude-filtered"
+      ],
+      "input_sha256": "4a426f93312ba54467ad0f92dff4845ef6bdc414cf1d2d5f809272702b9e4dd7",
+      "original_exit": 0,
+      "original": [
+        "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+        "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\tAT\t30\tPASS\t.\tGT\t0/0\t0/1",
+            "chr1\t51\tv5\tAC\tA\t30\tPASS\t.\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    }
+  ],
+  "guards": [
+    {
+      "case": "invalid-0",
+      "exit": 1,
+      "error": "ERROR: indel size must be a signed 32-bit integer",
+      "unchanged_files": true
+    },
+    {
+      "case": "invalid-1",
+      "exit": 1,
+      "error": "ERROR: indel size must be a signed 32-bit integer",
+      "unchanged_files": true
+    },
+    {
+      "case": "invalid-2",
+      "exit": 1,
+      "error": "ERROR: duplicate indel-size option",
+      "unchanged_files": true
+    },
+    {
+      "case": "invalid-3",
+      "exit": 1,
+      "error": "ERROR: indel size must be a signed 32-bit integer",
+      "unchanged_files": true
+    },
+    {
+      "case": "invalid-4",
+      "exit": 1,
+      "error": "ERROR: missing selection argument",
+      "unchanged_files": true
+    },
+    {
+      "case": "invalid-5",
+      "exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --select",
+      "unchanged_files": true
+    },
+    {
+      "case": "late-False.vcf",
+      "exit": 3,
+      "error": "ERROR: line 21: invalid positive VCF position",
+      "unchanged_files": true
+    },
+    {
+      "case": "late-True.vcf",
+      "exit": 3,
+      "error": "ERROR: line 21: invalid positive VCF position",
+      "unchanged_files": true
+    },
+    {
+      "case": "late-False.vcf.gz",
+      "exit": 3,
+      "error": "ERROR: line 21: invalid positive VCF position",
+      "unchanged_files": true
+    },
+    {
+      "case": "late-True.vcf.gz",
+      "exit": 3,
+      "error": "ERROR: line 21: invalid positive VCF position",
+      "unchanged_files": true
+    },
+    {
+      "case": "same-path",
+      "exit": 1,
+      "error": "ERROR: input and output must differ",
+      "unchanged_files": true
+    },
+    {
+      "case": "sidecar",
+      "exit": 1,
+      "error": "ERROR: output has an existing index sidecar",
+      "unchanged_files": true
+    }
+  ],
+  "existing_output_replaced_on_success": true,
+  "headers_preserved": true,
+  "before_change": [
+    {
+      "case": "sites-default",
+      "original_exit": 0,
+      "rust_exit": 0,
+      "error": ""
+    },
+    {
+      "case": "sites-min1",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "sites-min2",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "sites-max1",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --max-indel-size"
+    },
+    {
+      "case": "sites-range",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "sites-inverted",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "sites-negative-min",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "sites-negative-max",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --max-indel-size"
+    },
+    {
+      "case": "sites-combined",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "samples-default",
+      "original_exit": 0,
+      "rust_exit": 0,
+      "error": ""
+    },
+    {
+      "case": "samples-min1",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "samples-min2",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "samples-max1",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --max-indel-size"
+    },
+    {
+      "case": "samples-range",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "samples-inverted",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "samples-negative-min",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    },
+    {
+      "case": "samples-negative-max",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --max-indel-size"
+    },
+    {
+      "case": "samples-combined",
+      "original_exit": 0,
+      "rust_exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --min-indel-size"
+    }
+  ],
+  "regression": {
+    "existing_select_safety_passed": 20,
+    "rust_passed": 487,
+    "rust_ignored": 6,
+    "clippy": "passed -D warnings",
+    "fmt": "passed"
+  }
+}
