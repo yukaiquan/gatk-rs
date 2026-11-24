@@ -326,3 +326,5 @@ Optional native workflow filtering reuses the existing independently authored sc
 The table FILTER enumeration module is independently authored from pinned behavioral experiments. GATK 4.7.0.0 (Apache-2.0), HTSJDK 5.0.0 (MIT) and OpenJDK21 HashSet documentation/source (GPLv2 with Classpath Exception) were consulted to verify collection behavior; no upstream implementation was copied, translated or vendored. Source links and explicit supported limits are recorded in docs/FILTER-ENUMERATION.md.
 
 The bounded genotype FT filtering module and synthetic differential audit are independently authored, verified against GATK 4.7.0.0 executable behavior, and add no dependencies or copied upstream implementation. Existing Apache/source attribution remains applicable.
+
+The genotype AD/PL payload extension and native workflow composition are independently authored and verified with wholly synthetic pinned-GATK comparisons. No new dependencies or copied upstream implementation were added; existing attribution remains applicable.

@@ -349,17 +349,22 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     if !genotype_definitions.insert(id.to_owned()) {
                         return Err("duplicate genotype FORMAT declaration".into());
                     }
-                    let kind = if matches!(id, "DP" | "GQ") {
-                        "Integer"
-                    } else {
-                        "String"
+                    let (kind, number) = match id {
+                        "GT" | "FT" => ("String", "1"),
+                        "AD" => ("Integer", "R"),
+                        "PL" => ("Integer", "G"),
+                        "DP" | "GQ" => ("Integer", "1"),
+                        _ => {
+                            return Err(
+                                "genotype filter schema supports GT/AD/DP/FT/GQ/PL only".into()
+                            );
+                        }
                     };
-                    if !matches!(id, "GT" | "DP" | "GQ" | "FT")
-                        || a.get("Type").map(String::as_str) != Some(kind)
-                        || !matches!(a.get("Number").map(String::as_str), Some("1"))
-                            && !(id == "FT" && a.get("Number").map(String::as_str) == Some("."))
+                    if a.get("Type").map(String::as_str) != Some(kind)
+                        || (a.get("Number").map(String::as_str) != Some(number)
+                            && !(id == "FT" && a.get("Number").map(String::as_str) == Some(".")))
                     {
-                        return Err("genotype filter schema supports GT/DP/GQ/FT only".into());
+                        return Err("invalid genotype FORMAT schema".into());
                     }
                     if id == "FT" {
                         return Ok(());

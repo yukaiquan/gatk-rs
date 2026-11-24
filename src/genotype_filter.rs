@@ -44,9 +44,9 @@ impl Filters {
         if keys.first() != Some(&"GT")
             || keys
                 .iter()
-                .any(|k| !matches!(*k, "GT" | "DP" | "GQ" | "FT") || !seen.insert(*k))
+                .any(|k| !matches!(*k, "GT" | "AD" | "DP" | "GQ" | "PL" | "FT") || !seen.insert(*k))
         {
-            return Err("genotype filter FORMAT supports GT/DP/GQ/FT only".into());
+            return Err("genotype filter FORMAT supports GT/AD/DP/GQ/PL/FT only".into());
         }
         let mut fallback_dp = None;
         let mut depth_seen = false;
@@ -63,6 +63,7 @@ impl Filters {
             }
         }
         let mut samples = Vec::new();
+        let (mut any_ad, mut any_pl) = (false, false);
         let (mut any_dp, mut any_gq, mut any_ft) = (false, false, false);
         for raw in &cols[9..] {
             let values: Vec<_> = raw.split(':').collect();
@@ -86,6 +87,10 @@ impl Filters {
             let called = alleles.iter().any(|a| *a != ".");
             let het =
                 alleles.len() == 2 && alleles.iter().all(|a| *a != ".") && alleles[0] != alleles[1];
+            let ad = array(get("AD"), 2)?;
+            let pl = array(get("PL"), 3)?;
+            any_ad |= ad.is_some();
+            any_pl |= pl.is_some();
             let dp = number(get("DP"), i32::MAX)?;
             let gq = number(get("GQ"), 99)?;
             let mut ft = BTreeSet::new();
@@ -129,6 +134,8 @@ impl Filters {
             any_ft |= !ft.is_empty();
             samples.push((
                 gt.to_owned(),
+                ad,
+                pl,
                 dp,
                 gq,
                 if ft.is_empty() {
@@ -139,6 +146,9 @@ impl Filters {
             ));
         }
         let mut format = vec!["GT"];
+        if any_ad {
+            format.push("AD");
+        }
         if any_dp {
             format.push("DP");
         }
@@ -148,10 +158,16 @@ impl Filters {
         if any_gq {
             format.push("GQ");
         }
+        if any_pl {
+            format.push("PL");
+        }
         let mut row = cols[..8].iter().map(|x| x.to_string()).collect::<Vec<_>>();
         row.push(format.join(":"));
-        for (gt, dp, gq, ft) in samples {
+        for (gt, ad, pl, dp, gq, ft) in samples {
             let mut v = vec![gt];
+            if any_ad {
+                v.push(ad.unwrap_or(".".into()));
+            }
             if any_dp {
                 v.push(dp.map_or(".".into(), |n| n.to_string()));
             }
@@ -160,6 +176,9 @@ impl Filters {
             }
             if any_gq {
                 v.push(gq.map_or(".".into(), |n| n.to_string()));
+            }
+            if any_pl {
+                v.push(pl.unwrap_or(".".into()));
             }
             while v.len() > 1 && v.last().is_some_and(|s| s == ".") {
                 v.pop();
@@ -199,4 +218,28 @@ fn parse(e: &str) -> Result<(&str, &str, i32), Failure> {
         .parse::<i32>()
         .map_err(|_| Failure::from("invalid genotype threshold"))?;
     Ok((t[0], t[1], n))
+}
+
+fn array(raw: &str, expected: usize) -> Result<Option<String>, Failure> {
+    if raw == "." {
+        return Ok(None);
+    }
+    let parts: Vec<_> = raw.split(',').collect();
+    if parts.len() != expected {
+        return Err("biallelic diploid AD/PL cardinality mismatch".into());
+    }
+    let values = parts
+        .into_iter()
+        .map(|p| {
+            number(p, i32::MAX)?
+                .ok_or_else(|| Failure::from("partially missing AD/PL is unsupported"))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Some(
+        values
+            .into_iter()
+            .map(|v| v.to_string())
+            .collect::<Vec<_>>()
+            .join(","),
+    ))
 }

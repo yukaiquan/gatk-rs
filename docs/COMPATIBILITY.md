@@ -822,3 +822,7 @@ VariantsToTable now reproduces measured JDK21/HTSJDK5 linked-bucket enumeration 
 ## Bounded genotype FT filtering
 
 VariantFiltration now supports named DP/GQ integer comparisons and `isHet == 1` for one-ALT SNP GT/DP/GQ/FT input, plus independent inversion and missing-value semantics. The [complete original chain and limits](GENOTYPE-FILTRATION.md) distinguish this from arbitrary genotype JEXL and unchanged SelectVariants scope.
+
+## Genotype AD/PL payloads and native integration
+
+Bounded genotype filtering now preserves standard biallelic AD/PL and can precede selection/no-call inside RustVcfWorkflow. [Actual field semantics, stage order and acceptance](GENOTYPE-ARRAYS-WORKFLOW.md) supersede the earlier four-field restriction; no array expressions or multiallelic/indel expansion.

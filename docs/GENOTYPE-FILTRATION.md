@@ -1,5 +1,7 @@
 # Bounded genotype filtering to FT
 
+Update: [AD/PL payloads and native workflow](GENOTYPE-ARRAYS-WORKFLOW.md) are now supported in the bounded biallelic scope. The original milestone below describes the earlier four-field restriction.
+
 VariantFiltration now supports an independent genotype-filter path, followed by the already implemented SelectVariants FT/no-call handling:
 
 ```sh

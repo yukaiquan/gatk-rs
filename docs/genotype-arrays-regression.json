@@ -1,0 +1,21 @@
+{
+  "baseline_remote": "f6ba2af5f3495067bd6b1f92177729373a813bbe",
+  "original_complete_vcf": 12,
+  "complete_chains": 2,
+  "native_workflows": 4,
+  "guards": 16,
+  "publisher_races": 4,
+  "legacy_genotype_cases": 20,
+  "legacy_genotype_chains": 2,
+  "legacy_genotype_guards": 18,
+  "unfiltered_workflows": 18,
+  "unfiltered_guards": 10,
+  "unfiltered_races": 8,
+  "site_workflows": 10,
+  "site_guards": 11,
+  "site_races": 6,
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass"
+}

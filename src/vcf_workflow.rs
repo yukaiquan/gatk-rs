@@ -8,7 +8,7 @@ use std::{
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] || args == ["-h"] {
         println!(
-            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--filter-expression EXPR --filter-name NAME ...]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
+            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
         );
         return Ok(());
     }
@@ -18,6 +18,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut show = false;
     let mut filter_args = Vec::new();
     let mut has_filter = false;
+    let mut genotype_args = Vec::new();
+    let mut genotype_nocall = None;
     let mut i = 0;
     while i < args.len() {
         let key = args[i].as_str();
@@ -41,6 +43,15 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "--known-sites" => set(&mut known, value)?,
             "--sample" => samples.push(value.clone()),
             "--interval" => intervals.push(value.clone()),
+            "--genotype-filter-expression" | "--genotype-filter-name" => {
+                genotype_args.extend([key.to_owned(), value.clone()])
+            }
+            "--set-filtered-gt-to-nocall" => {
+                if !matches!(value.as_str(), "true" | "false") {
+                    return Err(Failure::cli("no-call requires true/false"));
+                }
+                set(&mut genotype_nocall, value)?;
+            }
             "--filter-expression"
             | "--filter-name"
             | "--invalidate-previous-filters"
@@ -59,7 +70,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "workflow filter policies require --filter-expression and --filter-name",
         ));
     }
-    let input = input.ok_or_else(|| Failure::cli("missing -V"))?;
+    if genotype_args.is_empty() && genotype_nocall.is_some() {
+        return Err(Failure::cli("workflow no-call requires genotype filters"));
+    }
+    let mut input = input.ok_or_else(|| Failure::cli("missing -V"))?;
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
     if samples.is_empty() {
         return Err(Failure::cli("at least one --sample is required"));
@@ -79,6 +93,37 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             .ok_or("destination requires directory name")?,
     );
     let mut stage = Stage::new(&parent)?;
+    let mut manifest =
+        String::from("Native Rust workflow; arguments below describe staging execution.\n");
+    let genotype_source = if genotype_args.is_empty() {
+        None
+    } else {
+        let source = path_string(&stage.path.join("genotyped.vcf.gz"))?;
+        let mut args = vec![
+            "-V".into(),
+            input,
+            "-O".into(),
+            source.clone(),
+            "-OVI".into(),
+            "false".into(),
+            "--add-output-vcf-command-line".into(),
+            "false".into(),
+        ];
+        args.extend(genotype_args);
+        manifest += &format!("VariantFiltration {args:?}\n");
+        step(
+            "VariantFiltration(genotypes)",
+            crate::variant_filtration::run(&args),
+        )?;
+        let index = vec!["-I".into(), source.clone()];
+        manifest += &format!("IndexFeatureFile {index:?}\n");
+        step(
+            "IndexFeatureFile(genotypes)",
+            crate::vcf_index::run_quiet(&index),
+        )?;
+        input = source.clone();
+        Some(source)
+    };
     let vcf = path_string(&stage.path.join("selected.vcf.gz"))?;
     let selected = if has_filter {
         path_string(&stage.path.join("unfiltered.vcf"))?
@@ -96,16 +141,22 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         "--add-output-vcf-command-line".into(),
         "false".into(),
     ];
+    if let Some(value) = genotype_nocall {
+        select.extend(["--set-filtered-gt-to-nocall".into(), value]);
+    }
     for sample in samples {
         select.extend(["-sn".into(), sample]);
     }
     for interval in intervals {
         select.extend(["-L".into(), interval]);
     }
-    let mut manifest =
-        String::from("Native Rust workflow; arguments below describe staging execution.\n");
     manifest += &format!("SelectVariants {select:?}\n");
     step("SelectVariants", crate::select_variants::run(&select))?;
+    if let Some(source) = genotype_source {
+        for path in [source.clone(), format!("{source}.tbi")] {
+            fs::remove_file(path).map_err(|e| Failure::from(e.to_string()))?;
+        }
+    }
     if has_filter {
         let mut filtration = vec![
             "-V".into(),

@@ -1,5 +1,7 @@
 # Native local VCF workflow
 
+Optional [genotype filtration and no-call selection](GENOTYPE-ARRAYS-WORKFLOW.md) now precede the original workflow stages; defaults remain unchanged.
+
 Optional [hard-filter stage](WORKFLOW-FILTERING.md) now runs after selection and before indexing; without filter arguments the original path remains unchanged.
 
 See [standard Cargo installation and a complete synthetic example](WORKFLOW-INSTALL.md) for independent installed-binary acceptance.
