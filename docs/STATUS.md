@@ -1,3 +1,11 @@
+# Native deletion covering the other sample SNP: merge-only — 2026-11-24
+
+New `native_overlap_merge_dev` accepts exactly one single-base deletion and the other sample's SNP at its deleted base. Three untouched original HaplotypeCaller fixture families (deletion carrier A/B and mixed strands), both input orders, match all41 original intermediate data rows. Original GenotypeGVCFs reads every Rust intermediate and reproduces both complete final rows, including the true SNP plus star. This is Rust merge interoperability, **not Rust final joint-genotyping support**; the old isolated-deletion joint entry still rejects all overlapping inputs.
+
+[Contract and reproduction](../native-gvcf-oracle/OVERLAP-MERGE.md), [full data rows and refusal evidence](../native-gvcf-oracle/overlap-native-verification.json). Six native comparisons and29 protection checks pass. Old isolated deletion:4 native plus8 modified boundary comparisons and56 guards; insertion:46 guards; multi-SNP:10 native comparisons and43 refusals. All-target Cargo tests:367 passed, six existing ignored; Clippy with warnings denied, formatting and all-example build pass.
+
+No general spanning-deletion admission, main CLI, real samples, new dependency or unrelated repository changes. The next specific gap is independently validating star-aware Rust site inference/retention and final annotations before connecting this merged pair to Rust joint genotyping. Existing source licenses, input limits, output protection and floating-point disclosures remain. Earlier entries below retain their historical scope.
+
 # Isolated native single-base deletion and interior star — 2026-11-24
 
 New `native_deletion_dev` completes strict Rust merge and joint genotyping for one single-base deletion. Existing untouched original single/dual-contributor gVCFs, both orders, match all41 intermediate rows including the canonical interior `*`, and exactly one final anchored deletion. Original GenotypeGVCFs reads each Rust intermediate with identical final output. The star belongs to the unique deletion and is not called as another concrete variant.

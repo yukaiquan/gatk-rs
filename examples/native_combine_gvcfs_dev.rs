@@ -17,6 +17,13 @@ use std::{
 #[path = "../native-gvcf-oracle/allele_remap.rs"]
 mod allele_remap;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+#[derive(Clone, Copy, PartialEq)]
+enum Shape {
+    Snp,
+    Insertion,
+    Deletion,
+    DeletionSnp,
+}
 struct Snp {
     pos: u32,
     alt: String,
@@ -63,13 +70,10 @@ fn vector(s: &str, n: usize) -> Result<Vec<u32>> {
     }
     Ok(v)
 }
-fn decode(
-    h: &schema::Header<'_>,
-    contig: &str,
-    bases: &[u8],
-    insertion: bool,
-    deletion: bool,
-) -> Result<Vec<Record>> {
+fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8], shape: Shape) -> Result<Vec<Record>> {
+    let insertion = shape == Shape::Insertion;
+    let deletion = shape == Shape::Deletion;
+    let overlap = shape == Shape::DeletionSnp;
     let mut records: Vec<Record> = Vec::new();
     for line in &h.records {
         let f: Vec<_> = line.split('\t').collect();
@@ -80,7 +84,7 @@ fn decode(
         if pos == 0
             || pos as usize > bases.len()
             || f[3].len()
-                != if deletion && f[4] != "<NON_REF>" {
+                != if (deletion || (overlap && f[3].len() == 2)) && f[4] != "<NON_REF>" {
                     2
                 } else {
                     1
@@ -107,7 +111,7 @@ fn decode(
             let alt = f[4]
                 .strip_suffix(",<NON_REF>")
                 .ok_or("only one concrete SNP plus NON_REF")?;
-            let supported = if deletion {
+            let supported = if deletion || (overlap && f[3].len() == 2) {
                 alt.len() == 1 && f[3].starts_with(alt) && f[3].as_bytes()[0] != f[3].as_bytes()[1]
             } else if insertion {
                 alt.len() == 2
@@ -220,19 +224,22 @@ fn decode(
     Ok(records)
 }
 pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, false, false, false, false)
+    merge_mode(reference, a, b, false, false, Shape::Snp)
 }
 pub fn merge_distinct(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, true, false, false, false)
+    merge_mode(reference, a, b, true, false, Shape::Snp)
 }
 pub fn merge_many(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, true, true, false, false)
+    merge_mode(reference, a, b, true, true, Shape::Snp)
 }
 pub fn merge_insertion(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, false, false, true, false)
+    merge_mode(reference, a, b, false, false, Shape::Insertion)
 }
 pub fn merge_deletion(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, false, false, false, true)
+    merge_mode(reference, a, b, false, false, Shape::Deletion)
+}
+pub fn merge_overlap(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_mode(reference, a, b, false, false, Shape::DeletionSnp)
 }
 fn merge_mode(
     reference: &str,
@@ -240,9 +247,11 @@ fn merge_mode(
     b: &str,
     distinct: bool,
     many: bool,
-    insertion: bool,
-    deletion: bool,
+    shape: Shape,
 ) -> Result<String> {
+    let insertion = shape == Shape::Insertion;
+    let deletion = shape == Shape::Deletion;
+    let overlap = shape == Shape::DeletionSnp;
     let (name, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
     let contig = name.strip_prefix('>').ok_or("FASTA name")?;
     if contig.is_empty()
@@ -267,8 +276,8 @@ fn merge_mode(
         return Err("duplicate samples".into());
     }
     let tracks = [
-        decode(&headers[0], contig, &bases, insertion, deletion)?,
-        decode(&headers[1], contig, &bases, insertion, deletion)?,
+        decode(&headers[0], contig, &bases, shape)?,
+        decode(&headers[1], contig, &bases, shape)?,
     ];
     if tracks.iter().any(Vec::is_empty) {
         return Err("empty producer track".into());
@@ -286,6 +295,19 @@ fn merge_mode(
             _ => None,
         })
         .collect();
+    if overlap {
+        if tracks
+            .iter()
+            .any(|t| t.iter().filter(|r| matches!(r, Record::Snp(_))).count() != 1)
+        {
+            return Err("one event per sample required for overlap".into());
+        }
+        let dels: Vec<_> = snps.iter().filter(|s| s.reference.len() == 2).collect();
+        let subs: Vec<_> = snps.iter().filter(|s| s.reference.len() == 1).collect();
+        if dels.len() != 1 || subs.len() != 1 || subs[0].pos != dels[0].pos + 1 {
+            return Err("one deletion covering the other sample SNP required".into());
+        }
+    }
     let mut sites = BTreeMap::new();
     for snp in snps {
         if let Some(alt) = sites.insert(snp.pos, snp.alt.as_str())
@@ -298,7 +320,7 @@ fn merge_mode(
     let positions: Vec<_> = sites.keys().copied().collect();
     if positions.is_empty()
         || positions.len() > if many { 5 } else { 2 }
-        || positions.windows(2).any(|p| p[1] - p[0] < 250)
+        || (!overlap && positions.windows(2).any(|p| p[1] - p[0] < 250))
     {
         return Err(if many {
             "one to five separated SNP sites required (minimum distance 250)"
@@ -397,7 +419,7 @@ fn merge_mode(
         .flatten()
         .flat_map(|r| {
             let mut points = vec![r.start(), r.end() + 1];
-            if deletion && matches!(r, Record::Snp(_)) {
+            if r.end() > r.start() && matches!(r, Record::Snp(_)) {
                 points.push(r.start() + 1);
             }
             points
@@ -406,7 +428,7 @@ fn merge_mode(
     let bounds: Vec<_> = boundaries.into_iter().collect();
     for w in bounds.windows(2) {
         let (pos, end) = (w[0], w[1] - 1);
-        let distinct_order = distinct_orders.get(&pos).copied();
+        let mut distinct_order = distinct_orders.get(&pos).copied();
         let active: Vec<_> = tracks
             .iter()
             .map(|t| {
@@ -415,13 +437,28 @@ fn merge_mode(
                     .ok_or("coverage gap")
             })
             .collect::<std::result::Result<_, _>>()?;
-        let snp = active.iter().find_map(|r| {
-            if let Record::Snp(s) = r {
-                Some(s)
-            } else {
-                None
-            }
-        });
+        let active_variants: Vec<_> = active
+            .iter()
+            .filter_map(|r| {
+                if let Record::Snp(s) = r {
+                    Some(s)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        let snp = active_variants
+            .iter()
+            .find(|s| s.pos == pos)
+            .or_else(|| active_variants.first())
+            .copied();
+        if overlap && active_variants.len() == 2 {
+            let concrete = active_variants
+                .iter()
+                .find(|s| s.pos == pos)
+                .ok_or("missing SNP at overlap")?;
+            distinct_order = Some([concrete.alt.as_bytes()[0], b'*']);
+        }
         let all_snp = active.iter().all(|r| matches!(r, Record::Snp(_)));
         let mut values = Vec::new();
         for r in &active {
@@ -444,7 +481,20 @@ fn merge_mode(
                     let (ad, pl) = if let Some(order) = distinct_order {
                         let ad = vector(&s.ad, 3)?.try_into().map_err(|_| "AD cardinality")?;
                         let pl = vector(&s.pl, 6)?.try_into().map_err(|_| "PL cardinality")?;
-                        let (ad, pl) = allele_remap::remap(s.alt.as_bytes()[0], order, ad, pl)?;
+                        let (ad, pl) = if overlap {
+                            allele_remap::remap_with_star(
+                                if s.pos < pos {
+                                    b'*'
+                                } else {
+                                    s.alt.as_bytes()[0]
+                                },
+                                order,
+                                ad,
+                                pl,
+                            )?
+                        } else {
+                            allele_remap::remap(s.alt.as_bytes()[0], order, ad, pl)?
+                        };
                         (
                             ad.iter().map(u32::to_string).collect::<Vec<_>>().join(","),
                             pl.iter().map(u32::to_string).collect::<Vec<_>>().join(","),
@@ -464,7 +514,7 @@ fn merge_mode(
             let contributors: Vec<_> = active
                 .iter()
                 .filter_map(|r| match r {
-                    Record::Snp(s) => Some(s),
+                    Record::Snp(s) if s.pos == pos => Some(s),
                     _ => None,
                 })
                 .collect();
@@ -504,7 +554,7 @@ fn merge_mode(
                 })
                 .sum();
             info.insert("DP".into(), depth.to_string());
-            if pos > s.pos {
+            if contributors.is_empty() {
                 info.retain(|k, _| k == "DP");
             }
             (
@@ -580,8 +630,7 @@ pub fn run_mode(distinct: bool) -> Result<()> {
         &bounded::read_small(Path::new(b))?,
         distinct,
         false,
-        false,
-        false,
+        Shape::Snp,
     )?;
     write_new_file(dest, text.as_bytes())?;
     Ok(())

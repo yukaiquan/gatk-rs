@@ -2,6 +2,8 @@
 
 Based on private main `0a561f9`. The new isolated `native_deletion_dev` development example completes native gVCF merge and Rust joint genotyping for one single-base deletion, with one or two contributors of the same allele. It uses the existing untouched original synthetic HaplotypeCaller inputs from the insertion/deletion milestone. It does not admit an overlapping real SNP, multiple deletions, multi-base deletions or arbitrary spanning-deletion input.
 
+A later [merge-only overlap entry](OVERLAP-MERGE.md) handles the separately verified deletion/SNP pair; this isolated joint entry still rejects it.
+
 ## Native semantics and implementation
 
 At chr1:451, original HaplotypeCaller emits `REF=TC, ALT=T,<NON_REF>`, covering positions451–452, then starts its next reference block at453. Original CombineGVCFs emits:
