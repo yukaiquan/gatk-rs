@@ -63,6 +63,13 @@ pub fn vcf_double(value: f64) -> Result<String, &'static str> {
 
 /// Two called diploid samples, biallelic normalized PL. No pedigree/GQ-only path.
 pub fn excess_het(pls: &[[u32; 3]; 2]) -> Result<String, &'static str> {
+    excess_het_samples(pls)
+}
+/// Three called diploid samples; a separate bounded component, not general cohort support.
+pub fn excess_het_three(pls: &[[u32; 3]; 3]) -> Result<String, &'static str> {
+    excess_het_samples(pls)
+}
+fn excess_het_samples(pls: &[[u32; 3]]) -> Result<String, &'static str> {
     let mut counts = [0_u32; 3];
     for pl in pls {
         if !pl.contains(&0) || pl.iter().any(|&p| p > 10000) {

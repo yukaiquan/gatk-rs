@@ -1,5 +1,7 @@
 # First bounded three-sample native merge — 2026-11-24
 
+Subsequent [bounded pure Rust three-sample joint entry](THREE-SAMPLE-JOINT.md) verifies this biallelic slice. The historical merge-only evidence and remaining different-ALT limitation below remain as recorded.
+
 Based on private main `2cf0d02`. `native_three_merge_dev` is a **separate merge-only development example**. It accepts exactly three native diploid producer tracks with one shared biallelic SNP position, one or two heterozygous contributors using the same ALT, and at least one entirely reference-only sample. The existing four-profile joint command remains strictly two-sample; there is no implicit sample-count expansion or Rust three-sample final inference claim.
 
 ## Native producers and observable semantics

@@ -130,20 +130,36 @@ fn joint_kind(
     state: Option<&mut qd_rng::QdStream>,
     insertion: bool,
 ) -> Result<String> {
+    joint_count(merged, native, state, insertion, 2)
+}
+/// Only canonical merge_three output: one biallelic SNP and a reference-only source.
+pub fn native_three_joint(merged: &str) -> Result<String> {
+    joint_count(merged, true, None, false, 3)
+}
+fn joint_count(
+    merged: &str,
+    native: bool,
+    state: Option<&mut qd_rng::QdStream>,
+    insertion: bool,
+    sample_count: usize,
+) -> Result<String> {
     // Only the existing merge() validator can supply this canonical intermediate.
     let header = merged
         .lines()
         .find(|l| l.starts_with("#CHROM\t"))
         .ok_or("missing header")?;
     let names: Vec<_> = header.split('\t').skip(9).collect();
-    if names.len() != 2 {
-        return Err("requires two samples".into());
+    if names.len() != sample_count {
+        return Err("unexpected bounded sample count".into());
     }
     let rows: Vec<_> = merged
         .lines()
         .filter(|l| !l.starts_with('#'))
         .map(|l| l.split('\t').collect::<Vec<_>>())
         .collect();
+    if rows.iter().any(|r| r.len() != 9 + sample_count) {
+        return Err("joint row sample cardinality".into());
+    }
     let variants: Vec<_> = rows.iter().filter(|f| f[4] != "<NON_REF>").collect();
     if variants.len() != 1 {
         return Err("exactly one real SNP required".into());
@@ -191,7 +207,7 @@ fn joint_kind(
     } else {
         String::new()
     };
-    let mut evidence = [quality::Evidence::Missing, quality::Evidence::Missing];
+    let mut evidence = vec![quality::Evidence::Missing; sample_count];
     let mut total_depth = 0_u32;
     for (i, s) in samples.iter().enumerate() {
         if let Some(pl) = s.get("PL").filter(|p| **p != ".") {
@@ -207,10 +223,12 @@ fn joint_kind(
         }
     }
     // Infer site before projection; DP0 is NOT missing and flat PL is not removed.
-    let q = if insertion {
-        quality::calculate_indel(&evidence)?
+    let q = if sample_count == 3 {
+        quality::calculate_three(evidence.as_slice().try_into()?)?
+    } else if insertion {
+        quality::calculate_indel(evidence.as_slice().try_into()?)?
     } else {
-        quality::calculate(&evidence)?
+        quality::calculate(evidence.as_slice().try_into()?)?
     };
     let _convergence_iterations = q.iterations;
     if native && (q.qual < 30.0 || q.snp_qual < 30.0) {
@@ -267,24 +285,26 @@ fn joint_kind(
         });
     }
     if native {
-        let samples = std::array::from_fn(|i| depth_annotations::Sample {
-            gt: &projected_depths[i].0,
-            ad: projected_depths[i].1,
-        });
-        let qd = if let Some(state) = state {
-            let raw = depth_annotations::raw_qd(q.qual, &samples)?;
+        let samples: Vec<_> = projected_depths
+            .iter()
+            .map(|(gt, ad)| depth_annotations::Sample { gt, ad: *ad })
+            .collect();
+        let qd = if sample_count == 3 {
+            depth_annotations::qd_three(q.qual, samples.as_slice().try_into()?)?
+        } else if let Some(state) = state {
+            let raw = depth_annotations::raw_qd(q.qual, samples.as_slice().try_into()?)?;
             depth_annotations::decimal_two(state.adjust(raw)?)?
         } else {
-            depth_annotations::qd(q.qual, &samples)?
+            depth_annotations::qd(q.qual, samples.as_slice().try_into()?)?
         };
         let raw_mq = f[7]
             .split(';')
             .find_map(|x| x.strip_prefix("RAW_MQandDP="))
             .ok_or("missing raw MQ")?;
         let mq = depth_annotations::mq(raw_mq)?;
-        // Native profile has two called diploid genotypes; no missing-AN extrapolation.
-        if an != 4 {
-            return Err("native MLEAF requires four called alleles".into());
+        // Require every admitted diploid sample to be called; no missing-AN extrapolation.
+        if an != 2 * sample_count as u32 {
+            return Err("native MLEAF requires all diploid samples called".into());
         }
         let af = gatk_rust::bounded_annotations::vcf_double(f64::from(ac) / f64::from(an))?;
         annotations.push_str(&format!(";AF={af}"));
@@ -296,10 +316,11 @@ fn joint_kind(
             format!("{frequency:.3}")
         };
         annotations.push_str(&format!(";MQ={mq};QD={qd};MLEAC={mleac};MLEAF={mleaf}"));
-        let pls = projected_pls
-            .try_into()
-            .map_err(|_| "ExcessHet requires two samples")?;
-        let eh = gatk_rust::bounded_annotations::excess_het(&pls)?;
+        let eh = if sample_count == 3 {
+            gatk_rust::bounded_annotations::excess_het_three(projected_pls.as_slice().try_into()?)?
+        } else {
+            gatk_rust::bounded_annotations::excess_het(projected_pls.as_slice().try_into()?)?
+        };
         annotations.push_str(&format!(";ExcessHet={eh}"));
         for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"] {
             if let Some(value) = f[7]
@@ -354,8 +375,13 @@ fn joint_kind(
             info
         };
         output.push_str(&format!(
-            "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{info}\tGT:AD:DP:GQ:PL\t{}\t{}\n",
-            f[0], f[1], f[3], alt, q.qual, values[0], values[1]
+            "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{info}\tGT:AD:DP:GQ:PL\t{}\n",
+            f[0],
+            f[1],
+            f[3],
+            alt,
+            q.qual,
+            values.join("\t")
         ));
     }
     Ok(output)

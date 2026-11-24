@@ -39,10 +39,12 @@ pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
 pub fn calculate_indel(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
     calculate_mode(samples, 0.00125)
 }
-fn calculate_mode(
-    samples: &[Evidence; 2],
-    real_alt_pseudo: f64,
-) -> Result<Posterior, &'static str> {
+/// Explicit three-diploid SNP component; does not widen the two-sample API.
+#[allow(dead_code)]
+pub fn calculate_three(samples: &[Evidence; 3]) -> Result<Posterior, &'static str> {
+    calculate_mode(samples, 0.01)
+}
+fn calculate_mode(samples: &[Evidence], real_alt_pseudo: f64) -> Result<Posterior, &'static str> {
     let mut likelihoods = Vec::new();
     for s in samples {
         if let Evidence::Present { depth, pl } = s {

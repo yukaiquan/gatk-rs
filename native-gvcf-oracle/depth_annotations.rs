@@ -7,6 +7,12 @@ pub struct Sample<'a> {
 }
 
 pub fn raw_qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<f64, &'static str> {
+    raw_qd_samples(qual, samples)
+}
+pub fn raw_qd_three(qual: f64, samples: &[Sample<'_>; 3]) -> Result<f64, &'static str> {
+    raw_qd_samples(qual, samples)
+}
+fn raw_qd_samples(qual: f64, samples: &[Sample<'_>]) -> Result<f64, &'static str> {
     if !qual.is_finite() || qual < 0.0 {
         return Err("finite nonnegative QUAL required for QD");
     }
@@ -36,6 +42,14 @@ pub fn raw_qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<f64, &'static str>
 
 pub fn qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<String, &'static str> {
     let value = raw_qd(qual, samples)?;
+    if value >= 35.0 {
+        return Err("QD >=35 requires unimplemented shared RNG; refusing output");
+    }
+    decimal_two(value)
+}
+
+pub fn qd_three(qual: f64, samples: &[Sample<'_>; 3]) -> Result<String, &'static str> {
+    let value = raw_qd_three(qual, samples)?;
     if value >= 35.0 {
         return Err("QD >=35 requires unimplemented shared RNG; refusing output");
     }

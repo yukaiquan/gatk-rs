@@ -1,3 +1,11 @@
+# Bounded three-sample native SNP: pure Rust joint output — 2026-11-24
+
+`native_three_joint_dev` now completes the previously verified three-sample biallelic SNP merge through Rust inference and final annotations. It retains exactly three native diploid samples, one SNP, one/two same-ALT heterozygous contributors and at least one reference-only track. Different ALT, high QD, low confidence and broader native shapes refuse. The existing four-profile command and typed two-sample APIs keep their original scope.
+
+[Contract and command](../native-gvcf-oracle/THREE-SAMPLE-JOINT.md), [complete native outputs](../native-gvcf-oracle/three-joint-verification.json), [independent components](../native-gvcf-oracle/three-components-verification.json). Two untouched producer families × six source orders match all55 merged rows and the complete original final row in12 comparisons. Rust runs with empty PATH; Java is solely an independent oracle.40 refusal/output protections pass. Sorted samples and AN6/AF/MLEAF/QD/ExcessHet are computed from all admitted evidence, with no partial publication.
+
+Independent tests match330 AF/MLE cases (nine-decimal Phred comparison),343 ExcessHet cases,63 QD denominators/formatted scores and all three retained genotype projections.114 AF cases distinguish MLE from minimum-PL hard ALT counts. Homozygous-ALT and weak/flat evidence in component diagnostics do not expand the native producer contract.411 all-target Rust tests pass, six existing ignored; Clippy warnings denied, fmt and example build pass. Old four-profile24 native comparisons/110 guards,4311 formatting cases and9411 two-sample ExcessHet cases remain exact. Existing licenses/defaults and unrelated repositories are unchanged; this remains a bounded development command. Historical scopes follow.
+
 # First bounded three-sample native merge — 2026-11-24
 
 New separate `native_three_merge_dev` accepts three unchanged native gVCFs at one biallelic SNP, with one/two same-ALT contributors and at least one reference-only sample. Shared merge validation and output now cover all tracks; the old two-sample wrappers and four-profile joint command remain unchanged in scope. Different ALTs, three variant contributors, indels and broader three-sample shapes refuse. **This is merge only, not Rust three-sample joint inference.**
