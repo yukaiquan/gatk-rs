@@ -33,3 +33,4 @@ use format_error::Failure;
 pub mod bounded_caller;
 
 pub mod bounded_annotations;
+pub mod reference_confidence;
