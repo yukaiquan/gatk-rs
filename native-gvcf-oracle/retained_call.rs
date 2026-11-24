@@ -1,0 +1,43 @@
+//! Component-only automatic retention at fixed default confidence30; not a native entry.
+#[path = "four_allele.rs"]
+mod af;
+#[path = "three_allele_projection.rs"]
+mod projection;
+pub struct Call {
+    pub keep: Vec<usize>,
+    pub qual: f64,
+    pub mle: Vec<u32>,
+    pub samples: Vec<projection::Projection>,
+}
+pub fn call(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'static str> {
+    if ad
+        .iter()
+        .any(|v| v[3] != 0 || v.iter().any(|&x| x > 1000000))
+    {
+        return Err("retention AD contract");
+    }
+    let evidence = std::array::from_fn(|i| af::Evidence::Present {
+        depth: ad[i].iter().sum(),
+        pl: pl[i],
+    });
+    let p = af::calculate(&evidence)?;
+    let mut keep = vec![0];
+    for i in 0..2 {
+        if p.allele_qual[i] >= 30.0 {
+            keep.push(i + 1);
+        }
+    }
+    if keep.len() == 1 || p.qual < 30.0 {
+        return Ok(None);
+    }
+    let samples = (0..2)
+        .map(|i| projection::project(pl[i], ad[i], &keep))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mle = keep[1..].iter().map(|&i| p.mle_snp_counts[i - 1]).collect();
+    Ok(Some(Call {
+        keep,
+        qual: p.qual,
+        mle,
+        samples,
+    }))
+}

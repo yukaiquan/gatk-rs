@@ -1,3 +1,9 @@
+# Automatic ALT-retention bridge — 2026-11-24
+
+The isolated four-allele model now automatically selects real ALTs at pinned confidence30 and feeds the retained-genotype projection.120 full-original-command diagnostic cases match retention, QUAL, MLEAC and sample fields, covering trim/full retention and both ALT orders. Two native baselines match core fields; original dual-order full rows are separately revalidated. Native different-ALT runtime remains closed pending independent merge ordering and multiallelic final annotations; no Rust full-row claim.
+
+[Actual scope and next integration step](../native-gvcf-oracle/RETAINED-CALL.md), [core evidence](../native-gvcf-oracle/retained-call-verification.json), [original native evidence](../native-gvcf-oracle/retained-native-verification.json).
+
 # Four-allele inference core milestone — 2026-11-24
 
 Isolated Rust four-allele AF and retained-genotype projection are implemented.228 direct original AF cases match at nine printed Phred decimals and exact MLE counts;168 three-/two-allele projections match GT/GQ/PL/AD exactly, including ALT permutations and supplied allele removal. Hard-GT/MLE counterexamples are verified. Native different-ALT entry remains closed: automatic retention/order, multiallelic annotations and full integration still need validation.
