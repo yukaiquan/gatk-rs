@@ -42,7 +42,7 @@ for name,extra in [('nocall',['--set-filtered-gt-to-nocall','true']),('original-
   out=O/(e+'-'+name+'.vcf');ok(e,['SelectVariants','-V',s,'-O',out,'-sn','A','-sn','C',*extra,*flags]);outs.append(out.read_text())
  assert outs[0]==outs[1],name;subsets.append({'case':name,'complete_vcf_exact':True})
 guards=[]
-for name,r,alt,extra in [('long','A','A'+'C'*21,[]),('complex','AC','ATG',[]),('two-alt','A','AT,C',[]),('symbolic','A','<DEL>',[]),('star','A','*',[]),('unused','AC','A',['--remove-unused-alternates','true'])]:
+for name,r,alt,extra in [('long','A','A'+'C'*21,[]),('complex','AC','ATG',[]),('two-alt','A','AT,C',[]),('symbolic','A','<DEL>',[]),('star','A','*',[]),('unused-overlong','A','A'+'C'*21,['--remove-unused-alternates','true'])]:
  f=O/(name+'.vcf');f.write_text(s.read_text()+f'chr1\t180\t.\t{r}\t{alt}\t30\t.\tAC=3;AN=6;AF=0.500;DP=40\tGT:AD:DP:GQ:PL:FT\t0/1:1,1:2:20:20,0,20:PASS\t0/0:2,0:2:20:0,20,40:PASS\t1/1:0,2:2:20:40,20,0:PASS\n')
  for old in [False,True]:
   out=O/(name+str(old)+'.vcf')

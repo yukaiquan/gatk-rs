@@ -834,3 +834,7 @@ The existing SNP sample subset path also accepts biallelic anchored concrete 1â€
 ## Short-indel FT and no-call
 
 Bounded biallelic anchored 1â€“20-base indels now support genotype DP/GQ/isHet filtering, FT retention and subsequent no-call/subset/table in the native workflow. Full outputs and failure protection are original-verified. Indel unused-ALT removal and multiallelic genotype filtering remain rejected. [Contract and evidence](SHORT-INDEL-GENOTYPES.md).
+
+## Short-indel unused-ALT projection
+
+SelectVariants now permits removal on existing bounded biallelic short indels; complete original comparisons cover REF-only, FT/no-call, partial calls, original counts and deletion overlap. RustVcfWorkflow accepts explicit `--remove-unused-alternates true|false` without changing defaults or validation. [Current contract](SHORT-INDEL-ALT-REMOVAL.md).

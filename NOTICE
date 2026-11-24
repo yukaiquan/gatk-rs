@@ -332,3 +332,5 @@ The genotype AD/PL payload extension and native workflow composition are indepen
 The short-indel final-VCF subset extension and its synthetic workflow audit are independently authored against pinned GATK executable behavior. No upstream source/test fixtures or dependencies were added; existing attribution remains applicable.
 
 Short-indel genotype filtration shares the independently authored bounded allele-shape validation with final-VCF subsetting. Synthetic complete-output comparisons verify pinned GATK behavior; no upstream source or data was copied and no dependencies were added.
+
+Short-indel unused-ALT removal reuses independently authored genotype projection and subset logic. Synthetic complete-output experiments verify the pinned original behavior, with no copied implementation, test data or new dependencies.

@@ -1,5 +1,7 @@
 # Native local VCF workflow
 
+Update: [bounded short-indel unused-ALT removal](SHORT-INDEL-ALT-REMOVAL.md) is now verified, including FT/no-call and the native workflow. Earlier rejection descriptions below are historical for that operation.
+
 Update: [short-indel FT/no-call support](SHORT-INDEL-GENOTYPES.md) extends the bounded genotype path and native workflow. Historical SNP-only genotype restrictions below are superseded for that exact scope; indel unused-ALT removal remains rejected.
 
 Update: bounded biallelic anchored 1–20-base indels now pass sample selection and the native downstream workflow; [current scope and evidence](SHORT-INDEL-WORKFLOW.md). Genotype filtration and unused-ALT removal on indels remain unsupported.

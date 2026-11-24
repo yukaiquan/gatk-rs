@@ -60,8 +60,8 @@ for name,r,alt in [('long','A','A'+'C'*21),('complex','AC','ATG'),('multiallelic
   if old:out.write_text('previous')
   q=call('rust',['VariantFiltration','-V',f,'-O',out,*flags,*both]);assert q.returncode!=0 and (out.read_text()=='previous' if old else not out.exists());guards.append({'case':name,'existing':old,'exit':q.returncode})
  out=O/(name+'-workflow');q=call('rust',['RustVcfWorkflow','-V',f,'-O',out,'--sample','A','--sample','C',*both]);assert q.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':name+'-workflow','exit':q.returncode})
-# ALT-removal composition remains deliberately closed for indels.
-out=O/'remove-unused.vcf';q=call('rust',['SelectVariants','-V',O/'plain-both/rust.vcf','-O',out,'-sn','A','-sn','C','--set-filtered-gt-to-nocall','true','--remove-unused-alternates','true',*flags]);assert q.returncode!=0 and not out.exists();guards.append({'case':'indel-remove-unused','exit':q.returncode})
+# ALT removal accepts bounded indels; overlong composition remains rejected.
+out=O/'remove-unused.vcf';q=call('rust',['SelectVariants','-V',O/'long-late.vcf','-O',out,'-sn','A','-sn','C','--set-filtered-gt-to-nocall','true','--remove-unused-alternates','true',*flags]);assert q.returncode!=0 and not out.exists();guards.append({'case':'overlong-indel-remove-unused','exit':q.returncode})
 
 races=[]
 for i in range(4):

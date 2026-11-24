@@ -179,9 +179,6 @@ impl Subset {
                 "subset requires one/two-ALT SNPs or a biallelic anchored insertion/deletion of 1-20 bases",
             ));
         }
-        if short_indel && self.remove_unused {
-            return Err("unused-ALT removal for indels is not yet supported".into());
-        }
         let allele_count = alternates.len() + 1;
         if cols[5] != "." {
             integer(cols[5])?;

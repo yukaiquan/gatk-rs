@@ -1,5 +1,7 @@
 # gatk-rust
 
+Short-indel ALT removal: [FT/no-call order and native workflow](docs/SHORT-INDEL-ALT-REMOVAL.md).
+
 Short-indel genotype filtering: [FT/no-call workflow and verified limits](docs/SHORT-INDEL-GENOTYPES.md).
 
 Final VCF short indels: [sample subset → validation → table, scope and commands](docs/SHORT-INDEL-WORKFLOW.md).

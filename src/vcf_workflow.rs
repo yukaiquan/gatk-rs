@@ -8,7 +8,7 @@ use std::{
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] || args == ["-h"] {
         println!(
-            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
+            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false] [--remove-unused-alternates true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
         );
         return Ok(());
     }
@@ -20,6 +20,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut has_filter = false;
     let mut genotype_args = Vec::new();
     let mut genotype_nocall = None;
+    let mut remove_unused = None;
     let mut i = 0;
     while i < args.len() {
         let key = args[i].as_str();
@@ -45,6 +46,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "--interval" => intervals.push(value.clone()),
             "--genotype-filter-expression" | "--genotype-filter-name" => {
                 genotype_args.extend([key.to_owned(), value.clone()])
+            }
+            "--remove-unused-alternates" => {
+                if !matches!(value.as_str(), "true" | "false") {
+                    return Err(Failure::cli("unused-ALT removal requires true/false"));
+                }
+                set(&mut remove_unused, value)?;
             }
             "--set-filtered-gt-to-nocall" => {
                 if !matches!(value.as_str(), "true" | "false") {
@@ -143,6 +150,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     ];
     if let Some(value) = genotype_nocall {
         select.extend(["--set-filtered-gt-to-nocall".into(), value]);
+    }
+    if let Some(value) = remove_unused {
+        select.extend(["--remove-unused-alternates".into(), value]);
     }
     for sample in samples {
         select.extend(["-sn".into(), sample]);
