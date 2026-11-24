@@ -1,3 +1,11 @@
+# Sample-count-driven bounded four/five-sample SNP workflow — 2026-11-24
+
+`native_cohort_dev merge|joint REF.fa NEW.vcf SAMPLE1.g.vcf ...` uses shared slice-based merge, AF/MLE, QD and ExcessHet logic for exactly four or five samples. It is not a fourth/fifth-sample-specific algorithm. Admission remains one biallelic SNP, one/two same-ALT heterozygous contributors and reference-only remaining samples; different ALT, three contributors, low confidence, high QD and larger cohorts refuse. Old four profiles and two-/three-sample APIs retain their limits.
+
+[Contract, command and measured difference](../native-gvcf-oracle/COHORT-JOINT.md), [complete native evidence](../native-gvcf-oracle/cohort-native-verification.json), [independent components](../native-gvcf-oracle/cohort-components-verification.json). Four unchanged producer families with distinct24/20/14/10/6 coverage and changing contributor positions × four selected input orders match all58/64 intermediate rows and complete final rows in16 comparisons. These are selected orders, not exhaustive permutations.69 failure/output protections pass. Rust runs without Java/Python; original Java is only an oracle.
+
+Component checks match252 AF/MLE cases at nine-decimal Phred precision,300 ExcessHet cases,200 QD denominator/score cases and1012 QUAL spelling boundaries. Actual four-dual output exposed569.00 versus original569; the new entry now applies the tested general HTSJDK decimal spelling rule. Older formatting remains unchanged.422 all-target Rust tests pass, six existing ignored; Clippy warnings denied, fmt and example build pass. Old four-mode24 native comparisons/110 guards and three-sample12 complete comparisons/40 guards pass. No production CLI, unrelated repository, dependency or license change; existing MIT/Apache notices remain. Historical scopes below are preserved.
+
 # Bounded three-sample native SNP: pure Rust joint output — 2026-11-24
 
 `native_three_joint_dev` now completes the previously verified three-sample biallelic SNP merge through Rust inference and final annotations. It retains exactly three native diploid samples, one SNP, one/two same-ALT heterozygous contributors and at least one reference-only track. Different ALT, high QD, low confidence and broader native shapes refuse. The existing four-profile command and typed two-sample APIs keep their original scope.

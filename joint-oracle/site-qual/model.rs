@@ -44,6 +44,13 @@ pub fn calculate_indel(samples: &[Evidence; 2]) -> Result<Posterior, &'static st
 pub fn calculate_three(samples: &[Evidence; 3]) -> Result<Posterior, &'static str> {
     calculate_mode(samples, 0.01)
 }
+#[allow(dead_code)]
+pub fn calculate_cohort(samples: &[Evidence]) -> Result<Posterior, &'static str> {
+    if !(4..=5).contains(&samples.len()) {
+        return Err("AF cohort requires four or five samples");
+    }
+    calculate_mode(samples, 0.01)
+}
 fn calculate_mode(samples: &[Evidence], real_alt_pseudo: f64) -> Result<Posterior, &'static str> {
     let mut likelihoods = Vec::new();
     for s in samples {

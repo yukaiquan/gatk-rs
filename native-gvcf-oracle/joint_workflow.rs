@@ -136,6 +136,13 @@ fn joint_kind(
 pub fn native_three_joint(merged: &str) -> Result<String> {
     joint_count(merged, true, None, false, 3)
 }
+/// Only canonical merge_cohort output; sample count validated independently of row contents.
+pub fn native_cohort_joint(merged: &str, sample_count: usize) -> Result<String> {
+    if !(4..=5).contains(&sample_count) {
+        return Err("joint cohort requires four or five samples".into());
+    }
+    joint_count(merged, true, None, false, sample_count)
+}
 fn joint_count(
     merged: &str,
     native: bool,
@@ -223,7 +230,9 @@ fn joint_count(
         }
     }
     // Infer site before projection; DP0 is NOT missing and flat PL is not removed.
-    let q = if sample_count == 3 {
+    let q = if sample_count >= 4 {
+        quality::calculate_cohort(&evidence)?
+    } else if sample_count == 3 {
         quality::calculate_three(evidence.as_slice().try_into()?)?
     } else if insertion {
         quality::calculate_indel(evidence.as_slice().try_into()?)?
@@ -289,7 +298,9 @@ fn joint_count(
             .iter()
             .map(|(gt, ad)| depth_annotations::Sample { gt, ad: *ad })
             .collect();
-        let qd = if sample_count == 3 {
+        let qd = if sample_count >= 4 {
+            depth_annotations::qd_cohort(q.qual, &samples)?
+        } else if sample_count == 3 {
             depth_annotations::qd_three(q.qual, samples.as_slice().try_into()?)?
         } else if let Some(state) = state {
             let raw = depth_annotations::raw_qd(q.qual, samples.as_slice().try_into()?)?;
@@ -316,7 +327,9 @@ fn joint_count(
             format!("{frequency:.3}")
         };
         annotations.push_str(&format!(";MQ={mq};QD={qd};MLEAC={mleac};MLEAF={mleaf}"));
-        let eh = if sample_count == 3 {
+        let eh = if sample_count >= 4 {
+            gatk_rust::bounded_annotations::excess_het_cohort(&projected_pls)?
+        } else if sample_count == 3 {
             gatk_rust::bounded_annotations::excess_het_three(projected_pls.as_slice().try_into()?)?
         } else {
             gatk_rust::bounded_annotations::excess_het(projected_pls.as_slice().try_into()?)?
@@ -374,13 +387,18 @@ fn joint_count(
         } else {
             info
         };
+        let qual = if sample_count >= 4 {
+            depth_annotations::cohort_qual(q.qual)?
+        } else {
+            format!("{:.2}", q.qual)
+        };
         output.push_str(&format!(
-            "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{info}\tGT:AD:DP:GQ:PL\t{}\n",
+            "{}\t{}\t.\t{}\t{}\t{}\t.\t{info}\tGT:AD:DP:GQ:PL\t{}\n",
             f[0],
             f[1],
             f[3],
             alt,
-            q.qual,
+            qual,
             values.join("\t")
         ));
     }

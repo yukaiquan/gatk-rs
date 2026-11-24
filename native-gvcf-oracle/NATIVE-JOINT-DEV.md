@@ -60,3 +60,5 @@ The verifier reads unchanged original HaplotypeCaller products from all three pr
 The command remains experimental and is intended for these ordinary synthetic nonpathogenic fixtures. The validation does not establish general real-data compatibility or a complete GATK replacement. Original Apache-2.0/MIT notices and source attributions remain; this wrapper adds no dependency, biological dataset or copied upstream algorithm.
 
 A separate [three-sample merge-only example](THREE-SAMPLE-MERGE.md) validates one biallelic SNP with a reference-only sample. It does not expand any of the four joint profiles above.
+
+The independent [four/five-sample cohort example](COHORT-JOINT.md) uses sample-count-driven shared logic with a separately tested bound. It does not alter this command’s two-sample profiles.

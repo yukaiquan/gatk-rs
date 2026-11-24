@@ -69,6 +69,13 @@ pub fn excess_het(pls: &[[u32; 3]; 2]) -> Result<String, &'static str> {
 pub fn excess_het_three(pls: &[[u32; 3]; 3]) -> Result<String, &'static str> {
     excess_het_samples(pls)
 }
+/// Bounded four/five-sample component; no arbitrary cohort-size admission.
+pub fn excess_het_cohort(pls: &[[u32; 3]]) -> Result<String, &'static str> {
+    if !(4..=5).contains(&pls.len()) {
+        return Err("ExcessHet cohort requires four or five samples");
+    }
+    excess_het_samples(pls)
+}
 fn excess_het_samples(pls: &[[u32; 3]]) -> Result<String, &'static str> {
     let mut counts = [0_u32; 3];
     for pl in pls {

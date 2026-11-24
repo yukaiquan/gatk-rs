@@ -12,6 +12,19 @@ pub fn raw_qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<f64, &'static str>
 pub fn raw_qd_three(qual: f64, samples: &[Sample<'_>; 3]) -> Result<f64, &'static str> {
     raw_qd_samples(qual, samples)
 }
+pub fn raw_qd_cohort(qual: f64, samples: &[Sample<'_>]) -> Result<f64, &'static str> {
+    if !(4..=5).contains(&samples.len()) {
+        return Err("QD cohort requires four or five samples");
+    }
+    raw_qd_samples(qual, samples)
+}
+pub fn qd_cohort(qual: f64, samples: &[Sample<'_>]) -> Result<String, &'static str> {
+    let value = raw_qd_cohort(qual, samples)?;
+    if value >= 35.0 {
+        return Err("QD >=35 requires unimplemented shared RNG; refusing output");
+    }
+    decimal_two(value)
+}
 fn raw_qd_samples(qual: f64, samples: &[Sample<'_>]) -> Result<f64, &'static str> {
     if !qual.is_finite() || qual < 0.0 {
         return Err("finite nonnegative QUAL required for QD");
@@ -86,6 +99,26 @@ pub(crate) fn decimal_two(value: f64) -> Result<String, &'static str> {
     let cents =
         whole * 100 + u32::from(digit(0)) * 10 + u32::from(digit(1)) + u32::from(digit(2) >= 5);
     Ok(format!("{}.{:02}", cents / 100, cents % 100))
+}
+
+/// Pinned VCF QUAL decimal spelling for the new confident cohort slice only.
+pub fn cohort_qual(value: f64) -> Result<String, &'static str> {
+    if !value.is_finite() || !(30.0..=100000.0).contains(&value) {
+        return Err("cohort QUAL formatting bounds");
+    }
+    let text = value.to_string();
+    let (whole, fraction) = text.split_once('.').unwrap_or((&text, ""));
+    let whole: u64 = whole
+        .parse()
+        .map_err(|_| "cohort QUAL decimal conversion")?;
+    let digit = |i| fraction.as_bytes().get(i).copied().unwrap_or(b'0') - b'0';
+    let cents =
+        whole * 100 + u64::from(digit(0)) * 10 + u64::from(digit(1)) + u64::from(digit(2) >= 5);
+    if cents.is_multiple_of(100) {
+        Ok((cents / 100).to_string())
+    } else {
+        Ok(format!("{}.{:02}", cents / 100, cents % 100))
+    }
 }
 
 #[cfg(test)]

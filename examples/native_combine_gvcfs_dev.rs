@@ -255,6 +255,13 @@ fn merge_mode(
 pub fn merge_three(reference: &str, sources: [&str; 3]) -> Result<String> {
     merge_inputs(reference, &sources, false, false, Shape::Snp)
 }
+/// Separate four/five-sample single-SNP profile; existing two/three wrappers stay fixed.
+pub fn merge_cohort(reference: &str, sources: &[&str]) -> Result<String> {
+    if !(4..=5).contains(&sources.len()) {
+        return Err("cohort requires four or five samples".into());
+    }
+    merge_inputs(reference, sources, false, false, Shape::Snp)
+}
 fn merge_inputs(
     reference: &str,
     sources: &[&str],
@@ -262,8 +269,8 @@ fn merge_inputs(
     many: bool,
     shape: Shape,
 ) -> Result<String> {
-    let three = sources.len() == 3;
-    if !(sources.len() == 2 || (three && !distinct && !many && shape == Shape::Snp)) {
+    let cohort = (3..=5).contains(&sources.len());
+    if !(sources.len() == 2 || (cohort && !distinct && !many && shape == Shape::Snp)) {
         return Err("unsupported source count/profile".into());
     }
     let insertion = shape == Shape::Insertion;
@@ -353,13 +360,21 @@ fn merge_inputs(
     if deletion && positions.len() != 1 {
         return Err("exactly one isolated deletion required".into());
     }
-    if three
+    if cohort
         && (positions.len() != 1
+            || tracks
+                .iter()
+                .filter(|t| t.iter().any(|r| matches!(r, Record::Snp(_))))
+                .count()
+                > 2
             || !tracks
                 .iter()
                 .any(|t| t.iter().all(|r| matches!(r, Record::Ref(_)))))
     {
-        return Err("three-sample slice requires one SNP and a reference-only sample".into());
+        return Err(
+            "small cohort requires one SNP, at most two contributors and a reference-only sample"
+                .into(),
+        );
     }
     let mut distinct_orders = BTreeMap::new();
     if distinct {
