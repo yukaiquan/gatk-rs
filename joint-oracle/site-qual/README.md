@@ -1,3 +1,5 @@
+Current extension: `calculate_indel()` selects the fixed-default indel pseudocount for the isolated single-base insertion entry. See [native insertion evidence and restrictions](../../native-gvcf-oracle/SIMPLE-INDEL.md). The original SNP component contract below remains unchanged; this is not general indel/cohort admission.
+
 # Site QUAL diagnostic: two diploid samples and one real SNP
 
 This independent developer component computes AF-based site and SNP confidence from explicit likelihoods. It is not GenotypeGVCFs, a genotype projector, a VCF parser/writer, or a main-CLI command. It does not modify the CombineGVCFs example or existing caller. Input has exactly two sample slots and allele order `[REF, SNP, <NON_REF>]`; likelihood order is `00,01,11,02,12,22`. Fixed original defaults are used. Missing is explicit; present evidence carries depth and six normalized nonnegative PLs. DP<=1,000,000 and PL<=10,000; all-missing, malformed and unnormalized inputs fail before diagnostic output. Computation stops with an error after 1,000 iterations if necessary.

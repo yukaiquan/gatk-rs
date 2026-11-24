@@ -1,3 +1,11 @@
+# Isolated native single-base insertion development entry — 2026-11-24
+
+New `native_insertion_dev` completes Rust merge → Rust joint genotyping for one isolated single-base insertion with one or two contributors of the same ALT. Untouched original synthetic HaplotypeCaller gVCFs, both input orders, match all40 intermediate rows and the complete final record in four comparisons. Original GenotypeGVCFs also reads the Rust intermediates exactly. The concrete ALT uses the indel AF pseudocount; the existing SNP model's default is unchanged.
+
+[Contract, source attribution and reproduction](../native-gvcf-oracle/SIMPLE-INDEL.md), [native insertion/deletion evidence](../native-gvcf-oracle/simple-indel-verification.json). Four original deletion diagnostics show an extra `*,<NON_REF>` record from CombineGVCFs even for an isolated deletion; Rust deliberately refuses rather than silently dropping it.46 protection checks pass, including different/multiple insertions, malformed inputs and no-overwrite/no-partial-output.345 Cargo tests pass, six existing ignored; Clippy and old many-site/state/high-QD-trimming/random-stream regressions pass.
+
+Only the explicit one-position, single-base insertion entry is added. Deletions, star alleles, longer/anchor-repeating insertions, different ALTs, high QD and unverified confidence branches remain outside its scope. Main CLI and old SNP entries retain prior guards. Existing reference/input/depth limits and source/license notices remain; this is not general indel or full-GATK compatibility. Historical milestones below preserve their original boundaries.
+
 # Native high-QD one-ALT trimming completed — 2026-11-24
 
 The existing `native_many_joint_dev` now also accepts verified high-QD sites after automatic removal of one real ALT. Two untouched synthetic original HaplotypeCaller pairs exchange the strong/weak samples; both input orders match every intermediate and final data row. The strong sample remains 0/1 with AD 2,22 and DP24; the weak sample projects to 0/0, AD2,0 and DP4. Both source SB vectors still contribute FS17.993/SOR6.439. QD uses24 rather than total INFO/DP28, correctly consuming the second draw in the mixed stream. Native ordinary/no-call sites do not consume draws.

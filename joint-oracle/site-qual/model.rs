@@ -1,5 +1,6 @@
 //! Narrow AF posterior model derived from GATK 4.7.0.0 (Apache-2.0).
-//! Two diploid samples, alleles [REF, one SNP, NON_REF], explicit PL only.
+//! Two diploid samples, alleles [REF, one concrete ALT, NON_REF], explicit PL only.
+//! calculate() preserves the SNP profile; calculate_indel() is used only by the bounded insertion entry.
 //! See README.md for source attribution, evidence and unsupported semantics.
 #[derive(Clone, Debug)]
 pub enum Evidence {
@@ -32,6 +33,16 @@ fn posteriors(pl: &[u32; 6], freq: &[f64; 3]) -> [f64; 6] {
     p
 }
 pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
+    calculate_mode(samples, 0.01)
+}
+#[allow(dead_code)]
+pub fn calculate_indel(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
+    calculate_mode(samples, 0.00125)
+}
+fn calculate_mode(
+    samples: &[Evidence; 2],
+    real_alt_pseudo: f64,
+) -> Result<Posterior, &'static str> {
     let mut likelihoods = Vec::new();
     for s in samples {
         if let Evidence::Present { depth, pl } = s {
@@ -69,7 +80,11 @@ pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
         counts = next;
         // Default het=.001, indel het=.000125, stdev=.01.
         // NON_REF length differs from REF, hence uses the indel pseudocount.
-        let pseudo = [counts[0] + 10.0, counts[1] + 0.01, counts[2] + 0.00125];
+        let pseudo = [
+            counts[0] + 10.0,
+            counts[1] + real_alt_pseudo,
+            counts[2] + 0.00125,
+        ];
         let total: f64 = pseudo.iter().sum();
         freq = pseudo.map(|x| (x / total).log10());
         if change <= 0.1 {

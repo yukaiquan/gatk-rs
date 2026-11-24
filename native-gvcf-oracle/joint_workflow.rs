@@ -76,6 +76,18 @@ pub(crate) fn joint_mode(
     native: bool,
     state: Option<&mut qd_rng::QdStream>,
 ) -> Result<String> {
+    joint_kind(merged, native, state, false)
+}
+/// Only the strict isolated single-base insertion merge may call this entry.
+pub fn native_insertion_joint(merged: &str) -> Result<String> {
+    joint_kind(merged, true, None, true)
+}
+fn joint_kind(
+    merged: &str,
+    native: bool,
+    state: Option<&mut qd_rng::QdStream>,
+    insertion: bool,
+) -> Result<String> {
     // Only the existing merge() validator can supply this canonical intermediate.
     let header = merged
         .lines()
@@ -153,7 +165,11 @@ pub(crate) fn joint_mode(
         }
     }
     // Infer site before projection; DP0 is NOT missing and flat PL is not removed.
-    let q = quality::calculate(&evidence)?;
+    let q = if insertion {
+        quality::calculate_indel(&evidence)?
+    } else {
+        quality::calculate(&evidence)?
+    };
     let _convergence_iterations = q.iterations;
     if native && (q.qual < 30.0 || q.snp_qual < 30.0) {
         return Err("native low-confidence output is unverified".into());

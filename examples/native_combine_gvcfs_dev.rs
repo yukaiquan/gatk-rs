@@ -62,7 +62,12 @@ fn vector(s: &str, n: usize) -> Result<Vec<u32>> {
     }
     Ok(v)
 }
-fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Record>> {
+fn decode(
+    h: &schema::Header<'_>,
+    contig: &str,
+    bases: &[u8],
+    insertion: bool,
+) -> Result<Vec<Record>> {
     let mut records: Vec<Record> = Vec::new();
     for line in &h.records {
         let f: Vec<_> = line.split('\t').collect();
@@ -94,7 +99,15 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
             let alt = f[4]
                 .strip_suffix(",<NON_REF>")
                 .ok_or("only one concrete SNP plus NON_REF")?;
-            if alt.len() != 1 || !b"ACGT".contains(&alt.as_bytes()[0]) || alt == f[3] {
+            let supported = if insertion {
+                alt.len() == 2
+                    && alt.starts_with(f[3])
+                    && b"ACGT".contains(&alt.as_bytes()[1])
+                    && alt.as_bytes()[1] != f[3].as_bytes()[0]
+            } else {
+                alt.len() == 1 && b"ACGT".contains(&alt.as_bytes()[0]) && alt != f[3]
+            };
+            if !supported {
                 return Err("non-SNP allele unsupported".into());
             }
             let qual: f64 = f[5].parse()?;
@@ -196,15 +209,25 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
     Ok(records)
 }
 pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, false, false)
+    merge_mode(reference, a, b, false, false, false)
 }
 pub fn merge_distinct(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, true, false)
+    merge_mode(reference, a, b, true, false, false)
 }
 pub fn merge_many(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, true, true)
+    merge_mode(reference, a, b, true, true, false)
 }
-fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool, many: bool) -> Result<String> {
+pub fn merge_insertion(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_mode(reference, a, b, false, false, true)
+}
+fn merge_mode(
+    reference: &str,
+    a: &str,
+    b: &str,
+    distinct: bool,
+    many: bool,
+    insertion: bool,
+) -> Result<String> {
     let (name, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
     let contig = name.strip_prefix('>').ok_or("FASTA name")?;
     if contig.is_empty()
@@ -229,8 +252,8 @@ fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool, many: bool) -> 
         return Err("duplicate samples".into());
     }
     let tracks = [
-        decode(&headers[0], contig, &bases)?,
-        decode(&headers[1], contig, &bases)?,
+        decode(&headers[0], contig, &bases, insertion)?,
+        decode(&headers[1], contig, &bases, insertion)?,
     ];
     if tracks.iter().any(Vec::is_empty) {
         return Err("empty producer track".into());
@@ -268,6 +291,9 @@ fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool, many: bool) -> 
             "one or two separated SNP sites required (minimum distance 250)"
         }
         .into());
+    }
+    if insertion && positions.len() != 1 {
+        return Err("exactly one isolated insertion required".into());
     }
     let mut distinct_orders = BTreeMap::new();
     if distinct {
@@ -520,6 +546,7 @@ pub fn run_mode(distinct: bool) -> Result<()> {
         &bounded::read_small(Path::new(a))?,
         &bounded::read_small(Path::new(b))?,
         distinct,
+        false,
         false,
     )?;
     write_new_file(dest, text.as_bytes())?;
