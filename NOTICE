@@ -304,3 +304,8 @@ GATK 4.7.0.0 getRSIDs / applyValidationType behavior and HTSJDK validateRSIDs
 semantics (Apache-2.0 / MIT respectively), verified using newly generated local
 synthetic known-site VCFs only. No dbSNP database, upstream data or Java code
 is included; no new dependency. Existing license texts and attribution apply.
+
+VariantsToTable allele-specific AD export (2026-11-24): independently implemented
+from pinned GATK 4.7.0.0 runtime behavior of addGenotypeFieldsToRecords and verified
+with newly generated synthetic VCF fixtures. GATK Apache-2.0 / bundled HTSJDK MIT
+attribution above remains applicable; no copied data or new dependency.

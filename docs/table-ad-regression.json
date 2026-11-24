@@ -1,0 +1,38 @@
+{
+  "new_cli_comparisons": 20,
+  "new_failure_guards": 10,
+  "legacy_audits": [
+    {
+      "script": "table_differential",
+      "exit": 0,
+      "cases": 16,
+      "all_pass": true
+    },
+    {
+      "script": "genotype_differential",
+      "exit": 0,
+      "cases": 23,
+      "all_pass": true
+    },
+    {
+      "script": "split_differential",
+      "exit": 0,
+      "cases": 18,
+      "all_pass": true
+    },
+    {
+      "script": "table_safety",
+      "exit": 0,
+      "cases": 8,
+      "all_pass": true
+    }
+  ],
+  "rust_tests": {
+    "passed": 487,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy": "pass -D warnings",
+  "fmt": "pass",
+  "pipeline": "complete final TSV equal; selected VCF data and metadata values equal; known metadata order difference explicit"
+}

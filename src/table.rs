@@ -13,6 +13,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut input, mut output) = (None, None);
     let mut fields = Vec::new();
     let mut genotype_fields = Vec::new();
+    let mut allele_depth_fields = Vec::new();
     let mut show_filtered = false;
     let mut error_missing = false;
     let mut split_multi = false;
@@ -124,6 +125,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     | "--fields"
                     | "-GF"
                     | "--genotype-fields"
+                    | "-ASGF"
+                    | "--asGenotypeFieldsToTake"
             ) {
                 return Err(Failure::cli(format!(
                     "unsupported VariantsToTable argument: {option}"
@@ -135,6 +138,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 .filter(|v| !v.starts_with('-'))
                 .ok_or_else(|| Failure::cli(format!("missing value for {option}")))?;
             match option {
+                "-ASGF" | "--asGenotypeFieldsToTake" => {
+                    if value != "AD" {
+                        return Err(Failure::cli(
+                            "allele-specific genotype export currently supports AD only",
+                        ));
+                    }
+                    allele_depth_fields.push(value.as_str());
+                }
                 "-GF" | "--genotype-fields" => {
                     if !valid_key(value) {
                         return Err(Failure::cli(format!("unsupported genotype field: {value}")));
@@ -167,6 +178,18 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let input = input.ok_or_else(|| Failure::cli("missing required argument: --variant / -V"))?;
     let output = output.ok_or_else(|| Failure::cli("missing required argument: --output / -O"))?;
+    let allele_depth_start = if allele_depth_fields.is_empty() {
+        None
+    } else {
+        if !split_multi || moltenize {
+            return Err(Failure::cli(
+                "-ASGF AD requires --split-multi-allelic true and does not support moltenize",
+            ));
+        }
+        let start = genotype_fields.len();
+        genotype_fields.extend(allele_depth_fields);
+        Some(start)
+    };
     let automatic = fields.is_empty() && genotype_fields.is_empty();
     let path = std::path::Path::new(input);
     let region = if regions.is_empty() && exclusions.is_empty() {
@@ -428,7 +451,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             }
             table.push('\n');
             if split_multi {
-                split_row(&mut table, row_start, cols[4], &fields, &genotype_fields)?;
+                split_row(
+                    &mut table,
+                    row_start,
+                    cols[4],
+                    &fields,
+                    &genotype_fields,
+                    allele_depth_start,
+                )?;
             }
             if moltenize {
                 molten_rows(
@@ -658,6 +688,7 @@ fn split_row(
     alt: &str,
     fields: &[&str],
     genotype_fields: &[&str],
+    allele_depth_start: Option<usize>,
 ) -> Result<(), Failure> {
     let row = table.split_off(start);
     let cells = row
@@ -685,6 +716,16 @@ fn split_row(
         .iter()
         .map(|cell| cell.split(',').collect::<Vec<_>>())
         .collect::<Vec<_>>();
+    let is_allele_depth = |i: usize| {
+        i >= fields.len()
+            && allele_depth_start
+                .is_some_and(|start| (i - fields.len()) % genotype_fields.len() >= start)
+    };
+    for (i, cell) in cells.iter().enumerate() {
+        if is_allele_depth(i) && *cell != "NA" && fragments[i].len() != alternatives.len() + 1 {
+            return Err("-ASGF AD requires one reference depth plus one depth per ALT".into());
+        }
+    }
     for (allele_index, alternative) in alternatives.iter().enumerate() {
         for (i, cell) in cells.iter().enumerate() {
             if i > 0 {
@@ -704,7 +745,15 @@ fn split_row(
             } else {
                 matches!(field, "AD" | "PL")
             };
-            if i < fields.len() && field == "ALT" {
+            if is_allele_depth(i) {
+                if *cell == "NA" {
+                    table.push_str("NA");
+                } else {
+                    table.push_str(fragments[i][0]);
+                    table.push(',');
+                    table.push_str(fragments[i][allele_index + 1]);
+                }
+            } else if i < fields.len() && field == "ALT" {
                 table.push_str(alternative);
             } else if list && cell.contains(',') && fragments[i].len() == alternatives.len() {
                 table.push_str(fragments[i][allele_index]);
