@@ -4,7 +4,7 @@ import argparse,hashlib,json,pathlib,subprocess
 R=pathlib.Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--prepared',required=True,type=pathlib.Path);p.add_argument('--out',required=True,type=pathlib.Path);a=p.parse_args();F=a.prepared.resolve();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';PIN='882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365';assert hashlib.sha256(J.read_bytes()).hexdigest()==PIN
-EX=R/'target/debug/examples/native_many_joint_dev';manifest=json.loads((F/'prepared.json').read_text());reports=[];refusals=[]
+EX=R/'target/debug/examples/native_many_joint_dev';manifest=json.loads((F/'prepared.json').read_text());reports=[];refusals=[];expanded_diagnostics=[]
 def run(cmd,env=None):return subprocess.run(list(map(str,cmd)),env=env,capture_output=True,text=True,timeout=120)
 def ok(cmd,env=None):
  r=run(cmd,env);assert r.returncode==0,(cmd,r.stderr[-4000:]);return r.stdout
@@ -50,7 +50,13 @@ for name in ['late-depth','late-unknown','late-phased','late-indel','late-corrup
   if name=='reversed':ls=[l for l in ls if l.startswith('#')]+list(reversed([l for l in ls if not l.startswith('#')]))
   if name=='duplicate':ls.append(next(l for l in ls if not l.startswith('#')))
   path=bad/(name+'-'+sample+'.g.vcf');path.write_text('\n'.join(ls)+'\n');paths.append(path)
- for mode in (['joint'] if name in ['late-depth','single-high','distinct-high'] else ['merge','joint']):
+ if name in ['single-high','distinct-high']:
+  m=bad/(name+'.original.g.vcf');gold=bad/(name+'.original.vcf');actual=bad/(name+'.rust.vcf')
+  java('CombineGVCFs',d,'-V',paths[0],'-V',paths[1],'-O',m);java('GenotypeGVCFs',d,'-V',m,'-O',gold)
+  ok([EX,'joint',d/'ref.fa',*paths,actual],{'PATH':''});assert rows(actual)==rows(gold),(name,rows(actual),rows(gold))
+  expanded_diagnostics.append(dict(case=name,kind='modified copies; formerly refused before native evidence',final_rows=rows(actual)))
+  continue
+ for mode in (['joint'] if name=='late-depth' else ['merge','joint']):
   reject(name,d,*paths,mode,expected=('DP 1..200' if name=='late-depth' else 'single-contributor' if name=='single-high' else 'QD >=35' if name=='distinct-high' else None))
 # Valid contiguous six-site diagnostic input must reach the count guard.
 d=F/'high_five';seq=''.join((d/'ref.fa').read_text().splitlines()[1:]);paths=[]
@@ -68,4 +74,4 @@ for suffix in ['.g.vcf','.vcf.gz','.gvcf','']:
 for suffix in ['.idx','.tbi','.csi']:
  dest=O/('side'+suffix+'.vcf');pathlib.Path(str(dest)+suffix).write_text('keep');reject('sidecar'+suffix,d,d/'A.g.vcf',d/'B.g.vcf',dest=dest)
 reject('unknown-mode',d,d/'A.g.vcf',d/'B.g.vcf',mode='other')
-(O/'verification.json').write_text(json.dumps(dict(jar_sha256=PIN,cases=reports,refusals=refusals,scope='Full intermediate/final rows exact; 3..5 native sites; unchanged producer inputs; empty Rust runtime PATH; header provenance differs'),indent=2)+'\n');print('PASS',len(reports)*2,'native comparisons;',len(refusals),'refusals')
+(O/'verification.json').write_text(json.dumps(dict(jar_sha256=PIN,cases=reports,refusals=refusals,expanded_diagnostics=expanded_diagnostics,scope='Full intermediate/final rows exact; 3..5 native sites; unchanged producer inputs; empty Rust runtime PATH; header provenance differs'),indent=2)+'\n');print('PASS',len(reports)*2,'native comparisons;',len(refusals),'refusals')

@@ -1946,102 +1946,102 @@
     {
       "case": "mixed_five-AB-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_five/AB.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_five/AB.rust.vcf"
     },
     {
       "case": "mixed_five-AB-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_five/AB.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_five/AB.final.vcf"
     },
     {
       "case": "mixed_five-BA-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_five/BA.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_five/BA.rust.vcf"
     },
     {
       "case": "mixed_five-BA-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_five/BA.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_five/BA.final.vcf"
     },
     {
       "case": "reordered_five-AB-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/reordered_five/AB.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/reordered_five/AB.rust.vcf"
     },
     {
       "case": "reordered_five-AB-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/reordered_five/AB.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/reordered_five/AB.final.vcf"
     },
     {
       "case": "reordered_five-BA-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/reordered_five/BA.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/reordered_five/BA.rust.vcf"
     },
     {
       "case": "reordered_five-BA-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/reordered_five/BA.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/reordered_five/BA.final.vcf"
     },
     {
       "case": "mixed_three-AB-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_three/AB.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_three/AB.rust.vcf"
     },
     {
       "case": "mixed_three-AB-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_three/AB.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_three/AB.final.vcf"
     },
     {
       "case": "mixed_three-BA-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_three/BA.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_three/BA.rust.vcf"
     },
     {
       "case": "mixed_three-BA-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_three/BA.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_three/BA.final.vcf"
     },
     {
       "case": "mixed_four-AB-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_four/AB.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_four/AB.rust.vcf"
     },
     {
       "case": "mixed_four-AB-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_four/AB.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_four/AB.final.vcf"
     },
     {
       "case": "mixed_four-BA-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_four/BA.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_four/BA.rust.vcf"
     },
     {
       "case": "mixed_four-BA-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/mixed_four/BA.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/mixed_four/BA.final.vcf"
     },
     {
       "case": "high_five-AB-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/high_five/AB.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/high_five/AB.rust.vcf"
     },
     {
       "case": "high_five-AB-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/high_five/AB.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/high_five/AB.final.vcf"
     },
     {
       "case": "high_five-BA-existing-merge",
       "mode": "merge",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/high_five/BA.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/high_five/BA.rust.vcf"
     },
     {
       "case": "high_five-BA-existing-joint",
       "mode": "joint",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/many-snp-verify-final/high_five/BA.final.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-old-many/high_five/BA.final.vcf"
     },
     {
       "case": "late-depth",
@@ -2109,16 +2109,6 @@
       "error": "native_many_joint_dev: producer coverage must be contiguous"
     },
     {
-      "case": "single-high",
-      "mode": "joint",
-      "error": "native_many_joint_dev: high-QD single-contributor sites remain unverified"
-    },
-    {
-      "case": "distinct-high",
-      "mode": "joint",
-      "error": "native_many_joint_dev: QD >=35 requires unimplemented shared RNG; refusing output"
-    },
-    {
       "case": "six-sites",
       "mode": "merge",
       "error": "native_many_joint_dev: one to five separated SNP sites required (minimum distance 250)"
@@ -2167,6 +2157,30 @@
       "case": "unknown-mode",
       "mode": "other",
       "error": "native_many_joint_dev: unknown mode"
+    }
+  ],
+  "expanded_diagnostics": [
+    {
+      "case": "single-high",
+      "kind": "modified copies; formerly refused before native evidence",
+      "final_rows": [
+        "chr1\t451\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+        "chr1\t701\t.\tT\tA\t990.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:999,0,999\t0/0:24,0:24:72:0,72,1074",
+        "chr1\t951\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+        "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+        "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=27.24;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+      ]
+    },
+    {
+      "case": "distinct-high",
+      "kind": "modified copies; formerly refused before native evidence",
+      "final_rows": [
+        "chr1\t451\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+        "chr1\t701\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+        "chr1\t951\t.\tT\tC,A\t1982.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:999,1000,2000,0,1000,999\t0/1:12,12,0:24:99:999,0,999,1000,1000,2000",
+        "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+        "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=27.24;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+      ]
     }
   ],
   "scope": "Full intermediate/final rows exact; 3..5 native sites; unchanged producer inputs; empty Rust runtime PATH; header provenance differs"

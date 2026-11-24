@@ -1,4 +1,4 @@
-//! Bounded mixed-SNP native pipeline, sharing QD state only across supported biallelic sites.
+//! Bounded mixed-SNP native pipeline, sharing QD state across supported native site shapes.
 #[allow(dead_code)]
 #[path = "../native-gvcf-oracle/distinct_joint.rs"]
 mod distinct;
@@ -52,8 +52,8 @@ fn joint_many(merged: &str) -> Result<String, Box<dyn std::error::Error>> {
             .count()
             == 3
         {
-            // Distinct-ALT high QD remains rejected; ordinary or no-call sites consume no RNG.
-            distinct::joint(&one)?
+            // No-call returns before adjustment; ordinary sites do not advance the stream.
+            distinct::joint_with_qd_stream(&one, &mut state)?
         } else {
             joint::joint_mode(&one, true, Some(&mut state))?
         };

@@ -215,9 +215,6 @@ pub(crate) fn joint_mode(
         });
         let qd = if let Some(state) = state {
             let raw = depth_annotations::raw_qd(q.qual, &samples)?;
-            if raw >= 35.0 && f[8] != "GT:AD:DP:GQ:PL:SB" {
-                return Err("high-QD single-contributor sites remain unverified".into());
-            }
             depth_annotations::decimal_two(state.adjust(raw)?)?
         } else {
             depth_annotations::qd(q.qual, &samples)?

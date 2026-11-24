@@ -20,6 +20,16 @@ fn csv<T: ToString>(v: &[T]) -> String {
         .join(",")
 }
 pub fn joint(merged: &str) -> Result<String> {
+    joint_mode(merged, None)
+}
+/// Explicit multi-site entry only; all retained ALT sites share the invocation's QD state.
+pub fn joint_with_qd_stream(
+    merged: &str,
+    state: &mut crate::joint::qd_rng::QdStream,
+) -> Result<String> {
+    joint_mode(merged, Some(state))
+}
+fn joint_mode(merged: &str, state: Option<&mut crate::joint::qd_rng::QdStream>) -> Result<String> {
     let header = merged
         .lines()
         .find(|l| l.starts_with("#CHROM\t"))
@@ -165,20 +175,24 @@ pub fn joint(merged: &str) -> Result<String> {
     info.insert("FS".into(), fs);
     info.insert("SOR".into(), sor);
     info.insert("ExcessHet".into(), excess_het(&best_pl)?);
-    info.insert(
-        "QD".into(),
-        depth::qd(
-            call.qual,
-            &std::array::from_fn(|i| depth::Sample {
-                gt: if call.samples[i].gt == [0, 0] {
-                    "0/0"
-                } else {
-                    "0/1"
-                },
-                ad: qd_ad[i],
-            }),
-        )?,
-    );
+    let samples = std::array::from_fn(|i| depth::Sample {
+        gt: if call.samples[i].gt == [0, 0] {
+            "0/0"
+        } else {
+            "0/1"
+        },
+        ad: qd_ad[i],
+    });
+    let qd = if let Some(state) = state {
+        let raw = depth::raw_qd(call.qual, &samples)?;
+        if trimmed && raw >= 35.0 {
+            return Err("high-QD trimmed distinct ALT remains unverified".into());
+        }
+        depth::decimal_two(state.adjust(raw)?)?
+    } else {
+        depth::qd(call.qual, &samples)?
+    };
+    info.insert("QD".into(), qd);
     info.insert("MQ".into(), mq);
     info.extend(ranks);
     let mut output = output_header(merged, header)?;

@@ -1,3 +1,11 @@
+# Native high-QD single-contributor and different-ALT integration — 2026-11-24
+
+The existing `native_many_joint_dev` now accepts verified high-QD single-contributor sites and high-QD distinct-ALT sites when both real ALTs are retained. Two untouched original synthetic HaplotypeCaller producer pairs, both input orders, match all 178/177 intermediate rows and four final rows. Native ordinary and no-call sites do not advance the shared Gaussian stream; the three high shapes consume 25.36, 28.73, 30.97 in genomic order. Original GenotypeGVCFs also reads the Rust intermediates with identical final data rows.
+
+[Contract and reproduction](../native-gvcf-oracle/HIGHQD-SHAPES.md), [native evidence](../native-gvcf-oracle/high-shapes-verification.json). Sixteen new rejection/output-protection checks pass. The existing multi-site suite passes ten native comparisons, two formerly refused diagnostics now compared against original full output, and 43 remaining refusals; eight state diagnostics pass. Old standalone high-QD/distinct-ALT paths retain prior gates.334 Rust tests pass, six existing ignored; Clippy and all selected original-command regressions pass.
+
+High QD after trimming one real ALT remains rejected. All site/sample/reference/resource limits, no-overwrite and no-partial-output protection remain. The long-stream29 one-ULP raw differences remain disclosed despite13778 formatted exact events; no bit-exact or full-GATK compatibility claim. No main CLI registration, new dependency or source-license change. Historical milestones below retain their original admission scopes.
+
 # Native mixed multi-SNP development entry — 2026-11-24
 
 New `native_many_joint_dev` composes strict native merge and Rust joint inference across up to five separated SNP sites, with single contributors, same-ALT dual contributors and different-ALT contributors. Ten whole-command native comparisons (untouched original HaplotypeCaller gVCFs, three/four/five sites, both input orders) match every intermediate and final data row. Original GenotypeGVCFs also reads each Rust intermediate with identical final rows. Five native high-QD sites consume one shared stream: 25.36, 28.73, 30.97, 27.24, 28.20.
