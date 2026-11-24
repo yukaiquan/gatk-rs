@@ -1,3 +1,9 @@
+# Native different-ALT merge entry — 2026-11-24
+
+New isolated `native_distinct_merge_dev` merges two untouched synthetic producer gVCFs with different ALTs at one shared SNP. Both input orders match all40 original intermediate rows and downstream original GenotypeGVCFs final rows. An independent equal-start diagnostic matches22 rows in both orders while correctly changing ALT/AD/PL ordering. Existing Rust joint still refuses different ALT; no full Rust multiallelic final-output claim or main CLI release.
+
+[Contract, exact evidence and remaining work](../native-gvcf-oracle/DISTINCT-MERGE.md), [results](../native-gvcf-oracle/distinct-merge-verification.json). Old paths and output protection pass;296 Cargo tests pass, six existing ignored. Historical entries below retain their original scope.
+
 # Automatic ALT-retention bridge — 2026-11-24
 
 The isolated four-allele model now automatically selects real ALTs at pinned confidence30 and feeds the retained-genotype projection.120 full-original-command diagnostic cases match retention, QUAL, MLEAC and sample fields, covering trim/full retention and both ALT orders. Two native baselines match core fields; original dual-order full rows are separately revalidated. Native different-ALT runtime remains closed pending independent merge ordering and multiallelic final annotations; no Rust full-row claim.

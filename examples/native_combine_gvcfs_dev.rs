@@ -14,6 +14,8 @@ use std::{
     fs,
     path::Path,
 };
+#[path = "../native-gvcf-oracle/allele_remap.rs"]
+mod allele_remap;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 struct Snp {
     pos: u32,
@@ -194,6 +196,12 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
     Ok(records)
 }
 pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_mode(reference, a, b, false)
+}
+pub fn merge_distinct(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_mode(reference, a, b, true)
+}
+fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool) -> Result<String> {
     let (name, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
     let contig = name.strip_prefix('>').ok_or("FASTA name")?;
     if contig.is_empty()
@@ -212,6 +220,7 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
         schema::validate(a, contig, bases.len())?,
         schema::validate(b, contig, bases.len())?,
     ];
+    let first_input_sample = headers[0].sample;
     headers.sort_by_key(|h| h.sample);
     if headers[0].sample == headers[1].sample {
         return Err("duplicate samples".into());
@@ -240,6 +249,7 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
     for snp in snps {
         if let Some(alt) = sites.insert(snp.pos, snp.alt.as_str())
             && alt != snp.alt
+            && !distinct
         {
             return Err("different ALT at shared SNP unsupported".into());
         }
@@ -250,6 +260,54 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
         || positions.windows(2).any(|p| p[1] - p[0] < 250)
     {
         return Err("one or two separated SNP sites required (minimum distance 250)".into());
+    }
+    let mut distinct_order = None;
+    if distinct {
+        let variants: Vec<_> = tracks
+            .iter()
+            .flat_map(|t| t.iter())
+            .filter_map(|r| {
+                if let Record::Snp(s) = r {
+                    Some(s)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        if positions.len() != 1 || variants.len() != 2 || variants[0].alt == variants[1].alt {
+            return Err("distinct mode requires one shared site and two different SNP ALTs".into());
+        }
+        // Two-source HTSJDK priority queue: after polling, equal starts keep the other source first.
+        let mut cursors = [0_usize; 2];
+        let mut next = usize::from(headers[1].sample == first_input_sample);
+        let mut arrival = Vec::new();
+        while cursors[0] < tracks[0].len() || cursors[1] < tracks[1].len() {
+            let other = 1 - next;
+            if cursors[next] >= tracks[next].len()
+                || (cursors[other] < tracks[other].len()
+                    && tracks[other][cursors[other]].start() < tracks[next][cursors[next]].start())
+            {
+                next = other;
+            }
+            let chosen = next;
+            let r = &tracks[chosen][cursors[chosen]];
+            if let Record::Snp(s) = r {
+                arrival.push(s.alt.as_bytes()[0]);
+            }
+            cursors[chosen] += 1;
+            let other = 1 - chosen;
+            next = if cursors[other] < tracks[other].len()
+                && (cursors[chosen] >= tracks[chosen].len()
+                    || tracks[other][cursors[other]].start()
+                        <= tracks[chosen][cursors[chosen]].start())
+            {
+                other
+            } else {
+                chosen
+            };
+        }
+        // CombineGVCFs closes pending contexts in reverse arrival order.
+        distinct_order = Some([arrival[1], arrival[0]]);
     }
     let mut output = String::new();
     for line in &headers[0].raw {
@@ -318,10 +376,21 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
                     }
                 }
                 Record::Snp(s) => {
-                    if all_snp {
-                        format!("./.:{}:{}:{}:{}:{}", s.ad, s.dp, s.gq, s.pl, s.sb)
+                    let (ad, pl) = if let Some(order) = distinct_order {
+                        let ad = vector(&s.ad, 3)?.try_into().map_err(|_| "AD cardinality")?;
+                        let pl = vector(&s.pl, 6)?.try_into().map_err(|_| "PL cardinality")?;
+                        let (ad, pl) = allele_remap::remap(s.alt.as_bytes()[0], order, ad, pl)?;
+                        (
+                            ad.iter().map(u32::to_string).collect::<Vec<_>>().join(","),
+                            pl.iter().map(u32::to_string).collect::<Vec<_>>().join(","),
+                        )
                     } else {
-                        format!("./.:{}:{}:{}:.:{}:{}", s.ad, s.dp, s.gq, s.pl, s.sb)
+                        (s.ad.clone(), s.pl.clone())
+                    };
+                    if all_snp {
+                        format!("./.:{}:{}:{}:{}:{}", ad, s.dp, s.gq, pl, s.sb)
+                    } else {
+                        format!("./.:{}:{}:{}:.:{}:{}", ad, s.dp, s.gq, pl, s.sb)
                     }
                 }
             });
@@ -371,7 +440,11 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
                 .sum();
             info.insert("DP".into(), depth.to_string());
             (
-                format!("{},<NON_REF>", s.alt),
+                if let Some(order) = distinct_order {
+                    format!("{},{},<NON_REF>", order[0] as char, order[1] as char)
+                } else {
+                    format!("{},<NON_REF>", s.alt)
+                },
                 info.iter()
                     .map(|(k, v)| format!("{k}={v}"))
                     .collect::<Vec<_>>()
@@ -402,7 +475,7 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
     }
     Ok(output)
 }
-fn run() -> Result<()> {
+pub fn run_mode(distinct: bool) -> Result<()> {
     let args = std::env::args_os().skip(1).collect::<Vec<_>>();
     let [r, a, b, o] = args.as_slice() else {
         return Err("usage: native_combine_gvcfs_dev REF.fa A.g.vcf B.g.vcf NEW.g.vcf".into());
@@ -427,16 +500,17 @@ fn run() -> Result<()> {
             Err(e) => return Err(e.into()),
         }
     }
-    let text = merge(
+    let text = merge_mode(
         &bounded::read_small(Path::new(r))?,
         &bounded::read_small(Path::new(a))?,
         &bounded::read_small(Path::new(b))?,
+        distinct,
     )?;
     write_new_file(dest, text.as_bytes())?;
     Ok(())
 }
 fn main() {
-    if let Err(e) = run() {
+    if let Err(e) = run_mode(false) {
         eprintln!("native_combine_gvcfs_dev: {e}");
         std::process::exit(2);
     }
