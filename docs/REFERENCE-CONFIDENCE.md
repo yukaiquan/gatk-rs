@@ -2,6 +2,8 @@
 
 From private main `ff03e22`, `gatk_rust::reference_confidence` implements reusable Rust reference-only per-position likelihoods and default GQ-band aggregation. It addresses part of the measured [caller-to-joint gap](CALLER-JOINT-BOUNDARY.md). **The caller still does not emit gVCF, and the complete BAM→gVCF→joint workflow remains closed.**
 
+The subsequent [native BAM adapter](REFERENCE-ONLY-BAM.md) now feeds this API in a separate strict reference-only entry. Ordinary variant calling and full gVCF composition remain unchanged.
+
 ## API and input contract
 
 `reference_sites(reference, reads, start, end)` takes an ACGT reference context, prepared exact-reference `ReferenceRead` values (zero-based start, bases and qualities), and an inclusive one-based request. It returns DP, indel-informative depth (capped40), three diploid PL values and uncapped GQ for every requested base. `reference_blocks(sites)` groups contiguous sites using the default bands, with componentwise minimum PL, recomputed/capped GQ, rounded median DP and minimum DP. Gaps start new blocks. No BAM parsing or output format is hidden inside these APIs.

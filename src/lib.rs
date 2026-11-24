@@ -34,3 +34,4 @@ pub mod bounded_caller;
 
 pub mod bounded_annotations;
 pub mod reference_confidence;
+pub mod reference_confidence_bam;

@@ -1,5 +1,7 @@
 # gatk-rust
 
+A new [reference-only BAM developer entry](docs/REFERENCE-ONLY-BAM.md) reads native BAM/FASTA and writes verified per-base or reference-block records. It rejects every reference mismatch; variant gVCFs and the complete caller-to-joint pipeline remain unavailable.
+
 The [caller-to-joint boundary audit](docs/CALLER-JOINT-BOUNDARY.md) reproduces why the current Rust BAM caller cannot yet supply gVCFs to `joint-mixed`: reference-confidence gVCF emission is not integrated. A new [bounded reference-confidence library](docs/REFERENCE-CONFIDENCE.md) now verifies prepared reference-only likelihoods and blocks, but does not yet supply caller gVCFs. Ordinary VCF output must not be renamed or substituted for gVCF.
 
 For three to five native gVCFs with one to five separated SNPs, the existing [cohort multi-site developer command](native-gvcf-oracle/COHORT-MIXED.md) now offers `joint-mixed`: one invocation handles single-ALT, two-ALT full-retention and single-retained-ALT sites, with strict limits and all-or-nothing output.

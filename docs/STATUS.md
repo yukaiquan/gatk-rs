@@ -1,3 +1,9 @@
+# Native BAM reference-only confidence entry — 2026-11-24
+
+From private main `5462e1f`, `reference_confidence_bam::call` now connects the existing native BAM/FASTA readers to the verified reference-confidence module. Isolated `reference_only_bam_dev bp|blocks` outputs per-base or block records after complete full-file validation. Empty evidence is supported; mismatches anywhere in any read, including outside the request, reject. No filtering/downsampling or variant NON_REF inference is substituted. Ordinary caller/main CLI and existing BAI/CSI paths remain unchanged.
+
+[Runnable contract](REFERENCE-ONLY-BAM.md), [complete native evidence](reference-only-bam-results.json).12 same-BAM/FASTA scenarios ×2 original modes match all5128 data rows, with independent VCF decoding and empty-PATH Rust execution.74 protection/refusal checks cover original-confirmed SNP and last-read/out-of-request ALT, unsupported records, downsampling limits, malformed input and output preservation. Original SNP gVCF values identify the still-missing variant stage; no complete Rust joint pipeline is claimed.470 all-target tests pass, six ignored; strict Clippy/fmt pass. Existing ordinary caller three-sample regression passes6 field comparisons/24 protections. Sources/licenses retained, no new dependency or other repository changed. Historical scopes follow.
+
 # Reference-only confidence and GQ blocks — 2026-11-24
 
 From private main `ff03e22`, reusable `reference_confidence` Rust APIs now calculate reference-only likelihoods and aggregate default GQ blocks from bounded prepared exact-reference reads. Existing SNP arithmetic is reused; sequence-dependent indel informativeness, weaker-model selection, PL/GQ and DP/MIN_DP/median aggregation are implemented. No caller/gVCF entry is opened and no existing admission is relaxed.

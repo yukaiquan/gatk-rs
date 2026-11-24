@@ -2,7 +2,7 @@
 
 Based on private main `49b6cc3`. **A pure Rust BAM-to-joint-VCF pipeline is not available.** This milestone adds a reproducible same-input regression, not a new output mode or a relaxation of either entry's checks.
 
-The subsequent [reference-confidence module](REFERENCE-CONFIDENCE.md) now verifies prepared reference-only likelihoods and block aggregation. The historical boundary audit below still applies to the existing caller and merger entries: no gVCF producer has been integrated.
+The subsequent [reference-confidence module](REFERENCE-CONFIDENCE.md) now verifies prepared reference-only likelihoods and block aggregation. The historical boundary audit below still applies to the existing caller and merger entries: the ordinary variant caller still has no gVCF producer. A separate [reference-only BAM entry](REFERENCE-ONLY-BAM.md) now exists, but rejects variant evidence.
 
 ## Run the audit
 
