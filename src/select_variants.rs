@@ -16,6 +16,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut ignore_non_ref = None;
     let mut selected_samples = HashSet::new();
     let (mut keep_ac, mut keep_dp) = (None, None);
+    let mut remove_unused = None;
     let (mut min_indel, mut max_indel) = (None, None);
     let (mut keep_ids, mut remove_ids) = (
         crate::id_selection::IdSet::default(),
@@ -45,6 +46,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--sample-name"
                 | "--keep-original-ac"
                 | "--keep-original-dp"
+                | "--remove-unused-alternates"
                 | "--restrict-alleles-to"
                 | "--min-indel-size"
                 | "--max-indel-size"
@@ -65,6 +67,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--ignore-non-ref-in-types"
                 | "--keep-original-ac"
                 | "--keep-original-dp"
+                | "--remove-unused-alternates"
         ) && args.get(i).is_none_or(|v| v.starts_with('-'))
         {
             "true"
@@ -138,6 +141,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     "--ignore-non-ref-in-types" => &mut ignore_non_ref,
                     "--keep-original-ac" => &mut keep_ac,
                     "--keep-original-dp" => &mut keep_dp,
+                    "--remove-unused-alternates" => &mut remove_unused,
                     "--add-output-vcf-command-line" => &mut provenance,
                     _ => &mut index,
                 };
@@ -152,9 +156,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "--exclude-non-variants currently requires --sites-only-vcf-output true; genotype re-encoding is unsupported",
         ));
     }
-    if selected_samples.is_empty() && (keep_ac.is_some() || keep_dp.is_some()) {
+    if selected_samples.is_empty()
+        && (keep_ac.is_some() || keep_dp.is_some() || remove_unused.is_some())
+    {
         return Err(Failure::cli(
-            "original-count flags require -sn in this slice",
+            "original-count and remove-unused flags require -sn in this slice",
         ));
     }
     if !selected_samples.is_empty() && (sites_only.unwrap_or(false) || nonvariants.unwrap_or(false))
@@ -168,6 +174,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             selected_samples,
             keep_ac.unwrap_or(false),
             keep_dp.unwrap_or(false),
+            remove_unused.unwrap_or(false),
         )
     });
     // The pinned engine installs no type predicate when the final set is empty.

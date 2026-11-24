@@ -1,3 +1,7 @@
+# SelectVariants bounded unused-ALT removal — 2026-11-24
+
+From private main `0065430`, `--remove-unused-alternates` projects GT/AD/PL and counts for fully called selected genotypes without FT, including REF-only records and original-count projection. [Command and exact boundaries](SELECT-SUBSET-REMOVE-ALT.md).30 CLI comparisons match261 complete rows and full headers;22 guards pass. All prior retained-ALT/FT/cohort/filter regressions and487 Rust tests pass (six ignored), strict Clippy/fmt pass. Default false unchanged; selected partial/no-call GT and FT combinations refuse. Pending BAM/joint integrations untouched. Historical milestones follow.
+
 # SelectVariants biallelic FORMAT/FT — 2026-11-24
 
 From private main `dd6778c`, FORMAT/FT now preserves filtered genotypes but excludes them from count/depth recomputation. [Three-row witness and header rules](SELECT-SUBSET-FT.md).27 CLI comparisons match270 complete rows and full headers;26 new guards pass. DP5/99/0, FT omission/PASS and no-call behavior are confirmed. Existing single/two-ALT,128-sample and filter regressions pass;487 Rust tests pass (six ignored), strict Clippy/fmt pass. Multiallelic FT, no-call conversion and ALT removal remain refused. Pending BAM/joint integrations unchanged. Historical milestones follow.

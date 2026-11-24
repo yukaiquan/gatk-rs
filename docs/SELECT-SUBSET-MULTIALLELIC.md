@@ -1,5 +1,7 @@
 # SelectVariants: retain both ALT alleles during sample selection
 
+Current removal extension: [fully called selected GT without FT](SELECT-SUBSET-REMOVE-ALT.md) is now supported. The historical removal diagnostics below still contain partial/no-call selected GT and remain outside that new scope.
+
 Separate current extension: [biallelic FORMAT/FT](SELECT-SUBSET-FT.md). Two-ALT records with FT remain refused; this retained-two-ALT path is unchanged.
 
 Baseline private main `16543fc`. The existing formal sample-selection path now accepts SNP records with one or two distinct single-base A/C/G/T ALT alleles, keeping every original ALT. Two-ALT records require Number=A INFO arrays of length2, AD length3 and diploid PL length6. The 2–128 input-sample, proper-subset, known-field and plain-VCF bounds remain.

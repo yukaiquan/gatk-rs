@@ -769,3 +769,7 @@ The existing2–128-sample proper-subset path accepts ordinary SNPs with one or 
 ## Biallelic sample-subset FORMAT/FT
 
 FT is supported on biallelic records: filtered genotypes remain in output but are excluded from AC/AN/AF/DP; eligible missing/zero depth and conditional FT/PASS output match original. Number=1 header repair and standard Number=. preservation are independently verified.27 full CLI comparisons/270 rows and26 guards pass. Multiallelic FT and optional no-call/ALT transformations still reject. [Evidence](SELECT-SUBSET-FT.md).
+
+## Bounded unused-ALT removal
+
+`--remove-unused-alternates [true|false]` now supports fully called selected GT, without FT, in existing one/two-ALT SNP subsets. GT/AD/PL and original counts project correctly, including PL normalization/GQ semantics and REF-only records.30 complete CLI comparisons/261 rows and22 guards pass. Partial/no-call selected GT and FT combinations remain rejected; default false retains existing behavior. [Evidence](SELECT-SUBSET-REMOVE-ALT.md).
