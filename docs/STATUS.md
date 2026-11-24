@@ -1,3 +1,9 @@
+# Different-ALT native diagnostic milestone — 2026-11-24
+
+Two unmodified original HaplotypeCaller gVCF pairs now provide a reproducible different-ALT oracle:40 merged rows and one multiallelic final row per pair, both input orders. An isolated Rust AD/PL remapper matches eight original sample/order projections. Native merge/joint still refuse this shape: current AF model supports only three alleles/six genotypes and scalar MLEAC; the observed intermediate requires four alleles/ten genotypes and per-ALT inference. No false multiallelic output or admission expansion.
+
+[Measured blocker and minimal next path](../native-gvcf-oracle/DISTINCT-ALT.md), [complete original row evidence](../native-gvcf-oracle/distinct-alt-verification.json). Supported two-site regression remains passing. Historical entries retain their scope.
+
 # Native two-site SNP milestone — 2026-11-24
 
 Native developer merge/joint now supports two separated SNP loci, each with one or two same-ALT contributors. Two unmodified synthetic producer pairs match all78 intermediate records and both final SNP rows, both sample orders, and original joint genotyping of Rust merged output. Site-specific AC/ExcessHet/QUAL/strand values remain isolated. Late high-QD refusal publishes no partial VCF. Scope remains two samples, at most two SNP sites separated by at least250 bp; no general/main CLI release.

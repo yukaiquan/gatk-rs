@@ -190,3 +190,5 @@ Native final INFO milestone: independently authored bounded RankSum serializatio
 Native two-contributor milestone: original project glue and synthetic tests extend the bounded same-ALT SNP path using pinned GATK4.7.0.0 ReferenceConfidenceVariantContextMerger and Utils.getMedianValue behavior (Apache-2.0). Prior annotation/HTSJDK notices remain. Source and evidence links are in native-gvcf-oracle/TWO-CONTRIBUTORS.md; no upstream implementation or new dependency is redistributed.
 
 Native two-site milestone adds original bounded orchestration and synthetic validation using the existing licensed merge/annotation components. Pinned source and license records remain; see native-gvcf-oracle/MULTI-SNP.md. No new runtime dependency, upstream implementation or real biological dataset is redistributed.
+
+Different-ALT diagnostic milestone: original isolated Rust AD/PL remapping and synthetic oracle harnesses target pinned GATK4.7.0.0 merger semantics (Apache-2.0). Sources, limits and evidence are recorded in native-gvcf-oracle/DISTINCT-ALT.md. Existing notices remain; no runtime admission, new dependency, upstream implementation or real biological dataset is added.
