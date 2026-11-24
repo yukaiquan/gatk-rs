@@ -33,3 +33,7 @@ The prior discrepancy came from preserving incoming metadata order and appending
 [Recorded results](vcf-workflow-results.json): three metadata orderings × plain/BGZF input × three interval/filter profiles. The comparison uses **entire decompressed VCF bytes in their actual order**, not sorted metadata lists, and complete final TSV bytes. Input sample order z/a/m and reversed selection-argument order exercise output sample sorting. The overlapping interval profile checks deduplication. Plain-input indexing in the audit uses the original (native Tribble creation is unsupported); processing and all output indexing in the Rust chain are native.
 
 Six failure cases cover a late malformed record, validation-stage unused ALT, existing result directory, unknown sample, out-of-bounds interval and missing compressed index. They verify unchanged pre-existing files, no result directory for fresh failures and no staging leftovers. This is finite tested coverage, not unrestricted VCF compatibility. [Regression summary](vcf-workflow-regression.json) records existing subset, interval, table and Rust checks. NOTICE retains upstream attribution; no new dependency, real biological data, pending BAM/joint entry or other project changes.
+
+## Native alternative
+
+[ RustVcfWorkflow ](NATIVE-VCF-WORKFLOW.md) provides a single native command using the same implementations. This Python entry remains independently supported; diagnostics and stage timeout behavior differ.

@@ -293,6 +293,12 @@ fn unchanged_source(input: &Path, raw: &[u8]) -> Result<(), Failure> {
     Ok(())
 }
 pub fn run(args: &[String]) -> Result<(), Failure> {
+    run_impl(args, true)
+}
+pub fn run_quiet(args: &[String]) -> Result<(), Failure> {
+    run_impl(args, false)
+}
+fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
     let (mut input, mut output) = (None, None);
     let mut i = 0;
     while i < args.len() {
@@ -362,7 +368,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             .map_err(|e| Failure::from(e.to_string()))?
             .join(output)
     };
-    println!("Tool returned:\n{}", display.display());
+    if report {
+        println!("Tool returned:\n{}", display.display());
+    }
     Ok(())
 }
 

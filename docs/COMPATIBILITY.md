@@ -802,3 +802,7 @@ Local BED3–6 and bounded interval_list work with -L/-XL coordinate subtraction
 ## Ordered local VCF workflow — 2026-11-24
 
 SelectVariants sample-subset and interval paths now sort metadata using Java UTF-16 text order, preserving contig declaration order. Other site-only selection paths are unchanged. [VCF-WORKFLOW.md](VCF-WORKFLOW.md) records exact full ordered VCF and final TSV checks, superseding the metadata-order difference in the preceding table workflow fixture. This does not assert arbitrary header normalization, duplicate-definition reconciliation or untested writer options.
+
+## Rust-only workflow extension
+
+`RustVcfWorkflow` directly composes the bounded VCF select/index/validate/table implementations, with Linux no-replace directory publication. It is not an additional upstream tool covered by the inventory. See [contract and original comparisons](NATIVE-VCF-WORKFLOW.md).

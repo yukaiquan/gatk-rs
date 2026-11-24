@@ -1,5 +1,7 @@
 # gatk-rust
 
+Native single-command VCF workflow: [RustVcfWorkflow](docs/NATIVE-VCF-WORKFLOW.md), with no Python/Java runtime requirement.
+
 Run the local select → validate → table workflow with staged, no-overwrite directory publication: [workflow commands and exact comparison evidence](docs/VCF-WORKFLOW.md). Sample/interval selection now orders metadata like the pinned original while preserving contig order.
 
 VariantsToTable now exports per-ALT reference/alternate depth pairs with `-ASGF AD -SMA`: [TSV examples and select → validate → export workflow](docs/TABLE-ALLELE-DEPTH.md).

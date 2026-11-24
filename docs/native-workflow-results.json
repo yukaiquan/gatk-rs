@@ -1,0 +1,224 @@
+{
+  "baseline_jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "mixed.vcf-overlap",
+      "input_sha256": "42711c2c3bb00ad6ec2e5c8c1a4ccd80c3e46bed5763d23c3eefb1eabe81a067",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "mixed.vcf-multi",
+      "input_sha256": "42711c2c3bb00ad6ec2e5c8c1a4ccd80c3e46bed5763d23c3eefb1eabe81a067",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "mixed.vcf-whole",
+      "input_sha256": "42711c2c3bb00ad6ec2e5c8c1a4ccd80c3e46bed5763d23c3eefb1eabe81a067",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "mixed.vcf.gz-overlap",
+      "input_sha256": "f91537c8d4b59e0e7245dbadcac42d6615b951863ae9a384db35b3d0c56dbcb4",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "mixed.vcf.gz-multi",
+      "input_sha256": "f91537c8d4b59e0e7245dbadcac42d6615b951863ae9a384db35b3d0c56dbcb4",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "mixed.vcf.gz-whole",
+      "input_sha256": "f91537c8d4b59e0e7245dbadcac42d6615b951863ae9a384db35b3d0c56dbcb4",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "reversed.vcf-overlap",
+      "input_sha256": "dfe897c5a0201f2cb5fd61e08091299d163dc33263082f80b985bc7e4e5207e5",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "reversed.vcf-multi",
+      "input_sha256": "dfe897c5a0201f2cb5fd61e08091299d163dc33263082f80b985bc7e4e5207e5",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "reversed.vcf-whole",
+      "input_sha256": "dfe897c5a0201f2cb5fd61e08091299d163dc33263082f80b985bc7e4e5207e5",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "reversed.vcf.gz-overlap",
+      "input_sha256": "d32544bf93053d65685efc15be90c4f1bbaf90bbb2b887354e6f8b5c11a03087",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "reversed.vcf.gz-multi",
+      "input_sha256": "d32544bf93053d65685efc15be90c4f1bbaf90bbb2b887354e6f8b5c11a03087",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "reversed.vcf.gz-whole",
+      "input_sha256": "d32544bf93053d65685efc15be90c4f1bbaf90bbb2b887354e6f8b5c11a03087",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "grouped.vcf-overlap",
+      "input_sha256": "c0e8f9d815a216cc08f50cc549fa27d1cf61ffceea023648666b740ed8b7d8a9",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "grouped.vcf-multi",
+      "input_sha256": "c0e8f9d815a216cc08f50cc549fa27d1cf61ffceea023648666b740ed8b7d8a9",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "grouped.vcf-whole",
+      "input_sha256": "c0e8f9d815a216cc08f50cc549fa27d1cf61ffceea023648666b740ed8b7d8a9",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "grouped.vcf.gz-overlap",
+      "input_sha256": "8864b8b57188dd8498ae308917b1d1162eeb18523ab4a06020623d3784a3dac7",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "grouped.vcf.gz-multi",
+      "input_sha256": "8864b8b57188dd8498ae308917b1d1162eeb18523ab4a06020623d3784a3dac7",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    },
+    {
+      "case": "grouped.vcf.gz-whole",
+      "input_sha256": "8864b8b57188dd8498ae308917b1d1162eeb18523ab4a06020623d3784a3dac7",
+      "native_python_products_identical": true,
+      "ordered_original_vcf_and_tsv_match": true
+    }
+  ],
+  "optional_reference_ids_script_original_pass": true,
+  "guards": [
+    {
+      "case": "bad-late-record",
+      "exit": 2,
+      "cleanup": true
+    },
+    {
+      "case": "validation-unused-alt",
+      "exit": 2,
+      "cleanup": true
+    },
+    {
+      "case": "preexisting-directory",
+      "exit": 2,
+      "cleanup": true
+    },
+    {
+      "case": "missing-sample",
+      "exit": 2,
+      "cleanup": true
+    },
+    {
+      "case": "bad-interval",
+      "exit": 2,
+      "cleanup": true
+    },
+    {
+      "case": "missing-index",
+      "exit": 2,
+      "cleanup": true
+    },
+    {
+      "case": "file-destination",
+      "exit": 2,
+      "cleanup": true
+    },
+    {
+      "case": "dangling-symlink",
+      "exit": 2,
+      "cleanup": true
+    },
+    {
+      "case": "unknown-option",
+      "exit": 1,
+      "cleanup": true
+    },
+    {
+      "case": "missing-parent",
+      "exit": 2,
+      "cleanup": true
+    }
+  ],
+  "races": [
+    {
+      "case": 0,
+      "one_winner": true,
+      "complete_result": true,
+      "loser_clean": true,
+      "retry_preserved": true
+    },
+    {
+      "case": 1,
+      "one_winner": true,
+      "complete_result": true,
+      "loser_clean": true,
+      "retry_preserved": true
+    },
+    {
+      "case": 2,
+      "one_winner": true,
+      "complete_result": true,
+      "loser_clean": true,
+      "retry_preserved": true
+    },
+    {
+      "case": 3,
+      "one_winner": true,
+      "complete_result": true,
+      "loser_clean": true,
+      "retry_preserved": true
+    },
+    {
+      "case": 4,
+      "one_winner": true,
+      "complete_result": true,
+      "loser_clean": true,
+      "retry_preserved": true
+    },
+    {
+      "case": 5,
+      "one_winner": true,
+      "complete_result": true,
+      "loser_clean": true,
+      "retry_preserved": true
+    },
+    {
+      "case": 6,
+      "one_winner": true,
+      "complete_result": true,
+      "loser_clean": true,
+      "retry_preserved": true
+    },
+    {
+      "case": 7,
+      "one_winner": true,
+      "complete_result": true,
+      "loser_clean": true,
+      "retry_preserved": true
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "baseline_remote": "bc1269d557a5e0aff12ddef487f4857edf12ca1c",
+  "rust_tests_passed": 488,
+  "rust_tests_ignored": 6,
+  "fmt": "pass",
+  "clippy_all_targets_deny_warnings": "pass",
+  "fresh_original_chains": 18,
+  "fresh_original_guards": 6,
+  "native_script_original_chains": 18,
+  "optional_ref_ids": true,
+  "native_guards": 10,
+  "native_concurrent_cli_races": 8,
+  "runtime_PATH": "empty",
+  "no_new_dependencies": true
+}
