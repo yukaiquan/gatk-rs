@@ -33,5 +33,6 @@ use format_error::Failure;
 pub mod bounded_caller;
 
 pub mod bounded_annotations;
+pub mod nonref_likelihoods;
 pub mod reference_confidence;
 pub mod reference_confidence_bam;

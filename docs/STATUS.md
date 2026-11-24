@@ -1,3 +1,9 @@
+# Isolated SNP NON_REF likelihood stage — 2026-11-24
+
+From private main `2f877ee`, reusable `nonref_likelihoods` computes two-real-allele NON_REF evidence and six diploid PLs with genotype/GQ/AD. An optional evidence interface shares the ordinary caller implementation; normal serialization and reference-only entry remain unchanged. No variant gVCF writer or full joint pipeline is opened.
+
+[Scope and first missing fields](NONREF-LIKELIHOODS.md), [original API/native evidence](nonref-likelihoods-results.json), [regressions](nonref-likelihoods-regression.json).266 component cases match original per-read NON_REF/PL/GT/GQ/AD;8 untouched same-BAM original GVCFs match actual candidate POS/REF/ALT and six PL/GT/GQ/AD/DP, with asymmetric support, depth, MAPQ, strands and reference context variation. Original per-read HaplotypeCaller matrices are not captured: component and full-command field evidence are distinguished. QUAL/INFO/SB and neighboring variant-aware reference blocks remain the next gaps.472 tests pass, six ignored; strict Clippy/fmt pass.8 ordinary cases and24 reference-only outputs regress unchanged;28 regression guards plus4 main-audit invalid-input refusals pass. Sources and licensing retained, only gatk-rs changed. Historical scopes follow.
+
 # Native BAM reference-only confidence entry — 2026-11-24
 
 From private main `5462e1f`, `reference_confidence_bam::call` now connects the existing native BAM/FASTA readers to the verified reference-confidence module. Isolated `reference_only_bam_dev bp|blocks` outputs per-base or block records after complete full-file validation. Empty evidence is supported; mismatches anywhere in any read, including outside the request, reject. No filtering/downsampling or variant NON_REF inference is substituted. Ordinary caller/main CLI and existing BAI/CSI paths remain unchanged.

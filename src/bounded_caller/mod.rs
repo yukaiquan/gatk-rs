@@ -150,9 +150,31 @@ fn supported_base_qualities(qualities: &[u8], developer: bool) -> bool {
     low.is_empty() || (low.len() <= 5 && low[low.len() - 1] - low[0] + 1 == low.len())
 }
 
-/// Compute only. An error never publishes a VCF, trace, or temporary output.
-/// This bounded research API does not establish general HaplotypeCaller compatibility.
+/// Max-marginalized concrete-allele evidence from the validated caller.
+#[derive(Debug)]
+pub struct AlleleEvidence {
+    pub position: u32,
+    pub reference: Vec<u8>,
+    pub alternate: Vec<u8>,
+    pub matrix: [Vec<f64>; 2],
+}
+/// Diagnostic evidence from the same validated caller path; does not emit gVCF.
+pub fn call_with_allele_evidence(
+    config: &Config,
+) -> Result<(CallOutput, Vec<AlleleEvidence>), Box<dyn std::error::Error>> {
+    let mut evidence = Vec::new();
+    let output = call_impl(config, Some(&mut evidence))?;
+    Ok((output, evidence))
+}
+/// Compute only; errors publish no VCF, trace or temporary output.
+/// This research API does not establish general HaplotypeCaller compatibility.
 pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
+    call_impl(config, None)
+}
+fn call_impl(
+    config: &Config,
+    mut evidence: Option<&mut Vec<AlleleEvidence>>,
+) -> Result<CallOutput, Box<dyn std::error::Error>> {
     let allow_covered_reference = config.inactive == InactivePolicy::CoveredReference
         && matches!(
             config.evidence,
@@ -938,6 +960,14 @@ pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
         for g in calls {
             let e = &g.event;
             let a = annotate_biallelic(&g.likelihoods)?;
+            if let Some(ref mut sink) = evidence {
+                sink.push(AlleleEvidence {
+                    position: e.start,
+                    reference: e.reference.clone(),
+                    alternate: e.alternate.clone(),
+                    matrix: g.likelihoods.allele_likelihoods.clone(),
+                });
+            }
             let ad = a.allele_depths.ok_or("no-call")?;
             if e.start < region.start
                 || e.end > region.end

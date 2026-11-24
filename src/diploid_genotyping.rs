@@ -12,7 +12,7 @@ pub struct DiploidLikelihoods {
     /// Original USE_PLS_TO_ASSIGN with a fresh no-call genotype lacking annotations.
     pub genotype: Option<[u8; 2]>,
 }
-fn approximate_sum(a: f64, b: f64) -> f64 {
+pub(crate) fn approximate_sum(a: f64, b: f64) -> f64 {
     let (lo, hi) = if a > b { (b, a) } else { (a, b) };
     if lo == f64::NEG_INFINITY {
         return hi;
