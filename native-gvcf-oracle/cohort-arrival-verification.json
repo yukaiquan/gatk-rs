@@ -1,0 +1,7 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": 1350,
+  "trace_sha256": "3498de3d0fed9ab75f2c0c580f29e6b20c0a966070950dbd3a7d112bb72c49fc",
+  "comparison": "exact full (source,record) sequence; random ties/exhaustion and all native source permutations",
+  "scope": "ordering component only, not all full merge permutations"
+}

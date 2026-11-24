@@ -5,6 +5,8 @@ mod block;
 #[allow(dead_code)]
 #[path = "combine_gvcfs_dev.rs"]
 mod bounded;
+#[path = "../native-gvcf-oracle/cohort_arrival.rs"]
+mod cohort_order;
 pub use bounded::read_small;
 #[path = "../native-gvcf-oracle/schema.rs"]
 mod schema;
@@ -269,6 +271,13 @@ pub fn merge_cohort_many(reference: &str, sources: &[&str]) -> Result<String> {
     }
     merge_inputs(reference, sources, false, true, Shape::Snp)
 }
+/// Three-to-five sources, one SNP, exactly two distinct-ALT heterozygous contributors.
+pub fn merge_cohort_distinct(reference: &str, sources: &[&str]) -> Result<String> {
+    if !(3..=5).contains(&sources.len()) {
+        return Err("distinct cohort requires three to five samples".into());
+    }
+    merge_inputs(reference, sources, true, false, Shape::Snp)
+}
 fn merge_inputs(
     reference: &str,
     sources: &[&str],
@@ -277,7 +286,7 @@ fn merge_inputs(
     shape: Shape,
 ) -> Result<String> {
     let cohort = (3..=5).contains(&sources.len());
-    if !(sources.len() == 2 || (cohort && !distinct && shape == Shape::Snp)) {
+    if !(sources.len() == 2 || (cohort && !(distinct && many) && shape == Shape::Snp)) {
         return Err("unsupported source count/profile".into());
     }
     let insertion = shape == Shape::Insertion;
@@ -301,6 +310,7 @@ fn merge_inputs(
         .iter()
         .map(|s| schema::validate(s, contig, bases.len()))
         .collect::<std::result::Result<Vec<_>, _>>()?;
+    let input_samples: Vec<_> = headers.iter().map(|h| h.sample).collect();
     let first_input_sample = headers[0].sample;
     headers.sort_by_key(|h| h.sample);
     if headers.windows(2).any(|w| w[0].sample == w[1].sample) {
@@ -419,34 +429,52 @@ fn merge_inputs(
         {
             return Err("distinct mode requires one shared site and two different SNP ALTs".into());
         }
-        // Two-source HTSJDK priority queue: after polling, equal starts keep the other source first.
-        let mut cursors = [0_usize; 2];
-        let mut next = usize::from(headers[1].sample == first_input_sample);
         let mut arrival: BTreeMap<u32, Vec<u8>> = BTreeMap::new();
-        while cursors[0] < tracks[0].len() || cursors[1] < tracks[1].len() {
-            let other = 1 - next;
-            if cursors[next] >= tracks[next].len()
-                || (cursors[other] < tracks[other].len()
-                    && tracks[other][cursors[other]].start() < tracks[next][cursors[next]].start())
-            {
-                next = other;
+        if cohort {
+            // Preserve equal-start Java queue behavior; do not sort ties by sample or ALT.
+            let input_order: Vec<_> = input_samples
+                .iter()
+                .map(|name| headers.iter().position(|h| &h.sample == name).unwrap())
+                .collect();
+            let starts: Vec<Vec<_>> = tracks
+                .iter()
+                .map(|t| t.iter().map(Record::start).collect())
+                .collect();
+            for (track, record) in cohort_order::cohort_arrival(&starts, &input_order) {
+                if let Record::Snp(s) = &tracks[track][record] {
+                    arrival.entry(s.pos).or_default().push(s.alt.as_bytes()[0]);
+                }
             }
-            let chosen = next;
-            let r = &tracks[chosen][cursors[chosen]];
-            if let Record::Snp(s) = r {
-                arrival.entry(s.pos).or_default().push(s.alt.as_bytes()[0]);
+        } else {
+            // Two-source HTSJDK priority queue: after polling, equal starts keep the other source first.
+            let mut cursors = [0_usize; 2];
+            let mut next = usize::from(headers[1].sample == first_input_sample);
+            while cursors[0] < tracks[0].len() || cursors[1] < tracks[1].len() {
+                let other = 1 - next;
+                if cursors[next] >= tracks[next].len()
+                    || (cursors[other] < tracks[other].len()
+                        && tracks[other][cursors[other]].start()
+                            < tracks[next][cursors[next]].start())
+                {
+                    next = other;
+                }
+                let chosen = next;
+                let r = &tracks[chosen][cursors[chosen]];
+                if let Record::Snp(s) = r {
+                    arrival.entry(s.pos).or_default().push(s.alt.as_bytes()[0]);
+                }
+                cursors[chosen] += 1;
+                let other = 1 - chosen;
+                next = if cursors[other] < tracks[other].len()
+                    && (cursors[chosen] >= tracks[chosen].len()
+                        || tracks[other][cursors[other]].start()
+                            <= tracks[chosen][cursors[chosen]].start())
+                {
+                    other
+                } else {
+                    chosen
+                };
             }
-            cursors[chosen] += 1;
-            let other = 1 - chosen;
-            next = if cursors[other] < tracks[other].len()
-                && (cursors[chosen] >= tracks[chosen].len()
-                    || tracks[other][cursors[other]].start()
-                        <= tracks[chosen][cursors[chosen]].start())
-            {
-                other
-            } else {
-                chosen
-            };
         }
         // CombineGVCFs closes pending contexts in reverse arrival order.
         for (pos, alts) in arrival {
@@ -535,7 +563,24 @@ fn merge_inputs(
             values.push(match r {
                 Record::Ref(b) => {
                     let p = b.pl;
-                    if snp.is_some() {
+                    if distinct_order.is_some() {
+                        format!(
+                            "./.:.:{}:{}:{}:{},{},{},{},{},{},{},{},{},{}",
+                            b.dp,
+                            b.gq,
+                            b.min_dp,
+                            p[0],
+                            p[1],
+                            p[2],
+                            p[1],
+                            p[2],
+                            p[2],
+                            p[1],
+                            p[2],
+                            p[2],
+                            p[2]
+                        )
+                    } else if snp.is_some() {
                         format!(
                             "./.:.:{}:{}:{}:{},{},{},{},{},{}",
                             b.dp, b.gq, b.min_dp, p[0], p[1], p[2], p[1], p[2], p[2]
