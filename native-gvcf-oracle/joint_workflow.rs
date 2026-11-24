@@ -80,6 +80,10 @@ pub(crate) fn joint_mode(
 }
 /// Only the strict isolated single-base insertion merge may call this entry.
 pub fn native_insertion_joint(merged: &str) -> Result<String> {
+    native_indel_anchor_joint(merged)
+}
+/// A single concrete indel anchor from a validated native merge; no symbolic interior rows.
+pub fn native_indel_anchor_joint(merged: &str) -> Result<String> {
     joint_kind(merged, true, None, true)
 }
 /// Only canonical output of merge_deletion: one anchor and its one interior star.

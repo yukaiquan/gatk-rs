@@ -1,5 +1,7 @@
 # Single-base deletion covering the other sample SNP — 2026-11-24
 
+Later bounded [pure Rust overlap joint entry](OVERLAP-JOINT.md) validates a separate star-aware mode. The historical scope and evidence below remain unchanged.
+
 Based on private main `c3e791a`. `native_overlap_merge_dev` is a **merge-only development example**, not a Rust joint caller. It accepts two strict native producer tracks: exactly one single-base deletion in one sample and exactly one SNP at its deleted base in the other. The deletion has a two-base REF and anchor-only ALT, with unequal anchor/deleted bases. Source star alleles, longer deletions, extra events, phased calls and arbitrary overlap remain rejected. Existing producer-schema, contiguous coverage, reference, file, sample and numeric limits remain unchanged.
 
 ## Native evidence

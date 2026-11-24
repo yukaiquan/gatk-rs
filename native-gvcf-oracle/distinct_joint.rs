@@ -20,16 +20,24 @@ fn csv<T: ToString>(v: &[T]) -> String {
         .join(",")
 }
 pub fn joint(merged: &str) -> Result<String> {
-    joint_mode(merged, None)
+    joint_mode(merged, None, false)
 }
 /// Explicit multi-site entry only; all retained ALT sites share the invocation's QD state.
 pub fn joint_with_qd_stream(
     merged: &str,
     state: &mut crate::joint::qd_rng::QdStream,
 ) -> Result<String> {
-    joint_mode(merged, Some(state))
+    joint_mode(merged, Some(state), false)
 }
-fn joint_mode(merged: &str, state: Option<&mut crate::joint::qd_rng::QdStream>) -> Result<String> {
+/// Only a validated deletion/SNP pair may supply this interior row.
+pub fn joint_star(merged: &str) -> Result<String> {
+    joint_mode(merged, None, true)
+}
+fn joint_mode(
+    merged: &str,
+    state: Option<&mut crate::joint::qd_rng::QdStream>,
+    star: bool,
+) -> Result<String> {
     let header = merged
         .lines()
         .find(|l| l.starts_with("#CHROM\t"))
@@ -54,9 +62,9 @@ fn joint_mode(merged: &str, state: Option<&mut crate::joint::qd_rng::QdStream>) 
     if alt.len() != 3
         || alt[2] != "<NON_REF>"
         || alt[0] == alt[1]
-        || alt[..2]
-            .iter()
-            .any(|a| a.len() != 1 || !b"ACGT".contains(&a.as_bytes()[0]))
+        || alt[..2].iter().enumerate().any(|(i, a)| {
+            a.len() != 1 || !(b"ACGT".contains(&a.as_bytes()[0]) || (star && i == 1 && *a == "*"))
+        })
         || f[8] != "GT:AD:DP:GQ:PL:SB"
     {
         return Err("distinct SNP layout".into());
@@ -97,7 +105,18 @@ fn joint_mode(merged: &str, state: Option<&mut crate::joint::qd_rng::QdStream>) 
             ranks.insert(key.to_string(), vcf_double(value.parse()?)?);
         }
     }
-    let Some(call) = retained::call(pls, ads)? else {
+    if star && alt[1] != "*" {
+        return Err("star layout required".into());
+    }
+    let call = if star {
+        retained::call_star(pls, ads)?
+    } else {
+        retained::call(pls, ads)?
+    };
+    if star && call.as_ref().is_none_or(|c| c.keep != [0, 1, 2]) {
+        return Err("star requires confident full retention".into());
+    }
+    let Some(call) = call else {
         // Strict native source validation has succeeded. No confident retained ALT is a
         // valid default GenotypeGVCFs outcome, not a generic fallback for errors.
         return output_header(merged, header);

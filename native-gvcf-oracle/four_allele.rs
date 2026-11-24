@@ -43,6 +43,13 @@ fn posteriors(pl: &[u32; 10], freq: &[f64; 4]) -> [f64; 10] {
     p
 }
 pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
+    calculate_mode(samples, false)
+}
+/// Alleles [REF, SNP, spanning deletion, NON_REF]. Only ref/star genotypes are nonvariant.
+pub fn calculate_star(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
+    calculate_mode(samples, true)
+}
+fn calculate_mode(samples: &[Evidence; 2], star: bool) -> Result<Posterior, &'static str> {
     let mut likelihoods = Vec::new();
     for s in samples {
         if let Evidence::Present { depth, pl } = s {
@@ -94,7 +101,11 @@ pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
             let mut absent = [0.0; 2];
             for pl in &likelihoods {
                 let p = posteriors(pl, &freq);
-                no_variant += p[0];
+                no_variant += if star {
+                    sum_log(&[p[0], p[3], p[5]]).min(0.0)
+                } else {
+                    p[0]
+                };
                 for allele in 1..=2 {
                     let terms: Vec<_> = GENOTYPES
                         .iter()

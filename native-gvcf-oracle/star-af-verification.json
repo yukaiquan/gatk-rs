@@ -1,0 +1,51 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "af_cases": 224,
+  "projection_cases": 6,
+  "comparison": "Phred exact at nine decimals; MLE/GT/GQ/PL/AD exact",
+  "trace_sha256": "20d387bf4b59e3e73c197c14f79eacf55dc2c65ac4cfaa47a54e1ed344732327",
+  "native_cases": [
+    "native-deletion_A",
+    "native-deletion_B",
+    "native-deletion_A_strand"
+  ],
+  "star_counterexamples": [
+    {
+      "case": "star-strong-snp-0",
+      "result": "0.017758317 0.017758317 191.919442660 0 1"
+    },
+    {
+      "case": "star-strong-snp-1",
+      "result": "0.014322390 0.014322390 191.916312416 0 1"
+    },
+    {
+      "case": "star-strong-snp-3",
+      "result": "0.042967445 0.042967445 191.921323305 0 1"
+    },
+    {
+      "case": "star-strong-snp-10",
+      "result": "2.390269583 2.390269583 192.064058398 0 1"
+    },
+    {
+      "case": "star-strong-snp-20",
+      "result": "12.258188187 12.258188187 192.234478097 1 1"
+    },
+    {
+      "case": "star-strong-snp-30",
+      "result": "22.259968047 22.259968047 192.252296115 1 1"
+    },
+    {
+      "case": "star-strong-snp-40",
+      "result": "32.261506103 32.261506102 192.254177509 1 1"
+    },
+    {
+      "case": "star-strong-snp-80",
+      "result": "72.189200447 72.189191549 192.254387712 1 1"
+    },
+    {
+      "case": "star-strong-snp-200",
+      "result": "89.999817237 89.999279755 192.254387733 1 1"
+    }
+  ],
+  "scope": "component diagnostics do not broaden native entry"
+}

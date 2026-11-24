@@ -1,5 +1,7 @@
 # Four-allele AF and retained-genotype cores — 2026-11-24
 
+Later bounded [pure Rust overlap joint entry](OVERLAP-JOINT.md) validates a separate star-aware mode. The historical scope and evidence below remain unchanged.
+
 Based on7857a44. New isolated Rust components implement four-allele AF inference and three-/two-retained-allele genotype projection. They are **not imported by native merge/joint**, and do not open different-ALT input or produce a multiallelic VCF. The earlier isolated AD/PL mapping is not counted as this milestone's implementation.
 
 ## Implemented cores

@@ -10,6 +10,16 @@ pub struct Call {
     pub samples: Vec<projection::Projection>,
 }
 pub fn call(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'static str> {
+    call_mode(pl, ad, false)
+}
+pub fn call_star(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'static str> {
+    call_mode(pl, ad, true)
+}
+fn call_mode(
+    pl: [[u32; 10]; 2],
+    ad: [[u32; 4]; 2],
+    star: bool,
+) -> Result<Option<Call>, &'static str> {
     if ad
         .iter()
         .any(|v| v[3] != 0 || v.iter().any(|&x| x > 1000000))
@@ -20,7 +30,11 @@ pub fn call(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'sta
         depth: ad[i].iter().sum(),
         pl: pl[i],
     });
-    let p = af::calculate(&evidence)?;
+    let p = if star {
+        af::calculate_star(&evidence)?
+    } else {
+        af::calculate(&evidence)?
+    };
     let mut keep = vec![0];
     for (i, confidence) in p.allele_qual.iter().enumerate() {
         if *confidence >= 30.0 {
