@@ -2,6 +2,8 @@
 use crate::Failure;
 use std::collections::{BTreeMap, HashSet};
 
+const MAX_SAMPLES: usize = 128;
+
 pub struct Subset {
     names: HashSet<String>,
     columns: Vec<usize>,
@@ -71,30 +73,33 @@ impl Subset {
         Ok(prefix == "##FORMAT=<")
     }
     pub fn header(&mut self, cols: &[&str]) -> Result<String, Failure> {
-        crate::vcf_output::samples(cols)?;
         let names = cols.get(9..).unwrap_or(&[]);
         for name in &self.names {
             if !names.contains(&name.as_str()) {
                 return Err(Failure::cli("selected sample absent from header"));
             }
         }
-        if !(11..=12).contains(&cols.len()) || !self.definitions.contains("##FORMAT=<GT") {
+        if !(2..=MAX_SAMPLES).contains(&names.len()) || !self.definitions.contains("##FORMAT=<GT") {
             return Err(Failure::from(
-                "subset requires 2–3 sorted samples and a GT declaration",
+                "subset requires 2–128 samples and a GT declaration",
             ));
         }
+        let mut unique = HashSet::new();
         if names.iter().any(|name| {
-            !name
-                .bytes()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
+            name.is_empty()
+                || !unique.insert(*name)
+                || !name
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
         }) {
             return Err(Failure::from(
-                "subset sample names must be ASCII alphanumeric, underscore or hyphen",
+                "subset sample names must be unique ASCII alphanumeric, underscore or hyphen",
             ));
         }
         self.columns = (9..cols.len())
             .filter(|i| self.names.contains(cols[*i]))
             .collect();
+        self.columns.sort_unstable_by_key(|i| cols[*i]);
         if self.columns.len() == cols.len() - 9 {
             return Err(Failure::from(
                 "subset currently requires a proper subset, not all samples",
@@ -266,13 +271,14 @@ impl Subset {
         }
         info.insert("AC".into(), ac.to_string());
         info.insert("AN".into(), an.to_string());
-        let af = if an == 0 || ac == 0 {
-            "0.00".to_owned()
-        } else if ac == an {
-            "1.00".to_owned()
+        // Reuse the pinned writer formatter: decimal half-up and scientific AF < 0.01.
+        // With <=127 selected diploid samples, the nonzero fraction is >=1/254.
+        let af = gatk_rust::bounded_annotations::vcf_double(if an == 0 {
+            0.0
         } else {
-            format!("{:.3}", f64::from(ac) / f64::from(an))
-        };
+            f64::from(ac) / f64::from(an)
+        })
+        .map_err(Failure::from)?;
         info.insert("AF".into(), af);
         if let Some(n) = depth {
             info.insert("DP".into(), n.to_string());

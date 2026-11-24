@@ -757,3 +757,7 @@ Supersedes historical statements that all sample subsetting is unsupported: `-sn
 ## Selected-sample AD/GQ/PL extension
 
 The bounded `-sn` path now accepts declared GT/AD/DP/GQ/PL, reorders present fields, trims missing values and caps GQ at99 as the original writer does. AD/PL retain original values, including non-normalized PL.26 complete CLI comparisons and36 guards pass; previous GT/DP evidence remains valid. All other sample/allele/INFO limits remain. [Evidence and usage](SELECT-SUBSET-FORMAT.md).
+
+## Larger bounded SelectVariants subsets
+
+`-sn` now supports2–128 input samples,1–127 selected as a proper subset, and arbitrary input/request order with sorted output. Existing field/allele bounds remain. AF formatting reuses the pinned-compatible helper;17 CLI comparisons cover32,832 rows, including everyAC/AN pair through254.20 refusal/output guards pass. [Current contract](SELECT-SUBSET-COHORT.md).

@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants sample subsetting now accepts up to128 input samples, reordered sample columns and sparse selections, with original-compatible AF formatting. [Command, resource bound and exhaustive count evidence](docs/SELECT-SUBSET-COHORT.md).
+
 SelectVariants sample subsetting now re-encodes AD/GQ/PL as well as GT/DP, with original-compatible missing fields and GQ capping. [Verified scope and command](docs/SELECT-SUBSET-FORMAT.md).
 
 SelectVariants now supports a strict `-sn` proper sample subset for plain, diploid biallelic SNP VCFs (2–3 input samples), including AC/AN/AF/DP rewriting and original-count retention. [Command and exact scope](docs/SELECT-SAMPLE-SUBSET.md).

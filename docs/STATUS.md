@@ -1,3 +1,7 @@
+# SelectVariants bounded larger cohorts — 2026-11-24
+
+From private main `f164327`, sample subsetting accepts2–128 input samples with arbitrary column/request order, emitting sorted selected samples. The reused original-compatible AF formatter fixes larger-AN rounding and scientific notation. [Contract and evidence](SELECT-SUBSET-COHORT.md).17 actual CLI comparisons match32,832 complete rows and full headers, including all32,640 AC/AN pairs throughAN254;20 new failure guards pass. All prior subset/filter regressions and487 Rust tests pass (six ignored), strict Clippy/fmt pass. Plain biallelic SNP/known-field constraints and pending caller integrations remain unchanged. Historical milestones follow.
+
 # SelectVariants selected-sample FORMAT extension — 2026-11-24
 
 From private main `3045655`, bounded `-sn` now accepts AD/GQ/PL with original-compatible field ordering, missing-value trimming and GQ99 capping. [Command, evidence and limits](SELECT-SUBSET-FORMAT.md).26 complete CLI header/data comparisons and36 new failure guards pass; prior43 subset comparisons/37 guards,13 synthetic edges,20 safety cases and100 filtering comparisons/21 guards pass.487 Rust tests pass (six ignored), strict Clippy/fmt pass. Sample/allele/INFO bounds, old no-subset behavior and pending caller integrations unchanged. Historical milestones follow.

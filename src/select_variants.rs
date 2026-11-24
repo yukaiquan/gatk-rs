@@ -211,10 +211,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 result.push('\n');
             }
             VcfEvent::Header(cols) => {
-                crate::vcf_output::samples(cols)?;
                 if let Some(subset) = subset.as_mut() {
                     result.push_str(&subset.header(cols)?);
                 } else {
+                    crate::vcf_output::samples(cols)?;
                     result.push_str(
                         &cols[..if sites_only.unwrap_or(false) {
                             8

@@ -268,3 +268,5 @@ SelectVariants NON_REF type-selection behavior was independently checked against
 Bounded SelectVariants sample subsetting and count/depth rewriting were independently implemented and checked against pinned GATK 4.7.0.0 (existing Apache-2.0/HTSJDK MIT notices retained). docs/SELECT-SAMPLE-SUBSET.md records actual-command evidence, provenance and restricted scope. All new fixtures are synthetic; no new dependencies or upstream datasets are redistributed.
 
 Selected-sample AD/GQ/PL encoding was independently implemented from actual pinned GATK 4.7.0.0 CLI comparisons; docs/SELECT-SUBSET-FORMAT.md records behavior and bounds. Existing GATK Apache-2.0 and HTSJDK MIT notices apply to consulted original components; no upstream implementation or biological data is redistributed.
+
+Larger SelectVariants sample subsetting reuses the existing independently authored VCF numeric formatter. Pinned HTSJDK VCFEncoder.formatVCFDouble and original GATK 4.7.0.0 CLI were consulted; existing MIT/Apache-2.0 notices retained. docs/SELECT-SUBSET-COHORT.md records exhaustive synthetic AC/AN evidence and bounds. No upstream data or implementation redistributed.
