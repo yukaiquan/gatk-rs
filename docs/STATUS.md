@@ -1,3 +1,7 @@
+# SelectVariants native compressed subset workflow — 2026-11-24
+
+From private main `575f49d`, sample subsets now reuse shared BGZF I/O and native TBI creation. [Runnable workflow and limitations](SELECT-SUBSET-BGZF.md). 17 complete comparisons / 15,300 rows match; 21 failure guards pass. Nine compressed outputs reindexed natively and read by both Rust and original CountVariants. Input spans 1,538 BGZF blocks. All existing VCF regressions and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Full scan only; TBI/data identity not certified, VCF CSI and SelectVariants intervals unsupported. Pending BAM/joint integrations untouched. Historical milestones follow.
+
 # SelectVariants combined FT/no-call/ALT removal — 2026-11-24
 
 From private main `14ef193`, ALT retention now uses original selected GT, including filtered evidence, separately from count/depth statistics. Double-ALT FT, conversion, removal and partial/no-call remapping are verified together. [Contract and example](SELECT-SUBSET-COMBINATIONS.md). 72 comparisons match 936 complete rows and comparable headers; 34 new guards pass. Previous VCF regressions and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Stars, third ALT, unknown schema and sites-only/nonvariant combinations remain refused. Pending BAM/joint work untouched. Historical milestones follow.

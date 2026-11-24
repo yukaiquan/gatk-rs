@@ -199,11 +199,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     crate::vcf_output::validate(&input, &output)?;
     if subset.is_some()
-        && (input.extension().is_none_or(|s| s != "vcf")
-            || output.extension().is_none_or(|s| s != "vcf"))
+        && !input
+            .file_name()
+            .and_then(|s| s.to_str())
+            .is_some_and(|s| s.ends_with(".vcf") || s.ends_with(".vcf.gz"))
     {
         return Err(Failure::cli(
-            "sample subset currently requires plain .vcf input and output",
+            "sample subset input must end in .vcf or .vcf.gz",
         ));
     }
     let mut prepared = crate::vcf_input::prepare(&input, false, false)?;

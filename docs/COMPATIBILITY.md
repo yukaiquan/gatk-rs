@@ -781,3 +781,7 @@ FT is supported on biallelic records: filtered genotypes remain in output but ar
 ## SelectVariants combined subset options (2026-11-24)
 
 FT and no-call conversion now support both one/two-ALT SNPs and unused-ALT removal, including partial/no-call GT. Retention uses pre-conversion selected GT, whereas counts exclude filtered evidence. 72 full CLI comparisons / 936 rows and 34 guards pass; [current exact contract](SELECT-SUBSET-COMBINATIONS.md) supersedes earlier combination refusals. Stars, third ALT and unverified schema remain rejected. Pending BAM/joint integrations unchanged.
+
+## Compressed SelectVariants sample subsets (2026-11-24)
+
+Indexed standard BGZF input and plain/BGZF output now work for the existing sample/FT/no-call/removal contract. 17 full comparisons, 15,300 rows and 21 guards; native input/output TBI interoperates with original GATK. [Workflow and exact boundaries](SELECT-SUBSET-BGZF.md). Full scan with structural TBI checks only, no data-association proof or interval options; this supersedes the earlier sample-path plain-only restriction.

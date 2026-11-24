@@ -280,3 +280,5 @@ Bounded unused-ALT projection was independently implemented and verified against
 SelectVariants filtered-GT-to-no-call behavior (2026-11-24): independently implemented against the pinned GATK 4.7.0.0 CLI and its HTSJDK writer using synthetic VCF. Existing upstream Apache-2.0 and HTSJDK MIT attribution applies; no new dependencies or copied test data. See docs/SELECT-SUBSET-NOCALL.md.
 
 SelectVariants FT/no-call/ALT-removal combinations (2026-11-24): independent Rust implementation validated against pinned GATK 4.7.0.0 using synthetic VCF. GATK Apache-2.0 and HTSJDK MIT provenance remains under the existing notices. No new dependency or copied upstream fixture; see docs/SELECT-SUBSET-COMBINATIONS.md.
+
+SelectVariants compressed sample-subset workflow (2026-11-24): reuses existing native BGZF/TBI modules; interoperability independently verified against pinned GATK 4.7.0.0 with synthetic VCF. Existing upstream/HTSJDK/dependency notices apply; no new dependency or copied fixture. See docs/SELECT-SUBSET-BGZF.md.

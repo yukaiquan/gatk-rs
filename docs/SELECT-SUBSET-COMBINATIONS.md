@@ -1,5 +1,7 @@
 # SelectVariants: FT, no-call and ALT-removal combinations
 
+I/O update: [indexed BGZF input and BGZF output](SELECT-SUBSET-BGZF.md) are now verified, superseding the plain-only restriction below; allele/schema limits remain.
+
 From private main `14ef193`, the formal VCF sample-subset command supports FORMAT/FT and filtered-GT conversion with one or two ALT SNP alleles, including their combination with unused-ALT removal. Partial and completely missing diploid GT are supported when removing ALT. This supersedes the earlier combination refusals; existing default behavior remains.
 
 ```sh
