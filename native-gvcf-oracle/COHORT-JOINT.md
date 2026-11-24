@@ -66,3 +66,5 @@ Use fresh generated/verification directories. Scripts pin the original JAR hash.
 ## Source and licensing
 
 AF/annotation behavior retains the existing pinned GATK4.7.0.0 Apache-2.0 references. QUAL spelling follows the embedded HTSJDK VCFEncoder contract (MIT), tested directly rather than importing its implementation. Rust slice orchestration and formatting code are independently authored. Existing notices remain; no new dependency, copied upstream implementation, real sample or biological dataset is added. Only gatk-rs changes. This remains a small synthetic-data development slice, not general cohort or complete GATK support.
+
+A separate [three-site cohort developer example](COHORT-MANY.md) verifies multiple separated SNPs and rotating contributor sets for three/four/five samples. This single-site entry retains its original contract.

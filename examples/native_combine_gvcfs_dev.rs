@@ -262,6 +262,13 @@ pub fn merge_cohort(reference: &str, sources: &[&str]) -> Result<String> {
     }
     merge_inputs(reference, sources, false, false, Shape::Snp)
 }
+/// Separate three-to-five-sample, exactly three separated SNP profile.
+pub fn merge_cohort_many(reference: &str, sources: &[&str]) -> Result<String> {
+    if !(3..=5).contains(&sources.len()) {
+        return Err("multi-site cohort requires three to five samples".into());
+    }
+    merge_inputs(reference, sources, false, true, Shape::Snp)
+}
 fn merge_inputs(
     reference: &str,
     sources: &[&str],
@@ -270,7 +277,7 @@ fn merge_inputs(
     shape: Shape,
 ) -> Result<String> {
     let cohort = (3..=5).contains(&sources.len());
-    if !(sources.len() == 2 || (cohort && !distinct && !many && shape == Shape::Snp)) {
+    if !(sources.len() == 2 || (cohort && !distinct && shape == Shape::Snp)) {
         return Err("unsupported source count/profile".into());
     }
     let insertion = shape == Shape::Insertion;
@@ -361,6 +368,7 @@ fn merge_inputs(
         return Err("exactly one isolated deletion required".into());
     }
     if cohort
+        && !many
         && (positions.len() != 1
             || tracks
                 .iter()
@@ -375,6 +383,23 @@ fn merge_inputs(
             "small cohort requires one SNP, at most two contributors and a reference-only sample"
                 .into(),
         );
+    }
+    if cohort && many {
+        if positions.len() != 3 {
+            return Err("multi-site cohort requires exactly three separated SNPs".into());
+        }
+        for pos in &positions {
+            let contributors = tracks
+                .iter()
+                .filter(|t| {
+                    t.iter()
+                        .any(|r| matches!(r, Record::Snp(s) if s.pos == *pos))
+                })
+                .count();
+            if !(1..=2).contains(&contributors) {
+                return Err("each cohort site requires one or two contributors".into());
+            }
+        }
     }
     let mut distinct_orders = BTreeMap::new();
     if distinct {
