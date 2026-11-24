@@ -1,5 +1,7 @@
 # Isolated single-base insertion workflow and deletion blocker — 2026-11-24
 
+**Subsequent verified extension:** [SIMPLE-DELETION.md](SIMPLE-DELETION.md) adds a separate isolated single-base deletion entry and validates its canonical interior star. The earlier insertion entry and its refusal checks are unchanged; this historical milestone below records the original blocker.
+
 Based on private main `e453836`. A new, separate `native_insertion_dev` example runs strict native merge followed by Rust joint genotyping for **one isolated single-base insertion**. It is not a general indel caller. The existing SNP entries keep their old scopes. Deletions remain explicitly unsupported because their original combined gVCFs introduce spanning-deletion `*` records even in the isolated examples tested here; this milestone does not silently drop or reinterpret those records.
 
 ## Original producer observations

@@ -82,6 +82,44 @@ pub(crate) fn joint_mode(
 pub fn native_insertion_joint(merged: &str) -> Result<String> {
     joint_kind(merged, true, None, true)
 }
+/// Only canonical output of merge_deletion: one anchor and its one interior star.
+pub fn native_deletion_joint(merged: &str) -> Result<String> {
+    let rows: Vec<Vec<&str>> = merged
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').collect())
+        .collect();
+    if rows.iter().any(|r| r.len() != 11) {
+        return Err("deletion row layout".into());
+    }
+    let events: Vec<_> = rows
+        .iter()
+        .filter(|r| r[4] != "<NON_REF>" && r[4] != "*,<NON_REF>")
+        .collect();
+    let stars: Vec<_> = rows.iter().filter(|r| r[4] == "*,<NON_REF>").collect();
+    if events.len() != 1 || stars.len() != 1 {
+        return Err("one deletion anchor and one interior star required".into());
+    }
+    let e = events[0];
+    let t = stars[0];
+    let pos = e[1].parse::<u32>()?;
+    if e[3].len() != 2
+        || !e[3].bytes().all(|b| b"ACGT".contains(&b))
+        || e[4] != format!("{},<NON_REF>", &e[3][..1])
+        || t[0] != e[0]
+        || t[1].parse::<u32>()? != pos + 1
+        || t[3] != &e[3][1..]
+    {
+        return Err("star does not belong to the single-base deletion".into());
+    }
+    // The interior symbolic allele belongs to this anchor, not a second concrete variant.
+    let anchor_input: String = merged
+        .lines()
+        .filter(|l| l.starts_with('#') || l.split('\t').nth(4) != Some("*,<NON_REF>"))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    joint_kind(&anchor_input, true, None, true)
+}
 fn joint_kind(
     merged: &str,
     native: bool,

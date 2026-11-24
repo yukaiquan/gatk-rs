@@ -20,6 +20,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 struct Snp {
     pos: u32,
     alt: String,
+    reference: String,
     dp: u32,
     gq: u32,
     ad: String,
@@ -41,7 +42,7 @@ impl Record {
     fn end(&self) -> u32 {
         match self {
             Self::Ref(b) => b.end,
-            Self::Snp(s) => s.pos,
+            Self::Snp(s) => s.pos + s.reference.len() as u32 - 1,
         }
     }
 }
@@ -67,6 +68,7 @@ fn decode(
     contig: &str,
     bases: &[u8],
     insertion: bool,
+    deletion: bool,
 ) -> Result<Vec<Record>> {
     let mut records: Vec<Record> = Vec::new();
     for line in &h.records {
@@ -77,7 +79,13 @@ fn decode(
         let pos = num(f[1])?;
         if pos == 0
             || pos as usize > bases.len()
-            || f[3].as_bytes() != &bases[pos as usize - 1..pos as usize]
+            || f[3].len()
+                != if deletion && f[4] != "<NON_REF>" {
+                    2
+                } else {
+                    1
+                }
+            || bases.get(pos as usize - 1..pos as usize - 1 + f[3].len()) != Some(f[3].as_bytes())
         {
             return Err("reference mismatch".into());
         }
@@ -99,7 +107,9 @@ fn decode(
             let alt = f[4]
                 .strip_suffix(",<NON_REF>")
                 .ok_or("only one concrete SNP plus NON_REF")?;
-            let supported = if insertion {
+            let supported = if deletion {
+                alt.len() == 1 && f[3].starts_with(alt) && f[3].as_bytes()[0] != f[3].as_bytes()[1]
+            } else if insertion {
                 alt.len() == 2
                     && alt.starts_with(f[3])
                     && b"ACGT".contains(&alt.as_bytes()[1])
@@ -196,6 +206,7 @@ fn decode(
             Record::Snp(Snp {
                 pos,
                 alt: alt.into(),
+                reference: f[3].into(),
                 dp,
                 gq,
                 ad: (*ad).into(),
@@ -209,16 +220,19 @@ fn decode(
     Ok(records)
 }
 pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, false, false, false)
+    merge_mode(reference, a, b, false, false, false, false)
 }
 pub fn merge_distinct(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, true, false, false)
+    merge_mode(reference, a, b, true, false, false, false)
 }
 pub fn merge_many(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, true, true, false)
+    merge_mode(reference, a, b, true, true, false, false)
 }
 pub fn merge_insertion(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, false, false, true)
+    merge_mode(reference, a, b, false, false, true, false)
+}
+pub fn merge_deletion(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_mode(reference, a, b, false, false, false, true)
 }
 fn merge_mode(
     reference: &str,
@@ -227,6 +241,7 @@ fn merge_mode(
     distinct: bool,
     many: bool,
     insertion: bool,
+    deletion: bool,
 ) -> Result<String> {
     let (name, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
     let contig = name.strip_prefix('>').ok_or("FASTA name")?;
@@ -252,8 +267,8 @@ fn merge_mode(
         return Err("duplicate samples".into());
     }
     let tracks = [
-        decode(&headers[0], contig, &bases, insertion)?,
-        decode(&headers[1], contig, &bases, insertion)?,
+        decode(&headers[0], contig, &bases, insertion, deletion)?,
+        decode(&headers[1], contig, &bases, insertion, deletion)?,
     ];
     if tracks.iter().any(Vec::is_empty) {
         return Err("empty producer track".into());
@@ -294,6 +309,9 @@ fn merge_mode(
     }
     if insertion && positions.len() != 1 {
         return Err("exactly one isolated insertion required".into());
+    }
+    if deletion && positions.len() != 1 {
+        return Err("exactly one isolated deletion required".into());
     }
     let mut distinct_orders = BTreeMap::new();
     if distinct {
@@ -377,7 +395,13 @@ fn merge_mode(
     let boundaries: BTreeSet<_> = tracks
         .iter()
         .flatten()
-        .flat_map(|r| [r.start(), r.end() + 1])
+        .flat_map(|r| {
+            let mut points = vec![r.start(), r.end() + 1];
+            if deletion && matches!(r, Record::Snp(_)) {
+                points.push(r.start() + 1);
+            }
+            points
+        })
         .collect();
     let bounds: Vec<_> = boundaries.into_iter().collect();
     for w in bounds.windows(2) {
@@ -480,8 +504,13 @@ fn merge_mode(
                 })
                 .sum();
             info.insert("DP".into(), depth.to_string());
+            if pos > s.pos {
+                info.retain(|k, _| k == "DP");
+            }
             (
-                if let Some(order) = distinct_order {
+                if pos > s.pos {
+                    "*,<NON_REF>".into()
+                } else if let Some(order) = distinct_order {
                     format!("{},{},<NON_REF>", order[0] as char, order[1] as char)
                 } else {
                     format!("{},<NON_REF>", s.alt)
@@ -509,7 +538,11 @@ fn merge_mode(
         };
         output.push_str(&format!(
             "{contig}\t{pos}\t.\t{}\t{alt}\t.\t.\t{info}\t{fmt}\t{}\t{}\n",
-            bases[pos as usize - 1] as char,
+            if let Some(s) = snp.filter(|s| s.pos == pos) {
+                s.reference.clone()
+            } else {
+                (bases[pos as usize - 1] as char).to_string()
+            },
             values[0],
             values[1]
         ));
@@ -546,6 +579,7 @@ pub fn run_mode(distinct: bool) -> Result<()> {
         &bounded::read_small(Path::new(a))?,
         &bounded::read_small(Path::new(b))?,
         distinct,
+        false,
         false,
         false,
     )?;

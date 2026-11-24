@@ -1,3 +1,11 @@
+# Isolated native single-base deletion and interior star — 2026-11-24
+
+New `native_deletion_dev` completes strict Rust merge and joint genotyping for one single-base deletion. Existing untouched original single/dual-contributor gVCFs, both orders, match all41 intermediate rows including the canonical interior `*`, and exactly one final anchored deletion. Original GenotypeGVCFs reads each Rust intermediate with identical final output. The star belongs to the unique deletion and is not called as another concrete variant.
+
+[Contract and reproduction](../native-gvcf-oracle/SIMPLE-DELETION.md), [complete native/boundary evidence](../native-gvcf-oracle/simple-deletion-verification.json). Four native and eight separately labeled reference-block boundary comparisons pass. Interior reference-depth changes correctly update the star evidence without changing anchor evidence.56 refusal/no-overwrite/no-partial-output checks pass.356 Cargo tests pass, six existing ignored; Clippy and old insertion, many-SNP, high-QD-trimming and random-stream regressions pass.
+
+Only the isolated single-base deletion development entry is added. Real SNP overlap, multiple/multi-base deletions, arbitrary star input, high QD and broader contexts remain rejected. Old SNP/insertion scopes, main CLI, reference/input/depth limits and source licenses remain unchanged. The existing long-stream one-ULP caveat persists; this is not general spanning-deletion or full-GATK support. Historical milestones below describe their original gates.
+
 # Isolated native single-base insertion development entry — 2026-11-24
 
 New `native_insertion_dev` completes Rust merge → Rust joint genotyping for one isolated single-base insertion with one or two contributors of the same ALT. Untouched original synthetic HaplotypeCaller gVCFs, both input orders, match all40 intermediate rows and the complete final record in four comparisons. Original GenotypeGVCFs also reads the Rust intermediates exactly. The concrete ALT uses the indel AF pseudocount; the existing SNP model's default is unchanged.
