@@ -236,13 +236,20 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
             _ => None,
         })
         .collect();
-    if snps.is_empty()
-        || snps.len() > 2
-        || snps
-            .iter()
-            .any(|s| s.pos != snps[0].pos || s.alt != snps[0].alt)
+    let mut sites = BTreeMap::new();
+    for snp in snps {
+        if let Some(alt) = sites.insert(snp.pos, snp.alt.as_str())
+            && alt != snp.alt
+        {
+            return Err("different ALT at shared SNP unsupported".into());
+        }
+    }
+    let positions: Vec<_> = sites.keys().copied().collect();
+    if positions.is_empty()
+        || positions.len() > 2
+        || positions.windows(2).any(|p| p[1] - p[0] < 250)
     {
-        return Err("one shared SNP ALT required".into());
+        return Err("one or two separated SNP sites required (minimum distance 250)".into());
     }
     let mut output = String::new();
     for line in &headers[0].raw {

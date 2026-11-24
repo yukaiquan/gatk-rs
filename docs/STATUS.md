@@ -1,3 +1,9 @@
+# Native two-site SNP milestone — 2026-11-24
+
+Native developer merge/joint now supports two separated SNP loci, each with one or two same-ALT contributors. Two unmodified synthetic producer pairs match all78 intermediate records and both final SNP rows, both sample orders, and original joint genotyping of Rust merged output. Site-specific AC/ExcessHet/QUAL/strand values remain isolated. Late high-QD refusal publishes no partial VCF. Scope remains two samples, at most two SNP sites separated by at least250 bp; no general/main CLI release.
+
+[Contract and reproduction](../native-gvcf-oracle/MULTI-SNP.md), [native evidence](../native-gvcf-oracle/multi-snp-verification.json). Historical entries retain their original scope.
+
 # Native two-contributor SNP milestone — 2026-11-24
 
 Two independent unmodified synthetic HaplotypeCaller gVCFs can now contribute the same ALT at one SNP through Rust merge and joint development entries. Three producer pairs match every intermediate/final data row, reverse order and original GenotypeGVCFs on Rust merge output. Upper-median RankSum, summed raw MQ and pooled SB are verified by unequal-quality and opposed-strand evidence. PL3/4 ExcessHet boundary is separately component-tested. No main CLI or broader cohort/profile release.

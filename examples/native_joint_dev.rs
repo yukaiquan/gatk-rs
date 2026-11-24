@@ -1,5 +1,5 @@
-//! Strict synthetic two-sample, one-SNP native gVCF -> Rust merge -> ordinary VCF.
-//! Omits unimplemented annotations explicitly; this is not general GenotypeGVCFs.
+//! Strict synthetic two-sample, one-or-two-separated-SNP native gVCF -> Rust merge -> ordinary VCF.
+//! Bounded validated annotations; this is not general GenotypeGVCFs.
 #[allow(dead_code)]
 #[path = "../native-gvcf-oracle/joint_workflow.rs"]
 mod joint;

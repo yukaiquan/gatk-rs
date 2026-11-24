@@ -18,7 +18,31 @@ pub fn joint(merged: &str) -> Result<String> {
 
 /// Caller must use the strict native merge validator first.
 pub fn native_joint(merged: &str) -> Result<String> {
-    joint_mode(merged, true)
+    let header: String = merged
+        .lines()
+        .filter(|l| l.starts_with('#'))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    let mut output = String::new();
+    for row in merged
+        .lines()
+        .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
+    {
+        // Use the same single-site inference code with fresh state. Publish only after all succeed.
+        let result = joint_mode(&format!("{header}{row}\n"), true)?;
+        if output.is_empty() {
+            output.push_str(&result);
+        } else {
+            for line in result.lines().filter(|l| !l.starts_with('#')) {
+                output.push_str(line);
+                output.push('\n');
+            }
+        }
+    }
+    if output.is_empty() {
+        return Err("no native SNP sites".into());
+    }
+    Ok(output)
 }
 
 fn joint_mode(merged: &str, native: bool) -> Result<String> {

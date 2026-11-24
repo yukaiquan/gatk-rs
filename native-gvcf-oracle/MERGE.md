@@ -1,3 +1,5 @@
+> Current extension: [one or two separated SNP sites](MULTI-SNP.md), with per-site single or same-ALT dual contributors. Existing restrictions and output protections remain; earlier single-site descriptions below are historical.
+
 > Current extension: [two same-ALT SNP contributors](TWO-CONTRIBUTORS.md) are now supported by the bounded native developer entries, in addition to the original single-contributor profile described below. Aggregate annotation bounds and output protections remain. Earlier evidence below is historical.
 
 # First unchanged native-producer whole-file merge slice
