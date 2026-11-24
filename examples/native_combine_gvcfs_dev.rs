@@ -249,6 +249,23 @@ fn merge_mode(
     many: bool,
     shape: Shape,
 ) -> Result<String> {
+    merge_inputs(reference, &[a, b], distinct, many, shape)
+}
+/// Three samples, one shared biallelic SNP, at least one entirely reference-only track.
+pub fn merge_three(reference: &str, sources: [&str; 3]) -> Result<String> {
+    merge_inputs(reference, &sources, false, false, Shape::Snp)
+}
+fn merge_inputs(
+    reference: &str,
+    sources: &[&str],
+    distinct: bool,
+    many: bool,
+    shape: Shape,
+) -> Result<String> {
+    let three = sources.len() == 3;
+    if !(sources.len() == 2 || (three && !distinct && !many && shape == Shape::Snp)) {
+        return Err("unsupported source count/profile".into());
+    }
     let insertion = shape == Shape::Insertion;
     let deletion = shape == Shape::Deletion;
     let overlap = shape == Shape::DeletionSnp;
@@ -266,25 +283,26 @@ fn merge_mode(
     if bases.is_empty() || bases.len() > 4096 || !bases.iter().all(|c| b"ACGT".contains(c)) {
         return Err("bounded ACGT reference".into());
     }
-    let mut headers = [
-        schema::validate(a, contig, bases.len())?,
-        schema::validate(b, contig, bases.len())?,
-    ];
+    let mut headers = sources
+        .iter()
+        .map(|s| schema::validate(s, contig, bases.len()))
+        .collect::<std::result::Result<Vec<_>, _>>()?;
     let first_input_sample = headers[0].sample;
     headers.sort_by_key(|h| h.sample);
-    if headers[0].sample == headers[1].sample {
+    if headers.windows(2).any(|w| w[0].sample == w[1].sample) {
         return Err("duplicate samples".into());
     }
-    let tracks = [
-        decode(&headers[0], contig, &bases, shape)?,
-        decode(&headers[1], contig, &bases, shape)?,
-    ];
+    let tracks = headers
+        .iter()
+        .map(|h| decode(h, contig, &bases, shape))
+        .collect::<Result<Vec<_>>>()?;
     if tracks.iter().any(Vec::is_empty) {
         return Err("empty producer track".into());
     }
-    if tracks[0][0].start() != tracks[1][0].start()
-        || tracks[0].last().unwrap().end() != tracks[1].last().unwrap().end()
-    {
+    if tracks.iter().any(|t| {
+        t[0].start() != tracks[0][0].start()
+            || t.last().unwrap().end() != tracks[0].last().unwrap().end()
+    }) {
         return Err("equal producer interval required".into());
     }
     let snps: Vec<_> = tracks
@@ -334,6 +352,14 @@ fn merge_mode(
     }
     if deletion && positions.len() != 1 {
         return Err("exactly one isolated deletion required".into());
+    }
+    if three
+        && (positions.len() != 1
+            || !tracks
+                .iter()
+                .any(|t| t.iter().all(|r| matches!(r, Record::Ref(_)))))
+    {
+        return Err("three-sample slice requires one SNP and a reference-only sample".into());
     }
     let mut distinct_orders = BTreeMap::new();
     if distinct {
@@ -411,8 +437,12 @@ fn merge_mode(
     }
     output.push_str("##source=gatk-rust-native-combine-dev\n");
     output.push_str(&format!(
-        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\t{}\n",
-        headers[0].sample, headers[1].sample
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\n",
+        headers
+            .iter()
+            .map(|h| h.sample)
+            .collect::<Vec<_>>()
+            .join("\t")
     ));
     let boundaries: BTreeSet<_> = tracks
         .iter()
@@ -587,14 +617,13 @@ fn merge_mode(
             )
         };
         output.push_str(&format!(
-            "{contig}\t{pos}\t.\t{}\t{alt}\t.\t.\t{info}\t{fmt}\t{}\t{}\n",
+            "{contig}\t{pos}\t.\t{}\t{alt}\t.\t.\t{info}\t{fmt}\t{}\n",
             if let Some(s) = snp.filter(|s| s.pos == pos) {
                 s.reference.clone()
             } else {
                 (bases[pos as usize - 1] as char).to_string()
             },
-            values[0],
-            values[1]
+            values.join("\t")
         ));
     }
     Ok(output)

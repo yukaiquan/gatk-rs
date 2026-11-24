@@ -1,3 +1,11 @@
+# First bounded three-sample native merge — 2026-11-24
+
+New separate `native_three_merge_dev` accepts three unchanged native gVCFs at one biallelic SNP, with one/two same-ALT contributors and at least one reference-only sample. Shared merge validation and output now cover all tracks; the old two-sample wrappers and four-profile joint command remain unchanged in scope. Different ALTs, three variant contributors, indels and broader three-sample shapes refuse. **This is merge only, not Rust three-sample joint inference.**
+
+[Contract, reproduction and exact remaining blockers](../native-gvcf-oracle/THREE-SAMPLE-MERGE.md), [all permutations and complete rows](../native-gvcf-oracle/three-native-verification.json). Two supported untouched producer families × all six source orders match all55 intermediate rows and original GenotypeGVCFs downstream complete rows. A/B/C output order and distinct24/20/14 depth evidence are preserved. Six additional untouched different-ALT permutations are original-only diagnostics with explicit Rust refusal.38 output/refusal checks pass.
+
+Original final AN6, AF/MLEAF and reference-excluding QD expose the remaining two-sample assumptions in AF, depth and ExcessHet components; no two-sample values are copied into a fake three-sample final row.400 all-target Rust tests pass, six existing ignored; Clippy warnings denied, formatting and all-example build pass. The existing four-mode entry retains24 native complete-row comparisons and110 protections. No production CLI, new dependency, unrelated repository or license changes. Historical scopes below remain as recorded.
+
 # Unified explicit-profile native joint development command — 2026-11-24
 
 `native_joint_profiles_dev PROFILE REF.fa A.g.vcf B.g.vcf NEW.vcf` provides one trial entry for existing `snp`, `insertion`, `deletion` and `deletion-snp` workflows. Mode selection happens before input processing; exactly one validated path runs with no automatic detection or error fallback. Every profile preserves its previous source/quality/resource contract. Output remains a new plain VCF, computed completely before publication. The old `native_joint_dev` name and argument interface are unchanged; no production CLI registration.
