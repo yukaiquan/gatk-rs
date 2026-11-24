@@ -48,9 +48,18 @@ pub fn rank_sum(alt: &[u32], reference: &[u32]) -> Result<f64, &'static str> {
 /// Returns a candidate variant data row for comparison only. Entire BAM is
 /// revalidated against one discovered SNP; no supplied variant coordinates.
 pub fn variant_row(config: &Config) -> Result<String, Box<dyn std::error::Error>> {
-    Ok(variant_rows(config, false)?.concat())
+    Ok(variant_rows(config, false, false)?.concat())
 }
-fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+#[derive(Hash, PartialEq, Eq)]
+enum ReadKey {
+    Single(Vec<u8>),
+    Paired(crate::paired_evidence::Identity),
+}
+fn variant_rows(
+    config: &Config,
+    multi: bool,
+    paired: bool,
+) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     use bounded_caller::{Clipping, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess};
     if config.pcr_model != PcrModel::Conservative
         || config.evidence != EvidenceProfile::QuietInterval
@@ -60,10 +69,74 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
     {
         return Err("isolated SNP requires the verified quiet-interval scan profile".into());
     }
-    let (_ordinary, sites) = if multi {
-        bounded_caller::call_with_allele_evidence(config)?
+    let pairs = if paired {
+        if multi {
+            return Err("paired multi-site unsupported".into());
+        }
+        let (_, range) = config
+            .intervals
+            .as_deref()
+            .and_then(|x| x.split_once(':'))
+            .ok_or("paired interval")?;
+        let (a, z) = range.split_once('-').ok_or("paired range")?;
+        Some(crate::paired_evidence::PairedEvidence::load(
+            &config.bam,
+            a.parse()?,
+            z.parse()?,
+        )?)
     } else {
-        bounded_caller::call_with_q20_q40_evidence(config)?
+        None
+    };
+    if let Some(p) = &pairs {
+        let groups: std::collections::HashSet<_> =
+            p.identities().map(|id| &id.read_group).collect();
+        if groups.len() != 1 {
+            return Err(
+                "paired annotations require one read group; cross-RG fragment semantics unverified"
+                    .into(),
+            );
+        }
+    }
+    let (sites, keys) = if paired {
+        let d = bounded_caller::diagnose_paired_assembly(config)?;
+        let mut sites = Vec::new();
+        let mut keys = Vec::new();
+        for s in d.sites {
+            if s.covers_site.iter().any(|v| !v) {
+                return Err("paired nonspanning matrix columns unsupported".into());
+            }
+            keys.push(
+                s.identities
+                    .into_iter()
+                    .map(ReadKey::Paired)
+                    .collect::<Vec<_>>(),
+            );
+            sites.push(bounded_caller::AlleleEvidence {
+                position: s.position,
+                reference: s.reference,
+                alternate: s.alternate,
+                matrix: s.matrix,
+                read_names: Vec::new(),
+            });
+        }
+        (sites, keys)
+    } else {
+        let (_, sites) = if multi {
+            bounded_caller::call_with_allele_evidence(config)?
+        } else {
+            bounded_caller::call_with_q20_q40_evidence(config)?
+        };
+        let keys = sites
+            .iter()
+            .map(|s| {
+                s.read_names
+                    .iter()
+                    .cloned()
+                    .map(ReadKey::Single)
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>();
+        (sites, keys)
     };
     if sites.is_empty()
         || sites.len() > if multi { 2 } else { 1 }
@@ -93,7 +166,7 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
             return Err("single SNP requires BQ20..=BQ40".into());
         }
         if all.len() >= 128
-            || r.flags & !16 != 0
+            || (!paired && r.flags & !16 != 0)
             || r.reference != 0
             || r.position < 0
             || !matches!(r.cigar.as_slice(),[(n,0)] if *n as usize==r.bases.len())
@@ -129,16 +202,25 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
                 return Err("other mismatch unsupported".into());
             }
         }
-        if all.insert(r.read_name.clone(), r).is_some() {
+        let key = if let Some(p) = &pairs {
+            ReadKey::Paired(
+                p.identity_for(&r)
+                    .ok_or("paired annotation identity lost")?
+                    .clone(),
+            )
+        } else {
+            ReadKey::Single(r.read_name.clone())
+        };
+        if all.insert(key, r).is_some() {
             return Err("duplicate read name".into());
         }
     }
     let mut results = Vec::new();
-    for s in &sites {
+    for (s, site_keys) in sites.iter().zip(&keys) {
         let n = nonref_likelihoods::from_biallelic(&s.matrix)?;
         if n.genotype != Some([0, 1])
             || n.evidence_count
-                != if multi {
+                != if multi || paired {
                     all.values()
                         .filter(|r| {
                             (r.position as i64) < s.position as i64
@@ -157,7 +239,7 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
         let mut bqs = [Vec::new(), Vec::new()];
         let mut mqs = [Vec::new(), Vec::new()];
         let mut positions = [Vec::new(), Vec::new()];
-        for (i, name) in s.read_names.iter().enumerate() {
+        for (i, name) in site_keys.iter().enumerate() {
             let r = all.get(name).ok_or("read metadata missing")?;
             let offset = s.position as i64 - 1 - i64::from(r.position);
             if offset < 0 || offset as usize >= r.bases.len() {
@@ -229,10 +311,18 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
 /// Compute complete data rows without publication. Native-merger producer schema
 /// admission is a separate boundary.
 pub fn diagnostic_records(config: &Config) -> Result<String, Box<dyn std::error::Error>> {
-    records_profile(config, false)
+    records_profile(config, false, false)
 }
-fn records_profile(config: &Config, multi: bool) -> Result<String, Box<dyn std::error::Error>> {
-    let variants = variant_rows(config, multi)?;
+/// Strict paired diagnostic, no producer admission or joint entry opening.
+pub fn paired_diagnostic_records(config: &Config) -> Result<String, Box<dyn std::error::Error>> {
+    records_profile(config, false, true)
+}
+fn records_profile(
+    config: &Config,
+    multi: bool,
+    paired: bool,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let variants = variant_rows(config, multi, paired)?;
     let mut events = Vec::new();
     let mut rows = std::collections::BTreeMap::new();
     let mut contig = String::new();
@@ -282,7 +372,7 @@ pub fn call_separated(config: &Config) -> Result<String, Box<dyn std::error::Err
     call_profile(config, true)
 }
 fn call_profile(config: &Config, multi: bool) -> Result<String, Box<dyn std::error::Error>> {
-    let records = records_profile(config, multi)?;
+    let records = records_profile(config, multi, false)?;
     let bam = crate::bam::Bam::new(File::open(&config.bam)?)?;
     let sample = bam
         .text

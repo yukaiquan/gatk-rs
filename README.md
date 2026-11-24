@@ -4,6 +4,8 @@ The [pure Rust BAM-to-joint development workflow](docs/RUST-COHORT.md) now suppo
 
 The single-SNP producers now accept the [continuous BQ20–40 range and within-/between-read mixtures](docs/SINGLE-SNP-QUALITY-RANGE.md), validated at every integer and representative overlapping distributions against complete original-GATK data rows. Lower, higher and unknown quality values remain rejected. Other development bounds remain.
 
+A [paired annotation diagnostic](docs/PAIRED-ANNOTATIONS.md) now matches94 complete gVCF data rows across12 synthetic variant samples, including nonzero RankSum and mixed-strand SB. It publishes no file and does not enable a paired joint workflow. Cross-read-group inputs explicitly reject after a reproduced reference-block PL difference.
+
 A [bounded dangling-tail recovery algorithm](docs/DANGLING-TAIL-RECOVERY.md) now repairs the short-tail SNP assembly gap in the paired diagnostic: all eight baseline variant samples match the checked FORMAT fields. This does not open paired gVCF or joint calling; annotation identity and whole-file validation remain pending.
 
 The [paired assembly/matrix diagnostic](docs/PAIRED-ASSEMBLY-MATRIX.md) carries source/RG/QNAME/mate identity through the shared caller. Four baseline variant samples match original six PLs and supported sample fields; four expose a short downstream-tail assembly gap. It does not publish paired gVCF or joint VCF.
