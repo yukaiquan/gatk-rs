@@ -1,3 +1,7 @@
+# SelectVariants selected-sample FORMAT extension — 2026-11-24
+
+From private main `3045655`, bounded `-sn` now accepts AD/GQ/PL with original-compatible field ordering, missing-value trimming and GQ99 capping. [Command, evidence and limits](SELECT-SUBSET-FORMAT.md).26 complete CLI header/data comparisons and36 new failure guards pass; prior43 subset comparisons/37 guards,13 synthetic edges,20 safety cases and100 filtering comparisons/21 guards pass.487 Rust tests pass (six ignored), strict Clippy/fmt pass. Sample/allele/INFO bounds, old no-subset behavior and pending caller integrations unchanged. Historical milestones follow.
+
 # Formal SelectVariants sample subset — 2026-11-24
 
 From private main `d4b20a1`, `-sn` now selects a bounded proper sample subset and recomputes AC/AN/AF/DP with original-count flags. [Contract and command](SELECT-SAMPLE-SUBSET.md).43 actual original CLI comparisons match all data rows, sample headers and sorted metadata;37 failure guards pass.13 synthetic sample-edge cases,20 safety cases,100 prior CLI comparisons and21 associated guards pass;487 Rust tests pass (six ignored), strict Clippy/fmt pass. Unknown annotations, non-SNP/multiallelic and broader sample cases explicitly reject. Existing no-subset behavior and pending caller integrations unchanged. Historical milestones follow.

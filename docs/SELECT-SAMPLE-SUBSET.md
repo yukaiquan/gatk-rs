@@ -11,6 +11,8 @@ Baseline private main: `d4b20a1`. The formal Rust SelectVariants command now acc
 
 For the example above the input has sorted samples `a,b,c`; output is `a,c`. Passing `-sn c -sn a` produces the same sorted output. Selecting all samples is deliberately outside this first proper-subset contract; omitting `-sn` retains the existing unchanged-column path.
 
+Current FORMAT extension: [AD/GQ/PL re-encoding and evidence](SELECT-SUBSET-FORMAT.md) supersedes the original GT/DP-only restriction below. All other bounds remain.
+
 ## Accepted contract
 
 * Local plain `.vcf` input and output; two or three sorted, unique ASCII sample names, using letters, digits, underscore or hyphen. Select at least one but fewer than all samples.

@@ -34,7 +34,13 @@ impl Subset {
         } else if line.starts_with("##FORMAT=") {
             (
                 "##FORMAT=<",
-                &[("GT", "1", "String"), ("DP", "1", "Integer")],
+                &[
+                    ("GT", "1", "String"),
+                    ("DP", "1", "Integer"),
+                    ("AD", "R", "Integer"),
+                    ("GQ", "1", "Integer"),
+                    ("PL", "G", "Integer"),
+                ],
             )
         } else {
             return Ok(true);
@@ -52,7 +58,7 @@ impl Subset {
             .iter()
             .find(|(key, _, _)| *key == id)
             .ok_or_else(|| {
-                Failure::from("subset supports only AC/AF/AN/DP INFO and GT/DP FORMAT")
+                Failure::from("subset supports only AC/AF/AN/DP INFO and GT/AD/DP/GQ/PL FORMAT")
             })?;
         if parts.get(1).copied() != Some(format!("Number={number}").as_str())
             || parts.get(2).copied() != Some(format!("Type={ty}").as_str())
@@ -176,16 +182,24 @@ impl Subset {
                 }
             }
         }
-        if !matches!(cols[8], "GT" | "GT:DP")
-            || (cols[8] == "GT:DP" && !self.definitions.contains("##FORMAT=<DP"))
+        let keys: Vec<_> = cols[8].split(':').collect();
+        let mut unique = HashSet::new();
+        if keys.first() != Some(&"GT")
+            || keys.iter().any(|key| {
+                !["GT", "AD", "DP", "GQ", "PL"].contains(key)
+                    || !unique.insert(*key)
+                    || !self.definitions.contains(&format!("##FORMAT=<{key}"))
+            })
         {
-            return Err(Failure::from("subset supports only declared GT or GT:DP"));
+            return Err(Failure::from(
+                "subset requires unique declared GT-first GT/AD/DP/GQ/PL fields",
+            ));
         }
         let mut genotypes = Vec::new();
-        // Decode every input sample, including unselected samples and filtered sites.
+        // Validate even unselected samples and records hidden by later site filters.
         for column in &cols[9..] {
             let fields: Vec<_> = column.split(':').collect();
-            if fields.len() > if cols[8] == "GT" { 1 } else { 2 } {
+            if fields.len() > keys.len() {
                 return Err(Failure::from("too many subset genotype fields"));
             }
             let gt = fields[0];
@@ -199,15 +213,37 @@ impl Subset {
                     "subset requires explicit diploid 0/1/no-call GT",
                 ));
             }
-            let dp = match fields.get(1).copied() {
-                None | Some(".") => None,
-                Some(s) => Some(integer(s)?),
-            };
-            genotypes.push((gt, dp));
+            let mut values = BTreeMap::new();
+            values.insert("GT", gt.to_owned());
+            for (key, value) in keys.iter().skip(1).zip(fields.iter().skip(1)) {
+                if *value == "." {
+                    continue;
+                }
+                let encoded = match *key {
+                    "DP" => integer(value)?.to_string(),
+                    "GQ" => integer(value)?.min(99).to_string(),
+                    "AD" | "PL" => {
+                        let array: Vec<_> =
+                            value.split(',').map(integer).collect::<Result<_, _>>()?;
+                        if array.len() != if *key == "AD" { 2 } else { 3 } {
+                            return Err(Failure::from(
+                                "biallelic diploid AD/PL requires exactly 2/3 values",
+                            ));
+                        }
+                        // Pinned writer preserves PL; it does not subtract the minimum.
+                        (*value).to_owned()
+                    }
+                    _ => unreachable!("keys validated above"),
+                };
+                values.insert(*key, encoded);
+            }
+            genotypes.push(values);
         }
         let (mut ac, mut an, mut depth) = (0, 0, None::<i32>);
         for i in &self.columns {
-            let (gt, dp) = genotypes[i - 9];
+            let values = &genotypes[i - 9];
+            let gt = &values["GT"];
+            let dp = values.get("DP").map(|s| integer(s)).transpose()?;
             for allele in [gt.as_bytes()[0], gt.as_bytes()[2]] {
                 ac += i32::from(allele == b'1');
                 an += i32::from(allele != b'.');
@@ -250,15 +286,26 @@ impl Subset {
                 .collect::<Vec<_>>()
                 .join(";"),
         );
-        result.push_str(if depth.is_some() { "\tGT:DP" } else { "\tGT" });
+        let output_keys: Vec<_> = ["GT", "AD", "DP", "GQ", "PL"]
+            .into_iter()
+            .filter(|key| {
+                self.columns
+                    .iter()
+                    .any(|i| genotypes[i - 9].contains_key(key))
+            })
+            .collect();
+        result.push('\t');
+        result.push_str(&output_keys.join(":"));
         for i in &self.columns {
-            let (gt, dp) = genotypes[i - 9];
-            result.push('\t');
-            result.push_str(gt);
-            if let Some(n) = dp {
-                result.push(':');
-                result.push_str(&n.to_string());
+            let mut fields: Vec<_> = output_keys
+                .iter()
+                .map(|key| genotypes[i - 9].get(key).map_or(".", String::as_str))
+                .collect();
+            while fields.last() == Some(&".") {
+                fields.pop();
             }
+            result.push('\t');
+            result.push_str(&fields.join(":"));
         }
         Ok(result)
     }

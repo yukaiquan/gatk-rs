@@ -753,3 +753,7 @@ The real CLI supports `--min-indel-size` and `--max-indel-size` using inclusive 
 ## Formal SelectVariants sample subsetting (current limited support)
 
 Supersedes historical statements that all sample subsetting is unsupported: `-sn`/`--sample-name` supports a proper subset of 2–3 sorted samples, plain diploid biallelic SNP VCF, GT/DP and AC/AF/AN/DP only. Counts and depth are recomputed; keep-original-ac/dp flags preserve existing values. Unknown fields and broader shapes reject, including late/unselected malformed genotypes.43 complete CLI row/header comparisons and37 guards pass. [Contract and evidence](SELECT-SAMPLE-SUBSET.md).
+
+## Selected-sample AD/GQ/PL extension
+
+The bounded `-sn` path now accepts declared GT/AD/DP/GQ/PL, reorders present fields, trims missing values and caps GQ at99 as the original writer does. AD/PL retain original values, including non-normalized PL.26 complete CLI comparisons and36 guards pass; previous GT/DP evidence remains valid. All other sample/allele/INFO limits remain. [Evidence and usage](SELECT-SUBSET-FORMAT.md).

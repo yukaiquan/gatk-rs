@@ -266,3 +266,5 @@ SelectVariants indel-size filtering independently implements observed GATK 4.7.0
 SelectVariants NON_REF type-selection behavior was independently checked against pinned GATK 4.7.0.0 and HTSJDK VariantContext/Allele predicates (Apache-2.0 and MIT notices retained). Newly authored Rust logic and synthetic fixtures are described in docs/SELECT-NONREF-TYPES.md; no upstream implementation or new dependency is redistributed.
 
 Bounded SelectVariants sample subsetting and count/depth rewriting were independently implemented and checked against pinned GATK 4.7.0.0 (existing Apache-2.0/HTSJDK MIT notices retained). docs/SELECT-SAMPLE-SUBSET.md records actual-command evidence, provenance and restricted scope. All new fixtures are synthetic; no new dependencies or upstream datasets are redistributed.
+
+Selected-sample AD/GQ/PL encoding was independently implemented from actual pinned GATK 4.7.0.0 CLI comparisons; docs/SELECT-SUBSET-FORMAT.md records behavior and bounds. Existing GATK Apache-2.0 and HTSJDK MIT notices apply to consulted original components; no upstream implementation or biological data is redistributed.
