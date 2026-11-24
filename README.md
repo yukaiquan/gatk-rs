@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants now supports one/two-ALT SNP sample subsets combining FT, filtered-GT-to-no-call and unused-ALT removal, including partial GT: [usage and verified boundaries](docs/SELECT-SUBSET-COMBINATIONS.md).
+
 SelectVariants now supports bounded `--set-filtered-gt-to-nocall` for biallelic sample subsets: [command, tested behavior and restrictions](docs/SELECT-SUBSET-NOCALL.md).
 
 SelectVariants now supports bounded `--remove-unused-alternates` for fully called sample subsets without FT, including REF-only results and validated GT/AD/PL/GQ projection. [Command and exact scope](docs/SELECT-SUBSET-REMOVE-ALT.md).

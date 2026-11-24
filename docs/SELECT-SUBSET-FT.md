@@ -1,5 +1,7 @@
 # SelectVariants: filtered genotype statistics and FORMAT/FT
 
+Current update: [FT/no-call/ALT-removal combinations](SELECT-SUBSET-COMBINATIONS.md) supersede the earlier one-ALT, FT-combination and missing-GT removal restrictions below. Historical evidence is retained.
+
 Update: bounded no-call conversion is now implemented separately; see [current contract](SELECT-SUBSET-NOCALL.md). Earlier refusal evidence below is historical; conversion-plus-removal remains refused.
 
 Baseline private main `dd6778c`. Existing sample subsetting now supports FORMAT/FT on ordinary biallelic SNP records. This preserves the selected genotype and its other fields while excluding filtered genotypes from recomputed AC/AN/AF/DP. No conversion to no-call and no unused-ALT removal is enabled.

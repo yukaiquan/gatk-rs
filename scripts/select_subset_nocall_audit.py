@@ -60,8 +60,6 @@ if not a.oracle_only:
  reject('hidden-bad-row',base+bad+'\n',['-sn','A','-select-type','INDEL','--set-filtered-gt-to-nocall'])
  reject('wrong-ft-schema',base.replace('ID=FT,Number=1,Type=String','ID=FT,Number=1,Type=Integer'))
  reject('undeclared-ft',base.replace('##FORMAT=<ID=FT,Number=1,Type=String,Description="FT">\n',''))
- fields=last.split('\t');fields[4]='C,G';fields[7]='.';fields[9]='0/2:17:LowGQ';reject('multiallelic-ft',base+'\t'.join(fields)+'\n')
- reject('nocall-plus-removal',base,['-sn','A','--set-filtered-gt-to-nocall','--remove-unused-alternates'])
  reject('no-subset',base,['--set-filtered-gt-to-nocall'])
  reject('bad-boolean',base,['-sn','A','--set-filtered-gt-to-nocall','maybe'])
  reject('duplicate-option',base,['-sn','A','--set-filtered-gt-to-nocall','--set-filtered-gt-to-nocall'])

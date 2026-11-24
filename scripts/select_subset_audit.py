@@ -60,7 +60,7 @@ if not a.oracle_only:
  reject('filtered-bad-row',base+mutations['bad-unselected-gt']+'\n',['-sn','a','-select-type','INDEL'])
  reject('unknown-header',base.replace('##FORMAT=<ID=DP','##FORMAT=<ID=AD'))
  reject('wrong-schema',base.replace('ID=AC,Number=A','ID=AC,Number=1'))
- for name,args in [('missing-sample',['-sn','z']),('all-samples',['-sn','a','-sn','b','-sn','c']),('sites-only',['-sn','a','--sites-only-vcf-output']),('remove-unused',['-sn','a','--remove-unused-alternates']),('bad-bool',['-sn','a','--keep-original-ac','maybe'])]:reject(name,base,args)
+ for name,args in [('missing-sample',['-sn','z']),('all-samples',['-sn','a','-sn','b','-sn','c']),('sites-only',['-sn','a','--sites-only-vcf-output']),('bad-bool',['-sn','a','--keep-original-ac','maybe'])]:reject(name,base,args)
  source=inputs['n3-infoTrue'];before=snapshot();q=subprocess.run([str(E),'SelectVariants','-V',str(source),'-O',str(source),*flags,'-sn','a'],capture_output=True);assert q.returncode!=0 and snapshot()==before;guards.append(dict(case='alias',exit=q.returncode))
  assert not list(O.glob('.gatk-rust-vcf-*.tmp'))
  report['guards']=guards;(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS',len(cases),'complete row/header comparisons',len(guards),'guards')

@@ -1,3 +1,7 @@
+# SelectVariants combined FT/no-call/ALT removal — 2026-11-24
+
+From private main `14ef193`, ALT retention now uses original selected GT, including filtered evidence, separately from count/depth statistics. Double-ALT FT, conversion, removal and partial/no-call remapping are verified together. [Contract and example](SELECT-SUBSET-COMBINATIONS.md). 72 comparisons match 936 complete rows and comparable headers; 34 new guards pass. Previous VCF regressions and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Stars, third ALT, unknown schema and sites-only/nonvariant combinations remain refused. Pending BAM/joint work untouched. Historical milestones follow.
+
 # SelectVariants filtered GT to no-call — 2026-11-24
 
 From private main `56a54df`, the formal sample-subset command converts filtered GT while preserving phase, FT and evidence fields, with original-compatible conditional count removal and depth fallback. [Usage and boundaries](SELECT-SUBSET-NOCALL.md). 32 CLI comparisons match 384 complete rows and full comparable headers; 34 guards pass. Star/no-ALT original-only diagnostics remain rejected. Existing VCF regressions and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Default unchanged; no multiallelic conversion or conversion-plus-ALT-removal. Pending BAM/joint integrations untouched. Historical milestones follow.

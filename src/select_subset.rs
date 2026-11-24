@@ -185,11 +185,6 @@ impl Subset {
                 "subset requires distinct A/C/G/T SNP alleles with one or two ALT",
             ));
         }
-        if self.filtered_nocall && alternates.len() != 1 {
-            return Err(Failure::from(
-                "no-call conversion is currently biallelic only",
-            ));
-        }
         let allele_count = alternates.len() + 1;
         if cols[5] != "." {
             integer(cols[5])?;
@@ -244,18 +239,11 @@ impl Subset {
                 "subset requires unique declared GT-first GT/AD/DP/FT/GQ/PL fields",
             ));
         }
-        if keys.contains(&"FT") && alternates.len() != 1 {
-            return Err(Failure::from(
-                "FT sample subsetting is currently biallelic only",
-            ));
-        }
-        if self.remove_unused && keys.contains(&"FT") {
-            return Err(Failure::from(
-                "unused-ALT removal with FT is not yet supported",
-            ));
-        }
         let mut genotypes = Vec::new();
         let mut converted = false;
+        // ALT retention precedes no-call conversion and includes filtered selected GT.
+        let mut used = vec![false; allele_count];
+        used[0] = true;
         // Validate even unselected samples and records hidden by later site filters.
         for (sample_index, column) in cols[9..].iter().enumerate() {
             let fields: Vec<_> = column.split(':').collect();
@@ -324,6 +312,13 @@ impl Subset {
                 };
                 values.insert(*key, encoded);
             }
+            if self.columns.contains(&(sample_index + 9)) {
+                for allele in [bytes[0], bytes[2]] {
+                    if allele != b'.' {
+                        used[usize::from(allele - b'0')] = true;
+                    }
+                }
+            }
             if self.filtered_nocall && values.contains_key("FT") {
                 converted |= self.columns.contains(&(sample_index + 9))
                     && (bytes[0] != b'.' || bytes[2] != b'.');
@@ -339,11 +334,6 @@ impl Subset {
                 continue;
             }
             let gt = &values["GT"];
-            if self.remove_unused && gt.contains('.') {
-                return Err(Failure::from(
-                    "unused-ALT removal requires fully called selected GT",
-                ));
-            }
             let dp = values.get("DP").map(|s| integer(s)).transpose()?;
             for allele in [gt.as_bytes()[0], gt.as_bytes()[2]] {
                 if allele != b'.' && allele != b'0' {
@@ -361,22 +351,28 @@ impl Subset {
             }
         }
         let retained: Vec<usize> = (0..allele_count)
-            .filter(|i| !self.remove_unused || *i == 0 || ac[*i - 1] > 0)
+            .filter(|i| !self.remove_unused || used[*i])
             .collect();
         let changed = retained.len() != allele_count;
         if changed {
             for i in &self.columns {
                 let values = &mut genotypes[i - 9];
                 let gt = values["GT"].as_bytes();
-                let left = retained
-                    .iter()
-                    .position(|x| *x == usize::from(gt[0] - b'0'))
-                    .expect("called allele retained");
-                let right = retained
-                    .iter()
-                    .position(|x| *x == usize::from(gt[2] - b'0'))
-                    .expect("called allele retained");
-                values.insert("GT", format!("{left}{}{right}", char::from(gt[1])));
+                let remap = |allele: u8| {
+                    if allele == b'.' {
+                        ".".to_owned()
+                    } else {
+                        retained
+                            .iter()
+                            .position(|x| *x == usize::from(allele - b'0'))
+                            .expect("original called allele retained")
+                            .to_string()
+                    }
+                };
+                values.insert(
+                    "GT",
+                    format!("{}{}{}", remap(gt[0]), char::from(gt[1]), remap(gt[2])),
+                );
                 if let Some(ad) = values.get("AD") {
                     let old: Vec<_> = ad.split(',').collect();
                     let projected = retained

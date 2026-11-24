@@ -777,3 +777,7 @@ FT is supported on biallelic records: filtered genotypes remain in output but ar
 ## Filtered-GT conversion (2026-11-24)
 
 `SelectVariants --set-filtered-gt-to-nocall` is verified for existing biallelic proper sample subsets. Preserves evidence/phase, conditional no-call count semantics and depth fallback. 32 CLI comparisons, 384 rows and 34 guards; see [exact boundaries and evidence](SELECT-SUBSET-NOCALL.md). Multiallelic conversion, stars, no ALT and conversion plus unused-ALT removal remain rejected. Default and pending BAM/joint integrations unchanged.
+
+## SelectVariants combined subset options (2026-11-24)
+
+FT and no-call conversion now support both one/two-ALT SNPs and unused-ALT removal, including partial/no-call GT. Retention uses pre-conversion selected GT, whereas counts exclude filtered evidence. 72 full CLI comparisons / 936 rows and 34 guards pass; [current exact contract](SELECT-SUBSET-COMBINATIONS.md) supersedes earlier combination refusals. Stars, third ALT and unverified schema remain rejected. Pending BAM/joint integrations unchanged.

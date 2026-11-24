@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual unused-ALT removal CLI differential with bounded fully called genotypes."""
+"""Actual unused-ALT removal CLI differential with bounded diploid genotypes."""
 import argparse,concurrent.futures,hashlib,json,pathlib,subprocess
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--reuse',type=pathlib.Path);p.add_argument('--oracle-only',action='store_true');a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];E=R/'target/debug/gatk-rust';flags=['-OVI','false','--add-output-vcf-command-line','false']
@@ -52,16 +52,13 @@ if not a.oracle_only:
    before=snapshot();q=subprocess.run([str(E),'SelectVariants','-V',str(src),'-O',str(dest),*flags,*(args if args is not None else ['-sn','A','--remove-unused-alternates'])],env={'PATH':''},capture_output=True,text=True)
    assert q.returncode!=0 and snapshot()==before,(name,q.stderr)
    guards.append(dict(case=name,existing=exists,exit=q.returncode,error=q.stderr.strip()))
- for name,gt in [('nocall','./.'),('partial','0/.'),('bad-index','0/3')]:
+ for name,gt in [('bad-index','0/3')]:
   cols=last.split('\t');cols[9]=gt+':3,5,7:10:73:60,40,20,30,10,0';reject(name,base+'\t'.join(cols)+'\n')
  cols=last.split('\t');cols[-1]='0/0:3,5,7:10:73:1,2';bad='\t'.join(cols)
  reject('unselected-bad-pl',base+bad+'\n')
  reject('filtered-bad-pl',base+bad+'\n',['-sn','A','--remove-unused-alternates','-select-type','INDEL'])
  cols=last.split('\t');cols[4]='C,G,T';reject('third-alt',base+'\t'.join(cols)+'\n')
  cols=last.split('\t');cols[7]='AC=1;AF=0.250;AN=4';reject('bad-info-array',base+'\t'.join(cols)+'\n')
- ftbase=base.replace('#CHROM','##FORMAT=<ID=FT,Number=1,Type=String,Description="FT">\n#CHROM');cols=last.split('\t');cols[8]+=':FT'
- for i in range(9,len(cols)):cols[i]+=':PASS'
- reject('ft-combination',ftbase+'\t'.join(cols)+'\n')
  reject('duplicate-option',base,['-sn','A','--remove-unused-alternates','true','--remove-unused-alternates','false'])
  reject('invalid-option',base,['-sn','A','--remove-unused-alternates','maybe'])
  reject('without-subset',base,['--remove-unused-alternates'])

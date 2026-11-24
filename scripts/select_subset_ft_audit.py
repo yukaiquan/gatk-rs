@@ -59,8 +59,5 @@ if not a.oracle_only:
  reject('hidden-bad-row',base+bad+'\n',['-sn','A','-select-type','INDEL'])
  reject('wrong-ft-schema',base.replace('ID=FT,Number=1,Type=String','ID=FT,Number=1,Type=Integer'))
  reject('undeclared-ft',base.replace('##FORMAT=<ID=FT,Number=1,Type=String,Description="FT">\n',''))
- fields=last.split('\t');fields[4]='C,G';fields[7]='.';fields[9]='0/2:17:LowGQ';reject('multiallelic-ft',base+'\t'.join(fields)+'\n')
- reject('nocall-plus-removal',base,['-sn','A','--set-filtered-gt-to-nocall','--remove-unused-alternates'])
- reject('remove-alt',base,['-sn','A','--remove-unused-alternates'])
  assert not list(O.glob('.gatk-rust-vcf-*.tmp'))
  report['guards']=guards;(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS',len(cases),'full header/row comparisons',len(guards),'guards')

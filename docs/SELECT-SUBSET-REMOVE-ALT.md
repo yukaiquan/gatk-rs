@@ -1,5 +1,7 @@
 # SelectVariants: bounded removal of unused ALT alleles
 
+Current update: [FT/no-call/ALT-removal combinations](SELECT-SUBSET-COMBINATIONS.md) supersede the earlier one-ALT, FT-combination and missing-GT removal restrictions below. Historical evidence is retained.
+
 Baseline private main `0065430`. The formal sample-subset command now accepts `--remove-unused-alternates [true|false]`. Default false preserves the released retained-ALT behavior. True is limited to fully called selected diploid genotypes and records without FORMAT/FT; other existing plain-VCF,2–128-sample, one/two-ALT SNP, known-field and proper-subset constraints remain.
 
 ```sh

@@ -176,11 +176,6 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "sample subset cannot yet combine with sites-only or nonvariant exclusion",
         ));
     }
-    if filtered_nocall == Some(true) && remove_unused == Some(true) {
-        return Err(Failure::cli(
-            "no-call conversion with unused-ALT removal is not yet supported",
-        ));
-    }
     let mut subset = (!selected_samples.is_empty()).then(|| {
         crate::select_subset::Subset::new(
             selected_samples,

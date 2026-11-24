@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Separate retained-ALT equivalence and original-only unused-ALT diagnostics."""
+"""Retained-ALT and formerly diagnostic unused-ALT complete CLI equivalence."""
 import argparse,concurrent.futures,hashlib,json,pathlib,subprocess
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--reuse',type=pathlib.Path);p.add_argument('--oracle-only',action='store_true');a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];E=R/'target/debug/gatk-rust';flags=['-OVI','false','--add-output-vcf-command-line','false']
@@ -43,11 +43,10 @@ def job(item):
  if removal:dest.write_text('preserve\n')
  q=subprocess.run([str(E),'SelectVariants','-V',str(path),'-O',str(dest),*flags,*args],env={'PATH':''},capture_output=True,text=True);rh,actual=read(dest) if q.returncode==0 else ([],[])
  match=code==q.returncode==0 and header==rh and expected==actual
- refusal=removal and q.returncode!=0 and dest.read_text()=='preserve\n'
- return dict(case=name,args=args,input_sha256=digest,original_exit=code,header=header,original=expected,rust_exit=q.returncode,rust=actual,error=q.stderr.strip(),match=match,removal_diagnostic=removal,refusal_preserves_existing=refusal)
+ return dict(case=name,args=args,input_sha256=digest,original_exit=code,header=header,original=expected,rust_exit=q.returncode,rust=actual,error=q.stderr.strip(),match=match,removal_comparison=removal)
 with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:cases=list(pool.map(job,jobs))
-report=dict(jar_sha256=sha,cases=cases);(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print([(c['case'],c['original_exit'],c['match'],c['refusal_preserves_existing']) for c in cases],flush=True)
-if not a.oracle_only:assert all(c['match'] if not c['removal_diagnostic'] else c['original_exit']==0 and c['refusal_preserves_existing'] for c in cases)
+report=dict(jar_sha256=sha,cases=cases);(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print([(c['case'],c['original_exit'],c['match']) for c in cases],flush=True)
+if not a.oracle_only:assert all(c['match'] for c in cases)
 
 if not a.oracle_only:
  guards=[]
@@ -68,6 +67,5 @@ if not a.oracle_only:
   fields=last.split('\t');fields[7]=info;reject(name,base+'\t'.join(fields)+'\n')
  bad=last.rsplit('\t',1)[0]+'\t0/3'
  reject('filtered-late-bad',base+bad+'\n',['-sn','s000','-select-type','INDEL'])
- reject('remove-closed',base,['-sn','s000','--remove-unused-alternates'])
  assert not list(O.glob('.gatk-rust-vcf-*.tmp'))
- report['guards']=guards;(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS',sum(not c['removal_diagnostic'] for c in cases),'retained-ALT comparisons',sum(c['removal_diagnostic'] for c in cases),'original-only removal diagnostics',len(guards),'guards')
+ report['guards']=guards;(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS',sum(not c['removal_comparison'] for c in cases),'retained-ALT comparisons',sum(c['removal_comparison'] for c in cases),'removal comparisons',len(guards),'guards')
