@@ -1,5 +1,7 @@
 # Final VCF short-indel workflow
 
+Update: [two-ALT short-indel subsets](TWO-ALT-INDEL-SUBSETS.md) now support the documented default ALT-retaining shape. Trimming and genotype filtration of that shape remain rejected.
+
 Update: [bounded short-indel unused-ALT removal](SHORT-INDEL-ALT-REMOVAL.md) is now verified, including FT/no-call and the native workflow. Earlier rejection descriptions below are historical for that operation.
 
 Update: [short-indel FT/no-call support](SHORT-INDEL-GENOTYPES.md) extends the bounded genotype path and native workflow. Historical SNP-only genotype restrictions below are superseded for that exact scope; indel unused-ALT removal remains rejected.

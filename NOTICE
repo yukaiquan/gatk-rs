@@ -334,3 +334,5 @@ The short-indel final-VCF subset extension and its synthetic workflow audit are 
 Short-indel genotype filtration shares the independently authored bounded allele-shape validation with final-VCF subsetting. Synthetic complete-output comparisons verify pinned GATK behavior; no upstream source or data was copied and no dependencies were added.
 
 Short-indel unused-ALT removal reuses independently authored genotype projection and subset logic. Synthetic complete-output experiments verify the pinned original behavior, with no copied implementation, test data or new dependencies.
+
+The two-ALT short-indel default subset extension is independently authored and behaviorally verified using synthetic VCF/FASTA against pinned GATK. No upstream implementation, biological data or dependencies were added; existing attribution remains.

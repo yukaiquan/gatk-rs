@@ -21,6 +21,30 @@ pub(crate) fn supported_short_indel(reference: &str, alternate: &str) -> bool {
             .all(|b| b"ACGT".contains(b))
 }
 
+// Two-ALT final records with at least one prefix-anchored short indel.
+// Equal-length alternatives may encode one padded SNP; no allele rewriting here.
+fn supported_mixed_indels(reference: &str, alternates: &[&str]) -> bool {
+    let concrete =
+        |s: &str| !s.is_empty() && s.len() <= 21 && s.bytes().all(|b| b"ACGT".contains(&b));
+    alternates.len() == 2
+        && concrete(reference)
+        && alternates[0] != alternates[1]
+        && alternates.iter().any(|a| a.len() != reference.len())
+        && alternates.iter().all(|a| {
+            concrete(a)
+                && *a != reference
+                && if a.len() == reference.len() {
+                    a.bytes()
+                        .zip(reference.bytes())
+                        .filter(|(a, b)| a != b)
+                        .count()
+                        == 1
+                } else {
+                    a.starts_with(reference) || reference.starts_with(a)
+                }
+        })
+}
+
 pub struct Subset {
     names: HashSet<String>,
     columns: Vec<usize>,
@@ -174,10 +198,17 @@ impl Subset {
         // Bounded final-VCF payload handling, not variant normalization or calling.
         // Retain the original POS/REF/ALT; no allele trimming is needed in this slice.
         let short_indel = alternates.len() == 1 && supported_short_indel(cols[3], alternates[0]);
-        if self.columns.is_empty() || !(snps || short_indel) {
+        let mixed_indels = supported_mixed_indels(cols[3], &alternates);
+        if self.columns.is_empty() || !(snps || short_indel || mixed_indels) {
             return Err(Failure::from(
-                "subset requires one/two-ALT SNPs or a biallelic anchored insertion/deletion of 1-20 bases",
+                "subset requires bounded SNP or anchored short-indel alleles; see mixed-indel scope",
             ));
+        }
+        if mixed_indels && self.remove_unused {
+            return Err(
+                "unused-ALT removal for two-ALT indel records requires unsupported allele trimming"
+                    .into(),
+            );
         }
         let allele_count = alternates.len() + 1;
         if cols[5] != "." {

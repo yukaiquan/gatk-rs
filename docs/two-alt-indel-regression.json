@@ -1,0 +1,17 @@
+{
+  "baseline_remote": "5086607edb275d96e5710c81e3b3966579f88417",
+  "complete_subset_vcf": 16,
+  "complete_native_workflows": 8,
+  "new_guards": 21,
+  "new_publisher_races": 3,
+  "old_short_indel_trim_vcf": 10,
+  "old_short_indel_trim_workflows": 6,
+  "old_short_indel_trim_guards": 15,
+  "old_short_indel_trim_races": 3,
+  "old_snp_combinations": 72,
+  "old_snp_guards": 34,
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass"
+}

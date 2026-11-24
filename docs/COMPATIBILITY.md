@@ -838,3 +838,7 @@ Bounded biallelic anchored 1–20-base indels now support genotype DP/GQ/isHet f
 ## Short-indel unused-ALT projection
 
 SelectVariants now permits removal on existing bounded biallelic short indels; complete original comparisons cover REF-only, FT/no-call, partial calls, original counts and deletion overlap. RustVcfWorkflow accepts explicit `--remove-unused-alternates true|false` without changing defaults or validation. [Current contract](SHORT-INDEL-ALT-REMOVAL.md).
+
+## Two-ALT short-indel default subsets
+
+Bounded concrete two-ALT records with prefix-anchored short indels and optional single padded SNP now support ALT-retaining sample subsets and native reference validation/table workflows. GT/AD/PL order, FT/no-call and original counts match pinned original comparisons. Trimming and genotype filtration of two-ALT indels remain refused. [Exact scope](TWO-ALT-INDEL-SUBSETS.md).
