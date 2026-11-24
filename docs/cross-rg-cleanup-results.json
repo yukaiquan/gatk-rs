@@ -1,0 +1,439 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "reports": [
+    {
+      "sample": "Z",
+      "mode": "unchanged",
+      "bam_sha256": "e838c15e09108befcb4bb1cccabefabd6ce0acecb75360ef60ddf841799cd8db",
+      "original_sha256": "aa48dd35e5799423f51e8219f871491caa19fd38639bcf108ce84d4f189e2621",
+      "trace": [
+        "PAIR\ts:fragment000:1:477\tr:fragment000:2:551",
+        "PAIR\ts:fragment001:1:477\tr:fragment001:2:551",
+        "PAIR\ts:fragment002:1:477\tr:fragment002:2:551",
+        "PAIR\ts:fragment003:1:477\tr:fragment003:2:551",
+        "PAIR\ts:fragment004:1:477\tr:fragment004:2:551",
+        "PAIR\ts:fragment005:1:481\tr:fragment005:2:551",
+        "PAIR\ts:fragment006:1:481\tr:fragment006:2:551",
+        "PAIR\ts:fragment007:1:481\tr:fragment007:2:551",
+        "PAIR\ts:fragment008:1:481\tr:fragment008:2:551",
+        "PAIR\ts:fragment009:1:481\tr:fragment009:2:551",
+        "PAIR\ts:fragment010:1:481\tr:fragment010:2:551",
+        "PAIR\ts:fragment011:1:481\tr:fragment011:2:551",
+        "BEFORE\t{24=14, 32=10}\t[0, 72, 770]",
+        "AFTER\t{20=24}\t[0, 72, 593]"
+      ],
+      "original_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "chr1\t311\t.\tG\t<NON_REF>\t.\t.\tEND=356\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t357\t.\tC\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:17:51:17:0,51,569",
+        "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,770",
+        "chr1\t451\t.\tT\t<NON_REF>\t.\t.\tEND=476\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t477\t.\tA\t<NON_REF>\t.\t.\tEND=480\tGT:DP:GQ:MIN_DP:PL\t0/0:17:51:17:0,51,569",
+        "chr1\t481\t.\tG\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,770",
+        "chr1\t495\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:57:24:0,57,855",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t288.64\t.\tBaseQRankSum=4.830;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=4.830;RAW_MQandDP=64350,24;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,10,0:24:99:296,0,330,338,360,698:7,7,5,5",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t551\t.\tG\t<NON_REF>\t.\t.\tEND=616\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t617\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:57:24:0,57,855",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=690\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t691\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "block600": [
+        "chr1",
+        "551",
+        ".",
+        "G",
+        "<NON_REF>",
+        ".",
+        ".",
+        "END=616",
+        "GT:DP:GQ:MIN_DP:PL",
+        "0/0:24:72:24:0,72,593"
+      ],
+      "after_cleanup_pl_matches_original_block": true
+    },
+    {
+      "sample": "Z",
+      "mode": "unique-qname",
+      "bam_sha256": "5c3ec8f4f23c63cd48c9d7bc67060fb366b66f90e34747e22455a30095ca1861",
+      "original_sha256": "82efee5df3f967585f08776709333e19cdf58b318149b1d82f5f28548ff24e4c",
+      "trace": [
+        "BEFORE\t{24=14, 32=10}\t[0, 72, 770]",
+        "AFTER\t{24=14, 32=10}\t[0, 72, 770]"
+      ],
+      "original_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "chr1\t311\t.\tG\t<NON_REF>\t.\t.\tEND=356\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t357\t.\tC\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:17:51:17:0,51,569",
+        "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,770",
+        "chr1\t451\t.\tT\t<NON_REF>\t.\t.\tEND=476\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t477\t.\tA\t<NON_REF>\t.\t.\tEND=480\tGT:DP:GQ:MIN_DP:PL\t0/0:17:51:17:0,51,569",
+        "chr1\t481\t.\tG\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,770",
+        "chr1\t495\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:57:24:0,57,855",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t288.64\t.\tBaseQRankSum=4.830;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=4.830;RAW_MQandDP=64350,24;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,10,0:24:99:296,0,330,338,360,698:7,7,5,5",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t551\t.\tG\t<NON_REF>\t.\t.\tEND=616\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,770",
+        "chr1\t617\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:57:24:0,57,855",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=690\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t691\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "block600": [
+        "chr1",
+        "551",
+        ".",
+        "G",
+        "<NON_REF>",
+        ".",
+        ".",
+        "END=616",
+        "GT:DP:GQ:MIN_DP:PL",
+        "0/0:24:72:24:0,72,770"
+      ],
+      "after_cleanup_pl_matches_original_block": true
+    },
+    {
+      "sample": "Z",
+      "mode": "swap-rg-labels",
+      "bam_sha256": "7531dd58773e64b1f3ee1826d8bed78be24eb70f85e1d8b95a07b30e07759af5",
+      "original_sha256": "40ef17bacbc68384f8d9278afafd07cf8cb1ce42afdce07fe0bab030c9663a9f",
+      "trace": [
+        "PAIR\tr:fragment000:1:477\ts:fragment000:2:551",
+        "PAIR\tr:fragment001:1:477\ts:fragment001:2:551",
+        "PAIR\tr:fragment002:1:477\ts:fragment002:2:551",
+        "PAIR\tr:fragment003:1:477\ts:fragment003:2:551",
+        "PAIR\tr:fragment004:1:477\ts:fragment004:2:551",
+        "PAIR\tr:fragment005:1:481\ts:fragment005:2:551",
+        "PAIR\tr:fragment006:1:481\ts:fragment006:2:551",
+        "PAIR\tr:fragment007:1:481\ts:fragment007:2:551",
+        "PAIR\tr:fragment008:1:481\ts:fragment008:2:551",
+        "PAIR\tr:fragment009:1:481\ts:fragment009:2:551",
+        "PAIR\tr:fragment010:1:481\ts:fragment010:2:551",
+        "PAIR\tr:fragment011:1:481\ts:fragment011:2:551",
+        "BEFORE\t{24=14, 32=10}\t[0, 72, 770]",
+        "AFTER\t{20=24}\t[0, 72, 593]"
+      ],
+      "original_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "chr1\t311\t.\tG\t<NON_REF>\t.\t.\tEND=356\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t357\t.\tC\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:17:51:17:0,51,569",
+        "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,770",
+        "chr1\t451\t.\tT\t<NON_REF>\t.\t.\tEND=476\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t477\t.\tA\t<NON_REF>\t.\t.\tEND=480\tGT:DP:GQ:MIN_DP:PL\t0/0:17:51:17:0,51,569",
+        "chr1\t481\t.\tG\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,770",
+        "chr1\t495\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:57:24:0,57,855",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t288.64\t.\tBaseQRankSum=4.830;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=4.830;RAW_MQandDP=64350,24;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,10,0:24:99:296,0,330,338,360,698:7,7,5,5",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t551\t.\tG\t<NON_REF>\t.\t.\tEND=616\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t617\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:57:24:0,57,855",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=690\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,385",
+        "chr1\t691\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "block600": [
+        "chr1",
+        "551",
+        ".",
+        "G",
+        "<NON_REF>",
+        ".",
+        ".",
+        "END=616",
+        "GT:DP:GQ:MIN_DP:PL",
+        "0/0:24:72:24:0,72,593"
+      ],
+      "after_cleanup_pl_matches_original_block": true
+    },
+    {
+      "sample": "Z",
+      "mode": "q20",
+      "bam_sha256": "02d28a3cf4dd85d75ade5829ad9bd3b69ecd174e65a253ec0328a17821dc8bb5",
+      "original_sha256": "b6e11912757307e9f151e98e9d9699e4ec4c7d361e4f531717cc97a913c8496e",
+      "trace": [
+        "PAIR\ts:fragment000:1:477\tr:fragment000:2:551",
+        "PAIR\ts:fragment001:1:477\tr:fragment001:2:551",
+        "PAIR\ts:fragment002:1:477\tr:fragment002:2:551",
+        "PAIR\ts:fragment003:1:477\tr:fragment003:2:551",
+        "PAIR\ts:fragment004:1:477\tr:fragment004:2:551",
+        "PAIR\ts:fragment005:1:481\tr:fragment005:2:551",
+        "PAIR\ts:fragment006:1:481\tr:fragment006:2:551",
+        "PAIR\ts:fragment007:1:481\tr:fragment007:2:551",
+        "PAIR\ts:fragment008:1:481\tr:fragment008:2:551",
+        "PAIR\ts:fragment009:1:481\tr:fragment009:2:551",
+        "PAIR\ts:fragment010:1:481\tr:fragment010:2:551",
+        "PAIR\ts:fragment011:1:481\tr:fragment011:2:551",
+        "BEFORE\t{20=24}\t[0, 72, 593]",
+        "AFTER\t{20=24}\t[0, 72, 593]"
+      ],
+      "original_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "chr1\t311\t.\tG\t<NON_REF>\t.\t.\tEND=356\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,297",
+        "chr1\t357\t.\tC\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:17:51:17:0,51,420",
+        "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t451\t.\tT\t<NON_REF>\t.\t.\tEND=476\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,297",
+        "chr1\t477\t.\tA\t<NON_REF>\t.\t.\tEND=480\tGT:DP:GQ:MIN_DP:PL\t0/0:17:51:17:0,51,420",
+        "chr1\t481\t.\tG\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t495\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:57:24:0,57,855",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t167.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=4.830;RAW_MQandDP=64350,24;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,10,0:24:99:175,0,274,217,304,522:7,7,5,5",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,297",
+        "chr1\t551\t.\tG\t<NON_REF>\t.\t.\tEND=616\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t617\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:57:24:0,57,855",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=690\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,297",
+        "chr1\t691\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "block600": [
+        "chr1",
+        "551",
+        ".",
+        "G",
+        "<NON_REF>",
+        ".",
+        ".",
+        "END=616",
+        "GT:DP:GQ:MIN_DP:PL",
+        "0/0:24:72:24:0,72,593"
+      ],
+      "after_cleanup_pl_matches_original_block": true
+    },
+    {
+      "sample": "M",
+      "mode": "unchanged",
+      "bam_sha256": "c29c5da0c894fea08496b255bfecdeae323f585e4ec6c5f74374e9f00f4f8090",
+      "original_sha256": "b4a3983a823f180fae8e360daacf491d0cf761e04cf3f1d91c83b52d8c9d9a6d",
+      "trace": [
+        "PAIR\ts:fragment000:1:477\tr:fragment000:2:551",
+        "PAIR\ts:fragment001:1:477\tr:fragment001:2:551",
+        "PAIR\ts:fragment002:1:477\tr:fragment002:2:551",
+        "PAIR\ts:fragment003:1:477\tr:fragment003:2:551",
+        "PAIR\ts:fragment004:1:477\tr:fragment004:2:551",
+        "PAIR\ts:fragment005:1:477\tr:fragment005:2:551",
+        "PAIR\ts:fragment006:1:477\tr:fragment006:2:551",
+        "PAIR\ts:fragment007:1:481\tr:fragment007:2:551",
+        "PAIR\ts:fragment008:1:481\tr:fragment008:2:551",
+        "PAIR\ts:fragment009:1:481\tr:fragment009:2:551",
+        "PAIR\ts:fragment010:1:481\tr:fragment010:2:551",
+        "PAIR\ts:fragment011:1:481\tr:fragment011:2:551",
+        "BEFORE\t{26=14, 38=10}\t[0, 72, 858]",
+        "AFTER\t{20=24}\t[0, 72, 593]"
+      ],
+      "original_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "chr1\t311\t.\tG\t<NON_REF>\t.\t.\tEND=356\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t357\t.\tC\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:19:57:19:0,57,644",
+        "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,858",
+        "chr1\t451\t.\tT\t<NON_REF>\t.\t.\tEND=476\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t477\t.\tA\t<NON_REF>\t.\t.\tEND=480\tGT:DP:GQ:MIN_DP:PL\t0/0:19:57:19:0,57,644",
+        "chr1\t481\t.\tG\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,858",
+        "chr1\t495\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:51:24:0,51,765",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t350.64\t.\tBaseQRankSum=-4.762;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=-4.762;RAW_MQandDP=58336,24;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,14,0:24:99:358,0,356,389,398,786:5,5,7,7",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t551\t.\tG\t<NON_REF>\t.\t.\tEND=616\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t617\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:51:24:0,51,765",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=690\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t691\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "block600": [
+        "chr1",
+        "551",
+        ".",
+        "G",
+        "<NON_REF>",
+        ".",
+        ".",
+        "END=616",
+        "GT:DP:GQ:MIN_DP:PL",
+        "0/0:24:72:24:0,72,593"
+      ],
+      "after_cleanup_pl_matches_original_block": true
+    },
+    {
+      "sample": "M",
+      "mode": "unique-qname",
+      "bam_sha256": "6a70a9d7e864ef2e3fd810fb344e8f1865ee26e4aa2fe554835b04838fdd9082",
+      "original_sha256": "857f8f95374e4c7ae6323263c1b20a3509c8e6ff0bd950784fbcf9cc4e813435",
+      "trace": [
+        "BEFORE\t{26=14, 38=10}\t[0, 72, 858]",
+        "AFTER\t{26=14, 38=10}\t[0, 72, 858]"
+      ],
+      "original_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "chr1\t311\t.\tG\t<NON_REF>\t.\t.\tEND=356\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t357\t.\tC\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:19:57:19:0,57,644",
+        "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,858",
+        "chr1\t451\t.\tT\t<NON_REF>\t.\t.\tEND=476\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t477\t.\tA\t<NON_REF>\t.\t.\tEND=480\tGT:DP:GQ:MIN_DP:PL\t0/0:19:57:19:0,57,644",
+        "chr1\t481\t.\tG\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,858",
+        "chr1\t495\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:51:24:0,51,765",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t350.64\t.\tBaseQRankSum=-4.762;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=-4.762;RAW_MQandDP=58336,24;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,14,0:24:99:358,0,356,389,398,786:5,5,7,7",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t551\t.\tG\t<NON_REF>\t.\t.\tEND=616\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,858",
+        "chr1\t617\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:51:24:0,51,765",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=690\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t691\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "block600": [
+        "chr1",
+        "551",
+        ".",
+        "G",
+        "<NON_REF>",
+        ".",
+        ".",
+        "END=616",
+        "GT:DP:GQ:MIN_DP:PL",
+        "0/0:24:72:24:0,72,858"
+      ],
+      "after_cleanup_pl_matches_original_block": true
+    },
+    {
+      "sample": "M",
+      "mode": "swap-rg-labels",
+      "bam_sha256": "c9e6022d12e64bd525dc95f55df8891294d97f8a1a8f902fab15a2266f10c149",
+      "original_sha256": "3be8bf8bc333698ae1290817d0ad38e333aa19acf9e4a0ab9e6b2351b265c428",
+      "trace": [
+        "PAIR\tr:fragment000:1:477\ts:fragment000:2:551",
+        "PAIR\tr:fragment001:1:477\ts:fragment001:2:551",
+        "PAIR\tr:fragment002:1:477\ts:fragment002:2:551",
+        "PAIR\tr:fragment003:1:477\ts:fragment003:2:551",
+        "PAIR\tr:fragment004:1:477\ts:fragment004:2:551",
+        "PAIR\tr:fragment005:1:477\ts:fragment005:2:551",
+        "PAIR\tr:fragment006:1:477\ts:fragment006:2:551",
+        "PAIR\tr:fragment007:1:481\ts:fragment007:2:551",
+        "PAIR\tr:fragment008:1:481\ts:fragment008:2:551",
+        "PAIR\tr:fragment009:1:481\ts:fragment009:2:551",
+        "PAIR\tr:fragment010:1:481\ts:fragment010:2:551",
+        "PAIR\tr:fragment011:1:481\ts:fragment011:2:551",
+        "BEFORE\t{26=14, 38=10}\t[0, 72, 858]",
+        "AFTER\t{20=24}\t[0, 72, 593]"
+      ],
+      "original_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "chr1\t311\t.\tG\t<NON_REF>\t.\t.\tEND=356\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t357\t.\tC\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:19:57:19:0,57,644",
+        "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,858",
+        "chr1\t451\t.\tT\t<NON_REF>\t.\t.\tEND=476\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t477\t.\tA\t<NON_REF>\t.\t.\tEND=480\tGT:DP:GQ:MIN_DP:PL\t0/0:19:57:19:0,57,644",
+        "chr1\t481\t.\tG\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,858",
+        "chr1\t495\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:51:24:0,51,765",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t350.64\t.\tBaseQRankSum=-4.762;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=-4.762;RAW_MQandDP=58336,24;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,14,0:24:99:358,0,356,389,398,786:5,5,7,7",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t551\t.\tG\t<NON_REF>\t.\t.\tEND=616\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t617\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:51:24:0,51,765",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=690\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,429",
+        "chr1\t691\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "block600": [
+        "chr1",
+        "551",
+        ".",
+        "G",
+        "<NON_REF>",
+        ".",
+        ".",
+        "END=616",
+        "GT:DP:GQ:MIN_DP:PL",
+        "0/0:24:72:24:0,72,593"
+      ],
+      "after_cleanup_pl_matches_original_block": true
+    },
+    {
+      "sample": "M",
+      "mode": "q20",
+      "bam_sha256": "09af778d2ab484bda903a45086bf578f6b13e1d20f152cc20e01ba944c131a52",
+      "original_sha256": "f6e09ff08c30b1dbdd835fb080756cae73d70bf3ac10548a9d48cf278d1ef0b1",
+      "trace": [
+        "PAIR\ts:fragment000:1:477\tr:fragment000:2:551",
+        "PAIR\ts:fragment001:1:477\tr:fragment001:2:551",
+        "PAIR\ts:fragment002:1:477\tr:fragment002:2:551",
+        "PAIR\ts:fragment003:1:477\tr:fragment003:2:551",
+        "PAIR\ts:fragment004:1:477\tr:fragment004:2:551",
+        "PAIR\ts:fragment005:1:477\tr:fragment005:2:551",
+        "PAIR\ts:fragment006:1:477\tr:fragment006:2:551",
+        "PAIR\ts:fragment007:1:481\tr:fragment007:2:551",
+        "PAIR\ts:fragment008:1:481\tr:fragment008:2:551",
+        "PAIR\ts:fragment009:1:481\tr:fragment009:2:551",
+        "PAIR\ts:fragment010:1:481\tr:fragment010:2:551",
+        "PAIR\ts:fragment011:1:481\tr:fragment011:2:551",
+        "BEFORE\t{20=24}\t[0, 72, 593]",
+        "AFTER\t{20=24}\t[0, 72, 593]"
+      ],
+      "original_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "chr1\t311\t.\tG\t<NON_REF>\t.\t.\tEND=356\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,297",
+        "chr1\t357\t.\tC\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:19:57:19:0,57,470",
+        "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t451\t.\tT\t<NON_REF>\t.\t.\tEND=476\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,297",
+        "chr1\t477\t.\tA\t<NON_REF>\t.\t.\tEND=480\tGT:DP:GQ:MIN_DP:PL\t0/0:19:57:19:0,57,470",
+        "chr1\t481\t.\tG\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t495\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:51:24:0,51,765",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t266.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=-4.762;RAW_MQandDP=58336,24;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,14,0:24:99:274,0,175,304,217,522:5,5,7,7",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,297",
+        "chr1\t551\t.\tG\t<NON_REF>\t.\t.\tEND=616\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,593",
+        "chr1\t617\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:51:24:0,51,765",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=690\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,297",
+        "chr1\t691\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "block600": [
+        "chr1",
+        "551",
+        ".",
+        "G",
+        "<NON_REF>",
+        ".",
+        ".",
+        "END=616",
+        "GT:DP:GQ:MIN_DP:PL",
+        "0/0:24:72:24:0,72,593"
+      ],
+      "after_cleanup_pl_matches_original_block": true
+    }
+  ],
+  "guards": [
+    {
+      "sample": "Z",
+      "mode": "unchanged",
+      "error": "paired_annotation_dev: paired annotations require one read group; cross-RG fragment semantics unverified"
+    },
+    {
+      "sample": "Z",
+      "mode": "unique-qname",
+      "error": "paired_annotation_dev: paired annotations require one read group; cross-RG fragment semantics unverified"
+    },
+    {
+      "sample": "Z",
+      "mode": "swap-rg-labels",
+      "error": "paired_annotation_dev: paired annotations require one read group; cross-RG fragment semantics unverified"
+    },
+    {
+      "sample": "Z",
+      "mode": "q20",
+      "error": "paired_annotation_dev: paired annotations require one read group; cross-RG fragment semantics unverified"
+    },
+    {
+      "sample": "M",
+      "mode": "unchanged",
+      "error": "paired_annotation_dev: paired annotations require one read group; cross-RG fragment semantics unverified"
+    },
+    {
+      "sample": "M",
+      "mode": "unique-qname",
+      "error": "paired_annotation_dev: paired annotations require one read group; cross-RG fragment semantics unverified"
+    },
+    {
+      "sample": "M",
+      "mode": "swap-rg-labels",
+      "error": "paired_annotation_dev: paired annotations require one read group; cross-RG fragment semantics unverified"
+    },
+    {
+      "sample": "M",
+      "mode": "q20",
+      "error": "paired_annotation_dev: paired annotations require one read group; cross-RG fragment semantics unverified"
+    }
+  ],
+  "bytecode_sha256": {
+    "org.broadinstitute.hellbender.tools.walkers.haplotypecaller.AssemblyBasedCallerUtils": "c3dda8244813dca3e15d822e18d58dfa824675db91296702116694b7bd898d3c",
+    "org.broadinstitute.hellbender.utils.fragments.FragmentCollection": "6a1e04b7e544f636a721609dc27c4af5cf8ef4435c3c084eb7c547c469f70d71",
+    "org.broadinstitute.hellbender.utils.fragments.FragmentUtils": "51f94d20c92bcd3d827aa5ee2be1552cb36aaab130602a1225c2ed99ec654081"
+  },
+  "rust_runtime_changed": false,
+  "paired_writer_enabled": false,
+  "joint_enabled": false
+}

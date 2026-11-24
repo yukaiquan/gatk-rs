@@ -1,5 +1,7 @@
 # Paired single-SNP annotation diagnostic
 
+Follow-up: [cross-RG cleanup diagnosis](CROSS-RG-CLEANUP.md) now establishes the cause of the specific reference-block discrepancy below. It does not relax the one-RG guard.
+
 Based on private main `b30ff21`. `isolated_snp_annotations::paired_diagnostic_records` returns complete, buffered gVCF **data rows only**, with no header or file publication. `paired_annotation_dev BAM FASTA CONTIG:START-END` prints them only after successful validation. It is not an admitted gVCF producer or a paired joint caller.
 
 ## Identity and scope

@@ -1,3 +1,7 @@
+# Cross-RG QNAME reference-block diagnosis — 2026-11-24
+
+From private main `9aabe5b`, original-only probes and six new synthetic counterfactual HaplotypeCaller runs identify sample-scoped QNAME pairing followed by overlap-quality capping as the cause of the observed reference-block PL discrepancy. [Causal evidence and limits](CROSS-RG-CLEANUP.md).Eight original/probe comparisons and eight retained multi-RG refusals pass; the existing12-sample/94-row diagnostic and13 guards still pass. No Rust runtime or admission change, paired file publication, joint entry, two-site work or other-project changes. Historical milestones follow.
+
 # Paired single-SNP annotation identity — 2026-11-24
 
 From private main `b30ff21`, typed source/RG/QNAME/end keys now drive the shared annotation layer in an explicit diagnostic API. [Evidence, scope and remaining boundary](PAIRED-ANNOTATIONS.md).12 sample comparisons/94 complete gVCF data rows match pinned original, including new coverage/quality/position/strand distributions. A cross-RG same-QNAME counterexample differs in reference-block PL and now rejects.13 diagnostic guards and487 Rust tests (six ignored), strict Clippy/fmt and old entry regressions pass. File publication and paired joint entry were not enabled: automatic approval review rejected premature opening before prerequisite validation. Original-only cohort merges/final rows are recorded as future targets, not Rust equivalence. Two-site integration and other projects unchanged. Historical milestones follow.
