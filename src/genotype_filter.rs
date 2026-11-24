@@ -30,14 +30,15 @@ impl Filters {
     pub fn record(&self, cols: &[&str], missing: bool) -> Result<String, Failure> {
         if cols.len() < 10
             || cols.len() > 137
-            || cols[3].len() != 1
-            || cols[4].len() != 1
-            || !cols[3]
-                .bytes()
-                .chain(cols[4].bytes())
-                .all(|b| b"ACGT".contains(&b))
+            || !((cols[3].len() == 1
+                && cols[4].len() == 1
+                && cols[3]
+                    .bytes()
+                    .chain(cols[4].bytes())
+                    .all(|b| b"ACGT".contains(&b)))
+                || crate::select_subset::supported_short_indel(cols[3], cols[4]))
         {
-            return Err("genotype filtering requires 1-128 samples and one-ALT SNP".into());
+            return Err("genotype filtering requires 1-128 samples, one-ALT SNP or anchored 1-20-base indel".into());
         }
         let keys: Vec<_> = cols[8].split(':').collect();
         let mut seen = HashSet::new();

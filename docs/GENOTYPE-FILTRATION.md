@@ -1,5 +1,7 @@
 # Bounded genotype filtering to FT
 
+Update: [short-indel FT/no-call support](SHORT-INDEL-GENOTYPES.md) extends the bounded genotype path and native workflow. Historical SNP-only genotype restrictions below are superseded for that exact scope; indel unused-ALT removal remains rejected.
+
 Update: [AD/PL payloads and native workflow](GENOTYPE-ARRAYS-WORKFLOW.md) are now supported in the bounded biallelic scope. The original milestone below describes the earlier four-field restriction.
 
 VariantFiltration now supports an independent genotype-filter path, followed by the already implemented SelectVariants FT/no-call handling:

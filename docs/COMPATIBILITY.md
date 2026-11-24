@@ -830,3 +830,7 @@ Bounded genotype filtering now preserves standard biallelic AD/PL and can preced
 ## Final VCF short-indel sample subsets
 
 The existing SNP sample subset path also accepts biallelic anchored concrete 1–20-base insertion/deletion records. Native selection/index/REF+count validation/table and optional scalar site filtration are original-verified. No indel genotype filtration or unused-ALT removal; other schema limits remain. [Scope and evidence](SHORT-INDEL-WORKFLOW.md). This is final-VCF processing, not BAM indel calling.
+
+## Short-indel FT and no-call
+
+Bounded biallelic anchored 1–20-base indels now support genotype DP/GQ/isHet filtering, FT retention and subsequent no-call/subset/table in the native workflow. Full outputs and failure protection are original-verified. Indel unused-ALT removal and multiallelic genotype filtering remain rejected. [Contract and evidence](SHORT-INDEL-GENOTYPES.md).

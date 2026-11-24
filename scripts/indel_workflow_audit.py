@@ -50,8 +50,8 @@ for name,r,alt,extra in [('long','A','A'+'C'*21,[]),('complex','AC','ATG',[]),('
   q=call('rust',['SelectVariants','-V',f,'-O',out,'-sn','A','-sn','C',*extra,*flags]);assert q.returncode!=0 and (out.read_text()=='previous' if old else not out.exists());guards.append({'case':name,'existing':old,'exit':q.returncode})
  if not extra:
   out=O/(name+'-workflow');q=call('rust',['RustVcfWorkflow','-V',f,'-O',out,'--sample','A','--sample','C']);assert q.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':name+'-workflow','exit':q.returncode})
-# Genotype filters intentionally retain their SNP-only contract.
-out=O/'genotype-rejected';q=call('rust',['RustVcfWorkflow','-V',s,'-O',out,'--sample','A','--sample','C','--genotype-filter-expression','DP < 10','--genotype-filter-name','Low']);assert q.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':'genotype-indel','exit':q.returncode})
+# Genotype filters accept the bounded indels; overlong input remains rejected.
+out=O/'genotype-rejected';q=call('rust',['RustVcfWorkflow','-V',O/'long.vcf','-O',out,'--sample','A','--sample','C','--genotype-filter-expression','DP < 10','--genotype-filter-name','Low']);assert q.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':'genotype-overlong-indel','exit':q.returncode})
 races=[]
 for i in range(3):
  out=O/('race-'+str(i));args=['RustVcfWorkflow','-V',z,'-O',out,'--sample','C','--sample','A','--reference',ref,'--show-filtered']

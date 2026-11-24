@@ -1,5 +1,7 @@
 # gatk-rust
 
+Short-indel genotype filtering: [FT/no-call workflow and verified limits](docs/SHORT-INDEL-GENOTYPES.md).
+
 Final VCF short indels: [sample subset → validation → table, scope and commands](docs/SHORT-INDEL-WORKFLOW.md).
 
 Genotype AD/PL preservation and one-command no-call workflow: [usage and verified semantics](docs/GENOTYPE-ARRAYS-WORKFLOW.md).

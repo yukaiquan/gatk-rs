@@ -1,5 +1,7 @@
 # Genotype filtering with AD/PL and a native workflow
 
+Update: [short-indel FT/no-call support](SHORT-INDEL-GENOTYPES.md) extends the bounded genotype path and native workflow. Historical SNP-only genotype restrictions below are superseded for that exact scope; indel unused-ALT removal remains rejected.
+
 The bounded VariantFiltration genotype path now accepts standard **AD (Number=R, Integer)** and **PL (Number=G, Integer)** on its existing diploid biallelic SNP input. Arrays are data payloads, not new expression operands: the supported predicates remain DP/GQ integer comparisons and `isHet == 1`.
 
 AD must contain two nonnegative i32 values; PL must contain three. A whole missing array (`.` or omitted trailing value) is supported. Partial missing elements, wrong cardinality, negative/overflow values and incorrect header types/numbers are rejected. Genotype filtering retains the values, including PL with a nonzero minimum; it does not normalize PL or infer GT/GQ from it. Per-record FORMAT fields are present when at least one sample has the value; columns are ordered GT/AD/DP/FT/GQ/PL with missing trailing values omitted. Existing GT/DP/GQ, sample, reference/ALT and resource bounds remain unchanged.

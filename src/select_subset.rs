@@ -4,6 +4,23 @@ use std::collections::{BTreeMap, HashSet};
 
 const MAX_SAMPLES: usize = 128;
 
+/// Common bounded final-VCF allele contract for subsetting and FT annotation.
+/// This validates the shape; it neither normalizes nor calls variants.
+pub(crate) fn supported_short_indel(reference: &str, alternate: &str) -> bool {
+    let reference = reference.as_bytes();
+    let alternate = alternate.as_bytes();
+    !reference.is_empty()
+        && !alternate.is_empty()
+        && reference.len().max(alternate.len()) <= 21
+        && reference.len().min(alternate.len()) == 1
+        && reference.len() != alternate.len()
+        && reference[0] == alternate[0]
+        && reference
+            .iter()
+            .chain(alternate)
+            .all(|b| b"ACGT".contains(b))
+}
+
 pub struct Subset {
     names: HashSet<String>,
     columns: Vec<usize>,
@@ -156,20 +173,7 @@ impl Subset {
                 .all(|a| a.len() == 1 && b"ACGT".contains(&a.as_bytes()[0]) && alleles.insert(*a));
         // Bounded final-VCF payload handling, not variant normalization or calling.
         // Retain the original POS/REF/ALT; no allele trimming is needed in this slice.
-        let short_indel = alternates.len() == 1 && {
-            let reference = cols[3].as_bytes();
-            let alternate = alternates[0].as_bytes();
-            !reference.is_empty()
-                && !alternate.is_empty()
-                && reference.len().max(alternate.len()) <= 21
-                && reference.len().min(alternate.len()) == 1
-                && reference.len() != alternate.len()
-                && reference[0] == alternate[0]
-                && reference
-                    .iter()
-                    .chain(alternate)
-                    .all(|b| b"ACGT".contains(b))
-        };
+        let short_indel = alternates.len() == 1 && supported_short_indel(cols[3], alternates[0]);
         if self.columns.is_empty() || !(snps || short_indel) {
             return Err(Failure::from(
                 "subset requires one/two-ALT SNPs or a biallelic anchored insertion/deletion of 1-20 bases",

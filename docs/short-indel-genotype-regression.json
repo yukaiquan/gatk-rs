@@ -1,0 +1,21 @@
+{
+  "baseline_remote": "303b9183ed58962b976655c646926ad0d0dd3b90",
+  "original_complete_filter_vcf": 16,
+  "complete_nocall_chains": 2,
+  "native_workflows": 4,
+  "new_guards": 38,
+  "publisher_races": 4,
+  "old_snp_filter_cases": 12,
+  "old_snp_chains": 2,
+  "old_snp_workflows": 4,
+  "old_snp_guards": 16,
+  "old_snp_races": 4,
+  "old_indel_workflows": 6,
+  "old_indel_subsets": 2,
+  "old_indel_guards": 19,
+  "old_indel_races": 3,
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass"
+}
