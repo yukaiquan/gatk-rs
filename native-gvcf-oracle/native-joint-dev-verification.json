@@ -1,0 +1,824 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "mixed_five",
+      "profile": "snp",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "8cfe6a9ee75c13662f6381598095b82efb28fb31b7406ff418215c079b20b6c1",
+        "B.bam": "29ad57ad0ffb91c1c3ac9d23dec8bdc7b360e887f97fed0427290ca20ec9685c",
+        "A.g.vcf": "47b7411301d7fc415e6f7ba07c780096ca76d4c51e9bf685ced93ab6b9949b09",
+        "B.g.vcf": "8cce37183a98b1c8d54fdfc312d7bf1d9317eb9c26bee44ecb5ff56952d1febc",
+        "original.g.vcf": "2f6e4da510af36b92ba69f4c36c85782afdac44b9b715a55e36fc2c75d8611ac",
+        "original.vcf": "73645e8583e50caa8e02adb67f9d41ef22ca7e1895ea1404a0d901072a7cc4c4"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t701\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t951\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+            "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t701\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t951\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+            "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "reordered_five",
+      "profile": "snp",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "8030ed90a908e1096f94cca7f1f22c07215241ed1df1983925e77f18c581de32",
+        "B.bam": "4dc4cad68732729fa516469cb16e7283d6bf01c0e27543c2e86e871c623e6728",
+        "A.g.vcf": "5972a0d0ad4a2a662aab0686c1c5b63c72f3451c319d038687a63a3852c49f18",
+        "B.g.vcf": "fef935df263293b1de894151e757ac52bc43bd59d58e994793100ea9ffb55992",
+        "original.g.vcf": "4166d8d3a54c88d528855001a51f697f873e8697746b029e56da675ec83a1cab",
+        "original.vcf": "9b341130d8c57ca1785f54a4073fc3a422fe5440d770a740c3d844f4ffd2eb68"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+            "chr1\t701\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t951\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+            "chr1\t701\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t951\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "mixed_three",
+      "profile": "snp",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "7bf345c856069cedad2db5c9d8481810780d9e9c32cf4e0e310b13c4130d0065",
+        "B.bam": "9b3e20c72218337ccdd8ef858547fd7f298aeb589bac0e4f4d042e061a20eb1f",
+        "A.g.vcf": "84ce651d61f35d8140bfc0202b2a8f75c7fbbd2a8b592088887de4fb5cbd098b",
+        "B.g.vcf": "6af00dfdb7d684949e524855fe4768716aa0a935267f0cec3ccbbfca5a60aebe",
+        "original.g.vcf": "2042ec3176d82ce4812308034b8f8efd6c30a9ac015a63d9d8e2bb982fc73665",
+        "original.vcf": "ca007c6c6b6175893dae829bdbe769c32a7a12ef0435feba5eece56d5ef8d51e"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t701\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=39.549;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=2.878\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+            "chr1\t951\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t701\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=39.549;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=2.878\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+            "chr1\t951\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "mixed_four",
+      "profile": "snp",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "18e2f809dcf5ca556a7100ca5b6412b7687e2e1e0844c6a829da80ef3e878abd",
+        "B.bam": "5ab857383b0d08f00c223358df61a24645c8567f22cb1aafd6eb1ced6d17dc0f",
+        "A.g.vcf": "116725b7fbbb91d30913770cd6fe9d281311d78f835135c80360a400d645360f",
+        "B.g.vcf": "7d502746e0182b494ed4ec7730269163df4e8fd85e83774d1a50d580798c4023",
+        "original.g.vcf": "f30fc57589f122fdb9c37fa241aaca00bb28af6c8881d210b9022f4c1213e2e0",
+        "original.vcf": "6e128a60b788e4e4b21f278aa03abc6a1160de5cfba1dbbf4f5164f4673eb21e"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t701\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=39.549;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=2.878\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+            "chr1\t951\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t701\t.\tT\tC,A\t914.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=39.549;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.029;SOR=2.878\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:99:465,0,465,501,501,1002",
+            "chr1\t951\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "high_five",
+      "profile": "snp",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "43b5bb3371cc6145c0d4c01a8685c93bd51ba869f1abb8a841b4c39297f2360f",
+        "B.bam": "90569e80c39f46881e330a538b2cbfcaa8524f2229a0d323a01295cb40ee1b6a",
+        "A.g.vcf": "305ee322061638997ed47f77f9911956b2f53e99fef97e9221f589b8a659fa0b",
+        "B.g.vcf": "5f4fca505ffb1495b3f2a86a740b00eb04ba8a1045216d571ae3616958706f15",
+        "original.g.vcf": "863dc81c3d2ba6c5237135427da7982583fd0a29a48683fdf7b0163702b632de",
+        "original.vcf": "47d02294cc71b304b217f32515b6453279565c96c015270d2a424fb838fefc2c"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t701\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t951\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=27.24;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.20;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t701\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t951\t.\tT\tA\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t1201\t.\tG\tT\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=9.415;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=27.24;ReadPosRankSum=2.36;SOR=0.039\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18",
+            "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=28.20;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "insertion_single",
+      "profile": "insertion",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "fab797747f70d145fbe6d5a9fb11a583a3cd5747c1dac1645448db1c6e7cbc92",
+        "B.bam": "08eac7d46b6e526f001adf32ab95f5552170b856abff6e3207a35a78f18a6279",
+        "A.g.vcf": "e2005709a1912d8e59b23fda4e6c5c3b057e77a3f5782d66092aa1118a96704b",
+        "B.g.vcf": "57da26eb849b110aa2d19b70dc9260624de2c891425e63d73bea09d6c2007905",
+        "original.g.vcf": "0538c8fd2ec24d9dab406f7398e2f75fcc6a33f3031fc3967c66ce84eb678f2f",
+        "original.vcf": "b0bfee433199e547a5d0e8b33b1909c1f3a859d138083a79eab4c321d5410a1c"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tT\tTC\t368.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=15.37;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/0:24,0:24:72:0,72,1074"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tT\tTC\t368.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=15.37;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/0:24,0:24:72:0,72,1074"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "insertion_dual",
+      "profile": "insertion",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "fab797747f70d145fbe6d5a9fb11a583a3cd5747c1dac1645448db1c6e7cbc92",
+        "B.bam": "16dbfc5de7f9adbb7f9ae6788c99d7b1a8d7d2f529117ad6516db314d8548bf6",
+        "A.g.vcf": "27f9ce043a50843568ff23799b400f09ddc8633532fce11e9444dc13dc23c64c",
+        "B.g.vcf": "bb368af5177e73594ebfeb68c46616ba65987732c99a42a565afe8d1fef801f5",
+        "original.g.vcf": "ad43bbf41e213cf7399539a68dbe45e3d4d59ae2977fd2239121edadd7d5bcf6",
+        "original.vcf": "287392ad485bbcee06e702568b0194f65c03a07346d0dd88d7a8ed38ea022cd7"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tT\tTC\t744.46\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=40.00;MQRankSum=0.00;QD=15.51;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/1:12,12:24:99:377,0,377"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tT\tTC\t744.46\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=40.00;MQRankSum=0.00;QD=15.51;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/1:12,12:24:99:377,0,377"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "deletion_single",
+      "profile": "deletion",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "4aeb461eb389ba8eed7b6f6a82f58baf8821ef22802a2b2645d376cbca02e63d",
+        "B.bam": "08eac7d46b6e526f001adf32ab95f5552170b856abff6e3207a35a78f18a6279",
+        "A.g.vcf": "df17dbb701bd806a19a10cceb65d228abcc1fa85c05722883091977f7be0aa84",
+        "B.g.vcf": "e46ef7f2a922f12107fcb31ca995f4f0420d2d67a5a613b1aae7ebabf3a539e6",
+        "original.g.vcf": "80feb198ea75687371eb0f72f49ce6406ceb1769e7ca99122b52f294910fbc82",
+        "original.vcf": "797a1eea7068c5681cb3a237d04fd2d999010afcd24dd3af513393f2e2d3c922"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "deletion_dual",
+      "profile": "deletion",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "4aeb461eb389ba8eed7b6f6a82f58baf8821ef22802a2b2645d376cbca02e63d",
+        "B.bam": "5cbb95e8656fd761c4addcfda58fafbaa0f3cd409f6e13df5ee5a9b72f4f69b3",
+        "A.g.vcf": "1dff56f1aa9e15e254ca47f9c241234be6285c6bb63213ba66f4ecd4911dd1d6",
+        "B.g.vcf": "ebd125ffac00dde8db3ab5263caeb8df87d5b09d3bf532b83e368831a248b547",
+        "original.g.vcf": "8f740e1b22182afa1eb182ad294878b49b26fcfaed2eb74eb13167780445c0fb",
+        "original.vcf": "69f74752fe90588864bd0667984a6b26d6eae6c26324ddb91b01a2a6ad922f0d"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t818.46\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=40.00;MQRankSum=0.00;QD=17.05;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/1:12,12:24:99:414,0,413"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t818.46\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=40.00;MQRankSum=0.00;QD=17.05;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/1:12,12:24:99:414,0,413"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "deletion_A",
+      "profile": "deletion-snp",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "4aeb461eb389ba8eed7b6f6a82f58baf8821ef22802a2b2645d376cbca02e63d",
+        "B.bam": "98bc1ae0ac2e41fd93d11557bb071db7eec0282db11ac2a10979463c0b5be494",
+        "A.g.vcf": "dea920e4c8c4e5966bc40eb74ee01d4f762a9cde74e0368dc98b8097dd68e83c",
+        "B.g.vcf": "b4b16ab223c3514ab8a2c081121ac4d12191d7e0fa3d51b25df09773fe139b4e",
+        "original.g.vcf": "67e4ab2e17511462ac941857d0da37f9c2b4695a6b7e6c247e97fafe2333e20b",
+        "original.vcf": "932c2d4f569be74746894a7f606e6f14062f5d45fb7c7d2ecb3ae85dc83505bb"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t452\t.\tC\tA,*\t457.26\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.53;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t452\t.\tC\tA,*\t457.26\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.53;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "deletion_B",
+      "profile": "deletion-snp",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "45695475dc7ba29cd6f3a28ed1e2190fd27bc3197b3f444a08ebb8f1f78b83eb",
+        "B.bam": "5cbb95e8656fd761c4addcfda58fafbaa0f3cd409f6e13df5ee5a9b72f4f69b3",
+        "A.g.vcf": "e470edbf2a3879d1ae30efe07b230ee45dad833b197f1bd8db31cd701d63d05b",
+        "B.g.vcf": "0a427c255c07970e724d8773f60a4a06dce60620949e010665375185936eba69",
+        "original.g.vcf": "fbc44547d23bed06a9f63c4ecad1a44ee93c1750f5dc6e0d3a7ecdbc7d9c4685",
+        "original.vcf": "6d2ad2cd0e4f05d112b83e94605eaca20cbe548efd5086d7ceee83928c04b064"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:24,0:24:72:0,72,1074\t0/1:12,12:24:99:414,0,413",
+            "chr1\t452\t.\tC\tA,*\t457.26\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.53;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/2:12,0,12:24:99:414,450,899,0,449,413"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:24,0:24:72:0,72,1074\t0/1:12,12:24:99:414,0,413",
+            "chr1\t452\t.\tC\tA,*\t457.26\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.53;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/2:12,0,12:24:99:414,450,899,0,449,413"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "deletion_A_strand",
+      "profile": "deletion-snp",
+      "source": "untouched original HaplotypeCaller",
+      "hashes": {
+        "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "A.bam": "8b16eaf065d47ff19652b16ad60d518d510059c8022f135b2f3af8e86b11a071",
+        "B.bam": "d4361452b0a28c7ef9f2c5d17755ef5731413d9d533d1f134764d2228a335db4",
+        "A.g.vcf": "c89325b966e49dd2112653c3146433056ccc149d172ccf04154efdbb244ba24f",
+        "B.g.vcf": "60c9c7df7819486c2e9771316ac705e5a108b18c5e0a403a4a1ccb9c2fe2c837",
+        "original.g.vcf": "847a82aedac083bdd514dc613a7d5178397065a79d8b568a60de7da86c108a9d",
+        "original.vcf": "a548384e891aeec28242055220156d0c547057bc0e158edf8e85ad2cc3d0b89b"
+      },
+      "results": [
+        {
+          "order": "AB",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t452\t.\tC\tA,*\t457.26\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=39.549;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.53;ReadPosRankSum=0.029;SOR=2.878\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002"
+          ]
+        },
+        {
+          "order": "BA",
+          "final_rows": [
+            "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074",
+            "chr1\t452\t.\tC\tA,*\t457.26\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=39.549;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.53;ReadPosRankSum=0.029;SOR=2.878\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002"
+          ]
+        }
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "case": "mixed_fiveAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-mixed_five/AB.rust.vcf"
+    },
+    {
+      "case": "mixed_fiveBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-mixed_five/BA.rust.vcf"
+    },
+    {
+      "case": "mixed_five-wrong-insertion",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "mixed_five-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "mixed_five-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: one event per sample required for overlap"
+    },
+    {
+      "case": "reordered_fiveAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-reordered_five/AB.rust.vcf"
+    },
+    {
+      "case": "reordered_fiveBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-reordered_five/BA.rust.vcf"
+    },
+    {
+      "case": "reordered_five-wrong-insertion",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "reordered_five-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "reordered_five-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: one event per sample required for overlap"
+    },
+    {
+      "case": "mixed_threeAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-mixed_three/AB.rust.vcf"
+    },
+    {
+      "case": "mixed_threeBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-mixed_three/BA.rust.vcf"
+    },
+    {
+      "case": "mixed_three-wrong-insertion",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "mixed_three-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "mixed_three-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: one event per sample required for overlap"
+    },
+    {
+      "case": "mixed_fourAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-mixed_four/AB.rust.vcf"
+    },
+    {
+      "case": "mixed_fourBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-mixed_four/BA.rust.vcf"
+    },
+    {
+      "case": "mixed_four-wrong-insertion",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "mixed_four-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "mixed_four-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: one event per sample required for overlap"
+    },
+    {
+      "case": "high_fiveAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-high_five/AB.rust.vcf"
+    },
+    {
+      "case": "high_fiveBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/snp-high_five/BA.rust.vcf"
+    },
+    {
+      "case": "high_five-wrong-insertion",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "high_five-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "high_five-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: one event per sample required for overlap"
+    },
+    {
+      "case": "insertion_singleAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/insertion-insertion_single/AB.rust.vcf"
+    },
+    {
+      "case": "insertion_singleBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/insertion-insertion_single/BA.rust.vcf"
+    },
+    {
+      "case": "insertion_single-wrong-snp",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "insertion_single-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "insertion_single-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "insertion_dualAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/insertion-insertion_dual/AB.rust.vcf"
+    },
+    {
+      "case": "insertion_dualBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/insertion-insertion_dual/BA.rust.vcf"
+    },
+    {
+      "case": "insertion_dual-wrong-snp",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "insertion_dual-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "insertion_dual-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "deletion_singleAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-deletion_single/AB.rust.vcf"
+    },
+    {
+      "case": "deletion_singleBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-deletion_single/BA.rust.vcf"
+    },
+    {
+      "case": "deletion_single-wrong-snp",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_single-wrong-insertion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_single-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: one event per sample required for overlap"
+    },
+    {
+      "case": "deletion_dualAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-deletion_dual/AB.rust.vcf"
+    },
+    {
+      "case": "deletion_dualBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-deletion_dual/BA.rust.vcf"
+    },
+    {
+      "case": "deletion_dual-wrong-snp",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_dual-wrong-insertion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_dual-wrong-deletion-snp",
+      "error": "native_joint_profiles_dev: one deletion covering the other sample SNP required"
+    },
+    {
+      "case": "deletion_AAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-snp-deletion_A/AB.rust.vcf"
+    },
+    {
+      "case": "deletion_ABA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-snp-deletion_A/BA.rust.vcf"
+    },
+    {
+      "case": "deletion_A-wrong-snp",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_A-wrong-insertion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_A-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_BAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-snp-deletion_B/AB.rust.vcf"
+    },
+    {
+      "case": "deletion_BBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-snp-deletion_B/BA.rust.vcf"
+    },
+    {
+      "case": "deletion_B-wrong-snp",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_B-wrong-insertion",
+      "error": "native_joint_profiles_dev: non-SNP allele unsupported"
+    },
+    {
+      "case": "deletion_B-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_A_strandAB-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-snp-deletion_A_strand/AB.rust.vcf"
+    },
+    {
+      "case": "deletion_A_strandBA-existing",
+      "error": "native_joint_profiles_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/native-profiles-final/deletion-snp-deletion_A_strand/BA.rust.vcf"
+    },
+    {
+      "case": "deletion_A_strand-wrong-snp",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_A_strand-wrong-insertion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "deletion_A_strand-wrong-deletion",
+      "error": "native_joint_profiles_dev: reference mismatch"
+    },
+    {
+      "case": "snp-suffix-.g.vcf",
+      "error": "native_joint_profiles_dev: gVCF output unsupported"
+    },
+    {
+      "case": "snp-suffix-.gvcf",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "snp-suffix-.g.vcf.gz",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "snp-suffix-.vcf.gz",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "snp-suffix-",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "snp.idx",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "snp.tbi",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "snp.csi",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "snp-late-corruption",
+      "error": "native_joint_profiles_dev: unsupported record layout/filter"
+    },
+    {
+      "case": "snp-duplicate-sample",
+      "error": "native_joint_profiles_dev: duplicate samples"
+    },
+    {
+      "case": "snp-missing-parent",
+      "error": "native_joint_profiles_dev: No such file or directory (os error 2)"
+    },
+    {
+      "case": "insertion-suffix-.g.vcf",
+      "error": "native_joint_profiles_dev: gVCF output unsupported"
+    },
+    {
+      "case": "insertion-suffix-.gvcf",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "insertion-suffix-.g.vcf.gz",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "insertion-suffix-.vcf.gz",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "insertion-suffix-",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "insertion.idx",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "insertion.tbi",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "insertion.csi",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "insertion-late-corruption",
+      "error": "native_joint_profiles_dev: unsupported record layout/filter"
+    },
+    {
+      "case": "insertion-duplicate-sample",
+      "error": "native_joint_profiles_dev: duplicate samples"
+    },
+    {
+      "case": "insertion-missing-parent",
+      "error": "native_joint_profiles_dev: No such file or directory (os error 2)"
+    },
+    {
+      "case": "deletion-suffix-.g.vcf",
+      "error": "native_joint_profiles_dev: gVCF output unsupported"
+    },
+    {
+      "case": "deletion-suffix-.gvcf",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "deletion-suffix-.g.vcf.gz",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "deletion-suffix-.vcf.gz",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "deletion-suffix-",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "deletion.idx",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "deletion.tbi",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "deletion.csi",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "deletion-late-corruption",
+      "error": "native_joint_profiles_dev: unsupported record layout/filter"
+    },
+    {
+      "case": "deletion-duplicate-sample",
+      "error": "native_joint_profiles_dev: duplicate samples"
+    },
+    {
+      "case": "deletion-missing-parent",
+      "error": "native_joint_profiles_dev: No such file or directory (os error 2)"
+    },
+    {
+      "case": "deletion-snp-suffix-.g.vcf",
+      "error": "native_joint_profiles_dev: gVCF output unsupported"
+    },
+    {
+      "case": "deletion-snp-suffix-.gvcf",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "deletion-snp-suffix-.g.vcf.gz",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "deletion-snp-suffix-.vcf.gz",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "deletion-snp-suffix-",
+      "error": "native_joint_profiles_dev: plain .vcf required"
+    },
+    {
+      "case": "deletion-snp.idx",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "deletion-snp.tbi",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "deletion-snp.csi",
+      "error": "native_joint_profiles_dev: existing output index sidecar"
+    },
+    {
+      "case": "deletion-snp-late-corruption",
+      "error": "native_joint_profiles_dev: unsupported record layout/filter"
+    },
+    {
+      "case": "deletion-snp-duplicate-sample",
+      "error": "native_joint_profiles_dev: duplicate samples"
+    },
+    {
+      "case": "deletion-snp-missing-parent",
+      "error": "native_joint_profiles_dev: No such file or directory (os error 2)"
+    },
+    {
+      "case": "missing",
+      "error": "native_joint_profiles_dev: usage: native_joint_profiles_dev PROFILE REF.fa A.g.vcf B.g.vcf NEW.vcf\nPROFILE: snp | insertion | deletion | deletion-snp\nExplicit bounded development profiles; no automatic fallback or mixed-profile input.\nOutput: new plain VCF, never overwritten. See native-gvcf-oracle/NATIVE-JOINT-DEV.md."
+    },
+    {
+      "case": "unknown",
+      "error": "native_joint_profiles_dev: unknown profile; usage: native_joint_profiles_dev PROFILE REF.fa A.g.vcf B.g.vcf NEW.vcf\nPROFILE: snp | insertion | deletion | deletion-snp\nExplicit bounded development profiles; no automatic fallback or mixed-profile input.\nOutput: new plain VCF, never overwritten. See native-gvcf-oracle/NATIVE-JOINT-DEV.md."
+    },
+    {
+      "case": "case",
+      "error": "native_joint_profiles_dev: unknown profile; usage: native_joint_profiles_dev PROFILE REF.fa A.g.vcf B.g.vcf NEW.vcf\nPROFILE: snp | insertion | deletion | deletion-snp\nExplicit bounded development profiles; no automatic fallback or mixed-profile input.\nOutput: new plain VCF, never overwritten. See native-gvcf-oracle/NATIVE-JOINT-DEV.md."
+    },
+    {
+      "case": "extra",
+      "error": "native_joint_profiles_dev: usage: native_joint_profiles_dev PROFILE REF.fa A.g.vcf B.g.vcf NEW.vcf\nPROFILE: snp | insertion | deletion | deletion-snp\nExplicit bounded development profiles; no automatic fallback or mixed-profile input.\nOutput: new plain VCF, never overwritten. See native-gvcf-oracle/NATIVE-JOINT-DEV.md."
+    },
+    {
+      "case": "late-low-snp",
+      "error": "native_joint_profiles_dev: star requires confident full retention"
+    },
+    {
+      "case": "late-high-snp",
+      "error": "native_joint_profiles_dev: QD >=35 requires unimplemented shared RNG; refusing output"
+    }
+  ],
+  "scope": "explicit profiles; unchanged native source contracts; Java only independent oracle"
+}

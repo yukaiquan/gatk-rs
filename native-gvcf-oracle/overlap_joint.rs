@@ -1,6 +1,5 @@
 //! Only canonical strict merge_overlap output; both events must survive independently.
-#[path = "distinct_joint.rs"]
-mod distinct;
+use crate::distinct;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 pub fn joint(merged: &str) -> Result<String> {
     let events: Vec<_> = merged

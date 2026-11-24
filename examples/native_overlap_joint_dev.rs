@@ -1,5 +1,8 @@
 //! Strict joint slice: one single-base deletion covers the other sample SNP.
 #[allow(dead_code)]
+#[path = "../native-gvcf-oracle/distinct_joint.rs"]
+mod distinct;
+#[allow(dead_code)]
 #[path = "../native-gvcf-oracle/joint_workflow.rs"]
 mod joint;
 #[allow(dead_code)]
