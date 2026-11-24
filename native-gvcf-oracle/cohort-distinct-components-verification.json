@@ -1,0 +1,90 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "af_cases": 3132,
+  "real_alt_af_cases": 3126,
+  "projection_cases": 24,
+  "comparison": "AF Phred equal at nine decimals; MLE and projection exact",
+  "reference_effect": [
+    {
+      "case": "three_distinct-all",
+      "all_samples": "836.184635407 456.592160084 379.591690317 1 1",
+      "without_reference": "837.523402468 457.261517376 380.260969329 1 1"
+    },
+    {
+      "case": "four_distinct-all",
+      "all_samples": "563.024774285 184.995061447 378.011951073 1 1",
+      "without_reference": "565.523402468 186.238615865 379.261119851 1 1"
+    },
+    {
+      "case": "five_distinct-all",
+      "all_samples": "562.003760073 106.440869327 455.501757099 1 1",
+      "without_reference": "565.523402468 108.170516033 457.261517376 1 1"
+    }
+  ],
+  "mle_effect": [
+    {
+      "weak_ref": "n3-reference1-alt11",
+      "weak_result": "76.132983356 72.454948072 3.619662506 1 1",
+      "strong_result": "74.147554080 71.406741344 2.711044576 1 0"
+    },
+    {
+      "weak_ref": "n4-reference1-alt10",
+      "weak_result": "75.666158736 72.785118623 2.820155504 1 1",
+      "strong_result": "72.350691916 70.817988657 1.514629804 1 0"
+    },
+    {
+      "weak_ref": "n4-reference1-alt11",
+      "weak_result": "76.616825658 72.810584263 3.734053031 1 1",
+      "strong_result": "73.103629526 70.838147399 2.242248726 1 0"
+    },
+    {
+      "weak_ref": "n5-reference1-alt10",
+      "weak_result": "76.042958565 73.114656581 2.858970976 1 1",
+      "strong_result": "71.543180184 70.318941352 1.210308707 1 0"
+    },
+    {
+      "weak_ref": "n5-reference1-alt11",
+      "weak_result": "77.044940279 73.142064988 3.819535861 1 1",
+      "strong_result": "72.216261120 70.336533430 1.861317421 1 0"
+    },
+    {
+      "weak_ref": "n5-reference1-alt12",
+      "weak_result": "78.110660253 73.167032694 4.847410919 1 1",
+      "strong_result": "73.031715346 70.354515440 2.654186555 1 0"
+    }
+  ],
+  "real_mle_effect": [
+    {
+      "case": "n3-reference1-alt11",
+      "weak_result": "76.153971559 72.456743241 3.639347292 1 1",
+      "strong_result": "74.147554080 71.406748776 2.711044576 1 0"
+    },
+    {
+      "case": "n4-reference1-alt10",
+      "weak_result": "75.698629160 72.788140783 2.850991540 1 1",
+      "strong_result": "72.350691916 70.817995146 1.514629804 1 0"
+    },
+    {
+      "case": "n4-reference1-alt11",
+      "weak_result": "76.643033490 72.813207464 3.759207013 1 1",
+      "strong_result": "73.103629527 70.838153918 2.242248726 1 0"
+    },
+    {
+      "case": "n5-reference1-alt10",
+      "weak_result": "76.078298904 73.118042210 2.893317708 1 1",
+      "strong_result": "71.543180184 70.318947137 1.210308707 1 0"
+    },
+    {
+      "case": "n5-reference1-alt11",
+      "weak_result": "77.072821330 73.145009081 3.847099997 1 1",
+      "strong_result": "72.216261120 70.336539238 1.861317421 1 0"
+    },
+    {
+      "case": "n5-reference1-alt12",
+      "weak_result": "78.131224724 73.169580470 4.868268136 1 1",
+      "strong_result": "73.031715346 70.354521272 2.654186555 1 0"
+    }
+  ],
+  "trace_sha256": "ac0c15730af524468f57bbf1db068b8b90bfaa5eeec0db2c8b14834e39d1af48",
+  "scope": "independent API components; diagnostics are not untouched producer evidence"
+}

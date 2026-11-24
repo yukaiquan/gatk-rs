@@ -1,8 +1,8 @@
 //! Shared automatic-retention core at fixed default confidence30; no file I/O.
 #[path = "four_allele.rs"]
-mod af;
+pub(crate) mod af;
 #[path = "three_allele_projection.rs"]
-mod projection;
+pub(crate) mod projection;
 pub struct Call {
     pub keep: Vec<usize>,
     pub qual: f64,

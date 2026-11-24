@@ -1,5 +1,6 @@
 //! Isolated four-allele AF posterior model derived from GATK 4.7.0.0 (Apache-2.0).
-//! Two diploid samples, alleles [REF, SNP1, SNP2, NON_REF], explicit PL only.
+//! Two-sample interfaces and bounded three-to-five-sample cohort interfaces, explicit PL only.
+//! Native cohort final inference excludes NON_REF before AF; legacy interfaces retain it.
 //! See FOUR-ALLELE.md for source attribution, evidence and unsupported semantics.
 #[derive(Clone, Debug)]
 pub enum Evidence {
@@ -43,13 +44,31 @@ fn posteriors(pl: &[u32; 10], freq: &[f64; 4]) -> [f64; 10] {
     p
 }
 pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
-    calculate_mode(samples, false)
+    calculate_mode(samples, false, false)
 }
 /// Alleles [REF, SNP, spanning deletion, NON_REF]. Only ref/star genotypes are nonvariant.
 pub fn calculate_star(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
-    calculate_mode(samples, true)
+    calculate_mode(samples, true, false)
 }
-fn calculate_mode(samples: &[Evidence; 2], star: bool) -> Result<Posterior, &'static str> {
+/// Bounded cohort interface; existing two-sample/star interfaces retain their contracts.
+pub fn calculate_cohort(samples: &[Evidence]) -> Result<Posterior, &'static str> {
+    if !(3..=5).contains(&samples.len()) {
+        return Err("four-allele cohort requires three to five samples");
+    }
+    calculate_mode(samples, false, false)
+}
+/// GenotypeGVCFs remerges with removeNonRef=true before AF calculation.
+pub fn calculate_cohort_real_alts(samples: &[Evidence]) -> Result<Posterior, &'static str> {
+    if !(3..=5).contains(&samples.len()) {
+        return Err("real-ALT cohort requires three to five samples");
+    }
+    calculate_mode(samples, false, true)
+}
+fn calculate_mode(
+    samples: &[Evidence],
+    star: bool,
+    remove_non_ref: bool,
+) -> Result<Posterior, &'static str> {
     let mut likelihoods = Vec::new();
     for s in samples {
         if let Evidence::Present { depth, pl } = s {
@@ -66,7 +85,16 @@ fn calculate_mode(samples: &[Evidence; 2], star: bool) -> Result<Posterior, &'st
         return Err("no likelihood evidence");
     }
     let mut counts = [0.0; 4];
-    let mut freq = [-4_f64.log10(); 4];
+    let mut freq = if remove_non_ref {
+        [
+            -3_f64.log10(),
+            -3_f64.log10(),
+            -3_f64.log10(),
+            f64::NEG_INFINITY,
+        ]
+    } else {
+        [-4_f64.log10(); 4]
+    };
     for iterations in 1..=1000 {
         let mut log_counts = [f64::NEG_INFINITY; 4];
         for pl in &likelihoods {
@@ -92,7 +120,11 @@ fn calculate_mode(samples: &[Evidence; 2], star: bool) -> Result<Posterior, &'st
             counts[0] + 10.0,
             counts[1] + 0.01,
             counts[2] + 0.01,
-            counts[3] + 0.00125,
+            if remove_non_ref {
+                0.0
+            } else {
+                counts[3] + 0.00125
+            },
         ];
         let total: f64 = pseudo.iter().sum();
         freq = pseudo.map(|x| (x / total).log10());

@@ -1,3 +1,13 @@
+# Pure Rust distinct-ALT cohort joint output — 2026-11-24
+
+`native_cohort_distinct_joint_dev joint REF.fa NEW.vcf SAMPLE1.g.vcf ...` connects the verified three/four/five-sample, single-SNP, two-different-ALT-contributor merger to pure Rust final inference. Reference-only samples contribute actual likelihoods to AF/MLE; their MIN_DP drives final DP/AD. Only confident full retention of both real ALTs is enabled. Low-confidence/no-call/trimmed-ALT, high-QD, unsupported evidence and shapes remain explicit failures with no partial output. Older profiles remain unchanged.
+
+[Contract, corrected inference boundary and sources](../native-gvcf-oracle/COHORT-DISTINCT-JOINT.md), [complete native comparisons](../native-gvcf-oracle/cohort-distinct-joint-verification.json), [independent components](../native-gvcf-oracle/cohort-distinct-components-verification.json), [edited reference diagnostics](../native-gvcf-oracle/cohort-distinct-reference-verification.json).14 unchanged native producer/order comparisons match every intermediate and final row;76 protections pass. Six separately labeled weak-reference/MIN_DP diagnostics match full original output and six zero/flat cases refuse. Rust runs without Java/Python and source hashes remain unchanged.
+
+A weak-reference counterexample found QUAL838.33 versus original838.38. The fix mirrors GenotypeGVCFs removing NON_REF before AF, rather than reusing the merge-stage four-allele posterior. Shared recurrence is reused with NON_REF excluded; old interfaces keep their semantics.3132 four-allele AF and3126 three-real-allele AF API cases match at nine-decimal Phred precision,24 projections match exactly; six reference-strength MLE counterexamples are recorded for each mode. No hardcoded native outcomes or tolerance-based admission.
+
+455 all-target Rust tests pass, six existing ignored; Clippy warnings denied, fmt and all-example builds pass. Existing four-mode24 comparisons/110 guards, same-ALT cohort16/69 and legacy four-allele228 AF/168 projection regressions pass. No formal CLI, new dependency or other repository changes. Apache-2.0/MIT notices remain; historical scopes follow.
+
 # Three-to-five-sample distinct-ALT native merge — 2026-11-24
 
 `native_cohort_distinct_merge_dev merge REF.fa NEW.vcf SAMPLE1.g.vcf ...` adds a merge-only developer profile for three/four/five native diploid samples, one SNP, exactly two heterozygous contributors with different real ALT bases, and remaining reference-only tracks. It models multi-source arrival separately from sorted sample output, reuses contributor AD/PL remapping and expands reference-only PL3 to four-allele PL10 without inventing AD/SB. Old two-source ordering and previous profiles remain unchanged.

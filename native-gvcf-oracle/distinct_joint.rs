@@ -1,7 +1,7 @@
 //! Full or single-ALT-retention native distinct-ALT slice. Caller supplies strict merge_distinct output.
 use crate::joint::depth_annotations as depth;
 #[path = "retained_call.rs"]
-mod retained;
+pub(crate) mod retained;
 use crate::joint::strands as strand;
 use gatk_rust::bounded_annotations::{excess_het, vcf_double};
 use std::collections::BTreeMap;
@@ -233,7 +233,7 @@ fn joint_mode(
     Ok(output)
 }
 
-fn output_header(merged: &str, header: &str) -> Result<String> {
+pub(crate) fn output_header(merged: &str, header: &str) -> Result<String> {
     let contig = merged
         .lines()
         .find(|l| l.starts_with("##contig="))

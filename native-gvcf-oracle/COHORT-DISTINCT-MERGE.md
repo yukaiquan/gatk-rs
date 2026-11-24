@@ -43,3 +43,5 @@ Semantics are independently implemented against pinned [GATK4.7.0.0 MultiVariant
 ## Regression checks
 
 444 all-target Rust tests pass (six existing ignored; shared tests are compiled into multiple examples). All-example builds, fmt check and Clippy with warnings denied pass. Existing four-mode workflow retains24 native comparisons/110 protection checks; single-site four/five-sample workflow retains16/69; three-site three-to-five-sample workflow retains6/65. No old profile is widened.
+
+The later [bounded pure Rust cohort joint entry](COHORT-DISTINCT-JOINT.md) validates confident retention of both real ALTs. This merge-only entry and its historical acceptance evidence remain unchanged.
