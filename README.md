@@ -1,5 +1,7 @@
 # gatk-rust
 
+Genotype hard filtering: [GT/DP/GQ → FT and SelectVariants no-call chain](docs/GENOTYPE-FILTRATION.md).
+
 FILTER TSV enumeration: [pinned collection-order compatibility and verified limits](docs/FILTER-ENUMERATION.md).
 
 Optional native workflow hard filtering: [order, arguments, exact comparisons and remaining TSV difference](docs/WORKFLOW-FILTERING.md).

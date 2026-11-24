@@ -1,0 +1,14 @@
+{
+  "baseline_remote": "62b7b34d465fd0c3a71ad244c45f90e03ed9043a",
+  "original_complete_vcf": 20,
+  "complete_ft_nocall_chains": 2,
+  "new_guards": 18,
+  "last_record_failure_rechecked": true,
+  "site_policy_original_cases": 18,
+  "site_policy_guards": 11,
+  "legacy_scalar_safety": 36,
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass"
+}

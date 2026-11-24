@@ -144,10 +144,43 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut index, mut provenance) = (None, None);
     let (mut invalidate, mut missing_fails, mut invert) = (None, None, None);
     let (mut expressions, mut names) = (Vec::new(), Vec::new());
+    let mut genotype = crate::genotype_filter::Filters {
+        expressions: Vec::new(),
+        names: Vec::new(),
+        invert: false,
+    };
+    let mut genotype_invert_seen = false;
     let mut i = 0;
     while i < args.len() {
         let key = &args[i];
         i += 1;
+        if matches!(
+            key.as_str(),
+            "--genotype-filter-expression"
+                | "--genotype-filter-name"
+                | "--invert-genotype-filter-expression"
+        ) {
+            let v = args
+                .get(i)
+                .ok_or_else(|| Failure::cli("missing genotype filter argument"))?;
+            i += 1;
+            match key.as_str() {
+                "--genotype-filter-expression" => genotype.expressions.push(v.clone()),
+                "--genotype-filter-name" => genotype.names.push(v.clone()),
+                _ => {
+                    if genotype_invert_seen {
+                        return Err(Failure::cli("duplicate genotype inversion"));
+                    }
+                    genotype_invert_seen = true;
+                    genotype.invert = match v.as_str() {
+                        "true" => true,
+                        "false" => false,
+                        _ => return Err(Failure::cli("expected boolean")),
+                    };
+                }
+            }
+            continue;
+        }
         if matches!(
             key.as_str(),
             "--invalidate-previous-filters"
@@ -241,7 +274,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             return Err(Failure::from("at most 128 filters are supported"));
         }
     }
-    if expressions.is_empty() || expressions.len() != names.len() {
+    genotype.validate()?;
+    if (expressions.is_empty() && genotype.expressions.is_empty())
+        || expressions.len() != names.len()
+    {
         return Err(Failure::from(
             "provide equally many filter expressions and names (at least one)",
         ));
@@ -254,6 +290,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "this slice requires -OVI false --add-output-vcf-command-line false",
         ));
     }
+    if genotype_invert_seen && genotype.expressions.is_empty() {
+        return Err(Failure::cli(
+            "genotype inversion requires genotype expressions",
+        ));
+    }
+    if genotype.names.iter().any(|n| names.contains(n)) {
+        return Err("site and genotype filter names must differ".into());
+    }
     let input = input.ok_or_else(|| Failure::cli("missing -V"))?;
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
     crate::vcf_output::validate(&input, &output)?;
@@ -265,6 +309,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         .map_err(|e| Failure::malformed(e.to_string()))?;
     let mut result = format!("{}\n", first.trim_end_matches(['\r', '\n']));
     let (mut schema, mut filters) = (HashMap::new(), HashSet::new());
+    let mut genotype_definitions = HashSet::new();
     let reader = BufReader::new(Cursor::new(first).chain(prepared.reader));
     visit_vcf(reader, None, None, |event| {
         match event {
@@ -289,10 +334,35 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     let id = a
                         .get("ID")
                         .ok_or_else(|| Failure::from("FILTER header missing ID"))?;
-                    if names.contains(id) || !filters.insert(id.clone()) {
+                    if names.contains(id)
+                        || genotype.names.contains(id)
+                        || !filters.insert(id.clone())
+                    {
                         return Err(Failure::from(
                             "duplicate or colliding FILTER definitions are unsupported",
                         ));
+                    }
+                }
+                if !genotype.expressions.is_empty() && line.starts_with("##FORMAT=<") {
+                    let a = attributes(line, "##FORMAT=<")?;
+                    let id = a.get("ID").map(String::as_str).unwrap_or("");
+                    if !genotype_definitions.insert(id.to_owned()) {
+                        return Err("duplicate genotype FORMAT declaration".into());
+                    }
+                    let kind = if matches!(id, "DP" | "GQ") {
+                        "Integer"
+                    } else {
+                        "String"
+                    };
+                    if !matches!(id, "GT" | "DP" | "GQ" | "FT")
+                        || a.get("Type").map(String::as_str) != Some(kind)
+                        || !matches!(a.get("Number").map(String::as_str), Some("1"))
+                            && !(id == "FT" && a.get("Number").map(String::as_str) == Some("."))
+                    {
+                        return Err("genotype filter schema supports GT/DP/GQ/FT only".into());
+                    }
+                    if id == "FT" {
+                        return Ok(());
                     }
                 }
                 result.push_str(line);
@@ -300,6 +370,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             }
             VcfEvent::Header(cols) => {
                 crate::vcf_output::samples(cols)?;
+                if !genotype.expressions.is_empty()
+                    && let Some((number, kind)) = schema.get("DP")
+                    && (number.as_deref() != Some("1") || kind.as_deref() != Some("Integer"))
+                {
+                    return Err("genotype fallback INFO/DP requires Number=1 Type=Integer".into());
+                }
                 for (name, expr) in names.iter().zip(&expressions) {
                     if expr.field != "QUAL" {
                         // Absent declarations/attributes are treated as missing by the oracle.
@@ -325,11 +401,33 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                         )
                     ));
                 }
+                if !genotype.expressions.is_empty() {
+                    result.push_str("##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n");
+                    for (e, n) in genotype.expressions.iter().zip(&genotype.names) {
+                        result.push_str(&format!("##FILTER=<ID={n},Description=\"{e}\">\n"));
+                    }
+                }
                 result.push_str(&cols.join("\t"));
                 result.push('\n');
                 crate::select_variants::order_metadata(&mut result);
             }
             VcfEvent::Record(cols) => {
+                if !genotype.expressions.is_empty()
+                    && (cols.len() < 10
+                        || cols[8]
+                            .split(':')
+                            .any(|k| !genotype_definitions.contains(k)))
+                {
+                    return Err("genotype record FORMAT requires declarations".into());
+                }
+                if !genotype.expressions.is_empty()
+                    && cols[7]
+                        .split(';')
+                        .any(|x| x == "DP" || x.starts_with("DP="))
+                    && !schema.contains_key("DP")
+                {
+                    return Err("genotype fallback INFO/DP requires declaration".into());
+                }
                 let mut tags = BTreeSet::new();
                 if !matches!(cols[6], "." | "PASS") {
                     for tag in cols[6].split(';') {
@@ -369,7 +467,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 };
                 let mut row = cols.to_vec();
                 row[6] = &filter;
-                result.push_str(&row.join("\t"));
+                if genotype.expressions.is_empty() {
+                    result.push_str(&row.join("\t"));
+                } else {
+                    result.push_str(&genotype.record(&row, missing_fails.unwrap_or(false))?);
+                }
                 result.push('\n');
             }
         }

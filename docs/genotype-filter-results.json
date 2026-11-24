@@ -1,0 +1,187 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "plain-dp",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "plain-gq",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "plain-het",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "plain-both",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "plain-missing",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "plain-invert",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "plain-clear",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "plain-site",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "bgzf-dp",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "bgzf-gq",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "bgzf-het",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "bgzf-both",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "bgzf-missing",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "bgzf-invert",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "bgzf-clear",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "bgzf-site",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "fallback-5-plain",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "fallback-5-bgzf",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "fallback-99-plain",
+      "complete_vcf_exact": true
+    },
+    {
+      "case": "fallback-99-bgzf",
+      "complete_vcf_exact": true
+    }
+  ],
+  "chains": [
+    {
+      "nocall": false,
+      "complete_vcf_tsv_exact": true
+    },
+    {
+      "nocall": true,
+      "complete_vcf_tsv_exact": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "compound",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "compound",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "unknownGT",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "unknownGT",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "float",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "float",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "unpaired",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "unpaired",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "latebad",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "latebad",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "highGQ",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "highGQ",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "extraFORMAT",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "extraFORMAT",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "multiallelic",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "multiallelic",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "badInfoDP",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "badInfoDP",
+      "existing": true,
+      "exit": 2
+    }
+  ]
+}
