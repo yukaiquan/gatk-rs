@@ -88,7 +88,7 @@ pub fn reference_sites(
         }
     }
     let masks: Vec<_> = reads.iter().map(|r| informative(reference, r)).collect();
-    calculate_sites(reference, reads, &masks, start, end, None)
+    calculate_sites(reference, reads, &masks, start, end, &[])
 }
 fn calculate_sites(
     reference: &[u8],
@@ -96,11 +96,11 @@ fn calculate_sites(
     masks: &[Vec<bool>],
     start: usize,
     end: usize,
-    skip: Option<usize>,
+    skip: &[usize],
 ) -> Result<Vec<Site>, &'static str> {
     let mut result = Vec::new();
     for position in start..=end {
-        if skip == Some(position) {
+        if skip.contains(&position) {
             continue;
         }
         let mut qs = Vec::new();
@@ -292,16 +292,31 @@ pub fn snp_flanking_sites(
     position: usize,
     alt: u8,
 ) -> Result<Vec<Site>, &'static str> {
+    snps_flanking_sites(reference, reads, start, end, &[(position, alt)])
+}
+/// Joint reference-confidence pass around one/two independently discovered SNPs.
+pub fn snps_flanking_sites(
+    reference: &[u8],
+    reads: &[ReferenceRead],
+    start: usize,
+    end: usize,
+    events: &[(usize, u8)],
+) -> Result<Vec<Site>, &'static str> {
     if reference.is_empty()
         || reference.len() > 4096
         || reference.iter().any(|b| !b"ACGT".contains(b))
         || start == 0
         || start > end
         || end > reference.len()
-        || position < start
-        || position > end
-        || !b"ACGT".contains(&alt)
-        || alt == reference[position - 1]
+        || events.is_empty()
+        || events.len() > 2
+        || events.iter().any(|&(position, alt)| {
+            position < start
+                || position > end
+                || !b"ACGT".contains(&alt)
+                || alt == reference[position - 1]
+        })
+        || events.windows(2).any(|w| w[0].0 >= w[1].0)
         || reads.len() > 200
     {
         return Err("SNP reference/request bounds");
@@ -314,7 +329,10 @@ pub fn snp_flanking_sites(
             || r.bases.len() != r.qualities.len()
             || r.qualities.iter().any(|q| !(20..=60).contains(q))
             || r.bases.iter().enumerate().any(|(i, &b)| {
-                b != reference[r.start + i] && !(r.start + i + 1 == position && b == alt)
+                b != reference[r.start + i]
+                    && !events
+                        .iter()
+                        .any(|&(position, alt)| r.start + i + 1 == position && b == alt)
             })
         {
             return Err("unsupported mismatch outside discovered SNP");
@@ -345,7 +363,14 @@ pub fn snp_flanking_sites(
         }
         masks.push(informative);
     }
-    calculate_sites(reference, reads, &masks, start, end, Some(position))
+    calculate_sites(
+        reference,
+        reads,
+        &masks,
+        start,
+        end,
+        &events.iter().map(|e| e.0).collect::<Vec<_>>(),
+    )
 }
 
 #[cfg(test)]

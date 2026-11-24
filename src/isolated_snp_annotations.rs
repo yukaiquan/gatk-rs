@@ -48,6 +48,9 @@ pub fn rank_sum(alt: &[u32], reference: &[u32]) -> Result<f64, &'static str> {
 /// Returns a candidate variant data row for comparison only. Entire BAM is
 /// revalidated against one discovered SNP; no supplied variant coordinates.
 pub fn variant_row(config: &Config) -> Result<String, Box<dyn std::error::Error>> {
+    Ok(variant_rows(config, false)?.concat())
+}
+fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     use bounded_caller::{Clipping, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess};
     if config.pcr_model != PcrModel::Conservative
         || config.evidence != EvidenceProfile::QuietInterval
@@ -58,10 +61,22 @@ pub fn variant_row(config: &Config) -> Result<String, Box<dyn std::error::Error>
         return Err("isolated SNP requires the verified quiet-interval scan profile".into());
     }
     let (_ordinary, sites) = bounded_caller::call_with_allele_evidence(config)?;
-    if sites.len() != 1 || sites[0].reference.len() != 1 || sites[0].alternate.len() != 1 {
-        return Err("one isolated SNP required".into());
+    if sites.is_empty()
+        || sites.len() > if multi { 2 } else { 1 }
+        || sites
+            .iter()
+            .any(|s| s.reference.len() != 1 || s.alternate.len() != 1)
+        || sites
+            .windows(2)
+            .any(|w| w[1].position.saturating_sub(w[0].position) < 250)
+    {
+        return Err(if multi {
+            "one or two separated SNPs required"
+        } else {
+            "one isolated SNP required"
+        }
+        .into());
     }
-    let s = &sites[0];
     let mut input = crate::bam::Bam::new(File::open(&config.bam)?)?;
     let mut reference = crate::reference::Reference::open(&config.fasta)?;
     let len = reference.entries[0].length;
@@ -79,6 +94,18 @@ pub fn variant_row(config: &Config) -> Result<String, Box<dyn std::error::Error>
         {
             return Err("single-M unpaired Q40 SNP diagnostic evidence required".into());
         }
+        if multi
+            && sites
+                .iter()
+                .filter(|s| {
+                    (r.position as i64) < s.position as i64
+                        && r.position as i64 + r.bases.len() as i64 >= s.position as i64
+                })
+                .count()
+                > 1
+        {
+            return Err("read spanning two discovered sites remains unsupported".into());
+        }
         let count = starts.entry(r.position).or_insert(0);
         *count += 1;
         if *count > 50 {
@@ -86,7 +113,11 @@ pub fn variant_row(config: &Config) -> Result<String, Box<dyn std::error::Error>
         }
         for (i, &b) in r.bases.iter().enumerate() {
             let p = r.position as usize + i;
-            if b != bases[p] && !(p + 1 == s.position as usize && b == s.alternate[0]) {
+            if b != bases[p]
+                && !sites
+                    .iter()
+                    .any(|s| p + 1 == s.position as usize && b == s.alternate[0])
+            {
                 return Err("other mismatch unsupported".into());
             }
         }
@@ -94,59 +125,76 @@ pub fn variant_row(config: &Config) -> Result<String, Box<dyn std::error::Error>
             return Err("duplicate read name".into());
         }
     }
-    let n = nonref_likelihoods::from_biallelic(&s.matrix)?;
-    if n.genotype != Some([0, 1]) || n.evidence_count != all.len() {
-        return Err("heterozygous site with all reads selected required".into());
-    }
-    let ad = n.ad.ok_or("missing AD")?;
-    let mut sb = [0u32; 4];
-    let mut mq = 0u64;
-    let mut bqs = [Vec::new(), Vec::new()];
-    let mut mqs = [Vec::new(), Vec::new()];
-    let mut positions = [Vec::new(), Vec::new()];
-    for (i, name) in s.read_names.iter().enumerate() {
-        let r = all.get(name).ok_or("read metadata missing")?;
-        let offset = s.position as i64 - 1 - i64::from(r.position);
-        if offset < 0 || offset as usize >= r.bases.len() {
-            return Err("nonspanning evidence unsupported".into());
+    let mut results = Vec::new();
+    for s in &sites {
+        let n = nonref_likelihoods::from_biallelic(&s.matrix)?;
+        if n.genotype != Some([0, 1])
+            || n.evidence_count
+                != if multi {
+                    all.values()
+                        .filter(|r| {
+                            (r.position as i64) < s.position as i64
+                                && r.position as i64 + r.bases.len() as i64 >= s.position as i64
+                        })
+                        .count()
+                } else {
+                    all.len()
+                }
+        {
+            return Err("heterozygous site with all reads selected required".into());
         }
-        let offset = offset as usize;
-        mq += u64::from(r.mapping_quality).pow(2);
-        let difference = s.matrix[0][i] - s.matrix[1][i];
-        let allele = if difference > 0.2 {
-            0
-        } else if difference < -0.2 {
-            1
-        } else {
-            return Err("uninformative evidence unsupported".into());
-        };
-        sb[2 * allele + usize::from(r.flags & 16 != 0)] += 1;
-        bqs[allele].push(u32::from(r.qualities[offset]));
-        mqs[allele].push(u32::from(r.mapping_quality));
-        positions[allele].push(offset.min(r.bases.len() - 1 - offset) as u32);
-    }
-    let p = allele_frequency::calculate_single(&Evidence::Present {
-        depth: n.evidence_count as u32,
-        pl: n.pl.map(|x| x as u32),
-    })?;
-    let eh =
-        bounded_annotations::excess_het_single(&[n.pl[0] as u32, n.pl[1] as u32, n.pl[2] as u32])?;
-    let info = format!(
-        "BaseQRankSum={:.3};DP={};ExcessHet={};MLEAC={},{};MLEAF={},{};MQRankSum={:.3};RAW_MQandDP={},{};ReadPosRankSum={:.3}",
-        rank_sum(&bqs[1], &bqs[0])?,
-        n.evidence_count,
-        eh,
-        p.mle_snp_count,
-        p.mle_nonref_count,
-        bounded_annotations::vcf_double(p.mle_snp_count as f64 / 2.0)?,
-        bounded_annotations::vcf_double(p.mle_nonref_count as f64 / 2.0)?,
-        rank_sum(&mqs[1], &mqs[0])?,
-        mq,
-        n.evidence_count,
-        rank_sum(&positions[1], &positions[0])?
-    );
-    let contig = &input.references[0].name;
-    Ok(format!(
+        let ad = n.ad.ok_or("missing AD")?;
+        let mut sb = [0u32; 4];
+        let mut mq = 0u64;
+        let mut bqs = [Vec::new(), Vec::new()];
+        let mut mqs = [Vec::new(), Vec::new()];
+        let mut positions = [Vec::new(), Vec::new()];
+        for (i, name) in s.read_names.iter().enumerate() {
+            let r = all.get(name).ok_or("read metadata missing")?;
+            let offset = s.position as i64 - 1 - i64::from(r.position);
+            if offset < 0 || offset as usize >= r.bases.len() {
+                return Err("nonspanning evidence unsupported".into());
+            }
+            let offset = offset as usize;
+            mq += u64::from(r.mapping_quality).pow(2);
+            let difference = s.matrix[0][i] - s.matrix[1][i];
+            let allele = if difference > 0.2 {
+                0
+            } else if difference < -0.2 {
+                1
+            } else {
+                return Err("uninformative evidence unsupported".into());
+            };
+            sb[2 * allele + usize::from(r.flags & 16 != 0)] += 1;
+            bqs[allele].push(u32::from(r.qualities[offset]));
+            mqs[allele].push(u32::from(r.mapping_quality));
+            positions[allele].push(offset.min(r.bases.len() - 1 - offset) as u32);
+        }
+        let p = allele_frequency::calculate_single(&Evidence::Present {
+            depth: n.evidence_count as u32,
+            pl: n.pl.map(|x| x as u32),
+        })?;
+        let eh = bounded_annotations::excess_het_single(&[
+            n.pl[0] as u32,
+            n.pl[1] as u32,
+            n.pl[2] as u32,
+        ])?;
+        let info = format!(
+            "BaseQRankSum={:.3};DP={};ExcessHet={};MLEAC={},{};MLEAF={},{};MQRankSum={:.3};RAW_MQandDP={},{};ReadPosRankSum={:.3}",
+            rank_sum(&bqs[1], &bqs[0])?,
+            n.evidence_count,
+            eh,
+            p.mle_snp_count,
+            p.mle_nonref_count,
+            bounded_annotations::vcf_double(p.mle_snp_count as f64 / 2.0)?,
+            bounded_annotations::vcf_double(p.mle_nonref_count as f64 / 2.0)?,
+            rank_sum(&mqs[1], &mqs[0])?,
+            mq,
+            n.evidence_count,
+            rank_sum(&positions[1], &positions[0])?
+        );
+        let contig = &input.references[0].name;
+        results.push(format!(
         "{contig}\t{}\t.\t{}\t{},<NON_REF>\t{:.2}\t.\t{info}\tGT:AD:DP:GQ:PL:SB\t0/1:{},{},{}:{}:{}:{}:{},{},{},{}\n",
         s.position,
         s.reference[0] as char,
@@ -165,16 +213,28 @@ pub fn variant_row(config: &Config) -> Result<String, Box<dyn std::error::Error>
         sb[1],
         sb[2],
         sb[3]
-    ))
+    ));
+    }
+    Ok(results)
 }
 
 /// Compute complete data rows without publication. Native-merger producer schema
 /// admission is a separate boundary.
 pub fn diagnostic_records(config: &Config) -> Result<String, Box<dyn std::error::Error>> {
-    let row = variant_row(config)?;
-    let fields: Vec<_> = row.trim_end().split('\t').collect();
-    let position: usize = fields[1].parse()?;
-    let alt = fields[4].as_bytes()[0];
+    records_profile(config, false)
+}
+fn records_profile(config: &Config, multi: bool) -> Result<String, Box<dyn std::error::Error>> {
+    let variants = variant_rows(config, multi)?;
+    let mut events = Vec::new();
+    let mut rows = std::collections::BTreeMap::new();
+    let mut contig = String::new();
+    for row in variants {
+        let fields: Vec<_> = row.trim_end().split('\t').collect();
+        let position: usize = fields[1].parse()?;
+        events.push((position, fields[4].as_bytes()[0]));
+        contig = fields[0].to_owned();
+        rows.insert(position, row);
+    }
     let interval = config.intervals.as_ref().ok_or("one explicit interval")?;
     let (_, range) = interval.split_once(':').ok_or("interval")?;
     let (a, z) = range.split_once('-').ok_or("interval")?;
@@ -196,12 +256,10 @@ pub fn diagnostic_records(config: &Config) -> Result<String, Box<dyn std::error:
         });
     }
     let sites =
-        crate::reference_confidence::snp_flanking_sites(&bases, &reads, start, end, position, alt)?;
+        crate::reference_confidence::snps_flanking_sites(&bases, &reads, start, end, &events)?;
     let blocks = crate::reference_confidence::reference_blocks(&sites)?;
-    let mut rows = std::collections::BTreeMap::new();
-    rows.insert(position, row.clone());
     for b in blocks {
-        rows.insert(b.start,format!("{}\t{}\t.\t{}\t<NON_REF>\t.\t.\tEND={}\tGT:DP:GQ:MIN_DP:PL\t0/0:{}:{}:{}:{},{},{}\n",fields[0],b.start,bases[b.start-1] as char,b.end,b.dp,b.gq,b.min_dp,b.pl[0],b.pl[1],b.pl[2]));
+        rows.insert(b.start,format!("{}\t{}\t.\t{}\t<NON_REF>\t.\t.\tEND={}\tGT:DP:GQ:MIN_DP:PL\t0/0:{}:{}:{}:{},{},{}\n",contig,b.start,bases[b.start-1] as char,b.end,b.dp,b.gq,b.min_dp,b.pl[0],b.pl[1],b.pl[2]));
     }
     Ok(rows.values().cloned().collect())
 }
@@ -209,7 +267,14 @@ pub fn diagnostic_records(config: &Config) -> Result<String, Box<dyn std::error:
 /// Complete development gVCF with truthful Rust provenance, never an upstream
 /// HaplotypeCaller provenance claim. Native producer schema admission is separate.
 pub fn call(config: &Config) -> Result<String, Box<dyn std::error::Error>> {
-    let records = diagnostic_records(config)?;
+    call_profile(config, false)
+}
+/// One whole-interval calling pass and one reference-block aggregation, not joined per-site calls.
+pub fn call_separated(config: &Config) -> Result<String, Box<dyn std::error::Error>> {
+    call_profile(config, true)
+}
+fn call_profile(config: &Config, multi: bool) -> Result<String, Box<dyn std::error::Error>> {
+    let records = records_profile(config, multi)?;
     let bam = crate::bam::Bam::new(File::open(&config.bam)?)?;
     let sample = bam
         .text
@@ -219,8 +284,13 @@ pub fn call(config: &Config) -> Result<String, Box<dyn std::error::Error>> {
         .find_map(|s| s.strip_prefix("SM:"))
         .ok_or("sample required")?;
     let contig = &bam.references[0];
+    let source = if multi {
+        "gatk-rust-separated-snps-development"
+    } else {
+        "gatk-rust-isolated-snp-development"
+    };
     let mut out = format!(
-        "##fileformat=VCFv4.2\n##source=gatk-rust-isolated-snp-development\n##contig=<ID={},length={}>\n##ALT=<ID=NON_REF,Description=\"Any non-reference allele\">\n",
+        "##fileformat=VCFv4.2\n##source={source}\n##contig=<ID={},length={}>\n##ALT=<ID=NON_REF,Description=\"Any non-reference allele\">\n",
         contig.name, contig.length
     );
     for (id, number, kind, description) in [

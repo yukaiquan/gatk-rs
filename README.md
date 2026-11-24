@@ -2,6 +2,8 @@
 
 The [pure Rust BAM-to-joint development workflow](docs/RUST-COHORT.md) now supports three to five samples at one isolated SNP, with one or two same-ALT heterozygous contributors and reference-only remaining samples. It uses the existing `rust_joint_dev` command, truthful Rust headers and explicit BAM roles. This is a strict synthetic-validated development scope, not general GATK compatibility.
 
+The [two-SNP whole-interval producer diagnostic](docs/TWO-SNP-PRODUCER.md) matches complete per-sample gVCF rows, but its joint integration remains closed after an automatic approval rejection. It does not extend the runnable joint workflow above.
+
 The [isolated SNP gVCF producer](docs/ISOLATED-SNP-GVCF.md), [reference-only entry](docs/REFERENCE-ONLY-BAM.md) and original-only native gVCF commands retain their separate contracts. The new Rust schema is explicitly selected; unknown or mixed provenance is rejected.
 
 For three to five native gVCFs with one to five separated SNPs, the existing [cohort multi-site developer command](native-gvcf-oracle/COHORT-MIXED.md) now offers `joint-mixed`: one invocation handles single-ALT, two-ALT full-retention and single-retained-ALT sites, with strict limits and all-or-nothing output.

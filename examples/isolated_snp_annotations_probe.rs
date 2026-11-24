@@ -3,7 +3,7 @@ use gatk_rust::bounded_caller::{
     Clipping, Config, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess,
 };
 fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let a: Vec<_> = std::env::args().skip(1).collect();
+    let mut a: Vec<_> = std::env::args().skip(1).collect();
     if a.len() == 3 && a[0] == "rank" {
         let parse = |x: &str| {
             x.split(',')
@@ -15,6 +15,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             gatk_rust::isolated_snp_annotations::rank_sum(&parse(&a[1])?, &parse(&a[2])?)?
         );
         return Ok(());
+    }
+    let separated = a.first().is_some_and(|x| x == "separated");
+    if separated {
+        a.remove(0);
     }
     if a.len() != 3 {
         return Err("BAM FASTA INTERVAL | rank ALT_VALUES REF_VALUES".into());
@@ -29,7 +33,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         clipping: Clipping::DisjointIndel,
         inactive: InactivePolicy::CoveredReference,
     };
-    let row = gatk_rust::isolated_snp_annotations::diagnostic_records(&c)?;
+    let row = if separated {
+        gatk_rust::isolated_snp_annotations::call_separated(&c)?
+    } else {
+        gatk_rust::isolated_snp_annotations::diagnostic_records(&c)?
+    };
     print!("{row}");
     Ok(())
 }

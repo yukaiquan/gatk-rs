@@ -1,3 +1,9 @@
+# Whole-interval two-SNP producer stage; joint integration closed — 2026-11-24
+
+From private main `17efc95`, shared calculation now performs one whole-interval call and one reference-block aggregation around one/two independently discovered SNPs. New truthful diagnostic provenance is not admitted by `rust_joint_dev`; existing file entries remain unchanged. [Scope/commands/blocker](TWO-SNP-PRODUCER.md), [complete producer evidence](two-snp-producer-results.json).
+
+12 same-BAM original producer comparisons across3/4/5-sample synthetic cohorts match130 complete rows, including rotating contributors and reference blocks.12 old SNP outputs are byte-identical;17 diagnostic refusal checks,8 ordinary/24 reference/266 NON_REF/28 guards pass.487 Rust tests pass, six ignored; Clippy/fmt/example build pass. Automatic approval review rejected the proposed per-variant joint-inference/output integration as forbidden splicing; that edit did not execute and was not bypassed. Full two-site merge/joint verification and entry remain pending clarification/approval. Existing source/license records retained; only gatk-rs changed. Historical scopes follow.
+
 # Same-command 3–5-sample pure Rust workflow — 2026-11-24
 
 From private main `3ef3a99`, `rust_joint_dev` now handles exactly3–5 samples with one or two same-ALT heterozygous contributors and reference-only remaining tracks. Explicit `--contributors 1|2` selects BAM roles; omission preserves two-contributor syntax. File mode retains exact real Rust producer schemas. Existing merge/AF/projection/annotations are reused with no runtime fallback. [Commands and scope](RUST-COHORT.md), [full evidence](rust-cohort-results.json).

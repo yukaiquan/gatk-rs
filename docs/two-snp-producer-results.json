@@ -1,0 +1,446 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "families": [
+    {
+      "count": 3,
+      "samples": [
+        {
+          "sample": "Z",
+          "sites": [
+            0,
+            1
+          ],
+          "bam_sha256": "d03d7534177c930af05a13e365aef0f08f76e64d08123fd15a1e90b825bd88c5",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:12:0,36,537",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:18:36:12:0,36,537",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:12:0,36,537",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:18:36:12:0,36,537",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "M",
+          "sites": [
+            0
+          ],
+          "bam_sha256": "0f2fed76ef066c2ebaf75c0a4708519ef4670cdbdf35a7cacee57bb2751a8d73",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t451.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,12,0:26:99:459,0,549,501,585,1086:8,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,582",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:7:21:7:0,21,313",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:11:21:7:0,21,313",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t451.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,12,0:26:99:459,0,549,501,585,1086:8,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,582",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:7:21:7:0,21,313",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:11:21:7:0,21,313",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "H",
+          "sites": [],
+          "bam_sha256": "cf985ac298d8abe4240db9c0eab2aebe08519445e1f3544c5673f41e85ab7ea9",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:16:24:8:0,24,358",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:12:24:8:0,24,358",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:16:24:8:0,24,358",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:12:24:8:0,24,358",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "count": 4,
+      "samples": [
+        {
+          "sample": "Z",
+          "sites": [
+            0
+          ],
+          "bam_sha256": "ac7ffc0ede5da44cd2d313bf5b276f81d89d2c75d8ca5b42260a158310718ffc",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:12:0,36,537",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:9:18:6:0,18,269",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:12:0,36,537",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:9:18:6:0,18,269",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "M",
+          "sites": [
+            1
+          ],
+          "bam_sha256": "3279f80b3383d33e28faa14b30813f05746166851edca9669cffe405596c5fc5",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:7:21:7:0,21,313",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:14:21:7:0,21,313",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t451.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,12,0:26:99:459,0,549,501,585,1086:8,6,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:20:39:13:0,39,582",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:7:21:7:0,21,313",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:14:21:7:0,21,313",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t451.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,12,0:26:99:459,0,549,501,585,1086:8,6,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:20:39:13:0,39,582",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "H",
+          "sites": [
+            0,
+            1
+          ],
+          "bam_sha256": "06f3562f39192d539a49f4dccfb3387cc98bc300ecbf79f35a34ea3b07b84895",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:28:84:28:0,84,1254",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t445.64\t.\tBaseQRankSum=0.000;DP=28;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=44800,28;ReadPosRankSum=0.027\tGT:AD:DP:GQ:PL:SB\t0/1:16,12,0:28:99:453,0,632,501,668,1169:10,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:28:84:28:0,84,1254",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:28:42:14:0,42,627",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:28:84:28:0,84,1254",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t445.64\t.\tBaseQRankSum=0.000;DP=28;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=44800,28;ReadPosRankSum=0.027\tGT:AD:DP:GQ:PL:SB\t0/1:16,12,0:28:99:453,0,632,501,668,1169:10,6,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:28:84:28:0,84,1254",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:21:42:14:0,42,627",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:28:84:28:0,84,1254",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t445.64\t.\tBaseQRankSum=0.000;DP=28;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=44800,28;ReadPosRankSum=0.027\tGT:AD:DP:GQ:PL:SB\t0/1:16,12,0:28:99:453,0,632,501,668,1169:10,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:28:84:28:0,84,1254",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:28:42:14:0,42,627",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:28:84:28:0,84,1254",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t445.64\t.\tBaseQRankSum=0.000;DP=28;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=44800,28;ReadPosRankSum=0.027\tGT:AD:DP:GQ:PL:SB\t0/1:16,12,0:28:99:453,0,632,501,668,1169:10,6,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:28:84:28:0,84,1254",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:21:42:14:0,42,627",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "D",
+          "sites": [],
+          "bam_sha256": "1b9dc59010305ee30090676b7979cb8f9b9bedda54d56d11d60aec4bbb10c97e",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:18:27:9:0,27,403",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:14:27:9:0,27,403",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:18:27:9:0,27,403",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:14:27:9:0,27,403",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "count": 5,
+      "samples": [
+        {
+          "sample": "Z",
+          "sites": [
+            0
+          ],
+          "bam_sha256": "ac7ffc0ede5da44cd2d313bf5b276f81d89d2c75d8ca5b42260a158310718ffc",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:12:0,36,537",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:9:18:6:0,18,269",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:12:0,36,537",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:9:18:6:0,18,269",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "M",
+          "sites": [
+            1
+          ],
+          "bam_sha256": "3279f80b3383d33e28faa14b30813f05746166851edca9669cffe405596c5fc5",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:7:21:7:0,21,313",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:14:21:7:0,21,313",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t451.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,12,0:26:99:459,0,549,501,585,1086:8,6,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:20:39:13:0,39,582",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:7:21:7:0,21,313",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:14:21:7:0,21,313",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t451.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,12,0:26:99:459,0,549,501,585,1086:8,6,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:20:39:13:0,39,582",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "H",
+          "sites": [],
+          "bam_sha256": "cf985ac298d8abe4240db9c0eab2aebe08519445e1f3544c5673f41e85ab7ea9",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:16:24:8:0,24,358",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:12:24:8:0,24,358",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:16:24:8:0,24,358",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:12:24:8:0,24,358",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "D",
+          "sites": [
+            0
+          ],
+          "bam_sha256": "7171784d26d3f0c128505c1dfe869b07a0be7a4c6ced66d64be6f643666a5190",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:12:0,36,537",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:14:27:9:0,27,403",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:12:0,36,537",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:14:27:9:0,27,403",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        },
+        {
+          "sample": "A",
+          "sites": [
+            1
+          ],
+          "bam_sha256": "4a98fe2dc117e86f9bad0aa5069f63f349522f79783a15a4058eb1f9b12711b4",
+          "original_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:10:30:10:0,30,448",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:20:60:20:0,60,895",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:20:30:10:0,30,448",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t451.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=41600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,12,0:26:99:459,0,549,501,585,1086:8,6,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:20:39:13:0,39,582",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "rust_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:10:30:10:0,30,448",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:20:60:20:0,60,895",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:20:30:10:0,30,448",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=860\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t861\t.\tT\t<NON_REF>\t.\t.\tEND=880\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+            "chr1\t881\t.\tA\t<NON_REF>\t.\t.\tEND=999\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1000\t.\tC\tG,<NON_REF>\t451.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=41600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:14,12,0:26:99:459,0,549,501,585,1086:8,6,8,4",
+            "chr1\t1001\t.\tT\t<NON_REF>\t.\t.\tEND=1120\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+            "chr1\t1121\t.\tG\t<NON_REF>\t.\t.\tEND=1140\tGT:DP:GQ:MIN_DP:PL\t0/0:20:39:13:0,39,582",
+            "chr1\t1141\t.\tG\t<NON_REF>\t.\t.\tEND=1250\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "returncode": 0,
+          "error": "",
+          "exact": true
+        }
+      ]
+    }
+  ],
+  "interval": "chr1:301-1250",
+  "scope": "whole producer witness, not yet joint entry"
+}

@@ -121,3 +121,7 @@ The [explicit three-sample developer workflow](RUST-JOINT.md) now passes the exa
 ## Same-command sample-count extension — 2026-11-24
 
 The [3–5-sample one-SNP developer workflow](RUST-COHORT.md) verifies one/two same-ALT contributors with reference-only others, selected sample permutations, actual BAM runs and strict late-failure publication. It reuses existing AF/projection logic and retains all other earlier input/schema/read/index release restrictions. General multivariant, arbitrary-sample and indexed combined calling remain outside this gate.
+
+## Whole two-SNP producer diagnostic — 2026-11-24
+
+Whole-interval per-sample gVCF data rows are now verified for the [bounded diagnostic](TWO-SNP-PRODUCER.md), with old entries unchanged. Two-site joint integration was rejected by automatic approval review and is not enabled; this producer evidence does not satisfy merge/final-output release gates.
