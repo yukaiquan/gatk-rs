@@ -113,3 +113,7 @@ An independently runnable Cargo example invokes the shared API through a frozen 
 ## Isolated SNP gVCF development update — 2026-11-24
 
 A separate [strict development producer](ISOLATED-SNP-GVCF.md) passes complete data-row and external-reader checks for its narrow single heterozygous SNP/Q40/single-M profile. It does not satisfy broader caller release gates, extend indexed calling, or register a production CLI. The real three-file Rust trial fails the native merger's original-producer schema; validating a truthful Rust schema and reference-track semantics remains necessary before caller-to-joint release.
+
+## Bounded Rust producer-to-joint update — 2026-11-24
+
+The [explicit three-sample developer workflow](RUST-JOINT.md) now passes the exact ff03e22 same-BAM full-row pipeline and two additional depth/strand/boundary families. Truthful Rust schemas, short reference-tail semantics and normal failure protection are verified independently of original-only admission. This closes that narrow producer interface, not the broader production/multivariant/indexed caller gates.

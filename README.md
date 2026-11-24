@@ -1,8 +1,8 @@
 # gatk-rust
 
-The [isolated SNP gVCF developer producer](docs/ISOLATED-SNP-GVCF.md) now writes complete single-sample SNP and reference-block data rows verified against GATK4.7.0.0. Its truthful Rust header is independently readable; the native joint merger still rejects that producer schema, so the full pure Rust BAM-to-joint workflow is not open.
+The [pure Rust BAM-to-joint development workflow](docs/RUST-JOINT.md) now connects two isolated SNP contributors and one reference-only sample to a final ordinary VCF. All stages use Rust and truthful producer headers; the narrow three-sample, one-SNP contract is enforced. It is not general HaplotypeCaller/GenotypeGVCFs compatibility.
 
-The [reference-only BAM entry](docs/REFERENCE-ONLY-BAM.md) and [NON_REF library](docs/NONREF-LIKELIHOODS.md) retain their documented contracts. Historical [caller-to-joint diagnostics](docs/CALLER-JOINT-BOUNDARY.md) remain reproducible.
+The [isolated SNP gVCF producer](docs/ISOLATED-SNP-GVCF.md), [reference-only entry](docs/REFERENCE-ONLY-BAM.md) and original-only native gVCF commands retain their separate contracts. The new Rust schema is explicitly selected; unknown or mixed provenance is rejected.
 
 For three to five native gVCFs with one to five separated SNPs, the existing [cohort multi-site developer command](native-gvcf-oracle/COHORT-MIXED.md) now offers `joint-mixed`: one invocation handles single-ALT, two-ALT full-retention and single-retained-ALT sites, with strict limits and all-or-nothing output.
 

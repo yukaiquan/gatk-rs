@@ -1,5 +1,7 @@
 # Isolated SNP gVCF development producer
 
+Current integration: the later [explicit Rust joint workflow](RUST-JOINT.md) resolves the historical schema/terminal-tail boundary below for its strict three-sample one-SNP contract. The standalone producer itself is unchanged.
+
 From private main `32ebb90`, `isolated_snp_gvcf_dev` writes a complete, independently readable uncompressed gVCF for one discovered heterozygous biallelic SNP and its flanking reference blocks. It uses the shared Rust activity/assembly/PairHMM path, six-PL NON_REF component, single-sample AF/ExcessHet, bounded RankSum and variant-aware reference-confidence suffix costs. Candidate coordinates are inferred from BAM and reference; no variant hints, Java processes or oracle files are runtime inputs. Ordinary caller and reference-only admissions are unchanged.
 
 ```sh

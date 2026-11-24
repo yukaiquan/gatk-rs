@@ -1,3 +1,9 @@
+# First bounded pure Rust BAM-to-joint workflow — 2026-11-24
+
+From private main `6f7c122`, separate `rust_joint_dev` modes compose actual Rust producers, shared merge and joint inference. Explicit exact Rust schemas keep truthful provenance; original parser/admissions stay unchanged. New reference helper supports Q40/MAPQ40–60, and only a verified short terminal reference flat-PL block is admitted. [Commands and bounds](RUST-JOINT.md), [complete evidence](rust-joint-results.json).
+
+The exact unchanged ff03e22 BAM triplet now works. Three synthetic families yield9 exact per-sample gVCFs/47 rows,18 input-order comparisons/138 complete merged rows/18 final rows, and6 exact direct BAM runs. Rust runtime has empty PATH.99 refusal/protection checks pass;487 all-target tests pass with six existing ignored; strict Clippy/fmt pass.48 old native comparisons and48 protections, plus8 ordinary/24 reference/266 NON_REF/28 guards, regress unchanged. No general CLI, larger cohort, multiple variants, compressed or indexed combined calling is opened. License/source records remain and only gatk-rs changed. Historical limitations below describe their own checkpoints.
+
 # Complete bounded isolated-SNP gVCF producer — 2026-11-24
 
 From private main `32ebb90`, the separate `isolated_snp_gvcf_dev` entry writes a truthful Rust-header gVCF using shared independent calling, six-PL NON_REF evidence, QUAL/MLE/ExcessHet/RankSum/SB and variant-aware flanking reference blocks. Original/reference-only entries remain unchanged. [Contract and commands](ISOLATED-SNP-GVCF.md), [full evidence](isolated-snp-gvcf-results.json), [regressions](isolated-snp-gvcf-regression.json).

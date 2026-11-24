@@ -8,6 +8,8 @@ mod bounded;
 #[path = "../native-gvcf-oracle/cohort_arrival.rs"]
 mod cohort_order;
 pub use bounded::read_small;
+#[path = "../native-gvcf-oracle/rust_schema.rs"]
+mod rust_schema;
 #[path = "../native-gvcf-oracle/schema.rs"]
 mod schema;
 use gatk_rust::output_pair::write_new_file;
@@ -72,7 +74,13 @@ fn vector(s: &str, n: usize) -> Result<Vec<u32>> {
     }
     Ok(v)
 }
-fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8], shape: Shape) -> Result<Vec<Record>> {
+fn decode(
+    h: &schema::Header<'_>,
+    contig: &str,
+    bases: &[u8],
+    shape: Shape,
+    rust: bool,
+) -> Result<Vec<Record>> {
     let insertion = shape == Shape::Insertion;
     let deletion = shape == Shape::Deletion;
     let overlap = shape == Shape::DeletionSnp;
@@ -104,7 +112,21 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8], shape: Shape) -> R
             if f[5] != "." {
                 return Err("reference-block QUAL unsupported".into());
             }
-            let b = block::Block::decode(f[1], f[7], f[8], f[9], false)?;
+            let b = if rust {
+                block::Block::decode_rust(f[1], f[7], f[8], f[9])?
+            } else {
+                block::Block::decode(f[1], f[7], f[8], f[9], false)?
+            };
+            if rust && b.min_dp > 0 && b.gq == 0 && h.records.last() != Some(line) {
+                return Err("flat positive-depth block must be terminal".into());
+            }
+            if rust
+                && (b.dp > 200
+                    || b.gq != b.pl[1].min(b.pl[2]).min(99)
+                    || (b.min_dp > 0 && b.gq == 0 && rust_schema::is_snp(h)))
+            {
+                return Err("Rust reference block depth/GQ or producer boundary".into());
+            }
             if b.end as usize > bases.len() {
                 return Err("block outside reference".into());
             }
@@ -205,6 +227,26 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8], shape: Shape) -> R
                     gatk_rust::bounded_annotations::vcf_double(value.parse()?)?;
                 }
             }
+            if rust {
+                if dp > 128
+                    || ads[0].max(ads[1]) < 10
+                    || optional.iter().any(|k| !info.contains_key(*k))
+                    || info["BaseQRankSum"].parse::<f64>()? != 0.0
+                    || info["ExcessHet"].parse::<f64>()? != 0.0
+                    || mq[0] < 1600 * dp
+                    || mq[0] > 3600 * dp
+                {
+                    return Err("Rust SNP producer annotation/depth bounds".into());
+                }
+                let evidence = gatk_rust::allele_frequency::Evidence::Present {
+                    depth: dp,
+                    pl: pls.clone().try_into().map_err(|_| "PL cardinality")?,
+                };
+                let posterior = gatk_rust::allele_frequency::calculate_single(&evidence)?;
+                if f[5] != format!("{:.2}", posterior.qual) {
+                    return Err("Rust SNP QUAL inconsistent with PL".into());
+                }
+            }
             // Original merger removes stale counts/frequencies, clears QUAL and GT,
             // preserves SB/raw MQ and single-contributor rank-sum evidence.
             info.remove("MLEAC");
@@ -292,6 +334,20 @@ fn merge_inputs(
     many: bool,
     shape: Shape,
 ) -> Result<String> {
+    merge_inputs_profile(reference, sources, distinct, many, shape, false)
+}
+#[allow(dead_code)]
+pub fn merge_rust_three(reference: &str, sources: [&str; 3]) -> Result<String> {
+    merge_inputs_profile(reference, &sources, false, false, Shape::Snp, true)
+}
+fn merge_inputs_profile(
+    reference: &str,
+    sources: &[&str],
+    distinct: bool,
+    many: bool,
+    shape: Shape,
+    rust: bool,
+) -> Result<String> {
     let cohort = (3..=5).contains(&sources.len());
     if !(sources.len() == 2 || (cohort && shape == Shape::Snp)) {
         return Err("unsupported source count/profile".into());
@@ -310,13 +366,27 @@ fn merge_inputs(
         return Err("reference identifier".into());
     }
     let bases: Vec<_> = sequence.lines().flat_map(str::bytes).collect();
-    if bases.is_empty() || bases.len() > 4096 || !bases.iter().all(|c| b"ACGT".contains(c)) {
+    if bases.is_empty()
+        || bases.len() > if rust { 2000 } else { 4096 }
+        || !bases.iter().all(|c| b"ACGT".contains(c))
+    {
         return Err("bounded ACGT reference".into());
     }
     let mut headers = sources
         .iter()
-        .map(|s| schema::validate(s, contig, bases.len()))
+        .map(|s| {
+            if rust {
+                rust_schema::validate(s, contig, bases.len())
+            } else {
+                schema::validate(s, contig, bases.len())
+            }
+        })
         .collect::<std::result::Result<Vec<_>, _>>()?;
+    if rust
+        && (headers.iter().filter(|h| rust_schema::is_snp(h)).count() != 2 || headers.len() != 3)
+    {
+        return Err("Rust profile requires two SNP producers and one reference producer".into());
+    }
     let input_samples: Vec<_> = headers.iter().map(|h| h.sample).collect();
     let first_input_sample = headers[0].sample;
     headers.sort_by_key(|h| h.sample);
@@ -325,8 +395,16 @@ fn merge_inputs(
     }
     let tracks = headers
         .iter()
-        .map(|h| decode(h, contig, &bases, shape))
+        .map(|h| decode(h, contig, &bases, shape, rust))
         .collect::<Result<Vec<_>>>()?;
+    if rust {
+        for (h, t) in headers.iter().zip(&tracks) {
+            let n = t.iter().filter(|r| matches!(r, Record::Snp(_))).count();
+            if n != usize::from(rust_schema::is_snp(h)) {
+                return Err("Rust producer kind disagrees with records".into());
+            }
+        }
+    }
     if tracks.iter().any(Vec::is_empty) {
         return Err("empty producer track".into());
     }
@@ -491,13 +569,21 @@ fn merge_inputs(
         }
     }
     let mut output = String::new();
-    for line in &headers[0].raw {
-        if line.starts_with("##") && !line.starts_with("##GATKCommandLine=") {
+    let metadata = if rust {
+        headers.iter().find(|h| rust_schema::is_snp(h)).unwrap()
+    } else {
+        &headers[0]
+    };
+    for line in &metadata.raw {
+        if line.starts_with("##")
+            && !line.starts_with("##GATKCommandLine=")
+            && !(rust && line.starts_with("##source="))
+        {
             output.push_str(line);
             output.push('\n');
         }
     }
-    for h in &headers {
+    for h in headers.iter().filter(|_| !rust) {
         let original = h
             .raw
             .iter()

@@ -38,6 +38,36 @@ pub fn call(
     end: usize,
     mode: OutputMode,
 ) -> Result<String, Box<dyn std::error::Error>> {
+    call_profile(bam_path, fasta_path, contig, start, end, mode, false)
+}
+/// Narrow Q40/MAPQ40..60 reference profile for the separate Rust joint workflow.
+/// The original reference-only entry keeps its MAPQ60/BQ20..60 contract.
+pub fn call_joint_reference(
+    bam_path: &Path,
+    fasta_path: &Path,
+    contig: &str,
+    start: usize,
+    end: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    call_profile(
+        bam_path,
+        fasta_path,
+        contig,
+        start,
+        end,
+        OutputMode::Blocks,
+        true,
+    )
+}
+fn call_profile(
+    bam_path: &Path,
+    fasta_path: &Path,
+    contig: &str,
+    start: usize,
+    end: usize,
+    mode: OutputMode,
+    joint: bool,
+) -> Result<String, Box<dyn std::error::Error>> {
     let mut input = bam::Bam::new(bounded(bam_path)?)?;
     drop(bounded(fasta_path)?);
     let mut reference = reference::Reference::open(fasta_path)?;
@@ -92,7 +122,11 @@ pub fn call(
             || r.position < 0
             || r.position < last
             || r.flags != 0
-            || r.mapping_quality != 60
+            || if joint {
+                !(40..=60).contains(&r.mapping_quality) || r.qualities.iter().any(|q| *q != 40)
+            } else {
+                r.mapping_quality != 60
+            }
             || !r.well_formed(&input.references)
             || !matches!(r.cigar.as_slice(),[(n,0)] if *n as usize==r.bases.len())
             || !(30..=512).contains(&r.bases.len())

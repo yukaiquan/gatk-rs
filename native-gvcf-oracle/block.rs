@@ -23,6 +23,25 @@ impl Block {
         sample: &str,
         combined: bool,
     ) -> Result<Self, &'static str> {
+        Self::decode_profile(start, info, format, sample, combined, false)
+    }
+    #[allow(dead_code)] // original-only diagnostic includes this file
+    pub fn decode_rust(
+        start: &str,
+        info: &str,
+        format: &str,
+        sample: &str,
+    ) -> Result<Self, &'static str> {
+        Self::decode_profile(start, info, format, sample, false, true)
+    }
+    fn decode_profile(
+        start: &str,
+        info: &str,
+        format: &str,
+        sample: &str,
+        combined: bool,
+        rust: bool,
+    ) -> Result<Self, &'static str> {
         if format != "GT:DP:GQ:MIN_DP:PL" {
             return Err("unsupported reference-block FORMAT");
         }
@@ -65,7 +84,9 @@ impl Block {
             if gq != 0 || pl != [0; 3] {
                 return Err("unverified zero-minimum evidence");
             }
-        } else if gq == 0 || pl[1] == 0 || pl[2] == 0 {
+        } else if (gq == 0 || pl[1] == 0 || pl[2] == 0)
+            && !(rust && gq == 0 && pl == [0; 3] && dp == min_dp && end - start < 10)
+        {
             return Err("unverified positive-minimum evidence");
         }
         Ok(Self {
