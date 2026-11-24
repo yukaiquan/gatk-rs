@@ -1,3 +1,7 @@
+# SelectVariants filtered GT to no-call — 2026-11-24
+
+From private main `56a54df`, the formal sample-subset command converts filtered GT while preserving phase, FT and evidence fields, with original-compatible conditional count removal and depth fallback. [Usage and boundaries](SELECT-SUBSET-NOCALL.md). 32 CLI comparisons match 384 complete rows and full comparable headers; 34 guards pass. Star/no-ALT original-only diagnostics remain rejected. Existing VCF regressions and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Default unchanged; no multiallelic conversion or conversion-plus-ALT-removal. Pending BAM/joint integrations untouched. Historical milestones follow.
+
 # SelectVariants bounded unused-ALT removal — 2026-11-24
 
 From private main `0065430`, `--remove-unused-alternates` projects GT/AD/PL and counts for fully called selected genotypes without FT, including REF-only records and original-count projection. [Command and exact boundaries](SELECT-SUBSET-REMOVE-ALT.md).30 CLI comparisons match261 complete rows and full headers;22 guards pass. All prior retained-ALT/FT/cohort/filter regressions and487 Rust tests pass (six ignored), strict Clippy/fmt pass. Default false unchanged; selected partial/no-call GT and FT combinations refuse. Pending BAM/joint integrations untouched. Historical milestones follow.

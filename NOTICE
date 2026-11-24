@@ -276,3 +276,5 @@ Retained two-ALT SelectVariants sample selection is independently authored and c
 Biallelic FORMAT/FT sample-selection behavior and header repair were independently tested against pinned GATK 4.7.0.0; docs/SELECT-SUBSET-FT.md records exact synthetic witnesses and scope. Existing Apache-2.0/HTSJDK MIT notices retained, with no copied upstream implementation, biological data or new dependencies.
 
 Bounded unused-ALT projection was independently implemented and verified against pinned GATK 4.7.0.0 CLI outputs; docs/SELECT-SUBSET-REMOVE-ALT.md records normalization, confidence, REF-only and rejection behavior. Existing Apache-2.0/HTSJDK MIT notices retained; only newly authored ordinary synthetic fixtures, no upstream implementation or biological data redistributed.
+
+SelectVariants filtered-GT-to-no-call behavior (2026-11-24): independently implemented against the pinned GATK 4.7.0.0 CLI and its HTSJDK writer using synthetic VCF. Existing upstream Apache-2.0 and HTSJDK MIT attribution applies; no new dependencies or copied test data. See docs/SELECT-SUBSET-NOCALL.md.

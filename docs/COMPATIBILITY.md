@@ -773,3 +773,7 @@ FT is supported on biallelic records: filtered genotypes remain in output but ar
 ## Bounded unused-ALT removal
 
 `--remove-unused-alternates [true|false]` now supports fully called selected GT, without FT, in existing one/two-ALT SNP subsets. GT/AD/PL and original counts project correctly, including PL normalization/GQ semantics and REF-only records.30 complete CLI comparisons/261 rows and22 guards pass. Partial/no-call selected GT and FT combinations remain rejected; default false retains existing behavior. [Evidence](SELECT-SUBSET-REMOVE-ALT.md).
+
+## Filtered-GT conversion (2026-11-24)
+
+`SelectVariants --set-filtered-gt-to-nocall` is verified for existing biallelic proper sample subsets. Preserves evidence/phase, conditional no-call count semantics and depth fallback. 32 CLI comparisons, 384 rows and 34 guards; see [exact boundaries and evidence](SELECT-SUBSET-NOCALL.md). Multiallelic conversion, stars, no ALT and conversion plus unused-ALT removal remain rejected. Default and pending BAM/joint integrations unchanged.

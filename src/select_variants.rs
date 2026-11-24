@@ -17,6 +17,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut selected_samples = HashSet::new();
     let (mut keep_ac, mut keep_dp) = (None, None);
     let mut remove_unused = None;
+    let mut filtered_nocall = None;
     let (mut min_indel, mut max_indel) = (None, None);
     let (mut keep_ids, mut remove_ids) = (
         crate::id_selection::IdSet::default(),
@@ -47,6 +48,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--keep-original-ac"
                 | "--keep-original-dp"
                 | "--remove-unused-alternates"
+                | "--set-filtered-gt-to-nocall"
                 | "--restrict-alleles-to"
                 | "--min-indel-size"
                 | "--max-indel-size"
@@ -68,6 +70,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--keep-original-ac"
                 | "--keep-original-dp"
                 | "--remove-unused-alternates"
+                | "--set-filtered-gt-to-nocall"
         ) && args.get(i).is_none_or(|v| v.starts_with('-'))
         {
             "true"
@@ -142,6 +145,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     "--keep-original-ac" => &mut keep_ac,
                     "--keep-original-dp" => &mut keep_dp,
                     "--remove-unused-alternates" => &mut remove_unused,
+                    "--set-filtered-gt-to-nocall" => &mut filtered_nocall,
                     "--add-output-vcf-command-line" => &mut provenance,
                     _ => &mut index,
                 };
@@ -157,10 +161,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         ));
     }
     if selected_samples.is_empty()
-        && (keep_ac.is_some() || keep_dp.is_some() || remove_unused.is_some())
+        && (keep_ac.is_some()
+            || keep_dp.is_some()
+            || remove_unused.is_some()
+            || filtered_nocall.is_some())
     {
         return Err(Failure::cli(
-            "original-count and remove-unused flags require -sn in this slice",
+            "subset annotation/conversion flags require -sn in this slice",
         ));
     }
     if !selected_samples.is_empty() && (sites_only.unwrap_or(false) || nonvariants.unwrap_or(false))
@@ -169,12 +176,18 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "sample subset cannot yet combine with sites-only or nonvariant exclusion",
         ));
     }
+    if filtered_nocall == Some(true) && remove_unused == Some(true) {
+        return Err(Failure::cli(
+            "no-call conversion with unused-ALT removal is not yet supported",
+        ));
+    }
     let mut subset = (!selected_samples.is_empty()).then(|| {
         crate::select_subset::Subset::new(
             selected_samples,
             keep_ac.unwrap_or(false),
             keep_dp.unwrap_or(false),
             remove_unused.unwrap_or(false),
+            filtered_nocall.unwrap_or(false),
         )
     });
     // The pinned engine installs no type predicate when the final set is empty.

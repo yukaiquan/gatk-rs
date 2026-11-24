@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants now supports bounded `--set-filtered-gt-to-nocall` for biallelic sample subsets: [command, tested behavior and restrictions](docs/SELECT-SUBSET-NOCALL.md).
+
 SelectVariants now supports bounded `--remove-unused-alternates` for fully called sample subsets without FT, including REF-only results and validated GT/AD/PL/GQ projection. [Command and exact scope](docs/SELECT-SUBSET-REMOVE-ALT.md).
 
 SelectVariants sample subsets now support biallelic FORMAT/FT, retaining filtered genotypes while excluding them from count/depth statistics. [Exact three-row witness, command and limits](docs/SELECT-SUBSET-FT.md).
