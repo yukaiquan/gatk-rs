@@ -5,7 +5,7 @@ pub(crate) mod depth_annotations;
 #[path = "../examples/joint_genotype_projection_dev.rs"]
 mod projection;
 #[path = "qd_rng.rs"]
-mod qd_rng;
+pub(crate) mod qd_rng;
 #[path = "../joint-oracle/site-qual/model.rs"]
 mod quality;
 #[path = "strand_annotations.rs"]
@@ -71,7 +71,11 @@ fn native_joint_mode(merged: &str, mut state: Option<&mut qd_rng::QdStream>) -> 
     Ok(output)
 }
 
-fn joint_mode(merged: &str, native: bool, state: Option<&mut qd_rng::QdStream>) -> Result<String> {
+pub(crate) fn joint_mode(
+    merged: &str,
+    native: bool,
+    state: Option<&mut qd_rng::QdStream>,
+) -> Result<String> {
     // Only the existing merge() validator can supply this canonical intermediate.
     let header = merged
         .lines()
@@ -211,6 +215,9 @@ fn joint_mode(merged: &str, native: bool, state: Option<&mut qd_rng::QdStream>) 
         });
         let qd = if let Some(state) = state {
             let raw = depth_annotations::raw_qd(q.qual, &samples)?;
+            if raw >= 35.0 && f[8] != "GT:AD:DP:GQ:PL:SB" {
+                return Err("high-QD single-contributor sites remain unverified".into());
+            }
             depth_annotations::decimal_two(state.adjust(raw)?)?
         } else {
             depth_annotations::qd(q.qual, &samples)?

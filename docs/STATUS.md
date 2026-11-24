@@ -1,3 +1,11 @@
+# Native mixed multi-SNP development entry — 2026-11-24
+
+New `native_many_joint_dev` composes strict native merge and Rust joint inference across up to five separated SNP sites, with single contributors, same-ALT dual contributors and different-ALT contributors. Ten whole-command native comparisons (untouched original HaplotypeCaller gVCFs, three/four/five sites, both input orders) match every intermediate and final data row. Original GenotypeGVCFs also reads each Rust intermediate with identical final rows. Five native high-QD sites consume one shared stream: 25.36, 28.73, 30.97, 27.24, 28.20.
+
+Eight separately labeled modified diagnostics verify no-call, one/two ALT retention and equal-start ALT-order changes without corrupting the shared stream. Forty-five refusal/no-overwrite checks pass, including later-site failure without publishing a successful prefix.334 Cargo tests pass, six existing ignored; Clippy, old two-site/high-QD, distinct-ALT and long QD-stream regressions pass. [Exact contract and reproduction](../native-gvcf-oracle/MANY-SNP.md), [native evidence](../native-gvcf-oracle/many-snp-verification.json), [diagnostic evidence](../native-gvcf-oracle/many-state-verification.json).
+
+Only this explicit development entry widens site count; older commands and main CLI retain prior limits. High QD for single-contributor or different-ALT sites remains rejected. Five-site cap, reference/input/depth bounds and source licenses remain. The 29 one-ULP raw Gaussian-adjustment differences remain disclosed; no bit-exact, arbitrary-stream or full-GATK compatibility claim. Historical milestones below describe their original entry scopes.
+
 # Native two-site high-QD developer entry — 2026-11-24
 
 New isolated `native_highqd_joint_dev` completes pure Rust merge and joint calling for exactly two separated same-ALT SNP sites with two native contributors per site. Untouched original producer gVCFs from skewed2-reference/22-ALT synthetic coverage produce two actual high-QD sites; complete original/Rust rows match in both input orders. QD is25.36 then28.73, while ordinary→high yields19.18 then25.36, proving invocation-level consumption.

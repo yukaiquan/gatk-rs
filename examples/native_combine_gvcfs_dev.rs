@@ -196,12 +196,15 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
     Ok(records)
 }
 pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, false)
+    merge_mode(reference, a, b, false, false)
 }
 pub fn merge_distinct(reference: &str, a: &str, b: &str) -> Result<String> {
-    merge_mode(reference, a, b, true)
+    merge_mode(reference, a, b, true, false)
 }
-fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool) -> Result<String> {
+pub fn merge_many(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_mode(reference, a, b, true, true)
+}
+fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool, many: bool) -> Result<String> {
     let (name, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
     let contig = name.strip_prefix('>').ok_or("FASTA name")?;
     if contig.is_empty()
@@ -256,12 +259,17 @@ fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool) -> Result<Strin
     }
     let positions: Vec<_> = sites.keys().copied().collect();
     if positions.is_empty()
-        || positions.len() > 2
+        || positions.len() > if many { 5 } else { 2 }
         || positions.windows(2).any(|p| p[1] - p[0] < 250)
     {
-        return Err("one or two separated SNP sites required (minimum distance 250)".into());
+        return Err(if many {
+            "one to five separated SNP sites required (minimum distance 250)"
+        } else {
+            "one or two separated SNP sites required (minimum distance 250)"
+        }
+        .into());
     }
-    let mut distinct_order = None;
+    let mut distinct_orders = BTreeMap::new();
     if distinct {
         let variants: Vec<_> = tracks
             .iter()
@@ -274,13 +282,15 @@ fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool) -> Result<Strin
                 }
             })
             .collect();
-        if positions.len() != 1 || variants.len() != 2 || variants[0].alt == variants[1].alt {
+        if !many
+            && (positions.len() != 1 || variants.len() != 2 || variants[0].alt == variants[1].alt)
+        {
             return Err("distinct mode requires one shared site and two different SNP ALTs".into());
         }
         // Two-source HTSJDK priority queue: after polling, equal starts keep the other source first.
         let mut cursors = [0_usize; 2];
         let mut next = usize::from(headers[1].sample == first_input_sample);
-        let mut arrival = Vec::new();
+        let mut arrival: BTreeMap<u32, Vec<u8>> = BTreeMap::new();
         while cursors[0] < tracks[0].len() || cursors[1] < tracks[1].len() {
             let other = 1 - next;
             if cursors[next] >= tracks[next].len()
@@ -292,7 +302,7 @@ fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool) -> Result<Strin
             let chosen = next;
             let r = &tracks[chosen][cursors[chosen]];
             if let Record::Snp(s) = r {
-                arrival.push(s.alt.as_bytes()[0]);
+                arrival.entry(s.pos).or_default().push(s.alt.as_bytes()[0]);
             }
             cursors[chosen] += 1;
             let other = 1 - chosen;
@@ -307,7 +317,11 @@ fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool) -> Result<Strin
             };
         }
         // CombineGVCFs closes pending contexts in reverse arrival order.
-        distinct_order = Some([arrival[1], arrival[0]]);
+        for (pos, alts) in arrival {
+            if alts.len() == 2 && alts[0] != alts[1] {
+                distinct_orders.insert(pos, [alts[1], alts[0]]);
+            }
+        }
     }
     let mut output = String::new();
     for line in &headers[0].raw {
@@ -342,6 +356,7 @@ fn merge_mode(reference: &str, a: &str, b: &str, distinct: bool) -> Result<Strin
     let bounds: Vec<_> = boundaries.into_iter().collect();
     for w in bounds.windows(2) {
         let (pos, end) = (w[0], w[1] - 1);
+        let distinct_order = distinct_orders.get(&pos).copied();
         let active: Vec<_> = tracks
             .iter()
             .map(|t| {
@@ -505,6 +520,7 @@ pub fn run_mode(distinct: bool) -> Result<()> {
         &bounded::read_small(Path::new(a))?,
         &bounded::read_small(Path::new(b))?,
         distinct,
+        false,
     )?;
     write_new_file(dest, text.as_bytes())?;
     Ok(())
