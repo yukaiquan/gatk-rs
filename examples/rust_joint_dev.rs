@@ -47,26 +47,48 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return gatk_rust::output_pair::write_new_file(Path::new(&a[4]), out.as_bytes())
             .map_err(Into::into);
     }
-    let sources = if a.len() == 7 && a[0] == "bam" {
-        vec![
-            snp(&a[4], &a[1], &a[3])?,
-            snp(&a[5], &a[1], &a[3])?,
-            reference(&a[6], &a[1], &a[3])?,
-        ]
-    } else if a.len() == 6 && matches!(a[0].as_str(), "merge" | "joint") {
+    let sources = if a.first().is_some_and(|s| s == "bam") && (7..=11).contains(&a.len()) {
+        let (contributors, paths) = if a[4] == "--contributors" {
+            (a[5].parse::<usize>()?, &a[6..])
+        } else {
+            (2, &a[4..])
+        };
+        if !(1..=2).contains(&contributors) || !(3..=5).contains(&paths.len()) {
+            return Err(
+                "BAM mode requires three to five samples and one or two explicit SNP contributors"
+                    .into(),
+            );
+        }
+        paths
+            .iter()
+            .enumerate()
+            .map(|(i, bam)| {
+                if i < contributors {
+                    snp(bam, &a[1], &a[3])
+                } else {
+                    reference(bam, &a[1], &a[3])
+                }
+            })
+            .collect::<Result<Vec<_>, _>>()?
+    } else if (6..=8).contains(&a.len()) && matches!(a[0].as_str(), "merge" | "joint") {
         a[3..]
             .iter()
             .map(|p| native::read_small(Path::new(p)))
             .collect::<Result<Vec<_>, _>>()?
     } else {
-        return Err("reference REF BAM INTERVAL NEW.g.vcf | merge|joint REF NEW.vcf SNP.g.vcf SNP.g.vcf REFERENCE.g.vcf (any order) | bam REF NEW.vcf INTERVAL SNP.bam SNP.bam REFERENCE.bam".into());
+        return Err("reference REF BAM INTERVAL NEW.g.vcf | merge|joint REF NEW.vcf SAMPLE.g.vcf ... (3-5, any order) | bam REF NEW.vcf INTERVAL [--contributors 1|2] BAM ... (3-5, contributors first; default 2)".into());
     };
     let fasta = native::read_small(Path::new(&a[1]))?;
-    let merged = native::merge_rust_three(&fasta, [&sources[0], &sources[1], &sources[2]])?;
+    let borrowed: Vec<_> = sources.iter().map(String::as_str).collect();
+    let merged = native::merge_rust_cohort(&fasta, &borrowed)?;
     let output = if a[0] == "merge" {
         merged
     } else {
-        joint::native_three_joint(&merged)?
+        if sources.len() == 3 {
+            joint::native_three_joint(&merged)?
+        } else {
+            joint::native_cohort_joint(&merged, sources.len())?
+        }
     };
     joint::publish(Path::new(&a[2]), &output)
 }

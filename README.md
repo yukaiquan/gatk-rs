@@ -1,6 +1,6 @@
 # gatk-rust
 
-The [pure Rust BAM-to-joint development workflow](docs/RUST-JOINT.md) now connects two isolated SNP contributors and one reference-only sample to a final ordinary VCF. All stages use Rust and truthful producer headers; the narrow three-sample, one-SNP contract is enforced. It is not general HaplotypeCaller/GenotypeGVCFs compatibility.
+The [pure Rust BAM-to-joint development workflow](docs/RUST-COHORT.md) now supports three to five samples at one isolated SNP, with one or two same-ALT heterozygous contributors and reference-only remaining samples. It uses the existing `rust_joint_dev` command, truthful Rust headers and explicit BAM roles. This is a strict synthetic-validated development scope, not general GATK compatibility.
 
 The [isolated SNP gVCF producer](docs/ISOLATED-SNP-GVCF.md), [reference-only entry](docs/REFERENCE-ONLY-BAM.md) and original-only native gVCF commands retain their separate contracts. The new Rust schema is explicitly selected; unknown or mixed provenance is rejected.
 

@@ -1,5 +1,7 @@
 # First bounded pure Rust BAM-to-joint workflow
 
+Historical initial three-sample contract. The current [3–5-sample extension](RUST-COHORT.md) changes only sample/contributor cardinality and explicit BAM role selection; all other input/schema/publication restrictions below remain applicable.
+
 From private main `6f7c122`, `rust_joint_dev` composes the real Rust SNP and reference-only producers with shared merge/AF/projection/annotation code. No subprocess, Java/Python fallback, supplied variant coordinate, original intermediate or rewritten source data is used. One ordinary final VCF is published only after all stages succeed. This is a separate development example, not a production GATK command.
 
 ## Direct invocation

@@ -1,3 +1,9 @@
+# Same-command 3–5-sample pure Rust workflow — 2026-11-24
+
+From private main `3ef3a99`, `rust_joint_dev` now handles exactly3–5 samples with one or two same-ALT heterozygous contributors and reference-only remaining tracks. Explicit `--contributors 1|2` selects BAM roles; omission preserves two-contributor syntax. File mode retains exact real Rust producer schemas. Existing merge/AF/projection/annotations are reused with no runtime fallback. [Commands and scope](RUST-COHORT.md), [full evidence](rust-cohort-results.json).
+
+Six same-input synthetic families cover3/4/5 samples ×1/2 contributors.24 gVCFs/84 complete rows,18 selected input-order comparisons/144 merged rows/18 final rows,9 direct BAM runs and2 optimized five-sample runs match original4.7.0.0.100 refusal/protection checks and36 prior three-sample comparisons pass;48 original-only comparisons/48 guards remain unchanged.487 Rust tests pass, six existing ignored; strict Clippy/fmt and release build pass. This remains one isolated SNP, unchanged quality/read/reference/flat-tail limits, scan-only combined calling and no production CLI. Existing license/source records retained; no other project changed. Historical scopes follow.
+
 # First bounded pure Rust BAM-to-joint workflow — 2026-11-24
 
 From private main `6f7c122`, separate `rust_joint_dev` modes compose actual Rust producers, shared merge and joint inference. Explicit exact Rust schemas keep truthful provenance; original parser/admissions stay unchanged. New reference helper supports Q40/MAPQ40–60, and only a verified short terminal reference flat-PL block is admitted. [Commands and bounds](RUST-JOINT.md), [complete evidence](rust-joint-results.json).

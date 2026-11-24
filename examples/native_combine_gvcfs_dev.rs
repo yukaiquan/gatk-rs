@@ -337,8 +337,11 @@ fn merge_inputs(
     merge_inputs_profile(reference, sources, distinct, many, shape, false)
 }
 #[allow(dead_code)]
-pub fn merge_rust_three(reference: &str, sources: [&str; 3]) -> Result<String> {
-    merge_inputs_profile(reference, &sources, false, false, Shape::Snp, true)
+pub fn merge_rust_cohort(reference: &str, sources: &[&str]) -> Result<String> {
+    if !(3..=5).contains(&sources.len()) {
+        return Err("Rust cohort requires three to five samples".into());
+    }
+    merge_inputs_profile(reference, sources, false, false, Shape::Snp, true)
 }
 fn merge_inputs_profile(
     reference: &str,
@@ -382,10 +385,11 @@ fn merge_inputs_profile(
             }
         })
         .collect::<std::result::Result<Vec<_>, _>>()?;
-    if rust
-        && (headers.iter().filter(|h| rust_schema::is_snp(h)).count() != 2 || headers.len() != 3)
-    {
-        return Err("Rust profile requires two SNP producers and one reference producer".into());
+    if rust && !(1..=2).contains(&headers.iter().filter(|h| rust_schema::is_snp(h)).count()) {
+        return Err(
+            "Rust profile requires one or two SNP producers and remaining reference producers"
+                .into(),
+        );
     }
     let input_samples: Vec<_> = headers.iter().map(|h| h.sample).collect();
     let first_input_sample = headers[0].sample;

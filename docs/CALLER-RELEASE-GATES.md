@@ -117,3 +117,7 @@ A separate [strict development producer](ISOLATED-SNP-GVCF.md) passes complete d
 ## Bounded Rust producer-to-joint update — 2026-11-24
 
 The [explicit three-sample developer workflow](RUST-JOINT.md) now passes the exact ff03e22 same-BAM full-row pipeline and two additional depth/strand/boundary families. Truthful Rust schemas, short reference-tail semantics and normal failure protection are verified independently of original-only admission. This closes that narrow producer interface, not the broader production/multivariant/indexed caller gates.
+
+## Same-command sample-count extension — 2026-11-24
+
+The [3–5-sample one-SNP developer workflow](RUST-COHORT.md) verifies one/two same-ALT contributors with reference-only others, selected sample permutations, actual BAM runs and strict late-failure publication. It reuses existing AF/projection logic and retains all other earlier input/schema/read/index release restrictions. General multivariant, arbitrary-sample and indexed combined calling remain outside this gate.
