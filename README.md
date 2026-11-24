@@ -2,6 +2,16 @@
 
 The [pure Rust BAM-to-joint development workflow](docs/RUST-COHORT.md) now supports three to five samples at one isolated SNP, with one or two same-ALT heterozygous contributors and reference-only remaining samples. It uses the existing `rust_joint_dev` command, truthful Rust headers and explicit BAM roles. This is a strict synthetic-validated development scope, not general GATK compatibility.
 
+The existing single-SNP command also passed an [independent cold-dependency/target build audit](docs/SINGLE-SNP-COLD-BUILD.md) using standard Cargo and the lockfile. For five samples with one contributor:
+
+```sh
+cargo build --release --locked --example rust_joint_dev
+./target/release/examples/rust_joint_dev bam ref.fa new.vcf chr1:301-750 \
+  --contributors 1 ALT.bam REF1.bam REF2.bam REF3.bam REF4.bam
+```
+
+For two contributors, use `--contributors 2` with both same-ALT heterozygous BAMs first. Retain the [strict single-SNP development bounds](docs/RUST-COHORT.md); output must be new. The compiled command runs without Java/Python, while they remain validation tools.
+
 The [two-SNP whole-interval producer diagnostic](docs/TWO-SNP-PRODUCER.md) matches complete per-sample gVCF rows, but its joint integration remains closed after an automatic approval rejection. It does not extend the runnable joint workflow above.
 
 The [isolated SNP gVCF producer](docs/ISOLATED-SNP-GVCF.md), [reference-only entry](docs/REFERENCE-ONLY-BAM.md) and original-only native gVCF commands retain their separate contracts. The new Rust schema is explicitly selected; unknown or mixed provenance is rejected.
