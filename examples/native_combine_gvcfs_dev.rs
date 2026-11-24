@@ -141,17 +141,13 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
                     return Err("duplicate INFO".into());
                 }
             }
-            let expected = [
-                "BaseQRankSum",
-                "DP",
-                "ExcessHet",
-                "MLEAC",
-                "MLEAF",
-                "MQRankSum",
-                "RAW_MQandDP",
-                "ReadPosRankSum",
-            ];
-            if info.keys().map(String::as_str).collect::<Vec<_>>() != expected {
+            let required = ["DP", "ExcessHet", "MLEAC", "MLEAF", "RAW_MQandDP"];
+            let optional = ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"];
+            if required.iter().any(|k| !info.contains_key(*k))
+                || info
+                    .keys()
+                    .any(|k| !required.contains(&k.as_str()) && !optional.contains(&k.as_str()))
+            {
                 return Err("unsupported native annotation set".into());
             }
             if num(&info["DP"])? != dp || vector(&info["MLEAC"], 2)? != [1, 0] {
@@ -168,10 +164,14 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
             if mq[1] != dp {
                 return Err("raw MQ depth mismatch".into());
             }
+            for key in optional {
+                if info.get(key).is_some_and(|v| v == ".") {
+                    info.remove(key);
+                }
+            }
             for k in ["BaseQRankSum", "ExcessHet", "MQRankSum", "ReadPosRankSum"] {
-                let x: f64 = info[k].parse()?;
-                if !x.is_finite() || x.abs() > 1000.0 {
-                    return Err("annotation numeric budget".into());
+                if let Some(value) = info.get_mut(k) {
+                    *value = gatk_rust::bounded_annotations::vcf_double(value.parse()?)?;
                 }
             }
             // Original merger removes stale counts/frequencies, clears QUAL and GT,

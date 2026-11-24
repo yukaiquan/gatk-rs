@@ -1,0 +1,65 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "formatting_cases": 4311,
+  "excess_het_cases": 9409,
+  "trace_sha256": "3e939a48c3f4280c0b29d2aca6acb59e4c96ec6f9539fb9396b62b4782b81b73",
+  "trace_generation": "Pinned script, seed20261124; normalized PL triples0..5 plus extreme ties",
+  "format_examples": [
+    {
+      "input": "0",
+      "output": "0.00"
+    },
+    {
+      "input": "-0.0",
+      "output": "0.00"
+    },
+    {
+      "input": "1.375",
+      "output": "1.38"
+    },
+    {
+      "input": "-1.275",
+      "output": "-1.275e+00"
+    },
+    {
+      "input": "0.9995",
+      "output": "1.000"
+    },
+    {
+      "input": "0.009995",
+      "output": "9.995e-03"
+    },
+    {
+      "input": "1e-20",
+      "output": "1.000e-20"
+    },
+    {
+      "input": "-1e-20",
+      "output": "-1.000e-20"
+    },
+    {
+      "input": "1e-21",
+      "output": "0.00"
+    },
+    {
+      "input": "-1e-21",
+      "output": "0.00"
+    },
+    {
+      "input": "1000",
+      "output": "1000.00"
+    },
+    {
+      "input": "-1000",
+      "output": "-1.000e+03"
+    },
+    {
+      "input": "-9.9995",
+      "output": "-1.000e+01"
+    }
+  ],
+  "excess_het_outputs": [
+    "0.0000",
+    "1.7609"
+  ]
+}

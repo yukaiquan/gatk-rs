@@ -15,7 +15,7 @@ def ok(cmd,env=None,stdin=None):
 def rows(path):return [l for l in path.read_text().splitlines() if not l.startswith('#')]
 def parse(row):
  f=row.split('\t');return dict(base=f[:7],info=dict(x.split('=',1) for x in f[7].split(';')),format=f[8],samples=[dict(zip(f[8].split(':'),s.split(':'))) for s in f[9:]])
-omitted=['AF','BaseQRankSum','ExcessHet','MQRankSum','ReadPosRankSum'];reports=[]
+omitted=[];reports=[]
 for label in ['forward','mixed','balanced','flipped_all','flipped_reference']:
  d=P/label
  for n,h in manifest[label]['hashes'].items():assert hashlib.sha256((d/n).read_bytes()).hexdigest()==h,(label,n)
@@ -25,8 +25,9 @@ for label in ['forward','mixed','balanced','flipped_all','flipped_reference']:
  rev=O/(label+'-reverse.vcf');ok([EX,d/'ref.fa',d/'B.g.vcf',d/'A.g.vcf',rev],{'PATH':''});assert dest.read_bytes()==rev.read_bytes()
  actual=list(map(parse,rows(dest)));expected=list(map(parse,rows(d/'original.vcf')));assert len(actual)==len(expected)==1
  x,y=actual[0],expected[0]
+ assert rows(dest)==rows(d/'original.vcf'),label
  assert x['base']==y['base'] and x['format']==y['format'] and x['samples']==y['samples'],(label,x,y)
- assert sorted(x['info'])==['AC','AN','DP','FS','MLEAC','MLEAF','MQ','QD','SOR']
+ assert sorted(x['info'])==['AC','AF','AN','BaseQRankSum','DP','ExcessHet','FS','MLEAC','MLEAF','MQ','MQRankSum','QD','ReadPosRankSum','SOR']
  assert x['info']=={k:y['info'][k] for k in x['info']},(label,x,y)
  assert sorted(set(y['info'])-set(x['info']))==omitted
  m=next(parse(l) for l in rows(middle) if l.split('\t')[4]!='<NON_REF>')
@@ -101,6 +102,6 @@ assert len(gold)==len(rust)==len(tables)
 for t,g,r in zip(tables,gold,rust):assert g==r,(t,g,r)
 for label in manifest:
  for n,h in manifest[label]['hashes'].items():assert hashlib.sha256((P/label/n).read_bytes()).hexdigest()==h
-report=dict(jar_sha256=PIN,cases=reports,capped_gq_boundaries=cap_reports,refusals=refusals,strand_component_tables=len(tables),comparison='Exact VCF base columns, all output sample fields, AC/AN/DP/FS/SOR/MQ/QD/MLEAC/MLEAF; five original INFO omitted explicitly, NOT complete-row parity')
+report=dict(jar_sha256=PIN,cases=reports,capped_gq_boundaries=cap_reports,refusals=refusals,strand_component_tables=len(tables),comparison='Exact VCF base columns, all output sample fields, AC/AN/DP/FS/SOR/MQ/QD/MLEAC/MLEAF; no INFO omitted in these fixtures; exact data-row parity')
 (O/'verification.json').write_text(json.dumps(report,indent=2)+'\n')
 print(f'{len(reports)} pure Rust pipelines; {len(refusals)} refusals; {len(tables)} exact formatted FS/SOR oracle tables')

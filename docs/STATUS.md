@@ -1,3 +1,9 @@
+# Native joint final INFO milestone — 2026-11-24
+
+Single-contributor RankSum, recomputed ExcessHet and called AF complete the observed final INFO set in the bounded two-sample single-SNP developer path. Five original producer fixtures and 14 annotation diagnostics match complete final data rows; headers/provenance remain distinct. Component differentials cover 4,311 formatting values and 9,409 ExcessHet pairs. No general caller or main CLI release; high-QD and prior input bounds remain.
+
+[Current contract and reproduction](../native-gvcf-oracle/FINAL-INFO.md), [command evidence](../native-gvcf-oracle/final-info-verification.json), [component evidence](../native-gvcf-oracle/info-components-verification.json). Historical entries below retain their original scope.
+
 # Native joint MLE annotation milestone — 2026-11-24
 
 MLEAC/MLEAF now come from the shared converged AF model and called-allele denominator, not GT-derived AC/AF. Original counterexamples reproduce unchanged AC with MLEAC1→2 at B PL5→6; this is diagnostic coverage because the native merger still refuses two SNP contributors. Five supported native producer pairs match all emitted fields. Five INFO annotations remain omitted, including ExcessHet and RankSum; no main CLI or input-profile expansion.

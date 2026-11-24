@@ -1,0 +1,134 @@
+//! Bounded developer annotations; pinned source/license references in FINAL-INFO.md.
+//! These functions do not admit a broader caller profile.
+pub fn vcf_double(value: f64) -> Result<String, &'static str> {
+    if !value.is_finite() || value.abs() > 1000.0 {
+        return Err("annotation numeric budget");
+    }
+    if value.abs() < 1e-20 {
+        return Ok("0.00".into());
+    }
+    let text = value.abs().to_string();
+    let (whole, fraction) = text.split_once('.').unwrap_or((&text, ""));
+    if value >= 0.01 {
+        let precision = if value < 1.0 { 3 } else { 2 };
+        let scale = 10_u32.pow(precision);
+        let mut rounded = whole
+            .parse::<u32>()
+            .map_err(|_| "annotation decimal conversion")?
+            * scale;
+        for i in 0..precision as usize {
+            rounded += u32::from(fraction.as_bytes().get(i).copied().unwrap_or(b'0') - b'0')
+                * 10_u32.pow(precision - 1 - i as u32);
+        }
+        if fraction
+            .as_bytes()
+            .get(precision as usize)
+            .is_some_and(|&d| d >= b'5')
+        {
+            rounded += 1;
+        }
+        return Ok(format!(
+            "{}.{:0width$}",
+            rounded / scale,
+            rounded % scale,
+            width = precision as usize
+        ));
+    }
+    // HTSJDK deliberately uses scientific notation for all negative values.
+    let digits = format!("{whole}{fraction}");
+    let first = digits
+        .bytes()
+        .position(|b| b != b'0')
+        .ok_or("zero decimal conversion")?;
+    let mut exponent = whole.len() as i32 - first as i32 - 1;
+    let significant = &digits.as_bytes()[first..];
+    let mut mantissa = 0_u32;
+    for i in 0..4 {
+        mantissa = mantissa * 10 + u32::from(significant.get(i).copied().unwrap_or(b'0') - b'0');
+    }
+    if significant.get(4).is_some_and(|&d| d >= b'5') {
+        mantissa += 1;
+    }
+    if mantissa == 10000 {
+        mantissa = 1000;
+        exponent += 1;
+    }
+    let sign = if value < 0.0 { "-" } else { "" };
+    Ok(format!(
+        "{sign}{}.{:03}e{exponent:+03}",
+        mantissa / 1000,
+        mantissa % 1000
+    ))
+}
+
+/// Two called diploid samples, biallelic normalized PL. No pedigree/GQ-only path.
+pub fn excess_het(pls: &[[u32; 3]; 2]) -> Result<String, &'static str> {
+    let mut counts = [0_u32; 3];
+    for pl in pls {
+        if !pl.contains(&0) || pl.iter().any(|&p| p > 10000) {
+            return Err("ExcessHet PL contract");
+        }
+        let weights = pl.map(|p| 10_f64.powf(-(f64::from(p)) / 10.0));
+        let sum: f64 = weights.iter().sum();
+        let p = weights.map(|w| w / sum);
+        counts[0] += p[0].round() as u32;
+        if p[0] != p[1] {
+            counts[1] += p[1].round() as u32;
+        }
+        if p[2] != p[1] {
+            counts[2] += p[2].round() as u32;
+        }
+    }
+    let [r, h, a] = counts;
+    let n = r + h + a;
+    if n == 0 {
+        return Ok("0.0000".into());
+    }
+    let rare = 2 * r.min(a) + h;
+    let factorial = |k: u32| (1..=k).map(f64::from).product::<f64>();
+    let (mut total, mut tail) = (0.0, 0.0);
+    for het in 0..=rare.min(n) {
+        if (rare - het) % 2 != 0 {
+            continue;
+        }
+        let hom_rare = (rare - het) / 2;
+        if het + hom_rare > n {
+            continue;
+        }
+        let hom_common = n - het - hom_rare;
+        let weight =
+            2_f64.powi(het as i32) / (factorial(het) * factorial(hom_rare) * factorial(hom_common));
+        total += weight;
+        if het >= h {
+            tail += weight;
+        }
+    }
+    let score = (-10.0 * (tail / total).min(1.0).log10()).max(0.0);
+    Ok(format!("{score:.4}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn formatting_branches() {
+        for (x, want) in [
+            (-1.275, "-1.275e+00"),
+            (0.0, "0.00"),
+            (1.375, "1.38"),
+            (-9.9995, "-1.000e+01"),
+            (0.9995, "1.000"),
+            (1e-21, "0.00"),
+        ] {
+            assert_eq!(vcf_double(x).unwrap(), want);
+        }
+        assert!(vcf_double(f64::NAN).is_err());
+        assert!(vcf_double(1001.0).is_err());
+    }
+    #[test]
+    fn heterozygosity_is_recomputed() {
+        assert_eq!(excess_het(&[[80, 0, 80], [0, 80, 160]]).unwrap(), "0.0000");
+        assert_eq!(excess_het(&[[80, 0, 80]; 2]).unwrap(), "1.7609");
+        assert_eq!(excess_het(&[[0; 3]; 2]).unwrap(), "0.0000");
+    }
+}

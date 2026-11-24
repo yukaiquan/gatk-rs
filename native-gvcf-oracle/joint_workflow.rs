@@ -97,6 +97,7 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
     }
     let mut values = Vec::new();
     let mut projected_depths = Vec::new();
+    let mut projected_pls = Vec::new();
     let (mut ac, mut an) = (0, 0);
     for sample in &samples {
         let args: Vec<String> = ["DP", "GQ", "MIN_DP", "PL", "AD"]
@@ -130,6 +131,13 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
                 .try_into()
                 .map_err(|_| "QD AD cardinality")?;
             projected_depths.push((p[0].to_string(), ad));
+            let pl: [u32; 3] = p[3]
+                .split(',')
+                .map(str::parse)
+                .collect::<std::result::Result<Vec<_>, _>>()?
+                .try_into()
+                .map_err(|_| "ExcessHet PL cardinality")?;
+            projected_pls.push(pl);
         }
         values.push(if p[1] == "." {
             "./.".to_string()
@@ -152,6 +160,8 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
         if an != 4 {
             return Err("native MLEAF requires four called alleles".into());
         }
+        let af = gatk_rust::bounded_annotations::vcf_double(f64::from(ac) / f64::from(an))?;
+        annotations.push_str(&format!(";AF={af}"));
         let mleac = q.mle_snp_count;
         let frequency = (f64::from(mleac) / f64::from(an)).min(1.0);
         let mleaf = if frequency == 0.0 || frequency == 1.0 {
@@ -160,6 +170,20 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
             format!("{frequency:.3}")
         };
         annotations.push_str(&format!(";MQ={mq};QD={qd};MLEAC={mleac};MLEAF={mleaf}"));
+        let pls = projected_pls
+            .try_into()
+            .map_err(|_| "ExcessHet requires two samples")?;
+        let eh = gatk_rust::bounded_annotations::excess_het(&pls)?;
+        annotations.push_str(&format!(";ExcessHet={eh}"));
+        for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"] {
+            if let Some(value) = f[7]
+                .split(';')
+                .find_map(|term| term.strip_prefix(&format!("{key}=")))
+            {
+                let formatted = gatk_rust::bounded_annotations::vcf_double(value.parse()?)?;
+                annotations.push_str(&format!(";{key}={formatted}"));
+            }
+        }
     }
     let contig = merged
         .lines()
@@ -173,9 +197,15 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
         output.push_str("##INFO=<ID=FS,Number=1,Type=Float,Description=\"Phred-scaled two-sided Fisher strand test\">\n##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">\n");
         output.push_str("##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality from raw moments\">\n##INFO=<ID=QD,Number=1,Type=Float,Description=\"Variant confidence normalized by variant-sample depth\">\n");
         output.push_str("##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"Rounded effective allele count from the AF model\">\n##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele count divided by called allele count\">\n");
-        output.push_str(
-            "##gatk_rust_omitted_INFO=AF,BaseQRankSum,ExcessHet,MQRankSum,ReadPosRankSum\n",
-        );
+        output.push_str("##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele frequency in called genotypes\">\n##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred-scaled exact test for excess heterozygosity\">\n");
+        for line in merged.lines().filter(|line| {
+            ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"]
+                .iter()
+                .any(|key| line.starts_with(&format!("##INFO=<ID={key},")))
+        }) {
+            output.push_str(line);
+            output.push('\n');
+        }
     }
     for line in merged.lines().filter(|l| {
         l.starts_with("##FORMAT=")
@@ -189,7 +219,18 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
     output.push('\n');
     // Restricted, fixed-default threshold; low-confidence result is header-only.
     if q.qual >= 30.0 && q.snp_qual >= 30.0 {
-        output.push_str(&format!("{}\t{}\t.\t{}\t{}\t{:.2}\t.\tAC={ac};AN={an};DP={total_depth}{annotations}\tGT:AD:DP:GQ:PL\t{}\t{}\n",f[0],f[1],f[3],alt,q.qual,values[0],values[1]));
+        let info = format!("AC={ac};AN={an};DP={total_depth}{annotations}");
+        let info = if native {
+            let mut entries: Vec<_> = info.split(';').collect();
+            entries.sort_unstable();
+            entries.join(";")
+        } else {
+            info
+        };
+        output.push_str(&format!(
+            "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{info}\tGT:AD:DP:GQ:PL\t{}\t{}\n",
+            f[0], f[1], f[3], alt, q.qual, values[0], values[1]
+        ));
     }
     Ok(output)
 }

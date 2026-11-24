@@ -1,0 +1,927 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "source_hashes": {
+    "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+    "A.bam": "1b90c2694ef87713b6c6718f3cb644971fe35bd82138aa6b813aa1ffe89a4cd5",
+    "B.bam": "eb22ab2a78dfcc1d701854795b83d77d8aa53b1e7023bdc48ae12faa50f7c314",
+    "A.g.vcf": "5ce07afdbd0d665e3d0f6a68bdd8b338679fc43c697b8f9253481cbc769f01bc",
+    "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3",
+    "original.g.vcf": "aff07f62156717c9d26d1daaf0948b54b0f0eb9109801d91529d576e2f808253",
+    "original.vcf": "e84880be83cde2bd3405f47709a65fc4f55e2a4301e9a31cb435a618234e859b"
+  },
+  "command_cases": [
+    {
+      "case": "producer_mixed_mq",
+      "unmodified_producer": true,
+      "input_hashes": {
+        "A.g.vcf": "595803b2c92a9211a760e5e93463c16a80e0d6b379a90744ffed1d4661c8b7b4",
+        "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "456.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "48",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "50.99",
+          "MQRankSum": "4.83",
+          "QD": "19.04",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "465,0,465"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "456.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "48",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "50.99",
+          "MQRankSum": "4.83",
+          "QD": "19.04",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "465,0,465"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "refused": false,
+      "error": ""
+    },
+    {
+      "case": "fixed_raw_ref_dp24",
+      "unmodified_producer": false,
+      "input_hashes": {
+        "A.g.vcf": "346a6c1792c26a4857d45d368eb73bdbef6a95aab3268b442455cbcd440b61a8",
+        "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "456.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "48",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "50.99",
+          "MQRankSum": "0.00",
+          "QD": "19.04",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "465,0,465"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "456.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "48",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "50.99",
+          "MQRankSum": "0.00",
+          "QD": "19.04",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "465,0,465"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "refused": false,
+      "error": ""
+    },
+    {
+      "case": "fixed_raw_ref_dp48",
+      "unmodified_producer": false,
+      "input_hashes": {
+        "A.g.vcf": "346a6c1792c26a4857d45d368eb73bdbef6a95aab3268b442455cbcd440b61a8",
+        "B.g.vcf": "426acb76b7288c9363da774abd54cedcef975911c33e39da907a27e494061d23"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "456.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "72",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "50.99",
+          "MQRankSum": "0.00",
+          "QD": "19.04",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "465,0,465"
+          },
+          {
+            "GT": "0/0",
+            "AD": "48,0",
+            "DP": "48",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "456.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "72",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "50.99",
+          "MQRankSum": "0.00",
+          "QD": "19.04",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "465,0,465"
+          },
+          {
+            "GT": "0/0",
+            "AD": "48,0",
+            "DP": "48",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "refused": false,
+      "error": ""
+    },
+    {
+      "case": "fixed_raw_ref_dp72",
+      "unmodified_producer": false,
+      "input_hashes": {
+        "A.g.vcf": "346a6c1792c26a4857d45d368eb73bdbef6a95aab3268b442455cbcd440b61a8",
+        "B.g.vcf": "31931c346409473a409302cb57f382d019d442561482595aa5597733cf2d8c46"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "456.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "96",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "50.99",
+          "MQRankSum": "0.00",
+          "QD": "19.04",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "465,0,465"
+          },
+          {
+            "GT": "0/0",
+            "AD": "72,0",
+            "DP": "72",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "456.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "96",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "50.99",
+          "MQRankSum": "0.00",
+          "QD": "19.04",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "465,0,465"
+          },
+          {
+            "GT": "0/0",
+            "AD": "72,0",
+            "DP": "72",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "refused": false,
+      "error": ""
+    },
+    {
+      "case": "alt_depth_1",
+      "unmodified_producer": false,
+      "input_hashes": {
+        "A.g.vcf": "ddfb9fcb1d6ffedebc899e7be7962d12cf3788978d7a6ffb14eca7d2033ff553",
+        "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "191.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "34",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "60.00",
+          "MQRankSum": "0.00",
+          "QD": "19.19",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.039"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "9,1",
+            "DP": "10",
+            "GQ": "99",
+            "PL": "200,0,200"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "191.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "34",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "60.00",
+          "MQRankSum": "0.00",
+          "QD": "19.19",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.039"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "9,1",
+            "DP": "10",
+            "GQ": "99",
+            "PL": "200,0,200"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "refused": false,
+      "error": ""
+    },
+    {
+      "case": "alt_depth_2",
+      "unmodified_producer": false,
+      "input_hashes": {
+        "A.g.vcf": "ca0c0b2d05d179915f3c1e9b0d1b1d80fcba95564b7120c00fe9248678a20a89",
+        "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "191.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "34",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "60.00",
+          "MQRankSum": "0.00",
+          "QD": "19.19",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.105"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "8,2",
+            "DP": "10",
+            "GQ": "99",
+            "PL": "200,0,200"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "191.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "34",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "60.00",
+          "MQRankSum": "0.00",
+          "QD": "19.19",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.105"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "8,2",
+            "DP": "10",
+            "GQ": "99",
+            "PL": "200,0,200"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "refused": false,
+      "error": ""
+    },
+    {
+      "case": "qd_threshold_pl848",
+      "unmodified_producer": false,
+      "input_hashes": {
+        "A.g.vcf": "fb07de97145b6f40175cc5a718c59837839e3a64c5a6c7d8ef94ad80a1ca40ab",
+        "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "839.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "48",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "60.00",
+          "MQRankSum": "0.00",
+          "QD": "35.00",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "848,0,848"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "839.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "48",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "60.00",
+          "MQRankSum": "0.00",
+          "QD": "35.00",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "848,0,848"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "refused": false,
+      "error": ""
+    },
+    {
+      "case": "qd_threshold_pl849",
+      "unmodified_producer": false,
+      "input_hashes": {
+        "A.g.vcf": "4f382abb44bdefd1790efc80f1b60aea092254e4049a1f11a4589a2fe19599ad",
+        "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "840.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "48",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "60.00",
+          "MQRankSum": "0.00",
+          "QD": "25.36",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "849,0,849"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": null,
+      "refused": true,
+      "error": "native_joint_dev: QD >=35 requires unimplemented shared RNG; refusing output"
+    },
+    {
+      "case": "qd_threshold_pl1100",
+      "unmodified_producer": false,
+      "input_hashes": {
+        "A.g.vcf": "2a232f0d0a263fbe38d6147e9d2b3a322e04a5eed3abfaaa117ce554bf4830d4",
+        "B.g.vcf": "4f98eec3dd1619b1c7c59906e02d19123bcb5f4f441df63ec4212d6fc896b4b3"
+      },
+      "original": {
+        "base": [
+          "chr1",
+          "451",
+          ".",
+          "T",
+          "A",
+          "1091.91",
+          "."
+        ],
+        "info": {
+          "AC": "1",
+          "AF": "0.250",
+          "AN": "4",
+          "BaseQRankSum": "0.00",
+          "DP": "48",
+          "ExcessHet": "0.0000",
+          "FS": "0.000",
+          "MLEAC": "1",
+          "MLEAF": "0.250",
+          "MQ": "60.00",
+          "MQRankSum": "0.00",
+          "QD": "25.36",
+          "ReadPosRankSum": "0.029",
+          "SOR": "0.693"
+        },
+        "format": "GT:AD:DP:GQ:PL",
+        "samples": [
+          {
+            "GT": "0/1",
+            "AD": "12,12",
+            "DP": "24",
+            "GQ": "99",
+            "PL": "1100,0,1100"
+          },
+          {
+            "GT": "0/0",
+            "AD": "24,0",
+            "DP": "24",
+            "GQ": "72",
+            "PL": "0,72,1074"
+          }
+        ]
+      },
+      "rust": null,
+      "refused": true,
+      "error": "native_joint_dev: QD >=35 requires unimplemented shared RNG; refusing output"
+    }
+  ],
+  "component_summary": {
+    "count": 3811,
+    "exact_ordinary_pairs": 3809,
+    "high_qd_refusals": 2,
+    "trace_sha256": "1562fb944df13b85e3cccc8831e3b990a6278db816fb197955330d149c0503fa",
+    "generation": "6 semantic cases +6 rounding cases +3499 decimal half-boundary cases +300 random cases seed20261124",
+    "examples": [
+      {
+        "input": "100 62400,24 24 0/1 9 1 0/1 8 2",
+        "effective_qual": "100.0",
+        "java_depth": "10",
+        "java_qd": "10.00",
+        "java_mq": "50.99",
+        "rust_qd": "10.00",
+        "rust_mq": "50.99"
+      },
+      {
+        "input": "100 62400,24 48 0/1 9 1 0/1 9 1",
+        "effective_qual": "100.0",
+        "java_depth": "20",
+        "java_qd": "5.00",
+        "java_mq": "50.99",
+        "rust_qd": "5.00",
+        "rust_mq": "50.99"
+      },
+      {
+        "input": "100 62400,24 96 0/1 9 1 0/0 8 2",
+        "effective_qual": "100.0",
+        "java_depth": "10",
+        "java_qd": "10.00",
+        "java_mq": "50.99",
+        "rust_qd": "10.00",
+        "rust_mq": "50.99"
+      },
+      {
+        "input": "349.9 86400,24 48 0/1 9 1 0/0 12 12",
+        "effective_qual": "349.9",
+        "java_depth": "10",
+        "java_qd": "34.99",
+        "java_mq": "60.00",
+        "rust_qd": "34.99",
+        "rust_mq": "60.00"
+      },
+      {
+        "input": "350 86400,24 48 0/1 9 1 0/0 12 12",
+        "effective_qual": "350.0",
+        "java_depth": "10",
+        "java_qd": "25.36",
+        "java_mq": "60.00",
+        "rust_qd": "REFUSE",
+        "rust_mq": "60.00"
+      },
+      {
+        "input": "450 86400,24 48 0/1 9 1 0/0 12 12",
+        "effective_qual": "450.0",
+        "java_depth": "10",
+        "java_qd": "28.73",
+        "java_mq": "60.00",
+        "rust_qd": "REFUSE",
+        "rust_mq": "60.00"
+      },
+      {
+        "input": "2.01 1,64 48 0/1 1 1 0/0 12 12",
+        "effective_qual": "2.01",
+        "java_depth": "2",
+        "java_qd": "1.01",
+        "java_mq": "0.13",
+        "rust_qd": "1.01",
+        "rust_mq": "0.13"
+      },
+      {
+        "input": "5.35 1,64 48 0/1 1 1 0/0 12 12",
+        "effective_qual": "5.35",
+        "java_depth": "2",
+        "java_qd": "2.68",
+        "java_mq": "0.13",
+        "rust_qd": "2.68",
+        "rust_mq": "0.13"
+      },
+      {
+        "input": "5.37 1,64 48 0/1 1 1 0/0 12 12",
+        "effective_qual": "5.37",
+        "java_depth": "2",
+        "java_qd": "2.69",
+        "java_mq": "0.13",
+        "rust_qd": "2.69",
+        "rust_mq": "0.13"
+      },
+      {
+        "input": "69.99 1,64 48 0/1 1 1 0/0 12 12",
+        "effective_qual": "69.99",
+        "java_depth": "2",
+        "java_qd": "35.00",
+        "java_mq": "0.13",
+        "rust_qd": "35.00",
+        "rust_mq": "0.13"
+      },
+      {
+        "input": "20.01 1,64 48 0/1 1 1 0/0 12 12",
+        "effective_qual": "20.010000000000005",
+        "java_depth": "2",
+        "java_qd": "10.01",
+        "java_mq": "0.13",
+        "rust_qd": "10.01",
+        "rust_mq": "0.13"
+      },
+      {
+        "input": "20.03 1,64 48 0/1 1 1 0/0 12 12",
+        "effective_qual": "20.03",
+        "java_depth": "2",
+        "java_qd": "10.02",
+        "java_mq": "0.13",
+        "rust_qd": "10.02",
+        "rust_mq": "0.13"
+      }
+    ]
+  }
+}
