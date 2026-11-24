@@ -1,0 +1,18 @@
+{
+  "rust_tests": {
+    "passed": 487,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy": "pass -D warnings",
+  "fmt": "pass",
+  "old_validation": "24 plain + 4 BGZF + Rust pipeline + 19 no-write guards passed",
+  "select_intervals": "60 complete data/header comparisons and 30 failure guards passed",
+  "reference_cases": 38,
+  "matching_exit_cases": 36,
+  "intentional_stricter_cli": [
+    "no-reference-default",
+    "all-excluded"
+  ],
+  "no_new_dependencies": true
+}

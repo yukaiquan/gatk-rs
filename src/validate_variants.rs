@@ -1,4 +1,4 @@
-//! Bounded local ALLELES/CHR_COUNTS validation; no reference or dbSNP validation.
+//! Bounded local REF/ALLELES/CHR_COUNTS validation; no dbSNP validation.
 use crate::{Failure, VcfEvent, visit_vcf};
 use std::{
     collections::{HashMap, HashSet},
@@ -9,6 +9,7 @@ const LIMIT: u64 = 64 * 1024 * 1024;
 
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut input = None;
+    let mut reference_path = None;
     let mut excluded = HashSet::new();
     let mut skip_filtered = None;
     let mut i = 0;
@@ -30,6 +31,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "-V" | "--variant" => {
                 if input.replace(PathBuf::from(value)).is_some() {
                     return Err(Failure::cli("duplicate input"));
+                }
+            }
+            "-R" | "--reference" => {
+                if reference_path.replace(PathBuf::from(value)).is_some() {
+                    return Err(Failure::cli("duplicate reference"));
                 }
             }
             "-Xtype" | "--validation-type-to-exclude" => {
@@ -57,17 +63,35 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             }
         }
     }
-    if !excluded.contains("REF") || !excluded.contains("IDS") {
+    if reference_path.is_none() && (!excluded.contains("REF") || !excluded.contains("IDS")) {
         return Err(Failure::cli(
-            "this local slice requires explicit -Xtype REF -Xtype IDS; reference/dbSNP validation is not implemented",
+            "supply -R for REF validation, or explicitly exclude REF and IDS without a reference; dbSNP is not implemented",
         ));
     }
-    if excluded.contains("ALLELES") && excluded.contains("CHR_COUNTS") {
+    if excluded.contains("ALLELES")
+        && excluded.contains("CHR_COUNTS")
+        && (reference_path.is_none() || excluded.contains("REF"))
+    {
         return Err(Failure::cli(
-            "at least one of ALLELES/CHR_COUNTS must remain enabled",
+            "at least one available validation category must remain enabled",
         ));
     }
     let input = input.ok_or_else(|| Failure::cli("missing -V"))?;
+    let mut reference = reference_path
+        .as_deref()
+        .map(crate::reference::Reference::open)
+        .transpose()?;
+    let reference_dictionary: HashMap<_, _> = reference
+        .as_ref()
+        .map(|r| {
+            r.entries
+                .iter()
+                .enumerate()
+                .map(|(i, e)| (e.name.clone(), (i, e.length)))
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut vcf_dictionary = HashMap::new();
     let prepared = crate::vcf_input::prepare(&input, false, false)?;
     let mut data = Vec::new();
     prepared
@@ -84,12 +108,23 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     visit_vcf(BufReader::new(Cursor::new(data)), None, None, |event| {
         match event {
             VcfEvent::Metadata(line) => {
+                if reference.is_some() && line.starts_with("##contig=") {
+                    crate::interval::add_contig(line, &mut vcf_dictionary)?;
+                }
                 if let Some(body) = line.strip_prefix("##FORMAT=<ID=") {
                     let id = body.split(',').next().unwrap_or("");
                     definitions.insert(id.to_owned());
                 }
             }
             VcfEvent::Header(cols) => {
+                for (name, length) in &vcf_dictionary {
+                    if reference_dictionary
+                        .get(name)
+                        .is_none_or(|(_, n)| *n != *length as u64)
+                    {
+                        return Err(Failure::from("VCF/reference dictionaries disagree"));
+                    }
+                }
                 if cols.len() > 9 {
                     let names = &cols[9..];
                     let mut unique = HashSet::new();
@@ -103,17 +138,21 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     }
                 }
             }
-            VcfEvent::Record(cols) => {
-                validate_record(cols, &excluded, skip_filtered.unwrap_or(false))?
-            }
+            VcfEvent::Record(cols) => validate_record(
+                cols,
+                &excluded,
+                skip_filtered.unwrap_or(false),
+                reference.as_mut(),
+                &reference_dictionary,
+            )?,
         }
         Ok(())
     })?;
     eprintln!(
-        "Validated {} only; REF and IDS excluded; no files written",
-        ["ALLELES", "CHR_COUNTS"]
+        "Validated {} only; IDS not performed (no dbSNP); no files written",
+        ["REF", "ALLELES", "CHR_COUNTS"]
             .into_iter()
-            .filter(|k| !excluded.contains(*k))
+            .filter(|k| !excluded.contains(*k) && (*k != "REF" || reference.is_some()))
             .collect::<Vec<_>>()
             .join("/")
     );
@@ -124,6 +163,8 @@ fn validate_record(
     cols: &[&str],
     excluded: &HashSet<String>,
     skip_filtered: bool,
+    reference: Option<&mut crate::reference::Reference>,
+    reference_dictionary: &HashMap<String, (usize, u64)>,
 ) -> Result<(), Failure> {
     let alternates: Vec<_> = if cols[4] == "." {
         Vec::new()
@@ -223,6 +264,26 @@ fn validate_record(
             cols[0], cols[1]
         ))
     };
+    if let Some(reference) = reference {
+        let (idx, length) = reference_dictionary
+            .get(cols[0])
+            .ok_or_else(|| fail("REF", "contig not in reference"))?;
+        let start = cols[1]
+            .parse::<u64>()
+            .map_err(|_| Failure::malformed("invalid position"))?;
+        let end = start
+            .checked_add(cols[3].len() as u64 - 1)
+            .ok_or_else(|| fail("REF", "coordinate overflow"))?;
+        if end > *length {
+            return Err(Failure::malformed(format!(
+                "REF query extends beyond contig {}:{}",
+                cols[0], start
+            )));
+        }
+        if !excluded.contains("REF") && reference.fetch(*idx, start, end)? != cols[3].as_bytes() {
+            return Err(fail("REF", "VCF REF does not match FASTA"));
+        }
+    }
     if !excluded.contains("ALLELES") && has_genotypes && observed.iter().any(|v| !v) {
         return Err(fail("ALLELES", "ALT is not observed in any genotype"));
     }
