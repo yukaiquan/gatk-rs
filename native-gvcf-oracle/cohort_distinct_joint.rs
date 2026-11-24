@@ -18,6 +18,13 @@ fn csv<T: ToString>(v: &[T]) -> String {
         .join(",")
 }
 pub fn joint(merged: &str) -> Result<String> {
+    joint_mode(merged, false)
+}
+/// Separate profile: exactly one real ALT survives default confidence30.
+pub fn joint_trim(merged: &str) -> Result<String> {
+    joint_mode(merged, true)
+}
+fn joint_mode(merged: &str, trim: bool) -> Result<String> {
     let header = merged
         .lines()
         .find(|l| l.starts_with("#CHROM\t"))
@@ -55,7 +62,8 @@ pub fn joint(merged: &str) -> Result<String> {
         return Err("distinct cohort layout".into());
     }
     let mut evidence = Vec::new();
-    let mut projected = Vec::new();
+    let mut likelihoods = Vec::new();
+    let mut allele_depths = Vec::new();
     let mut dps = Vec::new();
     let mut sb = [0_u32; 4];
     let mut donors = 0;
@@ -94,28 +102,49 @@ pub fn joint(merged: &str) -> Result<String> {
             return Err("covered depth required".into());
         }
         evidence.push(af::Evidence::Present { depth, pl });
-        projected.push(projection::project(pl, ad, &[0, 1, 2])?);
+        likelihoods.push(pl);
+        allele_depths.push(ad);
         dps.push(depth);
     }
     if donors != 2 {
         return Err("two variant contributors required".into());
     }
     let q = af::calculate_cohort_real_alts(&evidence)?;
-    if q.qual < 30.0 || q.allele_qual.iter().any(|x| *x < 30.0) {
-        return Err("cohort requires confident full ALT retention".into());
+    let keep: Vec<_> = std::iter::once(0)
+        .chain(
+            q.allele_qual
+                .iter()
+                .enumerate()
+                .filter(|(_, q)| **q >= 30.0)
+                .map(|(i, _)| i + 1),
+        )
+        .collect();
+    if q.qual < 30.0 || (trim && keep.len() != 2) || (!trim && keep != [0, 1, 2]) {
+        return Err(if trim {
+            "trim cohort requires exactly one confident ALT"
+        } else {
+            "cohort requires confident full ALT retention"
+        }
+        .into());
     }
-    let mut ac = [0_u32; 2];
+    let projected = likelihoods
+        .iter()
+        .zip(&allele_depths)
+        .map(|(pl, ad)| projection::project(*pl, *ad, &keep))
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    let mut ac = vec![0_u32; keep.len() - 1];
     let mut best_pl = Vec::new();
     let mut depths = Vec::new();
     let mut genotypes = Vec::new();
     for (i, p) in projected.iter().enumerate() {
-        if p.gt[0] != 0 || p.gt[1] > 2 || (p.gt[1] > 0 && p.ad[3 - p.gt[1]] != 0) {
+        if p.gt[0] != 0 || p.gt[1] >= keep.len() || (!trim && p.gt[1] > 0 && p.ad[3 - p.gt[1]] != 0)
+        {
             return Err("unsupported cohort genotype".into());
         }
         if p.gt[1] > 0 {
             ac[p.gt[1] - 1] += 1;
         }
-        let best = if p.pl[3] < p.pl[1] { 2 } else { 1 };
+        let best = if !trim && p.pl[3] < p.pl[1] { 2 } else { 1 };
         best_pl.push([
             p.pl[0],
             p.pl[best * (best + 1) / 2],
@@ -123,7 +152,7 @@ pub fn joint(merged: &str) -> Result<String> {
         ]);
         depths.push(depth::Sample {
             gt: if p.gt == [0, 0] { "0/0" } else { "0/1" },
-            ad: [p.ad[0], p.ad[1] + p.ad[2]],
+            ad: [p.ad[0], p.ad[1..].iter().sum()],
         });
         genotypes.push(format!(
             "0/{}:{}:{}:{}:{}",
@@ -134,7 +163,7 @@ pub fn joint(merged: &str) -> Result<String> {
             csv(&p.pl)
         ));
     }
-    if ac != [1, 1] {
+    if ac != vec![1; keep.len() - 1] {
         return Err("distinct cohort contributors required".into());
     }
     let inputs: BTreeMap<_, _> = f[7]
@@ -143,10 +172,11 @@ pub fn joint(merged: &str) -> Result<String> {
         .collect::<std::result::Result<_, _>>()?;
     let mut info = BTreeMap::<String, String>::new();
     let an = (2 * count) as f64;
-    for (key, values) in [("AC", ac), ("MLEAC", q.mle_snp_counts)] {
-        info.insert(key.into(), csv(&values));
+    let mle: Vec<_> = keep[1..].iter().map(|i| q.mle_snp_counts[i - 1]).collect();
+    for (key, values) in [("AC", &ac), ("MLEAC", &mle)] {
+        info.insert(key.into(), csv(values));
     }
-    for (key, values) in [("AF", ac), ("MLEAF", q.mle_snp_counts)] {
+    for (key, values) in [("AF", &ac), ("MLEAF", &mle)] {
         info.insert(
             key.into(),
             values
@@ -184,12 +214,15 @@ pub fn joint(merged: &str) -> Result<String> {
     }
     let mut output = crate::distinct::output_header(merged, header)?;
     output.push_str(&format!(
-        "{}\t{}\t.\t{}\t{},{}\t{}\t.\t{}\tGT:AD:DP:GQ:PL\t{}\n",
+        "{}\t{}\t.\t{}\t{}\t{}\t.\t{}\tGT:AD:DP:GQ:PL\t{}\n",
         f[0],
         f[1],
         f[3],
-        alt[0],
-        alt[1],
+        keep[1..]
+            .iter()
+            .map(|i| alt[i - 1])
+            .collect::<Vec<_>>()
+            .join(","),
         depth::cohort_qual(q.qual)?,
         info.iter()
             .map(|(k, v)| format!("{k}={v}"))

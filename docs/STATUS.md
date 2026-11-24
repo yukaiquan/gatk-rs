@@ -1,3 +1,11 @@
+# Native cohort single-ALT retention — 2026-11-24
+
+`native_cohort_trim_joint_dev joint REF.fa NEW.vcf SAMPLE1.g.vcf ...` adds a separate three/four/five-sample, single-SNP profile requiring exactly one confident real ALT from two original different-ALT contributors. Shared AF and allele projection select the actual retained index, normalize PL/recompute GQ, preserve effective DP and pooled SB, and subset MLE/AC/AF appropriately. The previous full-retention entry keeps rejecting trimmed cases; the new entry rejects full/no retention and high QD.
+
+[Contract, natural threshold cases and sources](../native-gvcf-oracle/COHORT-TRIM-JOINT.md), [complete native evidence and failures](../native-gvcf-oracle/cohort-trim-verification.json). Eight unchanged original HaplotypeCaller families × natural/reversed sample order give16 exact intermediate/final comparisons:14 trimmed outputs and two full-retention counterexamples run through the old entry. Native late-start fixtures exercise retaining source ALT index2 as well as index1. Weak sample DP4 survives even when projected AD is2,0, with GQ6 and PL0,6,90. All final INFO/FORMAT values are compared, not only GT.85 output/refusal protections pass; source hashes remain unchanged and Rust runtime PATH is empty.
+
+466 all-target Rust tests pass, six existing ignored; Clippy warnings denied, fmt and affected example builds pass. Existing full-retention14 native comparisons/76 protections and six reference diagnostics/six refusals pass. Strict source/resource contracts remain; no production CLI, generalized no-call, high QD, other repository or new dependency changes. Existing Apache-2.0/MIT attribution remains. Historical scopes follow.
+
 # Pure Rust distinct-ALT cohort joint output — 2026-11-24
 
 `native_cohort_distinct_joint_dev joint REF.fa NEW.vcf SAMPLE1.g.vcf ...` connects the verified three/four/five-sample, single-SNP, two-different-ALT-contributor merger to pure Rust final inference. Reference-only samples contribute actual likelihoods to AF/MLE; their MIN_DP drives final DP/AD. Only confident full retention of both real ALTs is enabled. Low-confidence/no-call/trimmed-ALT, high-QD, unsupported evidence and shapes remain explicit failures with no partial output. Older profiles remain unchanged.

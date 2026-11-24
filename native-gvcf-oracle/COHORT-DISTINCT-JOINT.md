@@ -39,3 +39,5 @@ The remaining next scope is lower-confidence allele retention/no-call and wider 
 ## Regression results
 
 455 all-target Rust tests pass, six existing ignored (shared tests compile into multiple examples). Clippy with warnings denied, fmt and all-example builds pass. Legacy four-allele API228 AF/168 projection cases retain exact results, and older four-mode24 native comparisons/110 guards plus same-ALT cohort16/69 pass. No existing input profile is expanded implicitly.
+
+A separate [single-retained-ALT cohort entry](COHORT-TRIM-JOINT.md) now validates trimming on untouched low-depth native producers. This full-retention entry keeps its original admission rule and rejects trimmed-ALT results.
