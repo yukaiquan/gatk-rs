@@ -1,4 +1,4 @@
-//! Bounded native different-ALT gVCFs -> Rust merge -> full-retention final VCF.
+//! Bounded native different-ALT gVCFs -> Rust merge -> bounded retained-ALT final VCF.
 #[allow(dead_code)]
 #[path = "../native-gvcf-oracle/distinct_joint.rs"]
 mod distinct;

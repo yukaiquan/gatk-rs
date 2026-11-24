@@ -1,4 +1,4 @@
-//! Full-retention native distinct-ALT slice. Caller supplies strict merge_distinct output.
+//! Full or single-ALT-retention native distinct-ALT slice. Caller supplies strict merge_distinct output.
 use crate::joint::depth_annotations as depth;
 #[path = "retained_call.rs"]
 mod retained;
@@ -75,30 +75,44 @@ pub fn joint(merged: &str) -> Result<String> {
         }
     }
     let call = retained::call(pls, ads)?.ok_or("low-confidence distinct site unsupported")?;
-    if call.keep != [0, 1, 2] {
-        return Err("ALT trimming unsupported in distinct joint".into());
+    if !matches!(call.keep.as_slice(), [0, 1, 2] | [0, 1] | [0, 2]) {
+        return Err("unverified retention shape".into());
     }
-    let mut ac = [0_u32; 2];
+    let trimmed = call.keep.len() == 2;
+    let mut ac = vec![0_u32; call.keep.len() - 1];
     let mut genotypes = Vec::new();
     let mut best_pl = [[0; 3]; 2];
     let mut qd_ad = [[0; 2]; 2];
     for (i, p) in call.samples.iter().enumerate() {
-        if p.gt[0] != 0 || !(1..=2).contains(&p.gt[1]) || p.ad[3 - p.gt[1]] != 0 {
-            return Err("only ref/unique-ALT heterozygotes verified".into());
+        if trimmed {
+            if !matches!(p.gt, [0, 0] | [0, 1]) {
+                return Err("unverified trimmed genotype".into());
+            }
+            if p.gt == [0, 1] {
+                ac[0] += 1;
+            }
+            best_pl[i] =
+                p.pl.clone()
+                    .try_into()
+                    .map_err(|_| "trimmed likelihood count")?;
+            qd_ad[i] = p.ad.clone().try_into().map_err(|_| "trimmed depth count")?;
+        } else {
+            if p.gt[0] != 0 || !(1..=2).contains(&p.gt[1]) || p.ad[3 - p.gt[1]] != 0 {
+                return Err("only ref/unique-ALT heterozygotes verified".into());
+            }
+            ac[p.gt[1] - 1] += 1;
+            // GenotypeUtils best-ALT normalization for reference-containing genotypes.
+            let best = if p.pl[3] < p.pl[1] { 2 } else { 1 };
+            if best != p.gt[1] {
+                return Err("ambiguous best ALT".into());
+            }
+            best_pl[i] = [
+                p.pl[0],
+                p.pl[best * (best + 1) / 2],
+                p.pl[best * (best + 1) / 2 + best],
+            ];
+            qd_ad[i] = [p.ad[0], p.ad[1] + p.ad[2]];
         }
-        ac[p.gt[1] - 1] += 1;
-        // GenotypeUtils: among ref-containing genotypes, select the best ALT,
-        // then renormalize its 0/0,0/k,k/k likelihoods for rounded counts.
-        let best = if p.pl[3] < p.pl[1] { 2 } else { 1 };
-        if best != p.gt[1] {
-            return Err("ambiguous best ALT".into());
-        }
-        best_pl[i] = [
-            p.pl[0],
-            p.pl[best * (best + 1) / 2],
-            p.pl[best * (best + 1) / 2 + best],
-        ];
-        qd_ad[i] = [p.ad[0], p.ad[1] + p.ad[2]];
         genotypes.push(format!(
             "0/{}:{}:{}:{}:{}",
             p.gt[1],
@@ -108,7 +122,7 @@ pub fn joint(merged: &str) -> Result<String> {
             csv(&p.pl)
         ));
     }
-    if ac != [1, 1] {
+    if (!trimmed && ac != [1, 1]) || (trimmed && ac != [1]) {
         return Err("distinct contributors required".into());
     }
     let inputs: BTreeMap<_, _> = f[7]
@@ -144,7 +158,11 @@ pub fn joint(merged: &str) -> Result<String> {
         depth::qd(
             call.qual,
             &std::array::from_fn(|i| depth::Sample {
-                gt: "0/1",
+                gt: if call.samples[i].gt == [0, 0] {
+                    "0/0"
+                } else {
+                    "0/1"
+                },
                 ad: qd_ad[i],
             }),
         )?,
@@ -200,12 +218,15 @@ pub fn joint(merged: &str) -> Result<String> {
     output.push_str(header);
     output.push('\n');
     output.push_str(&format!(
-        "{}\t{}\t.\t{}\t{},{}\t{:.2}\t.\t{}\tGT:AD:DP:GQ:PL\t{}\t{}\n",
+        "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{}\tGT:AD:DP:GQ:PL\t{}\t{}\n",
         f[0],
         f[1],
         f[3],
-        alt[0],
-        alt[1],
+        call.keep[1..]
+            .iter()
+            .map(|&i| alt[i - 1])
+            .collect::<Vec<_>>()
+            .join(","),
         call.qual,
         info.iter()
             .map(|(k, v)| format!("{k}={v}"))

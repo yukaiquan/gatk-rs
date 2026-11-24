@@ -1,3 +1,9 @@
+# Native different-ALT single-ALT trimming — 2026-11-24
+
+The isolated `native_distinct_joint_dev` now handles one automatically removed ALT when the resulting samples are one heterozygote and one reference homozygote. Original asymmetric-SB n37/n38 evidence confirms both samples still contribute FS/SOR, while QD excludes the projected reference homozygote. Fourteen complete merge/final comparisons pass, including untouched HaplotypeCaller Q20/Q21 producer pairs in both orders and explicit diagnostic allele/sample permutations.
+
+[Exact branch, native versus diagnostic evidence and reproduction](../native-gvcf-oracle/TRIM-JOINT.md), [results](../native-gvcf-oracle/trim-joint-verification.json). Low-confidence, high-QD and unsupported inputs continue refusing without output. Main CLI and older native commands are unchanged. Historical full-retention-only entries below retain their original milestone scope.
+
 # Native different-ALT final VCF development entry — 2026-11-24
 
 New isolated `native_distinct_joint_dev` completes Rust native merge, AF/retention, genotype projection and final annotations for two samples contributing different ALTs at one SNP, with both ALTs retained. Twelve complete original-command comparisons pass: two untouched producer pairs and four labeled diagnostics, each in both input orders. All supported final data fields match, including allele-specific AD/PL, counts, model MLE values, strand/depth/heterozygosity and MQ/RankSum annotations. Runtime uses no Java/Python.

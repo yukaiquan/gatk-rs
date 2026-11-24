@@ -1,0 +1,689 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "native_manifest": {
+    "q20": {
+      "hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.g.vcf": "3d58d152dd2bb6b956eff08bd77f5a405792f724bd45c0c2d01e942a8eafbd6c",
+        "B.bam": "adaf015d7dae0d138e0e545a5decf5f208a8f76eedd1c5c0b576f493ba981aea",
+        "B.g.vcf": "a050728c8ec467531cc2dbc5466f17d5cf6313308b519ab2b97b4dc1c113e7d4",
+        "original.g.vcf": "2cdfcc91f8e1e75da1d265edf2a022fc55bdeaafe1f48b221d3230a44afcd371",
+        "original.vcf": "15c17cd5082106e6ce1914636f65bdb6d2ae691207d19c58d297e51857351718"
+      },
+      "source_B_variants": [
+        "chr1\t451\t.\tT\tC,<NON_REF>\t29.64\t.\tBaseQRankSum=-1.383;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:37:37,0,78,43,84,127:0,2,2,0"
+      ],
+      "final": [
+        "chr1\t451\t.\tT\tA\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=28;ExcessHet=0.0000;FS=8.916;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=1.649\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:2,0:4:6:0,6,90"
+      ]
+    },
+    "q21": {
+      "hashes": {
+        "ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+        "A.g.vcf": "3d58d152dd2bb6b956eff08bd77f5a405792f724bd45c0c2d01e942a8eafbd6c",
+        "B.bam": "d552bdeeb012c26801e199ab80704280cdd329e6af9ff1c1f35cbf6f5a31f265",
+        "B.g.vcf": "c406deb90501e7b15126dd84d8d1ab050fa83a81f7b37b7b1d8e36c80c931112",
+        "original.g.vcf": "c7a18ed8d14a0d8a41e7c2006bdb2fa46acfcde3e154f3f310786babeb2d6dfe",
+        "original.vcf": "a3ed494491776c4c5615000fb5d30875d74d18d57cd87b814606e475fa2d3390"
+      },
+      "source_B_variants": [
+        "chr1\t451\t.\tT\tC,<NON_REF>\t31.64\t.\tBaseQRankSum=-1.383;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:39:39,0,78,45,84,129:0,2,2,0"
+      ],
+      "final": [
+        "chr1\t451\t.\tT\tC,A\t488.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=28;ExcessHet=1.7609;FS=8.916;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=17.45;ReadPosRankSum=0.029;SOR=1.649\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:2,2,0:4:39:39,0,78,45,84,129"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "q20",
+      "kind": "untouched original HaplotypeCaller output",
+      "hashes": {
+        "A": "3d58d152dd2bb6b956eff08bd77f5a405792f724bd45c0c2d01e942a8eafbd6c",
+        "B": "a050728c8ec467531cc2dbc5466f17d5cf6313308b519ab2b97b4dc1c113e7d4"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=28;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=100800,28;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:9,3,2,10\t./.:2,2,0,0:4:37:37,0,78,43,84,127,43,84,127,127:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:4:12:4:0,12,139",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:4:12:4:0,12,139",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:4:12:4:0,12,139",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:4:12:4:0,12,139",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:4:12:4:0,12,139",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:4:12:4:0,12,139",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=28;ExcessHet=0.0000;FS=8.916;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=1.649\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:2,0:4:6:0,6,90"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,69",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,139",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=28;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=100800,28;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:9,3,2,10\t./.:2,2,0,0:4:37:37,0,78,43,84,127,43,84,127,127:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,139",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:4:12:4:0,12,139",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:4:12:4:0,12,139",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:4:12:4:0,12,139",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:4:12:4:0,12,139",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:4:12:4:0,12,139",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:4:12:4:0,12,139",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:4:12:4:0,12,139",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,139",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=28;ExcessHet=0.0000;FS=8.916;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=1.649\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:2,0:4:6:0,6,90"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "q21",
+      "kind": "untouched original HaplotypeCaller output",
+      "hashes": {
+        "A": "3d58d152dd2bb6b956eff08bd77f5a405792f724bd45c0c2d01e942a8eafbd6c",
+        "B": "c406deb90501e7b15126dd84d8d1ab050fa83a81f7b37b7b1d8e36c80c931112"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,71",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,141",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=28;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=100800,28;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:9,3,2,10\t./.:2,2,0,0:4:39:39,0,78,45,84,129,45,84,129,129:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,141",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:4:12:4:0,12,141",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:4:12:4:0,12,141",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:4:12:4:0,12,141",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:4:12:4:0,12,141",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:4:12:4:0,12,141",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:4:12:4:0,12,141",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:4:12:4:0,12,141",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,141",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t488.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=28;ExcessHet=1.7609;FS=8.916;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=17.45;ReadPosRankSum=0.029;SOR=1.649\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:2,2,0:4:39:39,0,78,45,84,129"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,71",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,141",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=28;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=100800,28;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:9,3,2,10\t./.:2,2,0,0:4:39:39,0,78,45,84,129,45,84,129,129:0,2,2,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,141",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:4:12:4:0,12,141",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:4:12:4:0,12,141",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:4:12:4:0,12,141",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:4:12:4:0,12,141",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:4:12:4:0,12,141",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:4:12:4:0,12,141",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:4:12:4:0,12,141",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:12:4:0,12,141",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:4:6:4:0,6,90",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t488.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=28;ExcessHet=1.7609;FS=8.916;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=17.45;ReadPosRankSum=0.029;SOR=1.649\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:2,2,0:4:39:39,0,78,45,84,129"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weakA-n37",
+      "kind": "modified diagnostic source likelihoods and SB",
+      "hashes": {
+        "A": "bcd97c63693aeffc83b8fb44578e25056e11a00ad4f6c8bae0009db494c14fea",
+        "B": "dac3c089bc0a7f6be999c043dd1756345556a5a1375e4c26441ba76ec4bc32a9"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:37:37,90,120,0,100,80,90,120,100,120:12,0,12,0\t./.:12,12,0,0:24:99:465,0,465,501,501,1002,501,501,1002,1002:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=41.100;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/0:12,0:24:53:0,53,83\t0/1:12,12:24:99:465,0,465"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:37:37,90,120,0,100,80,90,120,100,120:12,0,12,0\t./.:12,12,0,0:24:99:465,0,465,501,501,1002,501,501,1002,1002:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=41.100;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/0:12,0:24:53:0,53,83\t0/1:12,12:24:99:465,0,465"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weakA-n38",
+      "kind": "modified diagnostic source likelihoods and SB",
+      "hashes": {
+        "A": "4fbdb80c28d2bc7ff61f9c98e2d85f059956a4c3a6beb6f37440ccf6c948a1f4",
+        "B": "dac3c089bc0a7f6be999c043dd1756345556a5a1375e4c26441ba76ec4bc32a9"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:38:38,90,120,0,100,80,90,120,100,120:12,0,12,0\t./.:12,12,0,0:24:99:465,0,465,501,501,1002,501,501,1002,1002:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t487.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=41.100;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=10.16;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:38:38,90,120,0,100,80\t0/1:12,12,0:24:99:465,0,465,501,501,1002"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:38:38,90,120,0,100,80,90,120,100,120:12,0,12,0\t./.:12,12,0,0:24:99:465,0,465,501,501,1002,501,501,1002,1002:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t487.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=41.100;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=10.16;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:38:38,90,120,0,100,80\t0/1:12,12,0:24:99:465,0,465,501,501,1002"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weakB-n37",
+      "kind": "modified diagnostic source likelihoods and SB",
+      "hashes": {
+        "A": "3d3809919599807495a478bbff479ba2c1515734cd12a073d9745cfdd8f1ce24",
+        "B": "a2fcca0a3c07628633573c9ce141bdaad4305741cba02f4d4ad139280b77c392"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:12,0,12,0\t./.:12,12,0,0:24:37:37,0,80,90,100,120,90,100,120,120:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=41.100;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:12,0:24:53:0,53,83"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:12,0,12,0\t./.:12,12,0,0:24:37:37,0,80,90,100,120,90,100,120,120:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=41.100;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:12,0:24:53:0,53,83"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "equal-trim",
+      "kind": "modified diagnostic identical block partition",
+      "hashes": {
+        "A": "3d3809919599807495a478bbff479ba2c1515734cd12a073d9745cfdd8f1ce24",
+        "B": "f8d20de4c8b387997279530a7da7824133796eb1c796df326ec746f95272d382"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:2:6:2:0,6,90",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:4:12:4:0,12,179",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:8:24:8:0,24,358",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:10:30:10:0,30,448",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:14:42:14:0,42,627",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:16:48:16:0,48,716",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:21:60:20:0,60,895",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:12,0,12,0\t./.:12,12,0,0:24:37:37,0,80,90,100,120,90,100,120,120:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:60:24:0,60,900",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:48:24:0,48,720",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:36:24:0,36,540",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:30:24:0,30,450",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:6:22:0,6,90",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=41.100;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:12,0:24:53:0,53,83"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:2:6:2:0,6,90",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:4:12:4:0,12,179",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:8:24:8:0,24,358",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:10:30:10:0,30,448",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:14:42:14:0,42,627",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:16:48:16:0,48,716",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:21:60:20:0,60,895",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tA,C,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,12,0,0:24:99:465,0,465,501,501,1002,501,501,1002,1002:12,0,12,0\t./.:12,0,12,0:24:37:37,90,120,0,100,80,90,120,100,120:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:60:24:0,60,900",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:48:24:0,48,720",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:36:24:0,36,540",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:30:24:0,30,450",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:6:22:0,6,90",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tA\t486.52\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=41.100;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=20.27;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:12,0:24:53:0,53,83"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weakB-n38",
+      "kind": "modified diagnostic source likelihoods and SB",
+      "hashes": {
+        "A": "3d3809919599807495a478bbff479ba2c1515734cd12a073d9745cfdd8f1ce24",
+        "B": "96700feebe01d3f6d493eecec2b2a65ed4575b02e56b227cb317333b3b33510c"
+      },
+      "orders": [
+        {
+          "order": "AB",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:12,0,12,0\t./.:12,12,0,0:24:38:38,0,80,90,100,120,90,100,120,120:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t487.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=41.100;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=10.16;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:38:38,0,80,90,100,120"
+          ]
+        },
+        {
+          "order": "BA",
+          "merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tC,A,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=172800,48;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t./.:12,0,12,0:24:99:465,501,1002,0,501,465,501,1002,501,1002:12,0,12,0\t./.:12,12,0,0:24:38:38,0,80,90,100,120,90,100,120,120:0,12,12,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "final_rows": [
+            "chr1\t451\t.\tT\tC,A\t487.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=41.100;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=10.16;ReadPosRankSum=0.029;SOR=6.439\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:465,501,1002,0,501,465\t0/1:12,12,0:24:38:38,0,80,90,100,120"
+          ]
+        }
+      ]
+    }
+  ]
+}
