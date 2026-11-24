@@ -1,5 +1,7 @@
 # SelectVariants compressed sample-subset workflow
 
+Update: [literal interval unions](SELECT-INTERVALS.md) are now verified; they supersede the earlier blanket interval refusal below. Full-scan and index-association limits remain.
+
 From private main `575f49d`, sample selection and its verified FT/no-call/unused-ALT combinations can read indexed standard BGZF `.vcf.gz` and write plain `.vcf` or BGZF `.vcf.gz`. Plain input to compressed output, compressed input to plain output and compressed-to-compressed are covered. This removes the sample-path-only plain-file restriction and reuses existing native VCF I/O, index validation and atomic output publication; genotype algorithms are unchanged.
 
 ## Pure Rust workflow

@@ -785,3 +785,7 @@ FT and no-call conversion now support both one/two-ALT SNPs and unused-ALT remov
 ## Compressed SelectVariants sample subsets (2026-11-24)
 
 Indexed standard BGZF input and plain/BGZF output now work for the existing sample/FT/no-call/removal contract. 17 full comparisons, 15,300 rows and 21 guards; native input/output TBI interoperates with original GATK. [Workflow and exact boundaries](SELECT-SUBSET-BGZF.md). Full scan with structural TBI checks only, no data-association proof or interval options; this supersedes the earlier sample-path plain-only restriction.
+
+## SelectVariants interval union (2026-11-24)
+
+Repeated `-L`/`--intervals` literal contigs or closed ranges now work with plain/BGZF input and existing sample transformations. Full scan; structurally validated TBI or supported plain IDX required, not arbitrary stale-index detection. 40 exact data comparisons, 20 matching sample-subset headers, 20 explicit site-header differences, 25 guards. [Exact bounds and evidence](SELECT-INTERVALS.md). Interval files, padding, exclusion/intersection remain unsupported.

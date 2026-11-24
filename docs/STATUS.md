@@ -1,3 +1,7 @@
+# SelectVariants interval union — 2026-11-24
+
+From private main `0e37d05`, repeated literal `-L` intervals combine with existing site/sample filtering and BGZF I/O. Full scan, not indexed seeking. [Usage and boundaries](SELECT-INTERVALS.md). 40 comparisons match 82 selected data rows; 20 sample cases also match headers, while 20 site cases explicitly retain the known four-definition metadata difference. 20 compressed outputs pass native indexing/original readback; 25 failure checks pass. Previous VCF audits and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Unsupported interval files/padding/exclusion/intersection and stale-index limitations remain explicit. Pending BAM/joint work untouched. Historical milestones follow.
+
 # SelectVariants native compressed subset workflow — 2026-11-24
 
 From private main `575f49d`, sample subsets now reuse shared BGZF I/O and native TBI creation. [Runnable workflow and limitations](SELECT-SUBSET-BGZF.md). 17 complete comparisons / 15,300 rows match; 21 failure guards pass. Nine compressed outputs reindexed natively and read by both Rust and original CountVariants. Input spans 1,538 BGZF blocks. All existing VCF regressions and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Full scan only; TBI/data identity not certified, VCF CSI and SelectVariants intervals unsupported. Pending BAM/joint integrations untouched. Historical milestones follow.

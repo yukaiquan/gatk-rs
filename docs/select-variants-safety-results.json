@@ -102,7 +102,7 @@
     "pass": true
   },
   {
-    "case": "interval",
+    "case": "interval_padding",
     "results": [
       {
         "engine": "rust",

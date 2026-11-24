@@ -15,6 +15,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut sites_only, mut nonvariants) = (None, None);
     let mut ignore_non_ref = None;
     let mut selected_samples = HashSet::new();
+    let mut regions = Vec::new();
     let (mut keep_ac, mut keep_dp) = (None, None);
     let mut remove_unused = None;
     let mut filtered_nocall = None;
@@ -45,6 +46,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--ignore-non-ref-in-types"
                 | "-sn"
                 | "--sample-name"
+                | "-L"
+                | "--intervals"
                 | "--keep-original-ac"
                 | "--keep-original-dp"
                 | "--remove-unused-alternates"
@@ -82,6 +85,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             value.as_str()
         };
         match key {
+            "-L" | "--intervals" => regions.push(crate::interval::Interval::parse(value)?),
             "-sn" | "--sample-name" => {
                 selected_samples.insert(value.to_owned());
             }
@@ -208,7 +212,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "sample subset input must end in .vcf or .vcf.gz",
         ));
     }
-    let mut prepared = crate::vcf_input::prepare(&input, false, false)?;
+    let region = (!regions.is_empty()).then(|| crate::interval::IntervalSet::new(regions));
+    let mut dictionary = std::collections::HashMap::new();
+    let mut effective_region = None;
+    let mut prepared = crate::vcf_input::prepare(&input, region.is_some(), false)?;
     let mut first = String::new();
     prepared
         .reader
@@ -216,9 +223,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         .map_err(|e| Failure::malformed(e.to_string()))?;
     let mut result = format!("{}\n", first.trim_end_matches(['\r', '\n']));
     let reader = BufReader::new(Cursor::new(first).chain(prepared.reader));
-    visit_vcf(reader, None, None, |event| {
+    visit_vcf(reader, None, prepared.plain_counts.as_ref(), |event| {
         match event {
             VcfEvent::Metadata(line) => {
+                if region.is_some() && line.starts_with("##contig=") {
+                    crate::interval::add_contig(line, &mut dictionary)?;
+                }
                 if let Some(subset) = subset.as_mut()
                     && !subset.metadata(line)?
                 {
@@ -228,6 +238,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 result.push('\n');
             }
             VcfEvent::Header(cols) => {
+                if let Some(region) = &region {
+                    effective_region = Some(region.resolve(&dictionary)?);
+                }
                 if let Some(subset) = subset.as_mut() {
                     result.push_str(&subset.header(cols)?);
                 } else {
@@ -245,6 +258,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             }
             VcfEvent::Record(cols) => {
                 let subset_row = subset.as_ref().map(|s| s.record(cols)).transpose()?;
+                let in_region = match &effective_region {
+                    Some(region) => interval_match(cols, region, &dictionary)?,
+                    None => true,
+                };
                 let properties = Properties::from_alleles(cols[3], cols[4])?;
                 let alleles = if cols[4] == "." {
                     1
@@ -258,7 +275,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 } else {
                     properties.kind
                 };
-                let chosen = (include.is_empty() || include.contains(selection_kind))
+                let chosen = in_region
+                    && (include.is_empty() || include.contains(selection_kind))
                     && indel_sizes_match(
                         properties.kind,
                         cols[3],
@@ -366,4 +384,40 @@ fn indel_sizes_match(kind: &str, reference: &str, alternate: &str, min: i32, max
         let difference = len.abs_diff(reference.len()) as i64;
         difference >= i64::from(min) && difference <= i64::from(max)
     })
+}
+
+/// Selection runs after validation so excluded records cannot hide damaged input.
+fn interval_match(
+    cols: &[&str],
+    region: &crate::interval::IntervalSet,
+    dictionary: &std::collections::HashMap<String, i32>,
+) -> Result<bool, Failure> {
+    let start = cols[1]
+        .parse::<i32>()
+        .map_err(|_| Failure::malformed("invalid position"))?;
+    let mut end = start
+        .checked_add(
+            i32::try_from(cols[3].len() - 1)
+                .map_err(|_| Failure::malformed("REF length overflow"))?,
+        )
+        .ok_or_else(|| Failure::malformed("record end overflow"))?;
+    let mut seen_end = false;
+    for value in cols[7].split(';').filter_map(|v| v.strip_prefix("END=")) {
+        if seen_end {
+            return Err(Failure::malformed(
+                "duplicate END is unsupported for interval scans",
+            ));
+        }
+        seen_end = true;
+        end = value
+            .parse()
+            .map_err(|_| Failure::malformed("invalid END"))?;
+    }
+    let length = dictionary
+        .get(cols[0])
+        .ok_or_else(|| Failure::malformed("record contig absent from dictionary"))?;
+    if end < start || end > *length {
+        return Err(Failure::malformed("record outside contig bounds"));
+    }
+    Ok(region.overlaps(cols[0], start, end))
 }

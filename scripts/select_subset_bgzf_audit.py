@@ -69,7 +69,7 @@ for name in ['missing-index','broken-index','late-crc','late-bad-row','ordinary-
  reject(name,src)
  if name=='late-bad-row':reject('hidden-late-bad-row',src,profiles[-1][1]+['-select-type','INDEL'])
 for suffix in ['.tbi','.csi','.idx']:reject('existing'+suffix,compressed,sidecar=suffix)
-reject('interval-unsupported',compressed,profiles[-1][1]+['-L','chr1:1-10'])
+reject('interval-padding-unsupported',compressed,profiles[-1][1]+['-L','chr1:1-10','-ip','1'])
 before=snapshot();q=rust(['SelectVariants','-V',str(compressed),'-O',str(compressed),*flags,*profiles[-1][1]]);assert q.returncode!=0 and snapshot()==before;guards.append(dict(case='same-input-output',exit=q.returncode))
 assert not list(O.glob('.gatk-rust-vcf-*.tmp'))
 report['guards']=guards;report['index_limit']='TBI structure validated; sequential full scan does not certify index/data association or seek offsets.'

@@ -282,3 +282,5 @@ SelectVariants filtered-GT-to-no-call behavior (2026-11-24): independently imple
 SelectVariants FT/no-call/ALT-removal combinations (2026-11-24): independent Rust implementation validated against pinned GATK 4.7.0.0 using synthetic VCF. GATK Apache-2.0 and HTSJDK MIT provenance remains under the existing notices. No new dependency or copied upstream fixture; see docs/SELECT-SUBSET-COMBINATIONS.md.
 
 SelectVariants compressed sample-subset workflow (2026-11-24): reuses existing native BGZF/TBI modules; interoperability independently verified against pinned GATK 4.7.0.0 with synthetic VCF. Existing upstream/HTSJDK/dependency notices apply; no new dependency or copied fixture. See docs/SELECT-SUBSET-BGZF.md.
+
+SelectVariants interval unions (2026-11-24): reuse native interval/VCF components, independently checked against pinned GATK 4.7.0.0 on synthetic VCF. Existing GATK Apache-2.0 and HTSJDK MIT notices apply; no new dependency or copied fixtures. See docs/SELECT-INTERVALS.md.

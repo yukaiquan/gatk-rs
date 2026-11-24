@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants now supports repeated literal `-L` interval unions with sample selection and BGZF I/O: [commands, full-scan limits and exact header differences](docs/SELECT-INTERVALS.md).
+
 SelectVariants sample subsets now support indexed BGZF input and BGZF output, with a native index → select → index/count workflow: [commands, exact scope and index limitations](docs/SELECT-SUBSET-BGZF.md).
 
 SelectVariants now supports one/two-ALT SNP sample subsets combining FT, filtered-GT-to-no-call and unused-ALT removal, including partial GT: [usage and verified boundaries](docs/SELECT-SUBSET-COMBINATIONS.md).
