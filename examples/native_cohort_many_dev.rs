@@ -8,8 +8,13 @@ mod native;
 use std::path::Path;
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args = std::env::args_os().skip(1).collect::<Vec<_>>();
-    if !(6..=8).contains(&args.len()) || (args[0] != "merge" && args[0] != "joint") {
-        return Err("usage: native_cohort_many_dev merge|joint REF.fa NEW.vcf SAMPLE1.g.vcf SAMPLE2.g.vcf SAMPLE3.g.vcf [SAMPLE4.g.vcf] [SAMPLE5.g.vcf]".into());
+    if !(6..=8).contains(&args.len())
+        || !matches!(
+            args[0].to_str(),
+            Some("merge" | "joint" | "merge-mixed" | "joint-mixed")
+        )
+    {
+        return Err("usage: native_cohort_many_dev merge|joint|merge-mixed|joint-mixed REF.fa NEW.vcf SAMPLE1.g.vcf SAMPLE2.g.vcf SAMPLE3.g.vcf [SAMPLE4.g.vcf] [SAMPLE5.g.vcf]".into());
     }
     let reference = native::read_small(Path::new(&args[1]))?;
     let sources = args[3..]
@@ -17,11 +22,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .map(|p| native::read_small(Path::new(p)))
         .collect::<Result<Vec<_>, _>>()?;
     let borrowed: Vec<_> = sources.iter().map(String::as_str).collect();
-    let merged = native::merge_cohort_many(&reference, &borrowed)?;
-    let output = if args[0] == "merge" {
+    let mixed = args[0] == "merge-mixed" || args[0] == "joint-mixed";
+    let merged = if mixed {
+        native::merge_cohort_mixed(&reference, &borrowed)?
+    } else {
+        native::merge_cohort_many(&reference, &borrowed)?
+    };
+    let output = if args[0] == "merge" || args[0] == "merge-mixed" {
         merged
     } else {
-        many_joint(&merged, sources.len())?
+        many_joint(&merged, sources.len(), mixed)?
     };
     joint::publish(Path::new(&args[2]), &output)
 }
@@ -32,7 +42,11 @@ fn main() {
     }
 }
 
-fn many_joint(merged: &str, count: usize) -> Result<String, Box<dyn std::error::Error>> {
+fn many_joint(
+    merged: &str,
+    count: usize,
+    mixed: bool,
+) -> Result<String, Box<dyn std::error::Error>> {
     let header: String = merged
         .lines()
         .filter(|l| l.starts_with('#'))
@@ -44,7 +58,17 @@ fn many_joint(merged: &str, count: usize) -> Result<String, Box<dyn std::error::
         .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
     {
         let one = format!("{header}{row}\n");
-        let result = if count == 3 {
+        let allele_count = row
+            .split('\t')
+            .nth(4)
+            .ok_or("missing ALT")?
+            .split(',')
+            .count();
+        let result = if mixed && allele_count == 3 {
+            cohort::joint_auto(&one)?
+        } else if allele_count != 2 {
+            return Err("unsupported site allele count".into());
+        } else if count == 3 {
             joint::native_three_joint(&one)?
         } else {
             joint::native_cohort_joint(&one, count)?
@@ -63,3 +87,10 @@ fn many_joint(merged: &str, count: usize) -> Result<String, Box<dyn std::error::
     }
     Ok(output)
 }
+
+#[allow(dead_code)]
+#[path = "../native-gvcf-oracle/cohort_distinct_joint.rs"]
+mod cohort;
+#[allow(dead_code)]
+#[path = "../native-gvcf-oracle/distinct_joint.rs"]
+mod distinct;

@@ -278,6 +278,13 @@ pub fn merge_cohort_distinct(reference: &str, sources: &[&str]) -> Result<String
     }
     merge_inputs(reference, sources, true, false, Shape::Snp)
 }
+/// Explicit mixed three-site cohort profile; at most two source ALTs per site.
+pub fn merge_cohort_mixed(reference: &str, sources: &[&str]) -> Result<String> {
+    if !(3..=5).contains(&sources.len()) {
+        return Err("mixed cohort requires three to five samples".into());
+    }
+    merge_inputs(reference, sources, true, true, Shape::Snp)
+}
 fn merge_inputs(
     reference: &str,
     sources: &[&str],
@@ -286,7 +293,7 @@ fn merge_inputs(
     shape: Shape,
 ) -> Result<String> {
     let cohort = (3..=5).contains(&sources.len());
-    if !(sources.len() == 2 || (cohort && !(distinct && many) && shape == Shape::Snp)) {
+    if !(sources.len() == 2 || (cohort && shape == Shape::Snp)) {
         return Err("unsupported source count/profile".into());
     }
     let insertion = shape == Shape::Insertion;

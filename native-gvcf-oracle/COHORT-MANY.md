@@ -38,3 +38,5 @@ Whole VCF headers/provenance are not claimed byte-identical. Three-sample QUAL r
 ## Regression validation
 
 The shared-layer change also passes24 original four-profile comparisons/110 protections,12 original three-sample comparisons/40 protections, and16 original four/five-sample single-site comparisons/69 protections. `cargo test --locked --all-targets` reports433 passed and six existing ignored (includes tests compiled into multiple example targets); Clippy with warnings denied, fmt check and all-example build pass.
+
+The same executable now has explicit [mixed-site modes](COHORT-MIXED.md): `joint-mixed` and `merge-mixed`. The original `joint` and `merge` modes retain the same-ALT scope described above.

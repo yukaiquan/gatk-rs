@@ -1,5 +1,7 @@
 # gatk-rust
 
+For three to five native gVCFs with three separated SNPs, the existing [cohort multi-site developer command](native-gvcf-oracle/COHORT-MIXED.md) now offers `joint-mixed`: one invocation handles single-ALT, two-ALT full-retention and single-retained-ALT sites, with strict limits and all-or-nothing output.
+
 For two existing native gVCFs, try the bounded [unified joint development command](native-gvcf-oracle/NATIVE-JOINT-DEV.md): explicit `snp`, `insertion`, `deletion` or `deletion-snp` profiles, with existing strict input limits and no automatic fallback. This is a Cargo example, not a registered production command.
 
 For the isolated bounded caller developer example, see the [standard Cargo cold-build guide](docs/STANDARD-CARGO-BUILD.md) and [strict input/output contract](docs/DEVELOPER-ENTRY.md). This is not a registered HaplotypeCaller command.

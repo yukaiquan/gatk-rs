@@ -18,13 +18,17 @@ fn csv<T: ToString>(v: &[T]) -> String {
         .join(",")
 }
 pub fn joint(merged: &str) -> Result<String> {
-    joint_mode(merged, false)
+    joint_mode(merged, Some(false))
 }
 /// Separate profile: exactly one real ALT survives default confidence30.
 pub fn joint_trim(merged: &str) -> Result<String> {
-    joint_mode(merged, true)
+    joint_mode(merged, Some(true))
 }
-fn joint_mode(merged: &str, trim: bool) -> Result<String> {
+/// Mixed multi-site orchestration selects retention from the posterior, not errors.
+pub fn joint_auto(merged: &str) -> Result<String> {
+    joint_mode(merged, None)
+}
+fn joint_mode(merged: &str, expected_trim: Option<bool>) -> Result<String> {
     let header = merged
         .lines()
         .find(|l| l.starts_with("#CHROM\t"))
@@ -119,11 +123,12 @@ fn joint_mode(merged: &str, trim: bool) -> Result<String> {
                 .map(|(i, _)| i + 1),
         )
         .collect();
-    if q.qual < 30.0 || (trim && keep.len() != 2) || (!trim && keep != [0, 1, 2]) {
-        return Err(if trim {
-            "trim cohort requires exactly one confident ALT"
-        } else {
-            "cohort requires confident full ALT retention"
+    let trim = keep.len() == 2;
+    if q.qual < 30.0 || keep.len() < 2 || expected_trim.is_some_and(|expected| expected != trim) {
+        return Err(match expected_trim {
+            Some(true) => "trim cohort requires exactly one confident ALT",
+            Some(false) => "cohort requires confident full ALT retention",
+            None => "mixed cohort low-confidence or no-retained-ALT site unsupported",
         }
         .into());
     }
