@@ -16,7 +16,7 @@ Official runtime inventory: 308 commands including bundled Picard, recorded in t
 | CountReads | One local standard-BGZF BAM, sequential or BAI/CSI-indexed interval-union traversal, default WellformedReadFilter subset plus explicit additive quality/length filters, optional count output | SAM/CRAM, unmapped interval selector, reference input, arbitrary filters, long-CIGAR CG, full malformed-record semantics |
 | FastaReferenceMaker | Validated plain FASTA/FAI/dictionary access; interval-union extraction; normalization/wrapping; matching FASTA/FAI/M5 dictionary outputs | Compressed references, reference creation/index building, exclusion/intersection/padding options, >64 MiB selected bases, overwrite support, external/remote references |
 | Pileup | Single-sample BAM, optional verified reference, sequential or native BAI/CSI interval-union traversal, CIGAR projection, default plus explicit quality/length filters and adapter masking, per-position base/quality output | Multiple samples, interval exclusion/padding/intersection, metadata/verbose/insert columns, arbitrary filters/downsampling, unbounded traversal |
-| VariantFiltration | Scalar hard-filter predicates on eight named numeric fields; repeated paired expressions/names; existing FILTER union; plain/indexed BGZF input; atomic plain/BGZF VCF output | Full JEXL, genotype filters, mask/clustering, output indexing, general field/schema coercion and canonical VCF rewriting |
+| VariantFiltration | Scalar hard-filter predicates on eight named numeric fields; repeated paired expressions/names; existing FILTER union or explicit clearing, missing-value and inversion policies; plain/indexed BGZF input; atomic plain/BGZF VCF output | Full JEXL, genotype filters, mask/clustering, output indexing, general field/schema coercion and canonical VCF rewriting |
 | GatherVcfs | Ordered same-sample plain/BGZF VCF/gVCF shard concatenation, optional validated TBI, matching dictionaries/headers, atomic plain/BGZF output | Reordering, list files, block-copy mode, index generation, general header reconciliation, joint genotyping |
 | ValidateVariants | Local plain FASTA/FAI/dictionary REF, bounded indexed sites-only known-VCF IDS, plus ALLELES/CHR_COUNTS on plain or TBI-indexed BGZF, optional filtered-site skip; explicit exclusions without reference/resources | unrestricted dbSNP schemas/scale, gVCF, intervals, warn mode, full schema/numeric validation; see VALIDATE-VARIANTS.md |
 | Other tools | Explicit unsupported error | All other public commands, Picard, Spark, CNV, variant calling |
@@ -806,3 +806,7 @@ SelectVariants sample-subset and interval paths now sort metadata using Java UTF
 ## Rust-only workflow extension
 
 `RustVcfWorkflow` directly composes the bounded VCF select/index/validate/table implementations, with Linux no-replace directory publication. It is not an additional upstream tool covered by the inventory. See [contract and original comparisons](NATIVE-VCF-WORKFLOW.md).
+
+## VariantFiltration filter policies
+
+The three scalar policies `--invalidate-previous-filters`, `--missing-values-evaluate-as-failing` and `--invert-filter-expression` now compose with existing filters. See [contract and original evidence](FILTRATION-POLICIES.md); this does not implement general JEXL.

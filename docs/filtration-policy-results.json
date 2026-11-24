@@ -1,0 +1,375 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "plain000",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "highFS;lowQD",
+        "PASS",
+        "PASS",
+        "PASS",
+        "highFS;lowQD",
+        "PASS",
+        "PASS",
+        "PASS",
+        "highFS;lowQD;old",
+        "old",
+        "old",
+        "old"
+      ]
+    },
+    {
+      "case": "plain001",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "PASS",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "PASS",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "old",
+        "highFS;lowQD;old",
+        "highFS;lowQD;old",
+        "highFS;lowQD;old"
+      ]
+    },
+    {
+      "case": "plain010",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "highFS;lowQD",
+        "PASS",
+        "highFS;lowQD",
+        "highFS",
+        "highFS;lowQD",
+        "PASS",
+        "highFS;lowQD",
+        "highFS",
+        "highFS;lowQD;old",
+        "old",
+        "highFS;lowQD;old",
+        "highFS;old"
+      ]
+    },
+    {
+      "case": "plain011",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "PASS",
+        "highFS;lowQD",
+        "PASS",
+        "lowQD",
+        "PASS",
+        "highFS;lowQD",
+        "PASS",
+        "lowQD",
+        "old",
+        "highFS;lowQD;old",
+        "old",
+        "lowQD;old"
+      ]
+    },
+    {
+      "case": "plain100",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "highFS;lowQD",
+        ".",
+        ".",
+        ".",
+        "highFS;lowQD",
+        ".",
+        ".",
+        ".",
+        "highFS;lowQD",
+        ".",
+        ".",
+        "."
+      ]
+    },
+    {
+      "case": "plain101",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        ".",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD"
+      ]
+    },
+    {
+      "case": "plain110",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS",
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS",
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS"
+      ]
+    },
+    {
+      "case": "plain111",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        ".",
+        "highFS;lowQD",
+        ".",
+        "lowQD",
+        ".",
+        "highFS;lowQD",
+        ".",
+        "lowQD",
+        ".",
+        "highFS;lowQD",
+        ".",
+        "lowQD"
+      ]
+    },
+    {
+      "case": "bgzf000",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "highFS;lowQD",
+        "PASS",
+        "PASS",
+        "PASS",
+        "highFS;lowQD",
+        "PASS",
+        "PASS",
+        "PASS",
+        "highFS;lowQD;old",
+        "old",
+        "old",
+        "old"
+      ]
+    },
+    {
+      "case": "bgzf001",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "PASS",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "PASS",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "old",
+        "highFS;lowQD;old",
+        "highFS;lowQD;old",
+        "highFS;lowQD;old"
+      ]
+    },
+    {
+      "case": "bgzf010",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "highFS;lowQD",
+        "PASS",
+        "highFS;lowQD",
+        "highFS",
+        "highFS;lowQD",
+        "PASS",
+        "highFS;lowQD",
+        "highFS",
+        "highFS;lowQD;old",
+        "old",
+        "highFS;lowQD;old",
+        "highFS;old"
+      ]
+    },
+    {
+      "case": "bgzf011",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "PASS",
+        "highFS;lowQD",
+        "PASS",
+        "lowQD",
+        "PASS",
+        "highFS;lowQD",
+        "PASS",
+        "lowQD",
+        "old",
+        "highFS;lowQD;old",
+        "old",
+        "lowQD;old"
+      ]
+    },
+    {
+      "case": "bgzf100",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "highFS;lowQD",
+        ".",
+        ".",
+        ".",
+        "highFS;lowQD",
+        ".",
+        ".",
+        ".",
+        "highFS;lowQD",
+        ".",
+        ".",
+        "."
+      ]
+    },
+    {
+      "case": "bgzf101",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        ".",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS;lowQD",
+        "highFS;lowQD"
+      ]
+    },
+    {
+      "case": "bgzf110",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS",
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS",
+        "highFS;lowQD",
+        ".",
+        "highFS;lowQD",
+        "highFS"
+      ]
+    },
+    {
+      "case": "bgzf111",
+      "exact_records": true,
+      "metadata_multiset_exact": true,
+      "filters": [
+        ".",
+        "highFS;lowQD",
+        ".",
+        "lowQD",
+        ".",
+        "highFS;lowQD",
+        ".",
+        "lowQD",
+        ".",
+        "highFS;lowQD",
+        ".",
+        "lowQD"
+      ]
+    },
+    {
+      "case": "bare",
+      "exact_records": true,
+      "metadata_multiset_exact": true
+    },
+    {
+      "case": "default",
+      "exact_records": true,
+      "metadata_multiset_exact": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "dot",
+      "existing": false,
+      "exit": 3
+    },
+    {
+      "case": "dot",
+      "existing": true,
+      "exit": 3
+    },
+    {
+      "case": "text",
+      "existing": false,
+      "exit": 3
+    },
+    {
+      "case": "text",
+      "existing": true,
+      "exit": 3
+    },
+    {
+      "case": "array",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "array",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "nan",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "nan",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "compound",
+      "exit": 2
+    },
+    {
+      "case": "duplicate",
+      "exit": 1
+    },
+    {
+      "case": "bad_boolean",
+      "exit": 1
+    }
+  ],
+  "workflow_table_filter_set_equal": true,
+  "header_order_not_claimed": true
+}

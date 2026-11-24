@@ -59,7 +59,7 @@ impl Expression {
             source: source.into(),
         })
     }
-    fn matches(&self, cols: &[&str]) -> Result<bool, Failure> {
+    fn matches(&self, cols: &[&str], missing_fails: bool) -> Result<bool, Failure> {
         let value = if self.field == "QUAL" {
             crate::quality::display(cols[5])?
                 .parse::<f64>()
@@ -74,7 +74,9 @@ impl Expression {
                     ));
                 }
             }
-            let Some(raw) = found else { return Ok(false) };
+            let Some(raw) = found else {
+                return Ok(missing_fails);
+            };
             if raw.contains(',') {
                 return Err(Failure::from(
                     "array-valued filter annotation is unsupported",
@@ -140,11 +142,39 @@ fn attributes(line: &str, prefix: &str) -> Result<HashMap<String, String>, Failu
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut input, mut output) = (None, None);
     let (mut index, mut provenance) = (None, None);
+    let (mut invalidate, mut missing_fails, mut invert) = (None, None, None);
     let (mut expressions, mut names) = (Vec::new(), Vec::new());
     let mut i = 0;
     while i < args.len() {
         let key = &args[i];
         i += 1;
+        if matches!(
+            key.as_str(),
+            "--invalidate-previous-filters"
+                | "--missing-values-evaluate-as-failing"
+                | "--invert-filter-expression"
+        ) {
+            let flag = match args.get(i).map(String::as_str) {
+                Some("true") => {
+                    i += 1;
+                    true
+                }
+                Some("false") => {
+                    i += 1;
+                    false
+                }
+                _ => true,
+            };
+            let slot = match key.as_str() {
+                "--invalidate-previous-filters" => &mut invalidate,
+                "--missing-values-evaluate-as-failing" => &mut missing_fails,
+                _ => &mut invert,
+            };
+            if slot.replace(flag).is_some() {
+                return Err(Failure::cli("duplicate filter policy option"));
+            }
+            continue;
+        }
         if !matches!(
             key.as_str(),
             "-V" | "--variant"
@@ -284,7 +314,15 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     }
                     result.push_str(&format!(
                         "##FILTER=<ID={name},Description=\"{}\">\n",
-                        expr.source
+                        format_args!(
+                            "{}{}",
+                            if invert.unwrap_or(false) {
+                                "Inverse of: "
+                            } else {
+                                ""
+                            },
+                            expr.source
+                        )
                     ));
                 }
                 result.push_str(&cols.join("\t"));
@@ -297,7 +335,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                         if !filters.contains(tag) || matches!(tag, "PASS" | ".") {
                             return Err(Failure::from("undeclared or invalid input FILTER tag"));
                         }
-                        tags.insert(tag.to_owned());
+                        if !invalidate.unwrap_or(false) {
+                            tags.insert(tag.to_owned());
+                        }
                     }
                 }
                 for (name, expr) in names.iter().zip(&expressions) {
@@ -311,12 +351,18 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                             "filtered annotation is present without a declaration",
                         ));
                     }
-                    if expr.matches(cols)? {
+                    if expr.matches(cols, missing_fails.unwrap_or(false))?
+                        != invert.unwrap_or(false)
+                    {
                         tags.insert(name.clone());
                     }
                 }
                 let filter = if tags.is_empty() {
-                    "PASS".into()
+                    if invalidate.unwrap_or(false) {
+                        ".".into()
+                    } else {
+                        "PASS".into()
+                    }
                 } else {
                     tags.into_iter().collect::<Vec<_>>().join(";")
                 };

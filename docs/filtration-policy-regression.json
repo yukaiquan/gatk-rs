@@ -1,0 +1,13 @@
+{
+  "baseline_remote": "68fbea796b137b83106c8691ffa000bc37a543e2",
+  "rust_tests_passed": 488,
+  "rust_tests_ignored": 6,
+  "prior_scalar_safety_passed": 36,
+  "clippy_all_targets": "pass",
+  "fmt": "pass",
+  "original_policy_comparisons": 18,
+  "new_guards": 11,
+  "workflow": "filter/index/allele-count-validation/table; FILTER sets compared",
+  "synthetic_data_only": true,
+  "rust_test_command": "cargo test --locked --all-targets"
+}

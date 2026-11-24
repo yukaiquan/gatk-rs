@@ -1,5 +1,7 @@
 # gatk-rust
 
+VariantFiltration: [scalar hard-filter policies, missing values and old FILTER handling](docs/FILTRATION-POLICIES.md).
+
 Installation and detached empty-PATH acceptance: [standard Cargo guide and runnable synthetic example](docs/WORKFLOW-INSTALL.md).
 
 Native single-command VCF workflow: [RustVcfWorkflow](docs/NATIVE-VCF-WORKFLOW.md), with no Python/Java runtime requirement.
