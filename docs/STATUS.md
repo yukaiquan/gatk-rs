@@ -1,3 +1,9 @@
+# Native joint QD/MQ milestone — 2026-11-24
+
+The bounded two-sample single-SNP developer entry now emits verified ordinary QD and raw-statistic MQ. Raw QD >=35 explicitly refuses without output; a sub-threshold value formatted as35.00 remains valid. Decimal half-up formatting fixes measured Java/Rust boundary differences. Seven INFO annotations remain omitted; no general joint caller or main CLI release.
+
+[Semantics, reproduction and limits](../native-gvcf-oracle/DEPTH-ANNOTATIONS.md), [command and component evidence](../native-gvcf-oracle/depth-verification.json). Historical entries below retain their original scope.
+
 # Native gVCF joint development milestone — 2026-11-23
 
 Two unmodified synthetic HaplotypeCaller gVCFs now pass through the existing Rust merge and shared Rust joint workflow into an ordinary VCF, with no Java at runtime. Five strand cases and GQ boundary diagnostics match every emitted field, including FS/SOR. Nine original INFO annotations remain explicitly omitted: this is not complete-row parity or a general caller release. Strict two-sample, single-SNP development scope and output protection remain.

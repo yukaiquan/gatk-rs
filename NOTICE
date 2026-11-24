@@ -180,3 +180,5 @@ only. Existing runtime code, dependencies, license and provenance records are
 unchanged; no real dataset or third-party implementation was added.
 
 Native joint developer milestone: bounded FS/SOR behavior targets Broad Institute GATK 4.7.0.0 (Apache-2.0), with pinned source references in native-gvcf-oracle/JOINT.md. Rust code and synthetic tests are newly authored; existing AF/projection components are reused. Existing HTSJDK MIT GQ-writer notice is retained. No new runtime dependency, Java implementation or biological dataset is redistributed.
+
+Native QD/MQ milestone: behavior targets Broad Institute GATK 4.7.0.0 QualByDepth and RMSMappingQuality (Apache-2.0), with pinned references in native-gvcf-oracle/DEPTH-ANNOTATIONS.md. Rust math/formatting and synthetic tests are newly authored; Java standard-library formatting was studied as a contract and tested independently. No new runtime dependency or redistributed upstream implementation.

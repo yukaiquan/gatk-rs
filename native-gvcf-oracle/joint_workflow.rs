@@ -1,4 +1,6 @@
 //! Shared bounded joint workflow; merge validators supply canonical intermediates.
+#[path = "depth_annotations.rs"]
+mod depth_annotations;
 #[allow(dead_code)]
 #[path = "../examples/joint_genotype_projection_dev.rs"]
 mod projection;
@@ -46,7 +48,7 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
         .map(|s| keys.iter().copied().zip(s.split(':')).collect())
         .collect();
     // Native entry deliberately remains narrower than the component contracts.
-    let annotations = if native {
+    let mut annotations = if native {
         for sample in &samples {
             let dp: u32 = sample.get("DP").ok_or("native DP required")?.parse()?;
             if dp == 0 || dp > 200 {
@@ -94,6 +96,7 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
         return Err("native low-confidence output is unverified".into());
     }
     let mut values = Vec::new();
+    let mut projected_depths = Vec::new();
     let (mut ac, mut an) = (0, 0);
     for sample in &samples {
         let args: Vec<String> = ["DP", "GQ", "MIN_DP", "PL", "AD"]
@@ -119,11 +122,33 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
             "./." => (),
             _ => return Err("unsupported genotype".into()),
         }
+        if native {
+            let ad: [u32; 2] = p[4]
+                .split(',')
+                .map(str::parse)
+                .collect::<std::result::Result<Vec<_>, _>>()?
+                .try_into()
+                .map_err(|_| "QD AD cardinality")?;
+            projected_depths.push((p[0].to_string(), ad));
+        }
         values.push(if p[1] == "." {
             "./.".to_string()
         } else {
             format!("{}:{}:{}:{}:{}", p[0], p[4], p[1], p[2], p[3])
         });
+    }
+    if native {
+        let samples = std::array::from_fn(|i| depth_annotations::Sample {
+            gt: &projected_depths[i].0,
+            ad: projected_depths[i].1,
+        });
+        let qd = depth_annotations::qd(q.qual, &samples)?;
+        let raw_mq = f[7]
+            .split(';')
+            .find_map(|x| x.strip_prefix("RAW_MQandDP="))
+            .ok_or("missing raw MQ")?;
+        let mq = depth_annotations::mq(raw_mq)?;
+        annotations.push_str(&format!(";MQ={mq};QD={qd}"));
     }
     let contig = merged
         .lines()
@@ -135,7 +160,8 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
     if native {
         output = output.replace("gatk-rust-bounded-joint-dev", "gatk-rust-native-joint-dev");
         output.push_str("##INFO=<ID=FS,Number=1,Type=Float,Description=\"Phred-scaled two-sided Fisher strand test\">\n##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">\n");
-        output.push_str("##gatk_rust_omitted_INFO=AF,BaseQRankSum,ExcessHet,MLEAC,MLEAF,MQ,MQRankSum,QD,ReadPosRankSum\n");
+        output.push_str("##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality from raw moments\">\n##INFO=<ID=QD,Number=1,Type=Float,Description=\"Variant confidence normalized by variant-sample depth\">\n");
+        output.push_str("##gatk_rust_omitted_INFO=AF,BaseQRankSum,ExcessHet,MLEAC,MLEAF,MQRankSum,ReadPosRankSum\n");
     }
     for line in merged.lines().filter(|l| {
         l.starts_with("##FORMAT=")

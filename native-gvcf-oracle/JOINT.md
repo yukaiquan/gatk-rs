@@ -14,11 +14,13 @@ All [native merge restrictions](MERGE.md) still apply: default pinned producer s
 
 GQ is `min(second retained normalized PL,99)` for this explicit native mode; PL itself is unchanged. The old standalone projection mode still rejects its previously unsupported GQ>99 likelihood boundary. Reference-block AD is inferred only under the existing reference-shaped likelihood rule; reference SB is never invented.
 
-Output base columns and all GT/AD/DP/GQ/PL sample fields are checked exactly against original GenotypeGVCFs. INFO contains AC, AN, DP, FS and SOR. **This is not complete-row parity.** AF, BaseQRankSum, ExcessHet, MLEAC, MLEAF, MQ, MQRankSum, QD and ReadPosRankSum are explicitly omitted and named in the output header; original values are recorded alongside the comparison evidence. No input rank-sum annotation is blindly represented as a freshly calculated output annotation. QD, including its high-QD randomization and shared RNG behavior, is not implemented or claimed. No QD value is fabricated.
+Output base columns and all GT/AD/DP/GQ/PL sample fields are checked exactly against original GenotypeGVCFs. INFO now contains AC, AN, DP, FS, SOR, MQ and ordinary-branch QD; see [the new annotation milestone](DEPTH-ANNOTATIONS.md). **This is not complete-row parity.** AF, BaseQRankSum, ExcessHet, MLEAC, MLEAF, MQRankSum and ReadPosRankSum are explicitly omitted and named in the output header; original values are recorded alongside the comparison evidence. No input rank-sum annotation is blindly represented as a freshly calculated output annotation. QD >=35, including its shared RNG behavior, remains unimplemented and is explicitly rejected. Ordinary QD and raw-statistic MQ are now measured; no QD value is fabricated.
 
 FS is the two-sided hypergeometric test with the pinned log-probability inclusion rule and Phred conversion; SOR uses four ordered SB counts and pseudocounts. Because this narrow path has one contributor and total>2, it contributes to both annotations. Total<=200 avoids the original large-table rescaling branch; larger tables are refused, not approximated.
 
 New plain `.vcf` destinations only. Existing output, dangling output link, directory, index sidecar, missing parent, gVCF and compressed suffixes fail. Validation and calculation finish before the shared staged no-clobber writer publishes. Ordinary failures leave no new output or staging residue and preserve existing files. Existing filesystem/concurrent-directory and crash-recovery limitations of the writer remain; this is not a multi-file atomic transaction.
+
+The current command additionally refuses raw QD >=35 and unsupported MQ moments; earlier acceptance evidence below is a dated snapshot.
 
 ## Reproduce and inspect evidence
 
