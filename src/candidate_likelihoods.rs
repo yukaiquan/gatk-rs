@@ -30,6 +30,25 @@ pub fn assemble_and_score(
     threshold: u32,
     reads: &[PreparedRead],
 ) -> Result<CandidateLikelihoods, String> {
+    assemble_score_mode(k, reference, assembly_reads, threshold, reads, false)
+}
+pub(crate) fn assemble_and_score_tails(
+    k: usize,
+    reference: &[u8],
+    assembly_reads: &[Vec<u8>],
+    threshold: u32,
+    reads: &[PreparedRead],
+) -> Result<CandidateLikelihoods, String> {
+    assemble_score_mode(k, reference, assembly_reads, threshold, reads, true)
+}
+fn assemble_score_mode(
+    k: usize,
+    reference: &[u8],
+    assembly_reads: &[Vec<u8>],
+    threshold: u32,
+    reads: &[PreparedRead],
+    tails: bool,
+) -> Result<CandidateLikelihoods, String> {
     if reads.is_empty() || reads.len() > 128 {
         return Err("require 1..128 prepared scoring reads".into());
     }
@@ -55,8 +74,17 @@ pub fn assemble_and_score(
             );
         }
     }
-    let assembly =
-        prune_and_extract(k, reference, assembly_reads, threshold).map_err(str::to_string)?;
+    let assembly = if tails {
+        crate::assembly_paths::prune_recover_tails_and_extract(
+            k,
+            reference,
+            assembly_reads,
+            threshold,
+        )
+    } else {
+        prune_and_extract(k, reference, assembly_reads, threshold)
+    }
+    .map_err(str::to_string)?;
     if assembly.candidates.len() * reads.len() > 4096 {
         return Err("matrix exceeds 4096 pairs".into());
     }

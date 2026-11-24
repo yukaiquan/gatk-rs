@@ -1,5 +1,7 @@
 # Paired identity through assembly and likelihood columns
 
+Follow-up: [restricted dangling-tail recovery](DANGLING-TAIL-RECOVERY.md) resolves the four short-tail graph failures documented below. These prior observations remain historical; paired full gVCF calling stays closed.
+
 This increment starts from private main `cbe0a27`. It delivers a diagnostic API and executable using the existing shared activity/assembly/trim/PairHMM implementation. It does **not** deliver paired BAM→gVCF, merged gVCF or final joint VCF. The ordinary entry still rejects pairs, and the pending two-site joint integration is untouched.
 
 ## Implementation and bounded contract

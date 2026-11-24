@@ -853,7 +853,11 @@ fn call_impl(
         }
         let segments: Vec<_> = attached.iter().map(|(_, c)| c.bases.clone()).collect();
         // Assemble on the full active region first; never supply observed events as candidate hints.
-        let assembly = crate::assembly_paths::prune_and_extract(k, reference, &segments, 0)?;
+        let assembly = if paired.is_some() {
+            crate::assembly_paths::prune_recover_tails_and_extract(k, reference, &segments, 0)?
+        } else {
+            crate::assembly_paths::prune_and_extract(k, reference, &segments, 0)?
+        };
         let mut events = Vec::new();
         for h in &assembly.candidates {
             events.extend(mixed_haplotype_events(
@@ -1028,7 +1032,17 @@ fn call_impl(
                 gap_continuation: q.gap_continuation,
             });
         }
-        let scored = assemble_and_score(k, trimmed_ref, &scoring_segments, 0, &reads)?;
+        let scored = if paired.is_some() {
+            crate::candidate_likelihoods::assemble_and_score_tails(
+                k,
+                trimmed_ref,
+                &scoring_segments,
+                0,
+                &reads,
+            )?
+        } else {
+            assemble_and_score(k, trimmed_ref, &scoring_segments, 0, &reads)?
+        };
         let mut actual: Vec<_> = scored
             .assembly
             .candidates

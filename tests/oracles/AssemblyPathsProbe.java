@@ -12,6 +12,7 @@ public final class AssemblyPathsProbe {
    g.addSequence("ref",f[1].getBytes(StandardCharsets.US_ASCII),true);
    if(!f[2].equals("."))for(String r:f[2].split(",",-1))g.addSequence("read",r.getBytes(StandardCharsets.US_ASCII),false);
    g.buildGraphIfNecessary();new LowWeightChainPruner<MultiDeBruijnVertex,MultiSampleEdge>(Integer.parseInt(f[3])).pruneLowWeightChains(g);
+   if(args.length==1 && args[0].equals("tails"))g.recoverDanglingTails(Integer.parseInt(f[3]),4,false,org.broadinstitute.hellbender.utils.smithwaterman.SmithWatermanJavaAligner.getInstance(),org.broadinstitute.hellbender.utils.smithwaterman.SmithWatermanAlignmentConstants.STANDARD_NGS);
    List<String> vertices=new ArrayList<>(),edges=new ArrayList<>(),paths=new ArrayList<>();
    for(MultiDeBruijnVertex v:g.vertexSet())vertices.add(seq(v.getSequence()));
    for(MultiSampleEdge e:g.edgeSet())edges.add(seq(g.getEdgeSource(e).getSequence())+","+seq(g.getEdgeTarget(e).getSequence())+","+e.getMultiplicity()+","+(e.isRef()?1:0));

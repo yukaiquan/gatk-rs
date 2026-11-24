@@ -41,3 +41,5 @@ pub mod reference_confidence;
 pub mod reference_confidence_bam;
 
 pub mod paired_evidence;
+
+mod dangling_tail;

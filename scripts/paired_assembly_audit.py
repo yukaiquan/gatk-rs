@@ -2,7 +2,7 @@
 """Shared assembly/matrix identity acceptance and exact first paired blocker."""
 import argparse,pathlib,subprocess,json,hashlib,re
 import pysam
-R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--prepared',type=pathlib.Path,required=True);p.add_argument('--cohort',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();F=a.prepared.resolve();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);ref=a.cohort.resolve()/'n3_c2/ref.fa';EX=R/'target/debug/examples/paired_assembly_dev';CALL=R/'target/debug/examples/rust_joint_dev';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';m=json.loads((F/'results.json').read_text());reports=[];guards=[]
+R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--recovered',action='store_true');p.add_argument('--prepared',type=pathlib.Path,required=True);p.add_argument('--cohort',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();F=a.prepared.resolve();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);ref=a.cohort.resolve()/'n3_c2/ref.fa';EX=R/'target/debug/examples/paired_assembly_dev';CALL=R/'target/debug/examples/rust_joint_dev';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';m=json.loads((F/'results.json').read_text());reports=[];guards=[]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 assert sha(J)==m['jar_sha256']
 def rows(p):return [x for x in p.read_text().splitlines() if not x.startswith('#')]
@@ -30,7 +30,7 @@ def inspect(bam,expected):
 for case in m['reports']:
  for s in case['samples'][:2]:
   bam=F/case['case']/(s['sample']+'.bam');original=F/case['case']/(s['sample']+'.original.g.vcf');assert sha(bam)==s['bam_sha256'] and sha(original)==s['original_gvcf_sha256'];r=inspect(bam,original)
-  if case['case'] in ['left-q20','left-mixed']:assert r['exit']==2 and 'candidates=1 raw_events=0' in r['error']
+  if not a.recovered and case['case'] in ['left-q20','left-mixed']:assert r['exit']==2 and 'candidates=1 raw_events=0' in r['error']
   else:assert r['exit']==0
   reports.append({'case':case['case'],'sample':s['sample'],**r});print(case['case'],s['sample'],r['exit'],flush=True)
 # Independent original assembly witness; untouched BAM and flags.
@@ -58,4 +58,4 @@ for case in m['reports']:
   dest=O/f'{case["case"]}-{existing}.vcf'
   if existing:dest.write_text('preserve\n')
   before=dest.read_bytes() if existing else None;q=subprocess.run(list(map(str,[CALL,'bam',ref,dest,'chr1:301-750','--contributors',2,*bams])),env={'PATH':''},capture_output=True,text=True);assert q.returncode==2 and not q.stdout and (dest.read_bytes()==before if existing else not dest.exists());guards.append({'case':case['case']+f'-closed-{existing}','error':q.stderr.strip()})
-(O/'results.json').write_text(json.dumps({'jar_sha256':m['jar_sha256'],'cases':reports,'original_assembly_rows':rows(av),'tail_controls':controls,'guards':guards,'paired_gvcf_and_joint_open':False},indent=2)+'\n');print('finished',len(reports),'baseline samples',len(controls),'tail controls',len(guards),'guards')
+(O/'results.json').write_text(json.dumps({'jar_sha256':m['jar_sha256'],'cases':reports,'original_assembly_rows':rows(av),'tail_controls':controls,'guards':guards,'recovered_mode':a.recovered,'paired_gvcf_and_joint_open':False},indent=2)+'\n');print('finished',len(reports),'baseline samples',len(controls),'tail controls',len(guards),'guards')

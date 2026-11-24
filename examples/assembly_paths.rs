@@ -2,7 +2,8 @@
 use gatk_rust::assembly_paths::prune_and_extract;
 use std::io::{self, Read};
 fn run() -> Result<(), Box<dyn std::error::Error>> {
-    if std::env::args_os().len() != 1 {
+    let tails = std::env::args().skip(1).collect::<Vec<_>>() == ["--tails"];
+    if std::env::args_os().len() != 1 && !tails {
         return Err("stdin only".into());
     }
     let mut input = String::new();
@@ -31,7 +32,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if total > 1000000 {
             return Err("batch base budget".into());
         }
-        let r = prune_and_extract(f[0].parse()?, f[1].as_bytes(), &reads, f[3].parse()?)?;
+        let build = if tails {
+            gatk_rust::assembly_paths::prune_recover_tails_and_extract
+        } else {
+            prune_and_extract
+        };
+        let r = build(f[0].parse()?, f[1].as_bytes(), &reads, f[3].parse()?)?;
         let vertices = r
             .graph
             .vertices

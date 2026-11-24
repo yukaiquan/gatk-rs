@@ -66,6 +66,28 @@ pub fn prune_and_extract(
     reads: &[Vec<u8>],
     threshold: u32,
 ) -> Result<AssemblyPaths, &'static str> {
+    extract(k, reference, reads, threshold, false)
+}
+/// Diagnostic-only, unique-kmer nonbranching tail recovery. Other entrypoints
+/// deliberately retain their previous assembly behavior.
+pub fn prune_recover_tails_and_extract(
+    k: usize,
+    reference: &[u8],
+    reads: &[Vec<u8>],
+    threshold: u32,
+) -> Result<AssemblyPaths, &'static str> {
+    if threshold != 0 {
+        return Err("tail diagnostic requires zero pruning threshold");
+    }
+    extract(k, reference, reads, threshold, true)
+}
+fn extract(
+    k: usize,
+    reference: &[u8],
+    reads: &[Vec<u8>],
+    threshold: u32,
+    recover: bool,
+) -> Result<AssemblyPaths, &'static str> {
     if threshold > 1_000_000 {
         return Err("pruning threshold must be <=1000000");
     }
@@ -99,6 +121,9 @@ pub fn prune_and_extract(
         .enumerate()
         .filter_map(|(i, e)| (!remove[i]).then_some(e))
         .collect();
+    if recover {
+        crate::dangling_tail::recover(&mut graph, k, threshold)?;
+    }
     let retained: std::collections::BTreeSet<_> = graph
         .edges
         .iter()

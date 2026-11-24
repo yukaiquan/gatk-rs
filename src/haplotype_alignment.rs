@@ -5,6 +5,7 @@ use crate::assembly_paths::AssemblyPaths;
 pub enum Overhang {
     Softclip,
     Indel,
+    LeadingIndel,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Alignment {
@@ -38,6 +39,27 @@ pub fn align(
     alternate: &[u8],
     strategy: Overhang,
 ) -> Result<Alignment, &'static str> {
+    align_scored(reference, alternate, strategy, [200, -150, -260, -11])
+}
+/// Pinned STANDARD_NGS parameters used only for dangling-end recovery.
+pub(crate) fn align_dangling(
+    reference: &[u8],
+    alternate: &[u8],
+) -> Result<Alignment, &'static str> {
+    align_scored(
+        reference,
+        alternate,
+        Overhang::LeadingIndel,
+        [25, -50, -110, -6],
+    )
+}
+fn align_scored(
+    reference: &[u8],
+    alternate: &[u8],
+    strategy: Overhang,
+    params: [i32; 4],
+) -> Result<Alignment, &'static str> {
+    let [match_score, mismatch, gap_open, gap_extend] = params;
     let n = reference.len();
     let m = alternate.len();
     if n == 0 || m == 0 || n > 1024 || m > 1024 || n * m > 1_000_000 {
@@ -62,12 +84,12 @@ pub fn align(
     let width = m + 1;
     let mut scores = vec![0i32; (n + 1) * width];
     let mut trace = vec![0i32; scores.len()];
-    if strategy == Overhang::Indel {
+    if strategy != Overhang::Softclip {
         for (j, value) in scores.iter_mut().take(width).enumerate().skip(1) {
-            *value = -260 - (j as i32 - 1) * 11;
+            *value = gap_open + (j as i32 - 1) * gap_extend;
         }
         for i in 1..=n {
-            scores[i * width] = -260 - (i as i32 - 1) * 11;
+            scores[i * width] = gap_open + (i as i32 - 1) * gap_extend;
         }
     }
     let mut vertical = vec![i32::MIN / 2; width];
@@ -76,16 +98,16 @@ pub fn align(
         let mut horizontal = i32::MIN / 2;
         let mut hlength = 0i32;
         for j in 1..=m {
-            let open = scores[(i - 1) * width + j] - 260;
-            vertical[j] -= 11;
+            let open = scores[(i - 1) * width + j] + gap_open;
+            vertical[j] += gap_extend;
             if open > vertical[j] {
                 vertical[j] = open;
                 vlength[j] = 1;
             } else {
                 vlength[j] += 1;
             }
-            let open = scores[i * width + j - 1] - 260;
-            horizontal -= 11;
+            let open = scores[i * width + j - 1] + gap_open;
+            horizontal += gap_extend;
             if open > horizontal {
                 horizontal = open;
                 hlength = 1;
@@ -94,9 +116,9 @@ pub fn align(
             }
             let diagonal = scores[(i - 1) * width + j - 1]
                 + if reference[i - 1] == alternate[j - 1] {
-                    200
+                    match_score
                 } else {
-                    -150
+                    mismatch
                 };
             let (score, back) = if diagonal >= vertical[j] && diagonal >= horizontal {
                 (diagonal, 0)
@@ -111,7 +133,7 @@ pub fn align(
     }
     let (mut i, mut j) = (n, m);
     let mut trailing = 0usize;
-    if strategy == Overhang::Softclip {
+    if strategy != Overhang::Indel {
         let mut best = i32::MIN;
         for row in 1..=n {
             if scores[row * width + m] >= best {
@@ -119,7 +141,7 @@ pub fn align(
                 i = row;
             }
         }
-        for col in 1..=m {
+        for col in (1..=m).filter(|_| strategy == Overhang::Softclip) {
             let s = scores[n * width + col];
             if s > best || (s == best && n.abs_diff(col) < i.abs_diff(j)) {
                 i = n;
