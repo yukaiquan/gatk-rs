@@ -3,6 +3,7 @@ mod bam_index;
 mod bgzf_output;
 mod count_reads;
 mod fasta_maker;
+mod filter_order;
 mod gather_vcfs;
 mod genotype;
 mod id_selection;

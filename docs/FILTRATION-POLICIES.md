@@ -1,5 +1,7 @@
 # VariantFiltration scalar policy batch
 
+Update: the later [FILTER enumeration correction](FILTER-ENUMERATION.md) resolves the tested table tag-order differences. Historical evidence below remains unchanged.
+
 The independent Rust CLI now supports three site-filter policy switches in combination with its existing numeric hard filters:
 
 ```sh

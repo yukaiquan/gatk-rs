@@ -23,8 +23,7 @@ def compare(job):
  left=gzip.decompress(filtered.read_bytes());right=gzip.decompress((out/'selected.vcf.gz').read_bytes());assert left==right,(name,'complete VCF mismatch')
  l=table.read_text();r=(out/'alleles.tsv').read_text();assert canonical_table(l)==canonical_table(r)
  exact=l==r
- if name not in ('hash-order','shown'):assert exact,(name,'unexpected TSV difference')
- else:assert not exact,'counterexample must distinguish ordering'
+ assert exact,(name,'unexpected TSV difference')
  ok('rust',['ValidateVariants','-V',out/'selected.vcf.gz','-Xtype','REF','-Xtype','IDS'])
  assert {x.name for x in out.iterdir()}=={'selected.vcf.gz','selected.vcf.gz.tbi','alleles.tsv','run.txt'}
  return {'case':mode+'-'+name,'complete_vcf_exact':True,'tsv_exact':exact,'tsv_filter_sets_equal':True,'original_tsv':l,'rust_tsv':r}

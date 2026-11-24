@@ -1,0 +1,20 @@
+{
+  "baseline_remote": "c85e07b5587893da4b59b04588294e0ad576632c",
+  "original_processes": 8,
+  "probe_cases": 136,
+  "exact_rust_cases": 130,
+  "explicit_collision_rejects": 6,
+  "late_collision_preservation": true,
+  "unrelated_fields_still_exported": true,
+  "filtered_workflow_exact_vcf_and_tsv": 10,
+  "filtered_workflow_guards": 11,
+  "filtered_workflow_races": 6,
+  "unfiltered_cases": 18,
+  "unfiltered_guards": 10,
+  "unfiltered_races": 8,
+  "unfiltered_optional_ref_ids": true,
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass"
+}

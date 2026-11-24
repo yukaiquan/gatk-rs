@@ -2,7 +2,7 @@
 use crate::genotype::genotype_values;
 use crate::{Failure, VcfEvent, visit_vcf};
 use std::{
-    collections::{BTreeSet, HashMap, HashSet},
+    collections::{HashMap, HashSet},
     fs::File,
     io::{BufRead, BufReader, Cursor, Read, Write},
 };
@@ -291,15 +291,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             if !show_filtered && !matches!(cols[6], "PASS" | ".") {
                 return Ok(());
             }
-            let filters = if matches!(cols[6], "PASS" | ".") {
-                "PASS".to_owned()
+            let filters = if fields.contains(&"FILTER") {
+                crate::filter_order::display(cols[6])?
             } else {
-                cols[6]
-                    .split(';')
-                    .collect::<BTreeSet<_>>()
-                    .into_iter()
-                    .collect::<Vec<_>>()
-                    .join(",")
+                String::new()
             };
             if moltenize {
                 record_id = record_id

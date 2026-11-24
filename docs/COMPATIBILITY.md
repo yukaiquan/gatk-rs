@@ -814,3 +814,7 @@ The three scalar policies `--invalidate-previous-filters`, `--missing-values-eva
 ## Optional native workflow hard filtering
 
 RustVcfWorkflow accepts paired filters and explicit policies after selection, with unchanged no-filter behavior and publication guarantees. [Complete VCF and TSV evidence](WORKFLOW-FILTERING.md) separates matched outputs from remaining table FILTER-tag ordering differences. VariantFiltration now shares the verified metadata ordering rule.
+
+## Pinned table FILTER enumeration
+
+VariantsToTable now reproduces measured JDK21/HTSJDK5 linked-bucket enumeration instead of lexical tag sorting, resolving all four recorded workflow TSV differences. ASCII/4096-token bounds and collision/tree refusals are explicit. See [evidence and compatibility limits](FILTER-ENUMERATION.md).

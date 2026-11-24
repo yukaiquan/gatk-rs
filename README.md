@@ -1,5 +1,7 @@
 # gatk-rust
 
+FILTER TSV enumeration: [pinned collection-order compatibility and verified limits](docs/FILTER-ENUMERATION.md).
+
 Optional native workflow hard filtering: [order, arguments, exact comparisons and remaining TSV difference](docs/WORKFLOW-FILTERING.md).
 
 VariantFiltration: [scalar hard-filter policies, missing values and old FILTER handling](docs/FILTRATION-POLICIES.md).

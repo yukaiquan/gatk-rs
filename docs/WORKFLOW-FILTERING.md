@@ -1,5 +1,7 @@
 # Optional hard filtering in RustVcfWorkflow
 
+Update: [pinned FILTER enumeration](FILTER-ENUMERATION.md) now resolves all four TSV ordering differences below; all ten VCF and TSV comparisons match. The historical findings below describe the prior milestone.
+
 The native extension can now compose existing Rust commands in this order:
 
 **SelectVariants → optional VariantFiltration → IndexFeatureFile → ValidateVariants → VariantsToTable.**

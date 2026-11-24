@@ -1,0 +1,174 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "plain-default",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\n"
+    },
+    {
+      "case": "plain-shown",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\ta,b,LowQ\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\ta,b,LowQ\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\ta,b,LowQ\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\ta,b,LowQ\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n"
+    },
+    {
+      "case": "plain-clear-shown",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n"
+    },
+    {
+      "case": "plain-clear-invert",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n"
+    },
+    {
+      "case": "plain-hash-order",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\tlowQD,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\tlowQD,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\tlowQD,LowQ,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\tlowQD,LowQ,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\tlowQD,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\tlowQD,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\tlowQD,LowQ,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\tlowQD,LowQ,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n"
+    },
+    {
+      "case": "bgzf-default",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\n"
+    },
+    {
+      "case": "bgzf-shown",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\ta,b,LowQ\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\ta,b,LowQ\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\ta,b,LowQ\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\ta,b,LowQ\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n"
+    },
+    {
+      "case": "bgzf-clear-shown",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\ta,b\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\ta,b\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n"
+    },
+    {
+      "case": "bgzf-clear-invert",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\tPASS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\tPASS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n"
+    },
+    {
+      "case": "bgzf-hash-order",
+      "complete_vcf_exact": true,
+      "tsv_exact": true,
+      "tsv_filter_sets_equal": true,
+      "original_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\tlowQD,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\tlowQD,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\tlowQD,LowQ,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\tlowQD,LowQ,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n",
+      "rust_tsv": "CHROM\tPOS\tREF\tALT\tFILTER\tAC\tAN\tAF\ta.GT\ta.DP\ta.GQ\ta.AD\tz.GT\tz.DP\tz.GQ\tz.AD\nchr2\t10\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr2\t10\tA\tG\tlowQD,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr2\t20\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tA/C\t30\t40\t20,10\nchr1\t10\tA\tC\tlowQD,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t10\tA\tG\tlowQD,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\nchr1\t30\tA\tC\tlowQD,LowQ,highFS\t2\t4\t0.500\tA/C\t20\t30\t12,8\tC/G\t30\t40\t20,5\nchr1\t30\tA\tG\tlowQD,LowQ,highFS\t1\t4\t0.250\tA/C\t20\t30\t12,0\tC/G\t30\t40\t20,5\n"
+    }
+  ],
+  "guards": [
+    {
+      "case": "compound",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "compound",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "missing-name",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "missing-name",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "orphan-policy",
+      "existing": false,
+      "exit": 1
+    },
+    {
+      "case": "orphan-policy",
+      "existing": true,
+      "exit": 1
+    },
+    {
+      "case": "duplicate-policy",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "duplicate-policy",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "collision",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "collision",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "late-invalid-QUAL",
+      "exit": 2
+    }
+  ],
+  "races": [
+    {
+      "case": 0,
+      "one_winner": true,
+      "existing_preserved": true
+    },
+    {
+      "case": 1,
+      "one_winner": true,
+      "existing_preserved": true
+    },
+    {
+      "case": 2,
+      "one_winner": true,
+      "existing_preserved": true
+    },
+    {
+      "case": 3,
+      "one_winner": true,
+      "existing_preserved": true
+    },
+    {
+      "case": 4,
+      "one_winner": true,
+      "existing_preserved": true
+    },
+    {
+      "case": 5,
+      "one_winner": true,
+      "existing_preserved": true
+    }
+  ],
+  "runtime_PATH": ""
+}
