@@ -1,3 +1,7 @@
+# Current inventory update — 2026-11-24
+
+ValidateVariants now has a bounded local ALLELES/CHR_COUNTS CLI: [contract and evidence](VALIDATE-VARIANTS.md). Current catalog: **12 partial, 296 not implemented, zero fully implemented**. The milestone 71 audit below is historical; its dispatcher hash and counts describe that earlier snapshot. These counts do not measure overall completion.
+
 # Public command inventory reconciliation (milestone 71)
 
 `tool-inventory.json` catalogs the 308 public commands in the pinned GATK 4.7.0.0 runtime help output, including bundled Picard tools. Its implementation classifications had become stale at four partial commands. Comparing the actual command dispatch in `src/main.rs` with the tested subset contracts in COMPATIBILITY.md confirms **11 partial command implementations, 297 not implemented and zero fully implemented** in this catalog.

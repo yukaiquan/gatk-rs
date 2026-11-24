@@ -1,5 +1,7 @@
 # gatk-rust
 
+ValidateVariants now checks local ALT usage and chromosome counts after VCF processing: [explicit exclusions, commands and limitations](docs/VALIDATE-VARIANTS.md).
+
 SelectVariants now supports local BED/interval_list inclusions and exclusions, with corrected interval-mode standard INFO headers: [commands, coordinate rules and limits](docs/SELECT-INTERVAL-FILES.md).
 
 SelectVariants now supports repeated literal `-L` interval unions with sample selection and BGZF I/O: [commands, full-scan limits and exact header differences](docs/SELECT-INTERVALS.md).

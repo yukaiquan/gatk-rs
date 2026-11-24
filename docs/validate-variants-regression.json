@@ -1,0 +1,44 @@
+{
+  "rust_tests": {
+    "passed": 487,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy": "pass -D warnings",
+  "fmt": "pass",
+  "select_variants_regression_logs": {
+    "validate-reg-cohort.log": [
+      "PASS 17 CLI comparisons 32832 rows 20 guards"
+    ],
+    "validate-reg-combo.log": [
+      "PASS 72 complete header/row comparisons 34 guards"
+    ],
+    "validate-reg-files.log": [
+      "PASS 60 complete data comparisons; 60 matching headers",
+      "PASS 30 failure checks"
+    ],
+    "validate-reg-format.log": [
+      "PASS 26 full row/header comparisons 36 failure guards"
+    ],
+    "validate-reg-ft.log": [
+      "PASS 27 full header/row comparisons 20 guards"
+    ],
+    "validate-reg-gt.log": [
+      "PASS 43 complete row/header comparisons 35 guards"
+    ],
+    "validate-reg-intervals.log": [
+      "PASS 40 complete data comparisons; 40 matching headers",
+      "PASS 25 failure checks"
+    ],
+    "validate-reg-multi.log": [
+      "PASS 24 retained-ALT comparisons 2 removal comparisons 36 guards"
+    ],
+    "validate-reg-nocall.log": [
+      "PASS 32 full header/row comparisons 30 guards"
+    ],
+    "validate-reg-remove.log": [
+      "PASS 30 complete header/row comparisons 16 guards"
+    ]
+  },
+  "oracle_note": "Previously recorded pinned original results reused with fixture checks where supported; Rust commands rerun. Interval scripts also rerun compressed product readback."
+}

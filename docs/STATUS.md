@@ -1,3 +1,7 @@
+# ValidateVariants local ALT/count validation — 2026-11-24
+
+From private main `9320619`, adds an independent bounded CLI requiring explicit REF/IDS exclusions. [Usage and exact scope](VALIDATE-VARIANTS.md). 24 plain original comparisons, four BGZF comparisons, a Rust SelectVariants → index → validation chain accepted by the original, and 19 no-write rejection guards pass. [Evidence](validate-variants-results.json). Ten SelectVariants regression scripts pass; 487 Rust tests pass, six remain ignored; strict Clippy/fmt pass. [Regression](validate-variants-regression.json). This does not validate reference/dbSNP, gVCF or arbitrary field schemas. No new dependencies; GATK Apache-2.0 / HTSJDK MIT attribution retained. Pending BAM/joint integrations untouched. Historical milestones follow.
+
 # SelectVariants BED/list exclusions and interval headers — 2026-11-24
 
 From private main `78d2170`, -L/-XL accept local BED/interval_list via shared parsers and coordinate subtraction; interval-only standard INFO headers now match the original in tested missing/custom-definition cases. [Contract](SELECT-INTERVAL-FILES.md). New 60 full comparisons / 186 rows / 30 guards pass. Previous 40 literal cases / 82 rows now all match headers, with 25 guards. Prior VCF regressions and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Still full scan, not random access; no stale-index guarantee, padding or intersection. Pending BAM/joint integrations untouched. Historical milestones follow.

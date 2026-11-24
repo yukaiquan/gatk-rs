@@ -1647,7 +1647,8 @@
     "tool": "ValidateVariants",
     "origin": "GATK",
     "description": "Validate VCF",
-    "status": "not_implemented"
+    "status": "partial",
+    "compatibility": "docs/VALIDATE-VARIANTS.md"
   },
   {
     "tool": "VariantEval",

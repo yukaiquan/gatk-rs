@@ -1,0 +1,506 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "valid",
+      "args": [],
+      "input_sha256": "effc243cab77de2925d2c96c64184e856036a0ee2b7083bd0a65c577372576fe",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:20:59.071 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:20:59.193 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.196 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:20:59.196 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:20:59.196 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:20:59.196 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:20:59.196 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:20:59\u202fAM SGT\n05:20:59.196 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.196 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.197 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:20:59.197 INFO  ValidateVariants - Picard Version: 3.5.0\n05:20:59.197 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:20:59.200 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:20:59.200 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:20:59.200 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:20:59.200 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:20:59.200 INFO  ValidateVariants - Deflater: IntelDeflater\n05:20:59.201 INFO  ValidateVariants - Inflater: IntelInflater\n05:20:59.201 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:20:59.201 INFO  ValidateVariants - Requester pays: disabled\n05:20:59.201 INFO  ValidateVariants - Initializing engine\n05:20:59.407 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/valid.vcf\n05:20:59.455 INFO  ValidateVariants - Done initializing engine\n05:20:59.456 INFO  ProgressMeter - Starting traversal\n05:20:59.457 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:20:59.478 INFO  ProgressMeter -             unmapped              0.0                     1           3000.0\n05:20:59.478 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:20:59.478 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:20:59\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=183500800\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "wrong-ac",
+      "args": [],
+      "input_sha256": "807c1a64813ce78dd6088f2e3782f73e016879e17dbafc625ff9adcf91830d96",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:20:59.606 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:20:59.745 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.748 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:20:59.749 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:20:59.749 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:20:59.749 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:20:59.749 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:20:59\u202fAM SGT\n05:20:59.749 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.750 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.750 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:20:59.751 INFO  ValidateVariants - Picard Version: 3.5.0\n05:20:59.751 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:20:59.753 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:20:59.753 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:20:59.754 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:20:59.754 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:20:59.754 INFO  ValidateVariants - Deflater: IntelDeflater\n05:20:59.754 INFO  ValidateVariants - Inflater: IntelInflater\n05:20:59.754 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:20:59.754 INFO  ValidateVariants - Requester pays: disabled\n05:20:59.755 INFO  ValidateVariants - Initializing engine\n05:20:59.907 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/wrong-ac.vcf\n05:20:59.936 INFO  ValidateVariants - Done initializing engine\n05:20:59.938 INFO  ProgressMeter - Starting traversal\n05:20:59.939 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:20:59.956 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:20:59\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=90177536\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/wrong-ac.vcf fails strict validation of type CHR_COUNTS: the Allele Count (AC) tag is incorrect for the record at position chr1:10, 2 vs. 1\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: CHR_COUNTS validation failed at chr1:10: AC differs from unfiltered called ALT count\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "CHR_COUNTS",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "wrong-an",
+      "args": [],
+      "input_sha256": "c28a628af804ce043d80c4cdeb5162a7870087ffa4fd572e09e7ecb43b0db255",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:20:59.718 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:20:59.885 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.889 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:20:59.889 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:20:59.896 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:20:59.896 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:20:59.896 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:20:59\u202fAM SGT\n05:20:59.897 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.897 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.898 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:20:59.898 INFO  ValidateVariants - Picard Version: 3.5.0\n05:20:59.898 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:20:59.905 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:20:59.905 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:20:59.906 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:20:59.906 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:20:59.907 INFO  ValidateVariants - Deflater: IntelDeflater\n05:20:59.907 INFO  ValidateVariants - Inflater: IntelInflater\n05:20:59.907 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:20:59.907 INFO  ValidateVariants - Requester pays: disabled\n05:20:59.908 INFO  ValidateVariants - Initializing engine\n05:21:00.053 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/wrong-an.vcf\n05:21:00.075 INFO  ValidateVariants - Done initializing engine\n05:21:00.076 INFO  ProgressMeter - Starting traversal\n05:21:00.076 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:00.088 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:00\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=100663296\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/wrong-an.vcf fails strict validation of type CHR_COUNTS: the Allele Number (AN) tag is incorrect for the record at position chr1:10, 3 vs. 4\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: CHR_COUNTS validation failed at chr1:10: AN differs from unfiltered called chromosome count\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "CHR_COUNTS",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "af-value-not-count",
+      "args": [],
+      "input_sha256": "fba1136139ebd9d640dec1842882bab6b81b03f70315aa31af00fc70f92f15e7",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:20:59.619 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:20:59.783 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.786 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:20:59.787 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:20:59.787 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:20:59.787 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:20:59.787 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:20:59\u202fAM SGT\n05:20:59.787 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.787 INFO  ValidateVariants - ------------------------------------------------------------\n05:20:59.788 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:20:59.788 INFO  ValidateVariants - Picard Version: 3.5.0\n05:20:59.788 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:20:59.791 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:20:59.792 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:20:59.792 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:20:59.792 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:20:59.792 INFO  ValidateVariants - Deflater: IntelDeflater\n05:20:59.792 INFO  ValidateVariants - Inflater: IntelInflater\n05:20:59.792 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:20:59.793 INFO  ValidateVariants - Requester pays: disabled\n05:20:59.793 INFO  ValidateVariants - Initializing engine\n05:20:59.949 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/af-value-not-count.vcf\n05:20:59.970 INFO  ValidateVariants - Done initializing engine\n05:20:59.971 INFO  ProgressMeter - Starting traversal\n05:20:59.971 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:20:59.981 INFO  ProgressMeter -             unmapped              0.0                     1           6666.7\n05:20:59.981 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:20:59.981 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:20:59\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=94371840\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "unused-alt",
+      "args": [],
+      "input_sha256": "454f626fa3af4b45e5474c1666ba9ff64960b7d017459683b1a22cd280fef579",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:21:01.589 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:01.777 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:01.782 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:01.782 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:01.782 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:01.786 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:01.786 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:01\u202fAM SGT\n05:21:01.787 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:01.787 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:01.787 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:01.787 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:01.787 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:01.790 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:01.790 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:01.790 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:01.794 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:01.794 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:01.794 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:01.794 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:01.794 INFO  ValidateVariants - Requester pays: disabled\n05:21:01.795 INFO  ValidateVariants - Initializing engine\n05:21:01.925 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/unused-alt.vcf\n05:21:01.949 INFO  ValidateVariants - Done initializing engine\n05:21:01.950 INFO  ProgressMeter - Starting traversal\n05:21:01.950 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:01.960 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:01\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=119537664\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/unused-alt.vcf fails strict validation of type ALLELES: one or more of the ALT allele(s) for the record at position chr1:10 are not observed at all in the sample genotypes\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: ALLELES validation failed at chr1:10: ALT is not observed in any genotype\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "ALLELES",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "partial",
+      "args": [],
+      "input_sha256": "caa8ef9dc1fb57daf7b6e796afc722dc0c67a1bbf8a483cde9422c5ab653f184",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:02.244 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:02.344 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.347 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:02.347 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:02.347 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:02.347 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:02.347 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:02\u202fAM SGT\n05:21:02.347 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.347 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.348 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:02.348 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:02.348 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:02.350 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:02.350 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:02.350 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:02.350 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:02.351 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:02.351 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:02.351 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:02.351 INFO  ValidateVariants - Requester pays: disabled\n05:21:02.351 INFO  ValidateVariants - Initializing engine\n05:21:02.490 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/partial.vcf\n05:21:02.512 INFO  ValidateVariants - Done initializing engine\n05:21:02.513 INFO  ProgressMeter - Starting traversal\n05:21:02.513 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:02.523 INFO  ProgressMeter -             unmapped              0.0                     1           6000.0\n05:21:02.523 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:02.523 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:02\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=94371840\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "all-missing",
+      "args": [],
+      "input_sha256": "4835a1d14ab74697775d78bcfb81970d0633ea60d92a592f0d851f56623404d9",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:21:01.884 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:02.056 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.059 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:02.059 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:02.059 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:02.059 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:02.060 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:01\u202fAM SGT\n05:21:02.060 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.060 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.061 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:02.061 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:02.061 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:02.063 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:02.063 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:02.063 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:02.064 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:02.064 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:02.064 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:02.064 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:02.064 INFO  ValidateVariants - Requester pays: disabled\n05:21:02.065 INFO  ValidateVariants - Initializing engine\n05:21:02.181 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/all-missing.vcf\n05:21:02.218 INFO  ValidateVariants - Done initializing engine\n05:21:02.219 INFO  ProgressMeter - Starting traversal\n05:21:02.219 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:02.230 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:02\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=100663296\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/all-missing.vcf fails strict validation of type ALLELES: one or more of the ALT allele(s) for the record at position chr1:10 are not observed at all in the sample genotypes\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: ALLELES validation failed at chr1:10: ALT is not observed in any genotype\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "ALLELES",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "missing-info",
+      "args": [],
+      "input_sha256": "af3399f103414e3c0009945bfd503d8bb249bd1af02e5dea0f6a21b835954881",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:02.149 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:02.299 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.302 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:02.302 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:02.302 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:02.302 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:02.302 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:02\u202fAM SGT\n05:21:02.302 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.302 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:02.303 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:02.303 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:02.303 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:02.305 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:02.305 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:02.306 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:02.306 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:02.306 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:02.306 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:02.306 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:02.306 INFO  ValidateVariants - Requester pays: disabled\n05:21:02.306 INFO  ValidateVariants - Initializing engine\n05:21:02.467 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/missing-info.vcf\n05:21:02.486 INFO  ValidateVariants - Done initializing engine\n05:21:02.487 INFO  ProgressMeter - Starting traversal\n05:21:02.487 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:02.496 INFO  ProgressMeter -             unmapped              0.0                     1           7500.0\n05:21:02.496 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:02.496 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:02\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=158334976\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "filtered-gt",
+      "args": [],
+      "input_sha256": "e3fc9035876a2f564f7f345eff5030935ef4607390376ddc4672e3150589479e",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:04.001 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:04.203 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.212 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:04.212 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:04.212 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:04.212 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:04.213 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:03\u202fAM SGT\n05:21:04.213 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.213 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.214 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:04.214 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:04.214 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:04.223 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:04.224 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:04.224 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:04.224 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:04.224 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:04.224 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:04.224 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:04.225 INFO  ValidateVariants - Requester pays: disabled\n05:21:04.225 INFO  ValidateVariants - Initializing engine\n05:21:04.553 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/filtered-gt.vcf\n05:21:04.619 INFO  ValidateVariants - Done initializing engine\n05:21:04.621 INFO  ProgressMeter - Starting traversal\n05:21:04.621 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:04.661 INFO  ProgressMeter -             unmapped              0.0                     1           1538.5\n05:21:04.661 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:04.661 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:04\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=133169152\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "filtered-gt-wrong-count",
+      "args": [],
+      "input_sha256": "db1cb5d36d3964d5404eac0bdac06c207d5e478aa0955c87a659d7ffa1013f84",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:21:04.387 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:04.570 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.573 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:04.573 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:04.573 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:04.573 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:04.573 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:04\u202fAM SGT\n05:21:04.574 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.574 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.574 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:04.574 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:04.575 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:04.576 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:04.577 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:04.577 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:04.577 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:04.577 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:04.577 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:04.577 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:04.577 INFO  ValidateVariants - Requester pays: disabled\n05:21:04.578 INFO  ValidateVariants - Initializing engine\n05:21:04.715 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/filtered-gt-wrong-count.vcf\n05:21:04.745 INFO  ValidateVariants - Done initializing engine\n05:21:04.745 INFO  ProgressMeter - Starting traversal\n05:21:04.746 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:04.757 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:04\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=94371840\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/filtered-gt-wrong-count.vcf fails strict validation of type CHR_COUNTS: the Allele Number (AN) tag is incorrect for the record at position chr1:10, 4 vs. 2\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: CHR_COUNTS validation failed at chr1:10: AN differs from unfiltered called chromosome count\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "CHR_COUNTS",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "two-alt",
+      "args": [],
+      "input_sha256": "cc915c312f059b7bc11458570ff9480bcbfad5856a61de970e67d05a27d0338d",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:04.868 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:04.992 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.995 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:04.995 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:04.996 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:04.996 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:04.996 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:04\u202fAM SGT\n05:21:04.996 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.996 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:04.997 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:04.997 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:04.997 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:05.000 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:05.000 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:05.000 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:05.000 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:05.000 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:05.000 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:05.000 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:05.000 INFO  ValidateVariants - Requester pays: disabled\n05:21:05.001 INFO  ValidateVariants - Initializing engine\n05:21:05.092 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/two-alt.vcf\n05:21:05.114 INFO  ValidateVariants - Done initializing engine\n05:21:05.115 INFO  ProgressMeter - Starting traversal\n05:21:05.115 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:05.127 INFO  ProgressMeter -             unmapped              0.0                     1           5454.5\n05:21:05.127 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:05.127 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:05\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=90177536\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "ac-cardinality",
+      "args": [],
+      "input_sha256": "34da9d1d6bb1d4de02cdd9d690020306ce8f52cac8dc6c6a286b7d14cd4308dc",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:21:04.995 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:05.235 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:05.238 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:05.238 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:05.238 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:05.238 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:05.239 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:04\u202fAM SGT\n05:21:05.239 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:05.239 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:05.240 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:05.240 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:05.240 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:05.243 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:05.243 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:05.244 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:05.244 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:05.244 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:05.244 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:05.244 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:05.244 INFO  ValidateVariants - Requester pays: disabled\n05:21:05.245 INFO  ValidateVariants - Initializing engine\n05:21:05.414 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/ac-cardinality.vcf\n05:21:05.441 INFO  ValidateVariants - Done initializing engine\n05:21:05.442 INFO  ProgressMeter - Starting traversal\n05:21:05.443 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:05.455 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:05\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=144703488\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/ac-cardinality.vcf fails strict validation of type CHR_COUNTS: the AC tag has the incorrect number of records at position chr1:10, 1 vs. 2\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: CHR_COUNTS validation failed at chr1:10: AC/AF cardinality differs from ALT count\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "CHR_COUNTS",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "af-cardinality",
+      "args": [],
+      "input_sha256": "19afe769316345ea0a103f6f51f0e494df2c4ea303e56f72ccec38c1a96ccfc2",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:21:06.744 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:07.060 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.069 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:07.069 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:07.069 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:07.070 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:07.074 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:06\u202fAM SGT\n05:21:07.074 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.074 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.076 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:07.076 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:07.076 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:07.083 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:07.083 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:07.083 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:07.083 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:07.084 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:07.084 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:07.084 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:07.084 INFO  ValidateVariants - Requester pays: disabled\n05:21:07.084 INFO  ValidateVariants - Initializing engine\n05:21:07.348 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/af-cardinality.vcf\n05:21:07.393 INFO  ValidateVariants - Done initializing engine\n05:21:07.394 INFO  ProgressMeter - Starting traversal\n05:21:07.394 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:07.420 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:07\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=94371840\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/af-cardinality.vcf fails strict validation of type CHR_COUNTS: the AF tag has the incorrect number of records at position chr1:10, 1 vs. 2\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: CHR_COUNTS validation failed at chr1:10: AC/AF cardinality differs from ALT count\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "CHR_COUNTS",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "insertion",
+      "args": [],
+      "input_sha256": "5ef92f4d1e2e493e28cdb23dd13c6224af989311100bf34cfce5e76d9b65dc51",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:06.910 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:07.058 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.067 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:07.068 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:07.068 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:07.068 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:07.069 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:06\u202fAM SGT\n05:21:07.069 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.069 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.070 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:07.070 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:07.070 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:07.073 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:07.074 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:07.074 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:07.074 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:07.074 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:07.075 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:07.075 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:07.075 INFO  ValidateVariants - Requester pays: disabled\n05:21:07.075 INFO  ValidateVariants - Initializing engine\n05:21:07.262 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/insertion.vcf\n05:21:07.292 INFO  ValidateVariants - Done initializing engine\n05:21:07.293 INFO  ProgressMeter - Starting traversal\n05:21:07.294 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:07.310 INFO  ProgressMeter -             unmapped              0.0                     1           4615.4\n05:21:07.310 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:07.311 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:07\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=117440512\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "deletion",
+      "args": [],
+      "input_sha256": "09760dcd4febf6ef9e12fb3b01491347891cc7b17d7449fd22331a5d1b5e59a2",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:07.064 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:07.260 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.264 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:07.264 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:07.265 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:07.265 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:07.266 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:06\u202fAM SGT\n05:21:07.266 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.266 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.267 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:07.267 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:07.268 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:07.272 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:07.272 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:07.273 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:07.273 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:07.273 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:07.273 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:07.273 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:07.273 INFO  ValidateVariants - Requester pays: disabled\n05:21:07.275 INFO  ValidateVariants - Initializing engine\n05:21:07.408 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/deletion.vcf\n05:21:07.441 INFO  ValidateVariants - Done initializing engine\n05:21:07.442 INFO  ProgressMeter - Starting traversal\n05:21:07.443 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:07.455 INFO  ProgressMeter -             unmapped              0.0                     1           5454.5\n05:21:07.455 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:07.455 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:07\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=94371840\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "ref-only",
+      "args": [],
+      "input_sha256": "5b91a8af9771ac57c88a1dd92efc6a9236f17fcc1f4f8d05f954dee3d5a8ee43",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:07.735 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:07.852 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.855 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:07.855 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:07.855 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:07.855 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:07.856 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:07\u202fAM SGT\n05:21:07.856 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.856 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:07.857 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:07.857 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:07.857 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:07.859 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:07.860 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:07.860 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:07.860 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:07.860 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:07.860 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:07.860 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:07.860 INFO  ValidateVariants - Requester pays: disabled\n05:21:07.861 INFO  ValidateVariants - Initializing engine\n05:21:08.114 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/ref-only.vcf\n05:21:08.144 INFO  ValidateVariants - Done initializing engine\n05:21:08.144 INFO  ProgressMeter - Starting traversal\n05:21:08.145 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:08.158 INFO  ProgressMeter -             unmapped              0.0                     1           5000.0\n05:21:08.159 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:08.159 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:08\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=127926272\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "site-filtered",
+      "args": [],
+      "input_sha256": "418125eb0490af6eec85fd1916bc539d69b2ec853b87a4bfb6285f3dacd09358",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:21:09.430 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:09.628 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.636 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:09.636 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:09.636 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:09.636 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:09.636 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:09\u202fAM SGT\n05:21:09.636 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.636 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.637 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:09.637 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:09.637 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:09.639 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:09.640 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:09.640 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:09.640 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:09.640 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:09.640 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:09.640 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:09.640 INFO  ValidateVariants - Requester pays: disabled\n05:21:09.641 INFO  ValidateVariants - Initializing engine\n05:21:09.777 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/site-filtered.vcf\n05:21:09.800 INFO  ValidateVariants - Done initializing engine\n05:21:09.801 INFO  ProgressMeter - Starting traversal\n05:21:09.801 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:09.811 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:09\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=94371840\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/site-filtered.vcf fails strict validation of type CHR_COUNTS: the Allele Count (AC) tag is incorrect for the record at position chr1:10, 9 vs. 1\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: CHR_COUNTS validation failed at chr1:10: AC differs from unfiltered called ALT count\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "CHR_COUNTS",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "skip-site-filtered",
+      "args": [
+        "--do-not-validate-filtered-records"
+      ],
+      "input_sha256": "418125eb0490af6eec85fd1916bc539d69b2ec853b87a4bfb6285f3dacd09358",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:09.765 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:09.896 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.898 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:09.898 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:09.898 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:09.899 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:09.899 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:09\u202fAM SGT\n05:21:09.899 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.899 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.900 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:09.900 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:09.900 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:09.902 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:09.903 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:09.903 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:09.903 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:09.903 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:09.903 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:09.903 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:09.903 INFO  ValidateVariants - Requester pays: disabled\n05:21:09.903 INFO  ValidateVariants - Initializing engine\n05:21:09.990 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/skip-site-filtered.vcf\n05:21:10.008 INFO  ValidateVariants - Done initializing engine\n05:21:10.009 INFO  ProgressMeter - Starting traversal\n05:21:10.009 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:10.018 INFO  ProgressMeter -             unmapped              0.0                     1           6666.7\n05:21:10.018 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:10.018 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:10\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=94371840\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "exclude-alleles",
+      "args": [
+        "-Xtype",
+        "ALLELES"
+      ],
+      "input_sha256": "64dc37e0756dd45915da8de04f88bfa8db64e3070fa6d0732ab4e7afd8aacbab",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:09.374 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:09.505 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.511 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:09.511 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:09.511 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:09.511 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:09.512 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:09\u202fAM SGT\n05:21:09.512 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.512 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:09.513 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:09.513 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:09.513 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:09.515 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:09.516 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:09.516 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:09.516 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:09.516 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:09.516 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:09.517 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:09.517 INFO  ValidateVariants - Requester pays: disabled\n05:21:09.517 INFO  ValidateVariants - Initializing engine\n05:21:09.677 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/exclude-alleles.vcf\n05:21:09.719 INFO  ValidateVariants - Done initializing engine\n05:21:09.721 INFO  ProgressMeter - Starting traversal\n05:21:09.722 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:09.749 INFO  ProgressMeter -             unmapped              0.0                     1           2307.7\n05:21:09.750 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:09.750 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:09\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=97517568\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "exclude-counts",
+      "args": [
+        "-Xtype",
+        "CHR_COUNTS"
+      ],
+      "input_sha256": "8768ecaaca350199ebc88921bda0d73e1a36cbde7286c2ac9719e169399564e3",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:21:10.157 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:10.376 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:10.378 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:10.379 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:10.379 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:10.379 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:10.379 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:10\u202fAM SGT\n05:21:10.379 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:10.379 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:10.380 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:10.380 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:10.380 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:10.382 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:10.382 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:10.382 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:10.383 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:10.383 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:10.383 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:10.383 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:10.383 INFO  ValidateVariants - Requester pays: disabled\n05:21:10.383 INFO  ValidateVariants - Initializing engine\n05:21:10.481 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/exclude-counts.vcf\n05:21:10.499 INFO  ValidateVariants - Done initializing engine\n05:21:10.500 INFO  ProgressMeter - Starting traversal\n05:21:10.500 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:10.510 INFO  ProgressMeter -             unmapped              0.0                     1           6666.7\n05:21:10.510 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:21:10.510 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:10\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=115343360\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "late-wrong",
+      "args": [],
+      "input_sha256": "db7186e325651a6a80e264d534bbcefca970be620c3365c347d880cf9a509259",
+      "original_exit": 2,
+      "original_stdout": "",
+      "original_stderr": "05:21:11.385 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:21:11.504 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:11.507 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:21:11.507 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:21:11.507 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:21:11.507 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:21:11.508 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:21:11\u202fAM SGT\n05:21:11.508 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:11.508 INFO  ValidateVariants - ------------------------------------------------------------\n05:21:11.509 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:21:11.509 INFO  ValidateVariants - Picard Version: 3.5.0\n05:21:11.509 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:21:11.512 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:21:11.512 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:21:11.513 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:21:11.513 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:21:11.513 INFO  ValidateVariants - Deflater: IntelDeflater\n05:21:11.513 INFO  ValidateVariants - Inflater: IntelInflater\n05:21:11.513 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:21:11.513 INFO  ValidateVariants - Requester pays: disabled\n05:21:11.514 INFO  ValidateVariants - Initializing engine\n05:21:11.621 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/late-wrong.vcf\n05:21:11.636 INFO  ValidateVariants - Done initializing engine\n05:21:11.637 INFO  ProgressMeter - Starting traversal\n05:21:11.637 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:21:11.645 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:21:11\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=116391936\n***********************************************************************\n\nA USER ERROR has occurred: Input /workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-before/late-wrong.vcf fails strict validation of type CHR_COUNTS: the Allele Count (AC) tag is incorrect for the record at position chr1:11, 9 vs. 1\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n",
+      "rust_exit": 2,
+      "rust_stdout": "",
+      "rust_stderr": "ERROR: CHR_COUNTS validation failed at chr1:11: AC differs from unfiltered called ALT count\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": "CHR_COUNTS",
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "site-only",
+      "args": [],
+      "input_sha256": "f1ffee4cb7ce14f9d293932159dbc866e9020bf0d801c10850785f6fd7ed855e",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:23:12.567 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:23:12.703 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.706 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:23:12.706 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:23:12.706 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:23:12.706 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:23:12.707 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:23:12\u202fAM SGT\n05:23:12.707 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.707 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.708 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:23:12.708 INFO  ValidateVariants - Picard Version: 3.5.0\n05:23:12.708 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:23:12.711 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:23:12.711 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:23:12.711 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:23:12.712 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:23:12.712 INFO  ValidateVariants - Deflater: IntelDeflater\n05:23:12.712 INFO  ValidateVariants - Inflater: IntelInflater\n05:23:12.712 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:23:12.712 INFO  ValidateVariants - Requester pays: disabled\n05:23:12.713 INFO  ValidateVariants - Initializing engine\n05:23:12.926 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-first/site-only.vcf\n05:23:12.945 INFO  ValidateVariants - Done initializing engine\n05:23:12.946 INFO  ProgressMeter - Starting traversal\n05:23:12.946 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:23:12.952 INFO  ProgressMeter -             unmapped              0.0                     1          12000.0\n05:23:12.952 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:23:12.952 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:23:12\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=121634816\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "header-only",
+      "args": [],
+      "input_sha256": "8de1031a17befec804259bedcfbe303bced464d554d10767c5e2f380f269da4c",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:23:12.531 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:23:12.721 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.725 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:23:12.725 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:23:12.726 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:23:12.726 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:23:12.727 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:23:12\u202fAM SGT\n05:23:12.727 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.727 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.730 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:23:12.730 INFO  ValidateVariants - Picard Version: 3.5.0\n05:23:12.730 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:23:12.740 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:23:12.740 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:23:12.741 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:23:12.741 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:23:12.741 INFO  ValidateVariants - Deflater: IntelDeflater\n05:23:12.741 INFO  ValidateVariants - Inflater: IntelInflater\n05:23:12.742 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:23:12.742 INFO  ValidateVariants - Requester pays: disabled\n05:23:12.743 INFO  ValidateVariants - Initializing engine\n05:23:12.996 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-first/header-only.vcf\n05:23:13.014 INFO  ValidateVariants - Done initializing engine\n05:23:13.015 INFO  ProgressMeter - Starting traversal\n05:23:13.015 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:23:13.018 INFO  ProgressMeter -             unmapped              0.0                     0              0.0\n05:23:13.019 INFO  ProgressMeter - Traversal complete. Processed 0 total variants in 0.0 minutes.\n05:23:13.019 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:23:13\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=137363456\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    },
+    {
+      "case": "annotated",
+      "args": [],
+      "input_sha256": "835d775f997fb93d100578f54d182d30f33dc8d4466a9e14039b367c5d0efc66",
+      "original_exit": 0,
+      "original_stdout": "",
+      "original_stderr": "05:23:12.590 INFO  NativeLibraryLoader - Loading libgkl_compression.so from jar:file:/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar!/com/intel/gkl/native/libgkl_compression.so\n05:23:12.760 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.764 INFO  ValidateVariants - The Genome Analysis Toolkit (GATK) v4.7.0.0\n05:23:12.764 INFO  ValidateVariants - For support and documentation go to https://software.broadinstitute.org/gatk/\n05:23:12.764 INFO  ValidateVariants - Executing as agent@616a2f6129f7 on Linux v6.18.57 amd64\n05:23:12.764 INFO  ValidateVariants - Java runtime: OpenJDK 64-Bit Server VM v21.0.13+9-1-deb13u2-Debian\n05:23:12.765 INFO  ValidateVariants - Start Date/Time: November 25, 2026, 5:23:12\u202fAM SGT\n05:23:12.765 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.765 INFO  ValidateVariants - ------------------------------------------------------------\n05:23:12.766 INFO  ValidateVariants - HTSJDK Version: 5.0.0\n05:23:12.766 INFO  ValidateVariants - Picard Version: 3.5.0\n05:23:12.766 INFO  ValidateVariants - Built for Spark Version: 3.5.0\n05:23:12.770 INFO  ValidateVariants - HTSJDK Defaults.COMPRESSION_LEVEL : 2\n05:23:12.770 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_READ_FOR_SAMTOOLS : false\n05:23:12.770 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_SAMTOOLS : true\n05:23:12.770 INFO  ValidateVariants - HTSJDK Defaults.USE_ASYNC_IO_WRITE_FOR_TRIBBLE : false\n05:23:12.771 INFO  ValidateVariants - Deflater: IntelDeflater\n05:23:12.771 INFO  ValidateVariants - Inflater: IntelInflater\n05:23:12.771 INFO  ValidateVariants - GCS max retries/reopens: 20\n05:23:12.771 INFO  ValidateVariants - Requester pays: disabled\n05:23:12.771 INFO  ValidateVariants - Initializing engine\n05:23:12.948 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/validate-first/annotated.vcf\n05:23:12.972 INFO  ValidateVariants - Done initializing engine\n05:23:12.972 INFO  ProgressMeter - Starting traversal\n05:23:12.973 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n05:23:12.986 INFO  ProgressMeter -             unmapped              0.0                     1           4615.4\n05:23:12.987 INFO  ProgressMeter - Traversal complete. Processed 1 total variants in 0.0 minutes.\n05:23:12.987 INFO  ValidateVariants - Shutting down engine\n[November 25, 2026, 5:23:12\u202fAM SGT] org.broadinstitute.hellbender.tools.walkers.variantutils.ValidateVariants done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=112197632\n",
+      "rust_exit": 0,
+      "rust_stdout": "",
+      "rust_stderr": "Validated ALLELES/CHR_COUNTS only; REF and IDS excluded; no files written\n",
+      "exit_match": true,
+      "stdout_match": true,
+      "category": null,
+      "category_match": true,
+      "input_unchanged": true
+    }
+  ],
+  "compressed": [
+    {
+      "case": "valid",
+      "exit": 0,
+      "stdout_empty": true,
+      "unchanged": true
+    },
+    {
+      "case": "wrong-ac",
+      "exit": 2,
+      "stdout_empty": true,
+      "unchanged": true
+    },
+    {
+      "case": "partial",
+      "exit": 0,
+      "stdout_empty": true,
+      "unchanged": true
+    },
+    {
+      "case": "two-alt",
+      "exit": 0,
+      "stdout_empty": true,
+      "unchanged": true
+    }
+  ],
+  "pipeline": {
+    "rust_select_index_validate": true,
+    "original_validates_same_product": true,
+    "decoded_output": "##fileformat=VCFv4.2\n##contig=<ID=chr1,length=1000>\n##FILTER=<ID=LowQ,Description=\"filter\">\n##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">\n##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">\n##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\nchr1\t10\tx\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1\n"
+  },
+  "guards": [
+    {
+      "case": "no-exclusions",
+      "exit": 1
+    },
+    {
+      "case": "only-ref",
+      "exit": 1
+    },
+    {
+      "case": "all",
+      "exit": 1
+    },
+    {
+      "case": "nothing-enabled",
+      "exit": 1
+    },
+    {
+      "case": "reference",
+      "exit": 1
+    },
+    {
+      "case": "dbsnp",
+      "exit": 1
+    },
+    {
+      "case": "gvcf",
+      "exit": 1
+    },
+    {
+      "case": "intervals",
+      "exit": 1
+    },
+    {
+      "case": "warn",
+      "exit": 1
+    },
+    {
+      "case": "output-option-refused",
+      "exit": 1
+    },
+    {
+      "case": "symbolic",
+      "exit": 2
+    },
+    {
+      "case": "star",
+      "exit": 2
+    },
+    {
+      "case": "three-alt",
+      "exit": 2
+    },
+    {
+      "case": "haploid",
+      "exit": 2
+    },
+    {
+      "case": "bad-gt",
+      "exit": 3
+    },
+    {
+      "case": "bad-ft",
+      "exit": 2
+    },
+    {
+      "case": "missing-index",
+      "exit": 2
+    },
+    {
+      "case": "bad-index",
+      "exit": 3
+    },
+    {
+      "case": "late-crc",
+      "exit": 3
+    }
+  ]
+}

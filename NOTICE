@@ -286,3 +286,10 @@ SelectVariants compressed sample-subset workflow (2026-11-24): reuses existing n
 SelectVariants interval unions (2026-11-24): reuse native interval/VCF components, independently checked against pinned GATK 4.7.0.0 on synthetic VCF. Existing GATK Apache-2.0 and HTSJDK MIT notices apply; no new dependency or copied fixtures. See docs/SELECT-INTERVALS.md.
 
 SelectVariants BED/interval_list exclusion and interval-mode INFO definitions (2026-11-24): shared native parsers and definitions independently verified using synthetic data against pinned GATK 4.7.0.0. Existing Apache-2.0/HTSJDK MIT provenance applies; no new dependency or copied upstream fixture. See docs/SELECT-INTERVAL-FILES.md.
+
+ValidateVariants local validation (2026-11-24): behavior independently checked against
+GATK 4.7.0.0 ValidateVariants (Apache-2.0) and its bundled HTSJDK
+VariantContext validateAlternateAlleles/validateChromosomeCounts (MIT).
+Rust implementation and synthetic audit fixtures are newly written; no Java code,
+reference data or third-party fixtures are copied. Existing upstream license
+texts remain applicable; no dependency was added.

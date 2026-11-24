@@ -1,7 +1,7 @@
 # Compatibility contract — verified partial commands and components
 
 Baseline: GATK 4.7.0.0, commit `0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8`.
-Official runtime inventory: 308 commands including bundled Picard, recorded in tool-inventory.json. CountVariants, VariantsToTable, MakeVcfSampleNameMap, GetSampleName, CountReads, FastaReferenceMaker, Pileup, SelectVariants, VariantFiltration, GatherVcfs and IndexFeatureFile have partial implementations. This inventory is the public runtime help surface, not a claim to enumerate hidden tools, library APIs, workflows or all parameter combinations. Milestone 71 reconciled stale inventory statuses to these 11 partial commands; see TOOL-INVENTORY.md. Diagnostic examples and reusable libraries do not count as upstream command implementations, and help-command counts are not an overall completion percentage.
+Official runtime inventory: 308 commands including bundled Picard, recorded in tool-inventory.json. CountVariants, VariantsToTable, MakeVcfSampleNameMap, GetSampleName, CountReads, FastaReferenceMaker, Pileup, SelectVariants, VariantFiltration, GatherVcfs IndexFeatureFile and ValidateVariants have partial implementations. This inventory is the public runtime help surface, not a claim to enumerate hidden tools, library APIs, workflows or all parameter combinations. Milestone 71 reconciled stale inventory statuses to these 11 partial commands; see TOOL-INVENTORY.md. Diagnostic examples and reusable libraries do not count as upstream command implementations, and help-command counts are not an overall completion percentage.
 
 | Surface | Implemented | Remaining |
 |---|---|---|
@@ -18,6 +18,7 @@ Official runtime inventory: 308 commands including bundled Picard, recorded in t
 | Pileup | Single-sample BAM, optional verified reference, sequential or native BAI/CSI interval-union traversal, CIGAR projection, default plus explicit quality/length filters and adapter masking, per-position base/quality output | Multiple samples, interval exclusion/padding/intersection, metadata/verbose/insert columns, arbitrary filters/downsampling, unbounded traversal |
 | VariantFiltration | Scalar hard-filter predicates on eight named numeric fields; repeated paired expressions/names; existing FILTER union; plain/indexed BGZF input; atomic plain/BGZF VCF output | Full JEXL, genotype filters, mask/clustering, output indexing, general field/schema coercion and canonical VCF rewriting |
 | GatherVcfs | Ordered same-sample plain/BGZF VCF/gVCF shard concatenation, optional validated TBI, matching dictionaries/headers, atomic plain/BGZF output | Reordering, list files, block-copy mode, index generation, general header reconciliation, joint genotyping |
+| ValidateVariants | Explicit REF/IDS exclusions; bounded local ALLELES and CHR_COUNTS on plain or TBI-indexed BGZF, optional filtered-site skip | Reference/dbSNP, gVCF, intervals, warn mode, full schema/numeric validation; see VALIDATE-VARIANTS.md |
 | Other tools | Explicit unsupported error | All other public commands, Picard, Spark, CNV, variant calling |
 
 No numerical variant calling is implemented. This is not a drop-in GATK replacement. Syntactic acceptance is deliberately narrower; ALT/INFO/genotype fields are not fully semantically validated. Do not treat CountVariants as ValidateVariants.
