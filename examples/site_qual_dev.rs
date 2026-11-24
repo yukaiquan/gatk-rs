@@ -20,12 +20,20 @@ fn evidence(s: &str) -> Result<model::Evidence, String> {
     Ok(model::Evidence::Present { depth, pl })
 }
 fn run() -> Result<(), String> {
-    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    let mut args = std::env::args().skip(1).collect::<Vec<_>>();
+    let mle = args.first().is_some_and(|x| x == "--mle");
+    if mle {
+        args.remove(0);
+    }
     let [a, b] = args.as_slice() else {
-        return Err("usage: site_qual_dev SAMPLE_A SAMPLE_B".into());
+        return Err("usage: site_qual_dev [--mle] SAMPLE_A SAMPLE_B".into());
     };
     let p = model::calculate(&[evidence(a)?, evidence(b)?])?;
-    println!("{:.12}\t{:.12}\t{}", p.qual, p.snp_qual, p.iterations);
+    if mle {
+        println!("{}", p.mle_snp_count);
+    } else {
+        println!("{:.12}\t{:.12}\t{}", p.qual, p.snp_qual, p.iterations);
+    }
     Ok(())
 }
 fn main() {

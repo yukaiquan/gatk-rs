@@ -11,6 +11,8 @@ pub struct Posterior {
     pub qual: f64,
     pub snp_qual: f64,
     pub iterations: usize,
+    /// Rounded converged expected SNP copies, not the projected GT count.
+    pub mle_snp_count: u32,
 }
 const GENOTYPES: [(usize, usize); 6] = [(0, 0), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2)];
 fn sum_log(xs: &[f64]) -> f64 {
@@ -82,6 +84,7 @@ pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
                 qual: -10.0 * no_variant,
                 snp_qual: -10.0 * no_snp,
                 iterations,
+                mle_snp_count: counts[1].round() as u32,
             });
         }
     }
@@ -90,6 +93,24 @@ pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mle_is_not_the_projected_genotype_count() {
+        for (rr, expected) in [(5, 1), (8, 2)] {
+            let p = calculate(&[
+                Evidence::Present {
+                    depth: 12,
+                    pl: [80, 0, 80, 90, 100, 120],
+                },
+                Evidence::Present {
+                    depth: 12,
+                    pl: [rr, 0, 80, 90, 100, 120],
+                },
+            ])
+            .unwrap();
+            assert_eq!(p.mle_snp_count, expected);
+        }
+    }
+
     #[test]
     fn evidence_states_and_bounds() {
         let a = Evidence::Present {

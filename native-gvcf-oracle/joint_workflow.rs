@@ -148,7 +148,18 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
             .find_map(|x| x.strip_prefix("RAW_MQandDP="))
             .ok_or("missing raw MQ")?;
         let mq = depth_annotations::mq(raw_mq)?;
-        annotations.push_str(&format!(";MQ={mq};QD={qd}"));
+        // Native profile has two called diploid genotypes; no missing-AN extrapolation.
+        if an != 4 {
+            return Err("native MLEAF requires four called alleles".into());
+        }
+        let mleac = q.mle_snp_count;
+        let frequency = (f64::from(mleac) / f64::from(an)).min(1.0);
+        let mleaf = if frequency == 0.0 || frequency == 1.0 {
+            format!("{frequency:.2}")
+        } else {
+            format!("{frequency:.3}")
+        };
+        annotations.push_str(&format!(";MQ={mq};QD={qd};MLEAC={mleac};MLEAF={mleaf}"));
     }
     let contig = merged
         .lines()
@@ -161,7 +172,10 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
         output = output.replace("gatk-rust-bounded-joint-dev", "gatk-rust-native-joint-dev");
         output.push_str("##INFO=<ID=FS,Number=1,Type=Float,Description=\"Phred-scaled two-sided Fisher strand test\">\n##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">\n");
         output.push_str("##INFO=<ID=MQ,Number=1,Type=Float,Description=\"Root mean square mapping quality from raw moments\">\n##INFO=<ID=QD,Number=1,Type=Float,Description=\"Variant confidence normalized by variant-sample depth\">\n");
-        output.push_str("##gatk_rust_omitted_INFO=AF,BaseQRankSum,ExcessHet,MLEAC,MLEAF,MQRankSum,ReadPosRankSum\n");
+        output.push_str("##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"Rounded effective allele count from the AF model\">\n##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Model allele count divided by called allele count\">\n");
+        output.push_str(
+            "##gatk_rust_omitted_INFO=AF,BaseQRankSum,ExcessHet,MQRankSum,ReadPosRankSum\n",
+        );
     }
     for line in merged.lines().filter(|l| {
         l.starts_with("##FORMAT=")

@@ -14,7 +14,7 @@ All [native merge restrictions](MERGE.md) still apply: default pinned producer s
 
 GQ is `min(second retained normalized PL,99)` for this explicit native mode; PL itself is unchanged. The old standalone projection mode still rejects its previously unsupported GQ>99 likelihood boundary. Reference-block AD is inferred only under the existing reference-shaped likelihood rule; reference SB is never invented.
 
-Output base columns and all GT/AD/DP/GQ/PL sample fields are checked exactly against original GenotypeGVCFs. INFO now contains AC, AN, DP, FS, SOR, MQ and ordinary-branch QD; see [the new annotation milestone](DEPTH-ANNOTATIONS.md). **This is not complete-row parity.** AF, BaseQRankSum, ExcessHet, MLEAC, MLEAF, MQRankSum and ReadPosRankSum are explicitly omitted and named in the output header; original values are recorded alongside the comparison evidence. No input rank-sum annotation is blindly represented as a freshly calculated output annotation. QD >=35, including its shared RNG behavior, remains unimplemented and is explicitly rejected. Ordinary QD and raw-statistic MQ are now measured; no QD value is fabricated.
+Output base columns and all GT/AD/DP/GQ/PL sample fields are checked exactly against original GenotypeGVCFs. INFO now contains AC, AN, DP, FS, SOR, MQ, ordinary-branch QD and model-derived MLEAC/MLEAF; see [the new annotation milestone](DEPTH-ANNOTATIONS.md). **This is not complete-row parity.** AF, BaseQRankSum, ExcessHet, MQRankSum and ReadPosRankSum are explicitly omitted and named in the output header; original values are recorded alongside the comparison evidence. No input rank-sum annotation is blindly represented as a freshly calculated output annotation. QD >=35, including its shared RNG behavior, remains unimplemented and is explicitly rejected. Ordinary QD and raw-statistic MQ are now measured; no QD value is fabricated.
 
 FS is the two-sided hypergeometric test with the pinned log-probability inclusion rule and Phred conversion; SOR uses four ordered SB counts and pseudocounts. Because this narrow path has one contributor and total>2, it contributes to both annotations. Total<=200 avoids the original large-table rescaling branch; larger tables are refused, not approximated.
 
@@ -53,3 +53,5 @@ New Rust workflow glue, bounded math implementation and synthetic tests were aut
 - [StrandBiasTest](https://github.com/broadinstitute/gatk/blob/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/annotator/StrandBiasTest.java)
 
 GQ encoding research uses HTSJDK5.0.0's writer accessor, whose retained MIT notice and original probe are linked in MERGE.md. No Java implementation is linked into the runtime.
+
+Current MLE milestone: [MLE.md](MLE.md) distinguishes model-count counterexamples from the unchanged single-contributor native command profile. Earlier evidence above retains its dated coverage.

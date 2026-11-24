@@ -1,3 +1,9 @@
+# Native joint MLE annotation milestone — 2026-11-24
+
+MLEAC/MLEAF now come from the shared converged AF model and called-allele denominator, not GT-derived AC/AF. Original counterexamples reproduce unchanged AC with MLEAC1→2 at B PL5→6; this is diagnostic coverage because the native merger still refuses two SNP contributors. Five supported native producer pairs match all emitted fields. Five INFO annotations remain omitted, including ExcessHet and RankSum; no main CLI or input-profile expansion.
+
+[Contract, scope and reproduction](../native-gvcf-oracle/MLE.md), [model evidence](../native-gvcf-oracle/mle-verification.json), [native command evidence](../native-gvcf-oracle/mle-native-verification.json). Historical snapshots below retain their original scope.
+
 # Native joint QD/MQ milestone — 2026-11-24
 
 The bounded two-sample single-SNP developer entry now emits verified ordinary QD and raw-statistic MQ. Raw QD >=35 explicitly refuses without output; a sub-threshold value formatted as35.00 remains valid. Decimal half-up formatting fixes measured Java/Rust boundary differences. Seven INFO annotations remain omitted; no general joint caller or main CLI release.

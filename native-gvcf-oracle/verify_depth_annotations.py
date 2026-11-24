@@ -48,7 +48,7 @@ def compare(d,producer=False,refuse=False):
   assert r.returncode==0,(d,r.stderr);actual=parse(d/'rust.vcf')
   assert actual['base']==gold['base'] and actual['samples']==gold['samples'] and actual['format']==gold['format'],(d,actual,gold)
   assert actual['info']=={k:gold['info'][k] for k in actual['info']},(d,actual,gold)
-  assert set(actual['info'])=={'AC','AN','DP','FS','SOR','MQ','QD'}
+  assert set(actual['info'])=={'AC','AN','DP','FS','SOR','MQ','QD','MLEAC','MLEAF'}
   ok([PY,'-c','import pysam,sys;assert len(list(pysam.VariantFile(sys.argv[1])))==1',d/'rust.vcf'])
  for n,h in hashes.items():assert hashlib.sha256((d/n).read_bytes()).hexdigest()==h
  reports.append(dict(case=d.name,unmodified_producer=producer,input_hashes=hashes,original=gold,rust=actual,refused=refuse,error=r.stderr.strip()))
