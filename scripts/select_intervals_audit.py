@@ -30,14 +30,12 @@ def job(job):
   else:checked(run(engine,['SelectVariants','-V',str(source),'-O',str(out),*flags,*args]))
   outs.append(read(out))
  assert outs[0][1]==outs[1][1],(key,outs)
- if label=='subset':assert outs[0][0]==outs[1][0],(key,outs)
- else:
-  extra=set(outs[0][0])-set(outs[1][0]);assert len(extra)==4 and all(any(x.startswith('##INFO=<ID='+k+',') for k in ['AC','AF','AN','DP']) for x in extra) and not set(outs[1][0])-set(outs[0][0])
+ assert outs[0][0]==outs[1][0],(key,outs)
  if ext.endswith('gz'):
   out=O/(key+'.rust'+ext);checked(run('rust',['IndexFeatureFile','-I',str(out)]));count=O/(key+'.count');checked(run('java',['CountVariants','-V',str(out),'-O',str(count)]));assert int(count.read_text())==len(outs[1][1])-1
  return dict(case=key,args=args,original_header=outs[0][0],rust_header=outs[1][0],rows=outs[1][1],data_match=True,header_match=outs[0][0]==outs[1][0],reindexed_original_readback=ext.endswith('gz'))
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:cases=list(pool.map(job,[(label,ext,name,regions) for label,ext in inputs for name,regions in profiles]))
-report=dict(jar_sha256=sha,cases=cases);(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS',len(cases),'complete data comparisons;',sum(c['header_match'] for c in cases),'matching headers, remaining explicit original-added header definitions',flush=True)
+report=dict(jar_sha256=sha,cases=cases);(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS',len(cases),'complete data comparisons;',sum(c['header_match'] for c in cases),'matching headers',flush=True)
 guards=[]
 def snapshot():return {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in O.iterdir() if p.is_file()}
 def reject(name,source,args,oracle=False):

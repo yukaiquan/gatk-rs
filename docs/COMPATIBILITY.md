@@ -789,3 +789,7 @@ Indexed standard BGZF input and plain/BGZF output now work for the existing samp
 ## SelectVariants interval union (2026-11-24)
 
 Repeated `-L`/`--intervals` literal contigs or closed ranges now work with plain/BGZF input and existing sample transformations. Full scan; structurally validated TBI or supported plain IDX required, not arbitrary stale-index detection. 40 exact data comparisons, 20 matching sample-subset headers, 20 explicit site-header differences, 25 guards. [Exact bounds and evidence](SELECT-INTERVALS.md). Interval files, padding, exclusion/intersection remain unsupported.
+
+## SelectVariants interval files/exclusions (2026-11-24)
+
+Local BED3–6 and bounded interval_list work with -L/-XL coordinate subtraction, including exclusion-only and existing sample/BGZF paths. Standard interval-mode AC/AF/AN/DP metadata now matches original tested definitions. 60 new plus 40 previous full-header/data comparisons pass. [Exact scope and provenance](SELECT-INTERVAL-FILES.md). Padding/intersection, arbitrary schema and random access remain unsupported; index identity is not certified.

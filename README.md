@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants now supports local BED/interval_list inclusions and exclusions, with corrected interval-mode standard INFO headers: [commands, coordinate rules and limits](docs/SELECT-INTERVAL-FILES.md).
+
 SelectVariants now supports repeated literal `-L` interval unions with sample selection and BGZF I/O: [commands, full-scan limits and exact header differences](docs/SELECT-INTERVALS.md).
 
 SelectVariants sample subsets now support indexed BGZF input and BGZF output, with a native index → select → index/count workflow: [commands, exact scope and index limitations](docs/SELECT-SUBSET-BGZF.md).

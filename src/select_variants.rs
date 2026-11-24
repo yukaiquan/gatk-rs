@@ -16,6 +16,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut ignore_non_ref = None;
     let mut selected_samples = HashSet::new();
     let mut regions = Vec::new();
+    let mut exclusions = Vec::new();
     let (mut keep_ac, mut keep_dp) = (None, None);
     let mut remove_unused = None;
     let mut filtered_nocall = None;
@@ -48,6 +49,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--sample-name"
                 | "-L"
                 | "--intervals"
+                | "-XL"
+                | "--exclude-intervals"
                 | "--keep-original-ac"
                 | "--keep-original-dp"
                 | "--remove-unused-alternates"
@@ -85,7 +88,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             value.as_str()
         };
         match key {
-            "-L" | "--intervals" => regions.push(crate::interval::Interval::parse(value)?),
+            "-L" | "--intervals" => regions.extend(crate::interval::from_argument(value)?),
+            "-XL" | "--exclude-intervals" => {
+                exclusions.extend(crate::interval::from_argument(value)?)
+            }
             "-sn" | "--sample-name" => {
                 selected_samples.insert(value.to_owned());
             }
@@ -212,7 +218,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "sample subset input must end in .vcf or .vcf.gz",
         ));
     }
-    let region = (!regions.is_empty()).then(|| crate::interval::IntervalSet::new(regions));
+    let region = (!regions.is_empty() || !exclusions.is_empty())
+        .then(|| crate::interval::IntervalSet::new(regions).with_exclusions(exclusions, 0));
     let mut dictionary = std::collections::HashMap::new();
     let mut effective_region = None;
     let mut prepared = crate::vcf_input::prepare(&input, region.is_some(), false)?;
@@ -229,6 +236,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 if region.is_some() && line.starts_with("##contig=") {
                     crate::interval::add_contig(line, &mut dictionary)?;
                 }
+                if region.is_some()
+                    && subset.is_none()
+                    && crate::select_subset::count_header_fields()
+                        .iter()
+                        .any(|(key, _, _, _)| line.starts_with(&format!("##INFO=<ID={key},")))
+                {
+                    return Ok(());
+                }
                 if let Some(subset) = subset.as_mut()
                     && !subset.metadata(line)?
                 {
@@ -244,6 +259,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 if let Some(subset) = subset.as_mut() {
                     result.push_str(&subset.header(cols)?);
                 } else {
+                    if region.is_some() {
+                        for (key, number, ty, description) in
+                            crate::select_subset::count_header_fields()
+                        {
+                            result.push_str(&format!("##INFO=<ID={key},Number={number},Type={ty},Description=\"{description}\">\n"));
+                        }
+                    }
                     crate::vcf_output::samples(cols)?;
                     result.push_str(
                         &cols[..if sites_only.unwrap_or(false) {

@@ -1,0 +1,68 @@
+{
+  "regressions": {
+    "combo": {
+      "cases": 72,
+      "guards": 34,
+      "all_cases_match": true
+    },
+    "remove": {
+      "cases": 30,
+      "guards": 16,
+      "all_cases_match": true
+    },
+    "ft": {
+      "cases": 27,
+      "guards": 20,
+      "all_cases_match": true
+    },
+    "multi": {
+      "cases": 26,
+      "guards": 36,
+      "all_cases_match": true
+    },
+    "nocall": {
+      "cases": 32,
+      "guards": 30,
+      "all_cases_match": true
+    },
+    "cohort": {
+      "cases": 17,
+      "guards": 20,
+      "all_cases_match": true
+    },
+    "format": {
+      "cases": 26,
+      "guards": 36,
+      "all_cases_match": true
+    },
+    "gt": {
+      "cases": 43,
+      "guards": 35,
+      "all_cases_match": true
+    },
+    "nonref": {
+      "cases": 32,
+      "guards": 9,
+      "all_cases_match": true
+    },
+    "indel": {
+      "cases": 18,
+      "guards": 12,
+      "all_cases_match": true
+    }
+  },
+  "literal_intervals": {
+    "cases": 40,
+    "rows": 82,
+    "all_headers_match": true,
+    "guards": 25
+  },
+  "rust_passed": 487,
+  "rust_ignored": 6,
+  "clippy": "passed",
+  "fmt": "passed",
+  "bgzf_pipeline_cases": 17,
+  "bgzf_pipeline_guards": 21,
+  "synthetic_sample_edges": 13,
+  "selection_safety": 20
+}

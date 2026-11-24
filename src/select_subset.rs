@@ -124,32 +124,7 @@ impl Subset {
             ));
         }
         let mut s = String::new();
-        for (key, number, ty, description) in [
-            (
-                "AC",
-                "A",
-                "Integer",
-                "Allele count in genotypes, for each ALT allele, in the same order as listed",
-            ),
-            (
-                "AF",
-                "A",
-                "Float",
-                "Allele Frequency, for each ALT allele, in the same order as listed",
-            ),
-            (
-                "AN",
-                "1",
-                "Integer",
-                "Total number of alleles in called genotypes",
-            ),
-            (
-                "DP",
-                "1",
-                "Integer",
-                "Approximate read depth; some reads may have been filtered",
-            ),
-        ] {
+        for (key, number, ty, description) in count_header_fields() {
             s.push_str(&format!(
                 "##INFO=<ID={key},Number={number},Type={ty},Description=\"{description}\">\n"
             ));
@@ -527,4 +502,34 @@ fn integer(s: &str) -> Result<i32, Failure> {
         ));
     }
     Ok(n)
+}
+
+/// Pinned standard INFO declarations shared by subset and interval-only writers.
+pub fn count_header_fields() -> [(&'static str, &'static str, &'static str, &'static str); 4] {
+    [
+        (
+            "AC",
+            "A",
+            "Integer",
+            "Allele count in genotypes, for each ALT allele, in the same order as listed",
+        ),
+        (
+            "AF",
+            "A",
+            "Float",
+            "Allele Frequency, for each ALT allele, in the same order as listed",
+        ),
+        (
+            "AN",
+            "1",
+            "Integer",
+            "Total number of alleles in called genotypes",
+        ),
+        (
+            "DP",
+            "1",
+            "Integer",
+            "Approximate read depth; some reads may have been filtered",
+        ),
+    ]
 }

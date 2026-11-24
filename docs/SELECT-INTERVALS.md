@@ -1,5 +1,7 @@
 # SelectVariants literal interval union
 
+Update: [BED/interval_list and exclusions](SELECT-INTERVAL-FILES.md) are now verified, and the tested interval-mode four-definition header difference below is fixed. Historical results remain for traceability; current literal evidence matches all 40 headers.
+
 From private main `0e37d05`, repeated `-L` / `--intervals` accept a contig or `contig:start-end` with positive, one-based inclusive coordinates. Requests form a union. The formal command applies it to existing site filtering and sample/FT/no-call/ALT-removal paths, with plain or BGZF output.
 
 ```sh

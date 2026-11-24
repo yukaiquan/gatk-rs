@@ -1,0 +1,2757 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "subset-plain-bed",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t10\tr2\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t10\tr3\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-bed6",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include6.bed"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t10\tr2\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t10\tr3\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-list",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t10\tr2\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t10\tr3\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-bed-subtract",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-list-subtract",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "--intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list",
+        "--exclude-intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.interval_list"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-exclude-only",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t1\tr0\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t9\tr1\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t99\tr7\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t100\tr8\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t1\tr9\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t9\tr10\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t10\tr11\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t10\tr12\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t11\tr13\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t20\tr14\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t30\tr15\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t99\tr16\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t100\tr17\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-mixed-union",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-L",
+        "chr2:10-10",
+        "-XL",
+        "chr1:11-11"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t10\tr2\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t10\tr3\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t10\tr11\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t10\tr12\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-cut-del",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "chr1:10-12",
+        "-XL",
+        "chr1:10-10"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-remove-del",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "chr1:1-30",
+        "-XL",
+        "chr1:10-12"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t1\tr0\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t9\tr1\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-plain-cut-block",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "chr1:20-30",
+        "-XL",
+        "chr1:20-29"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "subset-gz-bed",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t10\tr2\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t10\tr3\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-bed6",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include6.bed"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t10\tr2\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t10\tr3\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-list",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t10\tr2\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t10\tr3\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-bed-subtract",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-list-subtract",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "--intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list",
+        "--exclude-intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.interval_list"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-exclude-only",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t1\tr0\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t9\tr1\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t99\tr7\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t100\tr8\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t1\tr9\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t9\tr10\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t10\tr11\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t10\tr12\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t11\tr13\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t20\tr14\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t30\tr15\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t99\tr16\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t100\tr17\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-mixed-union",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-L",
+        "chr2:10-10",
+        "-XL",
+        "chr1:11-11"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t10\tr2\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t10\tr3\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t10\tr11\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr2\t10\tr12\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-cut-del",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "chr1:10-12",
+        "-XL",
+        "chr1:10-10"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t11\tr4\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-remove-del",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "chr1:1-30",
+        "-XL",
+        "chr1:10-12"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t1\tr0\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t9\tr1\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t20\tr5\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "subset-gz-cut-block",
+      "args": [
+        "-sn",
+        "A",
+        "-sn",
+        "B",
+        "--set-filtered-gt-to-nocall",
+        "--remove-unused-alternates",
+        "-L",
+        "chr1:20-30",
+        "-XL",
+        "chr1:20-29"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"AD\">",
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+        "##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"GQ\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"PL\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB",
+        "chr1\t30\tr6\tA\tC,G\t30\tPASS\tAC=0,1;AF=0.00,0.500;AN=2;DP=5\tGT:AD:DP:FT:GQ:PL\t./.:3,5,7:17:LowGQ:73:60,40,20,30,10,0\t0/2:3,5,7:5:PASS:40:60,40,20,30,10,0"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-plain-bed",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-bed6",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include6.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-list",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-bed-subtract",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-list-subtract",
+      "args": [
+        "--intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list",
+        "--exclude-intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.interval_list"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-exclude-only",
+      "args": [
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t1\ts0\tA\tC\t30\tPASS\t.",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30",
+        "chr1\t100\tlast\tA\tG\t30\tPASS\t.",
+        "chr2\t10\tother\tA\tG\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-mixed-union",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-L",
+        "chr2:10-10",
+        "-XL",
+        "chr1:11-11"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30",
+        "chr2\t10\tother\tA\tG\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-cut-del",
+      "args": [
+        "-L",
+        "chr1:10-12",
+        "-XL",
+        "chr1:10-10"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-remove-del",
+      "args": [
+        "-L",
+        "chr1:1-30",
+        "-XL",
+        "chr1:10-12"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t1\ts0\tA\tC\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-plain-cut-block",
+      "args": [
+        "-L",
+        "chr1:20-30",
+        "-XL",
+        "chr1:20-29"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "sites-gz-bed",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-bed6",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include6.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-list",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-bed-subtract",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-list-subtract",
+      "args": [
+        "--intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list",
+        "--exclude-intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.interval_list"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-exclude-only",
+      "args": [
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t1\ts0\tA\tC\t30\tPASS\t.",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30",
+        "chr1\t100\tlast\tA\tG\t30\tPASS\t.",
+        "chr2\t10\tother\tA\tG\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-mixed-union",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-L",
+        "chr2:10-10",
+        "-XL",
+        "chr1:11-11"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30",
+        "chr2\t10\tother\tA\tG\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-cut-del",
+      "args": [
+        "-L",
+        "chr1:10-12",
+        "-XL",
+        "chr1:10-10"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-remove-del",
+      "args": [
+        "-L",
+        "chr1:1-30",
+        "-XL",
+        "chr1:10-12"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t1\ts0\tA\tC\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "sites-gz-cut-block",
+      "args": [
+        "-L",
+        "chr1:20-30",
+        "-XL",
+        "chr1:20-29"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-plain-bed",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-bed6",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include6.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-list",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-bed-subtract",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-list-subtract",
+      "args": [
+        "--intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list",
+        "--exclude-intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.interval_list"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-exclude-only",
+      "args": [
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t1\ts0\tA\tC\t30\tPASS\t.",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30",
+        "chr1\t100\tlast\tA\tG\t30\tPASS\t.",
+        "chr2\t10\tother\tA\tG\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-mixed-union",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-L",
+        "chr2:10-10",
+        "-XL",
+        "chr1:11-11"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30",
+        "chr2\t10\tother\tA\tG\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-cut-del",
+      "args": [
+        "-L",
+        "chr1:10-12",
+        "-XL",
+        "chr1:10-10"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-remove-del",
+      "args": [
+        "-L",
+        "chr1:1-30",
+        "-XL",
+        "chr1:10-12"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t1\ts0\tA\tC\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-plain-cut-block",
+      "args": [
+        "-L",
+        "chr1:20-30",
+        "-XL",
+        "chr1:20-29"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": false
+    },
+    {
+      "case": "custom-headers-gz-bed",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-bed6",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include6.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-list",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-bed-subtract",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-list-subtract",
+      "args": [
+        "--intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.interval_list",
+        "--exclude-intervals",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.interval_list"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-exclude-only",
+      "args": [
+        "-XL",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/exclude.bed"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t1\ts0\tA\tC\t30\tPASS\t.",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30",
+        "chr1\t100\tlast\tA\tG\t30\tPASS\t.",
+        "chr2\t10\tother\tA\tG\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-mixed-union",
+      "args": [
+        "-L",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/include.bed",
+        "-L",
+        "chr2:10-10",
+        "-XL",
+        "chr1:11-11"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30",
+        "chr2\t10\tother\tA\tG\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-cut-del",
+      "args": [
+        "-L",
+        "chr1:10-12",
+        "-XL",
+        "chr1:10-10"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t10\tdel\tACG\tA\t30\tPASS\t."
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-remove-del",
+      "args": [
+        "-L",
+        "chr1:1-30",
+        "-XL",
+        "chr1:10-12"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t1\ts0\tA\tC\t30\tPASS\t.",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    },
+    {
+      "case": "custom-headers-gz-cut-block",
+      "args": [
+        "-L",
+        "chr1:20-30",
+        "-XL",
+        "chr1:20-29"
+      ],
+      "original_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_header": [
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop\">",
+        "##contig=<ID=chr1,length=100>",
+        "##contig=<ID=chr2,length=100>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rows": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+        "chr1\t20\tblock\tA\t<NON_REF>\t30\tPASS\tEND=30"
+      ],
+      "data_match": true,
+      "header_match": true,
+      "reindexed_original_readback": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "negative",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: BED line 1: invalid or unsupported coordinate range"
+    },
+    {
+      "case": "negative",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: BED line 1: invalid or unsupported coordinate range"
+    },
+    {
+      "case": "excluded-negative",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: BED line 1: invalid or unsupported coordinate range"
+    },
+    {
+      "case": "excluded-negative",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: BED line 1: invalid or unsupported coordinate range"
+    },
+    {
+      "case": "empty-range",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: BED line 1: invalid or unsupported coordinate range"
+    },
+    {
+      "case": "empty-range",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: BED line 1: invalid or unsupported coordinate range"
+    },
+    {
+      "case": "excluded-empty-range",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: BED line 1: invalid or unsupported coordinate range"
+    },
+    {
+      "case": "excluded-empty-range",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: BED line 1: invalid or unsupported coordinate range"
+    },
+    {
+      "case": "unknown",
+      "existing": false,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: interval contig absent from VCF dictionary"
+    },
+    {
+      "case": "unknown",
+      "existing": true,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: interval contig absent from VCF dictionary"
+    },
+    {
+      "case": "excluded-unknown",
+      "existing": false,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: interval contig absent from VCF dictionary"
+    },
+    {
+      "case": "excluded-unknown",
+      "existing": true,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: interval contig absent from VCF dictionary"
+    },
+    {
+      "case": "beyond",
+      "existing": false,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: interval exceeds contig length"
+    },
+    {
+      "case": "beyond",
+      "existing": true,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: interval exceeds contig length"
+    },
+    {
+      "case": "excluded-beyond",
+      "existing": false,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: interval exceeds contig length"
+    },
+    {
+      "case": "excluded-beyond",
+      "existing": true,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: interval exceeds contig length"
+    },
+    {
+      "case": "extra-columns",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: BED line 1: only BED3\u2013BED6 is supported"
+    },
+    {
+      "case": "extra-columns",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: BED line 1: only BED3\u2013BED6 is supported"
+    },
+    {
+      "case": "excluded-extra-columns",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: BED line 1: only BED3\u2013BED6 is supported"
+    },
+    {
+      "case": "excluded-extra-columns",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: BED line 1: only BED3\u2013BED6 is supported"
+    },
+    {
+      "case": "bad-list",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: invalid interval_list range or strand"
+    },
+    {
+      "case": "bad-list",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: invalid interval_list range or strand"
+    },
+    {
+      "case": "excluded-bad-list",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: invalid interval_list range or strand"
+    },
+    {
+      "case": "excluded-bad-list",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: invalid interval_list range or strand"
+    },
+    {
+      "case": "absent-file",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: cannot read BED /workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/missing.bed: No such file or directory (os error 2)"
+    },
+    {
+      "case": "absent-file",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: cannot read BED /workspace/scratch/d19527c3d183/gatk-rust/tests/work/select-interval-files-first/missing.bed: No such file or directory (os error 2)"
+    },
+    {
+      "case": "unsupported-padding",
+      "existing": false,
+      "exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: -ip"
+    },
+    {
+      "case": "unsupported-padding",
+      "existing": true,
+      "exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: -ip"
+    },
+    {
+      "case": "bad-outside",
+      "existing": false,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: subset requires explicit diploid GT indices within the allele set"
+    },
+    {
+      "case": "bad-outside",
+      "existing": true,
+      "exit": 2,
+      "error": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nERROR: subset requires explicit diploid GT indices within the allele set"
+    }
+  ]
+}

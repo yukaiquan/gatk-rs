@@ -1,3 +1,7 @@
+# SelectVariants BED/list exclusions and interval headers — 2026-11-24
+
+From private main `78d2170`, -L/-XL accept local BED/interval_list via shared parsers and coordinate subtraction; interval-only standard INFO headers now match the original in tested missing/custom-definition cases. [Contract](SELECT-INTERVAL-FILES.md). New 60 full comparisons / 186 rows / 30 guards pass. Previous 40 literal cases / 82 rows now all match headers, with 25 guards. Prior VCF regressions and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Still full scan, not random access; no stale-index guarantee, padding or intersection. Pending BAM/joint integrations untouched. Historical milestones follow.
+
 # SelectVariants interval union — 2026-11-24
 
 From private main `0e37d05`, repeated literal `-L` intervals combine with existing site/sample filtering and BGZF I/O. Full scan, not indexed seeking. [Usage and boundaries](SELECT-INTERVALS.md). 40 comparisons match 82 selected data rows; 20 sample cases also match headers, while 20 site cases explicitly retain the known four-definition metadata difference. 20 compressed outputs pass native indexing/original readback; 25 failure checks pass. Previous VCF audits and 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Unsupported interval files/padding/exclusion/intersection and stale-index limitations remain explicit. Pending BAM/joint work untouched. Historical milestones follow.
