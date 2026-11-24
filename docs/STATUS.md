@@ -1,3 +1,9 @@
+# Native different-ALT final VCF development entry — 2026-11-24
+
+New isolated `native_distinct_joint_dev` completes Rust native merge, AF/retention, genotype projection and final annotations for two samples contributing different ALTs at one SNP, with both ALTs retained. Twelve complete original-command comparisons pass: two untouched producer pairs and four labeled diagnostics, each in both input orders. All supported final data fields match, including allele-specific AD/PL, counts, model MLE values, strand/depth/heterozygosity and MQ/RankSum annotations. Runtime uses no Java/Python.
+
+[Contract, reproduction and limits](../native-gvcf-oracle/DISTINCT-JOINT.md), [complete evidence](../native-gvcf-oracle/distinct-joint-verification.json). Trimming, low-confidence and high-QD branches explicitly refuse without output; existing commands/defaults and main CLI remain unchanged. Old native pipelines and output guards pass;306 Cargo tests pass, six existing ignored. Historical entries below describe their earlier scope.
+
 # Native different-ALT merge entry — 2026-11-24
 
 New isolated `native_distinct_merge_dev` merges two untouched synthetic producer gVCFs with different ALTs at one shared SNP. Both input orders match all40 original intermediate rows and downstream original GenotypeGVCFs final rows. An independent equal-start diagnostic matches22 rows in both orders while correctly changing ALT/AD/PL ordering. Existing Rust joint still refuses different ALT; no full Rust multiallelic final-output claim or main CLI release.

@@ -1,13 +1,13 @@
 //! Shared bounded joint workflow; merge validators supply canonical intermediates.
 #[path = "depth_annotations.rs"]
-mod depth_annotations;
+pub(crate) mod depth_annotations;
 #[allow(dead_code)]
 #[path = "../examples/joint_genotype_projection_dev.rs"]
 mod projection;
 #[path = "../joint-oracle/site-qual/model.rs"]
 mod quality;
 #[path = "strand_annotations.rs"]
-mod strands;
+pub(crate) mod strands;
 use gatk_rust::output_pair::write_new_file;
 use std::{collections::BTreeMap, fs, path::Path};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;

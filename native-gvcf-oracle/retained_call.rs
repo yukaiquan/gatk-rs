@@ -1,4 +1,4 @@
-//! Component-only automatic retention at fixed default confidence30; not a native entry.
+//! Shared automatic-retention core at fixed default confidence30; no file I/O.
 #[path = "four_allele.rs"]
 mod af;
 #[path = "three_allele_projection.rs"]
@@ -22,8 +22,8 @@ pub fn call(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'sta
     });
     let p = af::calculate(&evidence)?;
     let mut keep = vec![0];
-    for i in 0..2 {
-        if p.allele_qual[i] >= 30.0 {
+    for (i, confidence) in p.allele_qual.iter().enumerate() {
+        if *confidence >= 30.0 {
             keep.push(i + 1);
         }
     }
