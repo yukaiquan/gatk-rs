@@ -1,5 +1,7 @@
 # Native high-QD single-contributor and distinct-ALT sites — 2026-11-24
 
+**Subsequent verified extension:** [TRIM-HIGHQD.md](TRIM-HIGHQD.md) closes the high-QD one-ALT-trimming gate using untouched original producer evidence and sample-strength exchange. The account below preserves this milestone's earlier boundary; its old trimming refusal probe now compares complete original output.
+
 Based on private main `d895190`. This increment connects two previously refused shapes to the **existing** `native_many_joint_dev` entry: a high-QD single SNP contributor with a covered reference sample, and a high-QD distinct-ALT site where both real ALTs remain retained. The same command owns one QD random stream across these and the existing same-ALT dual-contributor sites. Main CLI, old standalone native entries and all input/resource bounds remain unchanged.
 
 ## Native evidence, not edited likelihoods

@@ -1,3 +1,11 @@
+# Native high-QD one-ALT trimming completed — 2026-11-24
+
+The existing `native_many_joint_dev` now also accepts verified high-QD sites after automatic removal of one real ALT. Two untouched synthetic original HaplotypeCaller pairs exchange the strong/weak samples; both input orders match every intermediate and final data row. The strong sample remains 0/1 with AD 2,22 and DP24; the weak sample projects to 0/0, AD2,0 and DP4. Both source SB vectors still contribute FS17.993/SOR6.439. QD uses24 rather than total INFO/DP28, correctly consuming the second draw in the mixed stream. Native ordinary/no-call sites do not consume draws.
+
+[Contract, counterexamples and reproduction](../native-gvcf-oracle/TRIM-HIGHQD.md), [complete native evidence](../native-gvcf-oracle/trim-highqd-verification.json). Four new complete original comparisons and17 output/refusal guards pass.334 Rust tests pass (six existing ignored), Clippy passes, and prior high-shape/many-site/state/distinct-ALT/random-stream suites pass. The previous trimmed-high rejection diagnostic now compares complete original output successfully. Main CLI and old standalone defaults remain unchanged.
+
+This closes the documented high-QD site-shape gap only within the bounded two-sample/five-separated-SNP developer entry. It is not general GATK compatibility. Existing input/resource/output constraints and source/license notices remain. The long-stream29 raw one-ULP differences remain disclosed despite13778 formatted exact events; no bit-exact claim. Historical milestones below retain their original gates.
+
 # Native high-QD single-contributor and different-ALT integration — 2026-11-24
 
 The existing `native_many_joint_dev` now accepts verified high-QD single-contributor sites and high-QD distinct-ALT sites when both real ALTs are retained. Two untouched original synthetic HaplotypeCaller producer pairs, both input orders, match all 178/177 intermediate rows and four final rows. Native ordinary and no-call sites do not advance the shared Gaussian stream; the three high shapes consume 25.36, 28.73, 30.97 in genomic order. Original GenotypeGVCFs also reads the Rust intermediates with identical final data rows.

@@ -1137,23 +1137,19 @@
   "refusals": [
     {
       "case": "new_shapes-AB-existing",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-check/new_shapes/AB.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/trim-high-old-shapes/new_shapes/AB.rust.vcf"
     },
     {
       "case": "new_shapes-BA-existing",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-check/new_shapes/BA.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/trim-high-old-shapes/new_shapes/BA.rust.vcf"
     },
     {
       "case": "new_reordered-AB-existing",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-check/new_reordered/AB.rust.vcf"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/trim-high-old-shapes/new_reordered/AB.rust.vcf"
     },
     {
       "case": "new_reordered-BA-existing",
-      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/high-shapes-check/new_reordered/BA.rust.vcf"
-    },
-    {
-      "case": "trimmed-high",
-      "error": "native_many_joint_dev: high-QD trimmed distinct ALT remains unverified"
+      "error": "native_many_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/trim-high-old-shapes/new_reordered/BA.rust.vcf"
     },
     {
       "case": "late-depth",
@@ -1198,6 +1194,18 @@
     {
       "case": "sidecar.csi",
       "error": "native_many_joint_dev: existing output index sidecar"
+    }
+  ],
+  "expanded_diagnostics": [
+    {
+      "case": "trimmed-high",
+      "kind": "modified diagnostic; native gate validated separately",
+      "final_rows": [
+        "chr1\t451\t.\tT\tA\t909.92\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=80.00;MQRankSum=0.00;QD=25.36;ReadPosRankSum=2.36;SOR=4.091\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/0:24,0:24:72:0,72,1080",
+        "chr1\t701\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+        "chr1\t951\t.\tT\tA\t990.93\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=80.00;MQRankSum=0.00;QD=28.73;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:99:999,0,999\t0/0:2,0:24:89:0,89,119",
+        "chr1\t1451\t.\tC\tG\t1826.53\t.\tAC=2;AF=0.500;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=2;MLEAF=0.500;MQ=80.00;MQRankSum=0.00;QD=30.97;ReadPosRankSum=2.36;SOR=4.407\tGT:AD:DP:GQ:PL\t0/1:2,22:24:18:918,0,18\t0/1:2,22:24:18:918,0,18"
+      ]
     }
   ]
 }

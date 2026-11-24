@@ -3,7 +3,7 @@
 import argparse,hashlib,json,pathlib,subprocess
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--prepared',required=True,type=pathlib.Path);p.add_argument('--out',required=True,type=pathlib.Path);a=p.parse_args();F=a.prepared.resolve();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';PIN='882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365';assert hashlib.sha256(J.read_bytes()).hexdigest()==PIN
-EX=R/'target/debug/examples/native_many_joint_dev';manifest=json.loads((F/'prepared.json').read_text());reports=[];refusals=[]
+EX=R/'target/debug/examples/native_many_joint_dev';manifest=json.loads((F/'prepared.json').read_text());reports=[];refusals=[];expanded_diagnostics=[]
 def run(cmd,env=None):return subprocess.run(list(map(str,cmd)),capture_output=True,text=True,timeout=120,env=env)
 def ok(cmd,env=None):
  r=run(cmd,env);assert r.returncode==0,(cmd,r.stderr[-3500:]);return r.stdout
@@ -63,9 +63,14 @@ for name in ['trimmed-high','late-depth','bad-nocall','zero-nocall','late-corrup
    ls.append(l)
   if name=='late-corruption':ls.append('chr1\tbroken')
   path=bad/(name+'-'+sample+'.g.vcf');path.write_text('\n'.join(ls)+'\n');paths.append(path)
- reject(name,d,*paths,expected='trimmed distinct' if name=='trimmed-high' else 'DP 1..200' if name=='late-depth' else None)
+ if name=='trimmed-high':
+  m=bad/'trimmed-original.g.vcf';g=bad/'trimmed-original.vcf';r=bad/'trimmed-rust.vcf'
+  java('CombineGVCFs',d,'-V',paths[0],'-V',paths[1],'-O',m);java('GenotypeGVCFs',d,'-V',m,'-O',g)
+  ok([EX,'joint',d/'ref.fa',*paths,r],{'PATH':''});assert rows(r)==rows(g)
+  expanded_diagnostics.append(dict(case=name,kind='modified diagnostic; native gate validated separately',final_rows=rows(r)))
+ else:reject(name,d,*paths,expected='DP 1..200' if name=='late-depth' else None)
 for suffix in ['.g.vcf','.vcf.gz','.gvcf','']:
  reject('suffix'+suffix,d,d/'A.g.vcf',d/'B.g.vcf',O/('output'+suffix))
 for suffix in ['.idx','.tbi','.csi']:
  dest=O/('side'+suffix+'.vcf');pathlib.Path(str(dest)+suffix).write_text('keep');reject('sidecar'+suffix,d,d/'A.g.vcf',d/'B.g.vcf',dest)
-(O/'verification.json').write_text(json.dumps(dict(jar_sha256=PIN,cases=reports,refusals=refusals),indent=2)+'\n');print('PASS 4 native complete comparisons;',len(refusals),'guards')
+(O/'verification.json').write_text(json.dumps(dict(jar_sha256=PIN,cases=reports,refusals=refusals,expanded_diagnostics=expanded_diagnostics),indent=2)+'\n');print('PASS 4 native complete comparisons;',len(refusals),'guards')

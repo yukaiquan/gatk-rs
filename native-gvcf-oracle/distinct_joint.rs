@@ -185,9 +185,6 @@ fn joint_mode(merged: &str, state: Option<&mut crate::joint::qd_rng::QdStream>) 
     });
     let qd = if let Some(state) = state {
         let raw = depth::raw_qd(call.qual, &samples)?;
-        if trimmed && raw >= 35.0 {
-            return Err("high-QD trimmed distinct ALT remains unverified".into());
-        }
         depth::decimal_two(state.adjust(raw)?)?
     } else {
         depth::qd(call.qual, &samples)?

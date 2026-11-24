@@ -1,6 +1,6 @@
 # Bounded native mixed multi-SNP joint workflow — 2026-11-24
 
-**Subsequent verified extension:** [HIGHQD-SHAPES.md](HIGHQD-SHAPES.md) admits high-QD single-contributor and fully retained distinct-ALT sites through the same entry. High-QD trimmed distinct ALT still refuses. The original milestone below records the prior gate and evidence; current verification converts those two old refusal probes to full original-command comparisons.
+**Subsequent verified extension:** [HIGHQD-SHAPES.md](HIGHQD-SHAPES.md) admits high-QD single-contributor and fully retained distinct-ALT sites through the same entry. High-QD trimmed distinct ALT is subsequently verified in [TRIM-HIGHQD.md](TRIM-HIGHQD.md). The original milestone below records the prior gate and evidence; current verification converts those two old refusal probes to full original-command comparisons.
 
 Based on private main `a646bc4`. The new `native_many_joint_dev` development example accepts two diploid samples with one to five separated SNP sites on one contig. It composes the existing strict native merge, per-site biallelic/distinct-ALT inference and annotations; it does not register a production CLI or run Java during Rust execution.
 

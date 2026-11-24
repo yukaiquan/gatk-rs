@@ -4,13 +4,15 @@ import argparse,hashlib,json,pathlib,random,subprocess,sys
 R=pathlib.Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/'scripts'))
 from bam_fixtures import bgzf,header,record
 from fasta_fixtures import write_reference
-p=argparse.ArgumentParser();p.add_argument('--out',required=True,type=pathlib.Path);p.add_argument('--high-shapes',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--out',required=True,type=pathlib.Path);p.add_argument('--high-shapes',action='store_true');p.add_argument('--trim-high',action='store_true');a=p.parse_args()
 O=a.out.resolve();J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';PY=R/'upstream/csi-oracle-venv/bin/python';EX=R/'target/debug/examples/native_combine_gvcfs_dev'
 PIN='882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365'
 assert hashlib.sha256(J.read_bytes()).hexdigest()==PIN
 cases=[('mixed_five',['high','single','distinct','high','high']),('reordered_five',['distinct','high','single','high','high']),('mixed_three',['single','distinct','high']),('mixed_four',['high','distinct','single','high']),('high_five',['high']*5)]
 if a.high_shapes:
  cases=[('new_shapes',['high-single','single','high-distinct','low-distinct','high']),('new_reordered',['high','low-distinct','high-distinct','single','high-single'])]
+if a.trim_high:
+ cases=[('trim_strong_A',['high','trim-high','single','low-distinct','high-distinct']),('trim_strong_B',['high','trim-high','single','low-distinct','high-distinct'])]
 def run(cmd,cwd,env=None):return subprocess.run(list(map(str,cmd)),cwd=cwd,env=env,capture_output=True,text=True,timeout=120)
 def ok(cmd,d,label,env=None):
  r=run(cmd,d,env);(d/(label+'.stderr')).write_text(r.stderr);assert r.returncode==0,(label,r.stderr[-4000:]);return r.stdout
@@ -32,16 +34,18 @@ for label,profiles in cases:
   h=header(f'@HD\tVN:1.6\tSO:coordinate\n@SQ\tSN:chr1\tLN:2000\n@RG\tID:r\tSM:{sample}\tPL:ILLUMINA\n',refs=(('chr1',2000),));records=[]
   for site in range(len(profiles)):
    locus=451+250*site;alternative='ACGT'[('ACGT'.index(genome[locus-1])+1)%4]
-   for offset in range(2 if profiles[site]=='low-distinct' else 12):
+   weak=profiles[site]=='trim-high' and sample!=label[-1]
+   for offset in range(2 if weak or profiles[site]=='low-distinct' else 12):
     for allele in range(2):
      i=start+250*site+offset;seq=list(genome[i:i+185]);kind=profiles[site];contributes=not kind.endswith('single') or sample=='A'
-     if kind.endswith('distinct') and sample=='B': alternative='ACGT'[('ACGT'.index(genome[locus-1])+2)%4]
-     is_alt=contributes and (offset>0 if kind.startswith('high') else allele==1)
+     if (kind.endswith('distinct') or kind=='trim-high') and sample=='B': alternative='ACGT'[('ACGT'.index(genome[locus-1])+2)%4]
+     is_alt=contributes and (offset>0 if kind.startswith('high') or (kind=='trim-high' and not weak) else allele==1)
      if is_alt:seq[locus-1-i]=alternative
      reverse=(offset<(10 if allele else 3)) if site%2 else False
-     quality=80 if kind.startswith('high') else 20 if kind=='low-distinct' and is_alt else 40
+     if kind=='trim-high':reverse=(not is_alt) if weak else False
+     quality=80 if kind.startswith('high') or (kind=='trim-high' and not weak) else 20 if (weak or kind=='low-distinct') and is_alt else 40
      encoded=bytearray(record(name=f'r{len(records):03}',flag=16 if reverse else 0,pos=i,seq=''.join(seq),cigar=((len(seq),0),),qual=bytes([quality]*len(seq))))
-     encoded[13]=60 if kind=='low-distinct' else quality # BAM core MAPQ byte, after block size/refID/pos and read-name length
+     encoded[13]=60 if weak or kind=='low-distinct' else quality # BAM core MAPQ byte, after block size/refID/pos and read-name length
      records.append((i,bytes(encoded)))
   for i in [480+250*k+j for k in range(len(profiles)-1) for j in range(12)]:
    seq=genome[i:i+185];records.append((i,record(name=f'bridge{i}',pos=i,seq=seq,cigar=((185,0),),qual=bytes([40]*185))))
