@@ -761,3 +761,7 @@ The bounded `-sn` path now accepts declared GT/AD/DP/GQ/PL, reorders present fie
 ## Larger bounded SelectVariants subsets
 
 `-sn` now supports2–128 input samples,1–127 selected as a proper subset, and arbitrary input/request order with sorted output. Existing field/allele bounds remain. AF formatting reuses the pinned-compatible helper;17 CLI comparisons cover32,832 rows, including everyAC/AN pair through254.20 refusal/output guards pass. [Current contract](SELECT-SUBSET-COHORT.md).
+
+## Retained two-ALT SelectVariants sample subsets
+
+The existing2–128-sample proper-subset path accepts ordinary SNPs with one or two distinct ALT, preserving original ALT and GT/AD/PL indices while recomputing per-ALT AC/AF.24 full CLI comparisons/244 rows and38 guards pass. `--remove-unused-alternates` remains refused; two separate original diagnostics demonstrate GT/AD/PL remapping and GQ changes. Other field/resource bounds remain. [Evidence](SELECT-SUBSET-MULTIALLELIC.md).

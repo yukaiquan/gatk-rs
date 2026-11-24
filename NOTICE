@@ -270,3 +270,5 @@ Bounded SelectVariants sample subsetting and count/depth rewriting were independ
 Selected-sample AD/GQ/PL encoding was independently implemented from actual pinned GATK 4.7.0.0 CLI comparisons; docs/SELECT-SUBSET-FORMAT.md records behavior and bounds. Existing GATK Apache-2.0 and HTSJDK MIT notices apply to consulted original components; no upstream implementation or biological data is redistributed.
 
 Larger SelectVariants sample subsetting reuses the existing independently authored VCF numeric formatter. Pinned HTSJDK VCFEncoder.formatVCFDouble and original GATK 4.7.0.0 CLI were consulted; existing MIT/Apache-2.0 notices retained. docs/SELECT-SUBSET-COHORT.md records exhaustive synthetic AC/AN evidence and bounds. No upstream data or implementation redistributed.
+
+Retained two-ALT SelectVariants sample selection is independently authored and checked against pinned GATK 4.7.0.0. docs/SELECT-SUBSET-MULTIALLELIC.md separates delivered behavior from original-only unused-ALT diagnostics. Existing Apache-2.0/HTSJDK MIT notices retained; no upstream implementation, biological fixtures or new dependencies redistributed.

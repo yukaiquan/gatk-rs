@@ -1,4 +1,4 @@
-//! Strict, independently verified diploid biallelic SNP sample subsetting.
+//! Strict, independently verified diploid one/two-ALT SNP sample subsetting.
 use crate::Failure;
 use std::collections::{BTreeMap, HashSet};
 
@@ -147,17 +147,22 @@ impl Subset {
         Ok(s)
     }
     pub fn record(&self, cols: &[&str]) -> Result<String, Failure> {
+        let alternates: Vec<_> = cols[4].split(',').collect();
+        let mut alleles = HashSet::new();
+        alleles.insert(cols[3]);
         if self.columns.is_empty()
             || cols[3].len() != 1
-            || cols[4].len() != 1
             || !b"ACGT".contains(&cols[3].as_bytes()[0])
-            || !b"ACGT".contains(&cols[4].as_bytes()[0])
-            || cols[3] == cols[4]
+            || !(1..=2).contains(&alternates.len())
+            || alternates
+                .iter()
+                .any(|a| a.len() != 1 || !b"ACGT".contains(&a.as_bytes()[0]) || !alleles.insert(*a))
         {
             return Err(Failure::from(
-                "subset supports only biallelic A/C/G/T SNP records",
+                "subset requires distinct A/C/G/T SNP alleles with one or two ALT",
             ));
         }
+        let allele_count = alternates.len() + 1;
         if cols[5] != "." {
             integer(cols[5])?;
         }
@@ -175,15 +180,26 @@ impl Subset {
                         "unsupported, undeclared or duplicate subset INFO",
                     ));
                 }
-                if key == "AF" {
-                    let f = value
-                        .parse::<f64>()
-                        .map_err(|_| Failure::from("invalid AF"))?;
-                    if !f.is_finite() || !(0.0..=1.0).contains(&f) {
-                        return Err(Failure::from("invalid AF"));
-                    }
+                let parts: Vec<_> = value.split(',').collect();
+                let expected = if matches!(key, "AC" | "AF") {
+                    alternates.len()
                 } else {
-                    integer(value)?;
+                    1
+                };
+                if parts.len() != expected {
+                    return Err(Failure::from("subset INFO cardinality differs from ALT"));
+                }
+                for part in parts {
+                    if key == "AF" {
+                        let f = part
+                            .parse::<f64>()
+                            .map_err(|_| Failure::from("invalid AF"))?;
+                        if !f.is_finite() || !(0.0..=1.0).contains(&f) {
+                            return Err(Failure::from("invalid AF"));
+                        }
+                    } else {
+                        integer(part)?;
+                    }
                 }
             }
         }
@@ -210,12 +226,12 @@ impl Subset {
             let gt = fields[0];
             let bytes = gt.as_bytes();
             if bytes.len() != 3
-                || !b"01.".contains(&bytes[0])
+                || !(bytes[0] == b'.' || (b'0'..b'0' + allele_count as u8).contains(&bytes[0]))
                 || !b"/|".contains(&bytes[1])
-                || !b"01.".contains(&bytes[2])
+                || !(bytes[2] == b'.' || (b'0'..b'0' + allele_count as u8).contains(&bytes[2]))
             {
                 return Err(Failure::from(
-                    "subset requires explicit diploid 0/1/no-call GT",
+                    "subset requires explicit diploid GT indices within the allele set",
                 ));
             }
             let mut values = BTreeMap::new();
@@ -230,9 +246,15 @@ impl Subset {
                     "AD" | "PL" => {
                         let array: Vec<_> =
                             value.split(',').map(integer).collect::<Result<_, _>>()?;
-                        if array.len() != if *key == "AD" { 2 } else { 3 } {
+                        if array.len()
+                            != if *key == "AD" {
+                                allele_count
+                            } else {
+                                allele_count * (allele_count + 1) / 2
+                            }
+                        {
                             return Err(Failure::from(
-                                "biallelic diploid AD/PL requires exactly 2/3 values",
+                                "diploid AD/PL cardinality differs from allele set",
                             ));
                         }
                         // Pinned writer preserves PL; it does not subtract the minimum.
@@ -244,13 +266,15 @@ impl Subset {
             }
             genotypes.push(values);
         }
-        let (mut ac, mut an, mut depth) = (0, 0, None::<i32>);
+        let (mut ac, mut an, mut depth) = (vec![0; alternates.len()], 0, None::<i32>);
         for i in &self.columns {
             let values = &genotypes[i - 9];
             let gt = &values["GT"];
             let dp = values.get("DP").map(|s| integer(s)).transpose()?;
             for allele in [gt.as_bytes()[0], gt.as_bytes()[2]] {
-                ac += i32::from(allele == b'1');
+                if allele != b'.' && allele != b'0' {
+                    ac[usize::from(allele - b'1')] += 1;
+                }
                 an += i32::from(allele != b'.');
             }
             if let Some(n) = dp {
@@ -269,16 +293,25 @@ impl Subset {
                 info.insert(format!("{key}_Orig"), value);
             }
         }
-        info.insert("AC".into(), ac.to_string());
+        info.insert(
+            "AC".into(),
+            ac.iter().map(i32::to_string).collect::<Vec<_>>().join(","),
+        );
         info.insert("AN".into(), an.to_string());
         // Reuse the pinned writer formatter: decimal half-up and scientific AF < 0.01.
         // With <=127 selected diploid samples, the nonzero fraction is >=1/254.
-        let af = gatk_rust::bounded_annotations::vcf_double(if an == 0 {
-            0.0
-        } else {
-            f64::from(ac) / f64::from(an)
-        })
-        .map_err(Failure::from)?;
+        let af = ac
+            .iter()
+            .map(|count| {
+                gatk_rust::bounded_annotations::vcf_double(if an == 0 {
+                    0.0
+                } else {
+                    f64::from(*count) / f64::from(an)
+                })
+                .map_err(Failure::from)
+            })
+            .collect::<Result<Vec<_>, _>>()?
+            .join(",");
         info.insert("AF".into(), af);
         if let Some(n) = depth {
             info.insert("DP".into(), n.to_string());

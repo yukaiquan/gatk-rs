@@ -1,5 +1,7 @@
 # SelectVariants sample subsets through 128 input samples
 
+Current allele extension: [retained two-ALT SNPs](SELECT-SUBSET-MULTIALLELIC.md) supersedes the historical biallelic-only bound below; no unused-ALT removal is enabled.
+
 Baseline private main `f164327`. The formal `-sn` path now admits 2–128 input samples and selects 1–127 of them, always a proper subset. The 128-sample bound limits per-record decoding work; the existing 64 MiB selected-output limit remains. This is a bounded implementation, not an arbitrary-cohort claim.
 
 ```sh

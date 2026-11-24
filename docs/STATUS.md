@@ -1,3 +1,7 @@
+# SelectVariants retained two-ALT SNP subsets — 2026-11-24
+
+From private main `16543fc`, the formal sample subset supports one/two-ALT SNPs with allele-specific AC/AF and validated GT/AD/PL lengths, retaining all original ALT. [Usage and exact removal counterexamples](SELECT-SUBSET-MULTIALLELIC.md).24 CLI comparisons match244 complete rows and full headers;38 guards pass. Two original-only removal diagnostics are explicitly not implementation equivalence; removal remains refused. All prior biallelic/cohort/filter regressions and487 Rust tests pass (six ignored), strict Clippy/fmt pass. Pending BAM/joint integrations and other repositories unchanged. Historical milestones follow.
+
 # SelectVariants bounded larger cohorts — 2026-11-24
 
 From private main `f164327`, sample subsetting accepts2–128 input samples with arbitrary column/request order, emitting sorted selected samples. The reused original-compatible AF formatter fixes larger-AN rounding and scientific notation. [Contract and evidence](SELECT-SUBSET-COHORT.md).17 actual CLI comparisons match32,832 complete rows and full headers, including all32,640 AC/AN pairs throughAN254;20 new failure guards pass. All prior subset/filter regressions and487 Rust tests pass (six ignored), strict Clippy/fmt pass. Plain biallelic SNP/known-field constraints and pending caller integrations remain unchanged. Historical milestones follow.

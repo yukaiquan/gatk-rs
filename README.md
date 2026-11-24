@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants sample selection now supports ordinary SNPs with two ALT alleles while retaining all ALT and recomputing per-ALT counts. Unused-ALT removal remains refused. [Usage, original counterexamples and scope](docs/SELECT-SUBSET-MULTIALLELIC.md).
+
 SelectVariants sample subsetting now accepts up to128 input samples, reordered sample columns and sparse selections, with original-compatible AF formatting. [Command, resource bound and exhaustive count evidence](docs/SELECT-SUBSET-COHORT.md).
 
 SelectVariants sample subsetting now re-encodes AD/GQ/PL as well as GT/DP, with original-compatible missing fields and GQ capping. [Verified scope and command](docs/SELECT-SUBSET-FORMAT.md).
