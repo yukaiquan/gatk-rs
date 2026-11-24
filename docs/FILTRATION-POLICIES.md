@@ -47,3 +47,7 @@ python3 scripts/filtration_policy_audit.py --out tests/work/policy-new
 ```
 
 The auditor requires Python and Java; the Rust commands do not. [Regression evidence](filtration-policy-regression.json) records full Rust and prior scalar safety checks. This batch adds no dependencies, uses existing Apache/source attribution, and leaves pending BAM/joint integrations and other projects unchanged.
+
+## Subsequent workflow integration
+
+The [optional native workflow stage](WORKFLOW-FILTERING.md) reuses these policies and now sorts VariantFiltration metadata using the verified shared rule. Historical policy evidence above compares definitions as a multiset; new workflow evidence compares complete ordered VCF. The table tag-order difference remains.

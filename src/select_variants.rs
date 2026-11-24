@@ -449,7 +449,7 @@ fn interval_match(
 
 // HTSJDK sorts metadata by its text (Java UTF-16 order), except contig
 // declarations retain dictionary order. Only called on the complete header.
-fn order_metadata(header: &mut String) {
+pub(crate) fn order_metadata(header: &mut String) {
     let mut lines = header.lines();
     let version = lines.next().expect("validated VCF version");
     let mut metadata: Vec<_> = lines.collect();

@@ -1,0 +1,18 @@
+{
+  "baseline_remote": "81de4a4ef3e64db6455f73bf8fc8b852c4727d2c",
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass",
+  "unfiltered_workflow_cases": 18,
+  "unfiltered_guards": 10,
+  "unfiltered_races": 8,
+  "unfiltered_optional_ref_ids": true,
+  "scalar_policy_original_cases": 18,
+  "scalar_policy_guards": 11,
+  "filtered_workflow_complete_vcf": 10,
+  "filtered_workflow_exact_tsv": 6,
+  "filtered_workflow_tsv_tag_order_difference": 4,
+  "filtered_guards": 11,
+  "filtered_races": 6
+}

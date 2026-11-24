@@ -8,7 +8,7 @@ use std::{
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] || args == ["-h"] {
         println!(
-            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
+            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--filter-expression EXPR --filter-name NAME ...]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
         );
         return Ok(());
     }
@@ -16,6 +16,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut samples = Vec::new();
     let mut intervals = Vec::new();
     let mut show = false;
+    let mut filter_args = Vec::new();
+    let mut has_filter = false;
     let mut i = 0;
     while i < args.len() {
         let key = args[i].as_str();
@@ -39,8 +41,23 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "--known-sites" => set(&mut known, value)?,
             "--sample" => samples.push(value.clone()),
             "--interval" => intervals.push(value.clone()),
+            "--filter-expression"
+            | "--filter-name"
+            | "--invalidate-previous-filters"
+            | "--missing-values-evaluate-as-failing"
+            | "--invert-filter-expression" => {
+                if key == "--filter-expression" {
+                    has_filter = true;
+                }
+                filter_args.extend([key.to_owned(), value.clone()]);
+            }
             _ => return Err(Failure::cli(format!("unsupported workflow option {key}"))),
         }
+    }
+    if !filter_args.is_empty() && !has_filter {
+        return Err(Failure::cli(
+            "workflow filter policies require --filter-expression and --filter-name",
+        ));
     }
     let input = input.ok_or_else(|| Failure::cli("missing -V"))?;
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
@@ -63,12 +80,17 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     );
     let mut stage = Stage::new(&parent)?;
     let vcf = path_string(&stage.path.join("selected.vcf.gz"))?;
+    let selected = if has_filter {
+        path_string(&stage.path.join("unfiltered.vcf"))?
+    } else {
+        vcf.clone()
+    };
     let table = path_string(&stage.path.join("alleles.tsv"))?;
     let mut select = vec![
         "-V".into(),
         input,
         "-O".into(),
-        vcf.clone(),
+        selected.clone(),
         "-OVI".into(),
         "false".into(),
         "--add-output-vcf-command-line".into(),
@@ -84,6 +106,25 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         String::from("Native Rust workflow; arguments below describe staging execution.\n");
     manifest += &format!("SelectVariants {select:?}\n");
     step("SelectVariants", crate::select_variants::run(&select))?;
+    if has_filter {
+        let mut filtration = vec![
+            "-V".into(),
+            selected.clone(),
+            "-O".into(),
+            vcf.clone(),
+            "-OVI".into(),
+            "false".into(),
+            "--add-output-vcf-command-line".into(),
+            "false".into(),
+        ];
+        filtration.extend(filter_args);
+        manifest += &format!("VariantFiltration {filtration:?}\n");
+        step(
+            "VariantFiltration",
+            crate::variant_filtration::run(&filtration),
+        )?;
+        fs::remove_file(&selected).map_err(|e| Failure::from(e.to_string()))?;
+    }
     let index = vec!["-I".into(), vcf.clone()];
     manifest += &format!("IndexFeatureFile {index:?}\n");
     step("IndexFeatureFile", crate::vcf_index::run_quiet(&index))?;

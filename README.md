@@ -1,5 +1,7 @@
 # gatk-rust
 
+Optional native workflow hard filtering: [order, arguments, exact comparisons and remaining TSV difference](docs/WORKFLOW-FILTERING.md).
+
 VariantFiltration: [scalar hard-filter policies, missing values and old FILTER handling](docs/FILTRATION-POLICIES.md).
 
 Installation and detached empty-PATH acceptance: [standard Cargo guide and runnable synthetic example](docs/WORKFLOW-INSTALL.md).

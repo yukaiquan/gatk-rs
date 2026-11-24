@@ -810,3 +810,7 @@ SelectVariants sample-subset and interval paths now sort metadata using Java UTF
 ## VariantFiltration filter policies
 
 The three scalar policies `--invalidate-previous-filters`, `--missing-values-evaluate-as-failing` and `--invert-filter-expression` now compose with existing filters. See [contract and original evidence](FILTRATION-POLICIES.md); this does not implement general JEXL.
+
+## Optional native workflow hard filtering
+
+RustVcfWorkflow accepts paired filters and explicit policies after selection, with unchanged no-filter behavior and publication guarantees. [Complete VCF and TSV evidence](WORKFLOW-FILTERING.md) separates matched outputs from remaining table FILTER-tag ordering differences. VariantFiltration now shares the verified metadata ordering rule.

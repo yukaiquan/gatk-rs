@@ -327,6 +327,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 }
                 result.push_str(&cols.join("\t"));
                 result.push('\n');
+                crate::select_variants::order_metadata(&mut result);
             }
             VcfEvent::Record(cols) => {
                 let mut tags = BTreeSet::new();

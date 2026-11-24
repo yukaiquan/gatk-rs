@@ -320,3 +320,5 @@ RustVcfWorkflow orchestration and native publication audit are original project 
 The native workflow installation audit and workflow-demo fixtures are original project additions using wholly synthetic data; no dependencies or upstream algorithm implementations were added.
 
 The scalar VariantFiltration policy extension is independently authored and behavior-tested against pinned GATK 4.7.0.0 using synthetic fixtures; it adds no dependencies or general JEXL interpreter. Existing upstream/source attribution remains applicable.
+
+Optional native workflow filtering reuses the existing independently authored scalar-filter and metadata-ordering implementations. The new integration audit uses wholly synthetic fixtures, introduces no dependencies, and retains prior source/license attribution.
