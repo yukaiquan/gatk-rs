@@ -1,5 +1,7 @@
 # Proper nonoverlapping paired reads: first single-SNP blocker
 
+Follow-up: [the paired evidence component](PAIRED-EVIDENCE.md) now resolves identity, coverage views and exact-reference block projection independently. The variant caller integration described below remains pending.
+
 Based on private main `3fc2f67`. This milestone supplies executable ordinary synthetic paired-BAM original baselines and exact fail-closed observations. **Paired BAM to Rust gVCF/joint VCF remains unsupported.** No runtime source, FLAG, quality, mate field, caller admission or two-site joint integration was changed. The existing [single-end Q20–40 workflow](SINGLE-SNP-QUALITY-RANGE.md) remains available.
 
 ## Actual input and original results

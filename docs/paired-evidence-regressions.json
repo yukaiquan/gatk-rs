@@ -1,0 +1,576 @@
+{
+  "rust_all_targets": {
+    "passed": 487,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy": "passed -D warnings",
+  "fmt": "passed",
+  "old_joint": {
+    "uniform_regression": [
+      {
+        "quality": 30,
+        "contributors": 1,
+        "rows": [
+          "chr1\t500\t.\tT\tA\t317.39\t.\tAC=1;AF=0.100;AN=10;BaseQRankSum=0.00;DP=73;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.100;MQ=40.00;MQRankSum=0.00;QD=10.58;ReadPosRankSum=0.024;SOR=0.662\tGT:AD:DP:GQ:PL\t0/0:20,0:20:60:0,60,695\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:18,12:30:99:327,0,536"
+        ]
+      },
+      {
+        "quality": 30,
+        "contributors": 2,
+        "rows": [
+          "chr1\t500\t.\tT\tA\t792.24\t.\tAC=2;AF=0.200;AN=10;BaseQRankSum=0.00;DP=79;ExcessHet=0.5115;FS=0.000;MLEAC=2;MLEAF=0.200;MQ=50.28;MQRankSum=0.00;QD=14.15;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:10,16:26:99:478,0,269\t0/1:18,12:30:99:327,0,536"
+        ]
+      },
+      {
+        "quality": 40,
+        "contributors": 1,
+        "rows": [
+          "chr1\t500\t.\tT\tA\t437.39\t.\tAC=1;AF=0.100;AN=10;BaseQRankSum=0.00;DP=73;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.100;MQ=40.00;MQRankSum=0.00;QD=14.58;ReadPosRankSum=0.024;SOR=0.662\tGT:AD:DP:GQ:PL\t0/0:20,0:20:60:0,60,895\t0/0:12,0:12:36:0,36,537\t0/0:8,0:8:24:0,24,358\t0/0:3,0:3:9:0,9,134\t0/1:18,12:30:99:447,0,716"
+        ]
+      },
+      {
+        "quality": 40,
+        "contributors": 2,
+        "rows": [
+          "chr1\t500\t.\tT\tA\t1072.24\t.\tAC=2;AF=0.200;AN=10;BaseQRankSum=0.00;DP=79;ExcessHet=0.5115;FS=0.000;MLEAC=2;MLEAF=0.200;MQ=50.28;MQRankSum=0.00;QD=19.15;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:12,0:12:36:0,36,537\t0/0:8,0:8:24:0,24,358\t0/0:3,0:3:9:0,9,134\t0/1:10,16:26:99:638,0,369\t0/1:18,12:30:99:447,0,716"
+        ]
+      }
+    ],
+    "guards": [
+      {
+        "case": "snp-q0-False",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q0-True",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q9-False",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q9-True",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q17-False",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q17-True",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q18-False",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q18-True",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q19-False",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q19-True",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q41-False",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q41-True",
+        "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+      },
+      {
+        "case": "snp-q255-False",
+        "error": "rust_joint_dev: unsupported BAM quality values"
+      },
+      {
+        "case": "snp-q255-True",
+        "error": "rust_joint_dev: unsupported BAM quality values"
+      },
+      {
+        "case": "reference-q0-False",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q0-True",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q9-False",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q9-True",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q17-False",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q17-True",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q18-False",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q18-True",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q19-False",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q19-True",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q41-False",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q41-True",
+        "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+      },
+      {
+        "case": "reference-q255-False",
+        "error": "rust_joint_dev: unsupported BAM quality values"
+      },
+      {
+        "case": "reference-q255-True",
+        "error": "rust_joint_dev: unsupported BAM quality values"
+      },
+      {
+        "case": "within-existing",
+        "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/paired-component-old-joint/within.vcf"
+      },
+      {
+        "case": "within-truncated-False",
+        "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+      },
+      {
+        "case": "within-truncated-True",
+        "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+      },
+      {
+        "case": "within.idx",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "within.tbi",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "within.csi",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "between-existing",
+        "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/paired-component-old-joint/between.vcf"
+      },
+      {
+        "case": "between-truncated-False",
+        "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+      },
+      {
+        "case": "between-truncated-True",
+        "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+      },
+      {
+        "case": "between.idx",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "between.tbi",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "between.csi",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "alt-low-existing",
+        "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/paired-component-old-joint/alt-low.vcf"
+      },
+      {
+        "case": "alt-low-truncated-False",
+        "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+      },
+      {
+        "case": "alt-low-truncated-True",
+        "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+      },
+      {
+        "case": "alt-low.idx",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "alt-low.tbi",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "alt-low.csi",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "alt-high-existing",
+        "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/paired-component-old-joint/alt-high.vcf"
+      },
+      {
+        "case": "alt-high-truncated-False",
+        "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+      },
+      {
+        "case": "alt-high-truncated-True",
+        "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+      },
+      {
+        "case": "alt-high.idx",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "alt-high.tbi",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "alt-high.csi",
+        "error": "rust_joint_dev: existing output index sidecar"
+      },
+      {
+        "case": "invalid-rank-13",
+        "error": "rust_joint_dev: Rust SNP producer annotation/depth bounds"
+      },
+      {
+        "case": "invalid-rank--13",
+        "error": "rust_joint_dev: Rust SNP producer annotation/depth bounds"
+      },
+      {
+        "case": "invalid-rank-NaN",
+        "error": "rust_joint_dev: annotation numeric budget"
+      },
+      {
+        "case": "invalid-rank-inf",
+        "error": "rust_joint_dev: annotation numeric budget"
+      }
+    ]
+  },
+  "old_caller": {
+    "same_input_boundary": [
+      {
+        "sample": "A",
+        "original_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+        "rust": [
+          "SITE\t500\tT\tA",
+          "-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0;-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0\t-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0\t465,0,465,501,501,1002\t0/1\t99\t12,12,0\t24"
+        ],
+        "hashes": {
+          "A.bam": "659ad2a0fcde78139638b0ca026ffa23161f1d452f8a12fc77c27bb9f3141aa2",
+          "A.g.vcf": "09491235165a66d69103b6bb75572066d4d3a810e1b81696021aba856ca807fa",
+          "ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e"
+        }
+      },
+      {
+        "sample": "B",
+        "original_row": "chr1\t500\t.\tT\tA,<NON_REF>\t379.64\t.\tBaseQRankSum=0.000;DP=20;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=32000,20;ReadPosRankSum=0.044\tGT:AD:DP:GQ:PL:SB\t0/1:10,10,0:20:99:387,0,387,418,418,835:10,0,10,0",
+        "rust": [
+          "SITE\t500\tT\tA",
+          "-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0;-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0\t-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0\t387,0,387,418,418,835\t0/1\t99\t10,10,0\t20"
+        ],
+        "hashes": {
+          "B.bam": "8eceb4ef8416c13b17300679efa74ce138053c15de9caae5e356a9bbef954c70",
+          "B.g.vcf": "6c53c10a3bba1886957506038518513aed87f3ad18d70a251f8c6438cb735651",
+          "ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e"
+        }
+      }
+    ],
+    "ordinary": [
+      {
+        "case": "balanced24",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "balanced20",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "ref_heavy",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "alt_heavy",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "low8",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "mapq60",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "mixed_strands",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "other_context",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      }
+    ],
+    "reference_only": [
+      {
+        "case": "tail8",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "tail8",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "padded8",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "padded8",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "depth1q20",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "depth1q20",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "depth3q30",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "depth3q30",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "cap50q60",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "cap50q60",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "staggered",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "staggered",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "median_round",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "median_round",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "band99",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "band99",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "gap",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "gap",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "contig_end",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "contig_end",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "repeat",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "repeat",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "empty",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "empty",
+        "mode": "blocks",
+        "byte_identical": true
+      }
+    ],
+    "components": 266,
+    "guards": [
+      {
+        "case": "balanced24existing",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "balanced24gvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "balanced24reference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "balanced20existing",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "balanced20gvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "balanced20reference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "ref_heavyexisting",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "ref_heavygvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "ref_heavyreference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "alt_heavyexisting",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "alt_heavygvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "alt_heavyreference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "low8existing",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "low8gvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "low8reference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "mapq60existing",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "mapq60gvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "mapq60reference-only",
+        "error": "only prepared exact-reference reads with BQ20..60 supported"
+      },
+      {
+        "case": "mixed_strandsexisting",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "mixed_strandsgvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "mixed_strandsreference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "other_contextexisting",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "other_contextgvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "other_contextreference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "range",
+        "error": "two finite real-allele rows, 1..128 reads required"
+      },
+      {
+        "case": "late-invalid",
+        "error": "two finite real-allele rows, 1..128 reads required"
+      },
+      {
+        "case": "rows",
+        "error": "two rows"
+      },
+      {
+        "case": "matrix_budget",
+        "error": "probe input budget"
+      }
+    ]
+  }
+}

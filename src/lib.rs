@@ -39,3 +39,5 @@ pub mod isolated_snp_annotations;
 pub mod nonref_likelihoods;
 pub mod reference_confidence;
 pub mod reference_confidence_bam;
+
+pub mod paired_evidence;

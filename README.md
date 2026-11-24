@@ -4,6 +4,8 @@ The [pure Rust BAM-to-joint development workflow](docs/RUST-COHORT.md) now suppo
 
 The single-SNP producers now accept the [continuous BQ20–40 range and within-/between-read mixtures](docs/SINGLE-SNP-QUALITY-RANGE.md), validated at every integer and representative overlapping distributions against complete original-GATK data rows. Lower, higher and unknown quality values remain rejected. Other development bounds remain.
 
+A [reusable paired identity/site/reference component](docs/PAIRED-EVIDENCE.md) now validates complete nonoverlapping pairs and retains both mates for reference evidence. It is a component probe, not an open paired variant caller.
+
 A [proper nonoverlapping paired-read audit](docs/PAIRED-SINGLE-SNP-BOUNDARY.md) now records original gVCF/joint baselines and the first Rust record-identity/statistics blocker. Paired calling remains unsupported; no FLAG rewriting or admission relaxation was used.
 
 The existing single-SNP command also passed an [independent cold-dependency/target build audit](docs/SINGLE-SNP-COLD-BUILD.md) using standard Cargo and the lockfile. For five samples with one contributor:
