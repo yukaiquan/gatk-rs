@@ -165,7 +165,7 @@ pub fn call_with_allele_evidence(
     config: &Config,
 ) -> Result<(CallOutput, Vec<AlleleEvidence>), Box<dyn std::error::Error>> {
     let mut evidence = Vec::new();
-    let output = call_impl(config, Some(&mut evidence), false)?;
+    let output = call_impl(config, Some(&mut evidence), false, None, None)?;
     Ok((output, evidence))
 }
 /// Single-SNP producer-only admission; outer adapter enforces Q20..=Q40 values.
@@ -174,18 +174,88 @@ pub(crate) fn call_with_q20_q40_evidence(
     config: &Config,
 ) -> Result<(CallOutput, Vec<AlleleEvidence>), Box<dyn std::error::Error>> {
     let mut evidence = Vec::new();
-    let output = call_impl(config, Some(&mut evidence), true)?;
+    let output = call_impl(config, Some(&mut evidence), true, None, None)?;
     Ok((output, evidence))
 }
 /// Compute only; errors publish no VCF, trace or temporary output.
 /// This research API does not establish general HaplotypeCaller compatibility.
 pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
-    call_impl(config, None, false)
+    call_impl(config, None, false, None, None)
+}
+/// Independent single-SNP assembly/matrix diagnostic; never returns a VCF artifact.
+pub struct PairedAlleleEvidence {
+    pub position: u32,
+    pub reference: Vec<u8>,
+    pub alternate: Vec<u8>,
+    pub matrix: [Vec<f64>; 2],
+    pub identities: Vec<crate::paired_evidence::Identity>,
+    pub covers_site: Vec<bool>,
+}
+pub struct PairedAssemblyDiagnostic {
+    pub trace: String,
+    pub sites: Vec<PairedAlleleEvidence>,
+}
+pub fn diagnose_paired_assembly(
+    config: &Config,
+) -> Result<PairedAssemblyDiagnostic, Box<dyn std::error::Error>> {
+    if config.evidence != EvidenceProfile::QuietInterval
+        || config.read_access != ReadAccess::Scan
+        || config.pcr_model != PcrModel::Conservative
+        || config.clipping != Clipping::DisjointIndel
+        || config.inactive != InactivePolicy::CoveredReference
+    {
+        return Err("paired diagnostic requires fixed quiet scan profile".into());
+    }
+    let (contig, range) = config
+        .intervals
+        .as_deref()
+        .and_then(|s| s.split_once(':'))
+        .ok_or("one paired diagnostic interval required")?;
+    let (start, end) = range.split_once('-').ok_or("paired start-end required")?;
+    let pairs =
+        crate::paired_evidence::PairedEvidence::load(&config.bam, start.parse()?, end.parse()?)?;
+    if contig != pairs.contig() {
+        return Err("paired contig mismatch".into());
+    }
+    let mut sites = Vec::new();
+    let output = call_impl(config, None, true, Some(&pairs), Some(&mut sites))?;
+    if sites.len() != 1 || sites[0].reference.len() != 1 || sites[0].alternate.len() != 1 {
+        return Err("paired diagnostic requires one independently assembled SNP".into());
+    }
+    Ok(PairedAssemblyDiagnostic {
+        trace: output.trace,
+        sites,
+    })
+}
+fn trace_read_name(
+    r: &bam::Record,
+    paired: Option<&crate::paired_evidence::PairedEvidence>,
+) -> String {
+    if let Some(p) = paired {
+        let id = p
+            .identity_for(r)
+            .expect("validated unchanged paired record");
+        let hex = |s: &[u8]| s.iter().map(|b| format!("{b:02x}")).collect::<String>();
+        format!(
+            "{}/{}/{}",
+            hex(&id.read_group),
+            hex(&id.qname),
+            if id.end == crate::paired_evidence::End::First {
+                1
+            } else {
+                2
+            }
+        )
+    } else {
+        String::from_utf8_lossy(&r.read_name).into_owned()
+    }
 }
 fn call_impl(
     config: &Config,
     mut evidence: Option<&mut Vec<AlleleEvidence>>,
     isolated_q20_q40: bool,
+    paired: Option<&crate::paired_evidence::PairedEvidence>,
+    mut paired_sink: Option<&mut Vec<PairedAlleleEvidence>>,
 ) -> Result<CallOutput, Box<dyn std::error::Error>> {
     let allow_covered_reference = config.inactive == InactivePolicy::CoveredReference
         && matches!(
@@ -359,7 +429,13 @@ fn call_impl(
 
     let mut observed = BTreeMap::new();
     let mut scanned = 0;
-    while let Some(mut r) = bam.next_record()? {
+    let mut paired_records = paired.map(|p| p.source_records().into_iter());
+    let mut paired_names = std::collections::HashSet::new();
+    while let Some(mut r) = if let Some(iter) = &mut paired_records {
+        iter.next()
+    } else {
+        bam.next_record()?
+    } {
         if indexed
             && r.reference == 0
             && r.position >= 0
@@ -380,7 +456,7 @@ fn call_impl(
         if r.flags & (4 | 256 | 512 | 1024 | 2048) != 0 {
             continue;
         }
-        if r.flags & !16 != 0
+        if (paired.is_none() && r.flags & !16 != 0)
             || r.reference != 0
             || r.position < 0
             || r.alignment_end() > len as i32
@@ -412,7 +488,16 @@ fn call_impl(
         {
             return Err("quiet interval must contain every retained read completely".into());
         }
-        if !names.insert(r.read_name.clone()) || r.position < last_position {
+        let duplicate = if let Some(p) = paired {
+            !paired_names.insert(
+                p.identity_for(&r)
+                    .ok_or("paired record identity lost")?
+                    .clone(),
+            )
+        } else {
+            !names.insert(r.read_name.clone())
+        };
+        if duplicate || r.position < last_position {
             return Err("duplicate read name or unsorted input".into());
         }
         last_position = r.position;
@@ -421,7 +506,7 @@ fn call_impl(
         {
             selections.push(format!(
                 "EXCLUDE\t{}\toutside_padded_shard\n",
-                String::from_utf8_lossy(&r.read_name)
+                trace_read_name(&r, paired)
             ));
             continue;
         }
@@ -673,7 +758,7 @@ fn call_impl(
                 .collect();
             trace.push_str(&format!(
                 "SELECT\t{}\t{}\n",
-                String::from_utf8_lossy(&r.read_name),
+                trace_read_name(r, paired),
                 if ids.is_empty() {
                     "no_active_padding".to_owned()
                 } else {
@@ -756,7 +841,7 @@ fn call_impl(
             trace.push_str(&format!(
                 "ATTACH\t{}\t{}\t{}\t{}\t{}\n",
                 region_id,
-                String::from_utf8_lossy(&r.read_name),
+                trace_read_name(r, paired),
                 c.start,
                 c.cigar,
                 String::from_utf8_lossy(&c.bases)
@@ -790,7 +875,11 @@ fn call_impl(
             ));
         }
         let all_events = events;
+        if paired.is_some() && all_events.is_empty() {
+            return Err(format!("paired assembly lost owned event: core={}-{} attached={} candidates={} raw_events={}",region.start,region.end,attached.len(),assembly.candidates.len(),all_events.len()).into());
+        }
         let events = event_ownership::select(&all_events, region_id, &regions)?;
+
         if all_events
             .iter()
             .any(|e| event_ownership::owner(e.start, e.end, &regions).is_ok_and(|i| i != region_id))
@@ -866,7 +955,7 @@ fn call_impl(
                 trace.push_str(&format!(
                     "OUTSIDE\t{}\t{}\n",
                     region_id,
-                    String::from_utf8_lossy(&r.read_name)
+                    trace_read_name(r, paired)
                 ));
                 continue;
             }
@@ -885,8 +974,9 @@ fn call_impl(
                 right,
             )?;
             if d.bases.len() <= k
-                || d.start > first
-                || d.start + retained_indel_reference_span(&d.cigar)? - 1 < last
+                || (paired.is_none()
+                    && (d.start > first
+                        || d.start + retained_indel_reference_span(&d.cigar)? - 1 < last))
             {
                 return Err("short or partial-site evidence unsupported".into());
             }
@@ -920,7 +1010,7 @@ fn call_impl(
             trace.push_str(&format!(
                 "READ\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
                 region_id,
-                String::from_utf8_lossy(&r.read_name),
+                trace_read_name(r, paired),
                 d.start,
                 d.cigar,
                 String::from_utf8_lossy(&d.bases),
@@ -979,6 +1069,24 @@ fn call_impl(
                     alternate: e.alternate.clone(),
                     matrix: g.likelihoods.allele_likelihoods.clone(),
                     read_names: prepared.iter().map(|(r, _)| r.read_name.clone()).collect(),
+                });
+            }
+            if let (Some(p), Some(sink)) = (paired, paired_sink.as_deref_mut()) {
+                let identities = prepared
+                    .iter()
+                    .map(|(r, _)| p.identity_for(r).cloned().ok_or("matrix identity missing"))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let covers_site = prepared
+                    .iter()
+                    .map(|(_, d)| d.start <= e.start && d.start + d.bases.len() as u32 > e.start)
+                    .collect();
+                sink.push(PairedAlleleEvidence {
+                    position: e.start,
+                    reference: e.reference.clone(),
+                    alternate: e.alternate.clone(),
+                    matrix: g.likelihoods.allele_likelihoods.clone(),
+                    identities,
+                    covers_site,
                 });
             }
             let ad = a.allele_depths.ok_or("no-call")?;

@@ -189,6 +189,19 @@ impl PairedEvidence {
     pub fn reference_length(&self) -> usize {
         self.reference_length
     }
+    pub(crate) fn source_records(&self) -> Vec<Record> {
+        self.reads.iter().map(|(_, r)| r.clone()).collect()
+    }
+    pub(crate) fn identity_for(&self, r: &Record) -> Option<&Identity> {
+        self.reads
+            .iter()
+            .find(|(id, _)| {
+                Some(&id.read_group) == r.read_group.as_ref()
+                    && id.qname == r.read_name
+                    && (id.end == End::First) == (r.flags & 64 != 0)
+            })
+            .map(|(id, _)| id)
+    }
     pub fn record_count(&self) -> usize {
         self.reads.len()
     }
