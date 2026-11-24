@@ -262,3 +262,5 @@ Paired annotation identity research reuses the pinned Apache-2.0 GATK annotation
 Cross-RG QNAME cleanup diagnosis calls pinned GATK 4.7.0.0 FragmentCollection, AssemblyBasedCallerUtils and ReferenceConfidenceModel as test oracles only. The adapter and synthetic counterfactuals are independently authored; existing Apache-2.0 notices retained. See docs/CROSS-RG-CLEANUP.md.
 
 SelectVariants indel-size filtering independently implements observed GATK 4.7.0.0 containsIndelLargerOrSmallerThan and bundled HTSJDK VariantContext.getIndelLengths semantics. Existing Apache-2.0 GATK and MIT HTSJDK notices retained; no dependency or copied Java implementation added. See docs/SELECT-INDEL-SIZE.md.
+
+SelectVariants NON_REF type-selection behavior was independently checked against pinned GATK 4.7.0.0 and HTSJDK VariantContext/Allele predicates (Apache-2.0 and MIT notices retained). Newly authored Rust logic and synthetic fixtures are described in docs/SELECT-NONREF-TYPES.md; no upstream implementation or new dependency is redistributed.

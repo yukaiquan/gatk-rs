@@ -745,3 +745,7 @@ The existing quiet contiguous single-domain subset is verified for equivalent re
 ## SelectVariants indel length bounds — 2026-11-24
 
 The real CLI supports `--min-indel-size` and `--max-indel-size` using inclusive per-ALT length differences on INDEL/MIXED records. Any out-of-range ALT rejects the whole record; non-INDEL/non-MIXED types bypass these bounds. Defaults0 and2147483647, signed32-bit inputs, original negative/inverted-bound semantics are verified. Existing mandatory index/provenance flags, sorted-sample, header preservation, resource and format limits remain. See [SELECT-INDEL-SIZE.md](SELECT-INDEL-SIZE.md) and its36 CLI comparisons/12 guards.
+
+## SelectVariants NON_REF type selection
+
+`--ignore-non-ref-in-types [true|false]` now matches pinned type-only selection for `<NON_REF>` and `<*>`, without removing ALT or changing AC/AN/AF/GT. Default false, cardinality and indel bounds remain unchanged. 64 exact CLI data-row comparisons and nine protection cases pass; sample subsetting remains unsupported. [Evidence and usage](SELECT-NONREF-TYPES.md).

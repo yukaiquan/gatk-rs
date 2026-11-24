@@ -13,6 +13,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut include, mut exclude) = (HashSet::new(), HashSet::new());
     let (mut index, mut provenance, mut filtered, mut restriction) = (None, None, None, None);
     let (mut sites_only, mut nonvariants) = (None, None);
+    let mut ignore_non_ref = None;
     let (mut min_indel, mut max_indel) = (None, None);
     let (mut keep_ids, mut remove_ids) = (
         crate::id_selection::IdSet::default(),
@@ -37,6 +38,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--exclude-filtered"
                 | "--sites-only-vcf-output"
                 | "--exclude-non-variants"
+                | "--ignore-non-ref-in-types"
                 | "--restrict-alleles-to"
                 | "--min-indel-size"
                 | "--max-indel-size"
@@ -51,7 +53,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         }
         let value = if matches!(
             key,
-            "--exclude-filtered" | "--sites-only-vcf-output" | "--exclude-non-variants"
+            "--exclude-filtered"
+                | "--sites-only-vcf-output"
+                | "--exclude-non-variants"
+                | "--ignore-non-ref-in-types"
         ) && args.get(i).is_none_or(|v| v.starts_with('-'))
         {
             "true"
@@ -119,6 +124,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     "--exclude-filtered" => &mut filtered,
                     "--sites-only-vcf-output" => &mut sites_only,
                     "--exclude-non-variants" => &mut nonvariants,
+                    "--ignore-non-ref-in-types" => &mut ignore_non_ref,
                     "--add-output-vcf-command-line" => &mut provenance,
                     _ => &mut index,
                 };
@@ -179,7 +185,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 } else {
                     1 + cols[4].split(',').count()
                 };
-                let chosen = (include.is_empty() || include.contains(properties.kind))
+                // Validate all alleles above; only the type predicate ignores NON_REF.
+                // Cardinality, indel bounds, annotations and output still use the original site.
+                let selection_kind = if ignore_non_ref.unwrap_or(false) {
+                    type_without_non_ref(cols[3], cols[4])?
+                } else {
+                    properties.kind
+                };
+                let chosen = (include.is_empty() || include.contains(selection_kind))
                     && indel_sizes_match(
                         properties.kind,
                         cols[3],
@@ -214,6 +227,21 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         Ok(())
     })?;
     crate::vcf_output::publish(&output, &result)
+}
+
+/// HTSJDK getType(true) skips both symbolic non-reference placeholders.
+/// Literal spanning deletion `*` and other symbolic alleles remain in the type.
+fn type_without_non_ref(reference: &str, alternate: &str) -> Result<&'static str, Failure> {
+    let retained = alternate
+        .split(',')
+        .filter(|allele| !matches!(*allele, "<NON_REF>" | "<*>"))
+        .collect::<Vec<_>>()
+        .join(",");
+    if retained.is_empty() {
+        Ok("NO_VARIATION")
+    } else {
+        Ok(Properties::from_alleles(reference, &retained)?.kind)
+    }
 }
 
 /// Called alternate alleles among unfiltered genotypes; no allele remapping.

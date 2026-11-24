@@ -1,0 +1,1496 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "sites-default-snp",
+      "args": [
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-false-snp",
+      "args": [
+        "-select-type",
+        "SNP",
+        "--ignore-non-ref-in-types",
+        "false"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-ignore-SNP",
+      "args": [
+        "-select-type",
+        "SNP",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-ignore-MNP",
+      "args": [
+        "-select-type",
+        "MNP",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-ignore-INDEL",
+      "args": [
+        "-select-type",
+        "INDEL",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-ignore-MIXED",
+      "args": [
+        "-select-type",
+        "MIXED",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+        "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-ignore-SYMBOLIC",
+      "args": [
+        "-select-type",
+        "SYMBOLIC",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-ignore-NO_VARIATION",
+      "args": [
+        "-select-type",
+        "NO_VARIATION",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+        "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-bare",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-all",
+      "args": [
+        "--ignore-non-ref-in-types"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+        "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+        "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-exclude",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-xl-select-type",
+        "SNP"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+        "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+        "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-biallelic",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP",
+        "--restrict-alleles-to",
+        "BIALLELIC"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-multiallelic",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP",
+        "--restrict-alleles-to",
+        "MULTIALLELIC"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-max0",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP",
+        "--max-indel-size",
+        "0"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-filtered",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP",
+        "--exclude-filtered"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "sites-empty-types",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-xl-select-type",
+        "SNP",
+        "-xl-select-type",
+        "MNP",
+        "-xl-select-type",
+        "INDEL",
+        "-xl-select-type",
+        "MIXED",
+        "-xl-select-type",
+        "SYMBOLIC",
+        "-xl-select-type",
+        "NO_VARIATION"
+      ],
+      "input_sha256": "55f4fc00faec62c2b27a397159e21a36f3eb5c16d476a10e6464d5e84b5f9172",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+        "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+        "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+        "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+        "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-default-snp",
+      "args": [
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-false-snp",
+      "args": [
+        "-select-type",
+        "SNP",
+        "--ignore-non-ref-in-types",
+        "false"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-ignore-SNP",
+      "args": [
+        "-select-type",
+        "SNP",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-ignore-MNP",
+      "args": [
+        "-select-type",
+        "MNP",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-ignore-INDEL",
+      "args": [
+        "-select-type",
+        "INDEL",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-ignore-MIXED",
+      "args": [
+        "-select-type",
+        "MIXED",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-ignore-SYMBOLIC",
+      "args": [
+        "-select-type",
+        "SYMBOLIC",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-ignore-NO_VARIATION",
+      "args": [
+        "-select-type",
+        "NO_VARIATION",
+        "--ignore-non-ref-in-types",
+        "true"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-bare",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-all",
+      "args": [
+        "--ignore-non-ref-in-types"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-exclude",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-xl-select-type",
+        "SNP"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-biallelic",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP",
+        "--restrict-alleles-to",
+        "BIALLELIC"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-multiallelic",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP",
+        "--restrict-alleles-to",
+        "MULTIALLELIC"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-max0",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP",
+        "--max-indel-size",
+        "0"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-filtered",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-select-type",
+        "SNP",
+        "--exclude-filtered"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    },
+    {
+      "case": "samples-empty-types",
+      "args": [
+        "--ignore-non-ref-in-types",
+        "-xl-select-type",
+        "SNP",
+        "-xl-select-type",
+        "MNP",
+        "-xl-select-type",
+        "INDEL",
+        "-xl-select-type",
+        "MIXED",
+        "-xl-select-type",
+        "SYMBOLIC",
+        "-xl-select-type",
+        "NO_VARIATION"
+      ],
+      "input_sha256": "5f5cd347f367d2061ef81bb56110ab74af80cba1064ffffcaa343111e970098b",
+      "original_exit": 0,
+      "original": [
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+        "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+        "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+        "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+      ],
+      "rust": [
+        {
+          "suffix": ".vcf",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        },
+        {
+          "suffix": ".vcf.gz",
+          "exit": 0,
+          "rows": [
+            "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t11\tv1\tA\tC,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t21\tv2\tA\t<NON_REF>,C\t30\tq\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t31\tv3\tA\t<NON_REF>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t41\tv4\tA\t.\t30\tPASS\t.\tGT\t0/0\t0/0",
+            "chr1\t51\tv5\tAC\tGT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t61\tv6\tA\tAT,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t71\tv7\tAC\tA,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t81\tv8\tA\tC,AT,<NON_REF>\t30\tPASS\tAC=1,0,0;AF=0.250,0.00,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t91\tv9\tA\tC,<DEL>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t101\tv10\tA\t<DEL>,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t111\tv11\tA\t*,<NON_REF>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t121\tv12\tA\tC,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1",
+            "chr1\t131\tv13\tA\t<*>\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t0/0\t0/1",
+            "chr1\t141\tv14\tA\t<NON_REF>,<*>\t30\tPASS\tAC=1,0;AF=0.250,0.00;AN=4\tGT\t0/0\t0/1"
+          ],
+          "error": "",
+          "match": true
+        }
+      ]
+    }
+  ],
+  "guards": [
+    {
+      "case": "invalid-bool",
+      "exit": 1,
+      "error": "ERROR: expected boolean"
+    },
+    {
+      "case": "duplicate",
+      "exit": 1,
+      "error": "ERROR: duplicate boolean option"
+    },
+    {
+      "case": "sample-rewrite",
+      "exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: -sn"
+    },
+    {
+      "case": "late-False.vcf",
+      "exit": 3,
+      "error": "ERROR: line 24: invalid positive VCF position"
+    },
+    {
+      "case": "late-True.vcf",
+      "exit": 3,
+      "error": "ERROR: line 24: invalid positive VCF position"
+    },
+    {
+      "case": "late-False.vcf.gz",
+      "exit": 3,
+      "error": "ERROR: line 24: invalid positive VCF position"
+    },
+    {
+      "case": "late-True.vcf.gz",
+      "exit": 3,
+      "error": "ERROR: line 24: invalid positive VCF position"
+    },
+    {
+      "case": "same-path",
+      "exit": 1,
+      "error": "ERROR: input and output must differ"
+    },
+    {
+      "case": "sidecar",
+      "exit": 1,
+      "error": "ERROR: output has an existing index sidecar"
+    }
+  ],
+  "headers_preserved": true,
+  "regressions": {
+    "indel_cli_comparisons": 36,
+    "indel_guards": 12,
+    "selection_safety": 20,
+    "rust_passed": 487,
+    "rust_ignored": 6,
+    "clippy": "pass",
+    "fmt": "pass"
+  }
+}

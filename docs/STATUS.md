@@ -1,3 +1,7 @@
+# SelectVariants NON_REF type selection — 2026-11-24
+
+From private main `26c2ca2`, the formal command accepts `--ignore-non-ref-in-types`, preserving the original ALT, genotypes and INFO statistics. [Usage, exact semantics and limits](SELECT-NONREF-TYPES.md). All 64 actual CLI complete-row comparisons against GATK 4.7.0.0 and nine new failure guards pass; existing 36 indel comparisons, 12 guards and 20 selection safety cases pass. 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Default selection, caller entry points and both pending integrations are unchanged. Historical milestones follow.
+
 # SelectVariants indel-size CLI compatibility — 2026-11-24
 
 From private main `569ffce`, the existing public SelectVariants command now accepts original `--min-indel-size` and `--max-indel-size` parameters. [Usage, per-ALT semantics and limits](SELECT-INDEL-SIZE.md).36 real CLI comparisons against pinned GATK4.7.0.0 match complete data rows for sites-only/sampled inputs and plain/BGZF outputs, with preserved Rust headers;12 new guards and existing selection safety cases pass.487 Rust tests (six ignored), strict Clippy/fmt pass. This is a conventional VCF tool increment: neither paired writing nor two-site joint work was touched. Historical milestones follow.

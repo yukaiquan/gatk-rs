@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants now supports `--ignore-non-ref-in-types` for SNP/indel type filtering in records containing `<NON_REF>`, preserving ALT and AC/AN/AF. [Command, verified behavior and limits](docs/SELECT-NONREF-TYPES.md).
+
 SelectVariants now supports inclusive `--min-indel-size` / `--max-indel-size` bounds through the normal CLI. [Commands, mixed-allele semantics and original comparisons](docs/SELECT-INDEL-SIZE.md).
 
 The [pure Rust BAM-to-joint development workflow](docs/RUST-COHORT.md) now supports three to five samples at one isolated SNP, with one or two same-ALT heterozygous contributors and reference-only remaining samples. It uses the existing `rust_joint_dev` command, truthful Rust headers and explicit BAM roles. This is a strict synthetic-validated development scope, not general GATK compatibility.
