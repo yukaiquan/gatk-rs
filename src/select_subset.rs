@@ -204,12 +204,6 @@ impl Subset {
                 "subset requires bounded SNP or anchored short-indel alleles; see mixed-indel scope",
             ));
         }
-        if mixed_indels && self.remove_unused {
-            return Err(
-                "unused-ALT removal for two-ALT indel records requires unsupported allele trimming"
-                    .into(),
-            );
-        }
         let allele_count = alternates.len() + 1;
         if cols[5] != "." {
             integer(cols[5])?;
@@ -491,16 +485,50 @@ impl Subset {
         if let Some(n) = depth {
             info.insert("DP".into(), n.to_string());
         }
+        let mut output_alleles = vec![cols[3]];
+        output_alleles.extend(retained[1..].iter().map(|i| alternates[*i - 1]));
+        let mut shift = 0_u64;
+        if mixed_indels && self.remove_unused && output_alleles.len() > 1 {
+            // Pinned original: common suffix first, then common prefix. Always
+            // retain one base per allele; REF-only keeps its original span.
+            while output_alleles.iter().all(|a| a.len() > 1)
+                && output_alleles
+                    .iter()
+                    .all(|a| a.as_bytes().last() == output_alleles[0].as_bytes().last())
+            {
+                for allele in &mut output_alleles {
+                    *allele = &allele[..allele.len() - 1];
+                }
+            }
+            while output_alleles.iter().all(|a| a.len() > 1)
+                && output_alleles
+                    .iter()
+                    .all(|a| a.as_bytes()[0] == output_alleles[0].as_bytes()[0])
+            {
+                for allele in &mut output_alleles {
+                    *allele = &allele[1..];
+                }
+                shift += 1;
+            }
+        }
         let new_alt = if retained.len() == 1 {
             ".".to_owned()
         } else {
-            retained[1..]
-                .iter()
-                .map(|i| alternates[*i - 1])
-                .collect::<Vec<_>>()
-                .join(",")
+            output_alleles[1..].join(",")
+        };
+        let new_pos = if shift == 0 {
+            cols[1].to_owned()
+        } else {
+            cols[1]
+                .parse::<u64>()
+                .map_err(|_| Failure::from("invalid subset position"))?
+                .checked_add(shift)
+                .ok_or("subset position overflow")?
+                .to_string()
         };
         let mut output_cols = cols[..7].to_vec();
+        output_cols[1] = &new_pos;
+        output_cols[3] = output_alleles[0];
         output_cols[4] = &new_alt;
         let mut result = output_cols.join("\t");
         result.push('\t');

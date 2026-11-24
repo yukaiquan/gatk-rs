@@ -1,5 +1,7 @@
 # gatk-rust
 
+Two-ALT indel trimming: [coordinates, genotype projection and ordering limits](docs/TWO-ALT-INDEL-TRIMMING.md).
+
 Two-ALT short-indel final VCF: [bounded subsets, validation and per-ALT table](docs/TWO-ALT-INDEL-SUBSETS.md).
 
 Short-indel ALT removal: [FT/no-call order and native workflow](docs/SHORT-INDEL-ALT-REMOVAL.md).

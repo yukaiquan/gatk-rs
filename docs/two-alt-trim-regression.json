@@ -1,0 +1,23 @@
+{
+  "baseline_remote": "003a99619293e04d56ceb4d47509937503978c09",
+  "complete_trim_vcf": 10,
+  "complete_native_workflows": 6,
+  "same_position_neighbor_exact": true,
+  "crossing_original_reorders_rust_refuses": true,
+  "guards": 8,
+  "publisher_races": 3,
+  "old_default_mixed_vcf": 16,
+  "old_default_mixed_workflows": 8,
+  "old_default_mixed_guards": 21,
+  "old_default_mixed_races": 3,
+  "old_biallelic_trim_vcf": 10,
+  "old_biallelic_trim_workflows": 6,
+  "old_biallelic_trim_guards": 15,
+  "old_biallelic_trim_races": 3,
+  "old_snp_combinations": 72,
+  "old_snp_guards": 34,
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass"
+}

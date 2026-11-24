@@ -842,3 +842,7 @@ SelectVariants now permits removal on existing bounded biallelic short indels; c
 ## Two-ALT short-indel default subsets
 
 Bounded concrete two-ALT records with prefix-anchored short indels and optional single padded SNP now support ALT-retaining sample subsets and native reference validation/table workflows. GT/AD/PL order, FT/no-call and original counts match pinned original comparisons. Trimming and genotype filtration of two-ALT indels remain refused. [Exact scope](TWO-ALT-INDEL-SUBSETS.md).
+
+## Two-ALT indel trimming
+
+The existing bounded two-ALT shape now supports used-ALT projection followed by original-equivalent suffix/prefix trimming and POS changes. REF-only preserves span; input-overlap intervals and output indexing are verified. Coordinate-shift-induced descending output explicitly fails rather than sorting. [Scope and evidence](TWO-ALT-INDEL-TRIMMING.md).

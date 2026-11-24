@@ -67,7 +67,7 @@ if not a.oracle_only:
    guards.append(dict(case=name,existing=exists,exit=q.returncode,error=q.stderr.strip()))
  for name,gt in [('bad-index','0/3'),('haploid','1'),('unknown-allele','0/*')]:
   c=last.split('\t');c[9]=gt+':3,5,7:17:LowGQ:73:60,40,20,30,10,0';reject(name,base+'\t'.join(c)+'\n')
- for name,alt in [('third-alt','C,G,T'),('star','C,*'),('indel','C,AT'),('symbolic','C,<NON_REF>'),('missing-alt','.'),('duplicate-alt','C,C')]:
+ for name,alt in [('third-alt','C,G,T'),('star','C,*'),('complex-indel','CC,AT'),('symbolic','C,<NON_REF>'),('missing-alt','.'),('duplicate-alt','C,C')]:
   c=last.split('\t');c[4]=alt;reject(name,base+'\t'.join(c)+'\n')
  for name,value in [('bad-pl','0/0:3,5,7:20:PASS:20:1,2'),('bad-ad','0/0:3,.:20:PASS:20:60,40,20,30,10,0'),('bad-ft','0/0:3,5,7:20:PASS;LowGQ:20:60,40,20,30,10,0')]:
   c=last.split('\t');c[-1]=value;reject(name,base+'\t'.join(c)+'\n')

@@ -1,5 +1,7 @@
 # Native local VCF workflow
 
+Update: [bounded two-ALT indel trimming](TWO-ALT-INDEL-TRIMMING.md) now supports the measured suffix/prefix/POS transformation. Historical trimming refusal below is superseded within that scope; genotype filtration remains unsupported.
+
 Update: [two-ALT short-indel subsets](TWO-ALT-INDEL-SUBSETS.md) now support the documented default ALT-retaining shape. Trimming and genotype filtration of that shape remain rejected.
 
 Update: [bounded short-indel unused-ALT removal](SHORT-INDEL-ALT-REMOVAL.md) is now verified, including FT/no-call and the native workflow. Earlier rejection descriptions below are historical for that operation.

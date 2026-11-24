@@ -230,6 +230,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         .map_err(|e| Failure::malformed(e.to_string()))?;
     let mut result = format!("{}\n", first.trim_end_matches(['\r', '\n']));
     let reader = BufReader::new(Cursor::new(first).chain(prepared.reader));
+    let mut last_projected: Option<(String, u64, bool)> = None;
     visit_vcf(reader, None, prepared.plain_counts.as_ref(), |event| {
         match event {
             VcfEvent::Metadata(line) => {
@@ -319,6 +320,22 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     };
                 if chosen && (!nonvariants.unwrap_or(false) || polymorphic(cols)?) {
                     if let Some(row) = subset_row {
+                        if remove_unused.unwrap_or(false) {
+                            let output_text =
+                                row.split('\t').nth(1).ok_or("missing projected POS")?;
+                            let output_pos = output_text
+                                .parse::<u64>()
+                                .map_err(|_| Failure::from("invalid projected POS"))?;
+                            let shifted = output_text != cols[1];
+                            if let Some((chrom, pos, previous_shifted)) = &last_projected
+                                && chrom == cols[0]
+                                && output_pos < *pos
+                                && (shifted || *previous_shifted)
+                            {
+                                return Err("allele trimming would produce out-of-order records; unsupported".into());
+                            }
+                            last_projected = Some((cols[0].to_owned(), output_pos, shifted));
+                        }
                         result.push_str(&row);
                     } else {
                         result.push_str(

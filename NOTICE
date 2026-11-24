@@ -336,3 +336,5 @@ Short-indel genotype filtration shares the independently authored bounded allele
 Short-indel unused-ALT removal reuses independently authored genotype projection and subset logic. Synthetic complete-output experiments verify the pinned original behavior, with no copied implementation, test data or new dependencies.
 
 The two-ALT short-indel default subset extension is independently authored and behaviorally verified using synthetic VCF/FASTA against pinned GATK. No upstream implementation, biological data or dependencies were added; existing attribution remains.
+
+Two-ALT indel suffix/prefix trimming and ordering protection are independently authored from pinned original executable experiments using synthetic VCF/FASTA. No upstream source/data or dependencies were added; prior attribution remains.
