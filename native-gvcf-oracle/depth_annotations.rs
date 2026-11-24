@@ -6,7 +6,7 @@ pub struct Sample<'a> {
     pub ad: [u32; 2],
 }
 
-pub fn qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<String, &'static str> {
+pub fn raw_qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<f64, &'static str> {
     if !qual.is_finite() || qual < 0.0 {
         return Err("finite nonnegative QUAL required for QD");
     }
@@ -31,7 +31,11 @@ pub fn qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<String, &'static str> 
     if denominator == 0 {
         return Err("QD requires variant depth");
     }
-    let value = qual / f64::from(denominator);
+    Ok(qual / f64::from(denominator))
+}
+
+pub fn qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<String, &'static str> {
+    let value = raw_qd(qual, samples)?;
     if value >= 35.0 {
         return Err("QD >=35 requires unimplemented shared RNG; refusing output");
     }

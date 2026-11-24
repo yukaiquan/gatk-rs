@@ -1,3 +1,9 @@
+# Native two-site high-QD developer entry — 2026-11-24
+
+New isolated `native_highqd_joint_dev` completes pure Rust merge and joint calling for exactly two separated same-ALT SNP sites with two native contributors per site. Untouched original producer gVCFs from skewed2-reference/22-ALT synthetic coverage produce two actual high-QD sites; complete original/Rust rows match in both input orders. QD is25.36 then28.73, while ordinary→high yields19.18 then25.36, proving invocation-level consumption.
+
+[Exact scope, native evidence and precision limit](../native-gvcf-oracle/HIGHQD-NATIVE.md), [complete evidence](../native-gvcf-oracle/highqd-native-verification.json). Fourteen refusal cases and no-overwrite/late-failure protection pass. Old native/main CLI defaults retain their guards. Long-stream29 one-ULP differences remain disclosed; no bit-exact/general-stream claim.323 Cargo tests pass, six existing ignored; ordinary/no-call stream and old multi-SNP regressions pass.
+
 # Isolated shared high-QD random stream — 2026-11-24
 
 A new diagnostic Rust QD stream matches13778 original formatted events, including cached Gaussian values, ordinary/no-annotation/error operations and explicit resets. Three actual original multi-site GenotypeGVCFs commands confirm the same25.36/28.73/30.97 high-QD sequence despite intervening ordinary and no-call records; an independent AF/QD adapter matches emitted QUAL/QD and omissions.

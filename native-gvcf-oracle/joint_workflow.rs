@@ -4,6 +4,8 @@ pub(crate) mod depth_annotations;
 #[allow(dead_code)]
 #[path = "../examples/joint_genotype_projection_dev.rs"]
 mod projection;
+#[path = "qd_rng.rs"]
+mod qd_rng;
 #[path = "../joint-oracle/site-qual/model.rs"]
 mod quality;
 #[path = "strand_annotations.rs"]
@@ -13,11 +15,34 @@ use std::{collections::BTreeMap, fs, path::Path};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 pub fn joint(merged: &str) -> Result<String> {
-    joint_mode(merged, false)
+    joint_mode(merged, false, None)
 }
 
 /// Caller must use the strict native merge validator first.
 pub fn native_joint(merged: &str) -> Result<String> {
+    native_joint_mode(merged, None)
+}
+
+/// Explicit bounded two-site developer entry only; one stream per complete invocation.
+pub fn native_joint_with_qd_stream(merged: &str) -> Result<String> {
+    let sites: Vec<_> = merged
+        .lines()
+        .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
+        .collect();
+    if sites.len() != 2
+        || sites
+            .iter()
+            .any(|l| l.split('\t').nth(8) != Some("GT:AD:DP:GQ:PL:SB"))
+    {
+        return Err(
+            "high-QD entry requires two sites and two native SNP contributors per site".into(),
+        );
+    }
+    let mut state = qd_rng::QdStream::default();
+    native_joint_mode(merged, Some(&mut state))
+}
+
+fn native_joint_mode(merged: &str, mut state: Option<&mut qd_rng::QdStream>) -> Result<String> {
     let header: String = merged
         .lines()
         .filter(|l| l.starts_with('#'))
@@ -28,8 +53,9 @@ pub fn native_joint(merged: &str) -> Result<String> {
         .lines()
         .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
     {
-        // Use the same single-site inference code with fresh state. Publish only after all succeed.
-        let result = joint_mode(&format!("{header}{row}\n"), true)?;
+        // Fresh per-site inference; the optional QD stream spans this invocation.
+        // Publish only after every site succeeds.
+        let result = joint_mode(&format!("{header}{row}\n"), true, state.as_deref_mut())?;
         if output.is_empty() {
             output.push_str(&result);
         } else {
@@ -45,7 +71,7 @@ pub fn native_joint(merged: &str) -> Result<String> {
     Ok(output)
 }
 
-fn joint_mode(merged: &str, native: bool) -> Result<String> {
+fn joint_mode(merged: &str, native: bool, state: Option<&mut qd_rng::QdStream>) -> Result<String> {
     // Only the existing merge() validator can supply this canonical intermediate.
     let header = merged
         .lines()
@@ -183,7 +209,12 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
             gt: &projected_depths[i].0,
             ad: projected_depths[i].1,
         });
-        let qd = depth_annotations::qd(q.qual, &samples)?;
+        let qd = if let Some(state) = state {
+            let raw = depth_annotations::raw_qd(q.qual, &samples)?;
+            depth_annotations::decimal_two(state.adjust(raw)?)?
+        } else {
+            depth_annotations::qd(q.qual, &samples)?
+        };
         let raw_mq = f[7]
             .split(';')
             .find_map(|x| x.strip_prefix("RAW_MQandDP="))
