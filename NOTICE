@@ -298,3 +298,9 @@ ValidateVariants REF extension (2026-11-24): independently checked against pinne
 GATK 4.7.0.0 ValidateVariants / ReferenceUtils and bundled HTSJDK validation;
 reuses this project's existing reference reader. Apache-2.0 / MIT attribution
 above applies. Only new ordinary synthetic fixtures; no new dependencies.
+
+ValidateVariants IDS extension (2026-11-24): independently implements pinned
+GATK 4.7.0.0 getRSIDs / applyValidationType behavior and HTSJDK validateRSIDs
+semantics (Apache-2.0 / MIT respectively), verified using newly generated local
+synthetic known-site VCFs only. No dbSNP database, upstream data or Java code
+is included; no new dependency. Existing license texts and attribution apply.

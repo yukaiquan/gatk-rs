@@ -1,0 +1,17 @@
+{
+  "ids_original_cases": 35,
+  "matching_exits_and_stdout": 35,
+  "no_write_guards": 10,
+  "pipeline": "Rust select BGZF -> index -> REF/IDS/ALLELES/CHR_COUNTS; original validates same product",
+  "old_validation": "24 plain + 4 BGZF + pipeline + 19 guards passed",
+  "reference_validation": "38 cases: 36 matching exits, two documented stricter CLI guards; REF pipeline passed",
+  "select_variants": "60 complete data/header comparisons + 30 guards passed",
+  "rust_tests": {
+    "passed": 487,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy": "pass -D warnings",
+  "fmt": "pass",
+  "new_dependencies": 0
+}

@@ -1,6 +1,6 @@
 # Bounded local ValidateVariants
 
-This independent CLI checks REF, ALT usage and chromosome counts after local VCF processing. It is not a full VCF schema validator or a complete GATK replacement. With `-R`, REF checking is enabled by default; dbSNP/IDS lookup is never performed. Without a reference, explicitly exclude REF and IDS:
+This independent CLI checks REF, known-site IDs, ALT usage and chromosome counts after local VCF processing. It is not a full VCF schema validator or a complete GATK replacement. With `-R`, REF checking is enabled by default; `--dbsnp` enables the bounded local IDS mode below. Without a reference, explicitly exclude REF; without either reference or known sites, retain explicit REF/IDS exclusions:
 
 ```sh
 ./scripts/cargo-local build --locked
@@ -13,7 +13,7 @@ This independent CLI checks REF, ALT usage and chromosome counts after local VCF
 ./target/debug/gatk-rust ValidateVariants -V selected.vcf.gz -Xtype REF -Xtype IDS
 ```
 
-The validator itself writes no files. Success exits 0 with empty stdout and a bounded-scope stderr summary. Tested semantic REF/ALLELES/CHR_COUNTS failures exit 2, identify category and locus. Unsupported CLI exits 1; malformed input can exit 3. Java log wording, timing and full exception parity are not reproduced. IDS validation, dbSNP, gVCF, intervals, output, warn mode, and excluding every category are rejected. REF, ALLELES and CHR_COUNTS may be individually excluded, but at least one available category must remain enabled. Missing dbSNP is reported in the success summary; no IDS validation is claimed. `--do-not-validate-filtered-records [true|false]` skips semantic checks for filtered sites, but not format/scope guards.
+The validator itself writes no files. Success exits 0 with empty stdout and a bounded-scope stderr summary. Tested semantic REF/ALLELES/CHR_COUNTS failures exit 2, identify category and locus. Unsupported CLI exits 1; malformed input can exit 3. Java log wording, timing and full exception parity are not reproduced. Unrestricted known-site schemas/scale, gVCF, intervals, output, warn mode, and excluding every category are rejected. REF, IDS, ALLELES and CHR_COUNTS may be individually excluded, but at least one available category must remain enabled. Missing dbSNP is reported in the success summary; IDS is not claimed unless a known-site resource is supplied and IDS is enabled. `--do-not-validate-filtered-records [true|false]` skips semantic checks for filtered sites, but not format/scope guards.
 
 ## Exact scope
 
@@ -38,7 +38,7 @@ Reference behavior was checked against GATK ValidateVariants and bundled HTSJDK 
 
 [Regression summary](validate-variants-regression.json): ten existing SelectVariants audits rerun successfully, plus 487 Rust tests (six ignored), strict Clippy and formatting checks.
 
-## Local FASTA REF milestone
+## Local FASTA REF milestone (historical evidence; IDS added below)
 
 `-R` / `--reference` reuses the existing audited plain `.fa/.fasta/.fna` reader. Adjacent `.fai` and stem `.dict` are required, checked against actual FASTA layout, sequence lengths/order and optional M5. It audits the complete reference before random-access fetches, so startup cost scales with reference size. Existing reader budgets remain: metadata 8 MiB, lines 1 MiB, at most 100,000 contigs with positive signed-32-bit lengths. No compressed FASTA, automatic sidecar creation, remote reference or bypass of dictionary validation. No new dependency.
 
@@ -49,3 +49,31 @@ REF is compared over its complete length, across wrapped lines. Lowercase FASTA 
 Two deliberate pre-existing stricter CLI decisions remain explicit: original without `-R` and without exclusions warns and succeeds on the valid fixture; Rust exits 1 until REF/IDS are explicitly excluded. Original accepts excluding every category, while Rust exits 1. Missing `-R` is different from a supplied missing FASTA: both implementations reject the latter even with `-Xtype REF`. REF correctness does not imply dbSNP identity validation, gVCF validation or validation of all INFO/FORMAT schemas. Full diagnostic text parity is not claimed.
 
 Reproduce with `python3 scripts/validate_reference_audit.py --out tests/work/reference-fresh`. The original jar is hash-locked, synthetic inputs are generated locally, and all Rust runtime calls use empty PATH. `--reuse` checks fixture hashes before reusing recorded original cases. The oracle needs Java; the Rust command does not.
+
+## Bounded local known-site IDS validation
+
+```sh
+# known.vcf.gz is a local, sites-only standard BGZF VCF in the bounded schema.
+./target/debug/gatk-rust IndexFeatureFile -I known.vcf.gz
+./target/debug/gatk-rust ValidateVariants -V selected.vcf.gz -R reference.fa --dbsnp known.vcf.gz
+# IDS + ALT/count checking without a reference:
+./target/debug/gatk-rust ValidateVariants -V selected.vcf --dbsnp known.vcf.gz -Xtype REF
+```
+
+`--dbsnp` accepts exactly one local indexed resource. Standard BGZF requires adjacent TBI; plain VCF requires a supported pre-existing Tribble `.idx`. Native IndexFeatureFile creates TBI only, so a completely Rust workflow uses BGZF resources. Missing/bad indexes fail even with `-Xtype IDS`. No download or real dbSNP database is bundled or tested. Resource bytes are completely decoded/parsed before query validation. This uses a full scan into an in-memory overlap structure, **not indexed seeking**. Structural index checks and available plain-index record counts do not prove index/data identity. Stale-but-structurally-valid index equivalence to Java indexed retrieval is not guaranteed.
+
+The resource must be sites-only VCF 4.0–4.2, with positive declared contig lengths covering each record, at most two concrete uppercase ALT and alleles no longer than 1000 bases. No symbolic/star/gVCF, INFO/END spans, samples or unsupported reference metadata. Matching declared contig lengths are required between input/resource, and all resource contigs must match a supplied reference dictionary. The resource is not itself subjected to REF or chromosome-count validation; its allele sequences do not determine an ID match. Supplying a resource never changes FASTA checks on the driving VCF.
+
+Limits: 64 MiB decoded resource, 100,000 resource records, 4096 ASCII ID bytes and 128 nonempty semicolon-separated ID tokens per record; 1,000,000 candidate overlap inspections per invocation. Existing driving-input budgets remain. Resource records are ordered in memory and queried using start positions and prefix maximum ends, so an earlier long record is still considered past later short records. IDS-enabled driving records with INFO/END are rejected rather than assigned guessed spans. IDs outside this bounded syntax are rejected; arbitrary database schema validation is not claimed.
+
+Exact pinned semantics:
+
+- Collect the union of semicolon-separated IDs from **all overlapping** known records on the same contig; overlap is the full REF span, not just identical POS. Repeated resource records and IDs are allowed.
+- Resource FILTER and REF/ALT equality do not select matches. This checks rsID membership at an overlapping location, not biological variant identity.
+- Only driving ID tokens starting with case-sensitive lowercase `rs` are checked. Dot, custom IDs and uppercase `RS` do not create IDS failures. Every checked token must be in the union.
+- With no overlapping records the union is empty and original GATK skips IDS; Rust follows it. An overlapping resource with ID dot contributes `.` to a nonempty union, so an unmatched driving `rs` then fails. Thus passing IDS does **not** certify that every input site exists in the resource.
+- `-Xtype IDS` disables membership comparison; supplied resource format/index checks remain. Existing filtered-site skipping is retained.
+
+[IDS evidence](validate-ids-results.json): 35 original CLI comparisons match exit and empty stdout, with IDS category/locus assertions on semantic failures. Cases include missing/nonmatching/multiple IDs, same-position multiple resources, earlier long overlaps past short nonoverlaps, differing alleles, filtered records, different contigs, plain/standard-BGZF resources, compressed driving input, default REF/AC/AN combination, missing/broken indexes and explicit exclusions. Ten independent rejection/no-file-change guards cover unsupported resource shapes, late record/trailer damage, duplicate resource argument, dictionary mismatch and a pre-existing output sentinel.
+
+The actual pipeline selects a sample in Rust, writes BGZF, creates TBI natively, then performs REF/IDS/ALLELES/CHR_COUNTS validation. The original accepts the same Rust output. All runtime Rust calls use empty PATH; Java is only the pinned oracle. Reproduce: `python3 scripts/validate_ids_audit.py --out tests/work/ids-fresh`. Only ordinary synthetic fixtures are generated. [Regression summary](validate-ids-regression.json) records prior validation, REF and SelectVariants checks. GATK Apache-2.0 / HTSJDK MIT attribution remains in NOTICE; no dependency added. No BAM/joint entry was changed.

@@ -1,4 +1,4 @@
-//! Bounded local REF/ALLELES/CHR_COUNTS validation; no dbSNP validation.
+//! Bounded local REF/IDS/ALLELES/CHR_COUNTS validation.
 use crate::{Failure, VcfEvent, visit_vcf};
 use std::{
     collections::{HashMap, HashSet},
@@ -10,6 +10,7 @@ const LIMIT: u64 = 64 * 1024 * 1024;
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut input = None;
     let mut reference_path = None;
+    let mut known_path = None;
     let mut excluded = HashSet::new();
     let mut skip_filtered = None;
     let mut i = 0;
@@ -31,6 +32,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "-V" | "--variant" => {
                 if input.replace(PathBuf::from(value)).is_some() {
                     return Err(Failure::cli("duplicate input"));
+                }
+            }
+            "--dbsnp" => {
+                if known_path.replace(PathBuf::from(value)).is_some() {
+                    return Err(Failure::cli("duplicate known-site resource"));
                 }
             }
             "-R" | "--reference" => {
@@ -63,14 +69,17 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             }
         }
     }
-    if reference_path.is_none() && (!excluded.contains("REF") || !excluded.contains("IDS")) {
+    if reference_path.is_none()
+        && (!excluded.contains("REF") || (known_path.is_none() && !excluded.contains("IDS")))
+    {
         return Err(Failure::cli(
-            "supply -R for REF validation, or explicitly exclude REF and IDS without a reference; dbSNP is not implemented",
+            "supply -R or explicitly exclude REF; without reference or known sites explicitly exclude REF and IDS",
         ));
     }
     if excluded.contains("ALLELES")
         && excluded.contains("CHR_COUNTS")
         && (reference_path.is_none() || excluded.contains("REF"))
+        && (known_path.is_none() || excluded.contains("IDS"))
     {
         return Err(Failure::cli(
             "at least one available validation category must remain enabled",
@@ -91,6 +100,18 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 .collect()
         })
         .unwrap_or_default();
+    let mut known = known_path.as_deref().map(KnownSites::load).transpose()?;
+    if let Some(known) = &known {
+        for (name, length) in &known.dictionary {
+            if reference.is_some()
+                && reference_dictionary
+                    .get(name)
+                    .is_none_or(|(_, n)| *n != *length as u64)
+            {
+                return Err(Failure::from("known-site/reference dictionaries disagree"));
+            }
+        }
+    }
     let mut vcf_dictionary = HashMap::new();
     let prepared = crate::vcf_input::prepare(&input, false, false)?;
     let mut data = Vec::new();
@@ -108,7 +129,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     visit_vcf(BufReader::new(Cursor::new(data)), None, None, |event| {
         match event {
             VcfEvent::Metadata(line) => {
-                if reference.is_some() && line.starts_with("##contig=") {
+                if (reference.is_some() || known.is_some()) && line.starts_with("##contig=") {
                     crate::interval::add_contig(line, &mut vcf_dictionary)?;
                 }
                 if let Some(body) = line.strip_prefix("##FORMAT=<ID=") {
@@ -118,11 +139,19 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             }
             VcfEvent::Header(cols) => {
                 for (name, length) in &vcf_dictionary {
-                    if reference_dictionary
-                        .get(name)
-                        .is_none_or(|(_, n)| *n != *length as u64)
+                    if reference.is_some()
+                        && reference_dictionary
+                            .get(name)
+                            .is_none_or(|(_, n)| *n != *length as u64)
                     {
                         return Err(Failure::from("VCF/reference dictionaries disagree"));
+                    }
+                }
+                if let Some(known) = &known {
+                    for (name, length) in &vcf_dictionary {
+                        if known.dictionary.get(name).is_some_and(|n| n != length) {
+                            return Err(Failure::from("VCF/known-site dictionaries disagree"));
+                        }
                     }
                 }
                 if cols.len() > 9 {
@@ -144,17 +173,25 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 skip_filtered.unwrap_or(false),
                 reference.as_mut(),
                 &reference_dictionary,
+                known.as_mut(),
             )?,
         }
         Ok(())
     })?;
     eprintln!(
-        "Validated {} only; IDS not performed (no dbSNP); no files written",
-        ["REF", "ALLELES", "CHR_COUNTS"]
+        "Validated {} only; {}no files written",
+        ["REF", "IDS", "ALLELES", "CHR_COUNTS"]
             .into_iter()
-            .filter(|k| !excluded.contains(*k) && (*k != "REF" || reference.is_some()))
+            .filter(|k| !excluded.contains(*k)
+                && (*k != "REF" || reference.is_some())
+                && (*k != "IDS" || known.is_some()))
             .collect::<Vec<_>>()
-            .join("/")
+            .join("/"),
+        if known.is_none() {
+            "IDS not performed (no dbSNP); "
+        } else {
+            ""
+        }
     );
     Ok(())
 }
@@ -165,6 +202,7 @@ fn validate_record(
     skip_filtered: bool,
     reference: Option<&mut crate::reference::Reference>,
     reference_dictionary: &HashMap<String, (usize, u64)>,
+    known: Option<&mut KnownSites>,
 ) -> Result<(), Failure> {
     let alternates: Vec<_> = if cols[4] == "." {
         Vec::new()
@@ -284,6 +322,35 @@ fn validate_record(
             return Err(fail("REF", "VCF REF does not match FASTA"));
         }
     }
+    if !excluded.contains("IDS")
+        && let Some(known) = known
+    {
+        let query_ids = ids(cols[2])?;
+        let start = cols[1]
+            .parse::<u32>()
+            .map_err(|_| Failure::malformed("invalid position"))?;
+        if info.contains_key("END") {
+            return Err(Failure::from(
+                "IDS validation does not support INFO/END spans",
+            ));
+        }
+        let end = start
+            .checked_add(cols[3].len() as u32 - 1)
+            .ok_or("known-site query overflow")?;
+        let found = known.overlapping(cols[0], start, end)?;
+        // GATK skips IDS if there are no overlapping resource IDs, but a dot
+        // ID on an overlapping resource record is a nonempty set.
+        if !found.is_empty()
+            && query_ids
+                .iter()
+                .any(|id| id.starts_with("rs") && !found.contains(id.as_str()))
+        {
+            return Err(fail(
+                "IDS",
+                "rs ID not present in overlapping known-site records",
+            ));
+        }
+    }
     if !excluded.contains("ALLELES") && has_genotypes && observed.iter().any(|v| !v) {
         return Err(fail("ALLELES", "ALT is not observed in any genotype"));
     }
@@ -331,4 +398,139 @@ fn integer(value: &str) -> Result<i32, Failure> {
         ));
     }
     Ok(n)
+}
+
+struct KnownRecord {
+    start: u32,
+    end: u32,
+    prefix_end: u32,
+    ids: Vec<String>,
+}
+struct KnownSites {
+    records: HashMap<String, Vec<KnownRecord>>,
+    dictionary: HashMap<String, i32>,
+    work: usize,
+}
+fn ids(value: &str) -> Result<Vec<String>, Failure> {
+    if value.len() > 4096 || !value.is_ascii() || value.bytes().any(|b| b.is_ascii_whitespace()) {
+        return Err(Failure::from(
+            "IDS requires ASCII identifiers totaling <=4096 bytes",
+        ));
+    }
+    let ids: Vec<_> = value.split(';').map(str::to_owned).collect();
+    if ids.len() > 128 || ids.iter().any(String::is_empty) {
+        return Err(Failure::from(
+            "IDS supports 1..128 nonempty semicolon-separated identifiers",
+        ));
+    }
+    Ok(ids)
+}
+impl KnownSites {
+    fn load(path: &std::path::Path) -> Result<Self, Failure> {
+        let prepared = crate::vcf_input::prepare(path, true, false)?;
+        let mut data = Vec::new();
+        prepared
+            .reader
+            .take(LIMIT + 1)
+            .read_to_end(&mut data)
+            .map_err(|e| Failure::malformed(e.to_string()))?;
+        if data.len() as u64 > LIMIT {
+            return Err("known-site VCF exceeds 64 MiB".into());
+        }
+        let mut result = Self {
+            records: HashMap::new(),
+            dictionary: HashMap::new(),
+            work: 0,
+        };
+        let mut count = 0;
+        visit_vcf(
+            BufReader::new(Cursor::new(data)),
+            None,
+            prepared.plain_counts.as_ref(),
+            |event| {
+                match event {
+                    VcfEvent::Metadata(line) if line.starts_with("##contig=") => {
+                        crate::interval::add_contig(line, &mut result.dictionary)?
+                    }
+                    VcfEvent::Header(cols) if cols.len() != 8 => {
+                        return Err("known-site resource must be sites-only VCF".into());
+                    }
+                    VcfEvent::Record(cols) => {
+                        count += 1;
+                        if count > 100_000 {
+                            return Err("known-site resource exceeds 100000 records".into());
+                        }
+                        if cols[7].split(';').any(|x| x.starts_with("END="))
+                            || cols[4].split(',').count() > 2
+                            || std::iter::once(cols[3])
+                                .chain(cols[4].split(',').filter(|x| *x != "."))
+                                .any(|a| {
+                                    a.len() > 1000 || !a.bytes().all(|b| b"ACGTN".contains(&b))
+                                })
+                        {
+                            return Err("known-site resource requires <=2 concrete ALT, alleles <=1000 bases, no END/symbolic/star".into());
+                        }
+                        let start = cols[1]
+                            .parse::<u32>()
+                            .map_err(|_| Failure::malformed("invalid known-site position"))?;
+                        let end = start
+                            .checked_add(cols[3].len() as u32 - 1)
+                            .ok_or("known-site span overflow")?;
+                        if result
+                            .dictionary
+                            .get(cols[0])
+                            .is_none_or(|n| end > *n as u32)
+                        {
+                            return Err("known-site record outside declared dictionary".into());
+                        }
+                        result
+                            .records
+                            .entry(cols[0].to_owned())
+                            .or_default()
+                            .push(KnownRecord {
+                                start,
+                                end,
+                                prefix_end: 0,
+                                ids: ids(cols[2])?,
+                            });
+                    }
+                    _ => {}
+                }
+                Ok(())
+            },
+        )?;
+        for records in result.records.values_mut() {
+            records.sort_by_key(|r| r.start);
+            let mut max_end = 0;
+            for r in records {
+                max_end = max_end.max(r.end);
+                r.prefix_end = max_end;
+            }
+        }
+        Ok(result)
+    }
+    fn overlapping(
+        &mut self,
+        contig: &str,
+        start: u32,
+        end: u32,
+    ) -> Result<HashSet<&str>, Failure> {
+        let mut ids = HashSet::new();
+        if let Some(records) = self.records.get(contig) {
+            let stop = records.partition_point(|r| r.start <= end);
+            for r in records[..stop].iter().rev() {
+                if r.prefix_end < start {
+                    break;
+                }
+                self.work += 1;
+                if self.work > 1_000_000 {
+                    return Err("known-site overlap work exceeds 1000000 candidates".into());
+                }
+                if r.end >= start {
+                    ids.extend(r.ids.iter().map(String::as_str));
+                }
+            }
+        }
+        Ok(ids)
+    }
 }
