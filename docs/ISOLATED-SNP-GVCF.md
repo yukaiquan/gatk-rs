@@ -1,6 +1,6 @@
 # Isolated SNP gVCF development producer
 
-Current quality update: the single-SNP producer/joint-reference helper additionally admit [sample-uniform BQ30](SINGLE-SNP-BQ30.md). Historical Q40 evidence below remains unchanged.
+Current quality update: the single-SNP producer/joint-reference helper additionally admit [exact Q30/Q40 mixtures](SINGLE-SNP-MIXED-BQ.md). Historical Q40 evidence below remains unchanged.
 
 Current integration: the later [explicit Rust joint workflow](RUST-COHORT.md) resolves the historical schema/terminal-tail boundary below for its strict 3–5-sample one-SNP contract. The standalone producer itself is unchanged.
 

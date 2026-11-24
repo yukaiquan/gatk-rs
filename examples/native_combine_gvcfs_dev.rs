@@ -231,7 +231,9 @@ fn decode(
                 if dp > 128
                     || ads[0].max(ads[1]) < 10
                     || optional.iter().any(|k| !info.contains_key(*k))
-                    || info["BaseQRankSum"].parse::<f64>()? != 0.0
+                    // Finite values were checked above. With <=128 reads, two BQ values
+                    // and the normal-approximation branch, |Z| remains below12.
+                    || info["BaseQRankSum"].parse::<f64>()?.abs() > 12.0
                     || info["ExcessHet"].parse::<f64>()? != 0.0
                     || mq[0] < 1600 * dp
                     || mq[0] > 3600 * dp

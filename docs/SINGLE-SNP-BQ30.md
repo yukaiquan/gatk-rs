@@ -1,5 +1,7 @@
 # Uniform BQ30 for the existing single-SNP workflow
 
+Follow-up: [exact Q30/Q40 mixtures](SINGLE-SNP-MIXED-BQ.md) are now independently verified. Mixture refusals below describe this historical uniform-only milestone.
+
 Based on private main `1314a2f`. The isolated SNP producer and joint-reference helper now admit a sample whose every record/base has quality30, as well as the existing uniform40. The sample must use exactly one of these quality values. Q29/31/39, mixtures within a read and mixtures across reads remain rejected. This is not arbitrary high-quality or nonuniform-BQ support.
 
 The change is admission only: existing activity, assembly, PairHMM, NON_REF likelihood, reference blocks, merge and joint calculations are reused without rewriting input qualities or adjusting numeric results. The ordinary caller's previous admission remains unchanged. The separated-site producer still selects its previous evidence path and Q40 check. No two-site joint integration, schema or command was implemented or retried.

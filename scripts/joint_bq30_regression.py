@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frozen Q40 pipeline and actual-BAM quality refusal checks; empty runtime PATH."""
+"""Frozen Q40 pipeline and unsupported-value checks. Mixtures are covered by joint_mixed_bq_audit."""
 import argparse, pathlib, subprocess, json, hashlib
 import pysam
 R=pathlib.Path(__file__).resolve().parents[1]
@@ -20,13 +20,11 @@ for n in [3,4,5]:
   out=d/'direct.vcf';ok([EX,'bam',ref,out,IV,'--contributors',c,*bams]);assert rows(out)==rows(d/'joint.vcf');checks.append(f'{n}-{c}-direct')
 f=a.q30.resolve()/'c2';ref=a.prepared.resolve()/'n5_c2/ref.fa';bams=[f/(s+'.bam') for s in ['Z','M','H','D','A']]
 for role,index in [('snp',0),('reference',4)]:
- for kind in ['q29','q31','q39','within-read','between-reads']:
+ for kind in ['q29','q31','q39']:
   bad=O/(role+'-'+kind+'.bam')
   with pysam.AlignmentFile(str(bams[index]),'rb') as src,pysam.AlignmentFile(str(bad),'wb',header=src.header) as dst:
    for i,r in enumerate(src):
-    q=[int(kind[1:]) if kind.startswith('q') else 30]*r.query_length
-    if kind=='within-read':q[len(q)//2]=40
-    if kind=='between-reads' and i==1:q=[40]*len(q)
+    q=[int(kind[1:])]*r.query_length
     r.query_qualities=q;dst.write(r)
   for existing in [False,True]:
    out=O/f'{role}-{kind}-{existing}.vcf'

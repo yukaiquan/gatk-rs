@@ -1,0 +1,165 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "reports": [
+    {
+      "case": "within",
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/Z.bam": "3111553f017a5af97d123047cbeba9711c9c4c61d023b961d685f60c36845877",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/M.bam": "40f0b4cffb5f59ca01e659348ad6e1860f704174e4f6987e5fa71db484655ddd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/H.bam": "f6e0dfacd7f07dceba804e43a03758cb0e8be6f0aafe5f3abe10b92a38bc2538",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/reverse.original.merge.vcf": "ef7a9f3b32434cd606534283c8523d7b1a7095f668452e4d0849342e49c82d22",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/forward.original.merge.vcf": "d4d1b2363cb6206ff94eafc5ab41718dc1d5213fcc0a27294aad0a948ba02e94",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/reverse.original.joint.vcf": "e278084a1639bb0b4cb6096013cc72e7197ebd5a8485539462970a8eda50cc24",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/M.original.g.vcf": "bb6466f4f863c5c8bce25b3630a94725f3677887f3b63479aa98099c0158e36d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/H.original.g.vcf": "c220ee4d1127bbb34e4d6ee6f55b9c80d782f176983143903070009700584f71",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/Z.original.g.vcf": "b8440970c2045048bbce909e3b53402e409651f3ec5a541c8afc2aea6242fef6",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/within/forward.original.joint.vcf": "cc0845eaf9b659a09b3552c7a673455e85254b235a77024da4969140f23d7476"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,522",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1043",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t319.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:327,0,536,381,572,953:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1043",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,522",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,452",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,904",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t470.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:478,0,269,508,318,826:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,904",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,452",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "between",
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/Z.bam": "42ecd70b3d1f2db4320c20ce8f4b1fa901c1b0c0d68cea0bb1da5855ecef3911",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/M.bam": "a8c289419c8c256117b1d4c2f085d3b01b29cc61734c0e439fa0d1cbca5095bc",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/H.bam": "881f99f6f156b6b8b8a6db5dc3863c36712d664497ee91d675fbee692a39632e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/reverse.original.merge.vcf": "0f6f4c7bd888fc7fe5a1f2e8e4ba6ae93e21253989d680b2bb9f4b0f2eb9d230",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/forward.original.merge.vcf": "26ca87e6185196ea0ed5d24d0e905041bbd186ab2a1984fd1b1da5e351df9c04",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/reverse.original.joint.vcf": "7152f36398ba14fe7b11a4058864fa445d285f8d8299760ac72ca65b144471ed",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/M.original.g.vcf": "9ae8079ad0bec9b4259054b884328528b9a25038848a85333d00de09abd6a3b7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/H.original.g.vcf": "983f4d97acb01d7d41496cc214ab9ae87adf3b57f00e9bbe7f116d944ed07817",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/Z.original.g.vcf": "cb11b5deee49b5e19efb778ce5de57d1f866cb369f25a7f1b3d9d34b9723bb75",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/between/forward.original.joint.vcf": "e02e06564a971e59b80177e2cdb0b974a684d0886176ddce6af6accc5e81fd7d"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,602",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1193",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t379.64\t.\tBaseQRankSum=0.024;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:387,0,626,441,662,1103:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1193",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,602",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,522",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1034",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t550.64\t.\tBaseQRankSum=0.030;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:558,0,319,588,368,956:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1034",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,522",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,124",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "alt-low",
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/Z.bam": "46626fa4e1ff4607f0191a29cc288fbfcb57541e3b46fa91e7610d1425244bb7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/M.bam": "f88525b71ccde0acf85f5296e82c6e251eabd83bb1779338ee7e8ab4bcc00049",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/H.bam": "45b5460b550e93239eee36013d71f20809c5374f9a22f41fb8a28b0f2dc2aadd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/reverse.original.merge.vcf": "08380518ed454e472251d53fd0c66b651e76b5740b80dd87f36bf7757183ecf7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/forward.original.merge.vcf": "4e6473f50ad922be171ed2a8ac1b6ca314c2d73e1038aa993b9d518cbf497b11",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/reverse.original.joint.vcf": "a73f5cb86e96b0bdfeed7dc540834b85737a28fe0ad2a3ee2a55b819c58c2f90",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/M.original.g.vcf": "7703182860c7bf16b62a16a14dc26cd3aa9e77ac44f1ad5fbb42640cae84abbd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/H.original.g.vcf": "9e6163b3355a1c157be1c5844a06a6acf25546442a01db01eec69509c1f489ae",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/Z.original.g.vcf": "9fce832b79e5a8dcbb306d3e87ade9116641b8a65c3d40abf4db99063a5b538d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-low/forward.original.joint.vcf": "27d54ed20f45e55d1f1b3149285a24824d67e07db52f6deb6f511d970e351542"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,612",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1223",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t319.64\t.\tBaseQRankSum=-5.360;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:327,0,716,381,752,1133:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1223",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,612",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,502",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1004",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t470.64\t.\tBaseQRankSum=-4.969;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:478,0,369,508,418,926:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1004",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,502",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,114",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "alt-high",
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/Z.bam": "e2b337b1ba133eb0b79ef3f5e26ae59208fd0bd1231f14b3660d87ca7d1a0727",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/M.bam": "51b6c96b50ea08364ab4ea37130607f86906d4bc88d164f12c8a765d8c296bcd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/H.bam": "45b5460b550e93239eee36013d71f20809c5374f9a22f41fb8a28b0f2dc2aadd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/reverse.original.merge.vcf": "21e4afa5f7829632c4f9b2b7490ece6d3cd7234bfc84d4838c4dd546a0a1638d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/forward.original.merge.vcf": "01a692d93baeafe7db2a4d8af8e9ad88eb825eb7e78a159d4c51d5f2841223fb",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/reverse.original.joint.vcf": "7a635205734683f668e2a30c07373b7d409e28d1f265f78acc8ef1561fe99af5",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/M.original.g.vcf": "2ad3c193ef1481837b1ecf263e9e266d22967c5595dc161891b4412942a562bb",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/H.original.g.vcf": "5200d20101288f4ab816f81209f2cfe66690fe4a233a293f898061365c5811a2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/Z.original.g.vcf": "3c5563dda6246a2202f0643542315cbd20e981593abfa18cf17265f369b2e8b5",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-mixed-bq-v1/alt-high/forward.original.joint.vcf": "a0b1771927945394d991d85f3f6f531f1e69107a63e0ec7f33f8cc24c0dd34f7"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,582",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1163",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t439.64\t.\tBaseQRankSum=5.410;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:447,0,536,501,572,1073:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1163",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,582",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,532",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1064",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t630.64\t.\tBaseQRankSum=5.031;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:638,0,269,668,318,986:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1064",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,532",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,114",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    }
+  ]
+}
