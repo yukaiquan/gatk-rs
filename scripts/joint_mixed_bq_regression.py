@@ -13,7 +13,7 @@ for quality in [30,40]:
   ref=a.prepared.resolve()/f'n5_c{c}/ref.fa';d=a.uniform30.resolve()/f'c{c}' if quality==30 else a.prepared.resolve()/f'n5_c{c}';out=O/f'q{quality}-c{c}.vcf';r=run([EX,'bam',ref,out,IV,'--contributors',c,*[d/(n+'.bam') for n in ['Z','M','H','D','A']]]);assert r.returncode==0,r.stderr;expected=d/('forward.original.joint.vcf' if quality==30 else '01234.original.joint.vcf');assert rows(out)==rows(expected);checks.append({'quality':quality,'contributors':c,'rows':rows(out)})
 d=a.mixed.resolve()/'alt-low';ref=a.prepared.resolve()/'n3_c2/ref.fa';bams=[d/(n+'.bam') for n in ['Z','M','H']]
 for role,index in [('snp',0),('reference',2)]:
- for q in [0,9,29,31,39,41,255]:
+ for q in [0,9,17,18,19,41,255]:
   bad=O/f'{role}-q{q}.bam'
   with pysam.AlignmentFile(str(bams[index]),'rb') as src,pysam.AlignmentFile(str(bad),'wb',header=src.header) as dst:
    reads=list(src)

@@ -1,0 +1,1235 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "reports": [
+    {
+      "case": "q20",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/Z.bam": "b1a878b3e1351ce7dfba4e780e1b52061a64f97bfd512f1296e04c15038286a6",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/M.bam": "5fc2a57e927ba8b26faf41422ccb60162585c58915404b2d8db34054ce4ea383",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/H.bam": "e4ece384d8ed8fcf0ff07245b1574756fc368947c6618b6780570839d61be30f",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/Z.original.g.vcf": "85bbe8596004858aa33715cd56e7386170485cc271fba316058948da2f892fd3",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/M.original.g.vcf": "5aa8cfc612b19349e458a71bd2ef98b20e054ebc23e823a96cecff3387952388",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/H.original.g.vcf": "25bb753b176c720a649b4e24ca36ead6734b52d86f6981d6da095dbe109e4dff",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/reverse.original.merge.vcf": "e22d23481e41d7afdf6833dfb0a7e658a1698ebc5c60d9837b4808cfd5c64f52",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/forward.original.merge.vcf": "4204afd6b57ea84b1e8efeca9f2d17ec4f431ff716fea063880d504a9a2d312c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/reverse.original.joint.vcf": "5838bfe7177cc9433f2d9bc46622f0425beead53aab4f84651c9269a5c117391",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q20/forward.original.joint.vcf": "d2a83662c2b63996121f06d2340887421ca84bbc97efd2f8c189271c692c2b9c"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,371",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,742",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t199.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:207,0,355,261,391,652:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,742",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,371",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,321",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,643",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t310.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:318,0,169,348,217,565:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,643",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,321",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,74",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q21",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/Z.bam": "d01a3298f56bf53764485742437cb197a642520fd35130d7a76b30566f55cd72",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/M.bam": "36d0fe36a023c5de1a8accc107336b7da32ec4ee80431b6777c6eb9a5642608b",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/H.bam": "b3341e000efc7fc30f01b371ca5430edbd34e37758161f04574c39ae744d2f3a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/Z.original.g.vcf": "7b7bd7594a9fbd7b4665ae980e6e2d79225effe9c94418196e310ee7974483c7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/M.original.g.vcf": "4a7ac8165b4ec69f853d39d4eae7627a734a6d1687a718eaef7bc649210d3119",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/H.original.g.vcf": "ac512f269129079657767447b948c7408ec39e17f18b8b5bad005ebe6f7ebac8",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/reverse.original.merge.vcf": "2a8e2ea51cb65e87ad7c91d9aa96834b803e434a2f5933b897eac7a2fb79de61",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/forward.original.merge.vcf": "d135809de255e349119d7edb79c8484d6db500fb84dda076580febe0c3106099",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/reverse.original.joint.vcf": "4d3029b2f2b5eea4292809859e44fd107c9b116f984906a8fd524e1e3106c09b",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q21/forward.original.joint.vcf": "0a7d199ed69b02fec16e51a1ee96b4f1cc12e8ea2a1a9a8fc75341ab8ab88996"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,386",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,772",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t211.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:219,0,373,273,409,682:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,772",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,386",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,335",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,669",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t326.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:334,0,179,364,227,591:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,669",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,335",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,77",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q22",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/Z.bam": "70da5da3dfec4ecd793042ef840eb6f9d94ee172385d0ae274034f336548ffef",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/M.bam": "b1b08bf820e27bff4f9815079c026185482f232204126a9a50b4b4ee1dbf6e11",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/H.bam": "470492484a4983e889920437f76198eaf5a8a329cb9b4b44c515cd33a1dfc0db",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/Z.original.g.vcf": "91e6fb4e1911a7c0691f0358f7a915279995808bc3a07a4e5d09be1ce486fdd7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/M.original.g.vcf": "12e2925158132b8e0d9f4bcd1bd7a9bef9b35bd297e7599fafcfa97ae915d8bd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/H.original.g.vcf": "bcceb0334020fb25f7f300aac07cec9e43d1347d069e9a015af1be2d4a6f8c8f",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/reverse.original.merge.vcf": "d3bf6f5b17cc9586c97fc09e0627df8a13d2966c2fd80f470c2fd2cfc3266583",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/forward.original.merge.vcf": "ba6b791e3ef2ce39ac8034d9923e348cf61abc5ea0e7e7a10ffaba1a4dc605bc",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/reverse.original.joint.vcf": "d2d6c5af57145abf529d24c6c7b19a299993c93cfacc9801bcd68a0d48d9ca9e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q22/forward.original.joint.vcf": "cda387744f90b373129ace865f42ec6616c3339d74191a3826fabf93a3b866d3"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,401",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,802",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t223.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:231,0,391,285,427,712:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,802",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,401",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,348",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,695",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t342.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:350,0,189,380,237,617:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,695",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,348",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,80",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q23",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/Z.bam": "2dc1fc4479ba546fba0f1493ed63c9be0486e3ed44ceae786b3e78148db8d666",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/M.bam": "a38cea51d1e450e6480ce27320cf9a7ee9210d808b1f70072dc9e067a013faf2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/H.bam": "fece049f9858344ade9214fac33d57dcf24129f5cc823449bd2105373d7ccc19",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/Z.original.g.vcf": "732fd2dae19c421a7296a9b744997b45bd65031259f00c4f5eb014b879a846b4",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/M.original.g.vcf": "c701d4dccf4e448394e52b54dea9bdff154b8866b30c36e469ede9cd4b215f00",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/H.original.g.vcf": "a3cab808869786ed7c6bab00471a251eed9971e61837c743a1f73d9eee63a0d8",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/reverse.original.merge.vcf": "197453e7a91506661ce7a35df27b2bcbf1a96b3611e15210a30371511ac1bf40",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/forward.original.merge.vcf": "7bff19e59633f9c874eb97a4cf57d208a882b3788dec618a9087a855e9ba5c13",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/reverse.original.joint.vcf": "19cac821e4b56efaf34ca7585689ae94e0d7fb81faa87f220910c24828164f59",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q23/forward.original.joint.vcf": "326eecf42256e6846b07aad5046d9e95af3fd0969fc85cb11277d30b310050c0"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,416",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,832",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t235.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:243,0,409,297,445,742:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,832",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,416",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,361",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,721",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t358.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:366,0,199,396,247,643:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,721",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,361",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,83",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q24",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/Z.bam": "a789b822054a858a1738be6549aeac175738a47c75434f05062120fcdd4a03fd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/M.bam": "502170c6c30eb3af240491f235034cbafe1ebd8af5df5dca9c41163c88b96d82",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/H.bam": "e94b09622345124f353f3fa670ae583464e7533c91bad4f83906cc8e4298dffe",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/Z.original.g.vcf": "ceeaffd722c46d231ec3ab124c96dd877c396cd2d513a5419d18a80347a16b35",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/M.original.g.vcf": "64a736c431e7b492bb3275811cdc65e5e2f00dd00007f64131237060e422b604",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/H.original.g.vcf": "65d4904087bce40682456894f846cc6c7108c8a7578b15c9df5777403acb15c3",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/reverse.original.merge.vcf": "cbf19789ac145bb0669cfa0f1f6e606af639720864839add472a0d331f022595",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/forward.original.merge.vcf": "af9f3c05994e1da34092bfa2d48dab176574b7a68621c04ac001ba82a2abb49d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/reverse.original.joint.vcf": "ac7e7432534de610899c1360e76d339b4f2adb0484976b919bcf0b25f6cb65c4",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q24/forward.original.joint.vcf": "416792b5b7feafa0efb05d5e8f7ea93394493642a6cef9c0353d7a8a10a5903f"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,431",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,863",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t247.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:255,0,427,309,463,772:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,863",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,431",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,374",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,748",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t374.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:382,0,209,412,257,669:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,748",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,374",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,86",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q25",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/Z.bam": "3f93a0e2a229e86c33177bba76e1a8b50af0aa66efe2588153b6638231466c8c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/M.bam": "97bb06e7e8c1bc6b3353765d34602c60d9c69eeb9b811b2a9b589f7559da3540",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/H.bam": "e921067feabd0c70fd8a1d3ccef3c3e861e47db5d9b07fc067636d90f3eb1821",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/Z.original.g.vcf": "4eebc50755588a6b707f070a25893b05b8519938fc7bdfbd71acbee4d32f1648",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/M.original.g.vcf": "6fa51c2506b1361be2aa514bed01b2f28eb72e5f155b931feb5f36dabc070158",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/H.original.g.vcf": "3a0c67805ca68d755d9f4ffd3986dac8b71c637b9c28d1e2093590bee39446a4",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/reverse.original.merge.vcf": "552be1e7029b901482e2010a7b0d7d4080ca84dd485ad7cdcdd77ae027497895",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/forward.original.merge.vcf": "bc2143c614da3d0975aae1360af7e6ade6582b2332d3d0bf818dfebb2af2995f",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/reverse.original.joint.vcf": "f4f050af3bf3d4d7619f77a5bc1168141415f445d418c7af4caf239f40ce2056",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q25/forward.original.joint.vcf": "6984228926583f5a1736e921b6c1e2a939a689e20dce94dac6f4ed470dee0a8e"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,446",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,893",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t259.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:267,0,445,321,482,803:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,893",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,446",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,387",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,774",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t390.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:398,0,219,428,268,696:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,774",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,387",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,89",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q26",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/Z.bam": "8a4437c5a8facb5c0fdde81722a8db28be11dfa2243056693f1baf765ce62ccf",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/M.bam": "22d1d0f1a94336e47bde56684a70b83a9b0998f0897ab5b891d66402dc0121a4",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/H.bam": "eeee07140b97960a88880c70747051939621faebee7e5dd34f2f83eff752706e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/Z.original.g.vcf": "6c235a41fb219c276665208c01ca25e808e36e3dadc427118a9f324d796abf8e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/M.original.g.vcf": "ce62d2507bfc9795b20d9b405b38cfe60e81706159e76f2e0917739db3260b5d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/H.original.g.vcf": "55311cdbaf87981241985a98d9723f0c31882a04ead9728d9103fc49eea451b8",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/reverse.original.merge.vcf": "de90234b3f32a1feb558decaa47a86aa46fed9ad5f45a2daaae5df6c9a9a7deb",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/forward.original.merge.vcf": "62fa9a9fc1ecdc24df5e80c987ddb86427b442f99ef652c63b57e9be4181c7e4",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/reverse.original.joint.vcf": "6fcbcac24fa14099e62481b96bfcb3d738026d0fe08df972eb0b7adc8c5f1c30",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q26/forward.original.joint.vcf": "6d59b31c33539fa8e185202aff1f02ab6b407e563a94b75aedfab863c29ba6af"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,461",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,923",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t271.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:279,0,463,333,500,833:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,923",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,461",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,400",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,800",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t406.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:414,0,229,444,278,722:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,800",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,400",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,92",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q27",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/Z.bam": "507493a5a05f35121719866cbc0012f8129be23c727cdb15b0249ef33654246d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/M.bam": "968e5d842ebb0cb228c201a20dda83a8125d8d7d0b21aa72f217226db81ac01e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/H.bam": "b5826253051acf3cb8a4018fcad86f4b3527d0a9677929d4f333549282d5c775",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/Z.original.g.vcf": "acb4b3c58b57dc79a65ae30e5da245b83fa4e936455ce71c2a844ce45bd7dcd1",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/M.original.g.vcf": "9908113ad3f83553a51f2da9abf456ed035074df64e54ff16e049b9a3bcac4db",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/H.original.g.vcf": "bd463ea3875c3b14f3cb554daa8c1a2b5a1dd58bc40970a1f19e6a369b5835ef",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/reverse.original.merge.vcf": "50cd9e22e2ee10f464e0345c2bf954694f51c79a995fde3fe05eb91a458c1eae",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/forward.original.merge.vcf": "cc2af5f18188236fa3061710d705c6467b9d93678c0f5a217f80e478c70992b7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/reverse.original.joint.vcf": "1b9e228c1053466f2379eb3ebb18212f8747b6b5aeec82c84eb56cc909984565",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q27/forward.original.joint.vcf": "9ad175b552b83ecb5321d066dd00a28eb875bee5abb3c71b4ee2b62e96592850"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,476",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,953",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t283.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:291,0,482,345,518,863:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,953",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,476",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,413",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,826",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t422.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:430,0,239,460,288,748:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,826",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,413",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,95",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q28",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/Z.bam": "4abe03f2229b0da4fa618d9c7861848e718c06b0342acc29a6e23afbfaea6823",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/M.bam": "a9ce611cff2640c11d260aeecb35a0b9802cac927a4aafc160f0ae1ebd76a206",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/H.bam": "797211ecc428455ffabe7719f4eb47d64e6ca57804d37eba392cc843e687ba94",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/Z.original.g.vcf": "21cb7475a2ec3ff6c74a34768abd7deb06e90b3398c02df79f1a3297acb99e29",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/M.original.g.vcf": "1f99b5b7da9591791ca330137aa584151679cb829bf1f3db58fd7d8ad5e27929",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/H.original.g.vcf": "8d6b601de745d5f5be0c27ba46fd22e16352f2d74b30f426b1ea5dfa7784f34a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/reverse.original.merge.vcf": "662d5fca41091e9946ec8a9afa5f7010da0772c353abee05d05d2cbbb7d90121",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/forward.original.merge.vcf": "7432215a934f11ca3547991fcf4e134e20251475e4f0dce13f720f00bc957349",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/reverse.original.joint.vcf": "09e03bcfe76664a56cce918f12cc932fdce0c44e3df878f7f65c8153bc8efc1a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q28/forward.original.joint.vcf": "3892d6688bc6b8b2babc5c842ef0a9dc61a84bf8dc3c1839570aec4df3bd7d83"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,491",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,983",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t295.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:303,0,500,357,536,893:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,983",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,491",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,426",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,852",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t438.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:446,0,249,476,298,774:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,852",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,426",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,98",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q29",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/Z.bam": "943c22312dff100945baed0190b85ec6b9945457b6130f3aad4ac243a385a60a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/M.bam": "406c39aa82be5901103a19410204060dae164cf155fcf88f39fc5178737fc9be",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/H.bam": "250f30b13c25be69e98b92dea1b9f3f0d807ffcada576e7e783156cdf28eaeb1",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/Z.original.g.vcf": "264129c0c4eb1381a211b9060df67ec7be8b829070fe124e0411e24c522a4248",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/M.original.g.vcf": "455082988480d0be974463ecf13c22294e38f587cd54003472489e8d82cff4d0",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/H.original.g.vcf": "88704481daf1ea54319c7cb8f9ff41ac01dd60a4a096460bf5e7f8afcc508aaf",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/reverse.original.merge.vcf": "fc1e4c696543e7f003b94e7f5d5b3c0e8b7934b67d5771fd0d6b82706badc15b",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/forward.original.merge.vcf": "939b920b1825ef6712de587288851db94c2f74ac17d193fe7a340257598df949",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/reverse.original.joint.vcf": "90b692f243e9b405d9b47dfc604f5ee97fdbfe889f4ee059fd9360b63f03d2bf",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q29/forward.original.joint.vcf": "6d4d1699c7591c8e780021bf7a6f47e915ead8ffb959277bc2d88ea303c07eb3"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,506",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1013",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t307.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:315,0,518,369,554,923:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1013",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,506",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,439",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,878",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t454.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:462,0,259,492,308,800:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,878",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,439",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,101",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q30",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/Z.bam": "af81ff961a14af82b22d20a516974bdd39ce7e97dc4a240038722017ef562f83",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/M.bam": "0acad7056d7262f3fb4a8444dcb8caa239263db8a9c2b69036b0aadc09e935f7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/H.bam": "ce157c819e3dc9f23d1381adcf9e6b6cbacb6302a35619283a2c461e1060f0bd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/Z.original.g.vcf": "a5287f0688c2f1db96d5be4cf533eb9364657f90bd930d26d735a0a019ece4a1",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/M.original.g.vcf": "920b9e4ea85ce9cd171d899c677096a25e33244d0b3c9fe452933af113198117",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/H.original.g.vcf": "b9faf73373942b27dc025a6ec648c900a8de2b708f0b83024f802d20db840ac1",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/reverse.original.merge.vcf": "9e07bbb963a595d7577a324b24ee1f639a22c9d6060135e0426f7ce0ca071418",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/forward.original.merge.vcf": "98ccde177dd1696d50f4424c1b200c80050c2730ad76d65a4b9e12232a3a14d0",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/reverse.original.joint.vcf": "1a56bfdcac6f31ba73f222e5cef7fe4d73bb15cf065eb6d647e6ca011fcaa0e2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q30/forward.original.joint.vcf": "0c4ab9ba9f48eb61454b445cecad51ae6f34ae07b9c087d2ff4038331bf18afa"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,522",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1043",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t319.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:327,0,536,381,572,953:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1043",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,522",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,452",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,904",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t470.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:478,0,269,508,318,826:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,904",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,452",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q31",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/Z.bam": "857610d6583bd0fa36fb684f6c96d736d45f50c336406273718f1be1b1adf77a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/M.bam": "48322b37eac6d0941695361cb11be2e63382aaec80597a389df1b7c7b276bc1b",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/H.bam": "f54e9a909e94c22f9a5f88a521c1b1f174d87118b401380f2ee9bbefac6f52fa",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/Z.original.g.vcf": "96e4c65e5b6effee969e4d915bb5a90789f7cc6d675b1dbe3649378cf8c49be2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/M.original.g.vcf": "4099fc3357bd107b67d6b811e30ea232a4d536012a425f288da05dcde6a345a4",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/H.original.g.vcf": "485236ae50406341fc734492aebd6642d5cceb6bf52f22256a9e1d9f72e68e3f",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/reverse.original.merge.vcf": "c7ceca80a1d3e7f7dab624aa2664f7aa9e89ec22575345f98c35e0a1d06d889d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/forward.original.merge.vcf": "ce83845affa9d01e89b14fc0807ca26106e78248d5d9b1e4d02fe526ffab27c6",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/reverse.original.joint.vcf": "4c2dd765cbae761f1550a591486636c2b551eec020c0b24ec1b96b1c20690dc0",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q31/forward.original.joint.vcf": "c764ab1cb0e80d024997ea6ac166c17a921b1318ce59ac9d44d7df05f48a3da0"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,537",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1073",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t331.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:339,0,554,393,590,983:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1073",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,537",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,465",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,930",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t486.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:494,0,279,524,328,852:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,930",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,465",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,107",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q32",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/Z.bam": "1c2f35aba47086a000461d533cca61a5668b8ec2d4817cecbe18e684b50abd48",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/M.bam": "1679b333d6b5d8ab0b591656de60988782dfe4f3dec93dcc13ad2c6ab2d21ec6",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/H.bam": "4ff744a3d3f4b8a5c0ac26ae2ab22d9ce6e4945b0ec3f54134edce4c9f49fb3a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/Z.original.g.vcf": "3dd00dd2abb25eefe7efe34f775708a437b508c87db198e4c95a1be70e2d2bc2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/M.original.g.vcf": "0500a6f0a3d8b4e2b6c05d40c754c8aaa93f01743be1394f48f11016bef0b533",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/H.original.g.vcf": "6560dca6461aa6a11c3112b18c18ad0ba3611b797961920e699a90ff31debe21",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/reverse.original.merge.vcf": "3e5a1cbde8d5c88a200a31de5f7fe145328057ba9d2dde2d86f56c4d28043712",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/forward.original.merge.vcf": "d3828d46d0a2e28605b56859ab183939d7f27671c684440e4ef0a874b8abd871",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/reverse.original.joint.vcf": "7988e899cf569fa8f7cfc6dfb5704dbf95b96f18b818f948d2c370df3cda81d0",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q32/forward.original.joint.vcf": "fdbed940d27f2350e1b460f459a7ccd2f69d3eef012c3d76f0ae31f2152d581a"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,552",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1103",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t343.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:351,0,572,405,608,1013:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1103",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,552",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,478",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,956",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t502.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:510,0,289,540,338,878:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,956",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,478",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,110",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q33",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/Z.bam": "94469f8df70093fd4128f571a1f3b9279e64c626d73710bcb18cec921ed66cfe",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/M.bam": "381fd2c46b7e121f917e7b804c034f1fca3abd550d1c5acaa329a9e1194a4c58",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/H.bam": "8b762ee50a5993ee201ac95e2096f711fc5161d48ceed421519463ea7141ab55",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/Z.original.g.vcf": "b881a225ac65d3941041ebcc6c1cce4b0a372128b9b582cf2f6be985a662e0f5",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/M.original.g.vcf": "57aac11b9e3bc3d9068d7a9c1aa82cdd069df99e93563d50c42db8fc18b58737",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/H.original.g.vcf": "fea6087f0b50dc6fb33e0ef04afb421f049b3c7f5a54a890f2d5b8cd7b0b2a78",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/reverse.original.merge.vcf": "b97fd7b766b1ee89bd58a15149aa53d98f56c1dbc27704efeefffb44b7376a99",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/forward.original.merge.vcf": "6f99b03e8908641fbeb6fc0523f0b40a25bf453963f174722c461a4e2f2a0c95",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/reverse.original.joint.vcf": "bbf3ec8344ef2f1b65a04245da99d63ff3a7e31bbf4f4d4e43fe36b03e47f183",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q33/forward.original.joint.vcf": "be57949b4c1d67e55101899ced404401d28e2e8acd3f20b11f5230f217242a11"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,567",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1133",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t355.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:363,0,590,417,626,1043:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1133",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,567",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,491",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,982",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t518.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:526,0,299,556,348,904:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,982",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,491",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,113",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q34",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/Z.bam": "3c0437c648cf431b48bd417a26314bc1064cb3d397c849b6b53663c755bcf5cd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/M.bam": "c92f14ffe78249890013bbd2299654cbb0b3736937889ab1b8c9c4f67f810431",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/H.bam": "d679816798bfe040e41daba4e88f10f7764f27a5e9dd3bf4c66f8d7bd5673e18",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/Z.original.g.vcf": "c22cbd73e68cf3d08da957ff09731d1c2d838aa6bffd0c9a5dafd02132433c8f",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/M.original.g.vcf": "c0d5e9b1a4710b4ed718fbdc305a2d7672bff95024adca28bbd9e4505de3ad29",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/H.original.g.vcf": "e02dd547175bd38ad37438195c74f054388c1c12632407174902c64fc574859a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/reverse.original.merge.vcf": "1c46ab1f551e93456b5c243b1f4953c58b91ce65cdaeead98f11386bc3227c25",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/forward.original.merge.vcf": "8c2ba6897bd400d9f68df92a5fc88f921457f6de203645b2176cacac4d5b0803",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/reverse.original.joint.vcf": "9a2949a0165eaf663a6f96bfdfca7a4db897f8ef03953bd75a34b17df3f520d3",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q34/forward.original.joint.vcf": "e34849149b7cd02407f3a6232f99a207a12786fc279764ace4b1e549f630356a"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,582",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1163",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t367.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:375,0,608,429,644,1073:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1163",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,582",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,504",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1008",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t534.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:542,0,309,572,358,930:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1008",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,504",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,116",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q35",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/Z.bam": "83f4f018c986751831eab1e01bb2f2da86f7f648806273f3c6d4d17ab0a12992",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/M.bam": "1f0cd069fa989b7bc6b5a91d477958c57e52894c7619f4b59cce1be253a5a423",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/H.bam": "5665aed6e1a0736e0b8a411a1abbf60dd4e1f632c1bb3edc417842f61d74bd5c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/Z.original.g.vcf": "97c7c283b62de627d2821182bb913039e5ed22e4623befbf3e2ba92dc96f8236",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/M.original.g.vcf": "9abf58206c14e371e6ec2a7330f787935b820c2417f283830e8c76b43858e46a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/H.original.g.vcf": "66c60259820c2442fc910880f99f84490db60072c6c7b002276c4007b07a7910",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/reverse.original.merge.vcf": "99f3ec40e2278a794ec5efdd925c5e7add83403f815ced7fa938497029bd39f2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/forward.original.merge.vcf": "13ea0a2c7ecee9e5b870f4a735a877f432a361b16a725fe4f452c47ba5ca2ee6",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/reverse.original.joint.vcf": "797037d110aee3cbf78d5704c6e559b680f6110d2058027120ec2868d066bae4",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q35/forward.original.joint.vcf": "fe512b4335afc3eb7eee3e7e97f4349a76242bf88705bbcb66e8366f059284dd"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,597",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1193",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t379.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:387,0,626,441,662,1103:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1193",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,597",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,517",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1034",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t550.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:558,0,319,588,368,956:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1034",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,517",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,119",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q36",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/Z.bam": "4b4ce9b3434cd571bc0a3e200aef3433e9640c63425ef48ba038f87729b464e9",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/M.bam": "039d1f79ba5c607c68eb4e7ec92e20dd93ad7d9030f5b9c9c864db97abf55c09",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/H.bam": "dd15073f000f6bd4cf7c7b06a52249ff57772d8f6a634f0117a6a4a4eb3c1a1d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/Z.original.g.vcf": "35f8218ec7dd3122c580e53c9fbd79668a1492dd9f2a59b8c95bf989898c11e8",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/M.original.g.vcf": "985321a3c28b50a457c4bfded25959c2a9bdbe4e87845e617c71f4095d23f397",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/H.original.g.vcf": "4105672940808afa098ced0f235eab82fa3e607c1e99cd8fedef843df3d55139",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/reverse.original.merge.vcf": "d1c75e005ff426f01033f2d3d8cde332bc15a9e8935898b56b42011af29017dd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/forward.original.merge.vcf": "34a92c96be2e53935b8dae9f226ae363734a982dbe1b22b96593cf3e3e20aee2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/reverse.original.joint.vcf": "f31abd077fc0d6ffab7e4066e08260e621c6ef44d077a52b3863eef75d650104",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q36/forward.original.joint.vcf": "d221da79571db13163ce5040ba86fe1d087de0dca394262df67832b623512d6c"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,612",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1223",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t391.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:399,0,644,453,680,1133:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1223",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,612",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,530",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1060",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t566.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:574,0,329,604,378,982:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1060",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,530",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,122",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q37",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/Z.bam": "e09e1d7dd0a0f80726e314eddc4f034c04961c971687844fd2730d8709472a05",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/M.bam": "f25d572024aa1c9887f5dd0f3c712392798e3cc40eb9056cf2c850bd423af2ce",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/H.bam": "489b6ddbe8f413eb65b459e21c3db52af2934b00b105a5296e085cd0eaa47988",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/Z.original.g.vcf": "750be2fc898695b7c68bdaa8c08873f9a102eb7afe7355d2d1bdf3781d976b43",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/M.original.g.vcf": "326e94dab5b803fa1404e5983476a29a0f231e9a15efc517be526d64c18c936f",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/H.original.g.vcf": "91cae8bc93f9f9a66203b034a6da2a41babd688d87a402f77a911d83e9b7de92",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/reverse.original.merge.vcf": "189180f907d9ea5429addf6a29e8625f8eca4f6cdf632d9ff5439b41d36d877b",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/forward.original.merge.vcf": "0d3593ce699c3a21690a1aa54ed281a5d2ef795c17b4a99f93f2868a4a983609",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/reverse.original.joint.vcf": "5a3002126720d9fbbfbdc7c287e528d55bc3ff0e48cb344f0690956b32992431",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q37/forward.original.joint.vcf": "d284310381c0190ae9446ffdfb95d146eb6c634286c0130b889b08ae76d430f6"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,627",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1253",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t403.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:411,0,662,465,698,1163:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1253",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,627",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,543",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1086",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t582.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:590,0,339,620,388,1008:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1086",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,543",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,125",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q38",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/Z.bam": "2d35cbc40b84e214dfc8e18fb82db97d29d4d7d6d7da75b38e117432450fbce0",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/M.bam": "9eeab375f8a2b0e65b94c5cc764a12c8e6ad5708ba74c378e2bf64adc8ee0a93",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/H.bam": "07b84b63a8c2a581b6a64422d2371241a8f73d44c165ffb203b6e5c9c3087a29",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/Z.original.g.vcf": "1058e1da43ef8d4269406d556bf61b4f270d7771501d9db349b7a59a2045d2d7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/M.original.g.vcf": "ca2b56967aaf4c633138efbc4eb6254afe279be1ab19ab462a59685a9256e00b",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/H.original.g.vcf": "efc58bd9df9709ac1165c8cdc8731af166069e277152fd30804e6f1fea2aa03c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/reverse.original.merge.vcf": "08c1177b0c1730e8bc0df91594620a093cb37a4d93c696ae94d1b7583afad369",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/forward.original.merge.vcf": "654f5ddddaf9dfd17429f7cc5fb835780cbca9cebeb5f1063d3cccd6ad5de2bb",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/reverse.original.joint.vcf": "e888e66adc5a8a34f08f00e86055ecd21cbfbef939391f88dbba0a3641d8a224",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q38/forward.original.joint.vcf": "6f2769fa20cc6e41c5b338f6553a89a78f681ce48ee016ac0bbf8e958240052c"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,642",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1283",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t415.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:423,0,680,477,716,1193:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1283",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,642",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,556",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1112",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t598.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:606,0,349,636,398,1034:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1112",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,556",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,128",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q39",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/Z.bam": "129cabeccc903970a292f627037feb3e74e8135138521020db958dd4b886fb10",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/M.bam": "4a909bb76f2b4d2516236195b3ac4738beea2d434eb482dd5d2bc29824b92140",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/H.bam": "39ccda7e7bbbc27bcafbba6c1df465102749f717f81409be46139c5436069cc5",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/Z.original.g.vcf": "45c88913277e1cd3f0904c0c6e69b74de7efe6b6b48d07e0ed5d1ef5810f7555",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/M.original.g.vcf": "e1d482c3446cb4989aa42f81958e6f930a080afc314bab12a247cfe91d4bfc22",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/H.original.g.vcf": "9bb228eaa62017a32c7fe431f41a5d82ee01d062041c1b5699a2a3e62f707cf0",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/reverse.original.merge.vcf": "413769c66617060868da8bc327051dc76928f7a3ee36ec75182653fa1fa7a8cf",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/forward.original.merge.vcf": "ba5541c9ab8bd286396f89969b7ec83e108a0ebd115afe568c8ba1ba74195a4c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/reverse.original.joint.vcf": "dd6306d6b3a3bc3b28586e4c895ef78a0e81cd7e55df4a3605a89e98b89237fb",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q39/forward.original.joint.vcf": "f1f70cb436abe3b5b504d78f228c25a3209f7b06f7c69dabc81da4fffcd984ae"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,657",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1313",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t427.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:435,0,698,489,734,1223:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1313",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,657",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,569",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1138",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t614.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:622,0,359,652,408,1060:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1138",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,569",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,131",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q40",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/Z.bam": "7bf177e36c568d509c1334352212b9cd58f8e5e26bf7bb35135d09e93eb2ca4e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/M.bam": "f87470ae6b72d43bae741c6ac94f00d2097583a12351d257bb32045c89df8635",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/H.bam": "66749f1d7cce9c776c0b31bb69657ec6ddbb47e065c54250b611c82100075447",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/Z.original.g.vcf": "c93c2e6582671aeda9df89f4bab8e2968b5f7bcf72335042ce71999a6dbdd08a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/M.original.g.vcf": "86b075e19aea835edd5279979b66b56db983d5323f97123f396a90f7a9434f9f",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/H.original.g.vcf": "beaa395b73f361dad0ebd3b6b9b90c123c2f1f0465004e38f029b6cb016f59a5",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/reverse.original.merge.vcf": "cfb2c39c69ff3bb8370e368216f519bad4028c4ee3ea600b35eadce81d323688",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/forward.original.merge.vcf": "a778518b61012873afa4bc57a3b0b09af3e5776ff791806fc62946fd9cd91468",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/reverse.original.joint.vcf": "f6e895924bf0b92ed659881c77d5c06bdad537de9de5c660822d963971cb7ecc",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q40/forward.original.joint.vcf": "4a45d30821dba4b1641cd34d7cf39500c79cb5efbb41c2a30dc54e0082df9e57"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1343",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t439.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:447,0,716,501,752,1253:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1343",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,672",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,582",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t630.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:638,0,369,668,418,1086:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1164",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,582",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "within20-30",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/Z.bam": "98f8107d66212fad7967e2f8ef19fa4f91fbf742a5fe16d18df41b2247dad884",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/M.bam": "85fea8edfe7297a1672a1fd3e22a4ae05885eeb0b5876ebbdff12b45a7c57fc7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/H.bam": "64db5b55bcb2338f8657d41fc6376cf1cb3d15ea0f2f52f1412949fc11c54c49",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/Z.original.g.vcf": "359061bc19348f8092bf02f2d5cf1fddda6640a6cf04827b8864618b79873bc2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/M.original.g.vcf": "97db5fea2dada279c1f6db13ab6c8ceed661b42f5cc7c41bcea86e8b45fd8986",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/H.original.g.vcf": "340e768f7c00a38c4eb498cda5d59f864a8f0fe2c6912fe923b035f3b5032e57",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/reverse.original.merge.vcf": "b5c59a6d85b94c96050ec03fe1d68af6d7f29f306472ef3db0c529ee8b0849e5",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/forward.original.merge.vcf": "245a0e01ff59dd838f471919f8cad88a2c9ac49c6ca45f0979fe454630c16cf5",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/reverse.original.joint.vcf": "ec711e2fed1237588868d4e394ad64226ff3d025e434937bd2a8319df404279e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within20-30/forward.original.joint.vcf": "e741140bf48e8e8fede2fd759e160bb92ad3825cd8831e25a9e25396a0ca0f0b"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,432",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,881",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t266.64\t.\tBaseQRankSum=0.361;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:274,0,447,328,483,811:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,881",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,432",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,378",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,760",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t372.64\t.\tBaseQRankSum=-2.619;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:380,0,239,410,288,697:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,760",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,378",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,77",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "within25-35",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/Z.bam": "b866064f9b8ff49e0a59312e914c322cfc0a5bbe3b8f79f54176e1b508fdf519",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/M.bam": "a1500befd4c73204762943d02990bb07e91a8a584383e15356f1fa35c43eb726",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/H.bam": "ade3885aa97d492b41bfa98fa43fbd07e78472ee6be3181849383ae8b14e2642",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/Z.original.g.vcf": "d8268639c3bdd57239ed846d18ad6ad83cdb1431c185b72a20e5705a440d131b",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/M.original.g.vcf": "2bd0bf7b732e2d3890256dbd51960d3449207d70908c985817f30fcfd7b6fe23",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/H.original.g.vcf": "b1b132b172c6fa3c0a88184bb377a85b802c2964053d6ae934c9481758a8a113",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/reverse.original.merge.vcf": "03d8569cb216c3e3203a6c4e047e1eec05f9a7d7d5363212e1d3aa04352318f1",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/forward.original.merge.vcf": "cd5c3aa1f8f68e53f6304f6a75b254058fe954a33201f9868595c2353dae06c2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/reverse.original.joint.vcf": "85337626a08a0ef1b756a0de7657af63a9d78960ab3b2b3df02e40f406f02a1c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within25-35/forward.original.joint.vcf": "91a29c43c43a9707b8177cda5ac6ac622c3dd8e6173cf55d97321d11a69219df"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,507",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1031",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t326.64\t.\tBaseQRankSum=0.361;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:334,0,538,388,574,962:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1031",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,507",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,443",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,890",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t452.64\t.\tBaseQRankSum=-2.619;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:460,0,289,490,338,828:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,890",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,443",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,92",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "within30-40",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/Z.bam": "e79364528f15285f37ad3c8ce373e3747260326bbd5e55fd5e9776f61e508942",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/M.bam": "4468bcaecd14ce15948670c8333bcfa70c3ab0df3e7a2bd902c2c0e929863173",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/H.bam": "0e63a2d4818a7634a0c86375aa4e5092405feef06e622e52ba39ac688f3aea43",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/Z.original.g.vcf": "5e226f1b5d0ac458176b27141871923a0e28f862f71324d7c99992861f0e5f70",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/M.original.g.vcf": "5a66b9a8167ed905dbe73d314d0bbd80de77c10336b3ebb320da50528f45c9a3",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/H.original.g.vcf": "563d1238071aff0e15cb8763151ef2a81905088307eee4e2488ff8e72e9ee769",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/reverse.original.merge.vcf": "194e1d5c37d7d1293feb2d833bcecbbb73c747c4670b6821bff9cf4a10622637",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/forward.original.merge.vcf": "47703bb27ac892188989c20a4b29a62e98baa8ea53a8acd25bde03ff3892a070",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/reverse.original.joint.vcf": "994802f26f47f1ed883e4ff7e8e22812b9c926733260e5b12498cbeb6eead235",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/within30-40/forward.original.joint.vcf": "e6ada6d68968b6feffc13ffe1113f332c4bdc0d33b9dafa26b8bdf474131cac1"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,583",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1181",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t386.64\t.\tBaseQRankSum=0.361;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:394,0,628,448,664,1112:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1181",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,583",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,508",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1020",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t532.64\t.\tBaseQRankSum=-2.619;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:540,0,339,570,388,958:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,1020",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,508",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,107",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "between20-40",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/Z.bam": "9fe1e5573f0cf0a447a64113ee03b7092a4734d5330db8886612c81415cbe06d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/M.bam": "e346d644e2ad42490918d5c8792392759298f69ddb99e64166055e14a13fbc9f",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/H.bam": "d13929e7c0683772f454808bf26050439a3d83e6e652dddffcd501e42d2f5a1e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/Z.original.g.vcf": "79c195c05eb6d3bea102bf8915891656c0921ffe54798e6ebafbc2e544cae497",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/M.original.g.vcf": "b8312d68c49364239e8629a473de46dde2d6652959135cace7a8a192785998bc",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/H.original.g.vcf": "3148791b9f105bf33dce12ae15b0bd2493236b62b78acb5cb6de48d1d4beb895",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/reverse.original.merge.vcf": "31cd7830a9804b1cd1cf60f2cbb5adc07d7f55352a13cd1256005753533c4469",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/forward.original.merge.vcf": "ab808898b50eb24a9a4d23e8f6908b28871c187a05f0687b112a4bbbd0a98d11",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/reverse.original.joint.vcf": "bb5edeeb43bb3f8cca03ce249423bbaa0cc0b49ffa0e5a8ab54e8b60ffdd14c8",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/between20-40/forward.original.joint.vcf": "dde184f2d097600af9fb488239e4678cc63c3a845541a955616f9de1572b1eb9"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,476",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,989",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t301.64\t.\tBaseQRankSum=0.784;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:309,0,499,363,535,899:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,989",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,476",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,400",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,864",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t445.64\t.\tBaseQRankSum=0.158;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:453,0,254,483,303,786:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,864",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,400",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,77",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "alt-low",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/Z.bam": "057cd7783fd718222851f2434d339dc1643b33c29bbcd783d1237e7c38736323",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/M.bam": "670b50695d2ebba47eaf00d7e46841a65818a0bb2a1785aa0c0dc151889e9d41",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/H.bam": "2355e88a51c3092aaf22a30e851970bcb4b34e52488c7aef9c22a6d9886126c6",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/Z.original.g.vcf": "ea6d0d7903f97759fb608b74ea3f0babd8f806a290f295878b5ddd15b2023f91",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/M.original.g.vcf": "879a438fac38b115e42d7271f14e4ffa860d078bf31be080efe90f42291a4419",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/H.original.g.vcf": "fc48a45693235d9ad0204456272b63446b100a8a15aefac6a28e684f5aaaa21a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/reverse.original.merge.vcf": "9f56a48187491a164a6b443eb89233c68d2d6b5b44012f793bc13fcc07ebf9c1",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/forward.original.merge.vcf": "35da98d168fa300ee791699d309a016ed0465be0f10cdfadc5a7122841bd2770",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/reverse.original.joint.vcf": "3227dd1a759d978a8265d740a8b0c0e469133b8aa60979db089bcfc01bb9f3ab",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-low/forward.original.joint.vcf": "a8a1aa8f20553ea492a8a05a309312ac4caf4f860f74bdde05499fb50eff6329"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,522",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1065",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t259.64\t.\tBaseQRankSum=-4.534;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:267,0,634,321,670,991:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1065",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,522",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,428",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,864",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t392.64\t.\tBaseQRankSum=-4.144;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:400,0,314,430,362,792:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,864",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,428",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,77",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "alt-high",
+      "boundary": false,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/Z.bam": "e753bf4ec58aea53198f1761a6ea20e4a3d2f9de1005240e1a629f97cdaf6913",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/M.bam": "c14841245d58d6fb23944617f36ed91b4d08aeeb4a3c8e2b205f5a880d5c0072",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/H.bam": "2355e88a51c3092aaf22a30e851970bcb4b34e52488c7aef9c22a6d9886126c6",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/Z.original.g.vcf": "c298b33d3b1f19fefffa539716c29ef4c39f90606a9dd1a8bdffa970f3049b35",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/M.original.g.vcf": "1a3fc0aef3f756d9cff55dd467df821f71fe24737e7856b4c0f8d175b13a6465",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/H.original.g.vcf": "956938e365a68f5c16b8e0cf936d8bf0e6b78b7470d9892d89b9d2d76e10c990",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/reverse.original.merge.vcf": "d2b3b12ccf078e27bd01ea3ec9f77cbe579f98dac75c532d5181aef0a27e9880",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/forward.original.merge.vcf": "cc99d5c76090804fdddc98345e7555f5eee0c59bf0b1bedf4dbe767ca5bb2da8",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/reverse.original.joint.vcf": "9b36b2696d73a3ad0952fc46656c982dccecc31259e69b4efb02518d32b66208",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/alt-high/forward.original.joint.vcf": "3cf83eddb3fc01e680e0507ad31236aeef1866eef64b9fc8c954c8809b8570ef"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,492",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1005",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t379.64\t.\tBaseQRankSum=4.556;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:387,0,453,441,490,931:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1005",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,492",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,458",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,924",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t552.64\t.\tBaseQRankSum=4.221;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:560,0,213,590,261,852:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,924",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,458",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,77",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q17",
+      "boundary": true,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/Z.bam": "311d35b43ee02daa8b3fad4c188cf89aa8f8fadd5c37dee85975f4e2802be94c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/M.bam": "1bc6b23c3985f009787abeaa75956fdd3fd8c3e7149088ac8a988e77e7a17664",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/H.bam": "7e4ba155a31b3d9bf088c34f045a7d888764befc9a926795c85e1de6d671b8f3",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/Z.original.g.vcf": "acd98b17ba474e0c73c286ee998a9f4da413d755f64f70e827e5b7788d1ea60d",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/M.original.g.vcf": "f106ddb27393ed5815f7230dc452e3808605833233597a4a4b9141b37aaae68c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/H.original.g.vcf": "418fad4e03fee4cdae7c5318e4256047225cbf00bf42f6f92e14a5e22505f52b",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/reverse.original.merge.vcf": "e2b1a1fe035bee0f39a814e8f6a54c92f71b20fca8e40998eda5d17ded1616da",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/forward.original.merge.vcf": "45ca7d399b4266952a72fe4d991bbddefca9aee55172175cc80f56a2092d8011",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/reverse.original.joint.vcf": "081891f229a51dbf9bdd904b9f49f6e57a8a040d03d180149b9a0f4f1ff26b17",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q17/forward.original.joint.vcf": "9012987c7c6c1ae5fc8bfdd674a5b8de69f6c2da67334b2efe4eb663be12eed2"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,325",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:89:30:0,89,651",
+          "chr1\t500\t.\tT\t<NON_REF>\t.\t.\tEND=500\tGT:DP:GQ:MIN_DP:PL\t0/0:30:0:30:0,0,130",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:89:30:0,89,651",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,325",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,282",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,564",
+          "chr1\t500\t.\tT\t<NON_REF>\t.\t.\tEND=500\tGT:DP:GQ:MIN_DP:PL\t0/0:26:0:26:0,0,0",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,564",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,282",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,65",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q18",
+      "boundary": true,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/Z.bam": "35aba323c13e5dc350e1df1f578c1a384df045cd21d42f1506923a5b0b1a765c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/M.bam": "1396ce70683170b36e66cf9b7643ffa513f474960116b3a97ccdec78b8283751",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/H.bam": "281b523e9c15febcfa4205051ecb2cfe91d6ac38f447ade367ee6be4d2bcc477",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/Z.original.g.vcf": "29156f73ffd5d7d34d3f20b073a63f4d9f8663a700a7aa3c517faf458c715f04",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/M.original.g.vcf": "fca8c919af411916681244368fd207368aecd83f1ceb3c9304cb9a385e1fdd75",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/H.original.g.vcf": "48b2a3b4a9c80111ff9fc399529dea8a6c6f91b3414c3a0471b507ac3f9c487a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/reverse.original.merge.vcf": "e5218c2e89ad3c1eea74410ed306544c7493e25905df69d5a6ba5b9f4e256087",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/forward.original.merge.vcf": "4885bdb767794bcbff86dc7e20bd7a9ba5a853eee12d3acdbbbe1b302a2b98b4",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/reverse.original.joint.vcf": "2d2d4332d763aa39f13ad317c179c14ab49a20bff4b12915757306a16feea869",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q18/forward.original.joint.vcf": "c6622930dbf6d87939fb51a22c13eb1aaa5c82b4d7e89296ccbbb9ab79982ada"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,341",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,681",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t175.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:183,0,319,237,355,591:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,681",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,341",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,295",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,590",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t278.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:286,0,149,315,197,513:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,590",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,295",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,68",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    },
+    {
+      "case": "q19",
+      "boundary": true,
+      "hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/rust-cohort-v1/n3_c2/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/Z.bam": "dd29d3e913a24f23cf16a2c91150cbf45b4bb443d7b7bcc05a497648a443624a",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/M.bam": "ba413e1c357e38d8d8a6bd4d12630c1caada07c6631153740f6f989eac124a52",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/H.bam": "4cfb7d6d96dead07761e2742800d3318bb785f0e7f741bdbd3b27cf67126b837",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/Z.original.g.vcf": "c0b569b1e786a57ebe38e0ce2df304bab6b2ba516a09339d48a334b9854fbd61",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/M.original.g.vcf": "ac0f16d9f0c73fceb1abde3c18c5f056b5b6887fafb55f1a77627f28d90a3297",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/H.original.g.vcf": "9197cb0467d156db5e6c1d63d09c9d9427ae0bac6028b11a6e02cb242b9446c5",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/reverse.original.merge.vcf": "9ccef6451529aa801a8f89925ba27a15e491eb47a0a2365f345ca1698b8022c7",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/forward.original.merge.vcf": "35e2e23972418b4ef584982e9a9c8d580cc1f0e29fe02e16ccd723e81b256738",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/reverse.original.joint.vcf": "b7e9ea076539bfc64c09087579f0144c1ded162f080bf21c50de4c4a1a865419",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-quality-range-v1/q19/forward.original.joint.vcf": "74ac20cce9cd24eb67f445f3a9d2a5df7e8e7dc0d7a2aa459a7cdd5145c30050"
+      },
+      "original_gvcfs": [
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,356",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,711",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t187.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:195,0,337,249,373,622:12,6,8,4",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,711",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,356",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,308",
+          "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,617",
+          "chr1\t500\t.\tT\tA,<NON_REF>\t294.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:302,0,159,332,207,539:6,4,10,6",
+          "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,617",
+          "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,308",
+          "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,71",
+          "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+        ]
+      ]
+    }
+  ]
+}

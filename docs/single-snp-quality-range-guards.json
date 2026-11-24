@@ -1,0 +1,258 @@
+{
+  "uniform_regression": [
+    {
+      "quality": 30,
+      "contributors": 1,
+      "rows": [
+        "chr1\t500\t.\tT\tA\t317.39\t.\tAC=1;AF=0.100;AN=10;BaseQRankSum=0.00;DP=73;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.100;MQ=40.00;MQRankSum=0.00;QD=10.58;ReadPosRankSum=0.024;SOR=0.662\tGT:AD:DP:GQ:PL\t0/0:20,0:20:60:0,60,695\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:18,12:30:99:327,0,536"
+      ]
+    },
+    {
+      "quality": 30,
+      "contributors": 2,
+      "rows": [
+        "chr1\t500\t.\tT\tA\t792.24\t.\tAC=2;AF=0.200;AN=10;BaseQRankSum=0.00;DP=79;ExcessHet=0.5115;FS=0.000;MLEAC=2;MLEAF=0.200;MQ=50.28;MQRankSum=0.00;QD=14.15;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:10,16:26:99:478,0,269\t0/1:18,12:30:99:327,0,536"
+      ]
+    },
+    {
+      "quality": 40,
+      "contributors": 1,
+      "rows": [
+        "chr1\t500\t.\tT\tA\t437.39\t.\tAC=1;AF=0.100;AN=10;BaseQRankSum=0.00;DP=73;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.100;MQ=40.00;MQRankSum=0.00;QD=14.58;ReadPosRankSum=0.024;SOR=0.662\tGT:AD:DP:GQ:PL\t0/0:20,0:20:60:0,60,895\t0/0:12,0:12:36:0,36,537\t0/0:8,0:8:24:0,24,358\t0/0:3,0:3:9:0,9,134\t0/1:18,12:30:99:447,0,716"
+      ]
+    },
+    {
+      "quality": 40,
+      "contributors": 2,
+      "rows": [
+        "chr1\t500\t.\tT\tA\t1072.24\t.\tAC=2;AF=0.200;AN=10;BaseQRankSum=0.00;DP=79;ExcessHet=0.5115;FS=0.000;MLEAC=2;MLEAF=0.200;MQ=50.28;MQRankSum=0.00;QD=19.15;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:12,0:12:36:0,36,537\t0/0:8,0:8:24:0,24,358\t0/0:3,0:3:9:0,9,134\t0/1:10,16:26:99:638,0,369\t0/1:18,12:30:99:447,0,716"
+      ]
+    }
+  ],
+  "guards": [
+    {
+      "case": "snp-q0-False",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q0-True",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q9-False",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q9-True",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q17-False",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q17-True",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q18-False",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q18-True",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q19-False",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q19-True",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q41-False",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q41-True",
+      "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    {
+      "case": "snp-q255-False",
+      "error": "rust_joint_dev: unsupported BAM quality values"
+    },
+    {
+      "case": "snp-q255-True",
+      "error": "rust_joint_dev: unsupported BAM quality values"
+    },
+    {
+      "case": "reference-q0-False",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q0-True",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q9-False",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q9-True",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q17-False",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q17-True",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q18-False",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q18-True",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q19-False",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q19-True",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q41-False",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q41-True",
+      "error": "rust_joint_dev: joint reference requires BQ20..=BQ40"
+    },
+    {
+      "case": "reference-q255-False",
+      "error": "rust_joint_dev: unsupported BAM quality values"
+    },
+    {
+      "case": "reference-q255-True",
+      "error": "rust_joint_dev: unsupported BAM quality values"
+    },
+    {
+      "case": "within-existing",
+      "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/quality-range-guards/within.vcf"
+    },
+    {
+      "case": "within-truncated-False",
+      "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    {
+      "case": "within-truncated-True",
+      "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    {
+      "case": "within.idx",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "within.tbi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "within.csi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "between-existing",
+      "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/quality-range-guards/between.vcf"
+    },
+    {
+      "case": "between-truncated-False",
+      "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    {
+      "case": "between-truncated-True",
+      "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    {
+      "case": "between.idx",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "between.tbi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "between.csi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "alt-low-existing",
+      "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/quality-range-guards/alt-low.vcf"
+    },
+    {
+      "case": "alt-low-truncated-False",
+      "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    {
+      "case": "alt-low-truncated-True",
+      "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    {
+      "case": "alt-low.idx",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "alt-low.tbi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "alt-low.csi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "alt-high-existing",
+      "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/quality-range-guards/alt-high.vcf"
+    },
+    {
+      "case": "alt-high-truncated-False",
+      "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    {
+      "case": "alt-high-truncated-True",
+      "error": "rust_joint_dev: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    {
+      "case": "alt-high.idx",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "alt-high.tbi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "alt-high.csi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "invalid-rank-13",
+      "error": "rust_joint_dev: Rust SNP producer annotation/depth bounds"
+    },
+    {
+      "case": "invalid-rank--13",
+      "error": "rust_joint_dev: Rust SNP producer annotation/depth bounds"
+    },
+    {
+      "case": "invalid-rank-NaN",
+      "error": "rust_joint_dev: annotation numeric budget"
+    },
+    {
+      "case": "invalid-rank-inf",
+      "error": "rust_joint_dev: annotation numeric budget"
+    }
+  ]
+}

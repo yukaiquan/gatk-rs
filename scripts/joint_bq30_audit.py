@@ -37,7 +37,7 @@ for nc in [1,2]:
  out=d/'direct.vcf';args=[EX,'bam',ref,out,IV,'--contributors',nc,*bams];ok(args,True);assert rows(out)==rows(d/'forward.original.joint.vcf');reject(f'{nc}-existing',args)
  for suf in ['.idx','.tbi','.csi']:
   dest=d/(suf+'.vcf');pathlib.Path(str(dest)+suf).write_text('preserve');reject(f'{nc}{suf}',[EX,'bam',ref,dest,*args[4:]])
- for quality in [29,31,39]:
+ for quality in [19,41,255]:
   bad=d/f'q{quality}.bam'
   with pysam.AlignmentFile(str(bams[-1]),'rb') as src,pysam.AlignmentFile(str(bad),'wb',header=src.header) as dst:
    for r in src:r.query_qualities=[quality]*r.query_length;dst.write(r)

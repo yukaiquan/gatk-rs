@@ -63,7 +63,7 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
     let (_ordinary, sites) = if multi {
         bounded_caller::call_with_allele_evidence(config)?
     } else {
-        bounded_caller::call_with_q30_q40_evidence(config)?
+        bounded_caller::call_with_q20_q40_evidence(config)?
     };
     if sites.is_empty()
         || sites.len() > if multi { 2 } else { 1 }
@@ -88,9 +88,9 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
     let mut all = HashMap::new();
     let mut starts = HashMap::new();
     while let Some(r) = input.next_record()? {
-        if !multi && (r.qualities.is_empty() || r.qualities.iter().any(|q| !matches!(*q, 30 | 40)))
+        if !multi && (r.qualities.is_empty() || r.qualities.iter().any(|q| !(20..=40).contains(q)))
         {
-            return Err("single SNP requires exact BQ30/BQ40 values".into());
+            return Err("single SNP requires BQ20..=BQ40".into());
         }
         if all.len() >= 128
             || r.flags & !16 != 0

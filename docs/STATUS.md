@@ -1,3 +1,7 @@
+# Single-SNP continuous BQ20–40 range — 2026-11-24
+
+From private main `f1c0e01`, one bounded range now replaces exact Q30/Q40 admission in the single-SNP producers. [Stage thresholds, scope and evidence](SINGLE-SNP-QUALITY-RANGE.md).21 uniform and six overlapping/allele-correlated mixtures match81 gVCFs/432 rows,54 merged files/432 rows,54 final rows and27 debug/nine optimized direct outputs. Three original lower-boundary profiles are recorded separately and remain rejected.56 publication/invalid-value guards and existing entry regressions pass;487 Rust tests pass, six ignored, strict Clippy/fmt pass. No quality rewriting, numerical algorithm changes, two-site joint work or other-project changes. Sources/license notices retained. Historical milestones follow.
+
 # Single-SNP exact Q30/Q40 mixtures — 2026-11-24
 
 From private main `3cc3c92`, isolated SNP/joint-reference adapters admit exact Q30/Q40 within-/between-read mixtures. Numeric algorithms remain unchanged; finite bounded nonzero BaseQRankSum is admitted by the Rust producer schema. [Scope and executable evidence](SINGLE-SNP-MIXED-BQ.md). Four fresh original-GATK synthetic families match12 gVCFs/64 rows, eight merges/64 rows, eight final rows and four debug/four release direct outputs.56 new guards, uniform-Q30/Q40,42 Q40 stage/direct and old native/ordinary/reference/NON_REF regressions pass;487 Rust tests pass, six ignored, strict Clippy/fmt pass. No two-site joint work or other project changes. Existing license/source records retained. Historical milestones follow.

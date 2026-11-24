@@ -1,0 +1,99 @@
+[
+  {
+    "quality": 17,
+    "original_final_rows": [],
+    "rust": {
+      "case": "q17",
+      "boundary": true,
+      "passed": true,
+      "checks": [
+        {
+          "stage": "Z",
+          "rejected": true,
+          "error": "unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        },
+        {
+          "stage": "M",
+          "rejected": true,
+          "error": "unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        },
+        {
+          "stage": "H",
+          "rejected": true,
+          "error": "rust_joint_dev: joint reference requires BQ20..=BQ40\n"
+        },
+        {
+          "stage": "direct",
+          "rejected": true,
+          "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        }
+      ]
+    }
+  },
+  {
+    "quality": 18,
+    "original_final_rows": [
+      "chr1\t500\t.\tT\tA\t458.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.00;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=8.19;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,68\t0/1:10,16:26:99:286,0,149\t0/1:18,12:30:99:183,0,319"
+    ],
+    "rust": {
+      "case": "q18",
+      "boundary": true,
+      "passed": true,
+      "checks": [
+        {
+          "stage": "Z",
+          "rejected": true,
+          "error": "unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        },
+        {
+          "stage": "M",
+          "rejected": true,
+          "error": "unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        },
+        {
+          "stage": "H",
+          "rejected": true,
+          "error": "rust_joint_dev: joint reference requires BQ20..=BQ40\n"
+        },
+        {
+          "stage": "direct",
+          "rejected": true,
+          "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        }
+      ]
+    }
+  },
+  {
+    "quality": 19,
+    "original_final_rows": [
+      "chr1\t500\t.\tT\tA\t486.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.00;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=8.69;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,71\t0/1:10,16:26:99:302,0,159\t0/1:18,12:30:99:195,0,337"
+    ],
+    "rust": {
+      "case": "q19",
+      "boundary": true,
+      "passed": true,
+      "checks": [
+        {
+          "stage": "Z",
+          "rejected": true,
+          "error": "unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        },
+        {
+          "stage": "M",
+          "rejected": true,
+          "error": "unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        },
+        {
+          "stage": "H",
+          "rejected": true,
+          "error": "rust_joint_dev: joint reference requires BQ20..=BQ40\n"
+        },
+        {
+          "stage": "direct",
+          "rejected": true,
+          "error": "rust_joint_dev: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n"
+        }
+      ]
+    }
+  }
+]

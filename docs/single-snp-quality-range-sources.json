@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/PairHMMLikelihoodCalculationEngine.java",
+    "sha256": "8ce570a11695d06dadd3226cc50ac4d1c1dcb32e9758949751ecac2e2c4aaf6b",
+    "license": "Apache-2.0; existing GATK license retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerEngine.java",
+    "sha256": "991889aaa6ab05edb23f7d2e3899839b5b10ec30511ff27c267af76808aba42f",
+    "license": "Apache-2.0; existing GATK license retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/HaplotypeCallerArgumentCollection.java",
+    "sha256": "019f18ee12dca5248a36da167a2df186e9accbfc7be9851e7c9c20abda5d3aa3",
+    "license": "Apache-2.0; existing GATK license retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/readthreading/ReadThreadingGraph.java",
+    "sha256": "41c512f5aef6ecb80e101cb04514fa2bbb43f53f69b1f8f6e88c06f9c70fb23a",
+    "license": "Apache-2.0; existing GATK license retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/AssemblyBasedCallerArgumentCollection.java",
+    "sha256": "81c20bcbe17e47afa3d063cc576a9403358cf3bae38263a70b73653b1848cf4a",
+    "license": "Apache-2.0; existing GATK license retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/readthreading/AbstractReadThreadingGraph.java",
+    "sha256": "5b33106a7c77aa34365563e3d2d7d75c3faf2a4589806096cbfc5051457f1c23",
+    "license": "Apache-2.0; existing GATK license retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/pairhmm/PairHMM.java",
+    "sha256": "88986c641929f3be7eef319568305fb45367b843ddf4bff0f06a032946e07af1",
+    "license": "Apache-2.0; existing GATK license retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8/src/main/java/org/broadinstitute/hellbender/utils/QualityUtils.java",
+    "sha256": "8c1776c16f7c4d026e68f053dcf3cb65c4714e0301abbf9eb4cd09c436293303",
+    "license": "Apache-2.0; existing GATK license retained"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/tools/walkers/haplotypecaller/ReferenceConfidenceModel.java",
+    "sha256": "f30f5b27f84591496d2de5c27f13e433a94f2ea6190b880d9f32066f64934f7b",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/utils/variant/writers/HomRefBlock.java",
+    "sha256": "f09d6c9915de2d8fc8d740d8b5906881586ea0cabef8b6e89e180482bc5aaa8e",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/utils/variant/writers/GVCFBlock.java",
+    "sha256": "24e25be37af2323689412c978455c8348ca5039aa8f1f2cbfb018962dd093f82",
+    "license": "Apache-2.0"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/broadinstitute/gatk/4.7.0.0/src/main/java/org/broadinstitute/hellbender/utils/variant/writers/GVCFBlockCombiner.java",
+    "sha256": "a2e34e8778fafbd67c5550a6f0245f3ca97654a1a0d8fb6afd0e84cdedec39d3",
+    "license": "Apache-2.0"
+  }
+]

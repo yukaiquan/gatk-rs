@@ -20,7 +20,7 @@ for n in [3,4,5]:
   out=d/'direct.vcf';ok([EX,'bam',ref,out,IV,'--contributors',c,*bams]);assert rows(out)==rows(d/'joint.vcf');checks.append(f'{n}-{c}-direct')
 f=a.q30.resolve()/'c2';ref=a.prepared.resolve()/'n5_c2/ref.fa';bams=[f/(s+'.bam') for s in ['Z','M','H','D','A']]
 for role,index in [('snp',0),('reference',4)]:
- for kind in ['q29','q31','q39']:
+ for kind in ['q19','q41','q255']:
   bad=O/(role+'-'+kind+'.bam')
   with pysam.AlignmentFile(str(bams[index]),'rb') as src,pysam.AlignmentFile(str(bad),'wb',header=src.header) as dst:
    for i,r in enumerate(src):

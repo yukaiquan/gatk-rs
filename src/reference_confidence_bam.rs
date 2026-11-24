@@ -40,7 +40,7 @@ pub fn call(
 ) -> Result<String, Box<dyn std::error::Error>> {
     call_profile(bam_path, fasta_path, contig, start, end, mode, false)
 }
-/// Narrow exact Q30/Q40, MAPQ40..60 reference profile for the separate Rust joint workflow.
+/// Narrow Q20..=Q40, MAPQ40..60 reference profile for the separate Rust joint workflow.
 /// The original reference-only entry keeps its MAPQ60/BQ20..60 contract.
 pub fn call_joint_reference(
     bam_path: &Path,
@@ -115,8 +115,8 @@ fn call_profile(
     let mut starts = HashMap::new();
     let mut last = -1;
     while let Some(r) = input.next_record()? {
-        if joint && (r.qualities.is_empty() || r.qualities.iter().any(|q| !matches!(*q, 30 | 40))) {
-            return Err("joint reference requires exact BQ30/BQ40 values".into());
+        if joint && (r.qualities.is_empty() || r.qualities.iter().any(|q| !(20..=40).contains(q))) {
+            return Err("joint reference requires BQ20..=BQ40".into());
         }
         if reads.len() >= 200 {
             return Err("record budget 200".into());

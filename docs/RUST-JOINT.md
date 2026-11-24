@@ -1,6 +1,6 @@
 # First bounded pure Rust BAM-to-joint workflow
 
-Current quality update: the single-SNP producer/joint-reference helper additionally admit [exact Q30/Q40 mixtures](SINGLE-SNP-MIXED-BQ.md). Historical Q40 evidence below remains unchanged.
+Current quality update: the single-SNP producer/joint-reference helper admit [continuous BQ20–40 with mixtures](SINGLE-SNP-QUALITY-RANGE.md). Historical Q40 evidence below remains unchanged.
 
 Historical initial three-sample contract. The current [3–5-sample extension](RUST-COHORT.md) changes only sample/contributor cardinality and explicit BAM role selection; all other input/schema/publication restrictions below remain applicable.
 

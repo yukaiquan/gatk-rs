@@ -1,5 +1,7 @@
 # Single-SNP Q30/Q40 mixtures
 
+Follow-up: [continuous BQ20–40 validation](SINGLE-SNP-QUALITY-RANGE.md) supersedes the exact-two-value admission below; this report preserves its historical evidence.
+
 From private main `3cc3c92`, the isolated SNP producer and joint-reference helper admit exact Q30/Q40 values mixed within or between reads in one sample. Other values remain rejected; no input quality is raised, replaced or normalized to pass admission. Ordinary caller and separated-site producer admission are unchanged. The blocked two-site joint integration was not modified, retried or bypassed.
 
 The change reuses existing activity, assembly, PairHMM, NON_REF, rank-sum and reference-confidence calculations. Rust-schema merge admission previously assumed BaseQRankSum=0 from uniform qualities. It now permits finite nonzero values within |Z|<=12, consistent with the bounded <=128-read normal-approximation branch; existing group-size, depth, QUAL/PL, MQ and ExcessHet checks remain. Original-GATK schema admission is unchanged. This is not general input compatibility or production CLI release.

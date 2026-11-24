@@ -1,0 +1,68 @@
+{
+  "checks": [
+    {
+      "case": "q20",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t514.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.00;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=9.19;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,74\t0/1:10,16:26:99:318,0,169\t0/1:18,12:30:99:207,0,355"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "case": "q21",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t542.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.00;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=9.69;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,77\t0/1:10,16:26:99:334,0,179\t0/1:18,12:30:99:219,0,373"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "case": "q40",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t1074.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.00;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=19.19;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,134\t0/1:10,16:26:99:638,0,369\t0/1:18,12:30:99:447,0,716"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "case": "within20-30",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t643.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.361;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=11.49;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,77\t0/1:10,16:26:99:380,0,239\t0/1:18,12:30:99:274,0,447"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "case": "within25-35",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t783.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.361;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=13.99;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,92\t0/1:10,16:26:99:460,0,289\t0/1:18,12:30:99:334,0,538"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "case": "within30-40",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t923.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.361;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=16.49;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,107\t0/1:10,16:26:99:540,0,339\t0/1:18,12:30:99:394,0,628"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "case": "between20-40",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t751.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=0.784;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=13.42;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,77\t0/1:10,16:26:99:453,0,254\t0/1:18,12:30:99:309,0,499"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "case": "alt-low",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t656.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=-4.144e+00;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=11.72;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,77\t0/1:10,16:26:99:400,0,314\t0/1:18,12:30:99:267,0,634"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "case": "alt-high",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t936.49\t.\tAC=2;AF=0.333;AN=6;BaseQRankSum=4.56;DP=59;ExcessHet=0.9691;FS=0.000;MLEAC=2;MLEAF=0.333;MQ=50.28;MQRankSum=0.00;QD=16.72;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,77\t0/1:10,16:26:99:560,0,213\t0/1:18,12:30:99:387,0,453"
+      ],
+      "empty_runtime_path": true
+    }
+  ],
+  "binary_sha256": "67bdde3878858b1d60056d7bafa6e23ce01e98315e548e2a4aee425d801a3b08"
+}

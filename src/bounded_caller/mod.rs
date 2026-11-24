@@ -168,9 +168,9 @@ pub fn call_with_allele_evidence(
     let output = call_impl(config, Some(&mut evidence), false)?;
     Ok((output, evidence))
 }
-/// Single-SNP producer-only admission; outer adapter enforces exact Q30/Q40 values.
+/// Single-SNP producer-only admission; outer adapter enforces Q20..=Q40 values.
 /// Existing ordinary caller and separated-site diagnostic never select this path.
-pub(crate) fn call_with_q30_q40_evidence(
+pub(crate) fn call_with_q20_q40_evidence(
     config: &Config,
 ) -> Result<(CallOutput, Vec<AlleleEvidence>), Box<dyn std::error::Error>> {
     let mut evidence = Vec::new();
@@ -185,7 +185,7 @@ pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
 fn call_impl(
     config: &Config,
     mut evidence: Option<&mut Vec<AlleleEvidence>>,
-    isolated_q30_q40: bool,
+    isolated_q20_q40: bool,
 ) -> Result<CallOutput, Box<dyn std::error::Error>> {
     let allow_covered_reference = config.inactive == InactivePolicy::CoveredReference
         && matches!(
@@ -397,7 +397,7 @@ fn call_impl(
             || r.bases.len() > 512
             || r.bases.len() <= k
             || r.bases.iter().any(|b| !b"ACGT".contains(b))
-            || !(isolated_q30_q40 && r.qualities.iter().all(|q| matches!(*q, 30 | 40))) && !supported_base_qualities(&r.qualities,
+            || !(isolated_q20_q40 && r.qualities.iter().all(|q| (20..=40).contains(q))) && !supported_base_qualities(&r.qualities,
                 config.evidence == EvidenceProfile::QuietInterval
                     && config.pcr_model == PcrModel::Conservative
                     && config.clipping == Clipping::DisjointIndel)
