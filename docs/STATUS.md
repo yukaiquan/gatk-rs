@@ -1,3 +1,9 @@
+# Caller-to-joint boundary: three-sample same-input audit — 2026-11-24
+
+From private main `49b6cc3`, a [reproducible audit](CALLER-JOINT-BOUNDARY.md) now exercises the existing Rust caller and mixed cohort entry against the same three synthetic BAMs and fixed original GATK 4.7.0.0. No runtime/admission changes and no claimed end-to-end Rust pipeline. The first missing stage is reference-confidence gVCF emission: NON_REF likelihoods, reference blocks/MIN_DP and required raw annotations cannot be recovered by renaming ordinary VCF.
+
+[Complete evidence](caller-joint-boundary-results.json):16 original commands,10 successful caller field comparisons,2 exact downstream intermediate/final comparisons and37 protection/refusal checks. C reads ending at the interval endpoint yield a native positive-depth/flat-PL tail block rejected by the merger; extending C reads beyond the interval lets the downstream native path match but triggers the caller's retained-read containment rule. Both cases remain explicitly bounded and rejected where unsupported. Rust executes with empty PATH; Java is only the oracle/native input producer, never a runtime fallback. Original inputs stay unchanged and failure snapshots preserve previous outputs.466 all-target Rust tests pass, six ignored; fmt passes. No other project, new dependency or license change. Historical scopes follow.
+
 # Mixed cohort command: one to five SNP sites — 2026-11-24
 
 From private main `7306029`, existing `native_cohort_many_dev joint-mixed` / `merge-mixed` now accept one to five separated SNP positions for three to five samples. Only the mixed exact-three-site guard changes; old `joint` / `merge` still require exactly three same-ALT sites. Site spacing >=250, source size <=1 MiB each, one ACGT contig <=4096 bases, strict producer schema and all other genotype/confidence/QD limits remain. No new executable, production CLI, dependency or algorithm.
