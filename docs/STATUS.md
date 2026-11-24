@@ -1,3 +1,9 @@
+# Four-allele inference core milestone — 2026-11-24
+
+Isolated Rust four-allele AF and retained-genotype projection are implemented.228 direct original AF cases match at nine printed Phred decimals and exact MLE counts;168 three-/two-allele projections match GT/GQ/PL/AD exactly, including ALT permutations and supplied allele removal. Hard-GT/MLE counterexamples are verified. Native different-ALT entry remains closed: automatic retention/order, multiallelic annotations and full integration still need validation.
+
+[Core contract, remaining gaps and reproduction](../native-gvcf-oracle/FOUR-ALLELE.md), [evidence](../native-gvcf-oracle/four-allele-verification.json). Existing native/runtime guards and regression remain unchanged.
+
 # Different-ALT native diagnostic milestone — 2026-11-24
 
 Two unmodified original HaplotypeCaller gVCF pairs now provide a reproducible different-ALT oracle:40 merged rows and one multiallelic final row per pair, both input orders. An isolated Rust AD/PL remapper matches eight original sample/order projections. Native merge/joint still refuse this shape: current AF model supports only three alleles/six genotypes and scalar MLEAC; the observed intermediate requires four alleles/ten genotypes and per-ALT inference. No false multiallelic output or admission expansion.

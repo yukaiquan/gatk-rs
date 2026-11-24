@@ -192,3 +192,5 @@ Native two-contributor milestone: original project glue and synthetic tests exte
 Native two-site milestone adds original bounded orchestration and synthetic validation using the existing licensed merge/annotation components. Pinned source and license records remain; see native-gvcf-oracle/MULTI-SNP.md. No new runtime dependency, upstream implementation or real biological dataset is redistributed.
 
 Different-ALT diagnostic milestone: original isolated Rust AD/PL remapping and synthetic oracle harnesses target pinned GATK4.7.0.0 merger semantics (Apache-2.0). Sources, limits and evidence are recorded in native-gvcf-oracle/DISTINCT-ALT.md. Existing notices remain; no runtime admission, new dependency, upstream implementation or real biological dataset is added.
+
+Four-allele core milestone adapts existing project AF structure and adds original bounded genotype projection and synthetic API probes targeting GATK4.7.0.0 (Apache-2.0). References, component-only scope and evidence are in native-gvcf-oracle/FOUR-ALLELE.md. Prior notices remain; no new dependency, copied upstream implementation or real biological data is added.
