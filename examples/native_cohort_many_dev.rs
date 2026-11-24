@@ -1,4 +1,4 @@
-//! Explicit bounded three-to-five-sample three-SNP workflow; no changes to earlier profiles.
+//! Bounded three-to-five-sample workflow: mixed one-to-five SNPs; legacy three same-ALT SNPs.
 #[allow(dead_code)]
 #[path = "../native-gvcf-oracle/joint_workflow.rs"]
 mod joint;

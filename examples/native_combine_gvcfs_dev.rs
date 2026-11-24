@@ -278,7 +278,7 @@ pub fn merge_cohort_distinct(reference: &str, sources: &[&str]) -> Result<String
     }
     merge_inputs(reference, sources, true, false, Shape::Snp)
 }
-/// Explicit mixed three-site cohort profile; at most two source ALTs per site.
+/// Explicit mixed one-to-five-site cohort profile; at most two source ALTs per site.
 pub fn merge_cohort_mixed(reference: &str, sources: &[&str]) -> Result<String> {
     if !(3..=5).contains(&sources.len()) {
         return Err("mixed cohort requires three to five samples".into());
@@ -402,7 +402,7 @@ fn merge_inputs(
         );
     }
     if cohort && many {
-        if positions.len() != 3 {
+        if !distinct && positions.len() != 3 {
             return Err("multi-site cohort requires exactly three separated SNPs".into());
         }
         for pos in &positions {

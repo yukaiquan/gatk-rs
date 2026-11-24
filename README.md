@@ -1,6 +1,6 @@
 # gatk-rust
 
-For three to five native gVCFs with three separated SNPs, the existing [cohort multi-site developer command](native-gvcf-oracle/COHORT-MIXED.md) now offers `joint-mixed`: one invocation handles single-ALT, two-ALT full-retention and single-retained-ALT sites, with strict limits and all-or-nothing output.
+For three to five native gVCFs with one to five separated SNPs, the existing [cohort multi-site developer command](native-gvcf-oracle/COHORT-MIXED.md) now offers `joint-mixed`: one invocation handles single-ALT, two-ALT full-retention and single-retained-ALT sites, with strict limits and all-or-nothing output.
 
 For two existing native gVCFs, try the bounded [unified joint development command](native-gvcf-oracle/NATIVE-JOINT-DEV.md): explicit `snp`, `insertion`, `deletion` or `deletion-snp` profiles, with existing strict input limits and no automatic fallback. This is a Cargo example, not a registered production command.
 
