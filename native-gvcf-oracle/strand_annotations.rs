@@ -8,7 +8,7 @@ pub fn annotations(counts: [u32; 4]) -> Result<(String, String), &'static str> {
     if !(3..=200).contains(&total) {
         return Err("native joint SB total must be 3..200");
     }
-    // One contributor, total >2: it contributes to both FS and SOR under GATK.
+    // Caller has admitted each contributor with total >2; counts are pooled.
     let [a, b, c, d] = counts;
     let m = a + b;
     let n = c + d;

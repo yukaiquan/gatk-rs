@@ -19,8 +19,10 @@ cases=['D '+v for v in values]
 triples=[t for t in itertools.product(range(6),repeat=3) if 0 in t]
 triples += [(0,0,10000),(10000,0,0),(0,10000,0),(0,10000,10000),(10000,0,10000),(10000,10000,0)]
 for left,right in itertools.product(triples,repeat=2):cases.append('H '+' '.join(map(str,left+right)))
+boundary=['H 80 0 80 3 0 3','H 80 0 80 4 0 4'];cases.extend(boundary)
 stdin='\n'.join(cases)+'\n';gold=ok(['java','-XX:-UsePerfData','-cp',str(O)+os.pathsep+str(J),'InfoProbe'],stdin).splitlines();rust=ok([O/'info_probe'],stdin,{'PATH':''}).splitlines();assert len(gold)==len(rust)==len(cases)
 for c,g,r in zip(cases,gold,rust):assert g==r,(c,g,r)
+assert gold[-2:]==['0.0000','1.7609']
 trace='\n'.join(c+'\t'+g for c,g in zip(cases,gold))+'\n';(O/'trace.tsv').write_text(trace)
-report=dict(jar_sha256=PIN,formatting_cases=len(values),excess_het_cases=len(triples)**2,trace_sha256=hashlib.sha256(trace.encode()).hexdigest(),trace_generation='Pinned script, seed20261124; normalized PL triples0..5 plus extreme ties',format_examples=[dict(input=v,output=g) for v,g in zip(values[:13],gold[:13])],excess_het_outputs=sorted(set(gold[len(values):])))
-(O/'verification.json').write_text(json.dumps(report,indent=2)+'\n');print(f'{len(values)} exact VCF formatting cases; {len(triples)**2} exact ExcessHet cases')
+report=dict(jar_sha256=PIN,formatting_cases=len(values),excess_het_cases=len(triples)**2+len(boundary),boundary_results=[dict(input=c,output=g) for c,g in zip(boundary,gold[-2:])],trace_sha256=hashlib.sha256(trace.encode()).hexdigest(),trace_generation='Pinned script, seed20261124; normalized PL triples0..5 plus extreme ties',format_examples=[dict(input=v,output=g) for v,g in zip(values[:13],gold[:13])],excess_het_outputs=sorted(set(gold[len(values):])))
+(O/'verification.json').write_text(json.dumps(report,indent=2)+'\n');print(f'{len(values)} exact VCF formatting cases; {len(triples)**2+len(boundary)} exact ExcessHet cases')

@@ -60,15 +60,24 @@ fn joint_mode(merged: &str, native: bool) -> Result<String> {
             }
         }
         let sb: Vec<_> = samples.iter().filter_map(|s| s.get("SB")).collect();
-        if sb.len() != 1 {
-            return Err("exactly one native SB contributor required".into());
+        if sb.is_empty() || sb.len() > 2 {
+            return Err("one or two native SB contributors required".into());
         }
-        let counts: [u32; 4] = sb[0]
-            .split(',')
-            .map(str::parse)
-            .collect::<std::result::Result<Vec<_>, _>>()?
-            .try_into()
-            .map_err(|_| "SB cardinality")?;
+        let mut counts = [0_u32; 4];
+        for contributor in sb {
+            let v: [u32; 4] = contributor
+                .split(',')
+                .map(str::parse)
+                .collect::<std::result::Result<Vec<_>, _>>()?
+                .try_into()
+                .map_err(|_| "SB cardinality")?;
+            if v.iter().sum::<u32>() <= 2 {
+                return Err("small SB contributor unverified".into());
+            }
+            for i in 0..4 {
+                counts[i] = counts[i].checked_add(v[i]).ok_or("SB overflow")?;
+            }
+        }
         let (fs, sor) = strands::annotations(counts)?;
         format!(";FS={fs};SOR={sor}")
     } else {

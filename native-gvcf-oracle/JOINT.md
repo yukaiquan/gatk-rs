@@ -1,3 +1,5 @@
+> Current extension: [two same-ALT SNP contributors](TWO-CONTRIBUTORS.md) are now supported by the bounded native developer entries, in addition to the original single-contributor profile described below. Aggregate annotation bounds and output protections remain. Earlier evidence below is historical.
+
 # Native producer input to bounded pure Rust joint output
 
 `native_joint_dev` accepts the same two unmodified synthetic GATK 4.7.0.0 producer files as the native merge example, calls that exact merger in memory, then uses the shared Rust AF posterior and sample projection workflow. It writes one ordinary VCF. Java is not a runtime dependency; it is used only to generate inputs and independent oracle results. The old minimal-schema `bounded_joint_dev` now uses the same `joint_workflow.rs`; its existing admission and header-only low-confidence behavior remain unchanged.

@@ -134,7 +134,7 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
                     "unverified SNP likelihood/depth/GQ or inconsistent four-count SB".into(),
                 );
             }
-            let mut info = BTreeMap::new();
+            let mut info: BTreeMap<String, String> = BTreeMap::new();
             for term in f[7].split(';') {
                 let (k, v) = term.split_once('=').ok_or("INFO value required")?;
                 if info.insert(k.to_string(), v.to_string()).is_some() {
@@ -170,8 +170,8 @@ fn decode(h: &schema::Header<'_>, contig: &str, bases: &[u8]) -> Result<Vec<Reco
                 }
             }
             for k in ["BaseQRankSum", "ExcessHet", "MQRankSum", "ReadPosRankSum"] {
-                if let Some(value) = info.get_mut(k) {
-                    *value = gatk_rust::bounded_annotations::vcf_double(value.parse()?)?;
+                if let Some(value) = info.get(k) {
+                    gatk_rust::bounded_annotations::vcf_double(value.parse()?)?;
                 }
             }
             // Original merger removes stale counts/frequencies, clears QUAL and GT,
@@ -228,14 +228,21 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
     {
         return Err("equal producer interval required".into());
     }
-    if tracks
+    let snps: Vec<_> = tracks
         .iter()
         .flatten()
-        .filter(|r| matches!(r, Record::Snp(_)))
-        .count()
-        != 1
+        .filter_map(|r| match r {
+            Record::Snp(s) => Some(s),
+            _ => None,
+        })
+        .collect();
+    if snps.is_empty()
+        || snps.len() > 2
+        || snps
+            .iter()
+            .any(|s| s.pos != snps[0].pos || s.alt != snps[0].alt)
     {
-        return Err("exactly one SNP across inputs required".into());
+        return Err("one shared SNP ALT required".into());
     }
     let mut output = String::new();
     for line in &headers[0].raw {
@@ -285,6 +292,7 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
                 None
             }
         });
+        let all_snp = active.iter().all(|r| matches!(r, Record::Snp(_)));
         let mut values = Vec::new();
         for r in &active {
             values.push(match r {
@@ -302,11 +310,51 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
                         )
                     }
                 }
-                Record::Snp(s) => format!("./.:{}:{}:{}:.:{}:{}", s.ad, s.dp, s.gq, s.pl, s.sb),
+                Record::Snp(s) => {
+                    if all_snp {
+                        format!("./.:{}:{}:{}:{}:{}", s.ad, s.dp, s.gq, s.pl, s.sb)
+                    } else {
+                        format!("./.:{}:{}:{}:.:{}:{}", s.ad, s.dp, s.gq, s.pl, s.sb)
+                    }
+                }
             });
         }
         let (alt, info, fmt) = if let Some(s) = snp {
-            let mut info = s.info.clone();
+            let contributors: Vec<_> = active
+                .iter()
+                .filter_map(|r| match r {
+                    Record::Snp(s) => Some(s),
+                    _ => None,
+                })
+                .collect();
+            let mut info: BTreeMap<String, String> = BTreeMap::new();
+            for key in ["BaseQRankSum", "ExcessHet", "MQRankSum", "ReadPosRankSum"] {
+                let values: Vec<f64> = contributors
+                    .iter()
+                    .filter_map(|s| s.info.get(key))
+                    .map(|v| v.parse())
+                    .collect::<std::result::Result<_, _>>()?;
+                if !values.is_empty() {
+                    // Pinned Utils.getMedianValue selects sorted[len / 2], not the mean.
+                    let median = if values.len() == 2 {
+                        values[0].max(values[1])
+                    } else {
+                        values[0]
+                    };
+                    info.insert(
+                        key.into(),
+                        gatk_rust::bounded_annotations::vcf_double(median)?,
+                    );
+                }
+            }
+            let mut raw = [0_u32; 2];
+            for contributor in &contributors {
+                let v = vector(&contributor.info["RAW_MQandDP"], 2)?;
+                for i in 0..2 {
+                    raw[i] = raw[i].checked_add(v[i]).ok_or("raw MQ sum overflow")?;
+                }
+            }
+            info.insert("RAW_MQandDP".into(), format!("{},{}", raw[0], raw[1]));
             let depth: u32 = active
                 .iter()
                 .map(|r| match r {
@@ -321,7 +369,11 @@ pub fn merge(reference: &str, a: &str, b: &str) -> Result<String> {
                     .map(|(k, v)| format!("{k}={v}"))
                     .collect::<Vec<_>>()
                     .join(";"),
-                "GT:AD:DP:GQ:MIN_DP:PL:SB",
+                if all_snp {
+                    "GT:AD:DP:GQ:PL:SB"
+                } else {
+                    "GT:AD:DP:GQ:MIN_DP:PL:SB"
+                },
             )
         } else {
             (

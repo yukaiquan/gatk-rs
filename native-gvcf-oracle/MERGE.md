@@ -1,3 +1,5 @@
+> Current extension: [two same-ALT SNP contributors](TWO-CONTRIBUTORS.md) are now supported by the bounded native developer entries, in addition to the original single-contributor profile described below. Aggregate annotation bounds and output protections remain. Earlier evidence below is historical.
+
 # First unchanged native-producer whole-file merge slice
 
 `native_combine_gvcfs_dev` is a separate, opt-in Cargo example. It directly reads the two **unchanged**, SHA256-frozen original HaplotypeCaller 4.7.0.0 gVCFs, validates their default producer profiles, merges the whole files in Rust, and publishes a new plain gVCF. Java is not a runtime dependency. Original GenotypeGVCFs remains the downstream consumer and oracle; this is not Rust joint genotyping or a formal main-CLI release.

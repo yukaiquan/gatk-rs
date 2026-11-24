@@ -1,3 +1,9 @@
+# Native two-contributor SNP milestone — 2026-11-24
+
+Two independent unmodified synthetic HaplotypeCaller gVCFs can now contribute the same ALT at one SNP through Rust merge and joint development entries. Three producer pairs match every intermediate/final data row, reverse order and original GenotypeGVCFs on Rust merge output. Upper-median RankSum, summed raw MQ and pooled SB are verified by unequal-quality and opposed-strand evidence. PL3/4 ExcessHet boundary is separately component-tested. No main CLI or broader cohort/profile release.
+
+[Contract and reproduction](../native-gvcf-oracle/TWO-CONTRIBUTORS.md), [native evidence](../native-gvcf-oracle/two-contributors-verification.json), [component evidence](../native-gvcf-oracle/two-contributors-components.json). Historical entries retain their original scope.
+
 # Native joint final INFO milestone — 2026-11-24
 
 Single-contributor RankSum, recomputed ExcessHet and called AF complete the observed final INFO set in the bounded two-sample single-SNP developer path. Five original producer fixtures and 14 annotation diagnostics match complete final data rows; headers/provenance remain distinct. Component differentials cover 4,311 formatting values and 9,409 ExcessHet pairs. No general caller or main CLI release; high-QD and prior input bounds remain.
