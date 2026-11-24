@@ -1,0 +1,1093 @@
+{
+  "rust_all_targets": {
+    "passed": 487,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy": "passed -D warnings",
+  "fmt": "passed",
+  "old_joint": {
+    "comparisons": [
+      {
+        "case": "three_1",
+        "order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mode": "merge-mixed",
+        "rows": 49,
+        "original_sha256": "dca1602ccf03f8091805ef9df736573507ee83a0573f402f718ada637c23eb0d"
+      },
+      {
+        "case": "three_1",
+        "order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mode": "joint-mixed",
+        "rows": 1,
+        "original_sha256": "309a6b975a5619e5a91a777b50c15fa4cedfc4338b71a29a5ab703273b29ccca"
+      },
+      {
+        "case": "three_1",
+        "order": [
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 49,
+        "original_sha256": "8dbb829a1109cd35a442d9839fcd142b018768bab0293a864e9ba82c671f9ff4"
+      },
+      {
+        "case": "three_1",
+        "order": [
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 1,
+        "original_sha256": "2f345e7c138d91c0324e147ee0990e7ca2c8c6195d7df9c169b76a90099fcdba"
+      },
+      {
+        "case": "three_2",
+        "order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mode": "merge-mixed",
+        "rows": 104,
+        "original_sha256": "33fe632a439d505eaa59c2367a688ab8f810744082c00845e7951a70a28ee68f"
+      },
+      {
+        "case": "three_2",
+        "order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mode": "joint-mixed",
+        "rows": 2,
+        "original_sha256": "42e30f0d0c2e173b9a9c9c389ebbe592752c10696ae0d706166abfc5edf8e038"
+      },
+      {
+        "case": "three_2",
+        "order": [
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 104,
+        "original_sha256": "64046f91d63c954b5e29c72144121900d6caa915805ba6cb4e9672153b6c5c9d"
+      },
+      {
+        "case": "three_2",
+        "order": [
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 2,
+        "original_sha256": "5ad7118df9c33d0487e7c04f3aaf4bffa221b56acd181732ac8f0a80caf06456"
+      },
+      {
+        "case": "three_4",
+        "order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mode": "merge-mixed",
+        "rows": 205,
+        "original_sha256": "1f6772a4bd706d8509c9c2f36cf540720b84d59780855b4ebbec921c5b234043"
+      },
+      {
+        "case": "three_4",
+        "order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mode": "joint-mixed",
+        "rows": 4,
+        "original_sha256": "c9c4fbff5f1f15626cf6bd9d2e9f9851456a85f8dd18bdc294038b0cf1d73b8f"
+      },
+      {
+        "case": "three_4",
+        "order": [
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 205,
+        "original_sha256": "a1ae30922e6f67c5bc0ae319d7b472e918c9fab9f7fae1b25649e2598bd2dac6"
+      },
+      {
+        "case": "three_4",
+        "order": [
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 4,
+        "original_sha256": "110150098ebc91c2c57268758a67bdabeead965135040fb8af29b24dd468e989"
+      },
+      {
+        "case": "three_5",
+        "order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mode": "merge-mixed",
+        "rows": 246,
+        "original_sha256": "aff07d0cc9893890b7bb832968893690c2d7bb490284882e86b8f9a8e77fc95c"
+      },
+      {
+        "case": "three_5",
+        "order": [
+          "A",
+          "B",
+          "C"
+        ],
+        "mode": "joint-mixed",
+        "rows": 5,
+        "original_sha256": "333978c57d2d203db462447035f2642fe83ad8851d6f0aab7014a90fb8729fd0"
+      },
+      {
+        "case": "three_5",
+        "order": [
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 246,
+        "original_sha256": "2870f8e4422b9bfa503ee37c08c7223fcf9955d92dfbf50a9ab2990d74bb07fb"
+      },
+      {
+        "case": "three_5",
+        "order": [
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 5,
+        "original_sha256": "19c67e1e4350f8cd0b1a58ef5b22a3a04396b0a753b57aa2e7a20108a62a55da"
+      },
+      {
+        "case": "four_1",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "mode": "merge-mixed",
+        "rows": 58,
+        "original_sha256": "2925da520bfec8652fda7265765a3e459c04126ace24bfdc385a0f156e0c2d5e"
+      },
+      {
+        "case": "four_1",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "mode": "joint-mixed",
+        "rows": 1,
+        "original_sha256": "d47f31bc8becae5b01ee0e3fa63dd93e09214a3837d375e5c2677edf7487ea52"
+      },
+      {
+        "case": "four_1",
+        "order": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 58,
+        "original_sha256": "5d53bf5ce3e183453dbce4400f80fe8bfeeb9c6d181d72743725e7de3ad65996"
+      },
+      {
+        "case": "four_1",
+        "order": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 1,
+        "original_sha256": "4094a9547e44796f933ae8c38d718ddc94f3bec9fa003d03766f5b7ab9e907ce"
+      },
+      {
+        "case": "four_2",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "mode": "merge-mixed",
+        "rows": 101,
+        "original_sha256": "ea39cf37b38420d1d02eb2a2cffbbca9033d6dfd9f5d904cd95ad3cffa4a08c4"
+      },
+      {
+        "case": "four_2",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "mode": "joint-mixed",
+        "rows": 2,
+        "original_sha256": "9e9834d52b37757311b0e488a38e1c7bd1dacbb43a202fae13b330392baf599a"
+      },
+      {
+        "case": "four_2",
+        "order": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 101,
+        "original_sha256": "1e924d87e097369a79ec0a83c0097ee6e8f559317770069271da16642f73e537"
+      },
+      {
+        "case": "four_2",
+        "order": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 2,
+        "original_sha256": "87755a71ba98eea4cd366a84801b9e19d788a1a5bb729b770dd409f460b72aaf"
+      },
+      {
+        "case": "four_4",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "mode": "merge-mixed",
+        "rows": 217,
+        "original_sha256": "59dfbb313fae510c9fd04b191703606939549c3c6becc22d517c800b917209f5"
+      },
+      {
+        "case": "four_4",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "mode": "joint-mixed",
+        "rows": 4,
+        "original_sha256": "05e876a61af2c79e504daf28319e1ac3266fb2a0274e696712b80cd2a9fd71fe"
+      },
+      {
+        "case": "four_4",
+        "order": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 217,
+        "original_sha256": "3d8c8d9a1c9ef3cd916fca642eb4c78ad952a0a0e107c39b578a1dff0a577d5e"
+      },
+      {
+        "case": "four_4",
+        "order": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 4,
+        "original_sha256": "802aecb19b42123f623b7daeeef8e6167d56150a14ca09809bc7568dbaaf1631"
+      },
+      {
+        "case": "four_5",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "mode": "merge-mixed",
+        "rows": 290,
+        "original_sha256": "71d7da6c4f4f9a5902f8f47035dc2684ce23961f5c18e149c595b1f0c0027bda"
+      },
+      {
+        "case": "four_5",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "mode": "joint-mixed",
+        "rows": 5,
+        "original_sha256": "cbb33abcf2f502e87ee260aad6cf118fd988418129ae0651a06837a4b217702c"
+      },
+      {
+        "case": "four_5",
+        "order": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 290,
+        "original_sha256": "29d76888ad5d62fcdbab42c0c32af664c6c31911449f812e96cb3d6f9bfbb5e3"
+      },
+      {
+        "case": "four_5",
+        "order": [
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 5,
+        "original_sha256": "325eb1caa8ccd521ca7dc76a548acb2aafdcf870d9cd7316e2f69934e32d980d"
+      },
+      {
+        "case": "five_1",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "mode": "merge-mixed",
+        "rows": 47,
+        "original_sha256": "94698cead666d582ba09fccf58fcfe6cff99ad203713d54180035192096aa82f"
+      },
+      {
+        "case": "five_1",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "mode": "joint-mixed",
+        "rows": 1,
+        "original_sha256": "c9265f63b8e64d0c1aab94db26f87373a752efb7ab581d1b54ada901aebf8ee3"
+      },
+      {
+        "case": "five_1",
+        "order": [
+          "E",
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 47,
+        "original_sha256": "46b34dd99b32214ae1385db1cd89da6afa44f56344a77dc3130ccbedacc52ba3"
+      },
+      {
+        "case": "five_1",
+        "order": [
+          "E",
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 1,
+        "original_sha256": "940ec17be5d9a29f947e23da8d3090313e9dbdf6fc0c48a68b29b86dc40227b3"
+      },
+      {
+        "case": "five_2",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "mode": "merge-mixed",
+        "rows": 138,
+        "original_sha256": "8f4336786e28626c6805d2180f2b3111e5f0f8fb5e3825335b3679a8a8c6c856"
+      },
+      {
+        "case": "five_2",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "mode": "joint-mixed",
+        "rows": 2,
+        "original_sha256": "c82b0daf4d7e056c30263200b710274372e4d565c4534ae3d9fdeff79830d46d"
+      },
+      {
+        "case": "five_2",
+        "order": [
+          "E",
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 138,
+        "original_sha256": "a8c68055bf5f737445fb2ee51e83dad1554cc7b378d358182a524a9985c64c5d"
+      },
+      {
+        "case": "five_2",
+        "order": [
+          "E",
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 2,
+        "original_sha256": "06dcb644a6b5d36d3b995a66f8def2b35a8a2f47b9a57e85a2d83f17ac917167"
+      },
+      {
+        "case": "five_4",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "mode": "merge-mixed",
+        "rows": 272,
+        "original_sha256": "d2755619c04590df7cbcbef440df7faadd25081d599bd9949d23f02c3b58f209"
+      },
+      {
+        "case": "five_4",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "mode": "joint-mixed",
+        "rows": 4,
+        "original_sha256": "edb8f57d7aed2fbca943a925c7d7aa141cc62bce5443938dab0ce9083f660b6d"
+      },
+      {
+        "case": "five_4",
+        "order": [
+          "E",
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 272,
+        "original_sha256": "b9e232c777b6eff8019a65f26319651a5c048d7cc1e3536aea2aad25200726bb"
+      },
+      {
+        "case": "five_4",
+        "order": [
+          "E",
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 4,
+        "original_sha256": "c49da582e227bc580d54194b36c639eabec9fc25bdafdf2842be79ad27cf6d76"
+      },
+      {
+        "case": "five_5",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "mode": "merge-mixed",
+        "rows": 341,
+        "original_sha256": "9641d66847b029538a1563f9883d07da0501d1a0daac17053056a15f9d25cf07"
+      },
+      {
+        "case": "five_5",
+        "order": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "mode": "joint-mixed",
+        "rows": 5,
+        "original_sha256": "242aa45ec03189d73da96cb1264723c534292479d9ebe230530cfe110d2575bf"
+      },
+      {
+        "case": "five_5",
+        "order": [
+          "E",
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "merge-mixed",
+        "rows": 341,
+        "original_sha256": "e8a134d844146cdb589d93db3f5040f28e35f7eb338da1ffed575017c1cab221"
+      },
+      {
+        "case": "five_5",
+        "order": [
+          "E",
+          "D",
+          "C",
+          "B",
+          "A"
+        ],
+        "mode": "joint-mixed",
+        "rows": 5,
+        "original_sha256": "a829676b4b7e598290958043f58901fc4958e58a4a01d62b57c735eedbc45661"
+      }
+    ],
+    "guards": [
+      {
+        "case": "three_1ABCmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_1ABCmerge-mixed.vcf"
+      },
+      {
+        "case": "three_1ABCjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_1ABCjoint-mixed.vcf"
+      },
+      {
+        "case": "three_1CBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_1CBAmerge-mixed.vcf"
+      },
+      {
+        "case": "three_1CBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_1CBAjoint-mixed.vcf"
+      },
+      {
+        "case": "three_2ABCmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_2ABCmerge-mixed.vcf"
+      },
+      {
+        "case": "three_2ABCjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_2ABCjoint-mixed.vcf"
+      },
+      {
+        "case": "three_2CBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_2CBAmerge-mixed.vcf"
+      },
+      {
+        "case": "three_2CBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_2CBAjoint-mixed.vcf"
+      },
+      {
+        "case": "three_4ABCmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_4ABCmerge-mixed.vcf"
+      },
+      {
+        "case": "three_4ABCjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_4ABCjoint-mixed.vcf"
+      },
+      {
+        "case": "three_4CBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_4CBAmerge-mixed.vcf"
+      },
+      {
+        "case": "three_4CBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_4CBAjoint-mixed.vcf"
+      },
+      {
+        "case": "three_5ABCmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_5ABCmerge-mixed.vcf"
+      },
+      {
+        "case": "three_5ABCjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_5ABCjoint-mixed.vcf"
+      },
+      {
+        "case": "three_5CBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_5CBAmerge-mixed.vcf"
+      },
+      {
+        "case": "three_5CBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/three_5CBAjoint-mixed.vcf"
+      },
+      {
+        "case": "four_1ABCDmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_1ABCDmerge-mixed.vcf"
+      },
+      {
+        "case": "four_1ABCDjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_1ABCDjoint-mixed.vcf"
+      },
+      {
+        "case": "four_1DCBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_1DCBAmerge-mixed.vcf"
+      },
+      {
+        "case": "four_1DCBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_1DCBAjoint-mixed.vcf"
+      },
+      {
+        "case": "four_2ABCDmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_2ABCDmerge-mixed.vcf"
+      },
+      {
+        "case": "four_2ABCDjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_2ABCDjoint-mixed.vcf"
+      },
+      {
+        "case": "four_2DCBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_2DCBAmerge-mixed.vcf"
+      },
+      {
+        "case": "four_2DCBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_2DCBAjoint-mixed.vcf"
+      },
+      {
+        "case": "four_4ABCDmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_4ABCDmerge-mixed.vcf"
+      },
+      {
+        "case": "four_4ABCDjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_4ABCDjoint-mixed.vcf"
+      },
+      {
+        "case": "four_4DCBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_4DCBAmerge-mixed.vcf"
+      },
+      {
+        "case": "four_4DCBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_4DCBAjoint-mixed.vcf"
+      },
+      {
+        "case": "four_5ABCDmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_5ABCDmerge-mixed.vcf"
+      },
+      {
+        "case": "four_5ABCDjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_5ABCDjoint-mixed.vcf"
+      },
+      {
+        "case": "four_5DCBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_5DCBAmerge-mixed.vcf"
+      },
+      {
+        "case": "four_5DCBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/four_5DCBAjoint-mixed.vcf"
+      },
+      {
+        "case": "five_1ABCDEmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_1ABCDEmerge-mixed.vcf"
+      },
+      {
+        "case": "five_1ABCDEjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_1ABCDEjoint-mixed.vcf"
+      },
+      {
+        "case": "five_1EDCBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_1EDCBAmerge-mixed.vcf"
+      },
+      {
+        "case": "five_1EDCBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_1EDCBAjoint-mixed.vcf"
+      },
+      {
+        "case": "five_2ABCDEmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_2ABCDEmerge-mixed.vcf"
+      },
+      {
+        "case": "five_2ABCDEjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_2ABCDEjoint-mixed.vcf"
+      },
+      {
+        "case": "five_2EDCBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_2EDCBAmerge-mixed.vcf"
+      },
+      {
+        "case": "five_2EDCBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_2EDCBAjoint-mixed.vcf"
+      },
+      {
+        "case": "five_4ABCDEmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_4ABCDEmerge-mixed.vcf"
+      },
+      {
+        "case": "five_4ABCDEjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_4ABCDEjoint-mixed.vcf"
+      },
+      {
+        "case": "five_4EDCBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_4EDCBAmerge-mixed.vcf"
+      },
+      {
+        "case": "five_4EDCBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_4EDCBAjoint-mixed.vcf"
+      },
+      {
+        "case": "five_5ABCDEmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_5ABCDEmerge-mixed.vcf"
+      },
+      {
+        "case": "five_5ABCDEjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_5ABCDEjoint-mixed.vcf"
+      },
+      {
+        "case": "five_5EDCBAmerge-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_5EDCBAmerge-mixed.vcf"
+      },
+      {
+        "case": "five_5EDCBAjoint-mixed",
+        "error": "native_cohort_many_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/bq30-old-joint/five_5EDCBAjoint-mixed.vcf"
+      }
+    ],
+    "oracle": "previous pinned original full commands, input hashes reverified; original commands not rerun here"
+  },
+  "ordinary_reference_nonref": {
+    "same_input_boundary": [
+      {
+        "sample": "A",
+        "original_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+        "rust": [
+          "SITE\t500\tT\tA",
+          "-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0;-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0\t-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0\t465,0,465,501,501,1002\t0/1\t99\t12,12,0\t24"
+        ],
+        "hashes": {
+          "A.bam": "659ad2a0fcde78139638b0ca026ffa23161f1d452f8a12fc77c27bb9f3141aa2",
+          "A.g.vcf": "09491235165a66d69103b6bb75572066d4d3a810e1b81696021aba856ca807fa",
+          "ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e"
+        }
+      },
+      {
+        "sample": "B",
+        "original_row": "chr1\t500\t.\tT\tA,<NON_REF>\t379.64\t.\tBaseQRankSum=0.000;DP=20;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=32000,20;ReadPosRankSum=0.044\tGT:AD:DP:GQ:PL:SB\t0/1:10,10,0:20:99:387,0,387,418,418,835:10,0,10,0",
+        "rust": [
+          "SITE\t500\tT\tA",
+          "-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-1.66382990360025307e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0;-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0,-1.66382989648874391e0\t-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0,-6.14080100042304800e0\t387,0,387,418,418,835\t0/1\t99\t10,10,0\t20"
+        ],
+        "hashes": {
+          "B.bam": "8eceb4ef8416c13b17300679efa74ce138053c15de9caae5e356a9bbef954c70",
+          "B.g.vcf": "6c53c10a3bba1886957506038518513aed87f3ad18d70a251f8c6438cb735651",
+          "ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e"
+        }
+      }
+    ],
+    "ordinary": [
+      {
+        "case": "balanced24",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "balanced20",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "ref_heavy",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "alt_heavy",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "low8",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "mapq60",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "mixed_strands",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      },
+      {
+        "case": "other_context",
+        "ordinary_fields_unchanged": true,
+        "diagnostic_unchanged": true
+      }
+    ],
+    "reference_only": [
+      {
+        "case": "tail8",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "tail8",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "padded8",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "padded8",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "depth1q20",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "depth1q20",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "depth3q30",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "depth3q30",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "cap50q60",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "cap50q60",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "staggered",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "staggered",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "median_round",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "median_round",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "band99",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "band99",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "gap",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "gap",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "contig_end",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "contig_end",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "repeat",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "repeat",
+        "mode": "blocks",
+        "byte_identical": true
+      },
+      {
+        "case": "empty",
+        "mode": "bp",
+        "byte_identical": true
+      },
+      {
+        "case": "empty",
+        "mode": "blocks",
+        "byte_identical": true
+      }
+    ],
+    "components": 266,
+    "guards": [
+      {
+        "case": "balanced24existing",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "balanced24gvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "balanced24reference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "balanced20existing",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "balanced20gvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "balanced20reference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "ref_heavyexisting",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "ref_heavygvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "ref_heavyreference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "alt_heavyexisting",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "alt_heavygvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "alt_heavyreference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "low8existing",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "low8gvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "low8reference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "mapq60existing",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "mapq60gvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "mapq60reference-only",
+        "error": "only prepared exact-reference reads with BQ20..60 supported"
+      },
+      {
+        "case": "mixed_strandsexisting",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "mixed_strandsgvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "mixed_strandsreference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "other_contextexisting",
+        "error": "bounded_caller_dev: output already exists"
+      },
+      {
+        "case": "other_contextgvcf",
+        "error": "bounded_caller_dev: output must be a new ordinary .vcf; compressed and gVCF formats unsupported"
+      },
+      {
+        "case": "other_contextreference-only",
+        "error": "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+      },
+      {
+        "case": "range",
+        "error": "two finite real-allele rows, 1..128 reads required"
+      },
+      {
+        "case": "late-invalid",
+        "error": "two finite real-allele rows, 1..128 reads required"
+      },
+      {
+        "case": "rows",
+        "error": "two rows"
+      },
+      {
+        "case": "matrix_budget",
+        "error": "probe input budget"
+      }
+    ]
+  }
+}

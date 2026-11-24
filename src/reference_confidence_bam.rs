@@ -40,7 +40,7 @@ pub fn call(
 ) -> Result<String, Box<dyn std::error::Error>> {
     call_profile(bam_path, fasta_path, contig, start, end, mode, false)
 }
-/// Narrow Q40/MAPQ40..60 reference profile for the separate Rust joint workflow.
+/// Narrow uniform Q30/Q40, MAPQ40..60 reference profile for the separate Rust joint workflow.
 /// The original reference-only entry keeps its MAPQ60/BQ20..60 contract.
 pub fn call_joint_reference(
     bam_path: &Path,
@@ -114,7 +114,18 @@ fn call_profile(
     let mut names = HashSet::new();
     let mut starts = HashMap::new();
     let mut last = -1;
+    let mut sample_quality = None;
     while let Some(r) = input.next_record()? {
+        if joint {
+            let q = *r.qualities.first().ok_or("empty quality")?;
+            if !matches!(q, 30 | 40)
+                || r.qualities.iter().any(|x| *x != q)
+                || sample_quality.is_some_and(|old| old != q)
+            {
+                return Err("joint reference requires sample-uniform BQ30 or BQ40".into());
+            }
+            sample_quality = Some(q);
+        }
         if reads.len() >= 200 {
             return Err("record budget 200".into());
         }
@@ -123,7 +134,7 @@ fn call_profile(
             || r.position < last
             || r.flags != 0
             || if joint {
-                !(40..=60).contains(&r.mapping_quality) || r.qualities.iter().any(|q| *q != 40)
+                !(40..=60).contains(&r.mapping_quality)
             } else {
                 r.mapping_quality != 60
             }

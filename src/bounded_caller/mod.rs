@@ -165,17 +165,27 @@ pub fn call_with_allele_evidence(
     config: &Config,
 ) -> Result<(CallOutput, Vec<AlleleEvidence>), Box<dyn std::error::Error>> {
     let mut evidence = Vec::new();
-    let output = call_impl(config, Some(&mut evidence))?;
+    let output = call_impl(config, Some(&mut evidence), false)?;
+    Ok((output, evidence))
+}
+/// Single-SNP producer-only admission; outer adapter enforces sample-uniform Q30/Q40.
+/// Existing ordinary caller and separated-site diagnostic never select this path.
+pub(crate) fn call_with_uniform_bq_evidence(
+    config: &Config,
+) -> Result<(CallOutput, Vec<AlleleEvidence>), Box<dyn std::error::Error>> {
+    let mut evidence = Vec::new();
+    let output = call_impl(config, Some(&mut evidence), true)?;
     Ok((output, evidence))
 }
 /// Compute only; errors publish no VCF, trace or temporary output.
 /// This research API does not establish general HaplotypeCaller compatibility.
 pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
-    call_impl(config, None)
+    call_impl(config, None, false)
 }
 fn call_impl(
     config: &Config,
     mut evidence: Option<&mut Vec<AlleleEvidence>>,
+    isolated_bq30: bool,
 ) -> Result<CallOutput, Box<dyn std::error::Error>> {
     let allow_covered_reference = config.inactive == InactivePolicy::CoveredReference
         && matches!(
@@ -387,7 +397,7 @@ fn call_impl(
             || r.bases.len() > 512
             || r.bases.len() <= k
             || r.bases.iter().any(|b| !b"ACGT".contains(b))
-            || !supported_base_qualities(&r.qualities,
+            || !(isolated_bq30 && r.qualities.iter().all(|q| *q==30)) && !supported_base_qualities(&r.qualities,
                 config.evidence == EvidenceProfile::QuietInterval
                     && config.pcr_model == PcrModel::Conservative
                     && config.clipping == Clipping::DisjointIndel)

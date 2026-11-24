@@ -1,5 +1,7 @@
 # Bounded 3–5-sample pure Rust workflow
 
+Current quality update: the single-SNP producer/joint-reference helper additionally admit [sample-uniform BQ30](SINGLE-SNP-BQ30.md). Historical Q40 evidence below remains unchanged.
+
 From private main `3ef3a99`, the existing `rust_joint_dev` accepts three, four or five samples for one isolated biallelic SNP. Exactly one or two samples contribute the same heterozygous ALT; every other sample is reference-only. The same validated producer schemas, merge engine, AF/projection and annotations are reused. No new project, executable, algorithm copy or runtime fallback is introduced.
 
 ## Run

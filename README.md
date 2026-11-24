@@ -2,6 +2,8 @@
 
 The [pure Rust BAM-to-joint development workflow](docs/RUST-COHORT.md) now supports three to five samples at one isolated SNP, with one or two same-ALT heterozygous contributors and reference-only remaining samples. It uses the existing `rust_joint_dev` command, truthful Rust headers and explicit BAM roles. This is a strict synthetic-validated development scope, not general GATK compatibility.
 
+The single-SNP producers now additionally accept [sample-uniform BQ30](docs/SINGLE-SNP-BQ30.md), alongside BQ40, with complete original-GATK data-row validation and explicit mixed-quality refusals. Other development bounds remain.
+
 The existing single-SNP command also passed an [independent cold-dependency/target build audit](docs/SINGLE-SNP-COLD-BUILD.md) using standard Cargo and the lockfile. For five samples with one contributor:
 
 ```sh

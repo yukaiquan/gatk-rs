@@ -1,0 +1,282 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "reports": [
+    {
+      "contributors": 1,
+      "samples": [
+        {
+          "sample": "Z",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,522",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1043",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t319.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:327,0,536,381,572,953:12,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1043",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,522",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "bam_sha256": "af81ff961a14af82b22d20a516974bdd39ce7e97dc4a240038722017ef562f83"
+        },
+        {
+          "sample": "M",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+            "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+          ],
+          "bam_sha256": "b2f61731b5a1c9ea436d879c2a9f051521b51aafefe109445d41faab7276ba72"
+        },
+        {
+          "sample": "H",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,278"
+          ],
+          "bam_sha256": "dfa7d888a315d5e74f0c21e57da6f840ea64a82fca1435a921a8729ddb99b5b1"
+        },
+        {
+          "sample": "D",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,417"
+          ],
+          "bam_sha256": "e0c327bde4532ab94dacc4b6fcc1b7551128abb223ad2b43a81dab5fca39526e"
+        },
+        {
+          "sample": "A",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:20:60:20:0,60,695"
+          ],
+          "bam_sha256": "81e720da9da23fceabab511a48bfb7b8fa101a5fee92d04c12140b0dbbf1ae43"
+        }
+      ],
+      "comparisons": [
+        {
+          "order": "forward",
+          "mode": "merge",
+          "rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:15:45:15:0,45,522",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:30:90:30:0,90,1043",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=73;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:20:60:20:0,60,695,60,695,695\t./.:.:12:36:12:0,36,417,36,417,417\t./.:.:8:24:8:0,24,278,24,278,278\t./.:.:3:9:3:0,9,104,9,104,104\t./.:18,12,0:30:99:.:327,0,536,381,572,953:12,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:30:90:30:0,90,1043",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:30:45:15:0,45,522",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:0:0:0:0,0,0",
+            "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:0:3:0,0,0\t./.:0:0:0:0,0,0"
+          ]
+        },
+        {
+          "order": "forward",
+          "mode": "joint",
+          "rows": [
+            "chr1\t500\t.\tT\tA\t317.39\t.\tAC=1;AF=0.100;AN=10;BaseQRankSum=0.00;DP=73;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.100;MQ=40.00;MQRankSum=0.00;QD=10.58;ReadPosRankSum=0.024;SOR=0.662\tGT:AD:DP:GQ:PL\t0/0:20,0:20:60:0,60,695\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:18,12:30:99:327,0,536"
+          ]
+        },
+        {
+          "order": "reverse",
+          "mode": "merge",
+          "rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:15:45:15:0,45,522",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:30:90:30:0,90,1043",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=73;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:20:60:20:0,60,695,60,695,695\t./.:.:12:36:12:0,36,417,36,417,417\t./.:.:8:24:8:0,24,278,24,278,278\t./.:.:3:9:3:0,9,104,9,104,104\t./.:18,12,0:30:99:.:327,0,536,381,572,953:12,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:30:90:30:0,90,1043",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:30:45:15:0,45,522",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:0:0:0:0,0,0",
+            "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t./.:20:60:20:0,60,695\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:0:3:0,0,0\t./.:0:0:0:0,0,0"
+          ]
+        },
+        {
+          "order": "reverse",
+          "mode": "joint",
+          "rows": [
+            "chr1\t500\t.\tT\tA\t317.39\t.\tAC=1;AF=0.100;AN=10;BaseQRankSum=0.00;DP=73;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.100;MQ=40.00;MQRankSum=0.00;QD=10.58;ReadPosRankSum=0.024;SOR=0.662\tGT:AD:DP:GQ:PL\t0/0:20,0:20:60:0,60,695\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:18,12:30:99:327,0,536"
+          ]
+        }
+      ],
+      "direct_rows": [
+        "chr1\t500\t.\tT\tA\t317.39\t.\tAC=1;AF=0.100;AN=10;BaseQRankSum=0.00;DP=73;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.100;MQ=40.00;MQRankSum=0.00;QD=10.58;ReadPosRankSum=0.024;SOR=0.662\tGT:AD:DP:GQ:PL\t0/0:20,0:20:60:0,60,695\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:18,12:30:99:327,0,536"
+      ]
+    },
+    {
+      "contributors": 2,
+      "samples": [
+        {
+          "sample": "Z",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,522",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1043",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t319.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=48000,30;ReadPosRankSum=0.024\tGT:AD:DP:GQ:PL:SB\t0/1:18,12,0:30:99:327,0,536,381,572,953:12,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1043",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:15:0,45,522",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "bam_sha256": "af81ff961a14af82b22d20a516974bdd39ce7e97dc4a240038722017ef562f83"
+        },
+        {
+          "sample": "M",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t0/0:13:39:13:0,39,452",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,904",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t470.64\t.\tBaseQRankSum=0.000;DP=26;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=93600,26;ReadPosRankSum=0.030\tGT:AD:DP:GQ:PL:SB\t0/1:10,16,0:26:99:478,0,269,508,318,826:6,4,10,6",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:26:78:26:0,78,904",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t0/0:26:39:13:0,39,452",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+          ],
+          "bam_sha256": "0acad7056d7262f3fb4a8444dcb8caa239263db8a9c2b69036b0aadc09e935f7"
+        },
+        {
+          "sample": "H",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+            "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:3:0:3:0,0,0"
+          ],
+          "bam_sha256": "ce157c819e3dc9f23d1381adcf9e6b6cbacb6302a35619283a2c461e1060f0bd"
+        },
+        {
+          "sample": "D",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,278"
+          ],
+          "bam_sha256": "5624cfd5ebdf8b05b787831841a9660884ff95984ada6416d124f8ebe53c9b61"
+        },
+        {
+          "sample": "A",
+          "gvcf_rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,417"
+          ],
+          "bam_sha256": "a7c173690a4e20fe025c50efc0d1cf48e84e82dc87b6ff7543da86c6ec21b054"
+        }
+      ],
+      "comparisons": [
+        {
+          "order": "forward",
+          "mode": "merge",
+          "rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:13:39:13:0,39,452\t./.:15:45:15:0,45,522",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:26:78:26:0,78,904\t./.:30:90:30:0,90,1043",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=79;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=141600,56;ReadPosRankSum=0.030\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:12:36:12:0,36,417,36,417,417\t./.:.:8:24:8:0,24,278,24,278,278\t./.:.:3:9:3:0,9,104,9,104,104\t./.:10,16,0:26:99:.:478,0,269,508,318,826:6,4,10,6\t./.:18,12,0:30:99:.:327,0,536,381,572,953:12,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:26:78:26:0,78,904\t./.:30:90:30:0,90,1043",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:26:39:13:0,39,452\t./.:30:45:15:0,45,522",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:0:3:0,0,0\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ]
+        },
+        {
+          "order": "forward",
+          "mode": "joint",
+          "rows": [
+            "chr1\t500\t.\tT\tA\t792.24\t.\tAC=2;AF=0.200;AN=10;BaseQRankSum=0.00;DP=79;ExcessHet=0.5115;FS=0.000;MLEAC=2;MLEAF=0.200;MQ=50.28;MQRankSum=0.00;QD=14.15;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:10,16:26:99:478,0,269\t0/1:18,12:30:99:327,0,536"
+          ]
+        },
+        {
+          "order": "reverse",
+          "mode": "merge",
+          "rows": [
+            "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tT\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:13:39:13:0,39,452\t./.:15:45:15:0,45,522",
+            "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:26:78:26:0,78,904\t./.:30:90:30:0,90,1043",
+            "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=79;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=141600,56;ReadPosRankSum=0.030\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:12:36:12:0,36,417,36,417,417\t./.:.:8:24:8:0,24,278,24,278,278\t./.:.:3:9:3:0,9,104,9,104,104\t./.:10,16,0:26:99:.:478,0,269,508,318,826:6,4,10,6\t./.:18,12,0:30:99:.:327,0,536,381,572,953:12,6,8,4",
+            "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:26:78:26:0,78,904\t./.:30:90:30:0,90,1043",
+            "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=639\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:26:39:13:0,39,452\t./.:30:45:15:0,45,522",
+            "chr1\t640\t.\tT\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:9:3:0,9,104\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t741\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,417\t./.:8:24:8:0,24,278\t./.:3:0:3:0,0,0\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ]
+        },
+        {
+          "order": "reverse",
+          "mode": "joint",
+          "rows": [
+            "chr1\t500\t.\tT\tA\t792.24\t.\tAC=2;AF=0.200;AN=10;BaseQRankSum=0.00;DP=79;ExcessHet=0.5115;FS=0.000;MLEAC=2;MLEAF=0.200;MQ=50.28;MQRankSum=0.00;QD=14.15;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:10,16:26:99:478,0,269\t0/1:18,12:30:99:327,0,536"
+          ]
+        }
+      ],
+      "direct_rows": [
+        "chr1\t500\t.\tT\tA\t792.24\t.\tAC=2;AF=0.200;AN=10;BaseQRankSum=0.00;DP=79;ExcessHet=0.5115;FS=0.000;MLEAC=2;MLEAF=0.200;MQ=50.28;MQRankSum=0.00;QD=14.15;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:10,16:26:99:478,0,269\t0/1:18,12:30:99:327,0,536"
+      ]
+    }
+  ],
+  "guards": [
+    {
+      "case": "1-existing",
+      "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-bq30-v1/c1/direct.vcf"
+    },
+    {
+      "case": "1.idx",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "1.tbi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "1.csi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "1-q29-False",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "1-q29-True",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "1-q31-False",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "1-q31-True",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "1-q39-False",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "1-q39-True",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "2-existing",
+      "error": "rust_joint_dev: output already exists: /workspace/scratch/d19527c3d183/gatk-rust/tests/work/joint-bq30-v1/c2/direct.vcf"
+    },
+    {
+      "case": "2.idx",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "2.tbi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "2.csi",
+      "error": "rust_joint_dev: existing output index sidecar"
+    },
+    {
+      "case": "2-q29-False",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "2-q29-True",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "2-q31-False",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "2-q31-True",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "2-q39-False",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    },
+    {
+      "case": "2-q39-True",
+      "error": "rust_joint_dev: joint reference requires sample-uniform BQ30 or BQ40"
+    }
+  ],
+  "uniform_bq": 30
+}

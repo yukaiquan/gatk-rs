@@ -1,3 +1,7 @@
+# Single-SNP uniform BQ30 admission — 2026-11-24
+
+From private main `1314a2f`, the existing isolated SNP/joint-reference adapters admit sample-uniform Q30 or Q40; numeric algorithms and ordinary caller admission are unchanged. [Scope, commands and evidence](SINGLE-SNP-BQ30.md). Two fresh five-sample original-GATK families match10 gVCFs, four merge/four final file outputs, two direct debug and two optimized outputs.42 Q40 stage/direct regressions and40 quality/publication guards pass.487 Rust tests pass, six ignored; strict Clippy/fmt and old ordinary/reference/NON_REF/native-joint regressions pass. No two-site joint integration was retried or changed. Only gatk-rs changed; existing license and source records retained. Historical milestones follow.
+
 # Whole-interval two-SNP producer stage; joint integration closed — 2026-11-24
 
 From private main `17efc95`, shared calculation now performs one whole-interval call and one reference-block aggregation around one/two independently discovered SNPs. New truthful diagnostic provenance is not admitted by `rust_joint_dev`; existing file entries remain unchanged. [Scope/commands/blocker](TWO-SNP-PRODUCER.md), [complete producer evidence](two-snp-producer-results.json).

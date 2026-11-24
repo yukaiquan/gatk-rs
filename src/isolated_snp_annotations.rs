@@ -60,7 +60,11 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
     {
         return Err("isolated SNP requires the verified quiet-interval scan profile".into());
     }
-    let (_ordinary, sites) = bounded_caller::call_with_allele_evidence(config)?;
+    let (_ordinary, sites) = if multi {
+        bounded_caller::call_with_allele_evidence(config)?
+    } else {
+        bounded_caller::call_with_uniform_bq_evidence(config)?
+    };
     if sites.is_empty()
         || sites.len() > if multi { 2 } else { 1 }
         || sites
@@ -83,13 +87,24 @@ fn variant_rows(config: &Config, multi: bool) -> Result<Vec<String>, Box<dyn std
     let bases = reference.fetch(0, 1, len)?;
     let mut all = HashMap::new();
     let mut starts = HashMap::new();
+    let mut sample_quality = None;
     while let Some(r) = input.next_record()? {
+        let q = *r.qualities.first().ok_or("empty quality")?;
+        if !multi {
+            if !matches!(q, 30 | 40)
+                || r.qualities.iter().any(|x| *x != q)
+                || sample_quality.is_some_and(|old| old != q)
+            {
+                return Err("single SNP requires sample-uniform BQ30 or BQ40".into());
+            }
+            sample_quality = Some(q);
+        }
         if all.len() >= 128
             || r.flags & !16 != 0
             || r.reference != 0
             || r.position < 0
             || !matches!(r.cigar.as_slice(),[(n,0)] if *n as usize==r.bases.len())
-            || r.qualities.iter().any(|&q| q != 40)
+            || (multi && r.qualities.iter().any(|&q| q != 40))
             || r.position as usize + r.bases.len() > bases.len()
         {
             return Err("single-M unpaired Q40 SNP diagnostic evidence required".into());

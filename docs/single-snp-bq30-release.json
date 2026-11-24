@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "contributors": 1,
+      "rows": [
+        "chr1\t500\t.\tT\tA\t317.39\t.\tAC=1;AF=0.100;AN=10;BaseQRankSum=0.00;DP=73;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.100;MQ=40.00;MQRankSum=0.00;QD=10.58;ReadPosRankSum=0.024;SOR=0.662\tGT:AD:DP:GQ:PL\t0/0:20,0:20:60:0,60,695\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:18,12:30:99:327,0,536"
+      ],
+      "empty_runtime_path": true
+    },
+    {
+      "contributors": 2,
+      "rows": [
+        "chr1\t500\t.\tT\tA\t792.24\t.\tAC=2;AF=0.200;AN=10;BaseQRankSum=0.00;DP=79;ExcessHet=0.5115;FS=0.000;MLEAC=2;MLEAF=0.200;MQ=50.28;MQRankSum=0.00;QD=14.15;ReadPosRankSum=0.030;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:12,0:12:36:0,36,417\t0/0:8,0:8:24:0,24,278\t0/0:3,0:3:9:0,9,104\t0/1:10,16:26:99:478,0,269\t0/1:18,12:30:99:327,0,536"
+      ],
+      "empty_runtime_path": true
+    }
+  ],
+  "binary_sha256": "cb5b026e4a7e508a459d76cb6cd7cae20d05f280631abdf99f73cafa98a8330f"
+}
