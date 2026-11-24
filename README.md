@@ -1,5 +1,7 @@
 # gatk-rust
 
+SelectVariants now supports a strict `-sn` proper sample subset for plain, diploid biallelic SNP VCFs (2–3 input samples), including AC/AN/AF/DP rewriting and original-count retention. [Command and exact scope](docs/SELECT-SAMPLE-SUBSET.md).
+
 SelectVariants now supports `--ignore-non-ref-in-types` for SNP/indel type filtering in records containing `<NON_REF>`, preserving ALT and AC/AN/AF. [Command, verified behavior and limits](docs/SELECT-NONREF-TYPES.md).
 
 SelectVariants now supports inclusive `--min-indel-size` / `--max-indel-size` bounds through the normal CLI. [Commands, mixed-allele semantics and original comparisons](docs/SELECT-INDEL-SIZE.md).

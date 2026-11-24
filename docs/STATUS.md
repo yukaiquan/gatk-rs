@@ -1,3 +1,7 @@
+# Formal SelectVariants sample subset — 2026-11-24
+
+From private main `d4b20a1`, `-sn` now selects a bounded proper sample subset and recomputes AC/AN/AF/DP with original-count flags. [Contract and command](SELECT-SAMPLE-SUBSET.md).43 actual original CLI comparisons match all data rows, sample headers and sorted metadata;37 failure guards pass.13 synthetic sample-edge cases,20 safety cases,100 prior CLI comparisons and21 associated guards pass;487 Rust tests pass (six ignored), strict Clippy/fmt pass. Unknown annotations, non-SNP/multiallelic and broader sample cases explicitly reject. Existing no-subset behavior and pending caller integrations unchanged. Historical milestones follow.
+
 # SelectVariants NON_REF type selection — 2026-11-24
 
 From private main `26c2ca2`, the formal command accepts `--ignore-non-ref-in-types`, preserving the original ALT, genotypes and INFO statistics. [Usage, exact semantics and limits](SELECT-NONREF-TYPES.md). All 64 actual CLI complete-row comparisons against GATK 4.7.0.0 and nine new failure guards pass; existing 36 indel comparisons, 12 guards and 20 selection safety cases pass. 487 Rust tests pass (six ignored), strict Clippy/fmt pass. Default selection, caller entry points and both pending integrations are unchanged. Historical milestones follow.

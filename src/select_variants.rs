@@ -14,6 +14,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut index, mut provenance, mut filtered, mut restriction) = (None, None, None, None);
     let (mut sites_only, mut nonvariants) = (None, None);
     let mut ignore_non_ref = None;
+    let mut selected_samples = HashSet::new();
+    let (mut keep_ac, mut keep_dp) = (None, None);
     let (mut min_indel, mut max_indel) = (None, None);
     let (mut keep_ids, mut remove_ids) = (
         crate::id_selection::IdSet::default(),
@@ -39,6 +41,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--sites-only-vcf-output"
                 | "--exclude-non-variants"
                 | "--ignore-non-ref-in-types"
+                | "-sn"
+                | "--sample-name"
+                | "--keep-original-ac"
+                | "--keep-original-dp"
                 | "--restrict-alleles-to"
                 | "--min-indel-size"
                 | "--max-indel-size"
@@ -57,6 +63,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--sites-only-vcf-output"
                 | "--exclude-non-variants"
                 | "--ignore-non-ref-in-types"
+                | "--keep-original-ac"
+                | "--keep-original-dp"
         ) && args.get(i).is_none_or(|v| v.starts_with('-'))
         {
             "true"
@@ -68,6 +76,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             value.as_str()
         };
         match key {
+            "-sn" | "--sample-name" => {
+                selected_samples.insert(value.to_owned());
+            }
             "-ids" | "--keep-ids" => keep_ids.add_argument(value)?,
             "-xl-ids" | "--exclude-ids" => remove_ids.add_argument(value)?,
             "-V" | "--variant" | "-O" | "--output" => {
@@ -125,6 +136,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     "--sites-only-vcf-output" => &mut sites_only,
                     "--exclude-non-variants" => &mut nonvariants,
                     "--ignore-non-ref-in-types" => &mut ignore_non_ref,
+                    "--keep-original-ac" => &mut keep_ac,
+                    "--keep-original-dp" => &mut keep_dp,
                     "--add-output-vcf-command-line" => &mut provenance,
                     _ => &mut index,
                 };
@@ -139,6 +152,24 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "--exclude-non-variants currently requires --sites-only-vcf-output true; genotype re-encoding is unsupported",
         ));
     }
+    if selected_samples.is_empty() && (keep_ac.is_some() || keep_dp.is_some()) {
+        return Err(Failure::cli(
+            "original-count flags require -sn in this slice",
+        ));
+    }
+    if !selected_samples.is_empty() && (sites_only.unwrap_or(false) || nonvariants.unwrap_or(false))
+    {
+        return Err(Failure::cli(
+            "sample subset cannot yet combine with sites-only or nonvariant exclusion",
+        ));
+    }
+    let mut subset = (!selected_samples.is_empty()).then(|| {
+        crate::select_subset::Subset::new(
+            selected_samples,
+            keep_ac.unwrap_or(false),
+            keep_dp.unwrap_or(false),
+        )
+    });
     // The pinned engine installs no type predicate when the final set is empty.
     if include.is_empty() {
         include.extend(TYPES.iter().map(|s| (*s).to_owned()));
@@ -152,6 +183,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         ));
     }
     crate::vcf_output::validate(&input, &output)?;
+    if subset.is_some()
+        && (input.extension().is_none_or(|s| s != "vcf")
+            || output.extension().is_none_or(|s| s != "vcf"))
+    {
+        return Err(Failure::cli(
+            "sample subset currently requires plain .vcf input and output",
+        ));
+    }
     let mut prepared = crate::vcf_input::prepare(&input, false, false)?;
     let mut first = String::new();
     prepared
@@ -163,22 +202,32 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     visit_vcf(reader, None, None, |event| {
         match event {
             VcfEvent::Metadata(line) => {
+                if let Some(subset) = subset.as_mut()
+                    && !subset.metadata(line)?
+                {
+                    return Ok(());
+                }
                 result.push_str(line);
                 result.push('\n');
             }
             VcfEvent::Header(cols) => {
                 crate::vcf_output::samples(cols)?;
-                result.push_str(
-                    &cols[..if sites_only.unwrap_or(false) {
-                        8
-                    } else {
-                        cols.len()
-                    }]
-                        .join("\t"),
-                );
+                if let Some(subset) = subset.as_mut() {
+                    result.push_str(&subset.header(cols)?);
+                } else {
+                    result.push_str(
+                        &cols[..if sites_only.unwrap_or(false) {
+                            8
+                        } else {
+                            cols.len()
+                        }]
+                            .join("\t"),
+                    );
+                }
                 result.push('\n');
             }
             VcfEvent::Record(cols) => {
+                let subset_row = subset.as_ref().map(|s| s.record(cols)).transpose()?;
                 let properties = Properties::from_alleles(cols[3], cols[4])?;
                 let alleles = if cols[4] == "." {
                     1
@@ -209,14 +258,18 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                         _ => true,
                     };
                 if chosen && (!nonvariants.unwrap_or(false) || polymorphic(cols)?) {
-                    result.push_str(
-                        &cols[..if sites_only.unwrap_or(false) {
-                            8
-                        } else {
-                            cols.len()
-                        }]
-                            .join("\t"),
-                    );
+                    if let Some(row) = subset_row {
+                        result.push_str(&row);
+                    } else {
+                        result.push_str(
+                            &cols[..if sites_only.unwrap_or(false) {
+                                8
+                            } else {
+                                cols.len()
+                            }]
+                                .join("\t"),
+                        );
+                    }
                     result.push('\n');
                 }
             }

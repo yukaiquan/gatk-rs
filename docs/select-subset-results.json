@@ -1,0 +1,2157 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "n2-infoTrue-a",
+      "args": [
+        "-sn",
+        "a"
+      ],
+      "input_sha256": "f3575c2f4727143baa073c6f58ab109dd2c3a512a862a21337d76c5ca8e00a26",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoTrue-b",
+      "args": [
+        "--sample-name",
+        "b"
+      ],
+      "input_sha256": "f3575c2f4727143baa073c6f58ab109dd2c3a512a862a21337d76c5ca8e00a26",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoTrue-original",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "f3575c2f4727143baa073c6f58ab109dd2c3a512a862a21337d76c5ca8e00a26",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=2;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40;DP_Orig=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=0;DP_Orig=40\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=1.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=40;DP_Orig=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=40;DP_Orig=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40;DP_Orig=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=2;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40;DP_Orig=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=0;DP_Orig=40\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=1.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=40;DP_Orig=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=40;DP_Orig=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40;DP_Orig=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoTrue-false",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "false",
+        "--keep-original-dp",
+        "false"
+      ],
+      "input_sha256": "f3575c2f4727143baa073c6f58ab109dd2c3a512a862a21337d76c5ca8e00a26",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoTrue-ac-only",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac"
+      ],
+      "input_sha256": "f3575c2f4727143baa073c6f58ab109dd2c3a512a862a21337d76c5ca8e00a26",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=2;AN_Orig=6;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=1.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=2;AN_Orig=6;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=1.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoTrue-dp-only",
+      "args": [
+        "-sn",
+        "b",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "f3575c2f4727143baa073c6f58ab109dd2c3a512a862a21337d76c5ca8e00a26",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7;DP_Orig=40\tGT:DP\t1/1:7"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7;DP_Orig=40\tGT:DP\t1/1:7"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoTrue-type",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "f3575c2f4727143baa073c6f58ab109dd2c3a512a862a21337d76c5ca8e00a26",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoTrue-exclude",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "INDEL"
+      ],
+      "input_sha256": "f3575c2f4727143baa073c6f58ab109dd2c3a512a862a21337d76c5ca8e00a26",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoFalse-a",
+      "args": [
+        "-sn",
+        "a"
+      ],
+      "input_sha256": "5cc946df0212cae7ebeb8e8a8ecfa866a497ea655bdfc782ba2bc7617eb021d2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoFalse-b",
+      "args": [
+        "--sample-name",
+        "b"
+      ],
+      "input_sha256": "5cc946df0212cae7ebeb8e8a8ecfa866a497ea655bdfc782ba2bc7617eb021d2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoFalse-original",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "5cc946df0212cae7ebeb8e8a8ecfa866a497ea655bdfc782ba2bc7617eb021d2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoFalse-false",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "false",
+        "--keep-original-dp",
+        "false"
+      ],
+      "input_sha256": "5cc946df0212cae7ebeb8e8a8ecfa866a497ea655bdfc782ba2bc7617eb021d2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoFalse-ac-only",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac"
+      ],
+      "input_sha256": "5cc946df0212cae7ebeb8e8a8ecfa866a497ea655bdfc782ba2bc7617eb021d2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoFalse-dp-only",
+      "args": [
+        "-sn",
+        "b",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "5cc946df0212cae7ebeb8e8a8ecfa866a497ea655bdfc782ba2bc7617eb021d2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoFalse-type",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "5cc946df0212cae7ebeb8e8a8ecfa866a497ea655bdfc782ba2bc7617eb021d2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n2-infoFalse-exclude",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "INDEL"
+      ],
+      "input_sha256": "5cc946df0212cae7ebeb8e8a8ecfa866a497ea655bdfc782ba2bc7617eb021d2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-a",
+      "args": [
+        "-sn",
+        "a"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-b",
+      "args": [
+        "--sample-name",
+        "b"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-original",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=2;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40;DP_Orig=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=0;DP_Orig=40\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=1.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=40;DP_Orig=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=40;DP_Orig=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40;DP_Orig=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=2;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=10;DP_Orig=40\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40;DP_Orig=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=0;DP_Orig=40\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=1.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=40;DP_Orig=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=40;DP_Orig=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40;DP_Orig=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-false",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "false",
+        "--keep-original-dp",
+        "false"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-ac-only",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=2;AN_Orig=6;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=1.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=2;AN_Orig=6;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=1.00;AF_Orig=0.500;AN=1;AN_Orig=6;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AF_Orig=0.500;AN=0;AN_Orig=6;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AF_Orig=0.500;AN=2;AN_Orig=6;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-dp-only",
+      "args": [
+        "-sn",
+        "b",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7;DP_Orig=40\tGT:DP\t1/1:7"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12;DP_Orig=40\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40;DP_Orig=40\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7;DP_Orig=40\tGT:DP\t1/1:7"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-type",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1;DP=40\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-exclude",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "INDEL"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-a",
+      "args": [
+        "-sn",
+        "a"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-b",
+      "args": [
+        "--sample-name",
+        "b"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-original",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-false",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "false",
+        "--keep-original-dp",
+        "false"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-ac-only",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-dp-only",
+      "args": [
+        "-sn",
+        "b",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=12\tGT:DP\t0/1:12",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=7\tGT:DP\t1/1:7"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-type",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=2;DP=10\tGT:DP\t0/0:10",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=10\tGT:DP\t./.:10",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=1;DP=10\tGT:DP\t0/.:10",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1|0",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=0\tGT:DP\t1/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-exclude",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "INDEL"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-a",
+      "args": [
+        "-sn",
+        "a"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-b",
+      "args": [
+        "--sample-name",
+        "b"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=40\tGT\t1/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=40\tGT\t1/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-original",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AF_Orig=0.500;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1;AN_Orig=6\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40;DP_Orig=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AF_Orig=0.500;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0;AN_Orig=6\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40;DP_Orig=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AF_Orig=0.500;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1;AN_Orig=6\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40;DP_Orig=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AF_Orig=0.500;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0;AN_Orig=6\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40;DP_Orig=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-false",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac",
+        "false",
+        "--keep-original-dp",
+        "false"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-ac-only",
+      "args": [
+        "-sn",
+        "a",
+        "--keep-original-ac"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AF_Orig=0.500;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1;AN_Orig=6\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AF_Orig=0.500;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0;AN_Orig=6\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AC_Orig,Number=A,Type=Integer,Description=\"Original AC\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF_Orig,Number=A,Type=Float,Description=\"Original AF\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=AN_Orig,Number=1,Type=Integer,Description=\"Original AN\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AC_Orig=3;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AF_Orig=0.500;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1;AN_Orig=6\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AC_Orig=3;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AF_Orig=0.500;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0;AN_Orig=6\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-dp-only",
+      "args": [
+        "-sn",
+        "b",
+        "--keep-original-dp"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40;DP_Orig=40\tGT\t0/1",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=40;DP_Orig=40\tGT\t1/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##INFO=<ID=DP_Orig,Number=1,Type=Integer,Description=\"Original DP\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tb",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t0/1",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40;DP_Orig=40\tGT\t0/1",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=40;DP_Orig=40\tGT\t1/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-type",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "SNP"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=2\tGT\t0/0",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t./.",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=1\tGT\t0/.",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t1|0",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2\tGT\t1/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=1.00;AN=1\tGT\t1/.",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.500;AN=2;DP=40\tGT\t0/1"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-exclude",
+      "args": [
+        "-sn",
+        "a",
+        "-select-type",
+        "INDEL"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoTrue-reverse",
+      "args": [
+        "-sn",
+        "c",
+        "-sn",
+        "a"
+      ],
+      "input_sha256": "2ba124ce75da9fa08b44891bee9d761a90bc3a70e4d3973cd0b3fbc964cd601a",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tc",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=2;AF=0.500;AN=4;DP=28\tGT:DP\t0/0:10\t1/1:18",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=28\tGT:DP\t./.:10\t1/1:18",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=2;AF=0.667;AN=3;DP=28\tGT:DP\t0/.:10\t1/1:18",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=3;AF=0.750;AN=4;DP=18\tGT:DP\t1|0\t1/1:18",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=0\tGT:DP\t1/0:0\t0/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=0.333;AN=3;DP=40\tGT\t1/.\t0/0",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=5\tGT:DP\t0/1\t0/0:5"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tc",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=2;AF=0.500;AN=4;DP=28\tGT:DP\t0/0:10\t1/1:18",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=28\tGT:DP\t./.:10\t1/1:18",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=2;AF=0.667;AN=3;DP=28\tGT:DP\t0/.:10\t1/1:18",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=3;AF=0.750;AN=4;DP=18\tGT:DP\t1|0\t1/1:18",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=0\tGT:DP\t1/0:0\t0/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=0.333;AN=3;DP=40\tGT\t1/.\t0/0",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0;DP=40\tGT\t.|.\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=5\tGT:DP\t0/1\t0/0:5"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-infoFalse-reverse",
+      "args": [
+        "-sn",
+        "c",
+        "-sn",
+        "a"
+      ],
+      "input_sha256": "4ba013d73cd2d313a617e65de730e9102c52f096bb1d2733a18a665fb7916880",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tc",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=2;AF=0.500;AN=4;DP=28\tGT:DP\t0/0:10\t1/1:18",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=28\tGT:DP\t./.:10\t1/1:18",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=2;AF=0.667;AN=3;DP=28\tGT:DP\t0/.:10\t1/1:18",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=3;AF=0.750;AN=4;DP=18\tGT:DP\t1|0\t1/1:18",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=0\tGT:DP\t1/0:0\t0/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=0.333;AN=3\tGT\t1/.\t0/0",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=5\tGT:DP\t0/1\t0/0:5"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tc",
+        "chr1\t1\tv0\tA\tC\t30\tPASS\tAC=2;AF=0.500;AN=4;DP=28\tGT:DP\t0/0:10\t1/1:18",
+        "chr1\t2\tv1\tA\tC\t30\tPASS\tAC=2;AF=1.00;AN=2;DP=28\tGT:DP\t./.:10\t1/1:18",
+        "chr1\t3\tv2\tA\tC\t30\tPASS\tAC=2;AF=0.667;AN=3;DP=28\tGT:DP\t0/.:10\t1/1:18",
+        "chr1\t4\tv3\tA\tC\t30\tPASS\tAC=3;AF=0.750;AN=4;DP=18\tGT:DP\t1|0\t1/1:18",
+        "chr1\t5\tv4\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=0\tGT:DP\t1/0:0\t0/0:0",
+        "chr1\t6\tv5\tA\tC\t30\tPASS\tAC=1;AF=0.333;AN=3\tGT\t1/.\t0/0",
+        "chr1\t7\tv6\tA\tC\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.\t./.",
+        "chr1\t8\tv7\tA\tC\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=5\tGT:DP\t0/1\t0/0:5"
+      ],
+      "error": "",
+      "match": true
+    },
+    {
+      "case": "n3-gtonly-reverse",
+      "args": [
+        "-sn",
+        "c",
+        "-sn",
+        "a"
+      ],
+      "input_sha256": "33d0122e4bc9da51b17d387d2ce482719148578dabb17f03cc25ddd504f683b2",
+      "original_exit": 0,
+      "original": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tc",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=2;AF=0.500;AN=4\tGT\t0/0\t1/1",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=2;AF=1.00;AN=2\tGT\t./.\t1/1",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=2;AF=0.667;AN=3\tGT\t0/.\t1/1",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=3;AF=0.750;AN=4;DP=40\tGT\t1|0\t1/1",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t1/0\t0/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=0.333;AN=3\tGT\t1/.\t0/0",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.\t./.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=40\tGT\t0/1\t0/0"
+      ],
+      "original_header": [
+        "##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"DP\">",
+        "##FORMAT=<ID=GT,Number=1,Type=String,Description=\"GT\">",
+        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
+        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
+        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
+        "##contig=<ID=chr1,length=1000>",
+        "##fileformat=VCFv4.2"
+      ],
+      "rust_exit": 0,
+      "rust": [
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ta\tc",
+        "chr1\t1\tv0\tA\tG\t30\tPASS\tAC=2;AF=0.500;AN=4\tGT\t0/0\t1/1",
+        "chr1\t2\tv1\tA\tG\t30\tPASS\tAC=2;AF=1.00;AN=2\tGT\t./.\t1/1",
+        "chr1\t3\tv2\tA\tG\t30\tPASS\tAC=2;AF=0.667;AN=3\tGT\t0/.\t1/1",
+        "chr1\t4\tv3\tA\tG\t30\tPASS\tAC=3;AF=0.750;AN=4;DP=40\tGT\t1|0\t1/1",
+        "chr1\t5\tv4\tA\tG\t30\tPASS\tAC=1;AF=0.250;AN=4\tGT\t1/0\t0/0",
+        "chr1\t6\tv5\tA\tG\t30\tPASS\tAC=1;AF=0.333;AN=3\tGT\t1/.\t0/0",
+        "chr1\t7\tv6\tA\tG\t30\tPASS\tAC=0;AF=0.00;AN=0\tGT\t.|.\t./.",
+        "chr1\t8\tv7\tA\tG\t30\tPASS\tAC=1;AF=0.250;AN=4;DP=40\tGT\t0/1\t0/0"
+      ],
+      "error": "",
+      "match": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "multiallelic",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset supports only biallelic A/C/G/T SNP records"
+    },
+    {
+      "case": "multiallelic",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset supports only biallelic A/C/G/T SNP records"
+    },
+    {
+      "case": "indel",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset supports only biallelic A/C/G/T SNP records"
+    },
+    {
+      "case": "indel",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset supports only biallelic A/C/G/T SNP records"
+    },
+    {
+      "case": "nonref",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset supports only biallelic A/C/G/T SNP records"
+    },
+    {
+      "case": "nonref",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset supports only biallelic A/C/G/T SNP records"
+    },
+    {
+      "case": "bad-unselected-gt",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset requires explicit diploid 0/1/no-call GT"
+    },
+    {
+      "case": "bad-unselected-gt",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset requires explicit diploid 0/1/no-call GT"
+    },
+    {
+      "case": "bad-unselected-dp",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset requires nonnegative integer fields"
+    },
+    {
+      "case": "bad-unselected-dp",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset requires nonnegative integer fields"
+    },
+    {
+      "case": "unknown-info",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: unsupported, undeclared or duplicate subset INFO"
+    },
+    {
+      "case": "unknown-info",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: unsupported, undeclared or duplicate subset INFO"
+    },
+    {
+      "case": "duplicate-info",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: unsupported, undeclared or duplicate subset INFO"
+    },
+    {
+      "case": "duplicate-info",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: unsupported, undeclared or duplicate subset INFO"
+    },
+    {
+      "case": "bad-af",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: invalid AF"
+    },
+    {
+      "case": "bad-af",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: invalid AF"
+    },
+    {
+      "case": "bad-format",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset supports only declared GT or GT:DP"
+    },
+    {
+      "case": "bad-format",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset supports only declared GT or GT:DP"
+    },
+    {
+      "case": "haploid",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset requires explicit diploid 0/1/no-call GT"
+    },
+    {
+      "case": "haploid",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset requires explicit diploid 0/1/no-call GT"
+    },
+    {
+      "case": "filtered-bad-row",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset requires explicit diploid 0/1/no-call GT"
+    },
+    {
+      "case": "filtered-bad-row",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset requires explicit diploid 0/1/no-call GT"
+    },
+    {
+      "case": "unknown-header",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset supports only AC/AF/AN/DP INFO and GT/DP FORMAT"
+    },
+    {
+      "case": "unknown-header",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset supports only AC/AF/AN/DP INFO and GT/DP FORMAT"
+    },
+    {
+      "case": "wrong-schema",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: invalid or duplicate subset field declaration"
+    },
+    {
+      "case": "wrong-schema",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: invalid or duplicate subset field declaration"
+    },
+    {
+      "case": "missing-sample",
+      "existing": false,
+      "exit": 1,
+      "error": "ERROR: selected sample absent from header"
+    },
+    {
+      "case": "missing-sample",
+      "existing": true,
+      "exit": 1,
+      "error": "ERROR: selected sample absent from header"
+    },
+    {
+      "case": "all-samples",
+      "existing": false,
+      "exit": 2,
+      "error": "ERROR: subset currently requires a proper subset, not all samples"
+    },
+    {
+      "case": "all-samples",
+      "existing": true,
+      "exit": 2,
+      "error": "ERROR: subset currently requires a proper subset, not all samples"
+    },
+    {
+      "case": "sites-only",
+      "existing": false,
+      "exit": 1,
+      "error": "ERROR: sample subset cannot yet combine with sites-only or nonvariant exclusion"
+    },
+    {
+      "case": "sites-only",
+      "existing": true,
+      "exit": 1,
+      "error": "ERROR: sample subset cannot yet combine with sites-only or nonvariant exclusion"
+    },
+    {
+      "case": "remove-unused",
+      "existing": false,
+      "exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --remove-unused-alternates"
+    },
+    {
+      "case": "remove-unused",
+      "existing": true,
+      "exit": 1,
+      "error": "ERROR: unsupported SelectVariants option: --remove-unused-alternates"
+    },
+    {
+      "case": "bad-bool",
+      "existing": false,
+      "exit": 1,
+      "error": "ERROR: expected boolean"
+    },
+    {
+      "case": "bad-bool",
+      "existing": true,
+      "exit": 1,
+      "error": "ERROR: expected boolean"
+    },
+    {
+      "case": "alias",
+      "exit": 1
+    }
+  ],
+  "regressions": {
+    "synthetic_sample_edges": 13,
+    "selection_safety": 20,
+    "nonref_comparisons": 64,
+    "nonref_guards": 9,
+    "indel_comparisons": 36,
+    "indel_guards": 12,
+    "rust_passed": 487,
+    "rust_ignored": 6,
+    "clippy": "pass",
+    "fmt": "pass"
+  }
+}

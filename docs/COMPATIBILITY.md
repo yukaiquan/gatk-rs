@@ -749,3 +749,7 @@ The real CLI supports `--min-indel-size` and `--max-indel-size` using inclusive 
 ## SelectVariants NON_REF type selection
 
 `--ignore-non-ref-in-types [true|false]` now matches pinned type-only selection for `<NON_REF>` and `<*>`, without removing ALT or changing AC/AN/AF/GT. Default false, cardinality and indel bounds remain unchanged. 64 exact CLI data-row comparisons and nine protection cases pass; sample subsetting remains unsupported. [Evidence and usage](SELECT-NONREF-TYPES.md).
+
+## Formal SelectVariants sample subsetting (current limited support)
+
+Supersedes historical statements that all sample subsetting is unsupported: `-sn`/`--sample-name` supports a proper subset of 2–3 sorted samples, plain diploid biallelic SNP VCF, GT/DP and AC/AF/AN/DP only. Counts and depth are recomputed; keep-original-ac/dp flags preserve existing values. Unknown fields and broader shapes reject, including late/unselected malformed genotypes.43 complete CLI row/header comparisons and37 guards pass. [Contract and evidence](SELECT-SAMPLE-SUBSET.md).
