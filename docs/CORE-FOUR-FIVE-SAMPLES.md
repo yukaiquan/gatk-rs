@@ -75,3 +75,5 @@ BAM-to-cohort pipeline, arbitrary sample count, region cohort or multi-site mode
 Existing licenses, attribution, BioTools and all other repositories are unchanged.
 
 Later transport extension: [cohort BGZF/TBI/CSI handoff](CORE-COHORT-BGZF.md) supersedes the plain-only transport restriction above for explicit four/five modes; other restrictions remain.
+
+The [6/12/32-sample diagnostic](COHORT-SCALE-DIAGNOSTIC.md) tests private kernels and independent artificial original-tool inputs without widening this producer contract. InbreedingCoeff and whole-file annotation/source semantics remain specific blockers beyond five samples.
