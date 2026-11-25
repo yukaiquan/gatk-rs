@@ -358,3 +358,5 @@ The [shared bounded-reference component](docs/CORE-REFERENCE-COMPONENT.md) now s
 [Region-extracted core gVCF audit](docs/CORE-REGION-INPUT.md) documents a standard bcftools overlap-input incompatibility; no additional core input mode is enabled.
 
 [Genotype single-window input](docs/GENOTYPE-REGION-INPUT.md) supports the verified original merged region profile only with indexed-reference opt-in; Combine remains unchanged.
+
+[Explicit single-window Combine → Genotype](docs/COMBINE-REGION-INPUT.md) now handles the verified original region pair with unequal outer coverage, preserving missing sample evidence and truthful Rust provenance.

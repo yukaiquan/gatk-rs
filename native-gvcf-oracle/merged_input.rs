@@ -154,23 +154,23 @@ fn validate_profile(
         if line.starts_with("##GATKCommandLine=") {
             provenance.push(*line);
         } else if allow_region
-            && matches!(producer, Producer::Original)
+            && matches!(producer, Producer::Original | Producer::Rust)
             && **line == *"##FILTER=<ID=PASS,Description=\"All filters passed\">"
         {
             region_metadata |= 1;
         } else if allow_region
-            && matches!(producer, Producer::Original)
+            && matches!(producer, Producer::Original | Producer::Rust)
             && **line == *"##bcftools_viewVersion=1.21 (pysam)+htslib-1.21"
         {
             region_metadata |= 2;
         } else if allow_region
-            && matches!(producer, Producer::Original)
+            && matches!(producer, Producer::Original | Producer::Rust)
             && line.starts_with("##bcftools_viewCommand=")
         {
             if region.is_some() {
                 return Err("duplicate region command".into());
             }
-            region = Some(region_command(line, contig, length)?);
+            region = Some(schema::region_metadata::command(line, contig, length)?);
             region_metadata |= 4;
         } else if !required.remove(*line) {
             return Err("unexpected/conflicting merged declaration".into());
@@ -409,33 +409,4 @@ fn validate_profile(
         return Err("region missing evidence must belong to SNP contributor outer blocks".into());
     }
     Ok(Validated { zero_depth })
-}
-
-// Pinned standard single-window view metadata; command text is never executed.
-fn region_command(line: &str, contig: &str, length: u64) -> Result<(u64, u64)> {
-    let value = line
-        .strip_prefix("##bcftools_viewCommand=")
-        .ok_or("region command")?;
-    let (command, date) = value.split_once("; Date=").ok_or("region date")?;
-    if date.len() != 24 || !date.is_ascii() || date.chars().any(char::is_control) {
-        return Err("region date shape".into());
-    }
-    let args: Vec<_> = command.split_whitespace().collect();
-    if args.len() != 7
-        || args[0] != "view"
-        || args[1] != "-r"
-        || args[3] != "-Ov"
-        || args[4] != "-o"
-        || !args[5].ends_with(".gvcf")
-        || !args[6].ends_with(".g.vcf.gz")
-    {
-        return Err("unsupported region extraction command".into());
-    }
-    let (name, span) = args[2].split_once(':').ok_or("region contig")?;
-    let (start, end) = span.split_once('-').ok_or("single region required")?;
-    let (start, end) = (start.parse::<u64>()?, end.parse::<u64>()?);
-    if name != contig || start == 0 || start > end || end > length {
-        return Err("region bounds".into());
-    }
-    Ok((start, end))
 }

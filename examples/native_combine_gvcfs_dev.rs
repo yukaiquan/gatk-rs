@@ -400,6 +400,23 @@ fn merge_inputs_profile(
     shape: Shape,
     rust: bool,
 ) -> Result<String> {
+    merge_profile(reference, sources, distinct, many, shape, rust, false)
+}
+/// Already validated indexed-reference bytes, original region producer only.
+#[allow(dead_code)]
+pub fn merge_region(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_profile(reference, &[a, b], false, false, Shape::Snp, false, true)
+}
+#[allow(clippy::too_many_arguments)]
+fn merge_profile(
+    reference: &str,
+    sources: &[&str],
+    distinct: bool,
+    many: bool,
+    shape: Shape,
+    rust: bool,
+    region: bool,
+) -> Result<String> {
     let cohort = (3..=5).contains(&sources.len());
     if !(sources.len() == 2 || (cohort && shape == Shape::Snp)) {
         return Err("unsupported source count/profile".into());
@@ -429,6 +446,8 @@ fn merge_inputs_profile(
         .map(|s| {
             if rust {
                 rust_schema::validate(s, contig, bases.len())
+            } else if region {
+                schema::validate_region(s, contig, bases.len())
             } else {
                 schema::validate(s, contig, bases.len())
             }
@@ -483,11 +502,54 @@ fn merge_inputs_profile(
     if tracks.iter().any(Vec::is_empty) {
         return Err("empty producer track".into());
     }
-    if tracks.iter().any(|t| {
-        t[0].start() != tracks[0][0].start()
-            || t.last().unwrap().end() != tracks[0].last().unwrap().end()
-    }) {
+    if !region
+        && tracks.iter().any(|t| {
+            t[0].start() != tracks[0][0].start()
+                || t.last().unwrap().end() != tracks[0].last().unwrap().end()
+        })
+    {
         return Err("equal producer interval required".into());
+    }
+    if region {
+        let windows = headers
+            .iter()
+            .map(|h| {
+                let l = h
+                    .raw
+                    .iter()
+                    .find(|l| l.starts_with("##bcftools_viewCommand="))
+                    .ok_or("region command")?;
+                schema::region_metadata::command(l, contig, bases.len() as u64)
+            })
+            .collect::<Result<Vec<_>>>()?;
+        if windows.len() != 2 || windows[0] != windows[1] {
+            return Err("same single region required".into());
+        }
+        let (start, stop) = windows[0];
+        let variant_track = tracks
+            .iter()
+            .find(|t| t.iter().any(|r| matches!(r, Record::Snp(_))))
+            .ok_or("SNP track")?;
+        let reference_track = tracks
+            .iter()
+            .find(|t| t.iter().all(|r| matches!(r, Record::Ref(_))))
+            .ok_or("reference track")?;
+        if variant_track.len() != 3
+            || reference_track.len() != 1
+            || !matches!(variant_track[1], Record::Snp(_))
+            || !(variant_track[0].start() as u64 <= start && start <= variant_track[0].end() as u64)
+            || !(variant_track[2].start() as u64 <= stop && stop <= variant_track[2].end() as u64)
+            || (variant_track[1].start() as u64) < start
+            || (variant_track[1].end() as u64) > stop
+            || reference_track[0].start() >= variant_track[0].start()
+            || reference_track[0].end() <= variant_track[2].end()
+            || tracks
+                .iter()
+                .flatten()
+                .any(|r| matches!(r,Record::Ref(b) if b.min_dp==0 || b.gq==0))
+        {
+            return Err("unsupported region coverage/evidence shape".into());
+        }
     }
     let snps: Vec<_> = tracks
         .iter()
@@ -695,14 +757,14 @@ fn merge_inputs_profile(
     for w in bounds.windows(2) {
         let (pos, end) = (w[0], w[1] - 1);
         let mut distinct_order = distinct_orders.get(&pos).copied();
-        let active: Vec<_> = tracks
+        let active_options: Vec<_> = tracks
             .iter()
-            .map(|t| {
-                t.iter()
-                    .find(|r| r.start() <= pos && r.end() >= end)
-                    .ok_or("coverage gap")
-            })
-            .collect::<std::result::Result<_, _>>()?;
+            .map(|t| t.iter().find(|r| r.start() <= pos && r.end() >= end))
+            .collect();
+        if !region && active_options.iter().any(Option::is_none) {
+            return Err("coverage gap".into());
+        }
+        let active: Vec<_> = active_options.iter().filter_map(|r| *r).collect();
         let active_variants: Vec<_> = active
             .iter()
             .filter_map(|r| {
@@ -727,7 +789,11 @@ fn merge_inputs_profile(
         }
         let all_snp = active.iter().all(|r| matches!(r, Record::Snp(_)));
         let mut values = Vec::new();
-        for r in &active {
+        for r in &active_options {
+            let Some(r) = r else {
+                values.push("./.".to_string());
+                continue;
+            };
             values.push(match r {
                 Record::Ref(b) => {
                     let p = b.pl;

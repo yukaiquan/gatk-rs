@@ -1,4 +1,6 @@
-//! Exact pinned producer schema, not general VCF header admission.
+#[path = "region_metadata.rs"]
+pub(crate) mod region_metadata;
+// Exact pinned producer schema, not general VCF header admission.
 use std::collections::BTreeSet;
 pub struct Header<'a> {
     pub sample: &'a str,
@@ -82,6 +84,23 @@ pub(crate) fn validate_command_provenance(line: &str, expected_id: &str) -> Resu
     Ok(())
 }
 pub fn validate<'a>(text: &'a str, contig: &str, length: usize) -> Result<Header<'a>, String> {
+    validate_profile(text, contig, length, false)
+}
+#[allow(dead_code)]
+pub fn validate_region<'a>(
+    text: &'a str,
+    contig: &str,
+    length: usize,
+) -> Result<Header<'a>, String> {
+    validate_profile(text, contig, length, true)
+}
+fn validate_profile<'a>(
+    text: &'a str,
+    contig: &str,
+    length: usize,
+    region: bool,
+) -> Result<Header<'a>, String> {
+    let mut region_bits = 0;
     let mut required: BTreeSet<String> = include_str!("default-schema.txt")
         .lines()
         .map(str::to_owned)
@@ -117,6 +136,9 @@ pub fn validate<'a>(text: &'a str, contig: &str, length: usize) -> Result<Header
                     required.first().unwrap()
                 ));
             }
+            if region && region_bits != 7 {
+                return Err("complete region metadata required".into());
+            }
             if !command {
                 return Err("missing HaplotypeCaller provenance".into());
             }
@@ -143,6 +165,16 @@ pub fn validate<'a>(text: &'a str, contig: &str, length: usize) -> Result<Header
             }
             provenance(line)?;
             command = true;
+        } else if region && line == "##FILTER=<ID=PASS,Description=\"All filters passed\">" {
+            region_bits |= 1;
+        } else if region && line == "##bcftools_viewVersion=1.21 (pysam)+htslib-1.21" {
+            region_bits |= 2;
+        } else if region && line.starts_with("##bcftools_viewCommand=") {
+            if region_bits & 4 != 0 {
+                return Err("duplicate region command".into());
+            }
+            region_metadata::command(line, contig, length as u64).map_err(|e| e.to_string())?;
+            region_bits |= 4;
         } else if !required.remove(line) {
             let key = line.split(",Description=").next().unwrap_or(line);
             return Err(format!(

@@ -4,7 +4,7 @@
 pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. See docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.";
 fn gvcf(s: &str) -> bool {
     Path::new(s)
         .file_name()
@@ -27,6 +27,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut experimental = false;
     let mut no_index = false;
     let mut csi = false;
+    let mut region = false;
     let mut input_mode = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -38,6 +39,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--create-output-variant-index"
                 | "--rust-input-mode"
                 | "--rust-index-format"
+                | "--rust-region-input"
         ) {
             return Err(Failure::cli(format!(
                 "unsupported CombineGVCFs argument: {arg}"
@@ -52,6 +54,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         match arg.as_str() {
+            "--rust-region-input" if !region && value == "true" => region = true,
             "--rust-index-format" if !csi && value == "CSI" => csi = true,
             "--rust-input-mode" if input_mode.is_none() && value == "rust-pair" => {
                 input_mode = Some(value)
@@ -81,8 +84,15 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err(Failure::cli(HELP));
     }
-    execute(reference, &variants, output, input_mode.is_some(), csi)
-        .map_err(|e| Failure::from(e.to_string()))
+    execute(
+        reference,
+        &variants,
+        output,
+        input_mode.is_some(),
+        csi,
+        region,
+    )
+    .map_err(|e| Failure::from(e.to_string()))
 }
 fn execute(
     reference: &str,
@@ -90,6 +100,7 @@ fn execute(
     output: &str,
     rust_pair: bool,
     csi: bool,
+    region: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     for suffix in ["", ".idx", ".tbi", ".csi"] {
         match fs::symlink_metadata(format!("{output}{suffix}")) {
@@ -98,7 +109,28 @@ fn execute(
             Err(e) => return Err(e.into()),
         }
     }
-    let reference = native::read_small(Path::new(reference))?;
+    if region
+        && (csi
+            || rust_pair
+            || inputs.iter().any(|s| s.ends_with(".gz"))
+            || output.ends_with(".gz"))
+    {
+        return Err("region profile requires original plain gVCF inputs/output".into());
+    }
+    let reference = if region {
+        let mut indexed = crate::core_reference::BoundedReference::open(Path::new(reference))?;
+        if indexed.length() > 4096 {
+            return Err("region reference limit 4096".into());
+        }
+        let mut text = format!(">{}\n", indexed.contig());
+        for position in 1..=indexed.length() {
+            text.push(indexed.base(position)? as char);
+        }
+        text.push('\n');
+        text
+    } else {
+        native::read_small(Path::new(reference))?
+    };
     let a = crate::core_gvcf_input::read(Path::new(inputs[0]), csi)?;
     let b = crate::core_gvcf_input::read(Path::new(inputs[1]), csi)?;
     // Restrict this public experiment further than the existing merge component.
@@ -118,7 +150,9 @@ fn execute(
             "experimental contract requires exactly one heterozygous SNP contributor".into(),
         );
     }
-    let merged = if rust_pair {
+    let merged = if region {
+        native::merge_region(&reference, &a, &b)?
+    } else if rust_pair {
         native::merge_rust_pair(&reference, &a, &b)?
     } else {
         native::merge(&reference, &a, &b)?

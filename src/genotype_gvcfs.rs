@@ -130,11 +130,18 @@ fn execute(
         }
     };
     let checked = if indexed_reference {
-        if !matches!(producer, input::Producer::Original) {
+        if !matches!(producer, input::Producer::Original | input::Producer::Rust) {
             return Err(
-                "indexed reference currently requires the validated original merged producer"
+                "indexed reference requires original or validated native region merged producer"
                     .into(),
             );
+        }
+        if matches!(producer, input::Producer::Rust)
+            && !merged
+                .lines()
+                .any(|l| l.starts_with("##bcftools_viewCommand="))
+        {
+            return Err("indexed Rust input requires the region merge profile".into());
         }
         let mut indexed = crate::core_reference::BoundedReference::open(Path::new(reference))?;
         let contig = indexed.contig().to_owned();

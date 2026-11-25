@@ -1096,7 +1096,8 @@
         "Explicit --rust-input-mode rust-pair: one strict Rust SNP producer plus one strict Rust reference producer, equal interval, one heterozygous SNP; six complete merged-row comparisons, truthful provenance.",
         "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary or explicit BGZF output.",
         "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries.",
-        "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion."
+        "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
+        "Explicit --rust-region-input true: pinned original bcftools single-window plain pair, one SNP, unequal outer coverage only in validated five-row profile; indexed reference <=4096, missing outer columns preserved."
       ],
       "missing_parameters_or_semantics": [
         "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
@@ -1120,7 +1121,10 @@
         "docs/CORE-BGZF-OUTPUT.md",
         "docs/core-bgzf-output-results.json",
         "docs/CORE-CSI-INPUT.md",
-        "docs/core-csi-results.json"
+        "docs/core-csi-results.json",
+        "docs/COMBINE-REGION-INPUT.md",
+        "docs/combine-region-results.json",
+        "scripts/combine_region_audit.py"
       ],
       "rust_extensions": [
         "Opt-in experimental admission only; no general compatibility claim.",
@@ -2293,7 +2297,8 @@
         "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries.",
         "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
         "Explicit --rust-indexed-reference true, original merged producer only: full streaming FASTA/FAI/dictionary/optional M5 validation, absolute REF fetch; one contig <=16384 bases and file <=1 MiB. Three full-row original diagnostic comparisons at POS500/4500/8700.",
-        "Indexed-reference original-producer mode accepts pinned bcftools 1.21 single-window metadata and five merged records with absent SNP-contributor outer blocks; two frozen complete final-row comparisons, 17 guards. Not arbitrary region or schema support."
+        "Indexed-reference original-producer mode accepts pinned bcftools 1.21 single-window metadata and five merged records with absent SNP-contributor outer blocks; two frozen complete final-row comparisons, 17 guards. Not arbitrary region or schema support.",
+        "Indexed-reference accepts the truthful native region merge schema after complete region/evidence validation; two frozen full merge-to-final comparisons."
       ],
       "missing_parameters_or_semantics": [
         "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2321,7 +2326,10 @@
         "docs/genotype-indexed-reference-results.json",
         "docs/GENOTYPE-REGION-INPUT.md",
         "docs/genotype-region-results.json",
-        "scripts/genotype_region_audit.py"
+        "scripts/genotype_region_audit.py",
+        "docs/COMBINE-REGION-INPUT.md",
+        "docs/combine-region-results.json",
+        "scripts/combine_region_audit.py"
       ],
       "rust_extensions": [
         "Explicit experimental command contract; not general upstream replacement.",

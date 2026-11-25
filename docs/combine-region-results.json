@@ -1,0 +1,87 @@
+{
+  "checks": [
+    {
+      "order": "SR",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "merged_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f"
+    },
+    {
+      "order": "RS",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "merged_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f"
+    }
+  ],
+  "guards": [
+    "overwrite-SR",
+    "default-SR",
+    "overwrite-RS",
+    "default-RS",
+    {
+      "name": "unknown",
+      "error": "ERROR: unexpected or conflicting producer declaration: ##unknown=x"
+    },
+    {
+      "name": "version",
+      "error": "ERROR: unexpected or conflicting producer declaration: ##bcftools_viewVersion=1.22"
+    },
+    {
+      "name": "different_region",
+      "error": "ERROR: same single region required"
+    },
+    {
+      "name": "multiple_regions",
+      "error": "ERROR: invalid digit found in string"
+    },
+    {
+      "name": "late_error",
+      "error": "ERROR: experimental contract requires exactly one heterozygous SNP contributor"
+    },
+    {
+      "name": "hole",
+      "error": "ERROR: unsupported region coverage/evidence shape"
+    },
+    {
+      "name": "extra_snp",
+      "error": "ERROR: experimental contract requires exactly one heterozygous SNP contributor"
+    },
+    {
+      "name": "zero",
+      "error": "ERROR: unsupported region coverage/evidence shape"
+    },
+    {
+      "name": "flat",
+      "error": "ERROR: unverified positive-minimum evidence"
+    },
+    "sidecar.tbi",
+    "sidecar.csi",
+    "sidecar.idx",
+    "race",
+    "missing_parent",
+    "unsupported_csi_combination"
+  ],
+  "input_hashes": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted0.gvcf": "d179517b9736d099fe3081d29e933ae5bf44e500e42bf8bd151f46ec0d0feac7",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted1.gvcf": "15ed2fb6b7bdfa6448e544f169f04876e933cc6dd08ea7b5276822abb43196b4"
+  },
+  "oracle": "core-region-input-results.json",
+  "new_BAM_or_oracle": false
+}
