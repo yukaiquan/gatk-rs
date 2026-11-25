@@ -864,3 +864,6 @@ Native IndexFeatureFile now streams BGZF source decoding and record offsets, rem
 
 
 ValidateVariants now streams its driving plain/BGZF VCF via bounded lines (1 MiB) and metadata (8 MiB), removing the old total decoded-input cap. Known-site/reference budgets remain independent. The 250000-record input validates, but wide VariantsToTable output still exceeds its unchanged 64 MiB budget. [Scope and acceptance](VALIDATE-STREAM.md).
+
+
+VariantsToTable `--rust-stream-output true` adds Linux no-replace staged plain TSV output, preserving the existing renderer while buffering one bounded record group. Input is incremental plain/BGZF with 1 MiB line and 8 MiB metadata caps; 128 samples, 1024 fields and 64 MiB expanded header/record group bounds remain. Full 69777880-byte original TSV matches; default whole-table limit and workflow option propagation remain unchanged. [Acceptance and scope](TABLE-STREAM.md).

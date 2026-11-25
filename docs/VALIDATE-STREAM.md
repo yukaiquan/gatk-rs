@@ -18,6 +18,8 @@ ValidateVariants is read-only and has **no output destination**. It needs no tem
 
 ## Actual pipeline boundary
 
+**Update:** [explicit table streaming](TABLE-STREAM.md) now resolves the wide-export blocker for standalone VariantsToTable. The measurements below describe the default/previous behavior, which remains unchanged.
+
 The unchanged VariantsToTable already traverses this large BGZF input. A CHROM/POS/ID export is 52,527,803 bytes and fits its output budget. A wider export (CHROM/POS/ID/REF/ALT/FILTER/AC/AN/AF/DP plus each sample's GT/AD/DP/GQ/PL) exceeds its **64 MiB TSV buffer** and still rejects. Existing results remain intact and no new partial TSV is published. Table rendering/output and RustVcfWorkflow were not changed; large-file one-command workflow support is **not** claimed. The next concrete blocker is bounded TSV serialization/publication.
 
 ## Reproduction and evidence

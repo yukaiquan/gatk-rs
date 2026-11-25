@@ -1,0 +1,46 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "full_original_tsv_bytes": 69777880,
+  "full_original_tsv_sha256": "d108d74e6252e78e38053588bf6d8b3353dde33956e0e6a8f0b95ec190a3ca3f",
+  "metrics": {
+    "exit": 0,
+    "seconds": 8.796366955997655,
+    "max_rss_kib": 9344,
+    "stderr": ""
+  },
+  "explicit_false_retains_64MiB_limit": true,
+  "small_oracle_cases": [
+    "split",
+    "ordinary",
+    "ordinary-split",
+    "show-filtered",
+    "default-filter",
+    "missing-ad",
+    "missing-error",
+    "phase",
+    "partial",
+    "order-repeat",
+    "only-ad",
+    "biallelic",
+    "no-alt",
+    "empty",
+    "compressed",
+    "missing-standard",
+    "missing-standard-error",
+    "reversed-samples",
+    "aliases",
+    "late-bad-gt"
+  ],
+  "fresh_original_cases": [
+    "auto",
+    "molten",
+    "split-molten",
+    "interval"
+  ],
+  "late_GT_crc_index_reject_no_output": true,
+  "injected_write_error_exit": 2,
+  "two_producers_one_winner": true,
+  "existing_arriving_targets_preserved": true,
+  "field_and_extension_guards": true,
+  "no_temporary_files": true
+}

@@ -1,5 +1,7 @@
 # gatk-rust
 
+Wide TSV disk streaming: [VariantsToTable option, original byte equality and no-replace publication](docs/TABLE-STREAM.md).
+
 Large driving-VCF validation: [bounded traversal and measured remaining TSV blocker](docs/VALIDATE-STREAM.md).
 
 Large native TBI indexing: [bounded BGZF input, exact disk-backed source recheck and limits](docs/INDEX-STREAM.md).

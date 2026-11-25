@@ -18,6 +18,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut error_missing = false;
     let mut split_multi = false;
     let mut moltenize = false;
+    let mut stream_output = false;
     let mut regions = Vec::new();
     let mut interval_groups = Vec::new();
     let mut intersection = None;
@@ -90,6 +91,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         if matches!(
             option,
             "--show-filtered"
+                | "--rust-stream-output"
                 | "-raw"
                 | "--error-if-missing-data"
                 | "-EMD"
@@ -98,7 +100,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--moltenize"
                 | "-moltenize"
         ) {
-            let flag = if matches!(option, "--show-filtered" | "-raw") {
+            let flag = if option == "--rust-stream-output" {
+                &mut stream_output
+            } else if matches!(option, "--show-filtered" | "-raw") {
                 &mut show_filtered
             } else if matches!(option, "--split-multi-allelic" | "-SMA") {
                 &mut split_multi
@@ -178,6 +182,17 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let input = input.ok_or_else(|| Failure::cli("missing required argument: --variant / -V"))?;
     let output = output.ok_or_else(|| Failure::cli("missing required argument: --output / -O"))?;
+    let mut stream = if stream_output {
+        let destination = std::path::Path::new(output);
+        if destination.extension().is_none_or(|e| e != "tsv") {
+            return Err(Failure::cli(
+                "streamed table requires a new plain .tsv destination",
+            ));
+        }
+        Some(crate::select_stream::Stage::new(destination)?)
+    } else {
+        None
+    };
     let allele_depth_start = if allele_depth_fields.is_empty() {
         None
     } else {
@@ -203,6 +218,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         )
     };
     let mut prepared = crate::vcf_input::prepare(path, region.is_some(), false)?;
+    if stream_output {
+        prepared.reader = Box::new(crate::select_stream::Lines::new(prepared.reader));
+    }
     let discovered = if automatic {
         let selection = discover_fields(prepared.reader)?;
         prepared.reader = selection.reader;
@@ -214,6 +232,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         fields = sites.iter().map(String::as_str).collect();
         genotype_fields = genotypes.iter().map(String::as_str).collect();
     }
+    if stream_output && fields.len() + genotype_fields.len() > 1024 {
+        return Err(
+            "streamed table supports at most 1024 requested columns/fields before sample expansion"
+                .into(),
+        );
+    }
     let requested_genotype_fields: HashSet<_> = genotype_fields.iter().copied().collect();
     let mut table = String::new();
     let mut samples = Vec::new();
@@ -221,14 +245,26 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let wants_sample_name = fields.contains(&"SAMPLE_NAME");
     let mut first_sample_name = None;
     let mut info_types = HashMap::new();
+    let mut header_bytes = 0usize;
     visit_vcf(
         prepared.reader,
         region.as_ref(),
         prepared.plain_counts.as_ref(),
         |event| {
             let cols = match event {
-                VcfEvent::Metadata(line) => return info_header(line, &mut info_types).map(|_| ()),
+                VcfEvent::Metadata(line) => {
+                    if stream_output {
+                        header_bytes += line.len() + 1;
+                        if header_bytes > 8 * 1024 * 1024 {
+                            return Err("streamed table metadata exceeds 8 MiB".into());
+                        }
+                    }
+                    return info_header(line, &mut info_types).map(|_| ());
+                }
                 VcfEvent::Header(cols) => {
+                    if stream_output && cols.len().saturating_sub(9) > 128 {
+                        return Err("streamed table supports at most 128 samples".into());
+                    }
                     if wants_sample_name || fields.iter().any(|f| summary_field(f)) {
                         let mut names = std::collections::HashSet::new();
                         if cols.iter().skip(9).any(|s| !names.insert(*s)) {
@@ -257,6 +293,21 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                         if samples.windows(2).any(|w| w[0].0 == w[1].0) {
                             return Err("duplicate sample names are unsupported".into());
                         }
+                        if stream_output {
+                            let bytes: usize = header.iter().map(|s| s.len() + 1).sum::<usize>()
+                                + samples
+                                    .iter()
+                                    .map(|(name, _)| {
+                                        genotype_fields
+                                            .iter()
+                                            .map(|field| name.len() + field.len() + 2)
+                                            .sum::<usize>()
+                                    })
+                                    .sum::<usize>();
+                            if bytes > MAX_TABLE {
+                                return Err("streamed expanded header exceeds 64 MiB".into());
+                            }
+                        }
                         for (name, _) in &samples {
                             for field in &genotype_fields {
                                 header.push(format!("{}.{field}", name.replace(' ', "_")));
@@ -274,6 +325,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     table.push('\n');
                     if table.len() > MAX_TABLE {
                         return Err("table exceeds supported 64 MiB output limit".into());
+                    }
+                    if let Some(stage) = stream.as_mut() {
+                        stage.write(table.as_bytes())?;
+                        table.clear();
                     }
                     return Ok(());
                 }
@@ -465,9 +520,19 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     &samples,
                 )?;
             }
+            if let Some(stage) = stream.as_mut() {
+                if table.len() > MAX_TABLE {
+                    return Err("streamed record group exceeds 64 MiB".into());
+                }
+                stage.write(table.as_bytes())?;
+                table.clear();
+            }
             Ok(())
         },
     )?;
+    if let Some(stage) = stream {
+        return stage.finish_table(std::path::Path::new(output));
+    }
     // Input/validation errors never truncate an existing destination. I/O write errors can.
     File::create(output)
         .and_then(|mut f| f.write_all(table.as_bytes()))
