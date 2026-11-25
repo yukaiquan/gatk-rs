@@ -2,6 +2,8 @@
 
 The executable is now **`gatkrs`**. The private repository remains `yukaiquan/gatk-rs`; the Cargo package identity remains `gatk-rust`, with a single explicitly named binary. See [installation and migration](docs/GATKRS-RENAME.md). Historical evidence and VCF producer identifiers retain their original spelling.
 
+Installed artificial high-coordinate acceptance: [separate Rust example, CSI generation and atomic result bundle](docs/ARTIFICIAL-HIGH-ACCEPTANCE.md). This is not production GenotypeGVCFs support.
+
 CSI streaming workflow: [CSI-only full scans, long-coordinate VCF/TSV and atomic directory publication](docs/CSI-WORKFLOW.md).
 
 Native VCF CSI extension: [explicit long-coordinate indexing, HTSlib query evidence and limits](docs/VCF-CSI.md).

@@ -6,6 +6,7 @@ mod core_gvcf_input;
 mod core_gvcf_output;
 mod core_reference;
 mod count_reads;
+mod directory_publish;
 mod fasta_maker;
 mod filter_order;
 mod gather_vcfs;

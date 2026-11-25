@@ -1,3 +1,7 @@
+# Installed artificial high-coordinate acceptance — 2026-11-25
+
+A separately installable Rust example reuses the existing artificial merge and independent genotype kernels, invokes installed gatkrs for CSI, and publishes one new directory. Empty-PATH installed tests cover both input orders, failure cleanup and same-target concurrency. [Commands and exact scope](ARTIFICIAL-HIGH-ACCEPTANCE.md), [evidence](artificial-high-installed-results.json). No public production-mode expansion.
+
 # Actual high-coordinate artificial CSI chain — 2026-11-25
 
 At SNP 536871169 on a fully written 536871424-base reference, both Rust merges and four independent final rows match fresh original GATK runs. Eight explicit HTSlib CSI queries and four rejection/publication guards pass. [Scope, resources and reproduction](ARTIFICIAL-HIGH-COORDINATE.md), [evidence](artificial-high-coordinate-results.json). Separate internal artificial contract only; public CLI limits unchanged.

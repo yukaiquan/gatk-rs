@@ -57,3 +57,5 @@ mod tabix;
 mod vcf_csi;
 #[allow(dead_code)]
 mod vcf_index_stream;
+
+pub mod directory_publish;

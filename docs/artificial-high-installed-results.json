@@ -1,0 +1,83 @@
+{
+  "checks": [
+    {
+      "order": "AB",
+      "merged_rows": [
+        "artificialHigh\t536871049\t.\tA\t<NON_REF>\t.\t.\tEND=536871108\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.",
+        "artificialHigh\t536871109\t.\tA\t<NON_REF>\t.\t.\tEND=536871168\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.:12:60:12:0,60,600",
+        "artificialHigh\t536871169\t.\tA\tC,<NON_REF>\t.\t.\tDP=22\tGT:AD:DP:GQ:MIN_DP:PL\t./.:5,5,0:10:80:.:80,0,80,100,100,160\t./.:.:12:60:12:0,60,600,60,600,600",
+        "artificialHigh\t536871170\t.\tC\t<NON_REF>\t.\t.\tEND=536871189\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.:12:60:12:0,60,600",
+        "artificialHigh\t536871190\t.\tC\t<NON_REF>\t.\t.\tEND=536871228\tGT:DP:GQ:MIN_DP:PL\t./.\t./.:12:60:12:0,60,600"
+      ],
+      "final_rows": [
+        "artificialHigh\t536871169\t.\tA\tC\t71.91\t.\tAC=1;AF=0.250;AN=4;DP=22;ExcessHet=0.0000;MLEAC=1;MLEAF=0.250;QD=7.19\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600"
+      ]
+    },
+    {
+      "order": "BA",
+      "merged_rows": [
+        "artificialHigh\t536871049\t.\tA\t<NON_REF>\t.\t.\tEND=536871108\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.",
+        "artificialHigh\t536871109\t.\tA\t<NON_REF>\t.\t.\tEND=536871168\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.:12:60:12:0,60,600",
+        "artificialHigh\t536871169\t.\tA\tC,<NON_REF>\t.\t.\tDP=22\tGT:AD:DP:GQ:MIN_DP:PL\t./.:5,5,0:10:80:.:80,0,80,100,100,160\t./.:.:12:60:12:0,60,600,60,600,600",
+        "artificialHigh\t536871170\t.\tC\t<NON_REF>\t.\t.\tEND=536871189\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.:12:60:12:0,60,600",
+        "artificialHigh\t536871190\t.\tC\t<NON_REF>\t.\t.\tEND=536871228\tGT:DP:GQ:MIN_DP:PL\t./.\t./.:12:60:12:0,60,600"
+      ],
+      "final_rows": [
+        "artificialHigh\t536871169\t.\tA\tC\t71.91\t.\tAC=1;AF=0.250;AN=4;DP=22;ExcessHet=0.0000;MLEAC=1;MLEAF=0.250;QD=7.19\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600"
+      ]
+    },
+    {
+      "order": "AB",
+      "merged_rows": [
+        "artificialHigh\t536871049\t.\tA\t<NON_REF>\t.\t.\tEND=536871108\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.",
+        "artificialHigh\t536871109\t.\tA\t<NON_REF>\t.\t.\tEND=536871168\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.:12:60:12:0,60,600",
+        "artificialHigh\t536871169\t.\tA\tC,<NON_REF>\t.\t.\tDP=22\tGT:AD:DP:GQ:MIN_DP:PL\t./.:5,5,0:10:80:.:80,0,80,100,100,160\t./.:.:12:60:12:0,60,600,60,600,600",
+        "artificialHigh\t536871170\t.\tC\t<NON_REF>\t.\t.\tEND=536871189\tGT:DP:GQ:MIN_DP:PL\t./.:10:60:10:0,60,600\t./.:12:60:12:0,60,600",
+        "artificialHigh\t536871190\t.\tC\t<NON_REF>\t.\t.\tEND=536871228\tGT:DP:GQ:MIN_DP:PL\t./.\t./.:12:60:12:0,60,600"
+      ],
+      "final_rows": [
+        "artificialHigh\t536871169\t.\tA\tC\t71.91\t.\tAC=1;AF=0.250;AN=4;DP=22;ExcessHet=0.0000;MLEAC=1;MLEAF=0.250;QD=7.19\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600"
+      ]
+    }
+  ],
+  "guards": [
+    "existing-AB",
+    "existing-BA",
+    "index-failure",
+    "bad-index",
+    "late-input",
+    "empty-target",
+    "write-limit",
+    "same-target-race"
+  ],
+  "runtime_PATH": "",
+  "cwd": "/tmp",
+  "inputs_unchanged": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/BA.original.g.vcf": "c3fd065cabb179535973b60b0b57319f854d4bcf414b816bcdb0173b839f22f5",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/BA.original.vcf": "5df3609b22beb6801eb38fa939abea41972836442ee792bacdf493ea6da804e2",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/ref.fa": "62560ffef82c590a94a260f23ddba9b6abdf56dbcbbdb246001a3ffe1ab7acc8",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/AB-rust.final.vcf": "0908f7d90cba5e234d00983b7dc335ff8939fb94285d7f20985a619bbedfad3a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/AB.original.vcf": "a40640e17175a443019a0893f8ad15b5e628900abc4bab6c0d3936be852bed49",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/BA-rust.final.vcf": "0908f7d90cba5e234d00983b7dc335ff8939fb94285d7f20985a619bbedfad3a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/results.json": "6cb2b7790139adb6f13d815f06aeb85bbe9e39b8493527567fe8dd2e19f4890f",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/B.g.vcf": "3563c0fa436b404b8279cf11156a263f00e30cb09becd6333185a51aa66d4529",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/ref.dict": "030f278e75e90ba0876c66f98402a32173a2ddc12fdf9c70270176c9d5951e95",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/ref.fa.fai": "56a5cf4266bb5ecaef38e31bc0389cd553c1edf5d2ecb6f9c920c513ccca128a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/BA-original.final.vcf": "0908f7d90cba5e234d00983b7dc335ff8939fb94285d7f20985a619bbedfad3a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/A.g.vcf": "22012953a731f4568781be8ac39ce4b254bd1b31e133efd2f0302e2b14edcf95",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/AB-original.final.vcf": "0908f7d90cba5e234d00983b7dc335ff8939fb94285d7f20985a619bbedfad3a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/bad.g.vcf": "d09b2255963a5db0fce446abc78bcf7c3bec7f6c9380a1611fc8e21571a2cd5a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/artificial-high-coordinate-v2/AB.original.g.vcf": "ad3ac65db7ecad718f55b970fda238818b117a92f11ac8d5153a907c588ab049"
+  },
+  "binary_sha256": {
+    "gatkrs": "7719d5cbe14351377c32c42e630e2ba6503d68cd266960d494ba67fef74013d2",
+    "example": "a3d152e606ffaa4e9eeac0d6850bb52da4f17e131520e4e89feb75dd71d71fd2"
+  },
+  "scope": "installed Linux artificial contract, three full bundles including race winner; no production admission",
+  "regression": {
+    "test_invocations_passed": 672,
+    "ignored": 6,
+    "clippy": "all targets -D warnings passed",
+    "cargo_install": "--path . --locked --offline --bin gatkrs --example artificial_high_acceptance; fresh prefix, warm build and dependency caches"
+  }
+}
