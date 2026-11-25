@@ -42,21 +42,47 @@ pub fn publish_csi_bundle(target: &Path, text: &str) -> Result<()> {
 pub fn publish_merged_csi_bundle(target: &Path, text: &str) -> Result<()> {
     publish_csi_kind(target, text, true)
 }
+/// Saved producer text interface only; not wired into HaplotypeCaller.
+#[allow(dead_code)]
+pub fn publish_producer_csi_bundle(target: &Path, reference: &str, text: &str) -> Result<()> {
+    crate::combine_gvcfs::native::validate_rust_producer(reference, text)?;
+    publish_named_bundle_with(target, text, true, "sample.g.vcf.gz", build_csi)
+}
+fn build_csi(vcf: &Path) -> Result<()> {
+    crate::vcf_index::run_quiet(&[
+        "-I".into(),
+        vcf.to_str().ok_or("UTF-8 output path required")?.into(),
+        "--rust-index-format".into(),
+        "CSI".into(),
+    ])
+    .map_err(|e| e.message.into())
+}
 fn publish_csi_kind(target: &Path, text: &str, gvcf: bool) -> Result<()> {
-    publish_bundle_with(target, text, gvcf, |vcf| {
-        crate::vcf_index::run_quiet(&[
-            "-I".into(),
-            vcf.to_str().ok_or("UTF-8 output path required")?.into(),
-            "--rust-index-format".into(),
-            "CSI".into(),
-        ])
-        .map_err(|e| e.message.into())
-    })
+    publish_bundle_with(target, text, gvcf, build_csi)
 }
 fn publish_bundle_with(
     target: &Path,
     text: &str,
     gvcf: bool,
+    index: impl FnOnce(&Path) -> Result<()>,
+) -> Result<()> {
+    publish_named_bundle_with(
+        target,
+        text,
+        gvcf,
+        if gvcf {
+            "merged.g.vcf.gz"
+        } else {
+            "final.vcf.gz"
+        },
+        index,
+    )
+}
+fn publish_named_bundle_with(
+    target: &Path,
+    text: &str,
+    gvcf: bool,
+    filename: &str,
     index: impl FnOnce(&Path) -> Result<()>,
 ) -> Result<()> {
     let name = target.file_name().ok_or("new directory name required")?;
@@ -73,11 +99,6 @@ fn publish_bundle_with(
         Err(e) => return Err(e.into()),
     }
     let mut stage = crate::vcf_workflow::Stage::new(&parent).map_err(|e| e.message)?;
-    let filename = if gvcf {
-        "merged.g.vcf.gz"
-    } else {
-        "final.vcf.gz"
-    };
     let vcf = stage.path.join(filename);
     publish(&vcf, text, gvcf)?;
     index(&vcf)?;
@@ -92,6 +113,16 @@ fn publish_bundle_with(
 #[cfg(all(test, target_os = "linux"))]
 mod bundle_tests {
     use super::*;
+    #[test]
+    #[ignore = "explicit saved text files only, no caller or BAM"]
+    fn saved_producer_publish_probe() {
+        let input = std::env::var("GATKRS_SAVED_PRODUCER").unwrap();
+        let reference = std::env::var("GATKRS_SAVED_REFERENCE").unwrap();
+        let output = std::env::var("GATKRS_PRODUCER_BUNDLE").unwrap();
+        let text = crate::combine_gvcfs::native::read_small(Path::new(&input)).unwrap();
+        let reference = crate::combine_gvcfs::native::read_small(Path::new(&reference)).unwrap();
+        publish_producer_csi_bundle(Path::new(&output), &reference, &text).unwrap();
+    }
     #[test]
     fn index_failures_after_vcf_and_partial_index_leave_no_bundle_or_stage() {
         let root = crate::vcf_workflow::Stage::new(&std::env::temp_dir()).unwrap();

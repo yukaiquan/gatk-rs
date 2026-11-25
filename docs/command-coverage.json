@@ -35,7 +35,7 @@
     "src/candidate_likelihoods.rs": "4f18cc3266979cbdb153d301362d32199e845dbcf2b43526f31900064693b483",
     "src/combine_gvcfs.rs": "fb83a468318652c2b90c407ed28a73594b8dbcb84ca03099bde5c5a9424282ce",
     "src/core_gvcf_input.rs": "41fbdad94647e9b6e57dcb3929e8530e8feb629b3fa04bd4aacff4085767ecca",
-    "src/core_gvcf_output.rs": "27f6e82f5278040ac5305180c75c09ffc873d8aaf103f541acac96f84d820b14",
+    "src/core_gvcf_output.rs": "924b5a41238eace6e406c70f25e6d8b73b1350276dad9c4eb9f7eeb635a8d891",
     "src/core_reference.rs": "3179664dd7028100e62f146b3a7ac58689f3753df2fc8cbac3ce37440ac0f51e",
     "src/count_reads.rs": "5eda596bd3835d573bae49fcbdf0672e4921e5a1a5b040533d0dd9eb79198915",
     "src/dangling_tail.rs": "8d5cbc85a16ae799c68396c0db14c4054860a7679b6900ff0c53e71f435f1378",

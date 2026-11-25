@@ -357,6 +357,59 @@ pub fn merge_rust_cohort(reference: &str, sources: &[&str]) -> Result<String> {
     merge_inputs_profile(reference, sources, false, false, Shape::Snp, true)
 }
 /// Explicit pair of truthful Rust SNP and pure-reference producers.
+/// Validate a single saved Rust producer without merging or invoking a caller.
+#[allow(dead_code)]
+pub fn validate_rust_producer(reference: &str, text: &str) -> Result<()> {
+    if reference.len() > 8192
+        || text.len() > 1 << 20
+        || text.lines().any(|l| l.len() > 65536 || l.contains('\r'))
+    {
+        return Err("producer byte/line budget".into());
+    }
+    let (header, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
+    let contig = header
+        .strip_prefix('>')
+        .and_then(|h| h.split_whitespace().next())
+        .ok_or("FASTA name")?;
+    if contig.is_empty()
+        || contig.len() > 100
+        || !contig
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+    {
+        return Err("reference identifier".into());
+    }
+    let bases: Vec<_> = sequence.lines().flat_map(str::bytes).collect();
+    if bases.is_empty() || bases.len() > 2000 || !bases.iter().all(|b| b"ACGT".contains(b)) {
+        return Err("bounded producer reference".into());
+    }
+    let h = rust_schema::validate(text, contig, bases.len())?;
+    if h.records.len() > 4096 {
+        return Err("producer record budget".into());
+    }
+    let records = decode(
+        &h,
+        contig,
+        bases.len(),
+        &mut |p| {
+            bases
+                .get(p as usize - 1)
+                .copied()
+                .ok_or_else(|| "reference position".into())
+        },
+        Shape::Snp,
+        true,
+        false,
+    )?;
+    let n = records
+        .iter()
+        .filter(|r| matches!(r, Record::Snp(_)))
+        .count();
+    if n != usize::from(rust_schema::is_snp(&h)) {
+        return Err("Rust producer kind disagrees with records".into());
+    }
+    Ok(())
+}
 pub fn merge_rust_pair(reference: &str, a: &str, b: &str) -> Result<String> {
     let sources = [a, b];
     let snp_source = "##source=gatk-rust-isolated-snp-development";

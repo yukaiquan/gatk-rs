@@ -1,3 +1,7 @@
+# Validated Caller producer file interface (CLI unchanged)
+
+Added a saved-text SNP/reference producer validator and reusable atomic BGZF/CSI publisher, preserving every original byte under `sample.g.vcf.gz`. Twelve saved artifacts (four distinct producer contents) pass 36 CSI queries and 24 guards; existing final/merged bundle regression passes. No Caller, BAM or new biological data; this is file-interface acceptance only. See [contract and limits](PRODUCER-OUTPUT.md).
+
 # Installed different-ALT SNP retention milestone
 
 One explicit `--rust-distinct-snp true` profile now connects Combine to independently reopened Genotype for full ALT retention, single-ALT trimming and valid empty final VCF. Seven frozen native cases × two orders pass complete intermediate/final row comparisons, plus 28 saved merged-source reads, 36 regional CSI queries, two empty-index checks and 39 guards. Default modes remain unchanged. See [contract and evidence](CORE-DISTINCT-SNP.md).
