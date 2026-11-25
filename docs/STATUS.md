@@ -1,3 +1,7 @@
+# Independent dual-contributor insertion evidence
+
+The saved, hash-verified native two-contributor insertion now passes a separate internal merged-reader contract without MIN_DP at the variant. Five complete final-row comparisons (one fixture, two orders, original/native merged sources plus hash-locked original) and 27 guards pass; installed single-contributor modes remain unchanged. See [contract and evidence](DUAL-INSERTION-MERGED.md). No BAM, Caller or new original runs.
+
 # Installed explicit deletion Combine → Genotype — 2026-11-25
 
 Separate `--rust-single-deletion true` options reuse the verified native merge, complete independent reader and model. Two installed orders of one frozen fixture match all 41 merged records and the final row; eight CSI queries and 55 guards/checks pass. Whole REF and interior-star evidence stay strict; old SNP/insertion modes remain unchanged. [Commands and bounds](CORE-DELETION.md), [evidence](core-deletion-cli-results.json).

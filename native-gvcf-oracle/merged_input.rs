@@ -16,6 +16,7 @@ pub enum Producer {
 enum Shape {
     Snp,
     Insertion,
+    DualInsertion,
     Deletion,
 }
 pub struct Validated {
@@ -85,6 +86,18 @@ pub fn validate_insertion(reference: &str, text: &str, producer: Producer) -> Re
         return Err("insertion Rust-pair producer unsupported".into());
     }
     validate_plain(reference, text, producer, 2, Shape::Insertion)
+}
+/// Separate two-contributor insertion contract; never widens installed single-contributor modes.
+#[allow(dead_code)]
+pub fn validate_dual_insertion(
+    reference: &str,
+    text: &str,
+    producer: Producer,
+) -> Result<Validated> {
+    if matches!(producer, Producer::RustPair) {
+        return Err("dual insertion Rust-pair unsupported".into());
+    }
+    validate_plain(reference, text, producer, 2, Shape::DualInsertion)
 }
 /// Internal single-base deletion plus its canonical interior star, independently read.
 #[allow(dead_code)]
@@ -187,7 +200,8 @@ fn validate_profile(
     sample_count: usize,
     shape: Shape,
 ) -> Result<Validated> {
-    let insertion = shape == Shape::Insertion;
+    let dual_insertion = shape == Shape::DualInsertion;
+    let insertion = matches!(shape, Shape::Insertion | Shape::DualInsertion);
     let deletion = shape == Shape::Deletion;
     if !id(contig) || length == 0 || text.len() > 1 << 20 {
         return Err("reference/input contract".into());
@@ -417,7 +431,12 @@ fn validate_profile(
             } else {
                 alt.len() == 1 && b"ACGT".contains(&alt.as_bytes()[0]) && alt != f[3]
             };
-            if !allele_valid || f[8] != "GT:AD:DP:GQ:MIN_DP:PL:SB" {
+            let expected_format = if dual_insertion {
+                "GT:AD:DP:GQ:PL:SB"
+            } else {
+                "GT:AD:DP:GQ:MIN_DP:PL:SB"
+            };
+            if !allele_valid || f[8] != expected_format {
                 return Err(if deletion {
                     "one single-base deletion plus reference FORMAT required"
                 } else if insertion {
@@ -448,7 +467,15 @@ fn validate_profile(
             let mut depth = 0;
             let mut contributor_depth = 0;
             for (sample, value) in f[9..].iter().enumerate() {
-                let v: Vec<_> = value.split(':').collect();
+                let mut v: Vec<_> = value.split(':').collect();
+                if dual_insertion {
+                    if v.len() != 6 || v[1] == "." {
+                        return Err("two explicit insertion contributors required".into());
+                    }
+                    // Absent MIN_DP is not zero and is not borrowed from DP.
+                    // Projection already treats it as missing for variant samples.
+                    v.insert(4, ".");
+                }
                 if !(6..=7).contains(&v.len()) || v[0] != "./." {
                     return Err("missing or typed merged genotype".into());
                 }
@@ -472,7 +499,7 @@ fn validate_profile(
                         return Err("positive flat reference unverified".into());
                     }
                 } else {
-                    if (sample_count == 2 && contributor.is_some())
+                    if (sample_count == 2 && !dual_insertion && contributor.is_some())
                         || contributors.len() >= 2
                         || v.len() != 7
                         || v[4] != "."
@@ -498,6 +525,7 @@ fn validate_profile(
             }
             let mq = vector::<2>(info["RAW_MQandDP"])?;
             if contributor.is_none()
+                || (dual_insertion && contributors.len() != 2)
                 || number(info["DP"])? != depth
                 || mq[1] != contributor_depth
                 || mq[0] > mq[1] * 254 * 254
