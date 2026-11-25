@@ -2,6 +2,7 @@ mod bam;
 mod bam_index;
 mod bgzf_output;
 mod combine_gvcfs;
+mod core_gvcf_input;
 mod count_reads;
 mod fasta_maker;
 mod filter_order;

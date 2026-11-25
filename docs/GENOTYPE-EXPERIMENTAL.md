@@ -119,3 +119,5 @@ CombineGVCFs or GenotypeGVCFs compatibility. Existing license and attribution
 remain unchanged; no dependency changes.
 
 A later [independent installed cold-run audit](THREE-STAGE-COLD.md) executes the existing narrow caller→merge→genotype commands on saved approved BAMs; earlier artifact-only evidence above remains distinct.
+
+Later input-only extension: [bounded standard BGZF `.g.vcf.gz` with TBI](CORE-BGZF-INPUT.md) is accepted in these same profiles. Output remains plain text. Earlier plain-only evidence describes its original milestone.

@@ -1,0 +1,134 @@
+{
+  "checks": [
+    {
+      "case": "covered_reference01",
+      "rust_pair": false,
+      "merged_rows": 40,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "covered_reference10",
+      "rust_pair": false,
+      "merged_rows": 40,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "zero_depth_reference01",
+      "rust_pair": false,
+      "merged_rows": 22,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "zero_depth_reference10",
+      "rust_pair": false,
+      "merged_rows": 22,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_at_snp01",
+      "rust_pair": false,
+      "merged_rows": 62,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_at_snp10",
+      "rust_pair": false,
+      "merged_rows": 62,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_double_depth01",
+      "rust_pair": false,
+      "merged_rows": 59,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_double_depth10",
+      "rust_pair": false,
+      "merged_rows": 59,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "depth1q20SR",
+      "rust_pair": true,
+      "merged_rows": 8,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "depth1q20RS",
+      "rust_pair": true,
+      "merged_rows": 8,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "depth3q30SR",
+      "rust_pair": true,
+      "merged_rows": 8,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "depth3q30RS",
+      "rust_pair": true,
+      "merged_rows": 8,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "tail8SR",
+      "rust_pair": true,
+      "merged_rows": 8,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    },
+    {
+      "case": "tail8RS",
+      "rust_pair": true,
+      "merged_rows": 8,
+      "final_rows": 1,
+      "entire_rows_exact": true,
+      "no_overwrite": true
+    }
+  ],
+  "guards": [
+    "no_index",
+    "bad_index",
+    "gzip",
+    "no_eof",
+    "truncated",
+    "crc",
+    "plain_disguised",
+    "decoded_limit",
+    ".csi",
+    ".idx",
+    "combine_write_failure",
+    "genotype_write_failure"
+  ],
+  "runtime_PATH": "",
+  "new_BAM_or_caller": false,
+  "index_contract": "TBI structural validation plus complete BGZF scan, not indexed seeking/association validation",
+  "ordinary_output_only": true
+}

@@ -1,0 +1,85 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "tool": "CombineGVCFs",
+      "mode": "unindexed",
+      "exit": 2,
+      "exact_rows": false,
+      "source_sha256": "e593447ad46ffbba75bdf34b23fb30589bb94ef740da9c16375e1068d4040957",
+      "stderr_tail": "ine\n13:33:19.865 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/CombineGVCFs-unindexed/input.g.vcf.gz\n13:33:19.879 INFO  CombineGVCFs - Shutting down engine\n[November 25, 2026, 1:33:19\u202fPM SGT] org.broadinstitute.hellbender.tools.walkers.CombineGVCFs done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=124780544\n***********************************************************************\n\nA USER ERROR has occurred: An index is required but was not found for file /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/CombineGVCFs-unindexed/input.g.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "tool": "CombineGVCFs",
+      "mode": "indexed",
+      "exit": 0,
+      "exact_rows": true,
+      "source_sha256": "e593447ad46ffbba75bdf34b23fb30589bb94ef740da9c16375e1068d4040957",
+      "stderr_tail": "Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/reference-only-bam/depth1q20/GVCF.vcf\n13:33:23.153 INFO  CombineGVCFs - Done initializing engine\n13:33:23.169 INFO  ProgressMeter - Starting traversal\n13:33:23.169 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n13:33:23.194 WARN  ReferenceConfidenceVariantContextMerger - Detected invalid annotations: When trying to merge variant contexts at location chr1:500 the annotation MLEAC=[1, 0] was not a numerical value and was ignored\n13:33:23.198 INFO  ProgressMeter -             unmapped              0.0                     9          18620.7\n13:33:23.198 INFO  ProgressMeter - Traversal complete. Processed 9 total variants in 0.0 minutes.\n13:33:23.199 INFO  CombineGVCFs - Shutting down engine\n[November 25, 2026, 1:33:23\u202fPM SGT] org.broadinstitute.hellbender.tools.walkers.CombineGVCFs done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=94371840\n"
+    },
+    {
+      "tool": "CombineGVCFs",
+      "mode": "bad-index",
+      "exit": 3,
+      "exact_rows": false,
+      "source_sha256": "e593447ad46ffbba75bdf34b23fb30589bb94ef740da9c16375e1068d4040957",
+      "stderr_tail": "obe-v1/CombineGVCFs-bad-index/input.g.vcf.gz.tbi\n\tat htsjdk.samtools.util.BlockCompressedInputStream.processNextBlock(BlockCompressedInputStream.java:524)\n\tat htsjdk.samtools.util.BlockCompressedInputStream.nextBlock(BlockCompressedInputStream.java:474)\n\tat htsjdk.samtools.util.BlockCompressedInputStream.readBlock(BlockCompressedInputStream.java:464)\n\tat htsjdk.samtools.util.BlockCompressedInputStream.available(BlockCompressedInputStream.java:202)\n\tat htsjdk.samtools.util.BlockCompressedInputStream.read(BlockCompressedInputStream.java:337)\n\tat htsjdk.tribble.readers.TabixReader.readIndex(TabixReader.java:248)\n\tat htsjdk.tribble.readers.TabixReader.readIndex(TabixReader.java:301)\n\tat htsjdk.tribble.readers.TabixReader.<init>(TabixReader.java:184)\n\tat htsjdk.tribble.readers.TabixReader.<init>(TabixReader.java:139)\n\tat htsjdk.tribble.TabixFeatureReader.<init>(TabixFeatureReader.java:84)\n\tat htsjdk.tribble.AbstractFeatureReader.getFeatureReader(AbstractFeatureReader.java:129)\n\t... 18 more\n"
+    },
+    {
+      "tool": "CombineGVCFs",
+      "mode": "gzip",
+      "exit": 2,
+      "exact_rows": false,
+      "source_sha256": "e593447ad46ffbba75bdf34b23fb30589bb94ef740da9c16375e1068d4040957",
+      "stderr_tail": "lizing engine\n13:33:26.547 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/CombineGVCFs-gzip/input.g.vcf.gz\n13:33:26.562 INFO  CombineGVCFs - Shutting down engine\n[November 25, 2026, 1:33:26\u202fPM SGT] org.broadinstitute.hellbender.tools.walkers.CombineGVCFs done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=142606336\n***********************************************************************\n\nA USER ERROR has occurred: An index is required but was not found for file /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/CombineGVCFs-gzip/input.g.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "tool": "CombineGVCFs",
+      "mode": "alternate-suffix",
+      "exit": 2,
+      "exact_rows": false,
+      "source_sha256": "e593447ad46ffbba75bdf34b23fb30589bb94ef740da9c16375e1068d4040957",
+      "stderr_tail": ".275 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/CombineGVCFs-alternate-suffix/input.gvcf.gz\n13:33:28.294 INFO  CombineGVCFs - Shutting down engine\n[November 25, 2026, 1:33:28\u202fPM SGT] org.broadinstitute.hellbender.tools.walkers.CombineGVCFs done. Elapsed time: 0.00 minutes.\nRuntime.totalMemory()=117440512\n***********************************************************************\n\nA USER ERROR has occurred: An index is required but was not found for file /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/CombineGVCFs-alternate-suffix/input.gvcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "tool": "GenotypeGVCFs",
+      "mode": "unindexed",
+      "exit": 2,
+      "exact_rows": false,
+      "source_sha256": "9b18fd23e39cb0f1be755e8eaf09b71b6a7bf8dca746c5f73665ee948119f631",
+      "stderr_tail": "FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/GenotypeGVCFs-unindexed/input.g.vcf.gz\n13:33:30.094 INFO  GenotypeGVCFs - Shutting down engine\n[November 25, 2026, 1:33:30\u202fPM SGT] org.broadinstitute.hellbender.tools.walkers.GenotypeGVCFs done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=125829120\n***********************************************************************\n\nA USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/GenotypeGVCFs-unindexed/input.g.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "tool": "GenotypeGVCFs",
+      "mode": "indexed",
+      "exit": 0,
+      "exact_rows": true,
+      "source_sha256": "9b18fd23e39cb0f1be755e8eaf09b71b6a7bf8dca746c5f73665ee948119f631",
+      "stderr_tail": "3.330 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/GenotypeGVCFs-indexed/input.g.vcf.gz\n13:33:33.356 INFO  GenotypeGVCFs - Done initializing engine\n13:33:33.388 INFO  ProgressMeter - Starting traversal\n13:33:33.389 INFO  ProgressMeter -        Current Locus  Elapsed Minutes    Variants Processed  Variants/Minute\n13:33:33.461 WARN  InbreedingCoeff - InbreedingCoeff will not be calculated at position chr1:500 and possibly subsequent; at least 10 samples must have called genotypes\n13:33:33.464 INFO  ProgressMeter -             unmapped              0.0                     8           6400.0\n13:33:33.464 INFO  ProgressMeter - Traversal complete. Processed 8 total variants in 0.0 minutes.\n13:33:33.465 INFO  GenotypeGVCFs - Shutting down engine\n[November 25, 2026, 1:33:33\u202fPM SGT] org.broadinstitute.hellbender.tools.walkers.GenotypeGVCFs done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=111149056\n"
+    },
+    {
+      "tool": "GenotypeGVCFs",
+      "mode": "bad-index",
+      "exit": 3,
+      "exact_rows": false,
+      "source_sha256": "9b18fd23e39cb0f1be755e8eaf09b71b6a7bf8dca746c5f73665ee948119f631",
+      "stderr_tail": "be-v1/GenotypeGVCFs-bad-index/input.g.vcf.gz.tbi\n\tat htsjdk.samtools.util.BlockCompressedInputStream.processNextBlock(BlockCompressedInputStream.java:524)\n\tat htsjdk.samtools.util.BlockCompressedInputStream.nextBlock(BlockCompressedInputStream.java:474)\n\tat htsjdk.samtools.util.BlockCompressedInputStream.readBlock(BlockCompressedInputStream.java:464)\n\tat htsjdk.samtools.util.BlockCompressedInputStream.available(BlockCompressedInputStream.java:202)\n\tat htsjdk.samtools.util.BlockCompressedInputStream.read(BlockCompressedInputStream.java:337)\n\tat htsjdk.tribble.readers.TabixReader.readIndex(TabixReader.java:248)\n\tat htsjdk.tribble.readers.TabixReader.readIndex(TabixReader.java:301)\n\tat htsjdk.tribble.readers.TabixReader.<init>(TabixReader.java:184)\n\tat htsjdk.tribble.readers.TabixReader.<init>(TabixReader.java:139)\n\tat htsjdk.tribble.TabixFeatureReader.<init>(TabixFeatureReader.java:84)\n\tat htsjdk.tribble.AbstractFeatureReader.getFeatureReader(AbstractFeatureReader.java:129)\n\t... 14 more\n"
+    },
+    {
+      "tool": "GenotypeGVCFs",
+      "mode": "gzip",
+      "exit": 2,
+      "exact_rows": false,
+      "source_sha256": "9b18fd23e39cb0f1be755e8eaf09b71b6a7bf8dca746c5f73665ee948119f631",
+      "stderr_tail": "872 INFO  FeatureManager - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/GenotypeGVCFs-gzip/input.g.vcf.gz\n13:33:36.891 INFO  GenotypeGVCFs - Shutting down engine\n[November 25, 2026, 1:33:36\u202fPM SGT] org.broadinstitute.hellbender.tools.walkers.GenotypeGVCFs done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=114294784\n***********************************************************************\n\nA USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/GenotypeGVCFs-gzip/input.g.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    },
+    {
+      "tool": "GenotypeGVCFs",
+      "mode": "alternate-suffix",
+      "exit": 2,
+      "exact_rows": false,
+      "source_sha256": "9b18fd23e39cb0f1be755e8eaf09b71b6a7bf8dca746c5f73665ee948119f631",
+      "stderr_tail": "er - Using codec VCFCodec to read file file:///workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/GenotypeGVCFs-alternate-suffix/input.gvcf.gz\n13:33:38.774 INFO  GenotypeGVCFs - Shutting down engine\n[November 25, 2026, 1:33:38\u202fPM SGT] org.broadinstitute.hellbender.tools.walkers.GenotypeGVCFs done. Elapsed time: 0.01 minutes.\nRuntime.totalMemory()=133169152\n***********************************************************************\n\nA USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-bgzf-probe-v1/GenotypeGVCFs-alternate-suffix/input.gvcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input.\n\n***********************************************************************\nSet the system property GATK_STACKTRACE_ON_USER_EXCEPTION (--java-options '-DGATK_STACKTRACE_ON_USER_EXCEPTION=true') to print the stack trace.\n"
+    }
+  ]
+}

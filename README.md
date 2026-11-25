@@ -342,3 +342,5 @@ HaplotypeCaller also has a separately selected [reference-only block experiment]
 [Independent original three-pair baseline](docs/ORIGINAL-RUST-PAIR-BASELINE.md) now records CombineGVCFs/GenotypeGVCFs results at reference depths1/3/8 in both orders. This baseline now also validates the explicit Rust-pair merge mode; it is not a three-command pipeline release.
 
 [Independent installed three-stage acceptance](docs/THREE-STAGE-COLD.md) now verifies six fresh unpaired single-SNP/pure-reference chains (three saved depths, both merge orders): 24 stage outputs match frozen original data rows. This narrow cold run uses a fresh install/target and empty runtime PATH outside the repository; it does not expand any input contract.
+
+The experimental CombineGVCFs and GenotypeGVCFs profiles now also accept [bounded standard BGZF gVCF inputs with TBI](docs/CORE-BGZF-INPUT.md); outputs remain ordinary text, with full scans and no claim of index/data association validation.

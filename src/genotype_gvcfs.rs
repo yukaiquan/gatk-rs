@@ -9,7 +9,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; plain local .g.vcf/.gvcf to new ordinary .vcf. Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI to new ordinary .vcf. Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -60,7 +60,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         .file_name()
         .and_then(|s| s.to_str())
         .is_some_and(|n| {
-            [".g.vcf", ".gvcf"].iter().any(|s| {
+            [".g.vcf", ".gvcf", ".g.vcf.gz"].iter().any(|s| {
                 n.strip_suffix(s)
                     .is_some_and(|stem| !stem.trim().is_empty())
             })
@@ -84,7 +84,7 @@ fn execute(
         Err(e) => return Err(e.into()),
     }
     let reference = read_small(Path::new(reference))?;
-    let merged = read_small(Path::new(variant))?;
+    let merged = crate::core_gvcf_input::read(Path::new(variant))?;
     // Select from explicit producer metadata, never try one parser after another.
     let original = merged
         .lines()

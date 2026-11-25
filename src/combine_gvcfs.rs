@@ -4,7 +4,7 @@
 pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Plain .g.vcf/.gvcf only, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI; output plain only, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
 fn gvcf(s: &str) -> bool {
     Path::new(s)
         .file_name()
@@ -72,7 +72,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         || !no_index
         || variants.len() != 2
         || !gvcf(output)
-        || variants.iter().any(|s| !gvcf(s))
+        || variants
+            .iter()
+            .any(|s| !gvcf(s) && !s.ends_with(".g.vcf.gz"))
     {
         return Err(Failure::cli(HELP));
     }
@@ -93,8 +95,8 @@ fn execute(
         }
     }
     let reference = native::read_small(Path::new(reference))?;
-    let a = native::read_small(Path::new(inputs[0]))?;
-    let b = native::read_small(Path::new(inputs[1]))?;
+    let a = crate::core_gvcf_input::read(Path::new(inputs[0]))?;
+    let b = crate::core_gvcf_input::read(Path::new(inputs[1]))?;
     // Restrict this public experiment further than the existing merge component.
     let events: Vec<_> = [&a, &b]
         .into_iter()
