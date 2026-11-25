@@ -1,3 +1,7 @@
+# Independent artificial merged-file genotyping — 2026-11-25
+
+Actual original and Rust merged files now feed independent Rust inference, with no retained Combine state. Sixteen complete final-row comparisons, 16 explicit CSI queries and 23 guards pass. [Scope and reproduction](ARTIFICIAL-MERGED-LONG.md), [evidence](artificial-merged-long-results.json). Internal artificial single-SNP contract only; default CLI and production limits unchanged.
+
 # Fresh artificial long-reference shard evidence — 2026-11-25
 
 New 24/36 kb two-contig artificial references and direct original Combine/Genotype runs establish eight full merge/final row matches plus eight original reads of Rust merged files. An internal session-based single-SNP adapter reuses inference kernels; public CLI limits remain unchanged. [Scope and unresolved native contracts](ARTIFICIAL-LONG-SHARD.md), [evidence](artificial-long-shard-results.json). No BAM/Caller or translated frozen coordinates.

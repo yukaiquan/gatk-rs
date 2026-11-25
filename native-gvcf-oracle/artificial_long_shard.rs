@@ -295,6 +295,34 @@ fn compute(view: &mut View<'_>, target: usize, a: &str, b: &str) -> Result<(Stri
             .find(|r| r.start <= pos && r.end >= pos)
             .unwrap()
     });
+    let final_vcf = render_site(
+        view,
+        target,
+        &name,
+        length,
+        pos,
+        alt,
+        active,
+        [&tracks[0].name, &tracks[1].name],
+    )?;
+    Ok((merged, final_vcf))
+}
+#[allow(clippy::too_many_arguments)]
+fn render_site(
+    view: &mut View<'_>,
+    target: usize,
+    name: &str,
+    length: u64,
+    pos: u64,
+    alt: u8,
+    active: [&Record; 2],
+    names: [&str; 2],
+) -> Result<String> {
+    let definitions = include_str!("artificial-long-schema.txt");
+    let columns = format!(
+        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\t{}\n",
+        names[0], names[1]
+    );
     let evidence = active.map(|r| af::Evidence::Present {
         depth: r.dp,
         pl: expanded(r).try_into().unwrap(),
@@ -381,5 +409,281 @@ fn compute(view: &mut View<'_>, target: usize, a: &str, b: &str) -> Result<(Stri
             .join(";"),
         projected.join("\t")
     );
-    Ok((merged, final_header + &final_row))
+    Ok(final_header + &final_row)
+}
+
+#[allow(dead_code)]
+#[path = "schema.rs"]
+mod schema;
+#[derive(Clone, Copy)]
+pub enum MergedSource {
+    Original,
+    Rust,
+}
+/// Independently validates the entire reopened merged file. No Track or Combine
+/// state is supplied; FORMAT/INFO are the sole inference evidence.
+pub fn genotype_merged(
+    session: &mut Session,
+    target: usize,
+    text: &str,
+    source: MergedSource,
+) -> Result<String> {
+    session.request(|view| {
+        let contigs = view.contigs();
+        if contigs.len() != 2
+            || target >= 2
+            || contigs.iter().any(|(n, l)| {
+                *l < 20000
+                    || *l > 50000
+                    || n.len() > 100
+                    || !n
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+            })
+            || !view.all_acgt()
+        {
+            return Err("artificial reference contract".into());
+        }
+        let (name, length) = (contigs[target].0.to_owned(), contigs[target].1);
+        if text.len() > 1 << 20 || !text.starts_with("##fileformat=VCFv4.2\n") {
+            return Err("merged input budget/version".into());
+        }
+        let mut expected = match source {
+            MergedSource::Original => include_str!("artificial-long-original-merged-schema.txt")
+                .lines()
+                .map(str::to_owned)
+                .collect::<BTreeSet<_>>(),
+            MergedSource::Rust => include_str!("artificial-long-schema.txt")
+                .lines()
+                .map(|l| {
+                    if l.starts_with("##source=") {
+                        "##source=gatkrs-artificial-long-shard-merge".to_owned()
+                    } else {
+                        l.to_owned()
+                    }
+                })
+                .collect::<BTreeSet<_>>(),
+        };
+        match source {
+            MergedSource::Original => {
+                for (n, l) in &contigs {
+                    expected.insert(format!("##contig=<ID={n},length={l}>"));
+                }
+            }
+            MergedSource::Rust => {
+                expected.insert(format!("##contig=<ID={name},length={length}>"));
+            }
+        }
+        let mut command = false;
+        let mut lines = text.lines();
+        let names = loop {
+            let line = lines.next().ok_or("merged header")?;
+            if let Some(names) =
+                line.strip_prefix("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t")
+            {
+                let names = names.split('\t').collect::<Vec<_>>();
+                if names.len() != 2
+                    || names[0] >= names[1]
+                    || names.iter().any(|n| {
+                        n.is_empty()
+                            || n.len() > 40
+                            || !n.bytes().all(|b| b.is_ascii_alphanumeric())
+                    })
+                    || !expected.is_empty()
+                    || command != matches!(source, MergedSource::Original)
+                {
+                    return Err("merged sample/schema contract".into());
+                }
+                break names;
+            }
+            if matches!(source, MergedSource::Original) && line.starts_with("##GATKCommandLine=") {
+                if command {
+                    return Err("duplicate provenance".into());
+                }
+                schema::validate_command_provenance(line, "CombineGVCFs")?;
+                command = true;
+            } else if !expected.remove(line) {
+                return Err("unknown/duplicate merged schema".into());
+            }
+        };
+        let rows = lines
+            .map(|l| l.split('\t').collect::<Vec<_>>())
+            .collect::<Vec<_>>();
+        if rows.len() != 5 || rows.iter().any(|r| r.len() != 11) {
+            return Err("five complete merged rows required".into());
+        }
+        let mut decoded: Vec<[Option<Record>; 2]> = Vec::new();
+        let mut last = 0;
+        let mut position = 0;
+        let mut alternative = 0;
+        for (i, f) in rows.iter().enumerate() {
+            let start = num(f[1], length)?;
+            if start == 0
+                || f[0] != name
+                || f[2] != "."
+                || f[5] != "."
+                || f[6] != "."
+                || f[3].len() != 1
+                || view.fetch(target, start, start)? != f[3].as_bytes()
+                || (i > 0 && start != last + 1)
+            {
+                return Err("merged reference/order".into());
+            }
+            let site = i == 2;
+            let end = if site {
+                let alt = f[4].strip_suffix(",<NON_REF>").ok_or("site ALT")?;
+                if alt.len() != 1
+                    || !b"ACGT".contains(&alt.as_bytes()[0])
+                    || alt == f[3]
+                    || f[8] != "GT:AD:DP:GQ:MIN_DP:PL"
+                {
+                    return Err("site schema".into());
+                }
+                position = start;
+                alternative = alt.as_bytes()[0];
+                start
+            } else {
+                if f[4] != "<NON_REF>" || f[8] != "GT:DP:GQ:MIN_DP:PL" {
+                    return Err("block schema".into());
+                }
+                let end = if f[7] == "." {
+                    start
+                } else {
+                    num(f[7].strip_prefix("END=").ok_or("END")?, length)?
+                };
+                if end < start {
+                    return Err("block endpoint".into());
+                }
+                end
+            };
+            last = end;
+            let mut samples = [None, None];
+            let mut total = 0;
+            for (j, value) in f[9..].iter().enumerate() {
+                if *value == "./." {
+                    if i != 0 && i != 4 {
+                        return Err("internal missing sample".into());
+                    }
+                    continue;
+                }
+                let v = value.split(':').collect::<Vec<_>>();
+                if v.len() != if site { 6 } else { 5 } || v[0] != "./." {
+                    return Err("merged FORMAT".into());
+                }
+                let k = usize::from(site);
+                let dp = num(v[1 + k], 200)? as u32;
+                let gq = num(v[2 + k], 99)? as u32;
+                let pl = vector(v[4 + k], if site { 6 } else { 3 })?;
+                if dp == 0 || gq == 0 {
+                    return Err("zero/flat unsupported".into());
+                }
+                let (alt, ad, pl) = if site && v[1] != "." {
+                    let ad = v[1]
+                        .split(',')
+                        .map(|x| Ok(num(x, 200)? as u32))
+                        .collect::<Result<Vec<_>>>()?;
+                    let ad: [u32; 3] = ad.try_into().map_err(|_| "AD cardinality")?;
+                    if v[4] != "." || ad[2] != 0 || ad[0] == 0 || ad[1] == 0 || ad[0] + ad[1] != dp
+                    {
+                        return Err("SNP depth/MIN_DP".into());
+                    }
+                    let call = projection::project_fields_capped(&[
+                        dp.to_string(),
+                        gq.to_string(),
+                        ".".into(),
+                        v[5].into(),
+                        v[1].into(),
+                    ])?;
+                    if !call.starts_with("0/1\t") {
+                        return Err("SNP evidence".into());
+                    }
+                    (Some(alternative), Some(ad), pl)
+                } else {
+                    if v[3 + k] != dp.to_string()
+                        || pl[0] != 0
+                        || pl[1].min(99) != gq
+                        || pl[2] <= pl[1]
+                        || (site && pl != vec![pl[0], pl[1], pl[2], pl[1], pl[2], pl[2]])
+                    {
+                        return Err("reference sample evidence".into());
+                    }
+                    (None, None, pl[..3].to_vec())
+                };
+                total += dp;
+                samples[j] = Some(Record {
+                    start,
+                    end,
+                    alt,
+                    ad,
+                    dp,
+                    gq,
+                    pl,
+                });
+            }
+            if site && f[7] != format!("DP={total}") {
+                return Err("site INFO depth".into());
+            }
+            if samples.iter().all(Option::is_none) {
+                return Err("empty merged block".into());
+            }
+            decoded.push(samples);
+        }
+        let contributors = decoded[2]
+            .iter()
+            .enumerate()
+            .filter_map(|(i, r)| r.as_ref().filter(|r| r.alt.is_some()).map(|_| i))
+            .collect::<Vec<_>>();
+        if contributors.len() != 1 {
+            return Err("one contributor".into());
+        }
+        // Validate the known unequal-overlap shape, keeping absence separate from DP0.
+        for sample in 0..2 {
+            let present0 = decoded[0][sample].is_some();
+            let present4 = decoded[4][sample].is_some();
+            if present0 == present4 {
+                return Err("outer coverage shape".into());
+            }
+            let blocks = [0, 1, 3, 4]
+                .into_iter()
+                .filter_map(|i| decoded[i][sample].as_ref())
+                .collect::<Vec<_>>();
+            if blocks
+                .iter()
+                .any(|r| r.dp != blocks[0].dp || r.gq != blocks[0].gq || r.pl != blocks[0].pl)
+            {
+                return Err("varying reference blocks unverified".into());
+            }
+            let site = decoded[2][sample].as_ref().ok_or("missing site sample")?;
+            if site.dp != blocks[0].dp
+                || (site.alt.is_none() && (site.gq != blocks[0].gq || site.pl != blocks[0].pl))
+            {
+                return Err("block/site evidence mismatch".into());
+            }
+        }
+        render_site(
+            view,
+            target,
+            &name,
+            length,
+            position,
+            alternative,
+            [
+                decoded[2][0].as_ref().unwrap(),
+                decoded[2][1].as_ref().unwrap(),
+            ],
+            [names[0], names[1]],
+        )
+    })
+}
+
+/// Opens only the merged file; no single-sample sources or combine results passed.
+pub fn genotype_file(
+    session: &mut Session,
+    target: usize,
+    path: &std::path::Path,
+    source: MergedSource,
+    csi: bool,
+) -> Result<String> {
+    let text = gatk_rust::diagnostic_gvcf_input::read(path, csi)?;
+    genotype_merged(session, target, &text, source)
 }

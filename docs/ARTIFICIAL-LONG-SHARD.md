@@ -100,3 +100,5 @@ Java runs only original oracles, not Rust inference. Directories must be new.
 The current generator uses the stronger threshold-sensitive artificial reference;
 its explicit formula and hashes make the source reproducible. Generated artifacts
 remain outside version-controlled source.
+
+Follow-up: [independent disk-only genotyping and CSI interoperability](ARTIFICIAL-MERGED-LONG.md) now validate the merged-file handoff separately.

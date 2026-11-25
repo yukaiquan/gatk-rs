@@ -47,3 +47,13 @@ pub mod paired_evidence;
 mod dangling_tail;
 
 pub mod inbreeding_coeff;
+
+#[cfg(test)]
+mod bgzf_output;
+pub mod diagnostic_gvcf_input;
+#[allow(dead_code)]
+mod tabix;
+#[allow(dead_code)]
+mod vcf_csi;
+#[allow(dead_code)]
+mod vcf_index_stream;
