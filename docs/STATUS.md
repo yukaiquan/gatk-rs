@@ -1,3 +1,7 @@
+# Installed single insertion Combine → Genotype — 2026-11-25
+
+Combine now offers explicit `--rust-single-insertion true`, reusing native merge and independent downstream validation before plain-file publication. Two installed process chains from the same frozen fixture match all 40 merged rows and the final row per order; eight CSI queries and 28 guards pass. Compressed Combine input/output and other profiles remain closed. [Commands and scope](COMBINE-INSERTION.md), [evidence](combine-insertion-cli-results.json).
+
 # Installed explicit insertion GenotypeGVCFs — 2026-11-25
 
 `--rust-single-insertion true` now selects the existing independently validated reader and indel model. Eight installed complete-row combinations from one frozen fixture, 20 explicit CSI queries and 40 guards pass. Plain input only; optional existing CSI directory publisher; SNP defaults and other profiles unchanged. [Commands and boundaries](GENOTYPE-INSERTION.md), [evidence](genotype-insertion-cli-results.json).

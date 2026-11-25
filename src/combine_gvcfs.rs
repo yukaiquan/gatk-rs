@@ -4,7 +4,7 @@
 pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and rust-pair bundles remain unsupported. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-single-insertion true: two original plain gVCFs, one heterozygous contributor, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and rust-pair bundles remain unsupported. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.";
 fn gvcf(s: &str) -> bool {
     Path::new(s)
         .file_name()
@@ -21,6 +21,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         println!("{HELP}");
         return Ok(());
     }
+    let mut insertion = false;
     let mut reference = None;
     let mut output = None;
     let mut variants = Vec::new();
@@ -38,6 +39,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             arg.as_str(),
             "-R" | "-V"
                 | "-O"
+                | "--rust-single-insertion"
                 | "--rust-experimental"
                 | "--create-output-variant-index"
                 | "--rust-input-mode"
@@ -60,6 +62,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         match arg.as_str() {
+            "--rust-single-insertion" if !insertion && value == "true" => insertion = true,
             "--rust-cohort-size"
                 if cohort_size.is_none() && matches!(value.as_str(), "4" | "5") =>
             {
@@ -98,6 +101,20 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err(Failure::cli(HELP));
     }
+    if insertion
+        && (region
+            || csi
+            || input_mode.is_some()
+            || three
+            || cohort_size.is_some()
+            || output_bundle
+            || output.ends_with(".gz")
+            || variants.iter().any(|v| v.ends_with(".gz")))
+    {
+        return Err(Failure::cli(
+            "single insertion requires exactly two original plain gVCFs and plain merged output; no other profile or index option",
+        ));
+    }
     if output_bundle && ((!region && cohort_size.is_none()) || three || input_mode.is_some()) {
         return Err(Failure::cli(
             "Combine CSI bundle requires the validated original region or explicit four/five-sample profile",
@@ -129,6 +146,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         three,
         cohort_size,
         output_bundle,
+        insertion,
     )
     .map_err(|e| Failure::from(e.to_string()))
 }
@@ -143,6 +161,7 @@ fn execute(
     three: bool,
     cohort_size: Option<usize>,
     output_bundle: bool,
+    insertion: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     for suffix in ["", ".idx", ".tbi", ".csi"] {
         match fs::symlink_metadata(format!("{output}{suffix}")) {
@@ -201,7 +220,11 @@ fn execute(
     {
         return Err("experimental contributor count or heterozygous genotype contract".into());
     }
-    let merged = if cohort_size.is_some() {
+    let merged = if insertion {
+        let result = native::merge_insertion(&reference, &a, &b)?;
+        crate::genotype_gvcfs::validate_insertion_merge(&reference, &result)?;
+        result
+    } else if cohort_size.is_some() {
         let refs: Vec<_> = [&a, &b]
             .into_iter()
             .chain(extra.iter())

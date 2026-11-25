@@ -277,3 +277,12 @@ fn publish_result(
         joint::publish(Path::new(output), result)
     }
 }
+
+/// Combine's explicit insertion profile must produce the independent reader's contract.
+pub(crate) fn validate_insertion_merge(
+    reference: &str,
+    merged: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    input::validate_insertion(reference, merged, input::Producer::Rust)?;
+    Ok(())
+}

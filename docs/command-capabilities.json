@@ -320,7 +320,8 @@
       "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion.",
       "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion.",
       "Explicit region-only --rust-output-bundle CSI publishes merged.g.vcf.gz and CSI into one new Linux directory; installed independent Genotype consumes the actual pair. Two complete frozen chains, 48 explicit CSI queries, 27 guards. Omit --create-output-variant-index only in this explicit bundle mode; default single-file behavior unchanged.",
-      "Explicit four/five --rust-cohort-size mode can publish --rust-output-bundle CSI through the existing merged directory publisher. Ten installed independent Combine-to-Genotype chains match complete frozen rows; 147 explicit HTSlib queries, 40 guards. Input TBI/CSI choice remains independent; no three-sample compression or new producer admission."
+      "Explicit four/five --rust-cohort-size mode can publish --rust-output-bundle CSI through the existing merged directory publisher. Ten installed independent Combine-to-Genotype chains match complete frozen rows; 147 explicit HTSlib queries, 40 guards. Input TBI/CSI choice remains independent; no three-sample compression or new producer admission.",
+      "Explicit --rust-single-insertion true: two original plain gVCFs, one heterozygous contributor and one isolated nonrepeat-anchor single-base insertion; native merge plus independent Genotype contract validation, plain output only. Two installed order chains from one frozen fixture, complete intermediate/final rows, eight final CSI queries and 28 guards. No other profiles/compression."
     ],
     "missing_parameters_or_semantics": [
       "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, general automatic index creation outside the explicit region or four/five-sample CSI directory bundle and upstream default admission."
@@ -365,7 +366,10 @@
       "scripts/combine_region_bundle_audit.py",
       "docs/COMBINE-COHORT-CSI-BUNDLE.md",
       "docs/combine-cohort-bundle-results.json",
-      "scripts/combine_cohort_bundle_audit.py"
+      "scripts/combine_cohort_bundle_audit.py",
+      "docs/COMBINE-INSERTION.md",
+      "docs/combine-insertion-cli-results.json",
+      "scripts/combine_insertion_cli_audit.py"
     ],
     "rust_extensions": [
       "Opt-in experimental admission only; no general compatibility claim.",
