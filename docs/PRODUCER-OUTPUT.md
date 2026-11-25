@@ -41,3 +41,5 @@ upstream/csi-oracle-venv/bin/python scripts/producer_output_audit.py \
 This uses the compiled test probe for the reusable production function, not a new CLI or caller example. Approved retained artifacts are required; there is no regeneration fallback. The validator checks reference text <=2000 bases and bounded producer text, not full indexed-FASTA identity/M5. Future Caller integration must preserve the actual caller's reference and interval contract and receive its own authorized end-to-end acceptance. Downstream Rust-pair commands' compressed-input restrictions are not changed by this output interface. The stored bytes and CSI do not by themselves prove those consumers accept the new bundle.
 
 No unknown producer, paired input, new variant scenario, multiple-site calling or prior restricted workflow is enabled. Existing upstream license and attribution records remain unchanged.
+
+Follow-up: [installed rust-pair CSI file handoff](RUST-PAIR-CSI-HANDOFF.md) verifies the existing downstream compressed path using freshly published text bundles. It does not run Caller or add a producer CLI.

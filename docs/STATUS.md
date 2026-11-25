@@ -1,3 +1,7 @@
+# Installed Rust-pair CSI file handoff
+
+Existing compressed input already supports explicit CSI with rust-pair. Verified saved producer text -> newly published BGZF/CSI -> installed Combine -> newly written/indexed merged BGZF -> independent Genotype. Six compressed and six equivalent plain chains match complete frozen original rows; 48 downstream CSI queries and 28 guards pass. No algorithm/CLI changes or Caller/BAM execution. See [commands and exact boundaries](RUST-PAIR-CSI-HANDOFF.md).
+
 # Validated Caller producer file interface (CLI unchanged)
 
 Added a saved-text SNP/reference producer validator and reusable atomic BGZF/CSI publisher, preserving every original byte under `sample.g.vcf.gz`. Twelve saved artifacts (four distinct producer contents) pass 36 CSI queries and 24 guards; existing final/merged bundle regression passes. No Caller, BAM or new biological data; this is file-interface acceptance only. See [contract and limits](PRODUCER-OUTPUT.md).
