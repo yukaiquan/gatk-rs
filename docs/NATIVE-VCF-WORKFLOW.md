@@ -1,5 +1,7 @@
 # Native local VCF workflow
 
+Update: [bounded stable coordinate reordering](TRIM-COORDINATE-ORDER.md) closes the crossing-record refusal described historically below. Input/dictionary order and resource bounds remain explicit.
+
 Update: [bounded two-ALT indel trimming](TWO-ALT-INDEL-TRIMMING.md) now supports the measured suffix/prefix/POS transformation. Historical trimming refusal below is superseded within that scope; genotype filtration remains unsupported.
 
 Update: [two-ALT short-indel subsets](TWO-ALT-INDEL-SUBSETS.md) now support the documented default ALT-retaining shape. Trimming and genotype filtration of that shape remain rejected.

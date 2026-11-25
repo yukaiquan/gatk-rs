@@ -1,0 +1,15 @@
+{
+  "latest_binary_complete_vcf": 6,
+  "latest_binary_workflows": 3,
+  "dictionary_budgets": [
+    {
+      "dictionary_contigs": 10000,
+      "exit": 0
+    },
+    {
+      "dictionary_contigs": 10001,
+      "exit": 2
+    }
+  ],
+  "contig_block_limit_rejects": true
+}

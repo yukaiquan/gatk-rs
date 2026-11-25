@@ -1,0 +1,27 @@
+{
+  "baseline_remote": "219fac112aaf3cef857f3a6cf7fe1a50330a1200",
+  "complete_original_vcf": 6,
+  "original_tabix_queries": 12,
+  "complete_native_workflows": 3,
+  "guards": 15,
+  "publisher_races": 3,
+  "record_budget_accept_reject": [
+    100000,
+    100001
+  ],
+  "dictionary_budget_accept_reject": [
+    10000,
+    10001
+  ],
+  "old_trim_vcf": 10,
+  "old_trim_workflows": 6,
+  "old_trim_neighbors_exact": 2,
+  "old_trim_guards": 8,
+  "old_trim_races": 3,
+  "old_snp_combinations": 72,
+  "old_snp_guards": 34,
+  "rust_all_targets_passed": 488,
+  "ignored": 6,
+  "clippy": "pass",
+  "fmt": "pass"
+}

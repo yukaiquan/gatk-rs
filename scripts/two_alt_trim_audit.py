@@ -33,7 +33,7 @@ for mode,source in [('plain',w),('bgzf',wz)]:
   assert table.read_bytes()==(out/'alleles.tsv').read_bytes(),d
   ok('original',['ValidateVariants','-V',out/'selected.vcf.gz','-R',ref]);before={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in out.iterdir()};assert call('rust',args).returncode!=0;assert before=={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in out.iterdir()}
   workflows.append({'case':mode+'-'+profile,'complete_vcf_tsv_exact':True,'existing_preserved':True,'vcf':gzip.decompress(final.read_bytes()).decode(),'tsv':table.read_text()})
-# Neighboring records: equal resulting positions remain valid, reversed order rejects.
+# Neighboring records: equal starts are stable and crossing records now reorder.
 neighbors=[];guards=[]
 for name,firstref,firstalt in [('tie','AC','A,AT'),('reverse','ACGT','A,ACGA')]:
  first=lines[0].split('\t');first[3:5]=[firstref,firstalt];second=lines[0].split('\t');second[1]='2';second[3:5]=['C','G,T'];second[9]='1/2:8,3,9:20:37:60,40,20,30,10,0:PASS';f=O/(name+'.vcf');f.write_text(h+'\t'.join(first)+'\t'.join(second))
@@ -41,11 +41,13 @@ for name,firstref,firstalt in [('tie','AC','A,AT'),('reverse','ACGT','A,ACGA')]:
  if name=='tie':
   out=O/'tie.rust.vcf.gz';ok('rust',['SelectVariants','-V',f,'-O',out,'-sn','A','-sn','C','--remove-unused-alternates','true',*flags]);assert q.returncode==0 and gzip.decompress(out.read_bytes()).decode()==oracle;ok('rust',['IndexFeatureFile','-I',out]);ok('original',['CountVariants','-V',out]);neighbors.append({'case':name,'complete_vcf_exact':True})
  else:
+  out=O/'reverse.rust.vcf.gz';ok('rust',['SelectVariants','-V',f,'-O',out,'-sn','A','-sn','C','--remove-unused-alternates','true',*flags]);assert q.returncode==0 and gzip.decompress(out.read_bytes()).decode()==oracle;ok('rust',['IndexFeatureFile','-I',out]);ok('original',['CountVariants','-V',out])
+  bad=O/'reverse-overlong.vcf';bad.write_text(f.read_text().replace('ACGT','A'*22));f=bad
   for old in [False,True]:
    out=O/('reverse'+str(old)+'.vcf')
    if old:out.write_text('previous')
-   r=call('rust',['SelectVariants','-V',f,'-O',out,'-sn','A','-sn','C','--remove-unused-alternates','true',*flags]);assert r.returncode!=0 and 'out-of-order' in r.stderr and (out.read_text()=='previous' if old else not out.exists());guards.append({'case':'order','existing':old,'exit':r.returncode})
-  out=O/'reverse-result';r=call('rust',['RustVcfWorkflow','-V',f,'-O',out,'--sample','A','--sample','C','--remove-unused-alternates','true']);assert r.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':'order-workflow','exit':r.returncode});neighbors.append({'case':name,'original_exit':q.returncode,'original_output_or_error':oracle,'rust_explicit_refusal':True})
+   r=call('rust',['SelectVariants','-V',f,'-O',out,'-sn','A','-sn','C','--remove-unused-alternates','true',*flags]);assert r.returncode!=0 and 'subset requires' in r.stderr and (out.read_text()=='previous' if old else not out.exists());guards.append({'case':'overlong','existing':old,'exit':r.returncode})
+  out=O/'reverse-result';r=call('rust',['RustVcfWorkflow','-V',f,'-O',out,'--sample','A','--sample','C','--remove-unused-alternates','true']);assert r.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':'overlong-workflow','exit':r.returncode});neighbors.append({'case':name,'original_exit':q.returncode,'original_output_or_error':oracle,'complete_vcf_exact':True})
 for name,r,alt in [('long','A','A'+'C'*21+',T'),('complex','AC','A,TG'),('third-alt','A','AT,C,G'),('symbolic','A','AT,*')]:
  last=lines[-1].split('\t');last[3:5]=[r,alt];f=O/(name+'.vcf');f.write_text(h+''.join(lines[:-1])+'\t'.join(last));out=O/(name+'-result');q=call('rust',['RustVcfWorkflow','-V',f,'-O',out,'--sample','A','--sample','C','--remove-unused-alternates','true']);assert q.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':name,'exit':q.returncode})
 f=O/'bad-ref.vcf';f.write_text(w.read_text().replace('chr1\t499\t.\tAC\tA,AT','chr1\t499\t.\tAG\tA,AT'));out=O/'bad-ref-result';q=call('rust',['RustVcfWorkflow','-V',f,'-O',out,'--sample','A','--sample','C','--remove-unused-alternates','true','--reference',ref]);assert q.returncode!=0 and 'ValidateVariants' in q.stderr and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':'late-reference','exit':q.returncode})

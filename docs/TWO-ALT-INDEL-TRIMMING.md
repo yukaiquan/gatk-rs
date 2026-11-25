@@ -1,5 +1,7 @@
 # Bounded two-ALT indel trimming
 
+Update: [bounded stable coordinate reordering](TRIM-COORDINATE-ORDER.md) closes the crossing-record refusal described historically below. Input/dictionary order and resource bounds remain explicit.
+
 SelectVariants and the existing `RustVcfWorkflow --remove-unused-alternates true` now support trimming within the previously verified two-ALT short-indel shape. The default remains to preserve all ALT and original allele coordinates. This is final-VCF processing, not BAM indel calling or gVCF/joint integration.
 
 ```sh

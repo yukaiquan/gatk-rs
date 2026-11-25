@@ -1,5 +1,7 @@
 # gatk-rust
 
+Trimmed-record reordering: [stable coordinates, Tabix evidence and resource bounds](docs/TRIM-COORDINATE-ORDER.md).
+
 Two-ALT indel trimming: [coordinates, genotype projection and ordering limits](docs/TWO-ALT-INDEL-TRIMMING.md).
 
 Two-ALT short-indel final VCF: [bounded subsets, validation and per-ALT table](docs/TWO-ALT-INDEL-SUBSETS.md).

@@ -846,3 +846,7 @@ Bounded concrete two-ALT records with prefix-anchored short indels and optional 
 ## Two-ALT indel trimming
 
 The existing bounded two-ALT shape now supports used-ALT projection followed by original-equivalent suffix/prefix trimming and POS changes. REF-only preserves span; input-overlap intervals and output indexing are verified. Coordinate-shift-induced descending output explicitly fails rather than sorting. [Scope and evidence](TWO-ALT-INDEL-TRIMMING.md).
+
+## Stable output ordering after trimming
+
+Actual trimming-induced POS changes now use dictionary/POS stable ordering within the existing output budget, capped at 100000 emitted records and 10000 dictionary contigs. Unsorted input, dictionary disagreement and excess resources reject. Complete VCF, original Tabix interval queries and TSV workflows match pinned GATK. [Contract and evidence](TRIM-COORDINATE-ORDER.md).

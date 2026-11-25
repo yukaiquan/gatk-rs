@@ -230,7 +230,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         .map_err(|e| Failure::malformed(e.to_string()))?;
     let mut result = format!("{}\n", first.trim_end_matches(['\r', '\n']));
     let reader = BufReader::new(Cursor::new(first).chain(prepared.reader));
-    let mut last_projected: Option<(String, u64, bool)> = None;
+    let mut any_shift = false;
+    let mut input_contigs = Vec::<String>::new();
+    let mut input_last: Option<(String, u64)> = None;
+    let mut input_disordered = false;
     visit_vcf(reader, None, prepared.plain_counts.as_ref(), |event| {
         match event {
             VcfEvent::Metadata(line) => {
@@ -283,6 +286,25 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 }
             }
             VcfEvent::Record(cols) => {
+                if remove_unused.unwrap_or(false) && subset.is_some() {
+                    let pos = cols[1]
+                        .parse::<u64>()
+                        .map_err(|_| Failure::from("invalid input POS"))?;
+                    if let Some((chrom, previous)) = &input_last {
+                        if chrom == cols[0] {
+                            input_disordered |= pos < *previous;
+                        } else {
+                            input_disordered |= input_contigs.iter().any(|c| c == cols[0]);
+                            if input_contigs.len() == 10_000 {
+                                return Err("trim input exceeds 10000 contig blocks".into());
+                            }
+                            input_contigs.push(cols[0].to_owned());
+                        }
+                    } else {
+                        input_contigs.push(cols[0].to_owned());
+                    }
+                    input_last = Some((cols[0].to_owned(), pos));
+                }
                 let subset_row = subset.as_ref().map(|s| s.record(cols)).transpose()?;
                 let in_region = match &effective_region {
                     Some(region) => interval_match(cols, region, &dictionary)?,
@@ -323,18 +345,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                         if remove_unused.unwrap_or(false) {
                             let output_text =
                                 row.split('\t').nth(1).ok_or("missing projected POS")?;
-                            let output_pos = output_text
-                                .parse::<u64>()
-                                .map_err(|_| Failure::from("invalid projected POS"))?;
-                            let shifted = output_text != cols[1];
-                            if let Some((chrom, pos, previous_shifted)) = &last_projected
-                                && chrom == cols[0]
-                                && output_pos < *pos
-                                && (shifted || *previous_shifted)
-                            {
-                                return Err("allele trimming would produce out-of-order records; unsupported".into());
-                            }
-                            last_projected = Some((cols[0].to_owned(), output_pos, shifted));
+                            any_shift |= output_text != cols[1];
                         }
                         result.push_str(&row);
                     } else {
@@ -356,7 +367,80 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         }
         Ok(())
     })?;
+    if any_shift {
+        result = reorder_projected(&result, &input_contigs, input_disordered)?;
+    }
     crate::vcf_output::publish(&output, &result)
+}
+
+/// Existing output is already <=64 MiB. Bound sort metadata separately and
+/// preserve input order on equal starts; never merge equal-coordinate records.
+fn reorder_projected(
+    text: &str,
+    input_contigs: &[String],
+    input_disordered: bool,
+) -> Result<String, Failure> {
+    if input_disordered {
+        return Err(
+            "trim reordering requires coordinate-sorted input with contiguous contigs".into(),
+        );
+    }
+    let mut dictionary = std::collections::HashMap::new();
+    let mut header = String::new();
+    let mut records = Vec::new();
+    for line in text.lines() {
+        if line.starts_with('#') {
+            if line.starts_with("##contig=") {
+                let mut one = std::collections::HashMap::new();
+                crate::interval::add_contig(line, &mut one)?;
+                let (name, length) = one.into_iter().next().ok_or("missing contig")?;
+                let rank = dictionary.len();
+                if rank == 10_000 {
+                    return Err("trim sorting exceeds 10000 dictionary contigs".into());
+                }
+                if dictionary.insert(name, (rank, length as u64)).is_some() {
+                    return Err("duplicate sorting contig".into());
+                }
+            }
+            header.push_str(line);
+            header.push('\n');
+        } else {
+            if records.len() == 100_000 {
+                return Err("trim reordering exceeds 100000 emitted records".into());
+            }
+            let mut fields = line.split('\t');
+            let chrom = fields.next().ok_or("missing sorting CHROM")?;
+            let pos = fields
+                .next()
+                .ok_or("missing sorting POS")?
+                .parse::<u64>()
+                .map_err(|_| Failure::from("invalid sorting POS"))?;
+            let (rank, length) = dictionary
+                .get(chrom)
+                .ok_or("sorting requires a complete ordered contig dictionary")?;
+            if pos == 0 || pos > *length {
+                return Err("sorting position outside contig".into());
+            }
+            records.push((*rank, pos, line));
+        }
+    }
+    let mut previous = None;
+    for chrom in input_contigs {
+        let rank = dictionary
+            .get(chrom)
+            .ok_or("input contig absent from sorting dictionary")?
+            .0;
+        if previous.is_some_and(|p| rank <= p) {
+            return Err("trim reordering requires input in dictionary contig order".into());
+        }
+        previous = Some(rank);
+    }
+    records.sort_by_key(|(rank, pos, _)| (*rank, *pos));
+    for (_, _, line) in records {
+        header.push_str(line);
+        header.push('\n');
+    }
+    Ok(header)
 }
 
 /// HTSJDK getType(true) skips both symbolic non-reference placeholders.
