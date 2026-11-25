@@ -352,3 +352,5 @@ Diploid Number=G recoding research consulted pinned Apache-2.0 GATK GenotypeInde
 Ploidy 2/4/6 Number=G numerical research also targets the pinned Apache-2.0 GenotypeIndexCalculator API; independent implementation, bounds and numerical-only validation are described in docs/POLY-NUMBER-G.md.
 
 Numerical higher-ploidy subsetting research consults pinned Apache-2.0 AlleleSubsettingUtils and GATKVariantContextUtils; independently authored API probes and deliberately limited compatibility are documented in docs/POLY-SUBSET.md.
+
+Bounded ploidy 4/6 AF numerical research consults pinned Apache-2.0 GATK AlleleFrequencyCalculator and Dirichlet (Broad Institute). Independently authored implementation and in-memory original API comparisons, including explicit prior and limits, are documented in docs/POLY-AF.md. Existing upstream attribution and licensing remain retained.
