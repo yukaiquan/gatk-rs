@@ -8,6 +8,7 @@ use std::{
 
 /// Sample-column budget shared by explicitly streamed selection and table export.
 pub const MAX_SAMPLES: usize = 1024;
+static NEXT_STAGE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 pub struct Stage {
     path: PathBuf,
@@ -26,7 +27,11 @@ impl Stage {
             .parent()
             .filter(|p| !p.as_os_str().is_empty())
             .unwrap_or(Path::new("."));
-        let path = parent.join(format!(".gatk-select-stream-{}.tmp", std::process::id()));
+        let path = parent.join(format!(
+            ".gatk-select-stream-{}-{}.tmp",
+            std::process::id(),
+            NEXT_STAGE.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
         let mut options = fs::OpenOptions::new();
         options.write(true).create_new(true);
         #[cfg(unix)]

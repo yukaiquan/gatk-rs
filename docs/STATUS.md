@@ -1,3 +1,7 @@
+# Single-pass installed SNP / INDEL split — 2026-11-25
+
+SelectVariants now offers an explicit Linux paired split with one measured reference audit and one source VCF visit (previous two invocations: two each). Ten complete-byte original comparisons and 19 guards pass, including optional CSI for header-only INDEL and failure after staged outputs. Existing mode and metadata limits remain. [Command and limits](SELECT-PAIR.md), [evidence](select-pair-results.json).
+
 # Installed four/five-sample Combine CSI chains — 2026-11-25
 
 Existing native four/five single-SNP modes now select the same Combine CSI directory publisher as the region mode. Ten installed independent merge→genotype chains match frozen complete rows; 147 explicit HTSlib queries and 40 guards pass. Input index selection remains independent and three-sample compression stays closed. [Commands and bounds](COMBINE-COHORT-CSI-BUNDLE.md), [evidence](combine-cohort-bundle-results.json).

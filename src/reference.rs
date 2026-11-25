@@ -5,7 +5,7 @@ pub mod fai_access;
 #[path = "reference_session.rs"]
 pub mod session;
 #[cfg(test)]
-thread_local! { static AUDIT_RUNS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
+thread_local! { pub(crate) static AUDIT_RUNS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 use crate::Failure;
 use std::{
     collections::HashSet,

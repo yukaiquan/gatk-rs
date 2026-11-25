@@ -1,0 +1,118 @@
+{
+  "checks": [
+    {
+      "order": "SR",
+      "csi": false,
+      "kind": "SNP",
+      "rows": 1,
+      "decompressed_sha256": "7bd1aea5c1f1f6cc717583ef265a11875bc0b17e50e7f728f9352d0735c5dcc2"
+    },
+    {
+      "order": "SR",
+      "csi": false,
+      "kind": "INDEL",
+      "rows": 0,
+      "decompressed_sha256": "25de74cf57bbd69a625ec59c7ad627484b058c0f1f49f9067c6c2a87e8088a97"
+    },
+    {
+      "order": "SR",
+      "csi": true,
+      "kind": "SNP",
+      "rows": 1,
+      "decompressed_sha256": "7bd1aea5c1f1f6cc717583ef265a11875bc0b17e50e7f728f9352d0735c5dcc2"
+    },
+    {
+      "order": "SR",
+      "csi": true,
+      "kind": "INDEL",
+      "rows": 0,
+      "decompressed_sha256": "25de74cf57bbd69a625ec59c7ad627484b058c0f1f49f9067c6c2a87e8088a97"
+    },
+    {
+      "order": "RS",
+      "csi": false,
+      "kind": "SNP",
+      "rows": 1,
+      "decompressed_sha256": "7bd1aea5c1f1f6cc717583ef265a11875bc0b17e50e7f728f9352d0735c5dcc2"
+    },
+    {
+      "order": "RS",
+      "csi": false,
+      "kind": "INDEL",
+      "rows": 0,
+      "decompressed_sha256": "25de74cf57bbd69a625ec59c7ad627484b058c0f1f49f9067c6c2a87e8088a97"
+    },
+    {
+      "order": "RS",
+      "csi": true,
+      "kind": "SNP",
+      "rows": 1,
+      "decompressed_sha256": "7bd1aea5c1f1f6cc717583ef265a11875bc0b17e50e7f728f9352d0735c5dcc2"
+    },
+    {
+      "order": "RS",
+      "csi": true,
+      "kind": "INDEL",
+      "rows": 0,
+      "decompressed_sha256": "25de74cf57bbd69a625ec59c7ad627484b058c0f1f49f9067c6c2a87e8088a97"
+    },
+    {
+      "case": "indel-positive",
+      "kind": "SNP",
+      "rows": 1,
+      "decompressed_sha256": "7fbcea546ff21d7825d2e558dfa5f89eee66ecb51203d7294b69a5c99a6e5a6a"
+    },
+    {
+      "case": "indel-positive",
+      "kind": "INDEL",
+      "rows": 8,
+      "decompressed_sha256": "3c68156e381714a5bc5aad0b1c7e0b5ecba464ea312fa6e0451aac3ec378a6fd"
+    }
+  ],
+  "guards": [
+    "existing-SR-False",
+    "existing-SR-True",
+    "existing-RS-False",
+    "existing-RS-True",
+    "late-bad",
+    "dictionary",
+    "index-after-output",
+    "unknown",
+    "duplicate",
+    "bad-mode",
+    "existing-file",
+    "existing-link",
+    "ordinary-write-failure",
+    "late-bgzf-corruption",
+    "reference-M5",
+    "bad-CSI",
+    "old-mode-identical-SNP",
+    "old-mode-identical-INDEL",
+    "concurrent-one-winner"
+  ],
+  "input_hashes": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/region-bundle-installed-final/SR-final/final.vcf.gz": "d8c0cf70a27339389961d0046778a4e1a2bf7d25f8c961485eb1a6b2e8c93c9c",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/region-bundle-installed-final/SR-final/final.vcf.gz.csi": "5ff73e52cf8f0cbae7c0c3efb2a21b251184f7813a2d702bb867741c97e2c6e3",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/region-bundle-installed-final/RS-final/final.vcf.gz": "d8c0cf70a27339389961d0046778a4e1a2bf7d25f8c961485eb1a6b2e8c93c9c",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/region-bundle-installed-final/RS-final/final.vcf.gz.csi": "5ff73e52cf8f0cbae7c0c3efb2a21b251184f7813a2d702bb867741c97e2c6e3",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/indel-workflow-verified/plain-whole/original.vcf.gz": "2c9eeb3c1367de260b8f80a8fea92a4b22169b047c8d3d8151f251d222ccbe83",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/indel-workflow-verified/ref.fa": "89f1985975889502f88913af08dc857a22b56e999758bb983f8ee982078316b7"
+  },
+  "binary_sha256": "48d992db38fd74ff5b0244ff3fb20f2b97ffbed81c21985390fef2eb792884b9",
+  "runtime_path": "",
+  "scope": "one source scan; optional indices each read one new output",
+  "scan_test": {
+    "test": "select_variants::split_tests::frozen_pair_counts_actual_scans",
+    "actual_pair": {
+      "reference_audits": 1,
+      "source_visits": 1
+    },
+    "actual_two_ordinary_invocations": {
+      "reference_audits": 2,
+      "source_visits": 2
+    },
+    "result": "passed",
+    "kind": "test-only counters at actual audit and visitor; not throughput measurement"
+  }
+}

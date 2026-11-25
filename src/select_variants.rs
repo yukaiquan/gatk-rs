@@ -8,7 +8,18 @@ use std::{
 const LIMIT: usize = 64 * 1024 * 1024;
 const TYPES: &[&str] = &["SNP", "INDEL", "MNP", "MIXED", "SYMBOLIC", "NO_VARIATION"];
 
+#[cfg(test)]
+thread_local! { static SCANS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 pub fn run(args: &[String]) -> Result<(), Failure> {
+    if args.iter().any(|s| s == "--rust-split-types") {
+        return split_types(args);
+    }
+    run_inner(args, None)
+}
+fn run_inner(
+    args: &[String],
+    mut indel: Option<&mut crate::select_stream::Stage>,
+) -> Result<(), Failure> {
     let (mut input, mut output) = (None, None);
     let mut reference_path = None;
     let (mut include, mut exclude) = (HashSet::new(), HashSet::new());
@@ -275,6 +286,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if stream.is_some() {
         prepared.reader = Box::new(crate::select_stream::Lines::new(prepared.reader));
     }
+    #[cfg(test)]
+    SCANS.with(|c| c.set(c.get() + 1));
     let mut first = String::new();
     prepared
         .reader
@@ -288,6 +301,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut input_disordered = false;
     visit_vcf(reader, None, prepared.plain_counts.as_ref(), |event| {
         let flush = !matches!(event, VcfEvent::Metadata(_));
+        let header = matches!(event, VcfEvent::Header(_));
         match event {
             VcfEvent::Metadata(line) => {
                 if let Some(window) = trim_window.as_mut() {
@@ -401,6 +415,16 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     None => true,
                 };
                 let properties = Properties::from_alleles(cols[3], cols[4])?;
+                if properties.kind == "INDEL"
+                    && let Some(stage) = indel.as_mut()
+                {
+                    let row = cols.join("\t");
+                    if row.len() + 1 > 8 * 1024 * 1024 {
+                        return Err("stream header/record buffer exceeds 8 MiB".into());
+                    }
+                    stage.write(row.as_bytes())?;
+                    stage.write(b"\n")?;
+                }
                 let alleles = if cols[4] == "." {
                     1
                 } else {
@@ -478,6 +502,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 return Err("stream header/record buffer exceeds 8 MiB".into());
             }
             if flush {
+                if header && let Some(other) = indel.as_mut() {
+                    other.write(result.as_bytes())?;
+                }
                 stage.write(result.as_bytes())?;
                 result.clear();
             }
@@ -498,6 +525,99 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     crate::vcf_output::publish(&output, &result)
 }
 
+/// One input visit and one complete reference audit; publish both outputs together.
+fn split_types(args: &[String]) -> Result<(), Failure> {
+    use std::{fs, path::Path};
+    let mut paths = std::collections::HashMap::new();
+    for pair in args.chunks(2) {
+        if pair.len() != 2
+            || !matches!(
+                pair[0].as_str(),
+                "-R" | "-V" | "-O" | "--rust-split-types" | "--rust-output-bundle"
+            )
+            || paths.insert(pair[0].as_str(), pair[1].as_str()).is_some()
+        {
+            return Err(Failure::cli(
+                "split types: -R REF -V INPUT -O NEWDIR --rust-split-types true [--rust-output-bundle CSI] only",
+            ));
+        }
+    }
+    if paths.get("--rust-split-types") != Some(&"true")
+        || paths
+            .get("--rust-output-bundle")
+            .is_some_and(|v| *v != "CSI")
+    {
+        return Err(Failure::cli("invalid split option"));
+    }
+    let reference = *paths
+        .get("-R")
+        .ok_or_else(|| Failure::cli("split requires -R"))?;
+    let input = *paths
+        .get("-V")
+        .ok_or_else(|| Failure::cli("split requires -V"))?;
+    let target = Path::new(
+        *paths
+            .get("-O")
+            .ok_or_else(|| Failure::cli("split requires -O"))?,
+    );
+    match fs::symlink_metadata(target) {
+        Ok(_) => return Err(Failure::from("split destination exists")),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+        Err(e) => return Err(Failure::from(e.to_string())),
+    }
+    let parent = fs::canonicalize(
+        target
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new(".")),
+    )
+    .map_err(|e| Failure::from(e.to_string()))?;
+    let target = parent.join(target.file_name().ok_or("new directory name required")?);
+    let mut directory = crate::vcf_workflow::Stage::new(&parent)?;
+    let snps = directory.path.join("SNP.vcf.gz");
+    let indels = directory.path.join("INDEL.vcf.gz");
+    let mut other = crate::select_stream::Stage::new(&indels)?;
+    let request = [
+        "-R",
+        reference,
+        "-V",
+        input,
+        "-O",
+        snps.to_str().ok_or("UTF-8 output path")?,
+        "-select-type",
+        "SNP",
+        "--rust-stream-output",
+        "true",
+        "-OVI",
+        "false",
+        "--add-output-vcf-command-line",
+        "false",
+    ]
+    .map(str::to_owned);
+    run_inner(&request, Some(&mut other))?;
+    other.finish(Path::new(input), &indels)?;
+    if paths.contains_key("--rust-output-bundle") {
+        for path in [&snps, &indels] {
+            crate::vcf_index::run_quiet(&[
+                "-I".into(),
+                path.to_str().ok_or("UTF-8 path")?.into(),
+                "--rust-index-format".into(),
+                "CSI".into(),
+            ])?;
+            let index = fs::File::open(format!("{}.csi", path.display()))
+                .map_err(|e| Failure::from(e.to_string()))?;
+            crate::vcf_csi::validate(
+                crate::vcf_index_stream::Lines::complete(index)
+                    .with_decoded_limit(64 * 1024 * 1024),
+            )
+            .map_err(|e| Failure::from(e.to_string()))?;
+        }
+    }
+    crate::directory_publish::publish(&directory.path, &target)
+        .map_err(|e| Failure::from(e.to_string()))?;
+    directory.published = true;
+    Ok(())
+}
 /// Existing output is already <=64 MiB. Source starts are sorted and projection
 /// moves right by at most 20 bases. An incoming projected start p proves every
 /// future output is >= p-20, so pending starts strictly below that may be emitted.
@@ -717,4 +837,62 @@ pub(crate) fn order_metadata(header: &mut String) {
         .join("\n")
         + "\n";
     *header = ordered;
+}
+
+#[cfg(test)]
+mod split_tests {
+    use super::*;
+    #[test]
+    #[ignore = "requires explicitly supplied approved frozen fixture paths"]
+    fn frozen_pair_counts_actual_scans() {
+        let reference = std::env::var("GATK_SPLIT_REFERENCE").unwrap();
+        let input = std::env::var("GATK_SPLIT_INPUT").unwrap();
+        let target = std::env::var("GATK_SPLIT_OUTPUT").unwrap();
+        let before = crate::reference::AUDIT_RUNS.with(|n| n.get());
+        let scans = SCANS.with(|n| n.get());
+        run(&[
+            "-R",
+            &reference,
+            "-V",
+            &input,
+            "-O",
+            &target,
+            "--rust-split-types",
+            "true",
+        ]
+        .map(str::to_owned))
+        .unwrap();
+        assert_eq!(crate::reference::AUDIT_RUNS.with(|n| n.get()) - before, 1);
+        assert_eq!(SCANS.with(|n| n.get()) - scans, 1);
+        println!("actual reference audits=1; actual VCF visits=1");
+        let baseline_audits = crate::reference::AUDIT_RUNS.with(|n| n.get());
+        let baseline_scans = SCANS.with(|n| n.get());
+        for kind in ["SNP", "INDEL"] {
+            let output = format!("{target}/baseline-{kind}.vcf.gz");
+            run(&[
+                "-R",
+                &reference,
+                "-V",
+                &input,
+                "-O",
+                &output,
+                "-select-type",
+                kind,
+                "--rust-stream-output",
+                "true",
+                "-OVI",
+                "false",
+                "--add-output-vcf-command-line",
+                "false",
+            ]
+            .map(str::to_owned))
+            .unwrap();
+        }
+        assert_eq!(
+            crate::reference::AUDIT_RUNS.with(|n| n.get()) - baseline_audits,
+            2
+        );
+        assert_eq!(SCANS.with(|n| n.get()) - baseline_scans, 2);
+        println!("two old invocations: actual reference audits=2; actual VCF visits=2");
+    }
 }

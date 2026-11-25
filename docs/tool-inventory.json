@@ -3770,7 +3770,8 @@
       "source": "src/select_variants.rs",
       "verified_capabilities": [
         "Documented site predicates and proper sample subsets; GT/AD/DP/FT/GQ/PL/count projection for bounded one/two ALT SNP and short-indel shapes; FT/no-call/unused-ALT combinations and stable coordinate window; -L/-XL literals/BED/interval_list.",
-        "Optional -R/--reference for whole-file site selection validates local FASTA/FAI/dictionary and writes canonical count/reference metadata. Installed actual CSI final output splits SNP/INDEL; 12 complete-text matches including valid header-only INDEL, two unchanged-default row comparisons and 16 guards. No -R sample-subset/interval combinations or URI-escaping paths."
+        "Optional -R/--reference for whole-file site selection validates local FASTA/FAI/dictionary and writes canonical count/reference metadata. Installed actual CSI final output splits SNP/INDEL; 12 complete-text matches including valid header-only INDEL, two unchanged-default row comparisons and 16 guards. No -R sample-subset/interval combinations or URI-escaping paths.",
+        "Explicit paired SNP/INDEL split: one actual complete reference audit and one VCF visit; ten full-byte original comparisons, header-only INDEL CSI, 19 guards. Whole-file selection only; existing raw metadata differences retained."
       ],
       "missing_parameters_or_semantics": [
         "General JEXL selection, arbitrary annotation rewriting; interval padding/intersection, unrestricted allele/schema transformations."
@@ -3791,10 +3792,14 @@
         "docs/CSI-WORKFLOW.md",
         "docs/CSI-DOWNSTREAM-SELECT.md",
         "docs/csi-downstream-select-results.json",
-        "scripts/csi_downstream_select_audit.py"
+        "scripts/csi_downstream_select_audit.py",
+        "docs/SELECT-PAIR.md",
+        "docs/select-pair-results.json",
+        "scripts/select_pair_audit.py"
       ],
       "rust_extensions": [
-        "--rust-stream-output true: bounded Linux plain/BGZF output, CSI-only full scans; explicit budgets and no-overwrite."
+        "--rust-stream-output true: bounded Linux plain/BGZF output, CSI-only full scans; explicit budgets and no-overwrite.",
+        "--rust-split-types true -R REF -V INPUT -O NEWDIR [--rust-output-bundle CSI]: two BGZF files with optional CSI, private-stage atomic Linux directory publication."
       ]
     },
     "experimental_examples": []

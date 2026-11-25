@@ -60,7 +60,7 @@
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
     "src/lib.rs": "fd998f48ac87ae428be4dc43797af7b4214f17606c086d1372f88f920b124c0e",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "8e73fece1573d846646d087def27c38a11e46310471101c6f31ed848a77eef2b",
+    "src/main.rs": "20de08eee1096750e2bf64ef725bf6243deb2b60ce2758e672ea1d07c9809aff",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -72,16 +72,16 @@
     "src/read_clipping.rs": "ed986c99444caf25704dfb08ab9566b87f2a943be6ac428fd8d5a681b9dd0137",
     "src/read_filters.rs": "bf4fc01630272dd3dfc332936af1154b67e6300bf39ab6fbe71819540b1711dc",
     "src/read_threading.rs": "6286d28d4c25084e4555172b5b0c94ae6da3832e5bb6fe81719bbfd11b9beee7",
-    "src/reference.rs": "4aed3ef7e8c9e2dd176109d6e2ab5483a7648aa143690aebb1ef5ab4d1bcb6a4",
+    "src/reference.rs": "aff09bc46100bcf28c02edaf8e3d77d8b5d3c74dc9eb20b2d7f6e7a3e43f0a5d",
     "src/reference_confidence.rs": "4c9478b40a4fa9b6697159ac90e7248c0e64676c4368e4e956fbff76ee5a94db",
     "src/reference_confidence_bam.rs": "f7593281fa92ccaf423e52bff80c9ec8b3ae964f49a481f63007d497899a3557",
     "src/reference_session.rs": "ab5ee4c2468829e789ffe22b5fac0ae4d2fee1386d53f2a8ce33e2b343ee2758",
     "src/region_calls.rs": "9276f51ffb292594e24073c5630c089cedb4b87c5b2577cfaf8205943172186e",
     "src/sam_sample.rs": "70442eade30fb82bc268fa174d9c73f513377b14676769b6c3b6a06f8f266c82",
     "src/sample_map.rs": "a8aeb3539ed0de7cc6ba1612eefd3bf1d2b674ae51dc55d57fe8e3807f4f598d",
-    "src/select_stream.rs": "532453bc4a73a207ec6157cab6da97ccad5ad1952a87554831516ac97b6f7ec6",
+    "src/select_stream.rs": "0d91ef0d9169c7972b7e23541e2651cff028fca36d6fa0cbb41b8c878c4086d8",
     "src/select_subset.rs": "1ad03bc02d32c216ea549193a5239ad4f3d0b595ca5f95c8124292abe1fa3428",
-    "src/select_variants.rs": "aa996f9c5d07bf8d082e279b7c2a7846ee706ad09fa7c789d28d21cbd280b157",
+    "src/select_variants.rs": "c1e6bf6216ea806422076a45e258b0d47ac172a9eb854351dd130a18e8e8dd7a",
     "src/tabix.rs": "9f348fc74b155ef65f40e49cb52488139f2032641fc7079d1143e95351292259",
     "src/table.rs": "8657e4f443c35bbea0ddbb573cbf6bddf533e2874c580a32fff5e932216e17d1",
     "src/tribble.rs": "e124703a3ca26a6c50faed5e466278ea6faae4779dd86266d242a848d8c47592",
@@ -96,7 +96,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "f1aafc2db19c5de03f4b187a06fd3496d0f6a9ffffce1063296539fa7a8384ce"
   },
-  "profiles_sha256": "72cad85c0b4c05723b2ca0215c8c83b6b09d4a76e45565d7345510681f2d0a51",
+  "profiles_sha256": "45b9378ab79534d93447e42169d6215e9545bcc7a6a1dbb08b2d02f4d289d4dc",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -3869,7 +3869,8 @@
         "source": "src/select_variants.rs",
         "verified_capabilities": [
           "Documented site predicates and proper sample subsets; GT/AD/DP/FT/GQ/PL/count projection for bounded one/two ALT SNP and short-indel shapes; FT/no-call/unused-ALT combinations and stable coordinate window; -L/-XL literals/BED/interval_list.",
-          "Optional -R/--reference for whole-file site selection validates local FASTA/FAI/dictionary and writes canonical count/reference metadata. Installed actual CSI final output splits SNP/INDEL; 12 complete-text matches including valid header-only INDEL, two unchanged-default row comparisons and 16 guards. No -R sample-subset/interval combinations or URI-escaping paths."
+          "Optional -R/--reference for whole-file site selection validates local FASTA/FAI/dictionary and writes canonical count/reference metadata. Installed actual CSI final output splits SNP/INDEL; 12 complete-text matches including valid header-only INDEL, two unchanged-default row comparisons and 16 guards. No -R sample-subset/interval combinations or URI-escaping paths.",
+          "Explicit paired SNP/INDEL split: one actual complete reference audit and one VCF visit; ten full-byte original comparisons, header-only INDEL CSI, 19 guards. Whole-file selection only; existing raw metadata differences retained."
         ],
         "missing_parameters_or_semantics": [
           "General JEXL selection, arbitrary annotation rewriting; interval padding/intersection, unrestricted allele/schema transformations."
@@ -3890,10 +3891,14 @@
           "docs/CSI-WORKFLOW.md",
           "docs/CSI-DOWNSTREAM-SELECT.md",
           "docs/csi-downstream-select-results.json",
-          "scripts/csi_downstream_select_audit.py"
+          "scripts/csi_downstream_select_audit.py",
+          "docs/SELECT-PAIR.md",
+          "docs/select-pair-results.json",
+          "scripts/select_pair_audit.py"
         ],
         "rust_extensions": [
-          "--rust-stream-output true: bounded Linux plain/BGZF output, CSI-only full scans; explicit budgets and no-overwrite."
+          "--rust-stream-output true: bounded Linux plain/BGZF output, CSI-only full scans; explicit budgets and no-overwrite.",
+          "--rust-split-types true -R REF -V INPUT -O NEWDIR [--rust-output-bundle CSI]: two BGZF files with optional CSI, private-stage atomic Linux directory publication."
         ]
       },
       "experimental_examples": []
