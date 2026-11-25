@@ -87,7 +87,27 @@ pub fn validate_insertion(reference: &str, text: &str, producer: Producer) -> Re
     }
     validate_plain(reference, text, producer, 2, Shape::Insertion)
 }
-/// Separate two-contributor insertion contract; never widens installed single-contributor modes.
+/// Select a disjoint variant FORMAT contract before validation; never retry on error.
+#[allow(dead_code)]
+pub fn validate_insertion_profile(
+    reference: &str,
+    text: &str,
+    producer: Producer,
+) -> Result<Validated> {
+    let mut events = text
+        .lines()
+        .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"));
+    let event = events.next().ok_or("insertion event required")?;
+    if events.next().is_some() {
+        return Err("one insertion event required".into());
+    }
+    match event.split('\t').nth(8) {
+        Some("GT:AD:DP:GQ:MIN_DP:PL:SB") => validate_insertion(reference, text, producer),
+        Some("GT:AD:DP:GQ:PL:SB") => validate_dual_insertion(reference, text, producer),
+        _ => Err("unsupported insertion contributor FORMAT".into()),
+    }
+}
+/// Separate exact-two-contributor contract; the exact-one validator remains unchanged.
 #[allow(dead_code)]
 pub fn validate_dual_insertion(
     reference: &str,

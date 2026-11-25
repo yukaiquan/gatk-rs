@@ -1,3 +1,5 @@
+> Current extension: the same explicit flag also accepts the separately validated two-contributor insertion contract. See [current one/two-contributor selection and installed evidence](DUAL-INSERTION-CLI.md). The single-contributor evidence below remains historical and applicable to that branch.
+
 # Explicit single-base insertion GenotypeGVCFs (experimental)
 
 ```sh

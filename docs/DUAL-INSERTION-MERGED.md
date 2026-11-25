@@ -31,3 +31,5 @@ The audit requires retained approved files; it never regenerates them. Runtime P
 ## Boundaries
 
 Public Combine/Genotype single-contributor options remain unchanged and reject this dual input. Only the existing developer reader gains explicit dual-insertion modes. The strict small-reference, two-sample, one nonrepeat-anchor single-base insertion, complete schema/coverage, DP <=200 and confidence checks remain. Longer insertions, dual-contributor deletion, alternate interior evidence, more samples/sites, unknown annotations and general gVCF support are not established. Broader asymmetric-depth/strand and confidence evidence remains necessary before public expansion. Existing GATK/HTSJDK source attribution and licenses are unchanged.
+
+Later installed integration: [DUAL-INSERTION-CLI.md](DUAL-INSERTION-CLI.md) exposes this validated branch through the existing insertion flag, without changing the narrow internal modes above.

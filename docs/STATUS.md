@@ -1,3 +1,7 @@
+# Installed one/two-contributor insertion contract
+
+The existing explicit insertion flag now selects strict disjoint merged FORMAT contracts without fallback. Two installed dual-contributor order chains match complete original intermediate/final rows, eight CSI queries and 45 checks; old single insertion/deletion/SNP regressions pass. See [installed acceptance](DUAL-INSERTION-CLI.md). Default SNP and all other profiles remain unchanged.
+
 # Independent dual-contributor insertion evidence
 
 The saved, hash-verified native two-contributor insertion now passes a separate internal merged-reader contract without MIN_DP at the variant. Five complete final-row comparisons (one fixture, two orders, original/native merged sources plus hash-locked original) and 27 guards pass; installed single-contributor modes remain unchanged. See [contract and evidence](DUAL-INSERTION-MERGED.md). No BAM, Caller or new original runs.
