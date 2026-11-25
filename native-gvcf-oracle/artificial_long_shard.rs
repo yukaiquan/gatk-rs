@@ -169,23 +169,40 @@ fn expanded(r: &Record) -> Vec<u32> {
 /// One request = one isolated SNP, not multi-site traversal or a public mode.
 /// Both complete unpublished strings are returned only after the session postcheck.
 pub fn run(session: &mut Session, target: usize, a: &str, b: &str) -> Result<(String, String)> {
-    session.request(|view| compute(view, target, a, b))
+    session.request(|view| compute(view, target, a, b, false))
 }
-fn compute(view: &mut View<'_>, target: usize, a: &str, b: &str) -> Result<(String, String)> {
-    let contigs = view.contigs();
-    if contigs.len() != 2
-        || target >= 2
-        || contigs.iter().any(|(name, n)| {
-            *n < 20000
-                || *n > 50000
-                || name.len() > 100
-                || !name
+/// Separate internal high-coordinate experiment; never changes public CLI admission.
+pub fn run_high(session: &mut Session, a: &str, b: &str) -> Result<(String, String)> {
+    session.request(|view| compute(view, 0, a, b, true))
+}
+fn reference_contract(contigs: &[(&str, u64)], target: usize, high: bool) -> bool {
+    let shape = if high {
+        contigs.len() == 1
+            && target == 0
+            && contigs[0].1 > (1 << 29)
+            && contigs[0].1 <= (1 << 29) + 4096
+    } else {
+        contigs.len() == 2 && target < 2 && contigs.iter().all(|(_, n)| (20000..=50000).contains(n))
+    };
+    shape
+        && contigs.iter().all(|(name, _)| {
+            !name.is_empty()
+                && name.len() <= 100
+                && name
                     .bytes()
                     .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
         })
-        || !view.all_acgt()
-    {
-        return Err("artificial two-contig 20–50kb contract".into());
+}
+fn compute(
+    view: &mut View<'_>,
+    target: usize,
+    a: &str,
+    b: &str,
+    high: bool,
+) -> Result<(String, String)> {
+    let contigs = view.contigs();
+    if !reference_contract(&contigs, target, high) || !view.all_acgt() {
+        return Err("artificial reference contract".into());
     }
     let (name, length) = (contigs[target].0.to_owned(), contigs[target].1);
     let mut tracks = [parse(a, view, target)?, parse(b, view, target)?];
@@ -203,6 +220,9 @@ fn compute(view: &mut View<'_>, target: usize, a: &str, b: &str) -> Result<(Stri
     }
     let site = sites[0];
     let pos = site.start;
+    if high && pos <= (1 << 29) {
+        return Err("high-coordinate site required".into());
+    }
     let alt = site.alt.unwrap();
     for t in &tracks {
         if !((t.records.len() == 3 && t.records[1].alt.is_some())
@@ -428,20 +448,18 @@ pub fn genotype_merged(
     text: &str,
     source: MergedSource,
 ) -> Result<String> {
+    genotype_merged_contract(session, target, text, source, false)
+}
+fn genotype_merged_contract(
+    session: &mut Session,
+    target: usize,
+    text: &str,
+    source: MergedSource,
+    high: bool,
+) -> Result<String> {
     session.request(|view| {
         let contigs = view.contigs();
-        if contigs.len() != 2
-            || target >= 2
-            || contigs.iter().any(|(n, l)| {
-                *l < 20000
-                    || *l > 50000
-                    || n.len() > 100
-                    || !n
-                        .bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
-            })
-            || !view.all_acgt()
-        {
+        if !reference_contract(&contigs, target, high) || !view.all_acgt() {
             return Err("artificial reference contract".into());
         }
         let (name, length) = (contigs[target].0.to_owned(), contigs[target].1);
@@ -660,6 +678,9 @@ pub fn genotype_merged(
                 return Err("block/site evidence mismatch".into());
             }
         }
+        if high && position <= (1 << 29) {
+            return Err("high-coordinate site required".into());
+        }
         render_site(
             view,
             target,
@@ -686,4 +707,15 @@ pub fn genotype_file(
 ) -> Result<String> {
     let text = gatk_rust::diagnostic_gvcf_input::read(path, csi)?;
     genotype_merged(session, target, &text, source)
+}
+
+/// Independent high-coordinate file experiment, not the default small contract.
+pub fn genotype_high_file(
+    session: &mut Session,
+    path: &std::path::Path,
+    source: MergedSource,
+    csi: bool,
+) -> Result<String> {
+    let text = gatk_rust::diagnostic_gvcf_input::read(path, csi)?;
+    genotype_merged_contract(session, 0, &text, source, true)
 }

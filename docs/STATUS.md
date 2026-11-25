@@ -1,3 +1,7 @@
+# Actual high-coordinate artificial CSI chain — 2026-11-25
+
+At SNP 536871169 on a fully written 536871424-base reference, both Rust merges and four independent final rows match fresh original GATK runs. Eight explicit HTSlib CSI queries and four rejection/publication guards pass. [Scope, resources and reproduction](ARTIFICIAL-HIGH-COORDINATE.md), [evidence](artificial-high-coordinate-results.json). Separate internal artificial contract only; public CLI limits unchanged.
+
 # Independent artificial merged-file genotyping — 2026-11-25
 
 Actual original and Rust merged files now feed independent Rust inference, with no retained Combine state. Sixteen complete final-row comparisons, 16 explicit CSI queries and 23 guards pass. [Scope and reproduction](ARTIFICIAL-MERGED-LONG.md), [evidence](artificial-merged-long-results.json). Internal artificial single-SNP contract only; default CLI and production limits unchanged.

@@ -27,3 +27,5 @@ upstream/csi-oracle-venv/bin/python scripts/artificial_merged_long_audit.py \
 ```
 
 The harness builds an isolated driver with offline Cargo. Its generated `driver REF TARGET SOURCE CSI MERGED NEW.vcf` accepts target 0/1, source original/rust and explicit CSI true/false. All output directories must be new. Existing CLI defaults, sample/site limits, licenses and upstream attribution remain unchanged. No other repository or previously refused flow is modified.
+
+Follow-up: a separate [actual >2^29 coordinate experiment](ARTIFICIAL-HIGH-COORDINATE.md) now supplies bounded high-coordinate evidence without widening this original contract.
