@@ -8,6 +8,36 @@ use std::{
 };
 const LIMIT: usize = 64 * 1024 * 1024;
 const MAX_RECORDS: usize = 1_000_000;
+const CSI_SOURCE_BYTES: u64 = 16 * 1024 * 1024 * 1024;
+const CSI_DECODED_BYTES: u64 = 64 * 1024 * 1024 * 1024;
+struct CsiBudget {
+    bytes: usize,
+    bins: usize,
+    chunks: usize,
+}
+impl CsiBudget {
+    fn new() -> Self {
+        Self {
+            bytes: 56,
+            bins: 0,
+            chunks: 0,
+        }
+    }
+    fn charge(&mut self, bytes: usize, bins: usize, chunks: usize) -> Result<(), Failure> {
+        if bytes > LIMIT - self.bytes
+            || bins > 1_000_000 - self.bins
+            || chunks > 2_000_000 - self.chunks
+        {
+            return Err(
+                "CSI structure budget exceeded (64 MiB / 1000000 bins / 2000000 chunks)".into(),
+            );
+        }
+        self.bytes += bytes;
+        self.bins += bins;
+        self.chunks += chunks;
+        Ok(())
+    }
+}
 #[derive(Default)]
 struct Reference {
     name: String,
@@ -38,6 +68,12 @@ fn csi_bin(start: u32, end: u32) -> u32 {
 fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
     let offsets = std::rc::Rc::new(std::cell::Cell::new((0, 0)));
     let reader = crate::vcf_index_stream::Lines::new(source, offsets.clone());
+    let reader = if csi {
+        reader.with_decoded_limit(CSI_DECODED_BYTES)
+    } else {
+        reader
+    };
+    let mut budget = CsiBudget::new();
     let mut records = 0usize;
     let mut references: Vec<Reference> = Vec::new();
     let mut seen = HashSet::new();
@@ -45,7 +81,7 @@ fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
     visit_vcf(reader, None, None, |event| {
         if let VcfEvent::Record(cols) = event {
             records += 1;
-            if records > MAX_RECORDS {
+            if !csi && records > MAX_RECORDS {
                 return Err("at most one million records can be indexed".into());
             }
             let name = cols[0];
@@ -61,6 +97,9 @@ fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
                 names_bytes += name.len() + 1;
                 if seen.len() > 100_000 || names_bytes > 8 * 1024 * 1024 {
                     return Err(Failure::from("index reference-name budget exceeded"));
+                }
+                if csi {
+                    budget.charge(4 + name.len() + 1, 0, 0)?;
                 }
                 references.push(Reference {
                     name: name.to_owned(),
@@ -104,17 +143,21 @@ fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
             }
             let reference = references.last_mut().expect("current reference");
             reference.first_offset.get_or_insert(begin);
-            let chunks = reference
-                .bins
-                .entry(if csi {
-                    csi_bin(start, end)
-                } else {
-                    bin(start, end)
-                })
-                .or_default();
+            let key = if csi {
+                csi_bin(start, end)
+            } else {
+                bin(start, end)
+            };
+            if csi && !reference.bins.contains_key(&key) {
+                budget.charge(16, 1, 0)?;
+            }
+            let chunks = reference.bins.entry(key).or_default();
             if let Some(last) = chunks.last_mut().filter(|last| last.1 == begin) {
                 last.1 = finish;
             } else {
+                if csi {
+                    budget.charge(16, 0, 1)?;
+                }
                 chunks.push((begin, finish));
             }
             if csi {
@@ -177,6 +220,7 @@ fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
             }
         }
         bytes.extend(0u64.to_le_bytes());
+        debug_assert_eq!(bytes.len(), budget.bytes);
         return Ok(bytes);
     }
     let mut bytes = b"TBI\x01".to_vec();
@@ -334,7 +378,11 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
     if fs::symlink_metadata(&output).is_ok() {
         return Err("index destination already exists".into());
     }
-    let snapshot = crate::vcf_index_stream::Snapshot::new(&input, &output)?;
+    let snapshot = if csi {
+        crate::vcf_index_stream::Snapshot::new_limited(&input, &output, CSI_SOURCE_BYTES)?
+    } else {
+        crate::vcf_index_stream::Snapshot::new(&input, &output)?
+    };
     let index = build(
         File::open(&snapshot.path).map_err(|e| Failure::from(e.to_string()))?,
         csi,
@@ -377,6 +425,16 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn csi_budget_charges_structure_not_records() {
+        let mut b = CsiBudget::new();
+        b.charge(LIMIT - 56, 1_000_000, 2_000_000).unwrap();
+        assert!(b.charge(0, 0, 0).is_ok());
+        assert!(b.charge(1, 0, 0).is_err());
+        assert!(b.charge(0, 1, 0).is_err());
+        assert!(b.charge(0, 0, 1).is_err());
+        assert_eq!(b.bytes, LIMIT);
+    }
     #[test]
     fn same_size_growth_and_truncation_source_changes_are_rejected() {
         let path =

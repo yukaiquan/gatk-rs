@@ -20,7 +20,7 @@ The CSI reader accepts BGZF-compressed VCF CSI with min_shift 14 and depth 0–8
 
 These readers always scan the source. They do not seek using CSI, compare virtual offsets to source bytes, require source/index dictionary identity or certify freshness. A deliberately stale but structurally valid CSI is accepted and the source data determine output; this is tested and disclosed. The generated output CSI is built from the staged output and retains the earlier exact disk-backed source recheck before publication.
 
-The shared parser still limits POS/END to signed 32-bit positive coordinates (maximum 2,147,483,647). The native index builder retains a 1,000,000-record limit, so exceeding it fails the workflow before publication. Line/header, sample width, field expansion and allele limits remain those of each stage. Arbitrarily large CSI geometry does not expand those contracts.
+The shared parser still limits POS/END to signed 32-bit positive coordinates (maximum 2,147,483,647). The explicit CSI builder now uses [structure and input-byte budgets](CSI-CAPACITY.md) instead of a fixed record count; default TBI retains its 1,000,000-record limit. Line/header, sample width, field expansion and allele limits remain those of each stage. Arbitrarily large CSI geometry does not expand those contracts.
 
 ## Verification
 

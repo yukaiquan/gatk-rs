@@ -1,0 +1,99 @@
+{
+  "accepted_records": 1000005,
+  "structure": {
+    "bytes": 2144,
+    "bins": 65,
+    "chunks": 65
+  },
+  "measurements": {
+    "exit": 0,
+    "seconds": 3.7224401259954902,
+    "max_rss_kib": 9216,
+    "stderr": ""
+  },
+  "queries": [
+    {
+      "range": [
+        536870909,
+        536870913
+      ],
+      "hits": 3,
+      "sha256": "93c4a6d73a0cdbeb09dd8b4c0c2c7398683d9944e2e55546d0682ac9262299b4"
+    },
+    {
+      "range": [
+        800499995,
+        800500005
+      ],
+      "hits": 10,
+      "sha256": "d452e4fc34bd07d5963416d250110e636f450e5e0c60aadf1a4f2b8ca7bc6267"
+    },
+    {
+      "range": [
+        1073741823,
+        1073741825
+      ],
+      "hits": 1,
+      "sha256": "e0cbe5023669fde7241dc5599b5cb57bf5275fb27db0cbf1cb98ddf878fa1078"
+    },
+    {
+      "range": [
+        1499999999,
+        1500000002
+      ],
+      "hits": 3,
+      "sha256": "0e61c5f673e93352b08ca356ffe454a0e4ccc2ab70155c19d8794cad599d05f6"
+    },
+    {
+      "range": [
+        900000000,
+        900000010
+      ],
+      "hits": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "range": [
+        0,
+        1600000000
+      ],
+      "hits": 1000005,
+      "sha256": "65beac31e638eefb460534c668a3ef0cbdd3e44ba2c6df453c3311e63c825d59"
+    }
+  ],
+  "exact_chunk_boundary": {
+    "records": 2000000,
+    "structure": {
+      "bytes": 32000096,
+      "bins": 2,
+      "chunks": 2000000
+    },
+    "measurements": {
+      "exit": 0,
+      "seconds": 9.80746245100454,
+      "max_rss_kib": 50820,
+      "stderr": ""
+    },
+    "full_hits_sha256": "d3b723b0e4bb809b389d0ca58680367e09b60977452be85b5b36f93ff02839d1"
+  },
+  "fragmented_records": 2000001,
+  "fragmented_rejection": {
+    "exit": 2,
+    "seconds": 7.168838683996,
+    "max_rss_kib": 35452,
+    "stderr": "ERROR: CSI structure budget exceeded (64 MiB / 1000000 bins / 2000000 chunks)\n"
+  },
+  "default_TBI_rejection": {
+    "exit": 2,
+    "seconds": 3.201488670994877,
+    "max_rss_kib": 9216,
+    "stderr": "ERROR: at most one million records can be indexed\n"
+  },
+  "late_error": {
+    "exit": 3,
+    "seconds": 3.628979089000495,
+    "max_rss_kib": 9216,
+    "stderr": "ERROR: line 1000009: invalid positive VCF position\n"
+  },
+  "no_temporaries": true
+}

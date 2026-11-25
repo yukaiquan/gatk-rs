@@ -1,0 +1,29 @@
+[
+  {
+    "exit": 0,
+    "seconds": 3.9083455509971827,
+    "max_rss_kib": 9216,
+    "stderr": "",
+    "records": 999999,
+    "compressed_source_bytes": 2497782,
+    "decoded_index_bytes": 2080
+  },
+  {
+    "exit": 0,
+    "seconds": 3.6817510569962906,
+    "max_rss_kib": 9216,
+    "stderr": "",
+    "records": 1000000,
+    "compressed_source_bytes": 2497784,
+    "decoded_index_bytes": 2080
+  },
+  {
+    "exit": 0,
+    "seconds": 3.573526120999304,
+    "max_rss_kib": 9216,
+    "stderr": "",
+    "records": 1000001,
+    "compressed_source_bytes": 2497787,
+    "decoded_index_bytes": 2080
+  }
+]

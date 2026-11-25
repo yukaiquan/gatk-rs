@@ -1,5 +1,7 @@
 # Explicit native VCF CSI generation (Linux)
 
+Capacity update: [CSI structure and input-byte budgets](CSI-CAPACITY.md) supersede the earlier million-record CSI gate below. TBI remains unchanged.
+
 Update: [CSI streaming workflow](CSI-WORKFLOW.md) now enables explicit full-scan CSI input and workflow CSI output. Earlier no-input/no-workflow statements below describe the standalone-generation milestone; native random queries remain unsupported.
 
 `IndexFeatureFile --rust-index-format CSI` now generates a BGZF-compressed VCF CSI sidecar using native Rust. This is an **explicit Rust extension**, not a claim that GATK 4.7.0.0 reads CSI-only VCFs. Default indexing remains TBI and requires no new option.

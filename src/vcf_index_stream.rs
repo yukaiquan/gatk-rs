@@ -12,6 +12,9 @@ pub struct Snapshot {
 }
 impl Snapshot {
     pub fn new(input: &Path, output: &Path) -> Result<Self, Failure> {
+        Self::new_limited(input, output, u64::MAX)
+    }
+    pub fn new_limited(input: &Path, output: &Path, limit: u64) -> Result<Self, Failure> {
         if !cfg!(target_os = "linux") {
             return Err("streaming index publication requires Linux".into());
         }
@@ -33,12 +36,17 @@ impl Snapshot {
         let snapshot = Self { path };
         let mut source = File::open(input).map_err(|e| Failure::from(e.to_string()))?;
         let mut block = [0; 65536];
+        let mut copied = 0u64;
         loop {
             let n = source
                 .read(&mut block)
                 .map_err(|e| Failure::from(e.to_string()))?;
             if n == 0 {
                 break;
+            }
+            copied = copied.checked_add(n as u64).ok_or("source size overflow")?;
+            if copied > limit {
+                return Err("CSI compressed source exceeds 16 GiB budget".into());
             }
             dest.write_all(&block[..n])
                 .map_err(|e| Failure::from(e.to_string()))?;
@@ -65,6 +73,8 @@ pub struct Lines {
     done: bool,
     line: Vec<u8>,
     consumed: usize,
+    decoded_bytes: u64,
+    decoded_limit: u64,
     offsets: Rc<Cell<(u64, u64)>>,
 }
 impl Lines {
@@ -80,8 +90,14 @@ impl Lines {
             done: false,
             line: Vec::new(),
             consumed: 0,
+            decoded_bytes: 0,
+            decoded_limit: u64::MAX,
             offsets,
         }
+    }
+    pub fn with_decoded_limit(mut self, limit: u64) -> Self {
+        self.decoded_limit = limit;
+        self
     }
     /// Complete streamed VCF inputs must end in a validated empty BGZF member.
     pub fn complete(source: File) -> Self {
@@ -154,6 +170,13 @@ impl Lines {
             if self.line.len() + n > 1024 * 1024 {
                 return Err(io::Error::other("index input line exceeds 1 MiB"));
             }
+            self.decoded_bytes = self
+                .decoded_bytes
+                .checked_add(n as u64)
+                .ok_or_else(|| io::Error::other("decoded size overflow"))?;
+            if self.decoded_bytes > self.decoded_limit {
+                return Err(io::Error::other("CSI decoded source exceeds 64 GiB budget"));
+            }
             self.line.extend_from_slice(&remaining[..n]);
             self.at += n;
             end = self.position();
@@ -185,5 +208,31 @@ impl BufRead for Lines {
     }
     fn consume(&mut self, n: usize) {
         self.consumed += n;
+    }
+}
+
+#[cfg(test)]
+mod budget_tests {
+    use super::*;
+    #[test]
+    fn source_and_decode_budgets_fail_without_leaking_snapshot() {
+        let root =
+            std::env::temp_dir().join(format!("gatk-csi-byte-budget-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let source = root.join("s.vcf.gz");
+        let mut f = File::create(&source).unwrap();
+        crate::bgzf_output::write(&mut f, b"abcdef\n").unwrap();
+        drop(f);
+        assert!(Snapshot::new_limited(&source, &root.join("s.csi"), 1).is_err());
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
+        let offsets = Rc::new(Cell::new((0, 0)));
+        let mut reader = Lines::new(File::open(&source).unwrap(), offsets).with_decoded_limit(6);
+        assert!(reader.read_to_end(&mut Vec::new()).is_err());
+        let mut reader = Lines::new(File::open(&source).unwrap(), Rc::new(Cell::new((0, 0))))
+            .with_decoded_limit(7);
+        let mut bytes = Vec::new();
+        reader.read_to_end(&mut bytes).unwrap();
+        assert_eq!(bytes, b"abcdef\n");
+        fs::remove_dir_all(root).unwrap();
     }
 }

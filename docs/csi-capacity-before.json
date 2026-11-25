@@ -1,0 +1,28 @@
+[
+  {
+    "exit": 0,
+    "seconds": 3.426434442997561,
+    "max_rss_kib": 9216,
+    "stderr": "",
+    "records": 999999,
+    "compressed_source_bytes": 2497782,
+    "decoded_index_bytes": 2080
+  },
+  {
+    "exit": 0,
+    "seconds": 3.462793878999946,
+    "max_rss_kib": 9216,
+    "stderr": "",
+    "records": 1000000,
+    "compressed_source_bytes": 2497784,
+    "decoded_index_bytes": 2080
+  },
+  {
+    "exit": 2,
+    "seconds": 3.3982452019990887,
+    "max_rss_kib": 9216,
+    "stderr": "ERROR: at most one million records can be indexed\n",
+    "records": 1000001,
+    "compressed_source_bytes": 2497787
+  }
+]
