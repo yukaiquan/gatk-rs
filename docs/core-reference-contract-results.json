@@ -1,0 +1,243 @@
+{
+  "mode": "read-only source/manifest audit; no caller, new input, algorithm or CLI change",
+  "local_commit": "d732031fc0f98797eac602636b24272e11274240",
+  "remote_baseline": "f427d8cb07bf049250867f3cb576a22dbae1268f",
+  "findings": [
+    {
+      "finding": "core whole-file reference read",
+      "path": "src/combine_gvcfs.rs",
+      "sha256": "a23c2ad96859b55121f6b4f3a51ea36b78c3ad6f1a51627693b7ac6efae1950c",
+      "evidence": [
+        {
+          "line": 101,
+          "text": "let reference = native::read_small(Path::new(reference))?;"
+        }
+      ]
+    },
+    {
+      "finding": "genotype whole-file reference read",
+      "path": "src/genotype_gvcfs.rs",
+      "sha256": "aed2b89f77d27a0065ddf2362f170c965ea3ca8ad62670712e614a24eb3d15f2",
+      "evidence": [
+        {
+          "line": 90,
+          "text": "let reference = read_small(Path::new(reference))?;"
+        }
+      ]
+    },
+    {
+      "finding": "whole-file 1 MiB budget",
+      "path": "examples/combine_gvcfs_dev.rs",
+      "sha256": "1b8705d0082943e6cf5f9b76d4b00c596e6a90b75ef60245e1af81fc89f4df00",
+      "evidence": [
+        {
+          "line": 81,
+          "text": "file.take(LIMIT + 1).read_to_end(&mut text)?;"
+        }
+      ]
+    },
+    {
+      "finding": "whole-reference sequence allocation",
+      "path": "examples/native_combine_gvcfs_dev.rs",
+      "sha256": "01eb52f952cfc886884f6929a9d2772f5b3341452c9ab6cc9503d831e0b07ea3",
+      "evidence": [
+        {
+          "line": 420,
+          "text": "let bases: Vec<_> = sequence.lines().flat_map(str::bytes).collect();"
+        }
+      ]
+    },
+    {
+      "finding": "merge original/Rust reference caps",
+      "path": "examples/native_combine_gvcfs_dev.rs",
+      "sha256": "01eb52f952cfc886884f6929a9d2772f5b3341452c9ab6cc9503d831e0b07ea3",
+      "evidence": [
+        {
+          "line": 422,
+          "text": "|| bases.len() > if rust { 2000 } else { 4096 }"
+        }
+      ]
+    },
+    {
+      "finding": "merge exact declared contig length",
+      "path": "examples/native_combine_gvcfs_dev.rs",
+      "sha256": "01eb52f952cfc886884f6929a9d2772f5b3341452c9ab6cc9503d831e0b07ea3",
+      "evidence": [
+        {
+          "line": 431,
+          "text": "rust_schema::validate(s, contig, bases.len())"
+        },
+        {
+          "line": 433,
+          "text": "schema::validate(s, contig, bases.len())"
+        }
+      ]
+    },
+    {
+      "finding": "merge REF absolute indexing",
+      "path": "examples/native_combine_gvcfs_dev.rs",
+      "sha256": "01eb52f952cfc886884f6929a9d2772f5b3341452c9ab6cc9503d831e0b07ea3",
+      "evidence": [
+        {
+          "line": 103,
+          "text": "|| bases.get(pos as usize - 1..pos as usize - 1 + f[3].len()) != Some(f[3].as_bytes())"
+        }
+      ]
+    },
+    {
+      "finding": "new reference-row absolute base",
+      "path": "examples/native_combine_gvcfs_dev.rs",
+      "sha256": "01eb52f952cfc886884f6929a9d2772f5b3341452c9ab6cc9503d831e0b07ea3",
+      "evidence": [
+        {
+          "line": 877,
+          "text": "(bases[pos as usize - 1] as char).to_string()"
+        }
+      ]
+    },
+    {
+      "finding": "genotype independent 8192 byte cap",
+      "path": "native-gvcf-oracle/merged_input.rs",
+      "sha256": "bef37c1abc76a1c8af83a2d7ff4609ed4a1248360e391304b488160736e49f97",
+      "evidence": [
+        {
+          "line": 54,
+          "text": "if reference.len() > 8192 || text.len() > 1 << 20 {"
+        }
+      ]
+    },
+    {
+      "finding": "genotype common scalar 1 million cap",
+      "path": "native-gvcf-oracle/merged_input.rs",
+      "sha256": "bef37c1abc76a1c8af83a2d7ff4609ed4a1248360e391304b488160736e49f97",
+      "evidence": [
+        {
+          "line": 29,
+          "text": "if n > 1_000_000 {"
+        }
+      ]
+    },
+    {
+      "finding": "POS uses common scalar parser",
+      "path": "native-gvcf-oracle/merged_input.rs",
+      "sha256": "bef37c1abc76a1c8af83a2d7ff4609ed4a1248360e391304b488160736e49f97",
+      "evidence": [
+        {
+          "line": 175,
+          "text": "let pos = number(f[1])?;"
+        }
+      ]
+    },
+    {
+      "finding": "genotype REF absolute indexing",
+      "path": "native-gvcf-oracle/merged_input.rs",
+      "sha256": "bef37c1abc76a1c8af83a2d7ff4609ed4a1248360e391304b488160736e49f97",
+      "evidence": [
+        {
+          "line": 178,
+          "text": "|| bases.as_bytes().get(pos as usize - 1) != f[3].as_bytes().first()"
+        }
+      ]
+    },
+    {
+      "finding": "genotype END uses full contig length",
+      "path": "native-gvcf-oracle/merged_input.rs",
+      "sha256": "bef37c1abc76a1c8af83a2d7ff4609ed4a1248360e391304b488160736e49f97",
+      "evidence": [
+        {
+          "line": 294,
+          "text": "if end as usize > bases.len() {"
+        }
+      ]
+    },
+    {
+      "finding": "reference FAI contig length cap",
+      "path": "src/reference.rs",
+      "sha256": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+      "evidence": [
+        {
+          "line": 79,
+          "text": "|| e.length > i32::MAX as u64"
+        }
+      ]
+    },
+    {
+      "finding": "reference dictionary/FAI consistency",
+      "path": "src/reference.rs",
+      "sha256": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+      "evidence": [
+        {
+          "line": 125,
+          "text": "return Err(\"dictionary and FAI disagree\".into());"
+        }
+      ]
+    },
+    {
+      "finding": "reference full scan at open",
+      "path": "src/reference.rs",
+      "sha256": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+      "evidence": [
+        {
+          "line": 156,
+          "text": ".read_until(b'\\n', &mut line)"
+        }
+      ]
+    },
+    {
+      "finding": "optional M5 checked after full contig",
+      "path": "src/reference.rs",
+      "sha256": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+      "evidence": [
+        {
+          "line": 147,
+          "text": "return Err(\"reference dictionary M5 mismatch\".into());"
+        }
+      ]
+    },
+    {
+      "finding": "FAI offset checked during full scan",
+      "path": "src/reference.rs",
+      "sha256": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+      "evidence": [
+        {
+          "line": 200,
+          "text": "return Err(\"FAI sequence offset differs from FASTA\".into());"
+        }
+      ]
+    },
+    {
+      "finding": "reference fetch query cap",
+      "path": "src/reference.rs",
+      "sha256": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+      "evidence": [
+        {
+          "line": 238,
+          "text": "if start == 0 || end < start || end > e.length || end - start >= 64 * 1024 * 1024 {"
+        }
+      ]
+    },
+    {
+      "finding": "reference fetch absolute seek",
+      "path": "src/reference.rs",
+      "sha256": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+      "evidence": [
+        {
+          "line": 252,
+          "text": ".seek(SeekFrom::Start(offset))"
+        }
+      ]
+    }
+  ],
+  "existing_oracle_reference_bases": 1600,
+  "existing_oracle_single_SNP_positions": [
+    500
+  ],
+  "not_verified": [
+    "long FASTA core input",
+    "bounded reference-only range reads without full scan",
+    "absolute high-position REF/END access",
+    "wrong FAI/dictionary handling in a new core mode",
+    "full reference identity from partial reads"
+  ],
+  "decision": "Do not expose indexed core reference mode until coordinate-aware accessor and identity contract are independently verified."
+}
