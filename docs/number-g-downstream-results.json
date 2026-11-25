@@ -1,0 +1,46 @@
+{
+  "installed_binary_sha256": "2aac3939aae4ed0acc4fbadc4218721b572689404a90e4ab04733169f583de42",
+  "approved_input_sha256": [
+    "d179517b9736d099fe3081d29e933ae5bf44e500e42bf8bd151f46ec0d0feac7",
+    "15ed2fb6b7bdfa6448e544f169f04876e933cc6dd08ea7b5276822abb43196b4"
+  ],
+  "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+  "file_comparisons": [
+    {
+      "order": "SR",
+      "origin": "rust",
+      "final_sha256": "fdc557fffee9da17e7e0d7354f1c65743bfa71d1712f0c8dce279054a7eeac2e"
+    },
+    {
+      "order": "SR",
+      "origin": "original",
+      "final_sha256": "fdc557fffee9da17e7e0d7354f1c65743bfa71d1712f0c8dce279054a7eeac2e"
+    },
+    {
+      "order": "SR",
+      "merged_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f"
+    },
+    {
+      "order": "RS",
+      "origin": "rust",
+      "final_sha256": "fdc557fffee9da17e7e0d7354f1c65743bfa71d1712f0c8dce279054a7eeac2e"
+    },
+    {
+      "order": "RS",
+      "origin": "original",
+      "final_sha256": "fdc557fffee9da17e7e0d7354f1c65743bfa71d1712f0c8dce279054a7eeac2e"
+    },
+    {
+      "order": "RS",
+      "merged_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f"
+    }
+  ],
+  "numeric_full_return_comparisons": 423,
+  "numeric_before_commit": "b9d333e8d8dce2dac4aa5b7969c91bdf84635340",
+  "numeric_result_sha256": "9d087779a429752982aeab2efdf30cb6266a1e795916abdcf261ba9ff93990af",
+  "runtime_PATH": "",
+  "guards": [
+    "4 existing final outputs preserved"
+  ],
+  "scope": "One approved positive-depth region fixture / two orders; four-allele and clipping verified numerically only, not via whole files. No artificial cohort workflow or denied script executed."
+}
