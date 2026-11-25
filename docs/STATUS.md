@@ -1,3 +1,7 @@
+# Installed different-ALT SNP retention milestone
+
+One explicit `--rust-distinct-snp true` profile now connects Combine to independently reopened Genotype for full ALT retention, single-ALT trimming and valid empty final VCF. Seven frozen native cases × two orders pass complete intermediate/final row comparisons, plus 28 saved merged-source reads, 36 regional CSI queries, two empty-index checks and 39 guards. Default modes remain unchanged. See [contract and evidence](CORE-DISTINCT-SNP.md).
+
 # Installed one/two-contributor insertion contract
 
 The existing explicit insertion flag now selects strict disjoint merged FORMAT contracts without fallback. Two installed dual-contributor order chains match complete original intermediate/final rows, eight CSI queries and 45 checks; old single insertion/deletion/SNP regressions pass. See [installed acceptance](DUAL-INSERTION-CLI.md). Default SNP and all other profiles remain unchanged.

@@ -17,6 +17,7 @@ enum Shape {
     Snp,
     Insertion,
     DualInsertion,
+    DistinctSnp,
     Deletion,
 }
 pub struct Validated {
@@ -119,6 +120,14 @@ pub fn validate_dual_insertion(
     }
     validate_plain(reference, text, producer, 2, Shape::DualInsertion)
 }
+/// One independently reopened two-ALT SNP; no source reconstruction or retention hints.
+#[allow(dead_code)]
+pub fn validate_distinct(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
+    if matches!(producer, Producer::RustPair) {
+        return Err("distinct Rust-pair unsupported".into());
+    }
+    validate_plain(reference, text, producer, 2, Shape::DistinctSnp)
+}
 /// Internal single-base deletion plus its canonical interior star, independently read.
 #[allow(dead_code)]
 pub fn validate_deletion(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
@@ -220,6 +229,7 @@ fn validate_profile(
     sample_count: usize,
     shape: Shape,
 ) -> Result<Validated> {
+    let distinct = shape == Shape::DistinctSnp;
     let dual_insertion = shape == Shape::DualInsertion;
     let insertion = matches!(shape, Shape::Insertion | Shape::DualInsertion);
     let deletion = shape == Shape::Deletion;
@@ -441,7 +451,13 @@ fn validate_profile(
             let alt = f[4]
                 .strip_suffix(",<NON_REF>")
                 .ok_or("NON_REF last required")?;
-            let allele_valid = if deletion {
+            let allele_valid = if distinct {
+                let a: Vec<_> = alt.split(',').collect();
+                a.len() == 2
+                    && a[0] != a[1]
+                    && a.iter()
+                        .all(|v| v.len() == 1 && b"ACGT".contains(&v.as_bytes()[0]) && *v != f[3])
+            } else if deletion {
                 f[3].len() == 2 && f[3].as_bytes()[0] != f[3].as_bytes()[1] && alt == &f[3][..1]
             } else if insertion {
                 alt.len() == 2
@@ -451,7 +467,7 @@ fn validate_profile(
             } else {
                 alt.len() == 1 && b"ACGT".contains(&alt.as_bytes()[0]) && alt != f[3]
             };
-            let expected_format = if dual_insertion {
+            let expected_format = if dual_insertion || distinct {
                 "GT:AD:DP:GQ:PL:SB"
             } else {
                 "GT:AD:DP:GQ:MIN_DP:PL:SB"
@@ -486,7 +502,19 @@ fn validate_profile(
             }
             let mut depth = 0;
             let mut contributor_depth = 0;
+            let mut distinct_alleles = BTreeSet::new();
             for (sample, value) in f[9..].iter().enumerate() {
+                if distinct {
+                    let (dp, allele) = distinct_sample(value)?;
+                    if !distinct_alleles.insert(allele) {
+                        return Err("different ALT contributors required".into());
+                    }
+                    depth += dp;
+                    contributor_depth += dp;
+                    contributor = Some(sample);
+                    contributors.insert(sample);
+                    continue;
+                }
                 let mut v: Vec<_> = value.split(':').collect();
                 if dual_insertion {
                     if v.len() != 6 || v[1] == "." {
@@ -637,4 +665,71 @@ pub fn genotype_session(
             super::joint::native_joint(text)
         }
     })
+}
+
+// Reverse only the Number=G mapping for validation, not file reconstruction.
+// Every unused real ALT must map exactly to NON_REF, as in the native merger.
+fn distinct_sample(value: &str) -> Result<(u32, usize)> {
+    let v: Vec<_> = value.split(':').collect();
+    if v.len() != 6 || v[0] != "./." {
+        return Err("distinct sample FORMAT/GT".into());
+    }
+    let ad = vector::<4>(v[1])?;
+    let dp = number(v[2])?;
+    let pl = vector::<10>(v[4])?;
+    let sb = vector::<4>(v[5])?;
+    let allele = match (ad[1] > 0, ad[2] > 0) {
+        (true, false) => 1,
+        (false, true) => 2,
+        _ => return Err("one unique ALT per contributor".into()),
+    };
+    if !(1..=200).contains(&dp)
+        || ad[0] == 0
+        || ad[3] != 0
+        || ad.iter().sum::<u32>() != dp
+        || sb[0] + sb[1] != ad[0]
+        || sb[2] + sb[3] != ad[allele]
+    {
+        return Err("distinct AD/DP/SB consistency".into());
+    }
+    let idx = |a: usize, b: usize| {
+        let (a, b) = (a.min(b), a.max(b));
+        b * (b + 1) / 2 + a
+    };
+    let source = [
+        pl[0],
+        pl[idx(0, allele)],
+        pl[idx(allele, allele)],
+        pl[idx(0, 3)],
+        pl[idx(allele, 3)],
+        pl[9],
+    ];
+    let map = [
+        0,
+        if allele == 1 { 1 } else { 2 },
+        if allele == 2 { 1 } else { 2 },
+        2,
+    ];
+    for b in 0..4 {
+        for a in 0..=b {
+            if pl[idx(a, b)] != source[idx(map[a], map[b])] {
+                return Err("distinct PL remapping inconsistent".into());
+            }
+        }
+    }
+    let args = [
+        v[2].to_string(),
+        v[3].to_string(),
+        ".".into(),
+        source
+            .iter()
+            .map(u32::to_string)
+            .collect::<Vec<_>>()
+            .join(","),
+        format!("{},{},0", ad[0], ad[allele]),
+    ];
+    if !projection::project_fields_capped(&args)?.starts_with("0/1\t") {
+        return Err("distinct source heterozygote required".into());
+    }
+    Ok((dp, allele))
 }

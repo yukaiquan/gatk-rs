@@ -1106,7 +1106,8 @@
         "Explicit four/five --rust-cohort-size mode can publish --rust-output-bundle CSI through the existing merged directory publisher. Ten installed independent Combine-to-Genotype chains match complete frozen rows; 147 explicit HTSlib queries, 40 guards. Input TBI/CSI choice remains independent; no three-sample compression or new producer admission.",
         "Explicit --rust-single-insertion true: two original plain gVCFs, one or two heterozygous contributors and one isolated nonrepeat-anchor single-base insertion; native merge plus independent Genotype contract validation, plain output only. Two installed order chains from one frozen fixture, complete intermediate/final rows, eight final CSI queries and 28 guards. No other profiles/compression.",
         "Explicit --rust-single-deletion true: short-reference two-sample one-contributor single-base deletion and canonical adjacent star; plain inputs, independent complete merged validation. Combine plain output only; Genotype ordinary VCF or CSI bundle. Two installed chains from one frozen fixture match 41 intermediate records and one final row each; eight CSI queries and 55 checks. No other profiles or modes implicitly expanded.",
-        "Existing explicit insertion flag selects disjoint single/dual contributor merged FORMAT contracts, then fully validates GT/AD/PL/SB/depth with no fallback. Dual fixture AB/BA installed Combine to independent Genotype matches full intermediate/final rows; eight CSI queries, 45 checks. No compressed input, longer insertion or other profile expansion."
+        "Existing explicit insertion flag selects disjoint single/dual contributor merged FORMAT contracts, then fully validates GT/AD/PL/SB/depth with no fallback. Dual fixture AB/BA installed Combine to independent Genotype matches full intermediate/final rows; eight CSI queries, 45 checks. No compressed input, longer insertion or other profile expansion.",
+        "Explicit --rust-distinct-snp true: two original samples contributing different ALTs to one short-reference SNP, plain inputs. Native Combine validates the entire merge; independent Genotype validates 10-PL/4-AD mapping and computes full retention, one-ALT trimming or sample-header-only final output with the shared model. Seven frozen native cases, both orders, complete intermediate/final records, saved original/native merged reads; optional final CSI bundle. No other profiles implicitly expanded."
       ],
       "missing_parameters_or_semantics": [
         "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, general automatic index creation outside the explicit region or four/five-sample CSI directory bundle and upstream default admission."
@@ -1158,7 +1159,8 @@
         "docs/CORE-DELETION.md",
         "docs/core-deletion-cli-results.json",
         "scripts/core_deletion_cli_audit.py",
-        "docs/DUAL-INSERTION-CLI.md"
+        "docs/DUAL-INSERTION-CLI.md",
+        "docs/CORE-DISTINCT-SNP.md"
       ],
       "rust_extensions": [
         "Opt-in experimental admission only; no general compatibility claim.",
@@ -2339,7 +2341,8 @@
         "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion.",
         "Explicit --rust-single-insertion true: independent original/native plain merged gVCF, short reference, two samples, one or two heterozygous contributors, one nonrepeat-anchor single-base insertion; ordinary VCF or CSI directory bundle. Eight installed combinations from one frozen variant fixture, 20 CSI queries, 40 guards. No other profile/transport combinations.",
         "Explicit --rust-single-deletion true: short-reference two-sample one-contributor single-base deletion and canonical adjacent star; plain inputs, independent complete merged validation. Combine plain output only; Genotype ordinary VCF or CSI bundle. Two installed chains from one frozen fixture match 41 intermediate records and one final row each; eight CSI queries and 55 checks. No other profiles or modes implicitly expanded.",
-        "Existing explicit insertion flag selects disjoint single/dual contributor merged FORMAT contracts, then fully validates GT/AD/PL/SB/depth with no fallback. Dual fixture AB/BA installed Combine to independent Genotype matches full intermediate/final rows; eight CSI queries, 45 checks. No compressed input, longer insertion or other profile expansion."
+        "Existing explicit insertion flag selects disjoint single/dual contributor merged FORMAT contracts, then fully validates GT/AD/PL/SB/depth with no fallback. Dual fixture AB/BA installed Combine to independent Genotype matches full intermediate/final rows; eight CSI queries, 45 checks. No compressed input, longer insertion or other profile expansion.",
+        "Explicit --rust-distinct-snp true: two original samples contributing different ALTs to one short-reference SNP, plain inputs. Native Combine validates the entire merge; independent Genotype validates 10-PL/4-AD mapping and computes full retention, one-ALT trimming or sample-header-only final output with the shared model. Seven frozen native cases, both orders, complete intermediate/final records, saved original/native merged reads; optional final CSI bundle. No other profiles implicitly expanded."
       ],
       "missing_parameters_or_semantics": [
         "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing outside explicit CSI directory bundles."
@@ -2393,7 +2396,8 @@
         "docs/CORE-DELETION.md",
         "docs/core-deletion-cli-results.json",
         "scripts/core_deletion_cli_audit.py",
-        "docs/DUAL-INSERTION-CLI.md"
+        "docs/DUAL-INSERTION-CLI.md",
+        "docs/CORE-DISTINCT-SNP.md"
       ],
       "rust_extensions": [
         "Explicit experimental command contract; not general upstream replacement.",

@@ -1,4 +1,7 @@
 //! Explicit experiment over the already validated merged-input reader/model.
+#[allow(dead_code)]
+#[path = "../native-gvcf-oracle/distinct_joint.rs"]
+mod distinct_model;
 #[path = "../native-gvcf-oracle/merged_input.rs"]
 mod input;
 #[allow(dead_code)]
@@ -9,12 +12,13 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
         return Ok(());
     }
+    let mut distinct = false;
     let mut insertion = false;
     let mut deletion = false;
     let mut reference = None;
@@ -34,6 +38,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             arg.as_str(),
             "-R" | "-V"
                 | "-O"
+                | "--rust-distinct-snp"
                 | "--rust-single-deletion"
                 | "--rust-single-insertion"
                 | "--rust-experimental"
@@ -58,6 +63,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         match arg.as_str() {
+            "--rust-distinct-snp" if !distinct && value == "true" => distinct = true,
             "--rust-single-deletion" if !deletion && value == "true" => deletion = true,
             "--rust-single-insertion" if !insertion && value == "true" => insertion = true,
             "--rust-cohort-size"
@@ -99,12 +105,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err(Failure::cli(HELP));
     }
-    if insertion && deletion {
+    if (distinct && (insertion || deletion)) || (insertion && deletion) {
         return Err(Failure::cli(
-            "insertion and deletion profiles are mutually exclusive",
+            "distinct-SNP, insertion and deletion profiles are mutually exclusive",
         ));
     }
-    if (insertion || deletion)
+    if (insertion || deletion || distinct)
         && (rust_pair
             || csi
             || indexed_reference
@@ -114,7 +120,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             || (!output_bundle && !output.ends_with(".vcf")))
     {
         return Err(Failure::cli(
-            "single indel profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile",
+            "selected isolated-variant profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile",
         ));
     }
     if output_bundle && rust_pair {
@@ -148,6 +154,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         output_bundle,
         insertion,
         deletion,
+        distinct,
     )
     .map_err(|e| Failure::from(e.to_string()))
 }
@@ -164,6 +171,7 @@ fn execute(
     output_bundle: bool,
     insertion: bool,
     deletion: bool,
+    distinct: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Reject every existing directory entry, including dangling symlinks and hard
     // links to inputs, before reading. Publication checks again without replacing.
@@ -203,6 +211,7 @@ fn execute(
     if output_bundle
         && !insertion
         && !deletion
+        && !distinct
         && !three
         && cohort_size.is_none()
         && matches!(producer, input::Producer::Rust)
@@ -235,7 +244,13 @@ fn execute(
         session.check_unchanged()?;
         return publish_result(output, &result, output_bundle);
     }
-    let checked = if deletion {
+    let checked = if distinct {
+        input::validate_distinct(
+            plain_reference.as_deref().ok_or("reference input")?,
+            &merged,
+            producer,
+        )?
+    } else if deletion {
         input::validate_deletion(
             plain_reference.as_deref().ok_or("reference input")?,
             &merged,
@@ -267,7 +282,9 @@ fn execute(
             producer,
         )?
     };
-    let result = if deletion {
+    let result = if distinct {
+        distinct_model::joint(&merged)?
+    } else if deletion {
         joint::native_deletion_joint(&merged)?
     } else if insertion {
         joint::native_insertion_joint(&merged)?
@@ -312,5 +329,13 @@ pub(crate) fn validate_deletion_merge(
     merged: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
     input::validate_deletion(reference, merged, input::Producer::Rust)?;
+    Ok(())
+}
+
+pub(crate) fn validate_distinct_merge(
+    reference: &str,
+    merged: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    input::validate_distinct(reference, merged, input::Producer::Rust)?;
     Ok(())
 }

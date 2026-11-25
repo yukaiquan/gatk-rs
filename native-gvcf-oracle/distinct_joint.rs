@@ -1,8 +1,8 @@
 //! Full or single-ALT-retention native distinct-ALT slice. Caller supplies strict merge_distinct output.
-use crate::joint::depth_annotations as depth;
+use super::joint::depth_annotations as depth;
 #[path = "retained_call.rs"]
 pub(crate) mod retained;
-use crate::joint::strands as strand;
+use super::joint::strands as strand;
 use gatk_rust::bounded_annotations::{excess_het, vcf_double};
 use std::collections::BTreeMap;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -25,7 +25,7 @@ pub fn joint(merged: &str) -> Result<String> {
 /// Explicit multi-site entry only; all retained ALT sites share the invocation's QD state.
 pub fn joint_with_qd_stream(
     merged: &str,
-    state: &mut crate::joint::qd_rng::QdStream,
+    state: &mut super::joint::qd_rng::QdStream,
 ) -> Result<String> {
     joint_mode(merged, Some(state), false)
 }
@@ -35,7 +35,7 @@ pub fn joint_star(merged: &str) -> Result<String> {
 }
 fn joint_mode(
     merged: &str,
-    state: Option<&mut crate::joint::qd_rng::QdStream>,
+    state: Option<&mut super::joint::qd_rng::QdStream>,
     star: bool,
 ) -> Result<String> {
     let header = merged
