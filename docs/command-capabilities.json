@@ -430,7 +430,9 @@
       "scripts/core_cohort_bgzf_audit.py",
       "docs/STANDALONE-REGION-INPUT.md",
       "docs/standalone-region-results.json",
-      "scripts/standalone_region_audit.py"
+      "scripts/standalone_region_audit.py",
+      "docs/MERGED-INSERTION.md",
+      "docs/merged-insertion-results.json"
     ],
     "rust_extensions": [
       "Explicit experimental command contract; not general upstream replacement.",

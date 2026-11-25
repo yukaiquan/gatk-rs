@@ -96,7 +96,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "f1aafc2db19c5de03f4b187a06fd3496d0f6a9ffffce1063296539fa7a8384ce"
   },
-  "profiles_sha256": "45b9378ab79534d93447e42169d6215e9545bcc7a6a1dbb08b2d02f4d289d4dc",
+  "profiles_sha256": "063bcb078766e4500afb365bd5f833fb9c6cc31a03d5471bc0d651c971cae6b7",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -2468,7 +2468,9 @@
           "scripts/core_cohort_bgzf_audit.py",
           "docs/STANDALONE-REGION-INPUT.md",
           "docs/standalone-region-results.json",
-          "scripts/standalone_region_audit.py"
+          "scripts/standalone_region_audit.py",
+          "docs/MERGED-INSERTION.md",
+          "docs/merged-insertion-results.json"
         ],
         "rust_extensions": [
           "Explicit experimental command contract; not general upstream replacement.",

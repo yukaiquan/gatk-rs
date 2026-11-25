@@ -51,14 +51,14 @@ fn fields(s: &str) -> Result<BTreeMap<&str, &str>> {
 /// Validate every record before any inference or publication. The original text
 /// is then passed unchanged to the existing joint model.
 pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
-    validate_plain(reference, text, producer, 2)
+    validate_plain(reference, text, producer, 2, false)
 }
 #[allow(dead_code)]
 pub fn validate_three(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
     if matches!(producer, Producer::RustPair) {
         return Err("three-sample Rust-pair unsupported".into());
     }
-    validate_plain(reference, text, producer, 3)
+    validate_plain(reference, text, producer, 3, false)
 }
 #[allow(dead_code)]
 pub fn validate_cohort(
@@ -70,13 +70,22 @@ pub fn validate_cohort(
     if !(4..=5).contains(&count) || matches!(producer, Producer::RustPair) {
         return Err("four/five original or native merged samples required".into());
     }
-    validate_plain(reference, text, producer, count)
+    validate_plain(reference, text, producer, count, false)
+}
+/// Internal independently reopened insertion contract. Public SNP readers stay unchanged.
+#[allow(dead_code)]
+pub fn validate_insertion(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
+    if matches!(producer, Producer::RustPair) {
+        return Err("insertion Rust-pair producer unsupported".into());
+    }
+    validate_plain(reference, text, producer, 2, true)
 }
 fn validate_plain(
     reference: &str,
     text: &str,
     producer: Producer,
     sample_count: usize,
+    insertion: bool,
 ) -> Result<Validated> {
     if reference.len() > 8192 || text.len() > 1 << 20 {
         return Err("input byte budget".into());
@@ -120,6 +129,7 @@ fn validate_plain(
         },
         false,
         sample_count,
+        insertion,
     )
 }
 /// Validate with absolute coordinates and the full contig length, never a rebased window.
@@ -131,7 +141,7 @@ pub fn validate_reference(
     producer: Producer,
     base_at: impl FnMut(u64) -> Result<u8>,
 ) -> Result<Validated> {
-    validate_profile(contig, length, text, producer, base_at, false, 2)
+    validate_profile(contig, length, text, producer, base_at, false, 2, false)
 }
 #[allow(dead_code)]
 pub fn validate_indexed(
@@ -141,7 +151,7 @@ pub fn validate_indexed(
     producer: Producer,
     base_at: impl FnMut(u64) -> Result<u8>,
 ) -> Result<Validated> {
-    validate_profile(contig, length, text, producer, base_at, true, 2)
+    validate_profile(contig, length, text, producer, base_at, true, 2, false)
 }
 #[allow(clippy::too_many_arguments)]
 fn validate_profile(
@@ -152,6 +162,7 @@ fn validate_profile(
     mut base_at: impl FnMut(u64) -> Result<u8>,
     allow_region: bool,
     sample_count: usize,
+    insertion: bool,
 ) -> Result<Validated> {
     if !id(contig) || length == 0 || text.len() > 1 << 20 {
         return Err("reference/input contract".into());
@@ -341,12 +352,21 @@ fn validate_profile(
             let alt = f[4]
                 .strip_suffix(",<NON_REF>")
                 .ok_or("NON_REF last required")?;
-            if alt.len() != 1
-                || !b"ACGT".contains(&alt.as_bytes()[0])
-                || alt == f[3]
-                || f[8] != "GT:AD:DP:GQ:MIN_DP:PL:SB"
-            {
-                return Err("one SNP plus reference FORMAT required".into());
+            let allele_valid = if insertion {
+                alt.len() == 2
+                    && alt.starts_with(f[3])
+                    && alt.as_bytes()[1] != f[3].as_bytes()[0]
+                    && alt.bytes().all(|b| b"ACGT".contains(&b))
+            } else {
+                alt.len() == 1 && b"ACGT".contains(&alt.as_bytes()[0]) && alt != f[3]
+            };
+            if !allele_valid || f[8] != "GT:AD:DP:GQ:MIN_DP:PL:SB" {
+                return Err(if insertion {
+                    "one nonrepeat single-base insertion plus reference FORMAT required"
+                } else {
+                    "one SNP plus reference FORMAT required"
+                }
+                .into());
             }
             let info = fields(f[7])?;
             let keys = [
@@ -374,7 +394,7 @@ fn validate_profile(
                     return Err("missing or typed merged genotype".into());
                 }
                 let dp = number(v[2])?;
-                if dp > 200 || (sample_count > 2 && dp == 0) {
+                if dp > 200 || ((sample_count > 2 || insertion) && dp == 0) {
                     return Err("site depth budget".into());
                 }
                 depth += dp;
@@ -496,6 +516,7 @@ pub fn genotype_session(
             },
             indexed_region_contract,
             2,
+            false,
         )?;
         if checked.zero_depth {
             super::joint::native_zero_depth_snp(text)

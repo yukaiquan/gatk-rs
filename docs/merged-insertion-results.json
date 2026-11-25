@@ -1,0 +1,133 @@
+{
+  "checks": [
+    {
+      "order": "AB",
+      "source": "insertion-original",
+      "input_sha256": "1b315f6a78b8423cfafeeeb211c0573df9d8dfa773b1f328e5113a879a08d66d",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tTC\t368.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=15.37;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "intermediate_records": 40
+    },
+    {
+      "order": "AB",
+      "source": "insertion-rust",
+      "input_sha256": "d21fd76385d4bc3543754fe135004e9a00815bf8a4db077df6052334828068a9",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tTC\t368.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=15.37;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "intermediate_records": 40
+    },
+    {
+      "order": "BA",
+      "source": "insertion-original",
+      "input_sha256": "9ecfad6a3938430f02c9b03a13f10e4bb8542e9ab45e2a1b05b8186be512c924",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tTC\t368.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=15.37;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "intermediate_records": 40
+    },
+    {
+      "order": "BA",
+      "source": "insertion-rust",
+      "input_sha256": "d21fd76385d4bc3543754fe135004e9a00815bf8a4db077df6052334828068a9",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tTC\t368.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=15.37;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "intermediate_records": 40
+    },
+    {
+      "source": "hash-locked-original",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tTC\t368.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=15.37;ReadPosRankSum=0.694;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:377,0,377\t0/0:24,0:24:72:0,72,1074"
+      ]
+    }
+  ],
+  "guards": [
+    "existing-AB-insertion-original.vcf",
+    "existing-AB-insertion-rust.vcf",
+    "existing-BA-insertion-original.vcf",
+    "existing-BA-insertion-rust.vcf",
+    {
+      "case": "old-SNP-mode",
+      "error": "merged_genotype_dev: one SNP plus reference FORMAT required"
+    },
+    {
+      "case": "wrong-producer",
+      "error": "merged_genotype_dev: unexpected/conflicting merged declaration"
+    },
+    {
+      "case": "snp",
+      "error": "merged_genotype_dev: one nonrepeat single-base insertion plus reference FORMAT required"
+    },
+    {
+      "case": "long-insertion",
+      "error": "merged_genotype_dev: one nonrepeat single-base insertion plus reference FORMAT required"
+    },
+    {
+      "case": "repeat-anchor",
+      "error": "merged_genotype_dev: one nonrepeat single-base insertion plus reference FORMAT required"
+    },
+    {
+      "case": "deletion",
+      "error": "merged_genotype_dev: reference/contiguous record coordinates"
+    },
+    {
+      "case": "missing-NON_REF",
+      "error": "merged_genotype_dev: NON_REF last required"
+    },
+    {
+      "case": "AD",
+      "error": "merged_genotype_dev: invalid cardinality"
+    },
+    {
+      "case": "PL",
+      "error": "merged_genotype_dev: invalid cardinality"
+    },
+    {
+      "case": "SB",
+      "error": "merged_genotype_dev: inconsistent AD/DP/SB"
+    },
+    {
+      "case": "MQ",
+      "error": "merged_genotype_dev: site depth/raw MQ consistency"
+    },
+    {
+      "case": "unknown-INFO",
+      "error": "merged_genotype_dev: unsupported merged INFO set"
+    },
+    {
+      "case": "late-bad",
+      "error": "merged_genotype_dev: merged row layout/QUAL/FILTER"
+    },
+    {
+      "case": "truncated",
+      "error": "merged_genotype_dev: reference-block cardinality"
+    },
+    {
+      "case": "REF",
+      "error": "merged_genotype_dev: reference/contiguous record coordinates"
+    },
+    "old-positive-SNP",
+    {
+      "case": "public-CLI-still-refuses-insertion",
+      "error": "ERROR: one SNP plus reference FORMAT required"
+    }
+  ],
+  "source_hashes": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/insertion_single/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/insertion_single/A.g.vcf": "e2005709a1912d8e59b23fda4e6c5c3b057e77a3f5782d66092aa1118a96704b",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/insertion_single/B.g.vcf": "57da26eb849b110aa2d19b70dc9260624de2c891425e63d73bea09d6c2007905",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/insertion_single/original.g.vcf": "0538c8fd2ec24d9dab406f7398e2f75fcc6a33f3031fc3967c66ce84eb678f2f",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/insertion_single/original.vcf": "b0bfee433199e547a5d0e8b33b1909c1f3a859d138083a79eab4c321d5410a1c",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel-check-final/insertion_single/AB.original.g.vcf": "1b315f6a78b8423cfafeeeb211c0573df9d8dfa773b1f328e5113a879a08d66d",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel-check-final/insertion_single/AB.original.vcf": "5f1c8d8a3d2d2587a7e9b3e1381dbe4d0d46a16ef63aa37e672df97fbf3f1ad6",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel-check-final/insertion_single/AB.merged.vcf": "d21fd76385d4bc3543754fe135004e9a00815bf8a4db077df6052334828068a9",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel-check-final/insertion_single/BA.original.g.vcf": "9ecfad6a3938430f02c9b03a13f10e4bb8542e9ab45e2a1b05b8186be512c924",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel-check-final/insertion_single/BA.original.vcf": "3f208c7ccc3ed9b22ab73c7ff2760cc8d11e539629fca48e5ac1a84f2f3c0469",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel-check-final/insertion_single/BA.merged.vcf": "d21fd76385d4bc3543754fe135004e9a00815bf8a4db077df6052334828068a9"
+  },
+  "previous_manifest": "native-gvcf-oracle/simple-indel-verification.json",
+  "runtime_path": "",
+  "scope": "internal independent reopened merged single insertion; public CLI unchanged"
+}

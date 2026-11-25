@@ -1,3 +1,7 @@
+# Independent merged-file insertion reader — 2026-11-25
+
+An internal developer mode now validates and independently genotypes an existing native single-base insertion merged gVCF using the indel prior. Five full-row comparisons (one frozen fixture, two orders/two schemas) and 21 guards pass; public SNP-only CLI admission stays unchanged. No BAM/Caller or new original run. [Contract and limits](MERGED-INSERTION.md), [evidence](merged-insertion-results.json).
+
 # Single-pass installed SNP / INDEL split — 2026-11-25
 
 SelectVariants now offers an explicit Linux paired split with one measured reference audit and one source VCF visit (previous two invocations: two each). Ten complete-byte original comparisons and 19 guards pass, including optional CSI for header-only INDEL and failure after staged outputs. Existing mode and metadata limits remain. [Command and limits](SELECT-PAIR.md), [evidence](select-pair-results.json).
