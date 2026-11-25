@@ -45,7 +45,7 @@ promised. Non-Unix publication remains unsupported.
 The command performs only merging. Its saved output can **separately** be passed
 to the prior bounded `merged_genotype_dev rust` entry (see
 [its contract](MERGED-GENOTYPE.md)); neither command falls back to Java/Python.
-That optional regression does not expose GenotypeGVCFs as a public command.
+A separate opt-in [GenotypeGVCFs command](GENOTYPE-EXPERIMENTAL.md) now wraps that same bounded model; it has its own admission checks.
 
 ## Measured acceptance
 
@@ -69,7 +69,7 @@ python3 scripts/combine_cli_audit.py --out tests/work/NEW-combine-cli
 
 The audit requires previously saved approved synthetic fixtures and fails if
 missing. It never regenerates them. Main help and the 312-command matrix identify
-this as `public_experimental`, separately from 12 `public_partial` commands;
-HaplotypeCaller and GenotypeGVCFs remain non-public developer paths. Zero commands
+this and GenotypeGVCFs as `public_experimental`, separately from 12 `public_partial` commands;
+HaplotypeCaller remains a non-public developer path. Zero commands
 are claimed fully implemented. Existing GATK attribution, LICENSE and NOTICE and
 all downstream restrictions are unchanged; no new dependencies.

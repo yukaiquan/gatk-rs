@@ -1,0 +1,261 @@
+{
+  "oracle": "Frozen GATK 4.7.0.0 complete data rows; no Java/BAM generation. Headers intentionally differ.",
+  "installed_binary_sha256": "8746ed76692ed71a68438489834eb50280996fab8c32bfd6f8e500d22c829a1c",
+  "runtime_PATH": "",
+  "runtime_cwd": "/tmp",
+  "comparisons": [
+    {
+      "case": "covered_reference",
+      "order": "01",
+      "producer": "original",
+      "merged_rows": 40,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "covered_reference",
+      "order": "01",
+      "producer": "rust",
+      "merged_rows": 40,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "covered_reference",
+      "order": "10",
+      "producer": "original",
+      "merged_rows": 40,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "covered_reference",
+      "order": "10",
+      "producer": "rust",
+      "merged_rows": 40,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "01",
+      "producer": "original",
+      "merged_rows": 22,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "01",
+      "producer": "rust",
+      "merged_rows": 22,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "10",
+      "producer": "original",
+      "merged_rows": 22,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "10",
+      "producer": "rust",
+      "merged_rows": 22,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "01",
+      "producer": "original",
+      "merged_rows": 62,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "01",
+      "producer": "rust",
+      "merged_rows": 62,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "10",
+      "producer": "original",
+      "merged_rows": 62,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "10",
+      "producer": "rust",
+      "merged_rows": 62,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "01",
+      "producer": "original",
+      "merged_rows": 59,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "01",
+      "producer": "rust",
+      "merged_rows": 59,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "10",
+      "producer": "original",
+      "merged_rows": 59,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "10",
+      "producer": "rust",
+      "merged_rows": 59,
+      "final_rows": 1,
+      "sample_order": [
+        "A",
+        "B"
+      ],
+      "complete_rows_exact": true,
+      "preserve_existing": true
+    }
+  ],
+  "guards": [
+    "no_opt_in",
+    "false_opt_in",
+    "no_index_flag",
+    "enable_index",
+    "unknown",
+    "duplicate_input",
+    "duplicate_reference",
+    "missing_value",
+    "compressed",
+    "late_bad_row",
+    "missing_source",
+    "ambiguous_source",
+    "unknown_source",
+    "missing_dp",
+    "missing_pl",
+    "sample_order",
+    "output_new.g.vcf",
+    "output_new.gvcf",
+    "output_new.vcf.gz",
+    "output_new.txt",
+    "hardlink",
+    "symlink",
+    "dangling",
+    "sidecar.idx",
+    "sidecar.tbi",
+    "sidecar.csi",
+    "write_failure",
+    "publication_race",
+    "gvcf_extension_positive",
+    "help"
+  ],
+  "regression": {
+    "rust_tests_passed": 559,
+    "existing_ignored_tests": 6,
+    "old_merged_comparisons": 16,
+    "old_merged_guards": 32,
+    "old_combine_comparisons": 8,
+    "old_combine_guards": 21,
+    "old_profile_comparisons": 24,
+    "clippy_all_targets": "passed -D warnings",
+    "fmt": "passed",
+    "inventory_check": "passed",
+    "installation": "cargo install --path . --locked, fresh root/target, existing dependency/toolchain caches"
+  }
+}

@@ -1,7 +1,7 @@
 //! Strict synthetic native-producer slice; not a general CombineGVCFs command.
 #[allow(dead_code)]
 #[path = "../native-gvcf-oracle/block.rs"]
-mod block;
+pub(crate) mod block;
 #[allow(dead_code)]
 #[path = "combine_gvcfs_dev.rs"]
 mod bounded;
@@ -11,7 +11,7 @@ pub use bounded::read_small;
 #[path = "../native-gvcf-oracle/rust_schema.rs"]
 mod rust_schema;
 #[path = "../native-gvcf-oracle/schema.rs"]
-mod schema;
+pub(crate) mod schema;
 use gatk_rust::output_pair::write_new_file;
 use std::{
     collections::{BTreeMap, BTreeSet},

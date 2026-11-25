@@ -2266,9 +2266,32 @@
     "description": "Perform joint genotyping on one or more samples pre-called with HaplotypeCaller",
     "upstream_markers": [],
     "spark_named": false,
-    "public_rust_cli": false,
-    "status": "experimental_not_public",
-    "missing_public_surface": "Entire upstream command and parameter surface; no same-name gatkrs dispatch.",
+    "public_rust_cli": true,
+    "status": "public_experimental",
+    "capabilities": {
+      "source": "src/genotype_gvcfs.rs",
+      "experimental_public": true,
+      "verified_capabilities": [
+        "Explicit --rust-experimental true; -R, one -V merged plain gVCF, -O new ordinary VCF, --create-output-variant-index false. Strict original/Rust producer selection, two samples and one heterozygous SNP contributor with covered or explicit zero-depth reference evidence. Installed CLI frozen complete-row comparisons."
+      ],
+      "missing_parameters_or_semantics": [
+        "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
+      ],
+      "unsupported_formats_or_domains": [
+        "Only bounded local plain .g.vcf/.gvcf, exact pinned original or native Rust merged schema, one <=4096-base ACGT contig; no BAM or remote/compressed inputs."
+      ],
+      "known_differences": [
+        "Opt-in required; strict admission and protective errors; truthful Rust headers differ from original. Missing fields are rejected rather than inferred."
+      ],
+      "evidence": [
+        "docs/GENOTYPE-EXPERIMENTAL.md",
+        "docs/genotype-cli-results.json",
+        "scripts/genotype_cli_audit.py"
+      ],
+      "rust_extensions": [
+        "Explicit experimental command contract; not general upstream replacement."
+      ]
+    },
     "experimental_examples": [
       "examples/native_joint_profiles_dev.rs",
       "examples/native_many_joint_dev.rs",

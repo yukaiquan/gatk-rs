@@ -1,12 +1,8 @@
 //! Strict whole merged-gVCF validation, not reconstruction of producer files.
+use super::block;
+use super::joint::projection;
+use super::schema;
 use std::collections::{BTreeMap, BTreeSet};
-#[allow(dead_code)]
-#[path = "block.rs"]
-mod block;
-use crate::joint::projection;
-#[allow(dead_code)]
-#[path = "schema.rs"]
-mod schema;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 #[derive(Clone, Copy)]

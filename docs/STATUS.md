@@ -1,3 +1,7 @@
+# Explicit experimental GenotypeGVCFs — 2026-11-25
+
+The installed `gatkrs` now accepts a bounded merged gVCF through opt-in GenotypeGVCFs, preserving original/Rust producer schema distinction and zero-depth evidence. Sixteen installed full-row comparisons and 30 contract/publication checks pass. [Command and scope](GENOTYPE-EXPERIMENTAL.md), [evidence](genotype-cli-results.json). No general compatibility, BAM integration or new biological fixtures are claimed.
+
 # Explicit experimental CombineGVCFs — 2026-11-25
 
 An opt-in public command now wraps the existing bounded original-gVCF merger. Eight frozen full merged/final data-row comparisons and 21 contract/publication checks pass with empty runtime PATH. The scope is two samples and one heterozygous SNP contributor, not general CombineGVCFs. [Usage and limits](COMBINE-EXPERIMENTAL.md), [results](combine-cli-results.json). No BAM or multi-site integration changed.
@@ -8,7 +12,7 @@ The new bounded `merged_genotype_dev` reads either the original or Rust merged p
 
 # Current whole-project audit — 2026-11-25
 
-[Current matrix](TOOL-INVENTORY.md): 312 visible pinned commands, 12 partial public matches, one explicitly experimental CombineGVCFs entry and one Rust workflow; caller/joint examples are not public replacements. CSI capacity and quality fixes have separate [evidence](QUALITY-REVIEW.md). Historical milestones below describe their then-current state and may be superseded; use the current matrix links for scope.
+[Current matrix](TOOL-INVENTORY.md): 312 visible pinned commands, 12 partial public matches, two explicitly experimental CombineGVCFs/GenotypeGVCFs entries and one Rust workflow; HaplotypeCaller examples are not public replacements. CSI capacity and quality fixes have separate [evidence](QUALITY-REVIEW.md). Historical milestones below describe their then-current state and may be superseded; use the current matrix links for scope.
 
 # Bounded wide TSV output — 2026-11-25
 

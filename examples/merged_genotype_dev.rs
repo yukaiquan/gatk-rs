@@ -1,4 +1,10 @@
-//! Independent bounded merged-gVCF reader; never recreates per-sample inputs.
+#[allow(dead_code)]
+#[path = "../native-gvcf-oracle/block.rs"]
+mod block;
+#[allow(dead_code)]
+#[path = "../native-gvcf-oracle/schema.rs"]
+mod schema;
+// Independent bounded merged-gVCF reader; never recreates per-sample inputs.
 #[path = "../native-gvcf-oracle/merged_input.rs"]
 mod input;
 #[allow(dead_code)]

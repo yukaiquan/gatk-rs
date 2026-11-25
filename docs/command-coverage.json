@@ -10,8 +10,8 @@
   "counts": {
     "upstream_visible": 312,
     "public_partial": 12,
-    "public_experimental": 1,
-    "experimental_not_public": 2,
+    "public_experimental": 2,
+    "experimental_not_public": 1,
     "not_implemented": 297,
     "fully_implemented": 0,
     "rust_only_public": 1
@@ -33,7 +33,7 @@
     "src/caller_quality.rs": "49bebfe784e67e1b7f00e8395074c1f00de45c8740531251d27f3928fbb087de",
     "src/candidate_events.rs": "ebcff911efb9eac76d4f22438733295eee5233666ead642bca5cefe3feb89623",
     "src/candidate_likelihoods.rs": "4f18cc3266979cbdb153d301362d32199e845dbcf2b43526f31900064693b483",
-    "src/combine_gvcfs.rs": "00c514310d99485808befffb070ab1b8e8b96a2902f30760685983d33a274dc4",
+    "src/combine_gvcfs.rs": "d8ace619e19ae55e19a5a0640b1410fb1eb87ada3bd5852d6a9a8129c5ff7ea0",
     "src/count_reads.rs": "5eda596bd3835d573bae49fcbdf0672e4921e5a1a5b040533d0dd9eb79198915",
     "src/dangling_tail.rs": "8d5cbc85a16ae799c68396c0db14c4054860a7679b6900ff0c53e71f435f1378",
     "src/diploid_genotyping.rs": "97084d58db7c649fa3f9a2a52eaa0c5183cdaab3efd5846986a0586d360717fe",
@@ -45,13 +45,14 @@
     "src/gather_vcfs.rs": "8e65206e54257b5c6148f21a0501e3fcd2863ce294a16407bec88ebed2c05229",
     "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
+    "src/genotype_gvcfs.rs": "d34a8f42a802c86cb504899f48dc79b227f99be3a7480961ff161dd99a0570ae",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
     "src/interval.rs": "3cd062a62e01f268fcc2213c53bf4283c971a5198cc60dbf146d0c355dbd8423",
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
     "src/lib.rs": "c4e665cdf66f3dea0c8416d1bec74b04598a235c475cd9d05068649924a0ca59",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "41d2026d58da6ad723c67e8326cd637dd1c39f19da572e6fb38dbdba6b8d36d2",
+    "src/main.rs": "e422d9afcaa7c9a070ebb5159d62deff66fd45347bdcd99ba00f099535b5722a",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -86,7 +87,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "08d7a030e3d0c974a295325902dcecacde8dacb33e82b2195da01148be17f12b",
+  "profiles_sha256": "d24d881bd3b6221494bd6ae9108a3e7cd7e51b3b270287eddc1487079df619ba",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -2355,9 +2356,32 @@
       "description": "Perform joint genotyping on one or more samples pre-called with HaplotypeCaller",
       "upstream_markers": [],
       "spark_named": false,
-      "public_rust_cli": false,
-      "status": "experimental_not_public",
-      "missing_public_surface": "Entire upstream command and parameter surface; no same-name gatkrs dispatch.",
+      "public_rust_cli": true,
+      "status": "public_experimental",
+      "capabilities": {
+        "source": "src/genotype_gvcfs.rs",
+        "experimental_public": true,
+        "verified_capabilities": [
+          "Explicit --rust-experimental true; -R, one -V merged plain gVCF, -O new ordinary VCF, --create-output-variant-index false. Strict original/Rust producer selection, two samples and one heterozygous SNP contributor with covered or explicit zero-depth reference evidence. Installed CLI frozen complete-row comparisons."
+        ],
+        "missing_parameters_or_semantics": [
+          "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
+        ],
+        "unsupported_formats_or_domains": [
+          "Only bounded local plain .g.vcf/.gvcf, exact pinned original or native Rust merged schema, one <=4096-base ACGT contig; no BAM or remote/compressed inputs."
+        ],
+        "known_differences": [
+          "Opt-in required; strict admission and protective errors; truthful Rust headers differ from original. Missing fields are rejected rather than inferred."
+        ],
+        "evidence": [
+          "docs/GENOTYPE-EXPERIMENTAL.md",
+          "docs/genotype-cli-results.json",
+          "scripts/genotype_cli_audit.py"
+        ],
+        "rust_extensions": [
+          "Explicit experimental command contract; not general upstream replacement."
+        ]
+      },
       "experimental_examples": [
         "examples/native_joint_profiles_dev.rs",
         "examples/native_many_joint_dev.rs",

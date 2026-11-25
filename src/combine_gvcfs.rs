@@ -1,7 +1,7 @@
 //! Explicit experimental contract over the existing validated native merger.
 #[allow(dead_code)]
 #[path = "../examples/native_combine_gvcfs_dev.rs"]
-mod native;
+pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
 const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nOnly the pinned original single-sample producer schema, two samples, one heterozygous SNP contributor and one reference track. Plain .g.vcf/.gvcf only, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
