@@ -1,0 +1,925 @@
+{
+  "mode": "read-only saved artifacts, no new execution or biological input",
+  "reference": [
+    {
+      "case": "tail8",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "bedc7d10d617c5fd447290c3f59debdefb48e6001ad0f4168e7a9f0ecfe4d588",
+        "rows": 2,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "70f819447600ff0025350294c8cc812b190f2c4d55a0656ea886c5e2279165e4",
+        "rows": 2,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "padded8",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "ac6f00db7692b2d331e527c5a736c82e3c5128e542596a0c035e7259de06abd6",
+        "rows": 1,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "e8c5419626ba3e9d15c3dcbfa68245efb1d7d3e74f71960bf97aa42b33bc50bf",
+        "rows": 1,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "depth1q20",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "23dbab40a2bcedde329b8419f579403495fe663169583c221db284e95e7f2152",
+        "rows": 2,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "5a24d113413e6cd82eb183c9e8b9970d2bef67e588f9239b6d4e2c8f8456add7",
+        "rows": 2,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "depth3q30",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "348068a588f99033bc9def89c276a368fa3672b31605a556137d192d91e874e7",
+        "rows": 2,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "9dadf4858fc1009b1c7f91efd0c265050b8edca231e1d080f6424abdc47ea15d",
+        "rows": 2,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "cap50q60",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "2bf2b8422899dd7785225f71927a49f31acabcb30c1708a0fc12ca349565b024",
+        "rows": 2,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "3bd04f2f8fbf86e323116e67942383521246691d8752439fce6934fcdf6dd32e",
+        "rows": 2,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "staggered",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "b0d84f6c51911fa22ac59fa42e5c1b8b1398045fdcd86fd29d90cf8cd43692d0",
+        "rows": 6,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "f377a4971de0b7ec66b5580bc34a14785d53a8ade25fcb2545c52c45fa355d61",
+        "rows": 6,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "median_round",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "6a465a9bcd34fb75d9c29f7d69d19854db3412ff8f8330871d736583b112c591",
+        "rows": 2,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "297fb3f5677d91abdfacc2a69d0b1e7298eab2c7b43baa2b0479283ed1f72f93",
+        "rows": 2,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "band99",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "e44c8674526a339e8691d8d6854b50f9f04c356394dc3b251e1d6dd42ad7fa37",
+        "rows": 3,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "c468ff53b766b90e98c9d686c64660f7dc4c0ccc096f7de81862e97afd9e5fc3",
+        "rows": 3,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "gap",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "d0bed391a495c626f353ad72119f0e9dfa3ce4250a2ef0665fef16216e6826e9",
+        "rows": 4,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "b05ac4c17b629f9cf29f1712d78413219978b4c26356d8653da5abc6c64e3fe7",
+        "rows": 4,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "contig_end",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "da4ed491ced4dfbc6c97fd5a579837c061563936239fe298b03e37f3f5891202",
+        "rows": 2,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "16d3ef287e418730c8d1527fda1ca2ea41b6c03c28cbb15d0e02f41e6f25a69b",
+        "rows": 2,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "repeat",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "618d6335374cae4c447b6470d771b2f8e407a4866531f2aa4b6ab35a08d1b6eb",
+        "rows": 1,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "bf31804be9d26be50500d85e7819bf134bcc8e410a0945660f11ad6716d025e4",
+        "rows": 1,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    },
+    {
+      "case": "empty",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "c2eb74a09e750cb15a5bf4161b857a77c7b291b4ad9f7f6ce78df4dfdedb771f",
+        "rows": 1,
+        "sources": [
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      },
+      "rust": {
+        "sha256": "f52828ad6df6a077656a7f45c33a787300353ce39b073a9b2871c24bd9750d67",
+        "rows": 1,
+        "sources": [
+          "##source=gatk-rust-reference-only-development"
+        ],
+        "formats": [
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "REF"
+        ]
+      }
+    }
+  ],
+  "snp": [
+    {
+      "case": "balanced24",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "26c90869335ae27f7adde097aeabf544dfec14b18a40a586bf33058a6c439ac2",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "balanced20",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "be9c7c47b521c76b73ee00a82b5ead457174c977d55db832491b530ee8deb7f8",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "ref_heavy",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "dc17987d8de3d6635f73982bcf3f71a3c872d30c70e3aa029f0e4cb8dfc81a78",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "alt_heavy",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "d05b14971391d1d05b1411c9cb9763c37abcb3fb012557a93720d91ae3ac0aab",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "mapq60",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "662628276c4d3933cbaf4b5605f4e487638713bf4aa6f672e0fabee5b6ba964a",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "mixed_strands",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "fbb1c75d80e3bb8a7253d24c132ad351e3a7268fbe94861f05b8a0c6d7d0fbb4",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "other_context",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "fe5b1e0b3125056d608eef38a73fba86ac6b6d1453f7f3d3f237e12469133f89",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "mq_by_allele",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "08531b76dabb00eab41ceee65f6067b446ac0ccadcd750d7634a25a63280f5b4",
+        "rows": 5,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "alt_earlier",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "8e2c5ed702e034d478df4fec3ef05922cbd8d13c9fed8376748f69c2ea6c8bb6",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "alt_later",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "146859d7955b3d4f9894b70e4d10d5e20803cdead6ca0dc73950aac37c621b79",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "sample"
+        ]
+      }
+    },
+    {
+      "case": "edge_A",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "875bff885076a913c7088be6e19fd2d24727ef87ebaccf5d69bd643015257ae5",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A"
+        ]
+      }
+    },
+    {
+      "case": "edge_B",
+      "complete_rows_exact": true,
+      "rust": {
+        "sha256": "0a21123a1e1aa55cef5bba517d546580d48191a5a0f86bfbdaa1edbf19743904",
+        "rows": 7,
+        "sources": [
+          "##source=gatk-rust-isolated-snp-development"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "B"
+        ]
+      }
+    }
+  ],
+  "merged": [
+    {
+      "case": "covered_reference",
+      "order": "01",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "5aad931b881e223e1ea2beb12e9f2b8a52e9c4d1ffb81f155e4d7ad18a2a6a2f",
+        "rows": 40,
+        "sources": [
+          "##source=CombineGVCFs",
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "rust": {
+        "sha256": "816c9551fefe6dca38ae86d36f17c712b413fe89e8593749cdc739ca0474defd",
+        "rows": 40,
+        "sources": [
+          "##source=HaplotypeCaller",
+          "##source=gatk-rust-native-combine-dev"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "frozen_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "covered_reference",
+      "order": "10",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "0c9e5dcdff0fd72bb764320a1eba0af8bc7c9c7c4377a9180cbf96a658f9553a",
+        "rows": 40,
+        "sources": [
+          "##source=CombineGVCFs",
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "rust": {
+        "sha256": "816c9551fefe6dca38ae86d36f17c712b413fe89e8593749cdc739ca0474defd",
+        "rows": 40,
+        "sources": [
+          "##source=HaplotypeCaller",
+          "##source=gatk-rust-native-combine-dev"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "frozen_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "01",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "509bbe28d2442b74881ab670725418cdbb79a0115e207dc5bccf81c86b64648a",
+        "rows": 22,
+        "sources": [
+          "##source=CombineGVCFs",
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "rust": {
+        "sha256": "22a358d1ba100d37045133163e4f3904a7c18bb6b3331751316f3fa64b965623",
+        "rows": 22,
+        "sources": [
+          "##source=HaplotypeCaller",
+          "##source=gatk-rust-native-combine-dev"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "frozen_final_rows": [
+        "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+      ]
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "10",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "6c76d4df028da8e149d1a98b10dadba07667e97acca6c0886d5dfac276ddf1d5",
+        "rows": 22,
+        "sources": [
+          "##source=CombineGVCFs",
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "rust": {
+        "sha256": "22a358d1ba100d37045133163e4f3904a7c18bb6b3331751316f3fa64b965623",
+        "rows": 22,
+        "sources": [
+          "##source=HaplotypeCaller",
+          "##source=gatk-rust-native-combine-dev"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "frozen_final_rows": [
+        "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+      ]
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "01",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "6e036fa9330b1901ad35ced47847edf31fe9e46d85b0923016d0628a18b17a88",
+        "rows": 62,
+        "sources": [
+          "##source=CombineGVCFs",
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "rust": {
+        "sha256": "45e1b77a1c800832ccdf82c1aedeb360ad700d2ebec35b3462b29b7e96f69ede",
+        "rows": 62,
+        "sources": [
+          "##source=HaplotypeCaller",
+          "##source=gatk-rust-native-combine-dev"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "frozen_final_rows": [
+        "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+      ]
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "10",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "72cfa882b709cf4e5f783416a914621c960753e469b546170387445d91b1f63c",
+        "rows": 62,
+        "sources": [
+          "##source=CombineGVCFs",
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "rust": {
+        "sha256": "45e1b77a1c800832ccdf82c1aedeb360ad700d2ebec35b3462b29b7e96f69ede",
+        "rows": 62,
+        "sources": [
+          "##source=HaplotypeCaller",
+          "##source=gatk-rust-native-combine-dev"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "frozen_final_rows": [
+        "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+      ]
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "01",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "6861379aa2ba88a366ff16e92a2cb73d5abb59b766055f4269837dace161a5b6",
+        "rows": 59,
+        "sources": [
+          "##source=CombineGVCFs",
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "rust": {
+        "sha256": "14ee65ac1bdcd189954bb9bfe11bdf47c1d27ae3c74de7debc7f3710ed6a4981",
+        "rows": 59,
+        "sources": [
+          "##source=HaplotypeCaller",
+          "##source=gatk-rust-native-combine-dev"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "frozen_final_rows": [
+        "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+      ]
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "10",
+      "complete_rows_exact": true,
+      "original": {
+        "sha256": "7d36b63cd425dd4875e824ec7bbcefa6d6f1db417a145e343c1e4370ad06c278",
+        "rows": 59,
+        "sources": [
+          "##source=CombineGVCFs",
+          "##source=HaplotypeCaller"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "rust": {
+        "sha256": "14ee65ac1bdcd189954bb9bfe11bdf47c1d27ae3c74de7debc7f3710ed6a4981",
+        "rows": 59,
+        "sources": [
+          "##source=HaplotypeCaller",
+          "##source=gatk-rust-native-combine-dev"
+        ],
+        "formats": [
+          "GT:AD:DP:GQ:MIN_DP:PL:SB",
+          "GT:DP:GQ:MIN_DP:PL"
+        ],
+        "samples": [
+          "A",
+          "B"
+        ]
+      },
+      "frozen_final_rows": [
+        "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+      ]
+    }
+  ],
+  "contract_source_sha256": {
+    "src/haplotype_caller.rs": "605c6f74aca678d7788e12c73c5c6307c2483bd864ee71da8e2c4ac7c10d6859",
+    "src/combine_gvcfs.rs": "d8ace619e19ae55e19a5a0640b1410fb1eb87ada3bd5852d6a9a8129c5ff7ea0",
+    "src/genotype_gvcfs.rs": "d34a8f42a802c86cb504899f48dc79b227f99be3a7480961ff161dd99a0570ae",
+    "src/reference_confidence_bam.rs": "f7593281fa92ccaf423e52bff80c9ec8b3ae964f49a481f63007d497899a3557",
+    "examples/reference_only_bam_dev.rs": "c87eb291665a2fe8c0e5c4448477e24f58304c830db69ac9e518d03e09454449",
+    "examples/native_combine_gvcfs_dev.rs": "d050a84f112044e68971322f348aeec40a2681906d43107968fb27a1a839f7b4",
+    "native-gvcf-oracle/rust_schema.rs": "349cba47fca38d554e757bd74b549042ef087c4e316fb783ec8e3f34171cd358",
+    "native-gvcf-oracle/schema.rs": "98654f4350487b4a75395d8d957e119dffa63c20d8cee28bdd0f5bdae923af75",
+    "native-gvcf-oracle/merged_input.rs": "c6524f0a805973a5482fd1e09053668b78922d453e70e84c58082eaf601b7662",
+    "native-gvcf-oracle/block.rs": "f6df88834569992b405c76893ceed5bef45bcf9a7a815fb2240bbc38dd12137e"
+  },
+  "conclusions": {
+    "public_haplotype_to_public_combine": false,
+    "original_producers_to_public_combine_to_public_genotype": "verified narrow single-SNP intersection; see installed CLI evidence",
+    "rust_reference_component_to_public_combine": false,
+    "internal_rust_merger": "3\u20135 samples, not a two-sample replacement",
+    "reference_only_public_entry": "not provided by current HaplotypeCaller",
+    "runtime_changes": false
+  }
+}
