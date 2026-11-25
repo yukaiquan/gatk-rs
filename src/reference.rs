@@ -4,7 +4,6 @@ pub mod fai_access;
 #[allow(dead_code)]
 #[path = "reference_session.rs"]
 pub mod session;
-#[cfg(test)]
 thread_local! { pub(crate) static AUDIT_RUNS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 use crate::Failure;
 use std::{
@@ -159,7 +158,6 @@ impl Reference {
             }
             Ok(())
         };
-        #[cfg(test)]
         AUDIT_RUNS.with(|count| count.set(count.get() + 1));
         loop {
             let mut line = Vec::new();

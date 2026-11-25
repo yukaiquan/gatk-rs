@@ -12,6 +12,12 @@ reference file <=1 MiB and the exact previously verified two-sample single-SNP
 region schema. It returns an unpublished string only after request checks succeed.
 It neither reopens FASTA nor reconstructs a full sequence per request.
 
+## Two-stage file handoff
+
+The internal [region chain context](REGION-CHAIN-SESSION.md) now shares this session
+across actual merge publication and independent reopened-file genotyping. Its
+audit measures one full scan for both input orders without changing public CLI.
+
 ## Working-directory boundary correction
 
 A relative FASTA path used to remain relative in the session's source-check paths.

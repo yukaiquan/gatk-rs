@@ -1,0 +1,47 @@
+{
+  "checks": [
+    {
+      "file": "SR.g.vcf",
+      "rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ]
+    },
+    {
+      "file": "SR.vcf",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    },
+    {
+      "file": "RS.g.vcf",
+      "rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ]
+    },
+    {
+      "file": "RS.vcf",
+      "rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    }
+  ],
+  "actual_audit_runs": 1,
+  "audit_bytes": 1845,
+  "completed_computations": 8,
+  "guards": 7,
+  "runtime_PATH": "",
+  "inputs": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted0.gvcf": "d179517b9736d099fe3081d29e933ae5bf44e500e42bf8bd151f46ec0d0feac7",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted1.gvcf": "15ed2fb6b7bdfa6448e544f169f04876e933cc6dd08ea7b5276822abb43196b4"
+  },
+  "scope": "two orders of one frozen region fixture; file reread; public CLI unchanged; completed counts include computation before no-clobber publication failure"
+}

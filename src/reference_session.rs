@@ -57,6 +57,11 @@ impl View<'_> {
             .map_err(|e| e.message.into())
     }
 }
+/// Actual full-layout audit starts on this thread, including failed audits.
+/// Diagnostic only: unrelated sessions on the same thread also contribute.
+pub fn thread_audit_runs() -> u64 {
+    super::AUDIT_RUNS.with(|count| count.get())
+}
 pub struct Session {
     reference: Reference,
     paths: [PathBuf; 3],
