@@ -1,3 +1,9 @@
+# Plain SelectVariants streaming — 2026-11-25
+
+From private main `1591ab9`, explicit `--rust-stream-output true` stages ordinary VCF on disk with bounded buffers and no-replace Linux publication. 250000 synthetic records / 77278621 output bytes match complete original GATK 4.7.0.0 VCF; three Tabix queries, late invalid PL, injected write failure, old/arriving destinations and competing producers pass. Measured debug RSS 9344 KiB, 11.97 s. [Contract](SELECT-STREAM.md), [acceptance](select-stream-results.json), [safety](select-stream-safety-results.json), [regression](select-stream-regression.json). 489 Rust tests pass, six ignored; Clippy/fmt and old ordering/default combinations pass.
+
+Scope is new plain `.vcf` output, plain input, no intervals or ALT trimming. Existing default, compressed/index/table/workflow limits remain. No BAM/gVCF/joint or other-project changes, no new dependencies; normal-failure cleanup does not promise crash cleanup or power-loss durability. Historical milestones follow.
+
 # Window-bounded final-VCF ordering — 2026-11-25
 
 From private main `3f3ab6f`, trimming-induced coordinate sorting now bounds the pending 20-base-shift window rather than total record count. **120,005** synthetic records match the complete original GATK 4.7.0.0 VCF, four original Tabix queries and complete native VCF/TSV workflow; late errors preserve old outputs, and concurrent publishers produce one complete winner. Dense 100000/100001 records still accept/reject; dictionary and contig-block budgets remain. Six old complete VCFs, twelve queries, three workflows, fifteen guards and three races pass. Existing SNP/default combinations: 72 complete comparisons and 34 guards pass. Rust: 488 passed, six ignored; Clippy/fmt pass. [Contract](TRIM-WINDOW-REORDER.md), [acceptance/measurements](trim-window-results.json), [regression](trim-window-regression.json).

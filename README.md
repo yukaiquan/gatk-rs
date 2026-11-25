@@ -1,5 +1,7 @@
 # gatk-rust
 
+Plain VCF disk streaming: [explicit SelectVariants option, >64 MiB evidence and limits](docs/SELECT-STREAM.md).
+
 Large final-VCF trimming: [bounded-window ordering and verified 120,005-record workflow](docs/TRIM-WINDOW-REORDER.md).
 
 Trimmed-record reordering: [stable coordinates, Tabix evidence and resource bounds](docs/TRIM-COORDINATE-ORDER.md).

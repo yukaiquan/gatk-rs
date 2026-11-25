@@ -20,6 +20,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut keep_ac, mut keep_dp) = (None, None);
     let mut remove_unused = None;
     let mut filtered_nocall = None;
+    let mut stream_output = None;
     let (mut min_indel, mut max_indel) = (None, None);
     let (mut keep_ids, mut remove_ids) = (
         crate::id_selection::IdSet::default(),
@@ -54,6 +55,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--keep-original-ac"
                 | "--keep-original-dp"
                 | "--remove-unused-alternates"
+                | "--rust-stream-output"
                 | "--set-filtered-gt-to-nocall"
                 | "--restrict-alleles-to"
                 | "--min-indel-size"
@@ -76,6 +78,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--keep-original-ac"
                 | "--keep-original-dp"
                 | "--remove-unused-alternates"
+                | "--rust-stream-output"
                 | "--set-filtered-gt-to-nocall"
         ) && args.get(i).is_none_or(|v| v.starts_with('-'))
         {
@@ -148,6 +151,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     _ => return Err(Failure::cli("expected boolean")),
                 };
                 let slot = match key {
+                    "--rust-stream-output" => &mut stream_output,
                     "--exclude-filtered" => &mut filtered,
                     "--sites-only-vcf-output" => &mut sites_only,
                     "--exclude-non-variants" => &mut nonvariants,
@@ -220,9 +224,27 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let region = (!regions.is_empty() || !exclusions.is_empty())
         .then(|| crate::interval::IntervalSet::new(regions).with_exclusions(exclusions, 0));
+    let mut stream = if stream_output.unwrap_or(false) {
+        if region.is_some()
+            || remove_unused.unwrap_or(false)
+            || input.extension().is_none_or(|x| x != "vcf")
+            || output.extension().is_none_or(|x| x != "vcf")
+            || crate::vcf_input::open(&input)?.1
+        {
+            return Err(Failure::cli(
+                "stream output requires plain .vcf input/output, no intervals or ALT removal",
+            ));
+        }
+        Some(crate::select_stream::Stage::new(&output)?)
+    } else {
+        None
+    };
     let mut dictionary = std::collections::HashMap::new();
     let mut effective_region = None;
     let mut prepared = crate::vcf_input::prepare(&input, region.is_some(), false)?;
+    if stream.is_some() {
+        prepared.reader = Box::new(crate::select_stream::Lines::new(prepared.reader));
+    }
     let mut first = String::new();
     prepared
         .reader
@@ -235,6 +257,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut input_last: Option<(String, u64)> = None;
     let mut input_disordered = false;
     visit_vcf(reader, None, prepared.plain_counts.as_ref(), |event| {
+        let flush = !matches!(event, VcfEvent::Metadata(_));
         match event {
             VcfEvent::Metadata(line) => {
                 if region.is_some() && line.starts_with("##contig=") {
@@ -376,11 +399,22 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 }
             }
         }
-        if result.len() > LIMIT {
+        if let Some(stage) = stream.as_mut() {
+            if result.len() > 8 * 1024 * 1024 {
+                return Err("stream header/record buffer exceeds 8 MiB".into());
+            }
+            if flush {
+                stage.write(result.as_bytes())?;
+                result.clear();
+            }
+        } else if result.len() > LIMIT {
             return Err(Failure::from("selected VCF exceeds 64 MiB output limit"));
         }
         Ok(())
     })?;
+    if let Some(stage) = stream {
+        return stage.finish(&input, &output);
+    }
     if any_shift {
         result = reorder_projected(&result, &input_contigs, input_disordered)?;
     }

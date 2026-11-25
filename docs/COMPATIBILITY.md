@@ -850,3 +850,8 @@ The existing bounded two-ALT shape now supports used-ALT projection followed by 
 ## Stable output ordering after trimming
 
 Actual trimming-induced POS changes now use dictionary/POS stable ordering within the existing output budget, capped at 100000 pending window records and 10000 dictionary contigs; total records are instead constrained by the unchanged 64 MiB output budget. Unsorted input, dictionary disagreement and excess resources reject. Complete VCF, original Tabix interval queries and TSV workflows match pinned GATK. [Original ordering evidence](TRIM-COORDINATE-ORDER.md) and [current window bounds](TRIM-WINDOW-REORDER.md).
+
+
+## Explicit plain SelectVariants disk streaming
+
+`--rust-stream-output true` is a Linux Rust extension for new ordinary `.vcf` outputs, plain input, no intervals or ALT removal. It stages bounded header/record buffers on disk and atomically publishes without replacement after complete traversal; default and other stages remain unchanged. Verified 250000 synthetic records and 77278621 output bytes against the complete original VCF, plus Tabix, late input/write failure and destination races. Line/header limits remain explicit. [Scope and evidence](SELECT-STREAM.md).

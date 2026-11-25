@@ -283,7 +283,7 @@ impl Drop for Stage {
     }
 }
 #[cfg(target_os = "linux")]
-fn publish(from: &Path, to: &Path) -> std::io::Result<()> {
+pub(crate) fn publish(from: &Path, to: &Path) -> std::io::Result<()> {
     use std::{ffi::CString, os::unix::ffi::OsStrExt};
     unsafe extern "C" {
         fn renameat2(
@@ -305,7 +305,7 @@ fn publish(from: &Path, to: &Path) -> std::io::Result<()> {
     }
 }
 #[cfg(not(target_os = "linux"))]
-fn publish(_: &Path, _: &Path) -> std::io::Result<()> {
+pub(crate) fn publish(_: &Path, _: &Path) -> std::io::Result<()> {
     Err(std::io::Error::other("Linux required"))
 }
 

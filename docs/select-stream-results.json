@@ -1,0 +1,26 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "records": 250000,
+  "input_bytes": 83028390,
+  "output_bytes": 77278621,
+  "complete_original_vcf_sha256": "6b0249b4fa3da01ca2baf781a79de4f3e3a6170b4ba6b12fb979f0e7d2eed643",
+  "measurements": {
+    "exit": 0,
+    "seconds": 11.971984459996747,
+    "max_rss_kib": 9344,
+    "stderr": ""
+  },
+  "tabix_queries": 3,
+  "small_default_exact": true,
+  "late_bad_PL_no_output": true,
+  "existing_preserved": true,
+  "race_one_complete_winner": true,
+  "arriving_destination_preserved": true,
+  "guards": [
+    "trim",
+    "interval",
+    "long-line",
+    "large-header"
+  ],
+  "temporary_cleanup": true
+}
