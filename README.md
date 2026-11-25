@@ -364,3 +364,5 @@ The [shared bounded-reference component](docs/CORE-REFERENCE-COMPONENT.md) now s
 [Explicit three-sample Combine](docs/COMBINE-THREE-SAMPLE.md) supports the verified single-SNP original-producer cohort; independent public Genotype still refuses three-sample merged input.
 
 [Independent three-sample Genotype](docs/GENOTYPE-THREE-SAMPLE.md) now consumes the validated original/native merged single-SNP files via explicit opt-in, without reading single-sample inputs or remerging.
+
+[Explicit four/five-sample core modes](docs/CORE-FOUR-FIVE-SAMPLES.md) extend the independently validated plain single-SNP Combine and merged-file Genotype commands along the sample axis only.

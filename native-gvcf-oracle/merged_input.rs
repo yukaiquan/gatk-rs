@@ -51,20 +51,32 @@ fn fields(s: &str) -> Result<BTreeMap<&str, &str>> {
 /// Validate every record before any inference or publication. The original text
 /// is then passed unchanged to the existing joint model.
 pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
-    validate_plain(reference, text, producer, false)
+    validate_plain(reference, text, producer, 2)
 }
 #[allow(dead_code)]
 pub fn validate_three(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
     if matches!(producer, Producer::RustPair) {
         return Err("three-sample Rust-pair unsupported".into());
     }
-    validate_plain(reference, text, producer, true)
+    validate_plain(reference, text, producer, 3)
+}
+#[allow(dead_code)]
+pub fn validate_cohort(
+    reference: &str,
+    text: &str,
+    producer: Producer,
+    count: usize,
+) -> Result<Validated> {
+    if !(4..=5).contains(&count) || matches!(producer, Producer::RustPair) {
+        return Err("four/five original or native merged samples required".into());
+    }
+    validate_plain(reference, text, producer, count)
 }
 fn validate_plain(
     reference: &str,
     text: &str,
     producer: Producer,
-    three: bool,
+    sample_count: usize,
 ) -> Result<Validated> {
     if reference.len() > 8192 || text.len() > 1 << 20 {
         return Err("input byte budget".into());
@@ -107,7 +119,7 @@ fn validate_plain(
                 .ok_or_else(|| "reference coordinate".into())
         },
         false,
-        three,
+        sample_count,
     )
 }
 /// Validate with absolute coordinates and the full contig length, never a rebased window.
@@ -119,7 +131,7 @@ pub fn validate_reference(
     producer: Producer,
     base_at: impl FnMut(u64) -> Result<u8>,
 ) -> Result<Validated> {
-    validate_profile(contig, length, text, producer, base_at, false, false)
+    validate_profile(contig, length, text, producer, base_at, false, 2)
 }
 #[allow(dead_code)]
 pub fn validate_indexed(
@@ -129,7 +141,7 @@ pub fn validate_indexed(
     producer: Producer,
     base_at: impl FnMut(u64) -> Result<u8>,
 ) -> Result<Validated> {
-    validate_profile(contig, length, text, producer, base_at, true, false)
+    validate_profile(contig, length, text, producer, base_at, true, 2)
 }
 #[allow(clippy::too_many_arguments)]
 fn validate_profile(
@@ -139,7 +151,7 @@ fn validate_profile(
     producer: Producer,
     mut base_at: impl FnMut(u64) -> Result<u8>,
     allow_region: bool,
-    three: bool,
+    sample_count: usize,
 ) -> Result<Validated> {
     if !id(contig) || length == 0 || text.len() > 1 << 20 {
         return Err("reference/input contract".into());
@@ -208,7 +220,7 @@ fn validate_profile(
         return Err("incomplete region producer metadata".into());
     }
     let head: Vec<_> = lines[header_at].split('\t').collect();
-    let sample_count = if three { 3 } else { 2 };
+
     if head.len() != 9 + sample_count
         || head[..9]
             != [
@@ -217,8 +229,8 @@ fn validate_profile(
         || head[9..].iter().any(|s| !id(s))
         || head[9..].windows(2).any(|w| w[0] >= w[1])
     {
-        return Err(if three {
-            "three distinct sorted sample columns required"
+        return Err(if sample_count > 2 {
+            "requested distinct sorted cohort sample columns required"
         } else {
             "two distinct sorted sample columns required"
         }
@@ -359,7 +371,7 @@ fn validate_profile(
                     return Err("missing or typed merged genotype".into());
                 }
                 let dp = number(v[2])?;
-                if dp > 200 || (three && dp == 0) {
+                if dp > 200 || (sample_count > 2 && dp == 0) {
                     return Err("site depth budget".into());
                 }
                 depth += dp;
@@ -378,7 +390,7 @@ fn validate_profile(
                         return Err("positive flat reference unverified".into());
                     }
                 } else {
-                    if (!three && contributor.is_some())
+                    if (sample_count == 2 && contributor.is_some())
                         || contributors.len() >= 2
                         || v.len() != 7
                         || v[4] != "."

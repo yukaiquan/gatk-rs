@@ -4,7 +4,7 @@
 pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis; see docs/CORE-FOUR-FIVE-SAMPLES.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.";
 fn gvcf(s: &str) -> bool {
     Path::new(s)
         .file_name()
@@ -29,6 +29,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut csi = false;
     let mut region = false;
     let mut three = false;
+    let mut cohort_size = None;
     let mut input_mode = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -42,6 +43,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--rust-index-format"
                 | "--rust-region-input"
                 | "--rust-three-sample"
+                | "--rust-cohort-size"
         ) {
             return Err(Failure::cli(format!(
                 "unsupported CombineGVCFs argument: {arg}"
@@ -56,6 +58,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         match arg.as_str() {
+            "--rust-cohort-size"
+                if cohort_size.is_none() && matches!(value.as_str(), "4" | "5") =>
+            {
+                cohort_size = Some(if value == "4" { 4 } else { 5 })
+            }
             "--rust-three-sample" if !three && value == "true" => three = true,
             "--rust-region-input" if !region && value == "true" => region = true,
             "--rust-index-format" if !csi && value == "CSI" => csi = true,
@@ -64,7 +71,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             }
             "-R" if reference.is_none() => reference = Some(value),
             "-O" if output.is_none() => output = Some(value),
-            "-V" if variants.len() < 3 => variants.push(value),
+            "-V" if variants.len() < 5 => variants.push(value),
             "--rust-experimental" if !experimental && value == "true" => experimental = true,
             "--create-output-variant-index" if !no_index && value == "false" => no_index = true,
             _ => {
@@ -79,7 +86,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     };
     if !experimental
         || !no_index
-        || variants.len() != if three { 3 } else { 2 }
+        || variants.len() != cohort_size.unwrap_or(if three { 3 } else { 2 })
+        || (three && cohort_size.is_some())
         || (!gvcf(output) && !output.ends_with(".g.vcf.gz"))
         || variants
             .iter()
@@ -87,7 +95,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err(Failure::cli(HELP));
     }
-    if three
+    if (three || cohort_size.is_some())
         && (region
             || csi
             || input_mode.is_some()
@@ -106,6 +114,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         csi,
         region,
         three,
+        cohort_size,
     )
     .map_err(|e| Failure::from(e.to_string()))
 }
@@ -118,6 +127,7 @@ fn execute(
     csi: bool,
     region: bool,
     three: bool,
+    cohort_size: Option<usize>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     for suffix in ["", ".idx", ".tbi", ".csi"] {
         match fs::symlink_metadata(format!("{output}{suffix}")) {
@@ -150,19 +160,20 @@ fn execute(
     };
     let a = crate::core_gvcf_input::read(Path::new(inputs[0]), csi)?;
     let b = crate::core_gvcf_input::read(Path::new(inputs[1]), csi)?;
-    let third = if three {
-        Some(crate::core_gvcf_input::read(Path::new(inputs[2]), false)?)
-    } else {
-        None
-    };
+    let extra: Vec<String> = inputs
+        .iter()
+        .skip(2)
+        .map(|s| crate::core_gvcf_input::read(Path::new(s), false))
+        .collect::<Result<_, _>>()?;
+    let cohort = three || cohort_size.is_some();
     // Restrict this public experiment further than the existing merge component.
     let events: Vec<_> = [&a, &b]
         .into_iter()
-        .chain(third.as_ref())
+        .chain(extra.iter())
         .flat_map(|s| s.lines())
         .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
         .collect();
-    let count_ok = if three {
+    let count_ok = if cohort {
         (1..=2).contains(&events.len())
     } else {
         events.len() == 1
@@ -174,10 +185,21 @@ fn execute(
     {
         return Err("experimental contributor count or heterozygous genotype contract".into());
     }
-    let merged = if three {
+    let merged = if cohort_size.is_some() {
+        let refs: Vec<_> = [&a, &b]
+            .into_iter()
+            .chain(extra.iter())
+            .map(String::as_str)
+            .collect();
+        native::merge_cohort(&reference, &refs)?
+    } else if three {
         native::merge_three(
             &reference,
-            [&a, &b, third.as_deref().ok_or("third source")?],
+            [
+                &a,
+                &b,
+                extra.first().map(String::as_str).ok_or("third source")?,
+            ],
         )?
     } else if region {
         native::merge_region(&reference, &a, &b)?
@@ -186,7 +208,7 @@ fn execute(
     } else {
         native::merge(&reference, &a, &b)?
     };
-    if three {
+    if cohort {
         // This entry does not admit missing or zero-depth evidence at the SNP.
         let sites: Vec<_> = merged
             .lines()
