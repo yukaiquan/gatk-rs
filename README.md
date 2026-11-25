@@ -336,3 +336,5 @@ The [current command audit](docs/TOOL-INVENTORY.md) reconciles all 312 visible p
 Current core-command handoff: [read-only contract audit](docs/CORE-HANDOFF-AUDIT.md) distinguishes the original-gVCF merge→genotype intersection from the still-unconnected public Rust caller output. No three-command compatibility is claimed.
 
 HaplotypeCaller also has a separately selected [reference-only block experiment](docs/HAPLOTYPE-REFERENCE-EXPERIMENTAL.md) via `--rust-reference-only true`; it preserves the existing strict pure-reference contract and does not connect Rust producers to CombineGVCFs.
+
+[Two-sample Rust producer audit](docs/RUST-PAIR-CONTRACT.md): natural same-reference/same-interval saved pairs exist, but their pair-level original merge/final baseline and faithful merged-reader schema are not established; public Combine admission remains unchanged.

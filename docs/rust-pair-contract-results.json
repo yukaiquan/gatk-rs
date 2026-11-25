@@ -1,0 +1,1781 @@
+{
+  "scope": "Read-only same-reference/same-interval census, not merging or inference acceptance",
+  "snp_producers": [
+    {
+      "path": "tests/work/haplotype-cli-final/balanced24.g.vcf",
+      "sha256": "26c90869335ae27f7adde097aeabf544dfec14b18a40a586bf33058a6c439ac2",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "balanced24",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/balanced20.g.vcf",
+      "sha256": "be9c7c47b521c76b73ee00a82b5ead457174c977d55db832491b530ee8deb7f8",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "balanced20",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t379.64\t.\tBaseQRankSum=0.000;DP=20;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=32000,20;ReadPosRankSum=0.044\tGT:AD:DP:GQ:PL:SB\t0/1:10,10,0:20:99:387,0,387,418,418,835:10,0,10,0"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/ref_heavy.g.vcf",
+      "sha256": "dc17987d8de3d6635f73982bcf3f71a3c872d30c70e3aa029f0e4cb8dfc81a78",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "ref_heavy",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t194.64\t.\tBaseQRankSum=0.000;DP=22;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=35200,22;ReadPosRankSum=0.043\tGT:AD:DP:GQ:PL:SB\t0/1:16,6,0:22:99:202,0,650,251,668,919:16,0,6,0"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/alt_heavy.g.vcf",
+      "sha256": "d05b14971391d1d05b1411c9cb9763c37abcb3fb012557a93720d91ae3ac0aab",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "alt_heavy",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t642.64\t.\tBaseQRankSum=0.000;DP=22;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=35200,22;ReadPosRankSum=0.043\tGT:AD:DP:GQ:PL:SB\t0/1:6,16,0:22:99:650,0,202,668,251,919:6,0,16,0"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/mapq60.g.vcf",
+      "sha256": "662628276c4d3933cbaf4b5605f4e487638713bf4aa6f672e0fabee5b6ba964a",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "mapq60",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/mixed_strands.g.vcf",
+      "sha256": "fbb1c75d80e3bb8a7253d24c132ad351e3a7268fbe94861f05b8a0c6d7d0fbb4",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "mixed_strands",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:6,6,6,6"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/other_context.g.vcf",
+      "sha256": "fe5b1e0b3125056d608eef38a73fba86ac6b6d1453f7f3d3f237e12469133f89",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "other_context",
+      "reference_sha256": "b490bea3b7a1c2fb7ab632a228738685f7a0cee8eff87812e6f85bd483f8de42",
+      "variant_row": "chr1\t500\t.\tG\tT,<NON_REF>\t380.64\t.\tBaseQRankSum=0.000;DP=20;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=32000,20;ReadPosRankSum=0.044\tGT:AD:DP:GQ:PL:SB\t0/1:10,10,0:20:99:388,0,388,418,418,835:6,4,6,4"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/mq_by_allele.g.vcf",
+      "sha256": "08531b76dabb00eab41ceee65f6067b446ac0ccadcd750d7634a25a63280f5b4",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "mq_by_allele",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=4.829;RAW_MQandDP=62400,24;ReadPosRankSum=0.000\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/alt_earlier.g.vcf",
+      "sha256": "8e2c5ed702e034d478df4fec3ef05922cbd8d13c9fed8376748f69c2ea6c8bb6",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "alt_earlier",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=4.829\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/alt_later.g.vcf",
+      "sha256": "146859d7955b3d4f9894b70e4d10d5e20803cdead6ca0dc73950aac37c621b79",
+      "sample": "sample",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "alt_later",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=-4.763\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:8,4,8,4"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/edge_A.g.vcf",
+      "sha256": "875bff885076a913c7088be6e19fd2d24727ef87ebaccf5d69bd643015257ae5",
+      "sample": "A",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "edge_A",
+      "reference_sha256": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0"
+    },
+    {
+      "path": "tests/work/haplotype-cli-final/edge_B.g.vcf",
+      "sha256": "0a21123a1e1aa55cef5bba517d546580d48191a5a0f86bfbdaa1edbf19743904",
+      "sample": "B",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "edge_B",
+      "reference_sha256": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e",
+      "variant_row": "chr1\t500\t.\tT\tA,<NON_REF>\t379.64\t.\tBaseQRankSum=0.000;DP=20;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=32000,20;ReadPosRankSum=0.044\tGT:AD:DP:GQ:PL:SB\t0/1:10,10,0:20:99:387,0,387,418,418,835:10,0,10,0"
+    }
+  ],
+  "reference_producers": [
+    {
+      "path": "tests/work/hc-reference-final/tail8.g.vcf",
+      "sha256": "70f819447600ff0025350294c8cc812b190f2c4d55a0656ea886c5e2279165e4",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "tail8",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/padded8.g.vcf",
+      "sha256": "e8c5419626ba3e9d15c3dcbfa68245efb1d7d3e74f71960bf97aa42b33bc50bf",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "padded8",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/depth1q20.g.vcf",
+      "sha256": "5a24d113413e6cd82eb183c9e8b9970d2bef67e588f9239b6d4e2c8f8456add7",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "depth1q20",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/depth3q30.g.vcf",
+      "sha256": "9dadf4858fc1009b1c7f91efd0c265050b8edca231e1d080f6424abdc47ea15d",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "depth3q30",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/cap50q60.g.vcf",
+      "sha256": "3bd04f2f8fbf86e323116e67942383521246691d8752439fce6934fcdf6dd32e",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "cap50q60",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/staggered.g.vcf",
+      "sha256": "f377a4971de0b7ec66b5580bc34a14785d53a8ade25fcb2545c52c45fa355d61",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "staggered",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/median_round.g.vcf",
+      "sha256": "297fb3f5677d91abdfacc2a69d0b1e7298eab2c7b43baa2b0479283ed1f72f93",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "median_round",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/band99.g.vcf",
+      "sha256": "c468ff53b766b90e98c9d686c64660f7dc4c0ccc096f7de81862e97afd9e5fc3",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "band99",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/gap.g.vcf",
+      "sha256": "b05ac4c17b629f9cf29f1712d78413219978b4c26356d8653da5abc6c64e3fe7",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "gap",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/contig_end.g.vcf",
+      "sha256": "16d3ef287e418730c8d1527fda1ca2ea41b6c03c28cbb15d0e02f41e6f25a69b",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        1451,
+        1600
+      ],
+      "case": "contig_end",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    },
+    {
+      "path": "tests/work/hc-reference-final/repeat.g.vcf",
+      "sha256": "bf31804be9d26be50500d85e7819bf134bcc8e410a0945660f11ad6716d025e4",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "repeat",
+      "reference_sha256": "6c2a4b855b4e1503a0ec0eb0b34d62027335bd78879a36f6abe4609eaaceaea1"
+    },
+    {
+      "path": "tests/work/hc-reference-final/empty.g.vcf",
+      "sha256": "f52828ad6df6a077656a7f45c33a787300353ce39b073a9b2871c24bd9750d67",
+      "sample": "REF",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "case": "empty",
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+    }
+  ],
+  "natural_pairs": [
+    {
+      "snp_case": "balanced24",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced24",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "balanced20",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "ref_heavy",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_heavy",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mapq60",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mixed_strands",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "mq_by_allele",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_earlier",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "tail8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "padded8",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "depth1q20",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,25",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "depth3q30",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "cap50q60",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:50:99:50:0,120,1800",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "staggered",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t421\t.\tT\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:22:66:22:0,66,895",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "median_round",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:25:72:24:0,72,1074",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "band99",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=520\tGT:DP:GQ:MIN_DP:PL\t0/0:32:96:32:0,96,1433",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "gap",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=600\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    },
+    {
+      "snp_case": "alt_later",
+      "reference_case": "empty",
+      "samples": [
+        "sample",
+        "REF"
+      ],
+      "reference_sha256": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+      "extent": [
+        "chr1",
+        301,
+        750
+      ],
+      "reference_record_covering_snp": "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "combined_oracle_available_in_reviewed_roots": false
+    }
+  ],
+  "baseline_search": [
+    {
+      "root": "tests/work/core-tail-final",
+      "vcf_files_examined": 79,
+      "matching_two_sample_headers": []
+    },
+    {
+      "root": "tests/work/isolated-snp-gvcf-v1",
+      "vcf_files_examined": 55,
+      "matching_two_sample_headers": []
+    },
+    {
+      "root": "tests/work/reference-only-bam",
+      "vcf_files_examined": 69,
+      "matching_two_sample_headers": []
+    },
+    {
+      "root": "tests/work/caller-joint-edge",
+      "vcf_files_examined": 16,
+      "matching_two_sample_headers": []
+    }
+  ],
+  "source_hashes": {
+    "src/combine_gvcfs.rs": "d8ace619e19ae55e19a5a0640b1410fb1eb87ada3bd5852d6a9a8129c5ff7ea0",
+    "src/genotype_gvcfs.rs": "d34a8f42a802c86cb504899f48dc79b227f99be3a7480961ff161dd99a0570ae",
+    "examples/native_combine_gvcfs_dev.rs": "d050a84f112044e68971322f348aeec40a2681906d43107968fb27a1a839f7b4",
+    "native-gvcf-oracle/rust_schema.rs": "349cba47fca38d554e757bd74b549042ef087c4e316fb783ec8e3f34171cd358",
+    "native-gvcf-oracle/merged_input.rs": "c6524f0a805973a5482fd1e09053668b78922d453e70e84c58082eaf601b7662"
+  },
+  "runtime_changes": false,
+  "new_inputs": false,
+  "blocker": "No independent original two-sample merged/final baseline for the natural sample/REF pairs in the reviewed saved roots; current merged Rust reader also requires original-derived provenance/schema."
+}
