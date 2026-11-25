@@ -9,6 +9,9 @@ mod projection;
 #[allow(dead_code)]
 #[path = "schema.rs"]
 mod schema;
+#[allow(dead_code)]
+#[path = "strand_annotations.rs"]
+mod strand;
 use gatk_rust::{allele_frequency as af, bounded_annotations as info, inbreeding_coeff as ic};
 use std::collections::{BTreeMap, BTreeSet};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -42,6 +45,13 @@ fn id(s: &str) -> bool {
 /// Validates all input first, infers AF from merged PL, projects each sample,
 /// then computes IC and other INFO from that new evidence and renders one VCF.
 pub fn generate(reference: &str, merged: &str) -> Result<String> {
+    generate_profile(reference, merged, false)
+}
+/// Internal positive-depth annotated artificial profile, not native admission.
+pub fn generate_annotated(reference: &str, merged: &str) -> Result<String> {
+    generate_profile(reference, merged, true)
+}
+fn generate_profile(reference: &str, merged: &str, annotated: bool) -> Result<String> {
     if !merged.starts_with("##fileformat=VCFv4.2\n")
         || merged.len() > 1 << 20
         || reference.len() > 8192
@@ -62,11 +72,16 @@ pub fn generate(reference: &str, merged: &str) -> Result<String> {
         return Err("bounded reference".into());
     }
     let contig = format!("##contig=<ID={name},length={}>", bases.len());
-    let mut required = include_str!("artificial-merged-schema.txt")
-        .lines()
-        .collect::<BTreeSet<_>>();
+    let mut required = if annotated {
+        include_str!("artificial-annotated-schema.txt")
+    } else {
+        include_str!("artificial-merged-schema.txt")
+    }
+    .lines()
+    .collect::<BTreeSet<_>>();
     let mut seen = BTreeSet::new();
     let mut cmd = false;
+    let mut rust_source = false;
     let mut has_contig = false;
     let mut names = Vec::new();
     let mut rows = Vec::new();
@@ -80,6 +95,7 @@ pub fn generate(reference: &str, merged: &str) -> Result<String> {
                     || !cmd
                     || !has_contig
                     || ![6, 12, 32].contains(&names.len())
+                    || (annotated && ![6, 12].contains(&names.len()))
                     || names.iter().any(|x| !id(x))
                     || names.windows(2).any(|x| x[0] >= x[1])
                 {
@@ -95,7 +111,16 @@ pub fn generate(reference: &str, merged: &str) -> Result<String> {
                     if cmd {
                         return Err("duplicate original merge metadata".into());
                     }
+                    if rust_source {
+                        return Err("mixed provenance".into());
+                    }
                     schema::validate_command_provenance(line, "CombineGVCFs")?;
+                    cmd = true;
+                } else if annotated && line == "##source=gatkrs-artificial-merge-internal" {
+                    if cmd || !required.remove("##source=CombineGVCFs") {
+                        return Err("mixed provenance".into());
+                    }
+                    rust_source = true;
                     cmd = true;
                 } else if !required.remove(line) {
                     return Err("unknown artificial schema/source".into());
@@ -115,6 +140,8 @@ pub fn generate(reference: &str, merged: &str) -> Result<String> {
     let mut evidence = Vec::new();
     let mut arguments = Vec::new();
     let mut total = 0;
+    let mut sb = [0_u32; 4];
+    let mut annotations = BTreeMap::new();
     for (i, f) in rows.iter().enumerate() {
         let pos = number(f[1], bases.len() as u32)? as usize;
         if pos == 0
@@ -134,7 +161,12 @@ pub fn generate(reference: &str, merged: &str) -> Result<String> {
             if alt.len() != 1
                 || !b"ACGT".contains(&alt.as_bytes()[0])
                 || alt == f[3]
-                || f[8] != "GT:AD:DP:GQ:MIN_DP:PL"
+                || f[8]
+                    != if annotated {
+                        "GT:AD:DP:GQ:MIN_DP:PL:SB"
+                    } else {
+                        "GT:AD:DP:GQ:MIN_DP:PL"
+                    }
             {
                 return Err("single SNP format".into());
             }
@@ -147,7 +179,9 @@ pub fn generate(reference: &str, merged: &str) -> Result<String> {
         }
         for s in &f[9..] {
             let v = s.split(':').collect::<Vec<_>>();
-            if v.len() != if is_site { 6 } else { 5 } || v[0] != "./." {
+            if (v.len() != if is_site { 6 } else { 5 } && !(annotated && is_site && v.len() == 7))
+                || v[0] != "./."
+            {
                 return Err("merged FORMAT/GT".into());
             }
             let offset = usize::from(is_site);
@@ -179,11 +213,65 @@ pub fn generate(reference: &str, merged: &str) -> Result<String> {
                     depth: dp,
                     pl: pl.try_into().unwrap(),
                 });
+                if annotated && v.len() == 7 {
+                    let counts = v[6]
+                        .split(',')
+                        .map(|x| number(x, 200))
+                        .collect::<Result<Vec<_>>>()?;
+                    if counts.len() != 4 || counts.iter().sum::<u32>() != dp || v[4] != "." {
+                        return Err("artificial SB/depth contract".into());
+                    }
+                    let ad = v[1]
+                        .split(',')
+                        .map(|x| number(x, 200))
+                        .collect::<Result<Vec<_>>>()?;
+                    if ad.len() != 3
+                        || ad[2] != 0
+                        || counts[0] + counts[1] != ad[0]
+                        || counts[2] + counts[3] != ad[1]
+                    {
+                        return Err("SB versus AD inconsistent".into());
+                    }
+                    for (sum, value) in sb.iter_mut().zip(counts) {
+                        *sum += value;
+                    }
+                } else if annotated && (v[1] != "." || v[4] != v[2]) {
+                    return Err(
+                        "reference contributor must have absent SB/AD and matching MIN_DP".into(),
+                    );
+                }
                 arguments.push(args);
             }
         }
-        if is_site && f[7] != format!("DP={total}") {
-            return Err("site depth inconsistent".into());
+        if is_site {
+            if annotated {
+                for field in f[7].split(';') {
+                    let (key, value) = field.split_once('=').ok_or("INFO scalar")?;
+                    if annotations.insert(key, value).is_some() {
+                        return Err("duplicate INFO".into());
+                    }
+                }
+                if annotations.keys().copied().collect::<Vec<_>>()
+                    != [
+                        "BaseQRankSum",
+                        "DP",
+                        "MQRankSum",
+                        "RAW_MQandDP",
+                        "ReadPosRankSum",
+                    ]
+                    || annotations["DP"] != total.to_string()
+                {
+                    return Err("annotated INFO contract".into());
+                }
+                for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"] {
+                    let x: f64 = annotations[key].parse()?;
+                    if !x.is_finite() || x.abs() > 12.0 {
+                        return Err("RankSum budget".into());
+                    }
+                }
+            } else if f[7] != format!("DP={total}") {
+                return Err("site depth inconsistent".into());
+            }
         }
     }
     let q = af::calculate_artificial(&evidence)?;
@@ -240,6 +328,21 @@ pub fn generate(reference: &str, merged: &str) -> Result<String> {
     );
     fields.insert("QD", depth::qd_artificial(q.qual, &samples)?);
     fields.insert("ExcessHet", info::excess_het_artificial(&pls)?);
+    if annotated {
+        let (fs, sor) = strand::annotations(sb)?;
+        fields.insert("FS", fs);
+        fields.insert("SOR", sor);
+        let (_, count) = annotations["RAW_MQandDP"]
+            .split_once(',')
+            .ok_or("raw MQ cardinality")?;
+        if number(count, 200)? != sb.iter().sum::<u32>() {
+            return Err("raw MQ contributor depth inconsistent".into());
+        }
+        fields.insert("MQ", depth::mq(annotations["RAW_MQandDP"])?);
+        for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"] {
+            fields.insert(key, info::vcf_double(annotations[key].parse()?)?);
+        }
+    }
     let ic = ic::annotate(&ic_samples)?;
     if let Some(value) = ic.value {
         fields.insert("InbreedingCoeff", value);

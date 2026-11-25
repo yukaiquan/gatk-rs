@@ -1,3 +1,7 @@
+# Six/twelve-sample artificial annotation inference — 2026-11-25
+
+Fixed the shared merge upper-median shortcut for more than two contributors. Eight independently generated original merge/final pairs now match eight Rust merged and sixteen independently re-opened final data-row sets, including SB-derived FS/SOR, raw MQ, RankSum and InbreedingCoeff. Nineteen guards pass. This is an internal positive-depth artificial single-SNP contract; public 3–5-sample limits and default behavior are unchanged. [Scope, reproduction and remaining gaps](COHORT-ANNOTATIONS.md), [Rust evidence](cohort-annotation-results.json).
+
 # Three/four/five-sample native CSI bundles — 2026-11-25
 
 The existing cohort modes now reuse the same atomic directory publisher, without changing genotype/annotation code or input limits. Installed tests pass 120 bundles plus three race winners, 246 CSI queries and 154 guards. Three-sample compressed input remains closed. [Commands and six-plus evidence gaps](COHORT-CSI-BUNDLE.md), [results](cohort-csi-bundle-results.json).

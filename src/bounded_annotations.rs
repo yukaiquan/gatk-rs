@@ -157,3 +157,46 @@ mod tests {
         assert_eq!(excess_het(&[[0; 3]; 2]).unwrap(), "0.0000");
     }
 }
+
+/// GATK 4.7.0.0 Utils.getMedianValue: upper middle, not an averaged median.
+/// Bounded numeric aggregation only; does not expand any producer contract.
+pub fn merged_median(values: &[f64]) -> Result<String, &'static str> {
+    if values.is_empty()
+        || values.len() > 32
+        || values.iter().any(|x| !x.is_finite() || x.abs() > 1000.0)
+    {
+        return Err("annotation contributor budget/value");
+    }
+    let mut sorted = values.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    vcf_double(sorted[sorted.len() / 2])
+}
+#[cfg(test)]
+mod median_tests {
+    use super::*;
+    #[test]
+    fn upper_middle_and_permutations() {
+        for mut v in [
+            vec![4.125, -1.275, 2.375],
+            vec![4.125, -1.275, 2.375, 0.125, 3.125, 1.375],
+        ] {
+            for _ in 0..v.len() {
+                assert_eq!(merged_median(&v).unwrap(), "2.38");
+                v.rotate_left(1);
+            }
+            v.reverse();
+            assert_eq!(merged_median(&v).unwrap(), "2.38");
+        }
+        assert_eq!(merged_median(&[-1.275]).unwrap(), "-1.275e+00");
+        assert_eq!(merged_median(&[1.0, 3.0]).unwrap(), "3.00");
+        for v in [
+            vec![],
+            vec![f64::NAN],
+            vec![f64::INFINITY],
+            vec![1001.0],
+            vec![0.0; 33],
+        ] {
+            assert!(merged_median(&v).is_err());
+        }
+    }
+}

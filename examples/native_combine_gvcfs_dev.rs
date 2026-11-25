@@ -970,15 +970,9 @@ fn merge_access(
                     .map(|v| v.parse())
                     .collect::<std::result::Result<_, _>>()?;
                 if !values.is_empty() {
-                    // Pinned Utils.getMedianValue selects sorted[len / 2], not the mean.
-                    let median = if values.len() == 2 {
-                        values[0].max(values[1])
-                    } else {
-                        values[0]
-                    };
                     info.insert(
                         key.into(),
-                        gatk_rust::bounded_annotations::vcf_double(median)?,
+                        gatk_rust::bounded_annotations::merged_median(&values)?,
                     );
                 }
             }
