@@ -4,6 +4,7 @@ mod bgzf_output;
 mod combine_gvcfs;
 mod core_gvcf_input;
 mod core_gvcf_output;
+mod core_reference;
 mod count_reads;
 mod fasta_maker;
 mod filter_order;

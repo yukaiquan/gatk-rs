@@ -136,27 +136,10 @@ fn execute(
                     .into(),
             );
         }
-        // Bound the complete validation scan as well as retained metadata. Do not
-        // skip Reference::open's layout/dictionary/optional M5 verification.
-        let meta = fs::metadata(reference)?;
-        if !meta.is_file() || meta.len() > 1 << 20 {
-            return Err("indexed reference file budget: 1 MiB".into());
-        }
-        let mut indexed =
-            crate::reference::Reference::open(Path::new(reference)).map_err(|e| e.message)?;
-        if indexed.entries.len() != 1 || indexed.entries[0].length > 16384 {
-            return Err("indexed reference experiment requires one contig <=16384 bases".into());
-        }
-        let contig = indexed.entries[0].name.clone();
-        let length = indexed.entries[0].length;
-        input::validate_reference(&contig, length, &merged, producer, |pos| {
-            let bases = indexed.fetch(0, pos, pos).map_err(|e| e.message)?;
-            let base = bases[0];
-            if !b"ACGT".contains(&base) {
-                return Err("non-ACGT queried REF unsupported".into());
-            }
-            Ok(base)
-        })?
+        let mut indexed = crate::core_reference::BoundedReference::open(Path::new(reference))?;
+        let contig = indexed.contig().to_owned();
+        let length = indexed.length();
+        input::validate_reference(&contig, length, &merged, producer, |pos| indexed.base(pos))?
     } else {
         input::validate(
             plain_reference.as_deref().ok_or("reference input")?,

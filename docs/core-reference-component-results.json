@@ -1,0 +1,48 @@
+{
+  "baseline_provenance": "GATK 4.7.0.0 independently merges and genotypes coordinate-translated synthetic diagnostics; no claim of untouched caller output",
+  "scope": "Reuses only saved translated diagnostics to check existing Genotype behavior; not natural long-reference pair evidence",
+  "checks": [
+    {
+      "offset": 0,
+      "absolute_SNP": 500,
+      "unchanged_full_final_rows": true
+    },
+    {
+      "offset": 4000,
+      "absolute_SNP": 4500,
+      "unchanged_full_final_rows": true
+    },
+    {
+      "offset": 8200,
+      "absolute_SNP": 8700,
+      "unchanged_full_final_rows": true
+    }
+  ],
+  "guards": [
+    "ref_mismatch",
+    "fai_offset",
+    "fai_length",
+    "dict_name",
+    "dict_m5",
+    "missing_fai",
+    "late_bad_row",
+    "extra_variant",
+    "Combine_indexed_entry_not_enabled"
+  ],
+  "unchanged_input_sha256": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o0/original-merged.g.vcf": "4a7345cd4ed515107a37e9a67f4470ed38f1c5e1c8bb234766f0068bb127534d",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o0/ref.fa": "c016455a9770c4983afe796bf4c77c4de6aa9fd20ded8def82bffc7a7f5127f4",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o0/ref.fa.fai": "4bc3235e9fa572dc601c90fc4ebb5b2a8d0fc97f8de02eb9cc791d45a68acf0e",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o0/ref.dict": "c6676d8204aec8a4bf135b6eae3c727fc7c0865641f0335aea5a2a419914eb39",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o4000/original-merged.g.vcf": "d975d3059e9ec54a20f6fa3cc9623aabc0ce1d397977ed4443a40f76ef06b9b9",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o4000/ref.fa": "dd96ccd35cc9f36d883e02bb5db0d38ef62b397becec5fa67c45efa7b49e50cf",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o4000/ref.fa.fai": "4bc3235e9fa572dc601c90fc4ebb5b2a8d0fc97f8de02eb9cc791d45a68acf0e",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o4000/ref.dict": "21c0278f00ac23ad0eb3bd4a575881957d64339ec64a614e872153eef7f2cc91",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o8200/original-merged.g.vcf": "94be7fb97bd1ad1edce7557d2af84ccc3cd6ffc07c033324161454b0f86f2b3e",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o8200/ref.fa": "f29b938b8d4a5cace4f5da4531368eb4ebec5f7163ff7d84cf62d109ac9b06e5",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o8200/ref.fa.fai": "005aeac744c993e51cd6defbec9da7b4e6c9afce126625c95f433544f042ba8a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/genotype-indexed-ref-v2/o8200/ref.dict": "0efa4cbb19b4a1d3d20cbd569a63777c578ccbcafbe36ad4ff975bd6ca44f8f6"
+  },
+  "new_BAM_caller_or_gVCF_input": false,
+  "Combine_indexed_entry_enabled": false
+}
