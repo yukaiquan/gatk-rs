@@ -2472,7 +2472,8 @@
       "source": "src/haplotype_caller.rs",
       "experimental_public": true,
       "verified_capabilities": [
-        "Explicit --rust-experimental true, -R/-I/one -L/-ERC GVCF/-O and index disabling. Existing isolated single-sample unpaired heterozygous SNP plus reference-block gVCF route; 12 saved-input whole-row comparisons."
+        "Explicit --rust-experimental true, -R/-I/one -L/-ERC GVCF/-O and index disabling. Existing isolated single-sample unpaired heterozygous SNP plus reference-block gVCF route; 12 saved-input whole-row comparisons.",
+        "Independent --rust-reference-only true directly selects existing MAPQ60 forward/unpaired matching-reference Blocks API; 12 frozen complete block outputs and metadata/publication refusal tests. No SNP failure fallback."
       ],
       "missing_parameters_or_semantics": [
         "General calling, paired reads, multi-site/indel integration, arbitrary assembly, ordinary VCF, other ploidies, reference-only fallback, broad interval and indexed-caller behavior."
@@ -2486,7 +2487,10 @@
       "evidence": [
         "docs/HAPLOTYPE-EXPERIMENTAL.md",
         "docs/haplotype-cli-results.json",
-        "scripts/haplotype_cli_frozen.py"
+        "scripts/haplotype_cli_frozen.py",
+        "docs/HAPLOTYPE-REFERENCE-EXPERIMENTAL.md",
+        "docs/hc-reference-results.json",
+        "scripts/hc_reference_frozen.py"
       ],
       "rust_extensions": [
         "Explicit experimental admission; earlier denied integrations remain untouched."

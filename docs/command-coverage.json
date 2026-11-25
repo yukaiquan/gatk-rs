@@ -47,13 +47,13 @@
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
     "src/genotype_gvcfs.rs": "d34a8f42a802c86cb504899f48dc79b227f99be3a7480961ff161dd99a0570ae",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
-    "src/haplotype_caller.rs": "605c6f74aca678d7788e12c73c5c6307c2483bd864ee71da8e2c4ac7c10d6859",
+    "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
     "src/interval.rs": "3cd062a62e01f268fcc2213c53bf4283c971a5198cc60dbf146d0c355dbd8423",
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
     "src/lib.rs": "c4e665cdf66f3dea0c8416d1bec74b04598a235c475cd9d05068649924a0ca59",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "a4108541e4f5b74bd287fe023596f90c9e3e44fecaa5a2ebe07f90d03300d753",
+    "src/main.rs": "8fb15bdd68461653f281f00e7f734904200b8203b17aef420a0da84f201a1c03",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -88,7 +88,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "48055ee98d5b417e02804ee05d0db9e7cbe7ff2ffd8212c5b2fbcb90da7be8b6",
+  "profiles_sha256": "66f26c124e527d3b3ca5da309fb5baa7b6978b10d50285f20407bbda6a3e87e4",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -2563,7 +2563,8 @@
         "source": "src/haplotype_caller.rs",
         "experimental_public": true,
         "verified_capabilities": [
-          "Explicit --rust-experimental true, -R/-I/one -L/-ERC GVCF/-O and index disabling. Existing isolated single-sample unpaired heterozygous SNP plus reference-block gVCF route; 12 saved-input whole-row comparisons."
+          "Explicit --rust-experimental true, -R/-I/one -L/-ERC GVCF/-O and index disabling. Existing isolated single-sample unpaired heterozygous SNP plus reference-block gVCF route; 12 saved-input whole-row comparisons.",
+          "Independent --rust-reference-only true directly selects existing MAPQ60 forward/unpaired matching-reference Blocks API; 12 frozen complete block outputs and metadata/publication refusal tests. No SNP failure fallback."
         ],
         "missing_parameters_or_semantics": [
           "General calling, paired reads, multi-site/indel integration, arbitrary assembly, ordinary VCF, other ploidies, reference-only fallback, broad interval and indexed-caller behavior."
@@ -2577,7 +2578,10 @@
         "evidence": [
           "docs/HAPLOTYPE-EXPERIMENTAL.md",
           "docs/haplotype-cli-results.json",
-          "scripts/haplotype_cli_frozen.py"
+          "scripts/haplotype_cli_frozen.py",
+          "docs/HAPLOTYPE-REFERENCE-EXPERIMENTAL.md",
+          "docs/hc-reference-results.json",
+          "scripts/hc_reference_frozen.py"
         ],
         "rust_extensions": [
           "Explicit experimental admission; earlier denied integrations remain untouched."

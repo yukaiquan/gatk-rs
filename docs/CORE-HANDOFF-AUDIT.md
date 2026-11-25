@@ -1,5 +1,7 @@
 # Core command handoff audit at 082c68c
 
+Current update: the separately selected [reference-only block experiment](HAPLOTYPE-REFERENCE-EXPERIMENTAL.md) is now exposed. Public Combine admission remains unchanged, so the three-command gap below is not closed. The following is the recorded audit, not a claim of current reference-mode absence.
+
 **There is no directly usable intersection across all three public experiments.**
 This audit changes no runtime or admission rule. It reads existing approved
 synthetic files and code; no caller, original Java, new BAM, paired writer,

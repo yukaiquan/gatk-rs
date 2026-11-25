@@ -12,6 +12,8 @@ cargo build --locked --bin gatkrs
   --create-output-variant-index false
 ```
 
+The optional independent [pure-reference block profile](HAPLOTYPE-REFERENCE-EXPERIMENTAL.md) is selected only by `--rust-reference-only true`; it is never a fallback.
+
 Exactly these seven options are required, each once; `--help` alone is available.
 Unknown options, other reference-confidence modes, omitted opt-in/index disabling,
 repeated intervals, other ploidies and ordinary VCF output are rejected. Output
@@ -33,7 +35,7 @@ existing reference sidecars and checks; BAM/FASTA must remain stable throughout
 execution because existing stages reread them.
 
 No supplied variant coordinate or frozen result is used by the algorithm.
-Reference-only/no-variant input remains rejected by this producer: there is no
+In the default SNP profile, reference-only/no-variant input remains rejected: there is no
 fallback to the separate reference-only component. Paired reads, second variant,
 indels/clips, ordinary VCF, arbitrary assembly, full-genome input and generalized
 no-call/ploidy modes remain outside the contract. Scan only: this command does

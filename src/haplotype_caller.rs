@@ -1,10 +1,10 @@
-//! Explicit single-SNP experiment; no paired or multi-site call path.
+//! Explicit disjoint single-SNP/reference-only experiments; never inference fallback.
 use crate::Failure;
 use gatk_rust::bounded_caller::{
     Clipping, Config, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess,
 };
 use std::{collections::BTreeMap, fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general HaplotypeCaller.\nUsage: gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf --create-output-variant-index false\nOnly existing bounded unpaired single-sample isolated heterozygous SNP plus reference blocks. No reference-only fallback, paired reads, multiple sites, indels, ordinary VCF or other ploidies. See docs/HAPLOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general HaplotypeCaller.\nUsage: gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf --create-output-variant-index false\nDefault: bounded unpaired single-sample isolated heterozygous SNP plus reference blocks. Optional --rust-reference-only true selects the separate MAPQ60 forward reference-only block profile. No reference-only fallback, paired reads, multiple sites, indels, ordinary VCF or other ploidies. See docs/HAPLOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -22,6 +22,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "-ERC"
                 | "-O"
                 | "--create-output-variant-index"
+                | "--rust-reference-only"
         ) {
             return Err(Failure::cli(format!(
                 "unsupported HaplotypeCaller argument: {key}"
@@ -34,7 +35,20 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             return Err(Failure::cli("duplicate/missing option value"));
         }
     }
-    if options.len() != 7
+    if [
+        "--rust-experimental",
+        "-R",
+        "-I",
+        "-L",
+        "-ERC",
+        "-O",
+        "--create-output-variant-index",
+    ]
+    .iter()
+    .any(|k| !options.contains_key(k))
+        || options
+            .get("--rust-reference-only")
+            .is_some_and(|v| *v != "true")
         || options.get("--rust-experimental") != Some(&"true")
         || options.get("-ERC") != Some(&"GVCF")
         || options.get("--create-output-variant-index") != Some(&"false")
@@ -75,6 +89,18 @@ fn execute(o: &BTreeMap<&str, &str>) -> Result<(), Box<dyn std::error::Error>> {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
             Err(e) => return Err(e.into()),
         }
+    }
+    if o.get("--rust-reference-only") == Some(&"true") {
+        let output = gatk_rust::reference_confidence_bam::call(
+            Path::new(o["-I"]),
+            Path::new(o["-R"]),
+            contig,
+            start as usize,
+            end as usize,
+            gatk_rust::reference_confidence_bam::OutputMode::Blocks,
+        )?;
+        gatk_rust::output_pair::write_new_file(Path::new(dest), output.as_bytes())?;
+        return Ok(());
     }
     let config = Config {
         bam: o["-I"].into(),
