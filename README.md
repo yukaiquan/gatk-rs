@@ -1,5 +1,7 @@
 # gatk-rust
 
+Large VCF single-command workflow: [explicit Linux streaming mode and complete original comparison](docs/WORKFLOW-STREAM.md).
+
 Wide TSV disk streaming: [VariantsToTable option, original byte equality and no-replace publication](docs/TABLE-STREAM.md).
 
 Large driving-VCF validation: [bounded traversal and measured remaining TSV blocker](docs/VALIDATE-STREAM.md).

@@ -1,5 +1,7 @@
 # Native local VCF workflow
 
+Update: [explicit streaming mode](WORKFLOW-STREAM.md) connects large plain VCF selection, BGZF/TBI, validation and wide TSV under one directory publication. Default options and budgets remain unchanged. `--include-id` adds ID after AF when requested.
+
 Update: [bounded stable coordinate reordering](TRIM-COORDINATE-ORDER.md) closes the crossing-record refusal described historically below. Input/dictionary order and resource bounds remain explicit.
 
 Update: [bounded two-ALT indel trimming](TWO-ALT-INDEL-TRIMMING.md) now supports the measured suffix/prefix/POS transformation. Historical trimming refusal below is superseded within that scope; genotype filtration remains unsupported.

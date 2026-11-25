@@ -8,7 +8,7 @@ use std::{
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] || args == ["-h"] {
         println!(
-            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false] [--remove-unused-alternates true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
+            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--include-id] [--rust-stream-output true|false] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false] [--remove-unused-alternates true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
         );
         return Ok(());
     }
@@ -16,6 +16,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut samples = Vec::new();
     let mut intervals = Vec::new();
     let mut show = false;
+    let mut include_id = false;
+    let mut stream_option = None;
     let mut filter_args = Vec::new();
     let mut has_filter = false;
     let mut genotype_args = Vec::new();
@@ -25,6 +27,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     while i < args.len() {
         let key = args[i].as_str();
         i += 1;
+        if key == "--include-id" {
+            if include_id {
+                return Err(Failure::cli("duplicate --include-id"));
+            }
+            include_id = true;
+            continue;
+        }
         if key == "--show-filtered" {
             if show {
                 return Err(Failure::cli("duplicate --show-filtered"));
@@ -43,6 +52,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "--reference" => set(&mut reference, value)?,
             "--known-sites" => set(&mut known, value)?,
             "--sample" => samples.push(value.clone()),
+            "--rust-stream-output" => {
+                if !matches!(value.as_str(), "true" | "false") {
+                    return Err(Failure::cli("stream output requires true/false"));
+                }
+                set(&mut stream_option, value)?;
+            }
             "--interval" => intervals.push(value.clone()),
             "--genotype-filter-expression" | "--genotype-filter-name" => {
                 genotype_args.extend([key.to_owned(), value.clone()])
@@ -81,6 +96,19 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         return Err(Failure::cli("workflow no-call requires genotype filters"));
     }
     let mut input = input.ok_or_else(|| Failure::cli("missing -V"))?;
+    let stream = stream_option.as_deref() == Some("true");
+    if stream
+        && (!input.ends_with(".vcf")
+            || !intervals.is_empty()
+            || !filter_args.is_empty()
+            || !genotype_args.is_empty()
+            || remove_unused.as_deref() == Some("true")
+            || known.is_some())
+    {
+        return Err(Failure::cli(
+            "stream workflow requires plain .vcf input; intervals, filtration, unused-ALT removal and known-sites are unsupported",
+        ));
+    }
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
     if samples.is_empty() {
         return Err(Failure::cli("at least one --sample is required"));
@@ -148,6 +176,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         "--add-output-vcf-command-line".into(),
         "false".into(),
     ];
+    if stream {
+        select.extend(["--rust-stream-output".into(), "true".into()]);
+    }
     if let Some(value) = genotype_nocall {
         select.extend(["--set-filtered-gt-to-nocall".into(), value]);
     }
@@ -203,6 +234,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut export = vec!["-V".into(), vcf, "-O".into(), table];
     for field in ["CHROM", "POS", "REF", "ALT", "FILTER", "AC", "AN", "AF"] {
         export.extend(["-F".into(), field.into()]);
+    }
+    if include_id {
+        export.extend(["-F".into(), "ID".into()]);
+    }
+    if stream {
+        export.extend(["--rust-stream-output".into(), "true".into()]);
     }
     for field in ["GT", "DP", "GQ"] {
         export.extend(["-GF".into(), field.into()]);

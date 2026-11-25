@@ -1,0 +1,13 @@
+{
+  "rust": {
+    "passed": 489,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy_warnings_denied": true,
+  "fmt_check": true,
+  "default_native_python_original_cases": 18,
+  "default_guards": 10,
+  "default_races": 8,
+  "default_optional_reference_ids": true
+}

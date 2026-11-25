@@ -1,0 +1,36 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "input_records": 250000,
+  "input_bytes": 99028390,
+  "input_sha256": "aec1256802918d3e00b70c72c158d2af62c93d26cee51de471b747215077ebec",
+  "decoded_vcf_bytes": 93278621,
+  "vcf_sha256": "a5ac66108a5f08685c51040a1e0a9d84d384ce0a86b4da20beb34ee581a15a1d",
+  "tsv_bytes": 81027867,
+  "tsv_sha256": "465a54f20f329e18edb296cd27f6ca4bee3154e4ebf7f14edbb272d9c94f430d",
+  "published_sizes": {
+    "alleles.tsv": 81027867,
+    "selected.vcf.gz": 1722968,
+    "run.txt": 1406,
+    "selected.vcf.gz.tbi": 295
+  },
+  "metrics": {
+    "exit": 0,
+    "seconds": 29.660299141003634,
+    "max_rss_kib": 9344,
+    "stderr": "Validated REF/ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\n"
+  },
+  "original_full_header_records_and_table_equal": true,
+  "real_tabix_queries": [
+    "chr1:1-3",
+    "chr1:16383-16385",
+    "chr1:124999-125002",
+    "chr1:249998-250000"
+  ],
+  "default_false_stream_products_equal": true,
+  "late_PL_failure_exit": 2,
+  "table_write_failure_exit": 2,
+  "unsupported_combinations": 6,
+  "existing_and_arriving_preserved": true,
+  "concurrent_one_winner": true,
+  "stage_cleanup": true
+}
