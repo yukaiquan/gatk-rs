@@ -1,0 +1,1201 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "synthetic_only": true,
+  "rust_runtime_PATH": "",
+  "cases": [
+    {
+      "case": "covered_reference",
+      "untouched_original_input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf": "f04fff555948bdef663aeebcb4126153b69fce357ebec8b5c8a0f71395b2ae9c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/B.g.vcf": "d13994346863a3fd3c98a7224e33af351351064175faa1c47001d02305f81e24"
+      },
+      "original_sample_rows": [
+        [
+          "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t311\t.\tT\t<NON_REF>\t.\t.\tEND=311\tGT:DP:GQ:MIN_DP:PL\t0/0:2:6:2:0,6,90",
+          "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=312\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,179",
+          "chr1\t313\t.\tC\t<NON_REF>\t.\t.\tEND=313\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+          "chr1\t314\t.\tT\t<NON_REF>\t.\t.\tEND=314\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+          "chr1\t315\t.\tT\t<NON_REF>\t.\t.\tEND=315\tGT:DP:GQ:MIN_DP:PL\t0/0:10:30:10:0,30,448",
+          "chr1\t316\t.\tA\t<NON_REF>\t.\t.\tEND=316\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+          "chr1\t317\t.\tC\t<NON_REF>\t.\t.\tEND=317\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+          "chr1\t318\t.\tA\t<NON_REF>\t.\t.\tEND=318\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+          "chr1\t319\t.\tG\t<NON_REF>\t.\t.\tEND=319\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+          "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t0/0:21:60:20:0,60,895",
+          "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+          "chr1\t451\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+          "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+          "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t0/0:24:60:24:0,60,900",
+          "chr1\t488\t.\tT\t<NON_REF>\t.\t.\tEND=488\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+          "chr1\t489\t.\tG\t<NON_REF>\t.\t.\tEND=489\tGT:DP:GQ:MIN_DP:PL\t0/0:24:48:24:0,48,720",
+          "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:24:0,36,540",
+          "chr1\t492\t.\tG\t<NON_REF>\t.\t.\tEND=492\tGT:DP:GQ:MIN_DP:PL\t0/0:24:30:24:0,30,450",
+          "chr1\t493\t.\tA\t<NON_REF>\t.\t.\tEND=493\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+          "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t0/0:24:6:22:0,6,90",
+          "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t361\t.\tG\t<NON_REF>\t.\t.\tEND=361\tGT:DP:GQ:MIN_DP:PL\t0/0:2:6:2:0,6,90",
+          "chr1\t362\t.\tG\t<NON_REF>\t.\t.\tEND=362\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,179",
+          "chr1\t363\t.\tG\t<NON_REF>\t.\t.\tEND=363\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+          "chr1\t364\t.\tG\t<NON_REF>\t.\t.\tEND=364\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+          "chr1\t365\t.\tT\t<NON_REF>\t.\t.\tEND=365\tGT:DP:GQ:MIN_DP:PL\t0/0:10:30:10:0,30,448",
+          "chr1\t366\t.\tA\t<NON_REF>\t.\t.\tEND=366\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+          "chr1\t367\t.\tG\t<NON_REF>\t.\t.\tEND=367\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+          "chr1\t368\t.\tG\t<NON_REF>\t.\t.\tEND=368\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+          "chr1\t369\t.\tA\t<NON_REF>\t.\t.\tEND=369\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+          "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t0/0:21:60:20:0,60,895",
+          "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+          "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t0/0:24:66:24:0,66,990",
+          "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t0/0:24:48:24:0,48,720",
+          "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t0/0:24:30:24:0,30,450",
+          "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t0/0:24:24:24:0,24,360",
+          "chr1\t544\t.\tA\t<NON_REF>\t.\t.\tEND=544\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+          "chr1\t545\t.\tG\t<NON_REF>\t.\t.\tEND=545\tGT:DP:GQ:MIN_DP:PL\t0/0:24:12:24:0,12,180",
+          "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t0/0:8:0:0:0,0,0"
+        ]
+      ],
+      "orders": [
+        {
+          "order": [
+            0,
+            1
+          ],
+          "merge": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_combine_gvcfs_dev",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/covered_reference/order01/rust.g.vcf"
+            ],
+            "exit": 0,
+            "stderr": "",
+            "all_data_rows_exact": true,
+            "rust_rows": 40,
+            "original_rows": 40,
+            "rust_sha256": "816c9551fefe6dca38ae86d36f17c712b413fe89e8593749cdc739ca0474defd",
+            "original_sha256": "b848636ac9c2bf8899c1cb0e4a01f767d7f51263cfad088daf27f91ebd983451",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 3,
+              "sha256": "82b9a936809f4459cd985e4b721bdee77a9caf211a7f96887090b2e74096f824",
+              "source_lines": [
+                "##source=gatk-rust-native-combine-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 10,
+              "sha256": "6c4d18c5ead69b6d48a04587f225c2d30a940636300407a494ecb3d39b731166",
+              "source_lines": [
+                "##source=CombineGVCFs"
+              ]
+            }
+          },
+          "joint_from_original_gvcfs": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_joint_profiles_dev",
+              "snp",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/covered_reference/order01/rust.vcf"
+            ],
+            "exit": 0,
+            "stderr": "",
+            "all_data_rows_exact": true,
+            "rust_rows": 1,
+            "original_rows": 1,
+            "rust_sha256": "0b6ebdb9087df7c5aa552634e49a7144b9ef73768f112e58a76eba27796e8a1e",
+            "original_sha256": "30fc31305ca31fc2b29426257840057425518719211b692cb9c97abaace0a413",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 12,
+              "sha256": "40278dee6632983a7d668b803c67d5daef233f519998fb66c07d19a2a2c9b366",
+              "source_lines": [
+                "##source=gatk-rust-native-joint-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 25,
+              "sha256": "ed2177349130e4fc031557ea7633e3245046d70eb2a3c9e3db4289be5983761a",
+              "source_lines": [
+                "##source=CombineGVCFs",
+                "##source=GenotypeGVCFs",
+                "##source=HaplotypeCaller"
+              ]
+            }
+          },
+          "original_on_rust_merge": {
+            "all_data_rows_exact": true,
+            "rust_rows": 1,
+            "original_rows": 1,
+            "rust_sha256": "970834e7b1892a1dfb31c9b4b3081632922224de2dd748e15e13f411fac1a071",
+            "original_sha256": "30fc31305ca31fc2b29426257840057425518719211b692cb9c97abaace0a413",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 4,
+              "sha256": "072c47a04332413f740adf4dfb29675748cc6993b9f45bd9252e7e7b3ac5c244",
+              "source_lines": [
+                "##source=gatk-rust-native-combine-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 4,
+              "sha256": "d04f18af2243a4e8efa3e89c702e20caf10b16dc6ed52274552e78b24ded5301",
+              "source_lines": [
+                "##source=CombineGVCFs"
+              ]
+            }
+          },
+          "original_merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "original_final_rows": [
+            "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+          ]
+        },
+        {
+          "order": [
+            1,
+            0
+          ],
+          "merge": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_combine_gvcfs_dev",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/covered_reference/order10/rust.g.vcf"
+            ],
+            "exit": 0,
+            "stderr": "",
+            "all_data_rows_exact": true,
+            "rust_rows": 40,
+            "original_rows": 40,
+            "rust_sha256": "816c9551fefe6dca38ae86d36f17c712b413fe89e8593749cdc739ca0474defd",
+            "original_sha256": "388a9fcd6667688f0eae8973e7c18b2f78dfdacfc1667e1fab6919d136f6fd66",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 3,
+              "sha256": "82b9a936809f4459cd985e4b721bdee77a9caf211a7f96887090b2e74096f824",
+              "source_lines": [
+                "##source=gatk-rust-native-combine-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 10,
+              "sha256": "5aa50f68be19db7727fd58dededfa8a3e2893651a4aebf0e4aa09bfd2788d6eb",
+              "source_lines": [
+                "##source=CombineGVCFs"
+              ]
+            }
+          },
+          "joint_from_original_gvcfs": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_joint_profiles_dev",
+              "snp",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/covered_reference/order10/rust.vcf"
+            ],
+            "exit": 0,
+            "stderr": "",
+            "all_data_rows_exact": true,
+            "rust_rows": 1,
+            "original_rows": 1,
+            "rust_sha256": "0b6ebdb9087df7c5aa552634e49a7144b9ef73768f112e58a76eba27796e8a1e",
+            "original_sha256": "d9b5383056fe0446005ee5907bef015605c4271d92194d7b580ef917739161df",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 12,
+              "sha256": "40278dee6632983a7d668b803c67d5daef233f519998fb66c07d19a2a2c9b366",
+              "source_lines": [
+                "##source=gatk-rust-native-joint-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 25,
+              "sha256": "019738529fdf92b3ae298a01c2b327d2c0bbf55e6215ac22dc31eef7146bf037",
+              "source_lines": [
+                "##source=CombineGVCFs",
+                "##source=GenotypeGVCFs",
+                "##source=HaplotypeCaller"
+              ]
+            }
+          },
+          "original_on_rust_merge": {
+            "all_data_rows_exact": true,
+            "rust_rows": 1,
+            "original_rows": 1,
+            "rust_sha256": "1bff76f459631b576444753b8a47eeaa58709de681284621f4aec02b93bfdc4e",
+            "original_sha256": "d9b5383056fe0446005ee5907bef015605c4271d92194d7b580ef917739161df",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 4,
+              "sha256": "bc45b226350c2409eab77a760feb9b97ab723802b470cdb7ecd660dcc3f333db",
+              "source_lines": [
+                "##source=gatk-rust-native-combine-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 4,
+              "sha256": "aed85057d61c36767dc00f283755aed5b05a51977e50d70a6b66d20219b18f29",
+              "source_lines": [
+                "##source=CombineGVCFs"
+              ]
+            }
+          },
+          "original_merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+            "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+            "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+            "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+            "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t451\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+            "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+            "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:0:0:0,0,0"
+          ],
+          "original_final_rows": [
+            "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+          ]
+        }
+      ],
+      "single_sample_components": [
+        {
+          "command": [
+            "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/isolated_snp_gvcf_dev",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.bam",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+            "chr1:300-560",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/covered_reference/rust-sample-0.g.vcf"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "all_data_rows_exact": true,
+          "rust_rows": 22,
+          "original_rows": 22,
+          "rust_sha256": "d728124e5acd61e200c97a563be0ea0f6ce5b66b01a9a5d528bbf6ec3e55142d",
+          "original_sha256": "f04fff555948bdef663aeebcb4126153b69fce357ebec8b5c8a0f71395b2ae9c",
+          "first_difference": null,
+          "headers_identical": false,
+          "rust_only_headers": {
+            "count": 17,
+            "sha256": "4ebdceb27d775adf5a85a386ec3047e41795f58a387963af05717a1ab4df2d82",
+            "source_lines": [
+              "##source=gatk-rust-isolated-snp-development"
+            ]
+          },
+          "original_only_headers": {
+            "count": 23,
+            "sha256": "fbe005449a7b12f57480d49ae4cdf1bb6eef8d4d5d2bcff32ba989dae0e6dfe1",
+            "source_lines": [
+              "##source=HaplotypeCaller"
+            ]
+          }
+        },
+        {
+          "command": [
+            "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/reference_only_bam_dev",
+            "blocks",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/B.bam",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+            "chr1",
+            "300",
+            "560",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/covered_reference/rust-sample-1.g.vcf"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "all_data_rows_exact": true,
+          "rust_rows": 19,
+          "original_rows": 19,
+          "rust_sha256": "52c6ef8191f0c8fd6cc12117fd0d3c5ec09a9452c8e6853eff832f6d13fcd930",
+          "original_sha256": "d13994346863a3fd3c98a7224e33af351351064175faa1c47001d02305f81e24",
+          "first_difference": null,
+          "headers_identical": false,
+          "rust_only_headers": {
+            "count": 8,
+            "sha256": "f1bf640f7b5854f723dd2cc6d9ff40e3f6d51547ee1fb5bda624967bc0a3b8c8",
+            "source_lines": [
+              "##source=gatk-rust-reference-only-development"
+            ]
+          },
+          "original_only_headers": {
+            "count": 23,
+            "sha256": "ec0d80072e1e0301dea425352493be4c1c6bd763ff4bf85974d3e77197b03cba",
+            "source_lines": [
+              "##source=HaplotypeCaller"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "zero_depth_reference",
+      "untouched_original_input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf": "f04fff555948bdef663aeebcb4126153b69fce357ebec8b5c8a0f71395b2ae9c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/B.g.vcf": "eece4bd7f090c2f8ff6e500e4b365ceaf9bd62a850aa0f730a921c9f0c3517c0"
+      },
+      "original_sample_rows": [
+        [
+          "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t311\t.\tT\t<NON_REF>\t.\t.\tEND=311\tGT:DP:GQ:MIN_DP:PL\t0/0:2:6:2:0,6,90",
+          "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=312\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,179",
+          "chr1\t313\t.\tC\t<NON_REF>\t.\t.\tEND=313\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+          "chr1\t314\t.\tT\t<NON_REF>\t.\t.\tEND=314\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+          "chr1\t315\t.\tT\t<NON_REF>\t.\t.\tEND=315\tGT:DP:GQ:MIN_DP:PL\t0/0:10:30:10:0,30,448",
+          "chr1\t316\t.\tA\t<NON_REF>\t.\t.\tEND=316\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+          "chr1\t317\t.\tC\t<NON_REF>\t.\t.\tEND=317\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+          "chr1\t318\t.\tA\t<NON_REF>\t.\t.\tEND=318\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+          "chr1\t319\t.\tG\t<NON_REF>\t.\t.\tEND=319\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+          "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t0/0:21:60:20:0,60,895",
+          "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+          "chr1\t451\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+          "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+          "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t0/0:24:60:24:0,60,900",
+          "chr1\t488\t.\tT\t<NON_REF>\t.\t.\tEND=488\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+          "chr1\t489\t.\tG\t<NON_REF>\t.\t.\tEND=489\tGT:DP:GQ:MIN_DP:PL\t0/0:24:48:24:0,48,720",
+          "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:24:0,36,540",
+          "chr1\t492\t.\tG\t<NON_REF>\t.\t.\tEND=492\tGT:DP:GQ:MIN_DP:PL\t0/0:24:30:24:0,30,450",
+          "chr1\t493\t.\tA\t<NON_REF>\t.\t.\tEND=493\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+          "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t0/0:24:6:22:0,6,90",
+          "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ]
+      ],
+      "orders": [
+        {
+          "order": [
+            0,
+            1
+          ],
+          "merge": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_combine_gvcfs_dev",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/order01/rust.g.vcf"
+            ],
+            "exit": 0,
+            "stderr": "",
+            "all_data_rows_exact": true,
+            "rust_rows": 22,
+            "original_rows": 22,
+            "rust_sha256": "17879601c30e972af6d6bc68763e755e7e6e7744cbd04c315d804f6492fecbd0",
+            "original_sha256": "518ae5032d4ba3a9f21ce1cfb33849b4bdf93e1989a2544c5fa8727123f8fd85",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 3,
+              "sha256": "ce83451c41cd881455157b584f804532c7a43d0f13ef161b35c55a4315e2628f",
+              "source_lines": [
+                "##source=gatk-rust-native-combine-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 10,
+              "sha256": "b01df07df7c15d26e519abf040e80f29725a39aaa8cda1aca8e2a337b906af58",
+              "source_lines": [
+                "##source=CombineGVCFs"
+              ]
+            }
+          },
+          "joint_from_original_gvcfs": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_joint_profiles_dev",
+              "snp",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/order01/rust.vcf"
+            ],
+            "exit": 2,
+            "stderr": "native_joint_profiles_dev: native joint requires DP 1..200",
+            "output_absent": true
+          },
+          "original_on_rust_merge": {
+            "all_data_rows_exact": true,
+            "rust_rows": 1,
+            "original_rows": 1,
+            "rust_sha256": "5183333289c2bd253dbb15d71c7e722acb659c1a2ebbe692d28ec5f86b46984e",
+            "original_sha256": "762bebc33156dbead8f3e5c677b91e1d0359a2f28ae93a286c09f02c8e209437",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 4,
+              "sha256": "5663c7b77982b8243429f25e3c2e237fe5613fc8bf60c51dcbe535a911355e7a",
+              "source_lines": [
+                "##source=gatk-rust-native-combine-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 4,
+              "sha256": "c649c952ab375529494761d65dc05b3ca30fa69b745113ca9cd6b8e1317c85b9",
+              "source_lines": [
+                "##source=CombineGVCFs"
+              ]
+            }
+          },
+          "original_merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t451\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=24;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0\t./.:.:0:0:0:0,0,0,0,0,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:0:0:0:0,0,0",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:0:0:0:0,0,0",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:0:0:0:0,0,0",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:0:0:0:0,0,0",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:0:0:0:0,0,0",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:0:0:0:0,0,0",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "original_final_rows": [
+            "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+          ]
+        },
+        {
+          "order": [
+            1,
+            0
+          ],
+          "merge": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_combine_gvcfs_dev",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/order10/rust.g.vcf"
+            ],
+            "exit": 0,
+            "stderr": "",
+            "all_data_rows_exact": true,
+            "rust_rows": 22,
+            "original_rows": 22,
+            "rust_sha256": "17879601c30e972af6d6bc68763e755e7e6e7744cbd04c315d804f6492fecbd0",
+            "original_sha256": "69ec1c10e364bb129b51473b024de22299bf6d3d69b665d99dcb60d89d9b44d9",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 3,
+              "sha256": "ce83451c41cd881455157b584f804532c7a43d0f13ef161b35c55a4315e2628f",
+              "source_lines": [
+                "##source=gatk-rust-native-combine-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 10,
+              "sha256": "750ef849af9d00d6f9a36748ade2700df5fdd5d89058c8ec3b4b4cccfeac79fa",
+              "source_lines": [
+                "##source=CombineGVCFs"
+              ]
+            }
+          },
+          "joint_from_original_gvcfs": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_joint_profiles_dev",
+              "snp",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/order10/rust.vcf"
+            ],
+            "exit": 2,
+            "stderr": "native_joint_profiles_dev: native joint requires DP 1..200",
+            "output_absent": true
+          },
+          "original_on_rust_merge": {
+            "all_data_rows_exact": true,
+            "rust_rows": 1,
+            "original_rows": 1,
+            "rust_sha256": "1e753ddad3c2f7eb22e101b535436edd849ec3137f323c1f8e83aa6845a38a55",
+            "original_sha256": "5e79f24b256abdd907ef2f22b33f9b24a718fb450f1b1268fc36b549896af273",
+            "first_difference": null,
+            "headers_identical": false,
+            "rust_only_headers": {
+              "count": 4,
+              "sha256": "67b46f5343972eb8865326fcce3cd00b31e83914e24ffeaa4fadfca07b8112b9",
+              "source_lines": [
+                "##source=gatk-rust-native-combine-dev"
+              ]
+            },
+            "original_only_headers": {
+              "count": 4,
+              "sha256": "3dc68fc499a0ab286bf0a4e207e7c75e4a0db6157ed390ab4fab90aa62a1aef6",
+              "source_lines": [
+                "##source=CombineGVCFs"
+              ]
+            }
+          },
+          "original_merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t451\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=24;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0\t./.:.:0:0:0:0,0,0,0,0,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:0:0:0:0,0,0",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:0:0:0:0,0,0",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:0:0:0:0,0,0",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:0:0:0:0,0,0",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:0:0:0:0,0,0",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:0:0:0:0,0,0",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+          ],
+          "original_final_rows": [
+            "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+          ]
+        }
+      ],
+      "single_sample_components": [
+        {
+          "command": [
+            "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/isolated_snp_gvcf_dev",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.bam",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+            "chr1:300-560",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/rust-sample-0.g.vcf"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "all_data_rows_exact": true,
+          "rust_rows": 22,
+          "original_rows": 22,
+          "rust_sha256": "d728124e5acd61e200c97a563be0ea0f6ce5b66b01a9a5d528bbf6ec3e55142d",
+          "original_sha256": "f04fff555948bdef663aeebcb4126153b69fce357ebec8b5c8a0f71395b2ae9c",
+          "first_difference": null,
+          "headers_identical": false,
+          "rust_only_headers": {
+            "count": 17,
+            "sha256": "4ebdceb27d775adf5a85a386ec3047e41795f58a387963af05717a1ab4df2d82",
+            "source_lines": [
+              "##source=gatk-rust-isolated-snp-development"
+            ]
+          },
+          "original_only_headers": {
+            "count": 23,
+            "sha256": "fbe005449a7b12f57480d49ae4cdf1bb6eef8d4d5d2bcff32ba989dae0e6dfe1",
+            "source_lines": [
+              "##source=HaplotypeCaller"
+            ]
+          }
+        },
+        {
+          "command": [
+            "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/reference_only_bam_dev",
+            "blocks",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/B.bam",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+            "chr1",
+            "300",
+            "560",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/zero_depth_reference/rust-sample-1.g.vcf"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "all_data_rows_exact": true,
+          "rust_rows": 1,
+          "original_rows": 1,
+          "rust_sha256": "673d36c5f1b620001065f963d379ed3161e66da8ee1150fedba8855a4521d367",
+          "original_sha256": "eece4bd7f090c2f8ff6e500e4b365ceaf9bd62a850aa0f730a921c9f0c3517c0",
+          "first_difference": null,
+          "headers_identical": false,
+          "rust_only_headers": {
+            "count": 8,
+            "sha256": "f1bf640f7b5854f723dd2cc6d9ff40e3f6d51547ee1fb5bda624967bc0a3b8c8",
+            "source_lines": [
+              "##source=gatk-rust-reference-only-development"
+            ]
+          },
+          "original_only_headers": {
+            "count": 23,
+            "sha256": "857ad504feaf428cd0084278f646cd5cd66f7f75c96580e2080cc8094721c5c2",
+            "source_lines": [
+              "##source=HaplotypeCaller"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "untouched_original_input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf": "f04fff555948bdef663aeebcb4126153b69fce357ebec8b5c8a0f71395b2ae9c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/B.g.vcf": "a785abaa23fbddf0dab56aed2191dd9d859aba929c145b22f5411bc53821a165"
+      },
+      "original_sample_rows": [
+        [
+          "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t311\t.\tT\t<NON_REF>\t.\t.\tEND=311\tGT:DP:GQ:MIN_DP:PL\t0/0:2:6:2:0,6,90",
+          "chr1\t312\t.\tT\t<NON_REF>\t.\t.\tEND=312\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,179",
+          "chr1\t313\t.\tC\t<NON_REF>\t.\t.\tEND=313\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+          "chr1\t314\t.\tT\t<NON_REF>\t.\t.\tEND=314\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+          "chr1\t315\t.\tT\t<NON_REF>\t.\t.\tEND=315\tGT:DP:GQ:MIN_DP:PL\t0/0:10:30:10:0,30,448",
+          "chr1\t316\t.\tA\t<NON_REF>\t.\t.\tEND=316\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+          "chr1\t317\t.\tC\t<NON_REF>\t.\t.\tEND=317\tGT:DP:GQ:MIN_DP:PL\t0/0:14:42:14:0,42,627",
+          "chr1\t318\t.\tA\t<NON_REF>\t.\t.\tEND=318\tGT:DP:GQ:MIN_DP:PL\t0/0:16:48:16:0,48,716",
+          "chr1\t319\t.\tG\t<NON_REF>\t.\t.\tEND=319\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+          "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t0/0:21:60:20:0,60,895",
+          "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+          "chr1\t451\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+          "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+          "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t0/0:24:60:24:0,60,900",
+          "chr1\t488\t.\tT\t<NON_REF>\t.\t.\tEND=488\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+          "chr1\t489\t.\tG\t<NON_REF>\t.\t.\tEND=489\tGT:DP:GQ:MIN_DP:PL\t0/0:24:48:24:0,48,720",
+          "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:24:0,36,540",
+          "chr1\t492\t.\tG\t<NON_REF>\t.\t.\tEND=492\tGT:DP:GQ:MIN_DP:PL\t0/0:24:30:24:0,30,450",
+          "chr1\t493\t.\tA\t<NON_REF>\t.\t.\tEND=493\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+          "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t0/0:24:6:22:0,6,90",
+          "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        [
+          "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=340\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t341\t.\tC\t<NON_REF>\t.\t.\tEND=341\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,45",
+          "chr1\t342\t.\tG\t<NON_REF>\t.\t.\tEND=342\tGT:DP:GQ:MIN_DP:PL\t0/0:2:6:2:0,6,90",
+          "chr1\t343\t.\tC\t<NON_REF>\t.\t.\tEND=343\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+          "chr1\t344\t.\tT\t<NON_REF>\t.\t.\tEND=344\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,179",
+          "chr1\t345\t.\tA\t<NON_REF>\t.\t.\tEND=345\tGT:DP:GQ:MIN_DP:PL\t0/0:5:15:5:0,15,224",
+          "chr1\t346\t.\tA\t<NON_REF>\t.\t.\tEND=346\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+          "chr1\t347\t.\tA\t<NON_REF>\t.\t.\tEND=347\tGT:DP:GQ:MIN_DP:PL\t0/0:7:21:7:0,21,313",
+          "chr1\t348\t.\tC\t<NON_REF>\t.\t.\tEND=348\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+          "chr1\t349\t.\tT\t<NON_REF>\t.\t.\tEND=349\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+          "chr1\t350\t.\tC\t<NON_REF>\t.\t.\tEND=350\tGT:DP:GQ:MIN_DP:PL\t0/0:10:30:10:0,30,448",
+          "chr1\t351\t.\tA\t<NON_REF>\t.\t.\tEND=351\tGT:DP:GQ:MIN_DP:PL\t0/0:11:33:11:0,33,492",
+          "chr1\t352\t.\tG\t<NON_REF>\t.\t.\tEND=390\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+          "chr1\t391\t.\tA\t<NON_REF>\t.\t.\tEND=391\tGT:DP:GQ:MIN_DP:PL\t0/0:12:33:12:0,33,495",
+          "chr1\t392\t.\tC\t<NON_REF>\t.\t.\tEND=392\tGT:DP:GQ:MIN_DP:PL\t0/0:12:30:12:0,30,450",
+          "chr1\t393\t.\tT\t<NON_REF>\t.\t.\tEND=393\tGT:DP:GQ:MIN_DP:PL\t0/0:12:24:12:0,24,360",
+          "chr1\t394\t.\tT\t<NON_REF>\t.\t.\tEND=395\tGT:DP:GQ:MIN_DP:PL\t0/0:12:21:12:0,21,315",
+          "chr1\t396\t.\tG\t<NON_REF>\t.\t.\tEND=396\tGT:DP:GQ:MIN_DP:PL\t0/0:12:18:12:0,18,270",
+          "chr1\t397\t.\tT\t<NON_REF>\t.\t.\tEND=397\tGT:DP:GQ:MIN_DP:PL\t0/0:12:15:12:0,15,225",
+          "chr1\t398\t.\tC\t<NON_REF>\t.\t.\tEND=398\tGT:DP:GQ:MIN_DP:PL\t0/0:12:12:12:0,12,180",
+          "chr1\t399\t.\tA\t<NON_REF>\t.\t.\tEND=400\tGT:DP:GQ:MIN_DP:PL\t0/0:12:6:12:0,6,90",
+          "chr1\t401\t.\tT\t<NON_REF>\t.\t.\tEND=401\tGT:DP:GQ:MIN_DP:PL\t0/0:11:3:11:0,3,45",
+          "chr1\t402\t.\tG\t<NON_REF>\t.\t.\tEND=490\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "chr1\t491\t.\tA\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t0/0:1:3:1:0,3,45",
+          "chr1\t492\t.\tG\t<NON_REF>\t.\t.\tEND=492\tGT:DP:GQ:MIN_DP:PL\t0/0:2:6:2:0,6,90",
+          "chr1\t493\t.\tA\t<NON_REF>\t.\t.\tEND=493\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+          "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=494\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,179",
+          "chr1\t495\t.\tA\t<NON_REF>\t.\t.\tEND=495\tGT:DP:GQ:MIN_DP:PL\t0/0:5:15:5:0,15,224",
+          "chr1\t496\t.\tG\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+          "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=497\tGT:DP:GQ:MIN_DP:PL\t0/0:7:21:7:0,21,313",
+          "chr1\t498\t.\tA\t<NON_REF>\t.\t.\tEND=498\tGT:DP:GQ:MIN_DP:PL\t0/0:8:24:8:0,24,358",
+          "chr1\t499\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+          "chr1\t500\t.\tG\t<NON_REF>\t.\t.\tEND=500\tGT:DP:GQ:MIN_DP:PL\t0/0:10:30:10:0,30,448",
+          "chr1\t501\t.\tT\t<NON_REF>\t.\t.\tEND=501\tGT:DP:GQ:MIN_DP:PL\t0/0:11:33:11:0,33,492",
+          "chr1\t502\t.\tT\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+          "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t0/0:12:30:12:0,30,450",
+          "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t0/0:12:27:12:0,27,405",
+          "chr1\t544\t.\tA\t<NON_REF>\t.\t.\tEND=544\tGT:DP:GQ:MIN_DP:PL\t0/0:12:24:12:0,24,360",
+          "chr1\t545\t.\tG\t<NON_REF>\t.\t.\tEND=545\tGT:DP:GQ:MIN_DP:PL\t0/0:12:21:12:0,21,315",
+          "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=547\tGT:DP:GQ:MIN_DP:PL\t0/0:12:15:12:0,15,225",
+          "chr1\t548\t.\tT\t<NON_REF>\t.\t.\tEND=548\tGT:DP:GQ:MIN_DP:PL\t0/0:12:12:12:0,12,180",
+          "chr1\t549\t.\tT\t<NON_REF>\t.\t.\tEND=549\tGT:DP:GQ:MIN_DP:PL\t0/0:12:9:12:0,9,135",
+          "chr1\t550\t.\tG\t<NON_REF>\t.\t.\tEND=550\tGT:DP:GQ:MIN_DP:PL\t0/0:12:6:12:0,6,90",
+          "chr1\t551\t.\tC\t<NON_REF>\t.\t.\tEND=551\tGT:DP:GQ:MIN_DP:PL\t0/0:11:3:11:0,3,45",
+          "chr1\t552\t.\tC\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t0/0:6:0:2:0,0,0"
+        ]
+      ],
+      "orders": [
+        {
+          "order": [
+            0,
+            1
+          ],
+          "merge": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_combine_gvcfs_dev",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/order01/rust.g.vcf"
+            ],
+            "exit": 2,
+            "stderr": "native_combine_gvcfs_dev: unverified positive-minimum evidence",
+            "output_absent": true
+          },
+          "joint_from_original_gvcfs": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_joint_profiles_dev",
+              "snp",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/order01/rust.vcf"
+            ],
+            "exit": 2,
+            "stderr": "native_joint_profiles_dev: unverified positive-minimum evidence",
+            "output_absent": true
+          },
+          "original_on_rust_merge": null,
+          "original_merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=340\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t341\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:1:3:1:0,3,45",
+            "chr1\t342\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t343\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:3:9:3:0,9,134",
+            "chr1\t344\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t345\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:5:15:5:0,15,224",
+            "chr1\t346\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t347\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:7:21:7:0,21,313",
+            "chr1\t348\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t349\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:9:27:9:0,27,403",
+            "chr1\t350\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t351\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:11:33:11:0,33,492",
+            "chr1\t352\t.\tG\t<NON_REF>\t.\t.\tEND=390\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t391\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:33:12:0,33,495",
+            "chr1\t392\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:30:12:0,30,450",
+            "chr1\t393\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:24:12:0,24,360",
+            "chr1\t394\t.\tT\t<NON_REF>\t.\t.\tEND=395\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:21:12:0,21,315",
+            "chr1\t396\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:18:12:0,18,270",
+            "chr1\t397\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:15:12:0,15,225",
+            "chr1\t398\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:12:12:0,12,180",
+            "chr1\t399\t.\tA\t<NON_REF>\t.\t.\tEND=400\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:6:12:0,6,90",
+            "chr1\t401\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:11:3:11:0,3,45",
+            "chr1\t402\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t451\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=24;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0\t./.:.:0:0:0:0,0,0,0,0,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:0:0:0:0,0,0",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:0:0:0:0,0,0",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:0:0:0:0,0,0",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:0:0:0:0,0,0",
+            "chr1\t491\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:1:3:1:0,3,45",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:2:6:2:0,6,90",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:3:9:3:0,9,134",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:4:12:4:0,12,179",
+            "chr1\t495\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:5:15:5:0,15,224",
+            "chr1\t496\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:6:18:6:0,18,269",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:7:21:7:0,21,313",
+            "chr1\t498\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:24:8:0,24,358",
+            "chr1\t499\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:9:27:9:0,27,403",
+            "chr1\t500\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:10:30:10:0,30,448",
+            "chr1\t501\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:11:33:11:0,33,492",
+            "chr1\t502\t.\tT\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:36:12:0,36,537",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:30:12:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:27:12:0,27,405",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:24:12:0,24,360",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:21:12:0,21,315",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=547\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:15:12:0,15,225",
+            "chr1\t548\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:12:12:0,12,180",
+            "chr1\t549\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:9:12:0,9,135",
+            "chr1\t550\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:6:12:0,6,90",
+            "chr1\t551\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:11:3:11:0,3,45",
+            "chr1\t552\t.\tC\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:6:0:2:0,0,0"
+          ],
+          "original_final_rows": [
+            "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+          ]
+        },
+        {
+          "order": [
+            1,
+            0
+          ],
+          "merge": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_combine_gvcfs_dev",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/order10/rust.g.vcf"
+            ],
+            "exit": 2,
+            "stderr": "native_combine_gvcfs_dev: unverified positive-minimum evidence",
+            "output_absent": true
+          },
+          "joint_from_original_gvcfs": {
+            "command": [
+              "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/native_joint_profiles_dev",
+              "snp",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/B.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf",
+              "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/order10/rust.vcf"
+            ],
+            "exit": 2,
+            "stderr": "native_joint_profiles_dev: unverified positive-minimum evidence",
+            "output_absent": true
+          },
+          "original_on_rust_merge": null,
+          "original_merged_rows": [
+            "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+            "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+            "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+            "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+            "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+            "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+            "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+            "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+            "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+            "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+            "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+            "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=340\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t341\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:1:3:1:0,3,45",
+            "chr1\t342\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+            "chr1\t343\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:3:9:3:0,9,134",
+            "chr1\t344\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+            "chr1\t345\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:5:15:5:0,15,224",
+            "chr1\t346\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+            "chr1\t347\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:7:21:7:0,21,313",
+            "chr1\t348\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+            "chr1\t349\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:9:27:9:0,27,403",
+            "chr1\t350\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+            "chr1\t351\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:11:33:11:0,33,492",
+            "chr1\t352\t.\tG\t<NON_REF>\t.\t.\tEND=390\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+            "chr1\t391\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:33:12:0,33,495",
+            "chr1\t392\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:30:12:0,30,450",
+            "chr1\t393\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:24:12:0,24,360",
+            "chr1\t394\t.\tT\t<NON_REF>\t.\t.\tEND=395\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:21:12:0,21,315",
+            "chr1\t396\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:18:12:0,18,270",
+            "chr1\t397\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:15:12:0,15,225",
+            "chr1\t398\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:12:12:0,12,180",
+            "chr1\t399\t.\tA\t<NON_REF>\t.\t.\tEND=400\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:6:12:0,6,90",
+            "chr1\t401\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:11:3:11:0,3,45",
+            "chr1\t402\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t451\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=24;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=0.029\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0\t./.:.:0:0:0:0,0,0,0,0,0",
+            "chr1\t452\t.\tC\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+            "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:0:0:0:0,0,0",
+            "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:0:0:0:0,0,0",
+            "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:0:0:0:0,0,0",
+            "chr1\t490\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:0:0:0:0,0,0",
+            "chr1\t491\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:1:3:1:0,3,45",
+            "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:2:6:2:0,6,90",
+            "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:3:9:3:0,9,134",
+            "chr1\t494\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:4:12:4:0,12,179",
+            "chr1\t495\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:5:15:5:0,15,224",
+            "chr1\t496\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:6:18:6:0,18,269",
+            "chr1\t497\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:7:21:7:0,21,313",
+            "chr1\t498\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:8:24:8:0,24,358",
+            "chr1\t499\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:9:27:9:0,27,403",
+            "chr1\t500\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:10:30:10:0,30,448",
+            "chr1\t501\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:11:33:11:0,33,492",
+            "chr1\t502\t.\tT\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:36:12:0,36,537",
+            "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:30:12:0,30,450",
+            "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:27:12:0,27,405",
+            "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:24:12:0,24,360",
+            "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:21:12:0,21,315",
+            "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=547\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:15:12:0,15,225",
+            "chr1\t548\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:12:12:0,12,180",
+            "chr1\t549\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:9:12:0,9,135",
+            "chr1\t550\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:12:6:12:0,6,90",
+            "chr1\t551\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:11:3:11:0,3,45",
+            "chr1\t552\t.\tC\t<NON_REF>\t.\t.\tEND=560\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:6:0:2:0,0,0"
+          ],
+          "original_final_rows": [
+            "chr1\t451\t.\tT\tA\t458.41\t.\tAC=1;AF=0.500;AN=2;BaseQRankSum=0.00;DP=24;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.500;MQ=60.00;MQRankSum=0.00;QD=19.10;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t./."
+          ]
+        }
+      ],
+      "single_sample_components": [
+        {
+          "command": [
+            "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/isolated_snp_gvcf_dev",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.bam",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+            "chr1:300-560",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/rust-sample-0.g.vcf"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "all_data_rows_exact": true,
+          "rust_rows": 22,
+          "original_rows": 22,
+          "rust_sha256": "d728124e5acd61e200c97a563be0ea0f6ce5b66b01a9a5d528bbf6ec3e55142d",
+          "original_sha256": "f04fff555948bdef663aeebcb4126153b69fce357ebec8b5c8a0f71395b2ae9c",
+          "first_difference": null,
+          "headers_identical": false,
+          "rust_only_headers": {
+            "count": 17,
+            "sha256": "4ebdceb27d775adf5a85a386ec3047e41795f58a387963af05717a1ab4df2d82",
+            "source_lines": [
+              "##source=gatk-rust-isolated-snp-development"
+            ]
+          },
+          "original_only_headers": {
+            "count": 23,
+            "sha256": "fbe005449a7b12f57480d49ae4cdf1bb6eef8d4d5d2bcff32ba989dae0e6dfe1",
+            "source_lines": [
+              "##source=HaplotypeCaller"
+            ]
+          }
+        },
+        {
+          "command": [
+            "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/examples/reference_only_bam_dev",
+            "blocks",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/B.bam",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa",
+            "chr1",
+            "300",
+            "560",
+            "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-verification/coverage_gap_at_snp/rust-sample-1.g.vcf"
+          ],
+          "exit": 0,
+          "stderr": "",
+          "all_data_rows_exact": true,
+          "rust_rows": 45,
+          "original_rows": 45,
+          "rust_sha256": "17fa066a824b0652d229d8aff6a92d916f12566845111d5a0915e9bf129c2fd2",
+          "original_sha256": "a785abaa23fbddf0dab56aed2191dd9d859aba929c145b22f5411bc53821a165",
+          "first_difference": null,
+          "headers_identical": false,
+          "rust_only_headers": {
+            "count": 8,
+            "sha256": "f1bf640f7b5854f723dd2cc6d9ff40e3f6d51547ee1fb5bda624967bc0a3b8c8",
+            "source_lines": [
+              "##source=gatk-rust-reference-only-development"
+            ]
+          },
+          "original_only_headers": {
+            "count": 23,
+            "sha256": "48245784eaa713b4b9f3e11ddd1c8780b19857e226cbfd1b8fdeddf29854fe2a",
+            "source_lines": [
+              "##source=HaplotypeCaller"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "guards": [
+    {
+      "case": "covered_reference",
+      "order": [
+        0,
+        1
+      ],
+      "kind": "merge_no_overwrite"
+    },
+    {
+      "case": "covered_reference",
+      "order": [
+        0,
+        1
+      ],
+      "kind": "joint_no_overwrite"
+    },
+    {
+      "case": "covered_reference",
+      "order": [
+        1,
+        0
+      ],
+      "kind": "merge_no_overwrite"
+    },
+    {
+      "case": "covered_reference",
+      "order": [
+        1,
+        0
+      ],
+      "kind": "joint_no_overwrite"
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": [
+        0,
+        1
+      ],
+      "kind": "merge_no_overwrite"
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": [
+        0,
+        1
+      ],
+      "kind": "joint_no_overwrite"
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": [
+        1,
+        0
+      ],
+      "kind": "merge_no_overwrite"
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": [
+        1,
+        0
+      ],
+      "kind": "joint_no_overwrite"
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": [
+        0,
+        1
+      ],
+      "kind": "merge_no_overwrite"
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": [
+        0,
+        1
+      ],
+      "kind": "joint_no_overwrite"
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": [
+        1,
+        0
+      ],
+      "kind": "merge_no_overwrite"
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": [
+        1,
+        0
+      ],
+      "kind": "joint_no_overwrite"
+    },
+    {
+      "kind": "merge_late_invalid",
+      "existing": false,
+      "stderr": "native_combine_gvcfs_dev: unsupported record layout/filter"
+    },
+    {
+      "kind": "merge_late_invalid",
+      "existing": true,
+      "stderr": "native_combine_gvcfs_dev: unsupported record layout/filter"
+    },
+    {
+      "kind": "joint_late_invalid",
+      "existing": false,
+      "stderr": "native_joint_profiles_dev: unsupported record layout/filter"
+    },
+    {
+      "kind": "joint_late_invalid",
+      "existing": true,
+      "stderr": "native_joint_profiles_dev: unsupported record layout/filter"
+    }
+  ],
+  "input_files_unchanged": true,
+  "source_inputs_sha256": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/ref.fa": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.bam": "1b90c2694ef87713b6c6718f3cb644971fe35bd82138aa6b813aa1ffe89a4cd5",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/B.bam": "eb22ab2a78dfcc1d701854795b83d77d8aa53b1e7023bdc48ae12faa50f7c314",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/A.g.vcf": "f04fff555948bdef663aeebcb4126153b69fce357ebec8b5c8a0f71395b2ae9c",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/B.g.vcf": "d13994346863a3fd3c98a7224e33af351351064175faa1c47001d02305f81e24",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/joined.g.vcf": "83b1788e6d192abe8cc65f0d8e3fcbed2c8e82c49df58c636cd3693ef350396a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-acceptance-native/calls.vcf": "25e9ae7796041de479458e01d80054741668248fd082bb7725aba31f9aa9c86f"
+  },
+  "scope": "Two original diploid synthetic gVCFs, one isolated SNP, reference coverage or zero/gap evidence. All-record comparisons, truthful nonidentical headers. No admission expansion or pending BAM integration."
+}

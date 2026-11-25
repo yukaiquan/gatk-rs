@@ -80,6 +80,7 @@ fn decode(
     bases: &[u8],
     shape: Shape,
     rust: bool,
+    native_reference_tail: bool,
 ) -> Result<Vec<Record>> {
     let insertion = shape == Shape::Insertion;
     let deletion = shape == Shape::Deletion;
@@ -114,6 +115,8 @@ fn decode(
             }
             let b = if rust {
                 block::Block::decode_rust(f[1], f[7], f[8], f[9])?
+            } else if native_reference_tail && h.records.last() == Some(line) {
+                block::Block::decode_native_terminal(f[1], f[7], f[8], f[9])?
             } else {
                 block::Block::decode(f[1], f[7], f[8], f[9], false)?
             };
@@ -401,8 +404,30 @@ fn merge_inputs_profile(
     }
     let tracks = headers
         .iter()
-        .map(|h| decode(h, contig, &bases, shape, rust))
+        .map(|h| {
+            let native_reference_tail = !rust
+                && sources.len() == 2
+                && shape == Shape::Snp
+                && h.records
+                    .iter()
+                    .all(|line| line.split('\t').nth(4) == Some("<NON_REF>"));
+            decode(h, contig, &bases, shape, rust, native_reference_tail)
+        })
         .collect::<Result<Vec<_>>>()?;
+    if !rust {
+        for block in tracks.iter().flatten().filter_map(|r| match r {
+            Record::Ref(b) if b.min_dp > 0 && b.gq == 0 => Some(b),
+            _ => None,
+        }) {
+            if tracks
+                .iter()
+                .flatten()
+                .any(|r| matches!(r, Record::Snp(s) if block.start <= s.pos && s.pos <= block.end))
+            {
+                return Err("native flat positive-depth block overlaps variant evidence".into());
+            }
+        }
+    }
     if rust {
         for (h, t) in headers.iter().zip(&tracks) {
             let n = t.iter().filter(|r| matches!(r, Record::Snp(_))).count();
