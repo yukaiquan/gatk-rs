@@ -33,7 +33,7 @@
     "src/caller_quality.rs": "49bebfe784e67e1b7f00e8395074c1f00de45c8740531251d27f3928fbb087de",
     "src/candidate_events.rs": "ebcff911efb9eac76d4f22438733295eee5233666ead642bca5cefe3feb89623",
     "src/candidate_likelihoods.rs": "4f18cc3266979cbdb153d301362d32199e845dbcf2b43526f31900064693b483",
-    "src/combine_gvcfs.rs": "410b33b91d3be3a3b321719bc316827481ff21146704e7e8418bc3b936fdd203",
+    "src/combine_gvcfs.rs": "defa90a76a5203768f292b3b6dd0a0611ab948c0b0b80a7a92e12958a43646b7",
     "src/core_gvcf_input.rs": "41fbdad94647e9b6e57dcb3929e8530e8feb629b3fa04bd4aacff4085767ecca",
     "src/core_gvcf_output.rs": "27f6e82f5278040ac5305180c75c09ffc873d8aaf103f541acac96f84d820b14",
     "src/core_reference.rs": "3179664dd7028100e62f146b3a7ac58689f3753df2fc8cbac3ce37440ac0f51e",
@@ -60,7 +60,7 @@
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
     "src/lib.rs": "fd998f48ac87ae428be4dc43797af7b4214f17606c086d1372f88f920b124c0e",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "9c5ca814788a8c93a93cf1237e03ae1993f7d7e26ccf1afcac62c7b5bfbc7699",
+    "src/main.rs": "8e73fece1573d846646d087def27c38a11e46310471101c6f31ed848a77eef2b",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -96,7 +96,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "f1aafc2db19c5de03f4b187a06fd3496d0f6a9ffffce1063296539fa7a8384ce"
   },
-  "profiles_sha256": "827beaebb1f57e39a36822e5a120676cde62fc316f557b62cb2039315f5b3d5a",
+  "profiles_sha256": "72cad85c0b4c05723b2ca0215c8c83b6b09d4a76e45565d7345510681f2d0a51",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -1201,10 +1201,11 @@
           "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged.",
           "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion.",
           "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion.",
-          "Explicit region-only --rust-output-bundle CSI publishes merged.g.vcf.gz and CSI into one new Linux directory; installed independent Genotype consumes the actual pair. Two complete frozen chains, 48 explicit CSI queries, 27 guards. Omit --create-output-variant-index only in this explicit bundle mode; default single-file behavior unchanged."
+          "Explicit region-only --rust-output-bundle CSI publishes merged.g.vcf.gz and CSI into one new Linux directory; installed independent Genotype consumes the actual pair. Two complete frozen chains, 48 explicit CSI queries, 27 guards. Omit --create-output-variant-index only in this explicit bundle mode; default single-file behavior unchanged.",
+          "Explicit four/five --rust-cohort-size mode can publish --rust-output-bundle CSI through the existing merged directory publisher. Ten installed independent Combine-to-Genotype chains match complete frozen rows; 147 explicit HTSlib queries, 40 guards. Input TBI/CSI choice remains independent; no three-sample compression or new producer admission."
         ],
         "missing_parameters_or_semantics": [
-          "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, general automatic index creation outside the explicit region CSI directory bundle and upstream default admission."
+          "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, general automatic index creation outside the explicit region or four/five-sample CSI directory bundle and upstream default admission."
         ],
         "unsupported_formats_or_domains": [
           "Plain .g.vcf/.gvcf or bounded standard BGZF .g.vcf.gz with TBI; bounded one-contig ACGT reference <=4096 bases, 1 MiB per source; no BAM, remote inputs or unknown producer schemas."
@@ -1243,7 +1244,10 @@
           "scripts/standalone_region_audit.py",
           "docs/COMBINE-REGION-CSI-BUNDLE.md",
           "docs/combine-region-bundle-results.json",
-          "scripts/combine_region_bundle_audit.py"
+          "scripts/combine_region_bundle_audit.py",
+          "docs/COMBINE-COHORT-CSI-BUNDLE.md",
+          "docs/combine-cohort-bundle-results.json",
+          "scripts/combine_cohort_bundle_audit.py"
         ],
         "rust_extensions": [
           "Opt-in experimental admission only; no general compatibility claim.",

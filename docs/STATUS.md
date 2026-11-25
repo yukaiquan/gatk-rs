@@ -1,3 +1,7 @@
+# Installed four/five-sample Combine CSI chains — 2026-11-25
+
+Existing native four/five single-SNP modes now select the same Combine CSI directory publisher as the region mode. Ten installed independent merge→genotype chains match frozen complete rows; 147 explicit HTSlib queries and 40 guards pass. Input index selection remains independent and three-sample compression stays closed. [Commands and bounds](COMBINE-COHORT-CSI-BUNDLE.md), [evidence](combine-cohort-bundle-results.json).
+
 # Installed CSI final VCF type selection — 2026-11-25
 
 Actual region bundle outputs now have installed downstream SNP/INDEL evidence. SelectVariants gained a validated limited `-R` path and original-equivalent reference metadata, including valid header-only INDEL output. CSI-only input is a Rust extension; the pinned original is compared on exact lossless decompression. No-reference defaults and core calling limits remain unchanged. [Commands and distinctions](CSI-DOWNSTREAM-SELECT.md), [evidence](csi-downstream-select-results.json).

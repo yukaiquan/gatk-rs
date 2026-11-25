@@ -43,3 +43,5 @@ upstream/csi-oracle-venv/bin/python scripts/combine_region_bundle_audit.py \
 ```
 
 [Results, input/binary hashes and query rows](combine-region-bundle-results.json). Runtime Rust commands need neither Python nor Java; Python/HTSlib are independent test drivers. Existing licenses and producer attribution remain unchanged.
+
+Later extension: the separately validated [four/five-sample cohort bundle](COMBINE-COHORT-CSI-BUNDLE.md) reuses this publisher. Region restrictions and defaults above remain unchanged.
