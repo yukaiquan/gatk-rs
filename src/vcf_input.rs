@@ -124,8 +124,11 @@ pub fn prepare_stream_scan(input: &Path, has_intervals: bool) -> Result<Prepared
     };
     let tbi = sidecar(".tbi");
     let csi = sidecar(".csi");
-    let has_tbi = std::fs::symlink_metadata(&tbi).is_ok();
-    let has_csi = std::fs::symlink_metadata(&csi).is_ok();
+    let (has_tbi, has_csi) = if compressed {
+        (sidecar_present(&tbi)?, sidecar_present(&csi)?)
+    } else {
+        (false, false)
+    };
     if compressed && has_tbi && has_csi {
         return Err("ambiguous VCF indexes: both TBI and CSI present".into());
     }
@@ -142,11 +145,46 @@ pub fn prepare_stream_scan(input: &Path, has_intervals: bool) -> Result<Prepared
         prepare(input, has_intervals, false)?
     };
     if compressed {
-        // Match the pinned original's full-scan index requirement. This validates
-        // structure, not association with records, and never uses query offsets.
+        // Require a structurally checked sidecar. CSI is a streaming extension;
+        // neither format proves association or supplies query offsets here.
         prepared.reader = Box::new(crate::vcf_index_stream::Lines::complete(
             File::open(input).map_err(|e| Failure::from(e.to_string()))?,
         ));
     }
     Ok(prepared)
+}
+
+// Missing is the only metadata error that means absent. In particular, do not
+// hide permission/path/race errors and then pick the other sidecar.
+fn sidecar_present(path: &Path) -> Result<bool, Failure> {
+    match std::fs::symlink_metadata(path) {
+        Ok(_) => Ok(true),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(Failure::from(format!(
+            "cannot inspect index sidecar {}: {e}",
+            path.display()
+        ))),
+    }
+}
+#[cfg(test)]
+mod sidecar_tests {
+    use super::*;
+    #[test]
+    fn only_not_found_is_absence() {
+        let root =
+            std::env::temp_dir().join(format!("gatk-sidecar-metadata-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        assert!(!sidecar_present(&root.join("absent")).unwrap());
+        let file = root.join("file");
+        std::fs::write(&file, b"x").unwrap();
+        assert!(sidecar_present(&file).unwrap());
+        assert!(sidecar_present(&file.join("child")).is_err());
+        #[cfg(unix)]
+        {
+            let dangling = root.join("dangling");
+            std::os::unix::fs::symlink("missing", &dangling).unwrap();
+            assert!(sidecar_present(&dangling).unwrap());
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
 }

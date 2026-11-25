@@ -1,0 +1,29 @@
+{
+  "CSI_transport": [
+    {
+      "case": "complete_CSI_without_empty_EOF_member",
+      "rust_accepts": true,
+      "htslib_accepts": true,
+      "htslib_hits": 5
+    },
+    {
+      "case": "partial-member",
+      "rust_rejects": true,
+      "htslib_rejects": true
+    },
+    {
+      "case": "partial-structure",
+      "rust_rejects": true,
+      "htslib_rejects": true
+    }
+  ],
+  "source_missing_EOF_rejected": true,
+  "empty_result_CSI_readable": true,
+  "max_coordinate": 2147483647,
+  "max_plus_one_rejected": true,
+  "metadata_error_propagated": true,
+  "plain_long_name_unchanged": true,
+  "dangling_and_dual_sidecar_rejected": true,
+  "gatkrs_version_and_script_paths": true,
+  "no_temporaries": true
+}
