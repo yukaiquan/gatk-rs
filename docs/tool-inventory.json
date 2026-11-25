@@ -1086,9 +1086,32 @@
     "description": "Merges one or more HaplotypeCaller GVCF files into a single GVCF with appropriate annotations",
     "upstream_markers": [],
     "spark_named": false,
-    "public_rust_cli": false,
-    "status": "experimental_not_public",
-    "missing_public_surface": "Entire upstream command and parameter surface; no same-name gatkrs dispatch.",
+    "public_rust_cli": true,
+    "status": "public_experimental",
+    "capabilities": {
+      "source": "src/combine_gvcfs.rs",
+      "experimental_public": true,
+      "verified_capabilities": [
+        "Explicit --rust-experimental true; -R, exactly two -V, -O and --create-output-variant-index false. Pinned original plain gVCF schema, one heterozygous SNP contributor and one reference track; frozen complete merge and downstream genotype rows."
+      ],
+      "missing_parameters_or_semantics": [
+        "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
+      ],
+      "unsupported_formats_or_domains": [
+        "Only plain .g.vcf/.gvcf; bounded one-contig ACGT reference <=4096 bases, 1 MiB per source; no BAM, compressed/remote inputs or unknown producer schemas."
+      ],
+      "known_differences": [
+        "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality."
+      ],
+      "evidence": [
+        "docs/COMBINE-EXPERIMENTAL.md",
+        "docs/combine-cli-results.json",
+        "scripts/combine_cli_audit.py"
+      ],
+      "rust_extensions": [
+        "Opt-in experimental admission only; no general compatibility claim."
+      ]
+    },
     "experimental_examples": [
       "examples/combine_gvcfs_dev.rs",
       "examples/native_combine_gvcfs_dev.rs"

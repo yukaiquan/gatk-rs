@@ -98,7 +98,7 @@ def render(jar):
     for row in rows:
         name = row['tool']
         row['public_rust_cli'] = name in actual
-        row['status'] = 'public_partial' if name in actual else ('experimental_not_public' if name in EXAMPLES else 'not_implemented')
+        row['status'] = ('public_experimental' if profiles[name].get('experimental_public') else 'public_partial') if name in actual else ('experimental_not_public' if name in EXAMPLES else 'not_implemented')
         if name in actual:
             row['capabilities'] = profiles[name]
         else:
@@ -106,7 +106,7 @@ def render(jar):
         row['experimental_examples'] = EXAMPLES.get(name, [])
         for path in row['experimental_examples']:
             assert (ROOT / path).is_file(), path
-    counts = {key: sum(r['status'] == key for r in rows) for key in ['public_partial', 'experimental_not_public', 'not_implemented']}
+    counts = {key: sum(r['status'] == key for r in rows) for key in ['public_partial', 'public_experimental', 'experimental_not_public', 'not_implemented']}
     matrix = {'baseline': lock, 'scope': 'Visible pinned JAR --help commands, including bundled Picard; excludes hidden APIs. Entry counts are not completion percentages.',
               'counts': {'upstream_visible': len(rows), **counts, 'fully_implemented': 0, 'rust_only_public': 1},
               'evidence_policy': 'Curated partial contracts link recorded evidence, not a claim all historical suites were rerun in this audit. Missing-option lists are material examples, not exhaustive CLI grammar equivalence. Source changes require regeneration and manual profile review.',
@@ -114,7 +114,7 @@ def render(jar):
               'profiles_sha256': digest((ROOT/'docs/command-capabilities.json').read_bytes()),
               'commands': rows, 'rust_extensions': [{'tool': 'RustVcfWorkflow', 'status': 'rust_extension_partial', 'capabilities': profiles['RustVcfWorkflow']}]}
     text = '# Whole-project command coverage audit\n\n'
-    text += f'Pinned GATK 4.7.0.0 live help contains **{len(rows)}** distinct commands, including Picard. Actual Rust dispatch exposes **{counts["public_partial"]} partial same-name commands** plus **RustVcfWorkflow**, a Rust-only extension. **Zero** are classified fully implemented. These counts are not an overall completion percentage.\n\n'
+    text += f'Pinned GATK 4.7.0.0 live help contains **{len(rows)}** distinct commands, including Picard. Actual Rust dispatch exposes **{counts["public_partial"]} partial same-name commands** and **{counts["public_experimental"]} explicitly experimental same-name command** plus **RustVcfWorkflow**, a Rust-only extension. **Zero** are classified fully implemented. These counts are not an overall completion percentage.\n\n'
     text += 'The former 308-entry catalog missed four long names because column spacing is not fixed: CollectWgsMetricsWithNonZeroCoverage, RevertOriginalBaseQualitiesAndAddMateCigar, UmiAwareMarkDuplicatesWithMateCigar, DiscoverVariantsFromContigAlignmentsSAMSpark. The new parser uses the original colored field delimiters, not a name-width or multi-space assumption. Picard origin, category, beta/experimental markers and Spark-named status are retained per row. Spark-named is a label, not a claim to classify every dependency on Spark.\n\n'
     text += '[Machine-readable matrix](command-coverage.json) contains every command; [flat inventory](tool-inventory.json) is generated from the same rows. [Editable partial contracts](command-capabilities.json) list known capabilities, missing parameters/formats, differences, Rust extensions and evidence for every real entrance. No entry is promoted by the existence of a module, probe or passing subset.\n\n'
     text += '| Public command | Verified bounded capability | Material gaps | Evidence |\n|---|---|---|---|\n'
@@ -123,8 +123,8 @@ def render(jar):
         evidence = '; '.join(f'[{Path(f).name}]({"../" if not f.startswith("docs/") else ""}{f if not f.startswith("docs/") else f[5:]})' for f in p['evidence'])
         text += f'| {name} | {" ".join(p["verified_capabilities"])} | {" ".join(p["missing_parameters_or_semantics"] + p["unsupported_formats_or_domains"])} | {evidence} |\n'
     text += '\n## Unimplemented and experimental surface\n\n'
-    text += f'Of the upstream catalog, {counts["not_implemented"]} commands have no public implementation and no mapped replacement example. The other {counts["experimental_not_public"]} absent public commands are HaplotypeCaller, CombineGVCFs and GenotypeGVCFs: bounded developer examples/components exist, but none is dispatched by that upstream name. Their limited SNP/gVCF/joint paths do not implement complete callers, all ploidies, all variant types or production cohort semantics. Pending caller integrations remain closed. All other Picard/Spark/CNV/BQSR/somatic/cloud/distributed paths must be treated as unimplemented unless the matrix explicitly marks a partial public entrance.\n\n'
-    text += 'This audit changes no caller or CLI dispatch. It reconciles current contracts; older milestone evidence is historical and is not rewritten. Format/parameter gaps and stricter failures remain even for the 12 public commands. CSI generation/full scans are not VCF indexed seeking or complete freshness verification.\n\n'
+    text += f'Of the upstream catalog, {counts["not_implemented"]} commands have no public implementation and no mapped replacement example. The other {counts["experimental_not_public"]} absent public commands are HaplotypeCaller and GenotypeGVCFs: bounded developer examples/components exist, but none is dispatched by that upstream name. Their limited SNP/gVCF/joint paths do not implement complete callers, all ploidies, all variant types or production cohort semantics. Pending caller integrations remain closed. All other Picard/Spark/CNV/BQSR/somatic/cloud/distributed paths must be treated as unimplemented unless the matrix explicitly marks a partial public entrance.\n\n'
+    text += 'The matrix distinguishes public experimental admission from partial ordinary commands. It reconciles current contracts; older milestone evidence is historical and is not rewritten. Format/parameter gaps and stricter failures remain even for public commands. CombineGVCFs requires explicit experimental opt-in and is not a general replacement. CSI generation/full scans are not VCF indexed seeking or complete freshness verification.\n\n'
     text += '## Reproduce and prevent drift\n\n```sh\npython3 scripts/command_inventory.py --self-test\npython3 scripts/command_inventory.py --check\n# After reviewing a real change to dispatch or contracts:\npython3 scripts/command_inventory.py\n```\n\nThe script verifies the original JAR SHA-256, executes its help, parses actual Rust dispatch, checks evidence paths and hashes all Rust sources. `--check` fails on changed catalog, dispatch, contracts or sources. Review and update the contracts before regenerating; this check cannot prove semantic completeness. It needs Java only to inspect the independent reference JAR, not to run gatkrs.\n'
     return {'docs/command-coverage.json': json.dumps(matrix, indent=2, ensure_ascii=False)+'\n',
             'docs/tool-inventory.json': json.dumps(rows, indent=2, ensure_ascii=False)+'\n',

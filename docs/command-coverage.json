@@ -10,7 +10,8 @@
   "counts": {
     "upstream_visible": 312,
     "public_partial": 12,
-    "experimental_not_public": 3,
+    "public_experimental": 1,
+    "experimental_not_public": 2,
     "not_implemented": 297,
     "fully_implemented": 0,
     "rust_only_public": 1
@@ -32,6 +33,7 @@
     "src/caller_quality.rs": "49bebfe784e67e1b7f00e8395074c1f00de45c8740531251d27f3928fbb087de",
     "src/candidate_events.rs": "ebcff911efb9eac76d4f22438733295eee5233666ead642bca5cefe3feb89623",
     "src/candidate_likelihoods.rs": "4f18cc3266979cbdb153d301362d32199e845dbcf2b43526f31900064693b483",
+    "src/combine_gvcfs.rs": "00c514310d99485808befffb070ab1b8e8b96a2902f30760685983d33a274dc4",
     "src/count_reads.rs": "5eda596bd3835d573bae49fcbdf0672e4921e5a1a5b040533d0dd9eb79198915",
     "src/dangling_tail.rs": "8d5cbc85a16ae799c68396c0db14c4054860a7679b6900ff0c53e71f435f1378",
     "src/diploid_genotyping.rs": "97084d58db7c649fa3f9a2a52eaa0c5183cdaab3efd5846986a0586d360717fe",
@@ -49,7 +51,7 @@
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
     "src/lib.rs": "c4e665cdf66f3dea0c8416d1bec74b04598a235c475cd9d05068649924a0ca59",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "fa33417244dfe2ef3d154c68ef0214443808448b4f539059b1aeff4e6271a4b5",
+    "src/main.rs": "41d2026d58da6ad723c67e8326cd637dd1c39f19da572e6fb38dbdba6b8d36d2",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -84,7 +86,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "7a50be8ed0dffbf262e7ae4152ba8dc755ad21b61458806a781be66ad2c2c5bb",
+  "profiles_sha256": "08d7a030e3d0c974a295325902dcecacde8dacb33e82b2195da01148be17f12b",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -1173,9 +1175,32 @@
       "description": "Merges one or more HaplotypeCaller GVCF files into a single GVCF with appropriate annotations",
       "upstream_markers": [],
       "spark_named": false,
-      "public_rust_cli": false,
-      "status": "experimental_not_public",
-      "missing_public_surface": "Entire upstream command and parameter surface; no same-name gatkrs dispatch.",
+      "public_rust_cli": true,
+      "status": "public_experimental",
+      "capabilities": {
+        "source": "src/combine_gvcfs.rs",
+        "experimental_public": true,
+        "verified_capabilities": [
+          "Explicit --rust-experimental true; -R, exactly two -V, -O and --create-output-variant-index false. Pinned original plain gVCF schema, one heterozygous SNP contributor and one reference track; frozen complete merge and downstream genotype rows."
+        ],
+        "missing_parameters_or_semantics": [
+          "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
+        ],
+        "unsupported_formats_or_domains": [
+          "Only plain .g.vcf/.gvcf; bounded one-contig ACGT reference <=4096 bases, 1 MiB per source; no BAM, compressed/remote inputs or unknown producer schemas."
+        ],
+        "known_differences": [
+          "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality."
+        ],
+        "evidence": [
+          "docs/COMBINE-EXPERIMENTAL.md",
+          "docs/combine-cli-results.json",
+          "scripts/combine_cli_audit.py"
+        ],
+        "rust_extensions": [
+          "Opt-in experimental admission only; no general compatibility claim."
+        ]
+      },
       "experimental_examples": [
         "examples/combine_gvcfs_dev.rs",
         "examples/native_combine_gvcfs_dev.rs"
