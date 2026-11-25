@@ -36,3 +36,5 @@ python3 scripts/merged_insertion_audit.py --out tests/work/new-merged-insertion-
 ```
 
 The audit requires the retained approved fixtures and fails if absent or altered; it has no regeneration fallback. Remaining work includes independently validated deletion/star input, additional native insertion evidence and confidence branches before considering public admission. This increment does not expand HaplotypeCaller or CombineGVCFs.
+
+Later explicit CLI integration: [GENOTYPE-INSERTION.md](GENOTYPE-INSERTION.md). The historical internal milestone above did not itself open a public mode; default SNP admission is still unchanged.

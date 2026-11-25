@@ -51,7 +51,7 @@
     "src/gather_vcfs.rs": "8e65206e54257b5c6148f21a0501e3fcd2863ce294a16407bec88ebed2c05229",
     "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
-    "src/genotype_gvcfs.rs": "4f6bc75a1a184bb4967371ff1795b77932388c25181f688ff93611cb191c27fb",
+    "src/genotype_gvcfs.rs": "cbeefce0c3d7b48c15e488376926220746cacaaf21804728af2a02416a88aa63",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
@@ -60,7 +60,7 @@
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
     "src/lib.rs": "fd998f48ac87ae428be4dc43797af7b4214f17606c086d1372f88f920b124c0e",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "20de08eee1096750e2bf64ef725bf6243deb2b60ce2758e672ea1d07c9809aff",
+    "src/main.rs": "bca1a5d370d97db230d70c45a94684c6e8fb87e790d2c4e50105743bd2beff82",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -96,7 +96,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "f1aafc2db19c5de03f4b187a06fd3496d0f6a9ffffce1063296539fa7a8384ce"
   },
-  "profiles_sha256": "063bcb078766e4500afb365bd5f833fb9c6cc31a03d5471bc0d651c971cae6b7",
+  "profiles_sha256": "6034b7fbd211e25325a065569305bd3330d4af08d0b6ec95c23b4b6763472019",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -2425,13 +2425,14 @@
           "Explicit --rust-three-sample true directly validates original or native merged plain three-sample, single-biallelic-SNP files before existing three-sample inference; 24 frozen complete-row comparisons and 67 guards. No single-sample reads or remerge.",
           "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged.",
           "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion.",
-          "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion."
+          "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion.",
+          "Explicit --rust-single-insertion true: independent original/native plain merged gVCF, short reference, two samples, one heterozygous contributor, one nonrepeat-anchor single-base insertion; ordinary VCF or CSI directory bundle. Eight installed combinations from one frozen variant fixture, 20 CSI queries, 40 guards. No other profile/transport combinations."
         ],
         "missing_parameters_or_semantics": [
-          "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
+          "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing outside explicit CSI directory bundles."
         ],
         "unsupported_formats_or_domains": [
-          "Only bounded local plain .g.vcf/.gvcf, exact pinned original or native Rust merged schema, one <=4096-base ACGT contig; no BAM or remote/other compressed inputs."
+          "Bounded local pinned original/native merged schemas only; profile-specific plain/BGZF TBI or CSI and short-reference contracts. Explicit insertion input stays plain, two samples, one contributor and one single-base insertion. No BAM, remote inputs or arbitrary schemas."
         ],
         "known_differences": [
           "Opt-in required; strict admission and protective errors; truthful Rust headers differ from original. Missing fields are rejected rather than inferred."
@@ -2470,7 +2471,10 @@
           "docs/standalone-region-results.json",
           "scripts/standalone_region_audit.py",
           "docs/MERGED-INSERTION.md",
-          "docs/merged-insertion-results.json"
+          "docs/merged-insertion-results.json",
+          "docs/GENOTYPE-INSERTION.md",
+          "docs/genotype-insertion-cli-results.json",
+          "scripts/genotype_insertion_cli_audit.py"
         ],
         "rust_extensions": [
           "Explicit experimental command contract; not general upstream replacement.",

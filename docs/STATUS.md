@@ -1,3 +1,7 @@
+# Installed explicit insertion GenotypeGVCFs — 2026-11-25
+
+`--rust-single-insertion true` now selects the existing independently validated reader and indel model. Eight installed complete-row combinations from one frozen fixture, 20 explicit CSI queries and 40 guards pass. Plain input only; optional existing CSI directory publisher; SNP defaults and other profiles unchanged. [Commands and boundaries](GENOTYPE-INSERTION.md), [evidence](genotype-insertion-cli-results.json).
+
 # Independent merged-file insertion reader — 2026-11-25
 
 An internal developer mode now validates and independently genotypes an existing native single-base insertion merged gVCF using the indel prior. Five full-row comparisons (one frozen fixture, two orders/two schemas) and 21 guards pass; public SNP-only CLI admission stays unchanged. No BAM/Caller or new original run. [Contract and limits](MERGED-INSERTION.md), [evidence](merged-insertion-results.json).
