@@ -1,3 +1,7 @@
+# Installed CSI final VCF type selection — 2026-11-25
+
+Actual region bundle outputs now have installed downstream SNP/INDEL evidence. SelectVariants gained a validated limited `-R` path and original-equivalent reference metadata, including valid header-only INDEL output. CSI-only input is a Rust extension; the pinned original is compared on exact lossless decompression. No-reference defaults and core calling limits remain unchanged. [Commands and distinctions](CSI-DOWNSTREAM-SELECT.md), [evidence](csi-downstream-select-results.json).
+
 # Installed region Combine → Genotype CSI bundles — 2026-11-25
 
 Combine now reuses the existing atomic directory publisher under explicit `--rust-region-input true --rust-output-bundle CSI`. Installed Genotype independently reads the newly created gVCF/CSI and emits its own bundle. Both frozen input orders match complete original rows; 48 HTSlib queries and 27 guards pass. Default single-file/index-disabled behavior is unchanged. [Commands and bounds](COMBINE-REGION-CSI-BUNDLE.md), [evidence](combine-region-bundle-results.json).

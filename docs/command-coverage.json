@@ -60,7 +60,7 @@
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
     "src/lib.rs": "fd998f48ac87ae428be4dc43797af7b4214f17606c086d1372f88f920b124c0e",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "39bcd06db349004c342bb1519aaca9f0696dce907175e1d9bc57050682440bed",
+    "src/main.rs": "9c5ca814788a8c93a93cf1237e03ae1993f7d7e26ccf1afcac62c7b5bfbc7699",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -81,7 +81,7 @@
     "src/sample_map.rs": "a8aeb3539ed0de7cc6ba1612eefd3bf1d2b674ae51dc55d57fe8e3807f4f598d",
     "src/select_stream.rs": "532453bc4a73a207ec6157cab6da97ccad5ad1952a87554831516ac97b6f7ec6",
     "src/select_subset.rs": "1ad03bc02d32c216ea549193a5239ad4f3d0b595ca5f95c8124292abe1fa3428",
-    "src/select_variants.rs": "f12abe0fe4a9e91b8b4287f042d0ede31ef9a912a682067821b9b95cd47fd783",
+    "src/select_variants.rs": "aa996f9c5d07bf8d082e279b7c2a7846ee706ad09fa7c789d28d21cbd280b157",
     "src/tabix.rs": "9f348fc74b155ef65f40e49cb52488139f2032641fc7079d1143e95351292259",
     "src/table.rs": "8657e4f443c35bbea0ddbb573cbf6bddf533e2874c580a32fff5e932216e17d1",
     "src/tribble.rs": "e124703a3ca26a6c50faed5e466278ea6faae4779dd86266d242a848d8c47592",
@@ -96,7 +96,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "f1aafc2db19c5de03f4b187a06fd3496d0f6a9ffffce1063296539fa7a8384ce"
   },
-  "profiles_sha256": "885a04f06fbe064641d7e9a8c221f9d30afc1fce8f538010580584d5c1470852",
+  "profiles_sha256": "827beaebb1f57e39a36822e5a120676cde62fc316f557b62cb2039315f5b3d5a",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -3864,7 +3864,8 @@
       "capabilities": {
         "source": "src/select_variants.rs",
         "verified_capabilities": [
-          "Documented site predicates and proper sample subsets; GT/AD/DP/FT/GQ/PL/count projection for bounded one/two ALT SNP and short-indel shapes; FT/no-call/unused-ALT combinations and stable coordinate window; -L/-XL literals/BED/interval_list."
+          "Documented site predicates and proper sample subsets; GT/AD/DP/FT/GQ/PL/count projection for bounded one/two ALT SNP and short-indel shapes; FT/no-call/unused-ALT combinations and stable coordinate window; -L/-XL literals/BED/interval_list.",
+          "Optional -R/--reference for whole-file site selection validates local FASTA/FAI/dictionary and writes canonical count/reference metadata. Installed actual CSI final output splits SNP/INDEL; 12 complete-text matches including valid header-only INDEL, two unchanged-default row comparisons and 16 guards. No -R sample-subset/interval combinations or URI-escaping paths."
         ],
         "missing_parameters_or_semantics": [
           "General JEXL selection, arbitrary annotation rewriting; interval padding/intersection, unrestricted allele/schema transformations."
@@ -3882,7 +3883,10 @@
           "docs/STREAM-INTERVALS.md",
           "docs/STREAM-TRIMMING.md",
           "docs/STREAM-SAMPLE-WIDTH.md",
-          "docs/CSI-WORKFLOW.md"
+          "docs/CSI-WORKFLOW.md",
+          "docs/CSI-DOWNSTREAM-SELECT.md",
+          "docs/csi-downstream-select-results.json",
+          "scripts/csi_downstream_select_audit.py"
         ],
         "rust_extensions": [
           "--rust-stream-output true: bounded Linux plain/BGZF output, CSI-only full scans; explicit budgets and no-overwrite."

@@ -10,6 +10,7 @@ const TYPES: &[&str] = &["SNP", "INDEL", "MNP", "MIXED", "SYMBOLIC", "NO_VARIATI
 
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut input, mut output) = (None, None);
+    let mut reference_path = None;
     let (mut include, mut exclude) = (HashSet::new(), HashSet::new());
     let (mut index, mut provenance, mut filtered, mut restriction) = (None, None, None, None);
     let (mut sites_only, mut nonvariants) = (None, None);
@@ -32,7 +33,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         i += 1;
         if !matches!(
             key,
-            "-V" | "--variant"
+            "-R" | "--reference"
+                | "-V"
+                | "--variant"
                 | "-O"
                 | "--output"
                 | "-select-type"
@@ -91,6 +94,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             value.as_str()
         };
         match key {
+            "-R" | "--reference" => {
+                if reference_path.replace(PathBuf::from(value)).is_some() {
+                    return Err(Failure::cli("duplicate reference"));
+                }
+            }
             "-L" | "--intervals" => regions.extend(crate::interval::from_argument(value)?),
             "-XL" | "--exclude-intervals" => {
                 exclusions.extend(crate::interval::from_argument(value)?)
@@ -190,6 +198,31 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "sample subset cannot yet combine with sites-only or nonvariant exclusion",
         ));
     }
+    if reference_path.is_some()
+        && (!selected_samples.is_empty() || !regions.is_empty() || !exclusions.is_empty())
+    {
+        return Err(Failure::cli(
+            "-R currently supports whole-file site selection only; no subset or interval combinations",
+        ));
+    }
+    let reference = reference_path
+        .as_deref()
+        .map(crate::reference::Reference::open)
+        .transpose()?;
+    let reference_path = reference_path
+        .map(std::fs::canonicalize)
+        .transpose()
+        .map_err(|e| Failure::from(e.to_string()))?;
+    if reference_path.as_ref().is_some_and(|p| {
+        !p.to_str().is_some_and(|s| {
+            s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"/._-".contains(&b))
+        })
+    }) {
+        return Err(Failure::cli(
+            "reference metadata currently requires a plain ASCII local path without URI escaping",
+        ));
+    }
     let mut subset = (!selected_samples.is_empty()).then(|| {
         crate::select_subset::Subset::new(
             selected_samples,
@@ -260,10 +293,15 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 if let Some(window) = trim_window.as_mut() {
                     window.metadata(line)?;
                 }
-                if region.is_some() && line.starts_with("##contig=") {
+                if (region.is_some() || reference.is_some()) && line.starts_with("##contig=") {
                     crate::interval::add_contig(line, &mut dictionary)?;
                 }
-                if region.is_some()
+                if reference.is_some()
+                    && (line.starts_with("##contig=") || line.starts_with("##reference="))
+                {
+                    return Ok(());
+                }
+                if (region.is_some() || reference.is_some())
                     && subset.is_none()
                     && crate::select_subset::count_header_fields()
                         .iter()
@@ -280,13 +318,39 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 result.push('\n');
             }
             VcfEvent::Header(cols) => {
+                if let Some(reference) = &reference {
+                    if dictionary.is_empty()
+                        || dictionary.iter().any(|(name, length)| {
+                            !reference
+                                .entries
+                                .iter()
+                                .any(|e| &e.name == name && e.length == *length as u64)
+                        })
+                    {
+                        return Err(Failure::from(
+                            "VCF/reference dictionaries disagree or missing VCF dictionary",
+                        ));
+                    }
+                    let path = reference_path.as_ref().expect("opened reference");
+                    let assembly = path
+                        .file_name()
+                        .and_then(|x| x.to_str())
+                        .ok_or_else(|| Failure::from("reference filename"))?;
+                    for e in &reference.entries {
+                        result.push_str(&format!(
+                            "##contig=<ID={},length={},assembly={assembly}>\n",
+                            e.name, e.length
+                        ));
+                    }
+                    result.push_str(&format!("##reference=file://{}\n", path.display()));
+                }
                 if let Some(region) = &region {
                     effective_region = Some(region.resolve(&dictionary)?);
                 }
                 if let Some(subset) = subset.as_mut() {
                     result.push_str(&subset.header(cols)?);
                 } else {
-                    if region.is_some() {
+                    if region.is_some() || reference.is_some() {
                         for (key, number, ty, description) in
                             crate::select_subset::count_header_fields()
                         {
@@ -304,7 +368,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     );
                 }
                 result.push('\n');
-                if subset.is_some() || region.is_some() {
+                if subset.is_some() || region.is_some() || reference.is_some() {
                     order_metadata(&mut result);
                 }
             }
