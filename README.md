@@ -354,3 +354,5 @@ The experimental core commands additionally offer [explicit CSI-only gVCF input]
 A limited [GenotypeGVCFs indexed-reference mode](docs/GENOTYPE-INDEXED-REFERENCE.md) now verifies one contig up to 16384 bases through a full streaming FASTA/FAI/dictionary scan followed by absolute REF fetches; Combine and caller limits remain unchanged.
 
 The [shared bounded-reference component](docs/CORE-REFERENCE-COMPONENT.md) now supplies the existing Genotype path and independently verifies absolute coordinate access. Combine indexed-reference admission remains closed pending a qualifying naturally matched long-reference pair baseline.
+
+[Region-extracted core gVCF audit](docs/CORE-REGION-INPUT.md) documents a standard bcftools overlap-input incompatibility; no additional core input mode is enabled.

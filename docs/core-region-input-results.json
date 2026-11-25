@@ -1,0 +1,300 @@
+{
+  "pysam": "0.23.3",
+  "bundled_bcftools": "1.21",
+  "region": "chr1:450-550",
+  "input_hashes": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/balanced24/original.g.vcf": "e593447ad46ffbba75bdf34b23fb30589bb94ef740da9c16375e1068d4040957",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/reference-only-bam/depth3q30/GVCF.vcf": "348068a588f99033bc9def89c276a368fa3672b31605a556137d192d91e874e7",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+    "/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365"
+  },
+  "extraction": [
+    {
+      "args": [
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted0.gvcf",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz"
+      ],
+      "rows": [
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0;DP=24;ExcessHet=0;MLEAC=1,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074"
+      ],
+      "sha256": "d179517b9736d099fe3081d29e933ae5bf44e500e42bf8bd151f46ec0d0feac7",
+      "bcftools_reserialized_rows": [
+        {
+          "before": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+          "after": "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0;DP=24;ExcessHet=0;MLEAC=1,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0"
+        }
+      ],
+      "added_headers": [
+        "##FILTER=<ID=PASS,Description=\"All filters passed\">",
+        "##bcftools_viewVersion=1.21 (pysam)+htslib-1.21",
+        "##bcftools_viewCommand=view -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 14:11:41 2026"
+      ]
+    },
+    {
+      "args": [
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted1.gvcf",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz"
+      ],
+      "rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104"
+      ],
+      "sha256": "15ed2fb6b7bdfa6448e544f169f04876e933cc6dd08ea7b5276822abb43196b4",
+      "bcftools_reserialized_rows": [],
+      "added_headers": [
+        "##FILTER=<ID=PASS,Description=\"All filters passed\">",
+        "##bcftools_viewVersion=1.21 (pysam)+htslib-1.21",
+        "##bcftools_viewCommand=view -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 14:11:41 2026"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "order": "SR",
+      "original_combine": {
+        "command": [
+          "java",
+          "-XX:-UsePerfData",
+          "-Xmx512m",
+          "-jar",
+          "/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+          "CombineGVCFs",
+          "-R",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted0.gvcf",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted1.gvcf",
+          "-O",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/SR.original.g.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "exit": 0,
+        "log_sha256": "a93d8a97fc6d4855d1d00f2137d2f4737a47bfd9f334846c41abafd1b9fcbb4a"
+      },
+      "original_genotype": {
+        "command": [
+          "java",
+          "-XX:-UsePerfData",
+          "-Xmx512m",
+          "-jar",
+          "/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+          "GenotypeGVCFs",
+          "-R",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/SR.original.g.vcf",
+          "-O",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/SR.original.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "exit": 0,
+        "log_sha256": "6a3712ebd2050a5781bc9a58705479fbbeae62b0f8a1471e02de7aa87074ead4"
+      },
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "rust_combine": {
+        "command": [
+          "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+          "CombineGVCFs",
+          "--rust-experimental",
+          "true",
+          "-R",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted0.gvcf",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted1.gvcf",
+          "-O",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/SR.rust.g.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "exit": 2,
+        "stderr": "ERROR: reference identifier\n",
+        "log_sha256": "33a5c2646ac07e02dc9e7c418cc6e6ac37173fb2fdca1048829a166e019c906b"
+      },
+      "rust_genotype": {
+        "command": [
+          "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+          "GenotypeGVCFs",
+          "--rust-experimental",
+          "true",
+          "-R",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/SR.original.g.vcf",
+          "-O",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/SR.rust.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "exit": 2,
+        "stderr": "ERROR: one simple FASTA contig required\n",
+        "log_sha256": "fec82c6826f888618e8c63fa59038064ec424720bc41effe606501533ecd42fc"
+      }
+    },
+    {
+      "order": "RS",
+      "original_combine": {
+        "command": [
+          "java",
+          "-XX:-UsePerfData",
+          "-Xmx512m",
+          "-jar",
+          "/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+          "CombineGVCFs",
+          "-R",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted1.gvcf",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted0.gvcf",
+          "-O",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/RS.original.g.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "exit": 0,
+        "log_sha256": "14a3528716041f2452760569926b5bdcf226b90a124cfc30b65a6e168c88d2fb"
+      },
+      "original_genotype": {
+        "command": [
+          "java",
+          "-XX:-UsePerfData",
+          "-Xmx512m",
+          "-jar",
+          "/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar",
+          "GenotypeGVCFs",
+          "-R",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/RS.original.g.vcf",
+          "-O",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/RS.original.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "exit": 0,
+        "log_sha256": "ed498167b729d934b7807cfe0d1af8ebb59f23bcb1fa1306789207a436dc78bc"
+      },
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "rust_combine": {
+        "command": [
+          "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+          "CombineGVCFs",
+          "--rust-experimental",
+          "true",
+          "-R",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted1.gvcf",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/extracted0.gvcf",
+          "-O",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/RS.rust.g.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "exit": 2,
+        "stderr": "ERROR: reference identifier\n",
+        "log_sha256": "33a5c2646ac07e02dc9e7c418cc6e6ac37173fb2fdca1048829a166e019c906b"
+      },
+      "rust_genotype": {
+        "command": [
+          "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+          "GenotypeGVCFs",
+          "--rust-experimental",
+          "true",
+          "-R",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+          "-V",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/RS.original.g.vcf",
+          "-O",
+          "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/RS.rust.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "exit": 2,
+        "stderr": "ERROR: one simple FASTA contig required\n",
+        "log_sha256": "fec82c6826f888618e8c63fa59038064ec424720bc41effe606501533ecd42fc"
+      }
+    }
+  ],
+  "unchanged_inputs": true,
+  "new_BAM_or_caller": false,
+  "production_changes": false,
+  "existing_indexed_genotype_probe": [
+    {
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "GenotypeGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-indexed-reference",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/SR.original.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/SR.indexed.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "exit": 2,
+      "stderr": "ERROR: unexpected/conflicting merged declaration\n",
+      "no_output": true
+    },
+    {
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "GenotypeGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-indexed-reference",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/RS.original.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/RS.indexed.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "exit": 2,
+      "stderr": "ERROR: unexpected/conflicting merged declaration\n",
+      "no_output": true
+    }
+  ],
+  "order_invariance": true
+}
