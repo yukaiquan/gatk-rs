@@ -1,0 +1,11 @@
+##fileformat=VCFv4.2
+##source=gatkrs-artificial-long-shard
+##ALT=<ID=NON_REF,Description="Any unrepresented allele">
+##INFO=<ID=END,Number=1,Type=Integer,Description="Block end">
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Depth">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=AD,Number=R,Type=Integer,Description="Allele depth">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Depth">
+##FORMAT=<ID=GQ,Number=1,Type=Integer,Description="Quality">
+##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description="Minimum depth">
+##FORMAT=<ID=PL,Number=G,Type=Integer,Description="Likelihoods">

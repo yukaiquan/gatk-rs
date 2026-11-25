@@ -1,3 +1,7 @@
+# Fresh artificial long-reference shard evidence — 2026-11-25
+
+New 24/36 kb two-contig artificial references and direct original Combine/Genotype runs establish eight full merge/final row matches plus eight original reads of Rust merged files. An internal session-based single-SNP adapter reuses inference kernels; public CLI limits remain unchanged. [Scope and unresolved native contracts](ARTIFICIAL-LONG-SHARD.md), [evidence](artificial-long-shard-results.json). No BAM/Caller or translated frozen coordinates.
+
 # Internal same-process reference session — 2026-11-25
 
 A reusable session retains one audited FASTA handle and parsed sidecars across checked requests. Frozen region inputs pass five reordered/repeated computations in one Rust process; component scan instrumentation observes one audit. Source changes invalidate reuse. [Contract and limitations](REFERENCE-SESSION.md), [results](reference-session-results.json). No batch CLI, larger core reference limit or multi-site admission.
