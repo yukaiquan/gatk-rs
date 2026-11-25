@@ -360,3 +360,5 @@ The [shared bounded-reference component](docs/CORE-REFERENCE-COMPONENT.md) now s
 [Genotype single-window input](docs/GENOTYPE-REGION-INPUT.md) supports the verified original merged region profile only with indexed-reference opt-in; Combine remains unchanged.
 
 [Explicit single-window Combine → Genotype](docs/COMBINE-REGION-INPUT.md) now handles the verified original region pair with unequal outer coverage, preserving missing sample evidence and truthful Rust provenance.
+
+[Explicit three-sample Combine](docs/COMBINE-THREE-SAMPLE.md) supports the verified single-SNP original-producer cohort; independent public Genotype still refuses three-sample merged input.
