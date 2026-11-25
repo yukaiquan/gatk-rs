@@ -1,0 +1,865 @@
+{
+  "binary": "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+  "binary_sha256": "aaa0bb1b5172f4429f6124bdaf35c04538cef8d94c1987421ba5912798e49cc2",
+  "working_directory": "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada",
+  "runtime_PATH": "",
+  "input_sha256": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam": "429a0167a150bc27aa10809d12abe093d6e345198312281354a28e8b23ed6a3c",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/tail8/reads.bam": "f83c46c6cac379a9e37f02ac0102578baf7b67a9e5abd9b7ed18eeeab3d70aa0",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/tail8/reads.tsv": "29ff5b958c9de6ca54b3068d1c508fa0edf833570b209a1c6d5ae3eec79d6712",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/tail8/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth1q20/reads.bam": "ab0295503bd4dac3cc146a5d82ef593862cd5b2212e23afa51ced438830a56a5",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth1q20/reads.tsv": "dc46bfd0fb63d266af85bf72dacc78addc3aab276736a4f03bdba49f6c055cc1",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth1q20/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth3q30/reads.bam": "907f5cab03ce1a4a4346296ca2bcf6d9adeba34fab952ca0ea9385c3ac338b12",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth3q30/reads.tsv": "5913ac2b3f8903bb5d1429bdf8f0d2864185fda56cbfcf241517cb8ea8d48f0f",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth3q30/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+  },
+  "baseline": "e9916c1 original-rust-pair-baseline.json",
+  "checks": [
+    {
+      "case": "depth1q20",
+      "order": "SR",
+      "stages": [
+        {
+          "stage": "snp",
+          "rows": 7,
+          "exact_data_rows": true,
+          "sha256": "26c90869335ae27f7adde097aeabf544dfec14b18a40a586bf33058a6c439ac2",
+          "sources": [
+            "##source=gatk-rust-isolated-snp-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "reference",
+          "rows": 2,
+          "exact_data_rows": true,
+          "sha256": "5a24d113413e6cd82eb183c9e8b9970d2bef67e588f9239b6d4e2c8f8456add7",
+          "sources": [
+            "##source=gatk-rust-reference-only-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "merge",
+          "rows": 8,
+          "exact_data_rows": true,
+          "sha256": "4fb247c447c98522276d3ba39d301d68f6cbb229f90da3f5e7f9294b05b942b5",
+          "sources": [
+            "##source=gatk-rust-native-combine-dev"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "genotype",
+          "rows": 1,
+          "exact_data_rows": true,
+          "sha256": "e805923b1ccdee6911bfdc6c2c343c5d74fe0049343a4871ac7956316c378b29",
+          "sources": [
+            "##source=gatk-rust-native-joint-dev"
+          ],
+          "preserves_existing": true
+        }
+      ]
+    },
+    {
+      "case": "depth1q20",
+      "order": "RS",
+      "stages": [
+        {
+          "stage": "snp",
+          "rows": 7,
+          "exact_data_rows": true,
+          "sha256": "26c90869335ae27f7adde097aeabf544dfec14b18a40a586bf33058a6c439ac2",
+          "sources": [
+            "##source=gatk-rust-isolated-snp-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "reference",
+          "rows": 2,
+          "exact_data_rows": true,
+          "sha256": "5a24d113413e6cd82eb183c9e8b9970d2bef67e588f9239b6d4e2c8f8456add7",
+          "sources": [
+            "##source=gatk-rust-reference-only-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "merge",
+          "rows": 8,
+          "exact_data_rows": true,
+          "sha256": "4fb247c447c98522276d3ba39d301d68f6cbb229f90da3f5e7f9294b05b942b5",
+          "sources": [
+            "##source=gatk-rust-native-combine-dev"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "genotype",
+          "rows": 1,
+          "exact_data_rows": true,
+          "sha256": "e805923b1ccdee6911bfdc6c2c343c5d74fe0049343a4871ac7956316c378b29",
+          "sources": [
+            "##source=gatk-rust-native-joint-dev"
+          ],
+          "preserves_existing": true
+        }
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "SR",
+      "stages": [
+        {
+          "stage": "snp",
+          "rows": 7,
+          "exact_data_rows": true,
+          "sha256": "26c90869335ae27f7adde097aeabf544dfec14b18a40a586bf33058a6c439ac2",
+          "sources": [
+            "##source=gatk-rust-isolated-snp-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "reference",
+          "rows": 2,
+          "exact_data_rows": true,
+          "sha256": "9dadf4858fc1009b1c7f91efd0c265050b8edca231e1d080f6424abdc47ea15d",
+          "sources": [
+            "##source=gatk-rust-reference-only-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "merge",
+          "rows": 8,
+          "exact_data_rows": true,
+          "sha256": "b76b78e5023e8a348d330b09eb1cb5440d751c32419777b67d93b71dd6a333bc",
+          "sources": [
+            "##source=gatk-rust-native-combine-dev"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "genotype",
+          "rows": 1,
+          "exact_data_rows": true,
+          "sha256": "122527792d620578556a9ccd5e17b3f3370cadb3a354932332a3a96b883d1d67",
+          "sources": [
+            "##source=gatk-rust-native-joint-dev"
+          ],
+          "preserves_existing": true
+        }
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "RS",
+      "stages": [
+        {
+          "stage": "snp",
+          "rows": 7,
+          "exact_data_rows": true,
+          "sha256": "26c90869335ae27f7adde097aeabf544dfec14b18a40a586bf33058a6c439ac2",
+          "sources": [
+            "##source=gatk-rust-isolated-snp-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "reference",
+          "rows": 2,
+          "exact_data_rows": true,
+          "sha256": "9dadf4858fc1009b1c7f91efd0c265050b8edca231e1d080f6424abdc47ea15d",
+          "sources": [
+            "##source=gatk-rust-reference-only-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "merge",
+          "rows": 8,
+          "exact_data_rows": true,
+          "sha256": "b76b78e5023e8a348d330b09eb1cb5440d751c32419777b67d93b71dd6a333bc",
+          "sources": [
+            "##source=gatk-rust-native-combine-dev"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "genotype",
+          "rows": 1,
+          "exact_data_rows": true,
+          "sha256": "122527792d620578556a9ccd5e17b3f3370cadb3a354932332a3a96b883d1d67",
+          "sources": [
+            "##source=gatk-rust-native-joint-dev"
+          ],
+          "preserves_existing": true
+        }
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "SR",
+      "stages": [
+        {
+          "stage": "snp",
+          "rows": 7,
+          "exact_data_rows": true,
+          "sha256": "26c90869335ae27f7adde097aeabf544dfec14b18a40a586bf33058a6c439ac2",
+          "sources": [
+            "##source=gatk-rust-isolated-snp-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "reference",
+          "rows": 2,
+          "exact_data_rows": true,
+          "sha256": "70f819447600ff0025350294c8cc812b190f2c4d55a0656ea886c5e2279165e4",
+          "sources": [
+            "##source=gatk-rust-reference-only-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "merge",
+          "rows": 8,
+          "exact_data_rows": true,
+          "sha256": "d47117833f51ff23a191c0e2834163d36918434508fe44299f2699b3dbfa74b3",
+          "sources": [
+            "##source=gatk-rust-native-combine-dev"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "genotype",
+          "rows": 1,
+          "exact_data_rows": true,
+          "sha256": "a810191ceddd87097485fedde62ebd8b8f564ea7e9ed510e4249ffda6956b4f7",
+          "sources": [
+            "##source=gatk-rust-native-joint-dev"
+          ],
+          "preserves_existing": true
+        }
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "RS",
+      "stages": [
+        {
+          "stage": "snp",
+          "rows": 7,
+          "exact_data_rows": true,
+          "sha256": "26c90869335ae27f7adde097aeabf544dfec14b18a40a586bf33058a6c439ac2",
+          "sources": [
+            "##source=gatk-rust-isolated-snp-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "reference",
+          "rows": 2,
+          "exact_data_rows": true,
+          "sha256": "70f819447600ff0025350294c8cc812b190f2c4d55a0656ea886c5e2279165e4",
+          "sources": [
+            "##source=gatk-rust-reference-only-development"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "merge",
+          "rows": 8,
+          "exact_data_rows": true,
+          "sha256": "d47117833f51ff23a191c0e2834163d36918434508fe44299f2699b3dbfa74b3",
+          "sources": [
+            "##source=gatk-rust-native-combine-dev"
+          ],
+          "preserves_existing": true
+        },
+        {
+          "stage": "genotype",
+          "rows": 1,
+          "exact_data_rows": true,
+          "sha256": "a810191ceddd87097485fedde62ebd8b8f564ea7e9ed510e4249ffda6956b4f7",
+          "sources": [
+            "##source=gatk-rust-native-joint-dev"
+          ],
+          "preserves_existing": true
+        }
+      ]
+    }
+  ],
+  "guards": [
+    "missing_bam",
+    "missing_reference_mode",
+    "missing_merged",
+    "caller_write_failure",
+    "merge_write_failure",
+    "genotype_write_failure"
+  ],
+  "commands": [
+    {
+      "case": "depth1q20",
+      "order": "SR",
+      "stage": "snp",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20SR/snp.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth1q20",
+      "order": "SR",
+      "stage": "reference",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth1q20/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth1q20/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20SR/reference.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-reference-only",
+        "true"
+      ]
+    },
+    {
+      "case": "depth1q20",
+      "order": "SR",
+      "stage": "merge",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "CombineGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20SR/snp.g.vcf",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20SR/reference.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20SR/merged.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth1q20",
+      "order": "SR",
+      "stage": "genotype",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "GenotypeGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20SR/merged.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20SR/final.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth1q20",
+      "order": "RS",
+      "stage": "snp",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20RS/snp.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth1q20",
+      "order": "RS",
+      "stage": "reference",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth1q20/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth1q20/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20RS/reference.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-reference-only",
+        "true"
+      ]
+    },
+    {
+      "case": "depth1q20",
+      "order": "RS",
+      "stage": "merge",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "CombineGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20RS/reference.g.vcf",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20RS/snp.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20RS/merged.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth1q20",
+      "order": "RS",
+      "stage": "genotype",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "GenotypeGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20RS/merged.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth1q20RS/final.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "SR",
+      "stage": "snp",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30SR/snp.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "SR",
+      "stage": "reference",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth3q30/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth3q30/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30SR/reference.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-reference-only",
+        "true"
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "SR",
+      "stage": "merge",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "CombineGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30SR/snp.g.vcf",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30SR/reference.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30SR/merged.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "SR",
+      "stage": "genotype",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "GenotypeGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30SR/merged.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30SR/final.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "RS",
+      "stage": "snp",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30RS/snp.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "RS",
+      "stage": "reference",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth3q30/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/depth3q30/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30RS/reference.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-reference-only",
+        "true"
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "RS",
+      "stage": "merge",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "CombineGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30RS/reference.g.vcf",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30RS/snp.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30RS/merged.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "depth3q30",
+      "order": "RS",
+      "stage": "genotype",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "GenotypeGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30RS/merged.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/depth3q30RS/final.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "SR",
+      "stage": "snp",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8SR/snp.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "SR",
+      "stage": "reference",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/tail8/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/tail8/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8SR/reference.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-reference-only",
+        "true"
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "SR",
+      "stage": "merge",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "CombineGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8SR/snp.g.vcf",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8SR/reference.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8SR/merged.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "SR",
+      "stage": "genotype",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "GenotypeGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8SR/merged.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8SR/final.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "RS",
+      "stage": "snp",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8RS/snp.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "RS",
+      "stage": "reference",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/tail8/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/ref-confidence-native-v2/tail8/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8RS/reference.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-reference-only",
+        "true"
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "RS",
+      "stage": "merge",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "CombineGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8RS/reference.g.vcf",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8RS/snp.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8RS/merged.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    },
+    {
+      "case": "tail8",
+      "order": "RS",
+      "stage": "genotype",
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-install-86bdada/bin/gatkrs",
+        "GenotypeGVCFs",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-V",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8RS/merged.g.vcf",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatkrs-cold-run-final-86bdada/tail8RS/final.vcf",
+        "--create-output-variant-index",
+        "false"
+      ]
+    }
+  ],
+  "new_or_modified_BAM": false,
+  "runtime_java_or_python_invoked": false,
+  "harness": "Python runs/verifies CLI only; not an algorithm or runtime fallback",
+  "scope": "Saved approved unpaired single SNP + explicit pure-reference; no paired/multisite/flat-block-overlap tests",
+  "build": "Fresh install root and target; existing Rust toolchain and Cargo dependency cache"
+}

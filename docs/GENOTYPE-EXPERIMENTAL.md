@@ -117,3 +117,5 @@ verified each single-sample product and merging separately. It is not a cold
 three-command BAM-to-joint run in this milestone, nor general HaplotypeCaller,
 CombineGVCFs or GenotypeGVCFs compatibility. Existing license and attribution
 remain unchanged; no dependency changes.
+
+A later [independent installed cold-run audit](THREE-STAGE-COLD.md) executes the existing narrow caller→merge→genotype commands on saved approved BAMs; earlier artifact-only evidence above remains distinct.

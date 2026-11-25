@@ -110,3 +110,5 @@ rejects this header; the later explicit `--rust-input-mode rust-pair` consumer
 now verifies the saved products separately (see GENOTYPE-EXPERIMENTAL.md). This
 is not a cold three-command pipeline run or general compatibility.
 No dependencies, license terms or upstream attribution changed.
+
+A later [independent installed cold-run audit](THREE-STAGE-COLD.md) executes the existing narrow caller→merge→genotype commands on saved approved BAMs; earlier artifact-only evidence above remains distinct.
