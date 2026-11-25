@@ -1,0 +1,10 @@
+{
+  "implementation": "Independent CSI serialization and binning; reuse existing bounded VCF/BGZF traversal and publication. No new runtime dependencies.",
+  "format_specification": "https://samtools.github.io/hts-specs/CSIv1.pdf",
+  "htslib_source": "https://github.com/samtools/htslib/blob/1.21/tbx.c",
+  "consulted_local_tbx_sha256": "0b445fe3e984382df744a2ca00b2f778a04e90f0ec8b6eb8a2b94f8f0d7ff31a",
+  "consulted_behavior": "VCF auxiliary payload, CSI geometry selection, REF/END interval interpretation",
+  "test_oracle": "isolated pysam 0.23.3 / samtools and HTSlib 1.21",
+  "license": "HTSlib tbx.c MIT; retained file-specific notice. Source code not copied or linked into Rust. GATK original executable is test-only, its existing attribution remains.",
+  "fixtures": "Newly authored abstract nonpathogenic VCF; no real sequence/sample data."
+}

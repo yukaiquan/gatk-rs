@@ -1,0 +1,187 @@
+{
+  "oracle": "pysam 0.23.3 / HTSlib samtools 1.21",
+  "geometry": [
+    14,
+    6
+  ],
+  "queries": [
+    {
+      "region": [
+        "oatA",
+        0,
+        1
+      ],
+      "records": 1,
+      "sha256": "165731a79e69abac10e2ba7ed4260d7c90ff080455986f3e66a2fcddc652d393"
+    },
+    {
+      "region": [
+        "oatA",
+        10,
+        20
+      ],
+      "records": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "region": [
+        "oatA",
+        16383,
+        16385
+      ],
+      "records": 3,
+      "sha256": "0e857cdbac0e95e9bbc2b8639169fb3675bc71ec4fb1663e13ec1a935ffdf626"
+    },
+    {
+      "region": [
+        "oatA",
+        131071,
+        131073
+      ],
+      "records": 3,
+      "sha256": "36a9e42ec334f77ea04a3dd950542bf789dd8b0e173ff035cd219e0e4d7b8518"
+    },
+    {
+      "region": [
+        "oatA",
+        200000,
+        200001
+      ],
+      "records": 1,
+      "sha256": "8d44d2f82b2d0f45658038479c260e9e8f9ea96e0a9a8cfe461884df4eeef827"
+    },
+    {
+      "region": [
+        "oatA",
+        536870910,
+        536870914
+      ],
+      "records": 4,
+      "sha256": "4f18137b59999625e65ad67ef4f27406039d4d19bc8c1ae74b65b92046826e32"
+    },
+    {
+      "region": [
+        "oatA",
+        799999999,
+        800000001
+      ],
+      "records": 1,
+      "sha256": "76f7a76066696a9194bbf32d37a5b980131ce3eb4da2b829cc97856e228c86ae"
+    },
+    {
+      "region": [
+        "oatA",
+        999999999,
+        1000000001
+      ],
+      "records": 1,
+      "sha256": "a8c34ba9d3ccc52b6d5dfa300d02c078bbcdaacf41a434a3070868af1d755f65"
+    },
+    {
+      "region": [
+        "oatA",
+        2147483646,
+        2147483647
+      ],
+      "records": 1,
+      "sha256": "68c808db0781ba7a2c4c74071e713dd09f004a9ca00486dfc50e0811de155427"
+    },
+    {
+      "region": [
+        "oatB",
+        749999999,
+        750000001
+      ],
+      "records": 1,
+      "sha256": "66e63c1e18225ce546db1a16c0128a6282f1e0679a786864525d0e14886a1432"
+    },
+    {
+      "region": [
+        "oatB",
+        1,
+        100
+      ],
+      "records": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original": [
+    {
+      "case": "long",
+      "tool": "CountVariants",
+      "exit": 2,
+      "diagnostic": "A USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/vcf-csi-root-final/long.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input."
+    },
+    {
+      "case": "long",
+      "tool": "CountVariants-region",
+      "exit": 2,
+      "diagnostic": "A USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/vcf-csi-root-final/long.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input."
+    },
+    {
+      "case": "long",
+      "tool": "IndexFeatureFile",
+      "exit": 3,
+      "diagnostic": "java.lang.ArrayIndexOutOfBoundsException: Index 53509 out of bounds for length 37451"
+    },
+    {
+      "case": "long",
+      "tool": "IndexFeatureFile-explicit-csi",
+      "exit": 2,
+      "diagnostic": "A USER ERROR has occurred: The index for /workspace/scratch/d19527c3d183/gatk-rust/tests/work/vcf-csi-root-final/long.vcf.gz must be written to a file with a \".tbi\" extension"
+    },
+    {
+      "case": "low",
+      "tool": "CountVariants",
+      "exit": 2,
+      "diagnostic": "A USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/vcf-csi-root-final/low.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input."
+    },
+    {
+      "case": "low",
+      "tool": "CountVariants-region",
+      "exit": 2,
+      "diagnostic": "A USER ERROR has occurred: An index is required but was not found for file drivingVariantFile:/workspace/scratch/d19527c3d183/gatk-rust/tests/work/vcf-csi-root-final/low.vcf.gz. Support for unindexed block-compressed files has been temporarily disabled. Try running IndexFeatureFile on the input."
+    },
+    {
+      "case": "low",
+      "tool": "IndexFeatureFile",
+      "exit": 0,
+      "diagnostic": "success"
+    },
+    {
+      "case": "low",
+      "tool": "IndexFeatureFile-explicit-csi",
+      "exit": 2,
+      "diagnostic": "A USER ERROR has occurred: The index for /workspace/scratch/d19527c3d183/gatk-rust/tests/work/vcf-csi-root-final/low.vcf.gz must be written to a file with a \".tbi\" extension"
+    }
+  ],
+  "htslib_tbi_creation": [
+    {
+      "case": "low",
+      "success": true
+    },
+    {
+      "case": "long",
+      "success": false
+    }
+  ],
+  "refusals": [
+    "late-order",
+    "disjoint",
+    "coordinate",
+    "late-end",
+    "terminal-crc",
+    "suffix",
+    "duplicate",
+    "format"
+  ],
+  "race_one_winner": true,
+  "existing_preserved": true,
+  "SIGXFSZ_snapshot_failure_clean": true,
+  "SIGXFSZ_index_failure_clean": true,
+  "empty_index_readable": true,
+  "sparse_hit_empty_queries": 438,
+  "sparse_records": 30000,
+  "sparse_source_bytes": 73064,
+  "sparse_index_bytes": 157681
+}

@@ -1,5 +1,7 @@
 # Bounded BGZF input for native IndexFeatureFile
 
+Update: [explicit CSI generation](VCF-CSI.md) reuses this traversal and publication path. The no-CSI statement below describes the earlier TBI-only milestone; TBI remains the default.
+
 From `efac1cd`, standalone IndexFeatureFile no longer retains compressed input, decoded VCF or one offset pair per record in memory. The existing TBI bin/linear builder receives one validated line and its virtual begin/end directly from a bounded BGZF decoder. It shares the existing BGZF validation (framing, decoded size, CRC/trailer). A line may cross blocks, including 65,536-byte decoded blocks. Block-end offsets are normalized to the next compressed block start; equal-position records are not collapsed or omitted.
 
 ```sh

@@ -1,5 +1,7 @@
 # gatk-rust
 
+Native VCF CSI extension: [explicit long-coordinate indexing, HTSlib query evidence and limits](docs/VCF-CSI.md).
+
 Streaming genotype filtration: [bounded DP/GQ → FT → optional no-call workflow and >64 MiB original comparisons](docs/STREAM-GENOTYPE-FILTRATION.md).
 
 Streaming ALT trimming: [bounded stable coordinate windows and original comparisons above 64 MiB](docs/STREAM-TRIMMING.md).

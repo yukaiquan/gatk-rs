@@ -1,4 +1,4 @@
-//! Independently authored bounded TBI generation for standard BGZF VCF/gVCF.
+//! Independently authored bounded TBI/CSI generation for standard BGZF VCF/gVCF.
 use crate::{Failure, VcfEvent, visit_vcf};
 use std::{
     collections::{BTreeMap, HashSet},
@@ -13,6 +13,7 @@ struct Reference {
     name: String,
     bins: BTreeMap<u32, Vec<(u64, u64)>>,
     linear: Vec<u64>,
+    first_offset: Option<u64>,
 }
 fn bin(start: u32, end: u32) -> u32 {
     let last = end - 1;
@@ -23,7 +24,18 @@ fn bin(start: u32, end: u32) -> u32 {
     }
     0
 }
-fn build(source: File) -> Result<Vec<u8>, Failure> {
+// CSI v1 geometry, independently implemented from the public format specification.
+// Depth 6 covers 2^32; the shared VCF parser still limits coordinates to i32::MAX.
+fn csi_bin(start: u32, end: u32) -> u32 {
+    for level in (1..=6).rev() {
+        let shift = 14 + 3 * (6 - level);
+        if start >> shift == (end - 1) >> shift {
+            return ((1u32 << (3 * level)) - 1) / 7 + (start >> shift);
+        }
+    }
+    0
+}
+fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
     let offsets = std::rc::Rc::new(std::cell::Cell::new((0, 0)));
     let reader = crate::vcf_index_stream::Lines::new(source, offsets.clone());
     let mut records = 0usize;
@@ -81,9 +93,9 @@ fn build(source: File) -> Result<Vec<u8>, Failure> {
                         .map_err(|_| Failure::malformed("invalid END"))?;
                 }
             }
-            if end > 1 << 29 || start >= 1 << 29 {
+            if !csi && (end > 1 << 29 || start >= 1 << 29) {
                 return Err(Failure::from(
-                    "TBI supports coordinates only through 2^29; native CSI creation is not implemented",
+                    "TBI supports coordinates only through 2^29; use explicit --rust-index-format CSI",
                 ));
             }
             let (begin, finish) = offsets.get();
@@ -91,11 +103,22 @@ fn build(source: File) -> Result<Vec<u8>, Failure> {
                 return Err(Failure::from("invalid record virtual offsets"));
             }
             let reference = references.last_mut().expect("current reference");
-            let chunks = reference.bins.entry(bin(start, end)).or_default();
+            reference.first_offset.get_or_insert(begin);
+            let chunks = reference
+                .bins
+                .entry(if csi {
+                    csi_bin(start, end)
+                } else {
+                    bin(start, end)
+                })
+                .or_default();
             if let Some(last) = chunks.last_mut().filter(|last| last.1 == begin) {
                 last.1 = finish;
             } else {
                 chunks.push((begin, finish));
+            }
+            if csi {
+                return Ok(());
             }
             let first = (start >> 14) as usize;
             let last = ((end - 1) >> 14) as usize;
@@ -114,6 +137,48 @@ fn build(source: File) -> Result<Vec<u8>, Failure> {
         }
         Ok(())
     })?;
+    if csi {
+        let mut bytes = b"CSI\x01".to_vec();
+        for value in [
+            14u32,
+            6,
+            28 + names_bytes as u32,
+            2,
+            1,
+            2,
+            0,
+            35,
+            0,
+            names_bytes as u32,
+        ] {
+            bytes.extend(value.to_le_bytes());
+        }
+        for r in &references {
+            bytes.extend(r.name.as_bytes());
+            bytes.push(0);
+        }
+        bytes.extend((references.len() as u32).to_le_bytes());
+        for r in references {
+            bytes.extend((r.bins.len() as u32).to_le_bytes());
+            for (bin, chunks) in r.bins {
+                bytes.extend(bin.to_le_bytes());
+                // Conservative pruning bound: earliest record in this contig.
+                // Never skip an overlapping ancestor-bin record. Chunk selection
+                // remains selective; no dense linear array for sparse long contigs.
+                bytes.extend(r.first_offset.unwrap_or(0).to_le_bytes());
+                bytes.extend((chunks.len() as u32).to_le_bytes());
+                for (begin, end) in chunks {
+                    bytes.extend(begin.to_le_bytes());
+                    bytes.extend(end.to_le_bytes());
+                }
+                if bytes.len() > LIMIT {
+                    return Err("CSI exceeds 64 MiB limit".into());
+                }
+            }
+        }
+        bytes.extend(0u64.to_le_bytes());
+        return Ok(bytes);
+    }
     let mut bytes = b"TBI\x01".to_vec();
     for value in [
         references.len() as u32,
@@ -157,10 +222,13 @@ fn build(source: File) -> Result<Vec<u8>, Failure> {
     crate::tabix::validate(Cursor::new(&bytes)).map_err(Failure::from)?;
     Ok(bytes)
 }
-fn validate_target(input: &Path, output: &Path) -> Result<(), Failure> {
-    if output.extension().is_none_or(|x| x != "tbi") {
+fn validate_target(input: &Path, output: &Path, csi: bool) -> Result<(), Failure> {
+    if output
+        .extension()
+        .is_none_or(|x| x != if csi { "csi" } else { "tbi" })
+    {
         return Err(Failure::from(
-            "compressed VCF index output must end in .tbi",
+            "index output suffix must match explicit format (.tbi or .csi)",
         ));
     }
     if input == output
@@ -209,10 +277,26 @@ pub fn run_quiet(args: &[String]) -> Result<(), Failure> {
 }
 fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
     let (mut input, mut output) = (None, None);
+    let mut format = None;
     let mut i = 0;
     while i < args.len() {
         let key = &args[i];
         i += 1;
+        if key == "--rust-index-format" {
+            let value = args
+                .get(i)
+                .ok_or_else(|| Failure::cli("missing index format"))?;
+            i += 1;
+            let csi = match value.as_str() {
+                "CSI" => true,
+                "TBI" => false,
+                _ => return Err(Failure::cli("index format must be TBI or CSI")),
+            };
+            if format.replace(csi).is_some() {
+                return Err(Failure::cli("duplicate index format"));
+            }
+            continue;
+        }
         let slot = match key.as_str() {
             "-I" | "--input" => &mut input,
             "-O" | "--output" => &mut output,
@@ -230,6 +314,7 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
             return Err(Failure::cli("duplicate path"));
         }
     }
+    let csi = format.unwrap_or(false);
     let input = input.ok_or_else(|| Failure::cli("missing -I"))?;
     if !input
         .file_name()
@@ -242,15 +327,18 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
     }
     let output = output.unwrap_or_else(|| {
         let mut p = input.as_os_str().to_os_string();
-        p.push(".tbi");
+        p.push(if csi { ".csi" } else { ".tbi" });
         PathBuf::from(p)
     });
-    validate_target(&input, &output)?;
+    validate_target(&input, &output, csi)?;
     if fs::symlink_metadata(&output).is_ok() {
         return Err("index destination already exists".into());
     }
     let snapshot = crate::vcf_index_stream::Snapshot::new(&input, &output)?;
-    let index = build(File::open(&snapshot.path).map_err(|e| Failure::from(e.to_string()))?)?;
+    let index = build(
+        File::open(&snapshot.path).map_err(|e| Failure::from(e.to_string()))?,
+        csi,
+    )?;
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -266,7 +354,7 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
         file.sync_all().map_err(|e| Failure::from(e.to_string()))?;
         // Recheck the actual compressed bytes, not only size/mtime, before publishing offsets.
         unchanged_source(&input, &snapshot.path)?;
-        validate_target(&input, &output)?;
+        validate_target(&input, &output, csi)?;
         crate::vcf_workflow::publish(&temporary, &output).map_err(|e| Failure::from(e.to_string()))
     })();
     if publish.is_err() {
