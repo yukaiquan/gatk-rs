@@ -1,5 +1,7 @@
 # Artificial 6/12-sample annotation evidence
 
+Update: the later [block-partition milestone](COHORT-BLOCK-PARTITIONS.md) removes the aligned-three-row assumption within this internal artificial profile. This page records the original aligned evidence.
+
 This is internal algorithm evidence, **not native producer admission or production cohort support**. Public CombineGVCFs/GenotypeGVCFs sample limits and all caller contracts are unchanged. Inputs are honestly labeled `gatkrs-artificial-cohort-diagnostic`, with a 100-base artificial reference, one SNP, positive depths, complete coverage and three aligned records per sample. No BAM, HaplotypeCaller, flat-terminal-block or multisite experiment was run.
 
 ## Actual correction

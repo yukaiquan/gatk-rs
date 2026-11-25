@@ -1,5 +1,7 @@
 //! Internal honest artificial 6/12-sample positive-depth single-SNP merger.
 //! No native producer admission; pinned GATK evidence in COHORT-ANNOTATIONS.md.
+#[path = "block_partition.rs"]
+mod partition;
 use gatk_rust::bounded_annotations;
 use std::collections::{BTreeMap, BTreeSet};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -29,8 +31,7 @@ fn ident(s: &str) -> bool {
         && s.bytes()
             .all(|x| x.is_ascii_alphanumeric() || b"_.-".contains(&x))
 }
-/// Strict fully covered three-row tracks; variant site and block boundaries
-/// must already agree. Does not implement general interval merging.
+/// Fully covered bounded tracks with one shared inner SNP; partitions may differ.
 pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
     if ![6, 12].contains(&inputs.len()) || reference.len() > 8192 {
         return Err("artificial budget".into());
@@ -49,7 +50,29 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
         .lines()
         .collect::<BTreeSet<_>>();
     let mut samples = BTreeMap::new();
-    let mut positions = None;
+    let mut sites = BTreeSet::new();
+    for input in inputs {
+        if input.len() > 65536 {
+            return Err("track budget".into());
+        }
+        for line in input.lines().filter(|x| !x.starts_with('#')) {
+            let f = line.split('\t').collect::<Vec<_>>();
+            if f.len() != 10 {
+                return Err("record width".into());
+            }
+            if f[4] != "<NON_REF>" {
+                sites.insert(integer(f[1], bases.len() as u32)? as usize);
+            }
+        }
+    }
+    if sites.len() != 1 {
+        return Err("exact single SNP".into());
+    }
+    let site = *sites.first().unwrap();
+    if !(2..bases.len()).contains(&site) {
+        return Err("inner SNP".into());
+    }
+    let mut boundaries = BTreeSet::from([1, site, site + 1, bases.len() + 1]);
     let mut alt = None;
     let mut ranks: BTreeMap<&str, Vec<f64>> = BTreeMap::new();
     let mut raw = [0u32; 2];
@@ -82,19 +105,12 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
             }
         }
         let sample = sample.ok_or("samples")?;
-        if rows.len() != 3 || rows.iter().any(|x| x.len() != 10) {
-            return Err("three-row single sample".into());
-        }
-        let site = integer(rows[1][1], bases.len() as u32)? as usize;
-        if !(2..bases.len()).contains(&site) || positions.is_some_and(|p| p != site) {
-            return Err("site/boundaries".into());
-        }
-        positions = Some(site);
+        let spans = partition::spans(&rows, bases.len(), 10)?;
         let mut out = Vec::new();
-        for (i, row) in rows.iter().enumerate() {
-            let pos = integer(row[1], bases.len() as u32)? as usize;
-            if pos != [1, site, site + 1][i]
-                || row[0] != name
+        for (row, &(pos, end)) in rows.iter().zip(&spans) {
+            boundaries.insert(pos);
+            boundaries.insert(end + 1);
+            if row[0] != name
                 || row[2] != "."
                 || row[3].as_bytes() != [bases.as_bytes()[pos - 1]]
                 || row[6] != "."
@@ -103,11 +119,7 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
             }
             let v = row[9].split(':').collect::<Vec<_>>();
             if row[4] == "<NON_REF>" {
-                if row[5] != "."
-                    || row[7] != format!("END={}", [site - 1, site, bases.len()][i])
-                    || row[8] != "GT:DP:GQ:MIN_DP:PL"
-                    || v.len() != 5
-                    || v[0] != "0/0"
+                if row[5] != "." || row[8] != "GT:DP:GQ:MIN_DP:PL" || v.len() != 5 || v[0] != "0/0"
                 {
                     return Err("reference block".into());
                 }
@@ -118,18 +130,20 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
                 {
                     return Err("nonflat reference evidence".into());
                 }
-                if i == 1 {
+                let block = format!("./.:{}", v[1..].join(":"));
+                let projected = if pos <= site && site <= end {
                     depth += dp;
-                    out.push(format!(
+                    format!(
                         "./.:.:{dp}:{gq}:{dp}:0,{},{},{},{},{}",
                         pl[1], pl[2], pl[1], pl[2], pl[2]
-                    ));
+                    )
                 } else {
-                    out.push(format!("./.:{}", v[1..].join(":")));
-                }
+                    block.clone()
+                };
+                out.push((pos, end, block, projected));
             } else {
                 let a = row[4].strip_suffix(",<NON_REF>").ok_or("ALT")?;
-                if i != 1
+                if pos != site
                     || a.len() != 1
                     || !b"ACGT".contains(&a.as_bytes()[0])
                     || a == row[3]
@@ -197,7 +211,8 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
                 }
                 contributors += 1;
                 depth += dp;
-                out.push(format!("./.:{}:{dp}:{gq}:.:{}:{}", v[1], v[4], v[5]));
+                let value = format!("./.:{}:{dp}:{gq}:.:{}:{}", v[1], v[4], v[5]);
+                out.push((pos, end, value.clone(), value));
             }
         }
         if samples.insert(sample, out).is_some() {
@@ -207,7 +222,6 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
     if contributors == 0 || contributors > inputs.len() / 2 || raw[1] > 200 || raw[0] > 1000000 {
         return Err("contributor/statistic budget".into());
     }
-    let site = positions.unwrap();
     let alt = alt.ok_or("missing SNP")?;
     let mut info = BTreeMap::new();
     for (k, v) in ranks {
@@ -228,8 +242,14 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
         .map(|(k, v)| format!("{k}={v}"))
         .collect::<Vec<_>>()
         .join(";");
-    for (i, pos) in [1, site, site + 1].into_iter().enumerate() {
-        let (a, meta, fmt) = if i == 1 {
+    if boundaries.len() > 257 {
+        return Err("merged record budget".into());
+    }
+    let boundaries = boundaries.into_iter().collect::<Vec<_>>();
+    for edge in boundaries.windows(2) {
+        let pos = edge[0];
+        let end = edge[1] - 1;
+        let (a, meta, fmt) = if pos == site {
             (
                 format!("{alt},<NON_REF>"),
                 inf.clone(),
@@ -238,7 +258,11 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
         } else {
             (
                 "<NON_REF>".into(),
-                format!("END={}", if i == 0 { site - 1 } else { bases.len() }),
+                if end == pos {
+                    ".".into()
+                } else {
+                    format!("END={end}")
+                },
                 "GT:DP:GQ:MIN_DP:PL",
             )
         };
@@ -247,7 +271,17 @@ pub fn merge(reference: &str, inputs: &[String]) -> Result<String> {
             bases.as_bytes()[pos - 1] as char,
             samples
                 .values()
-                .map(|v| v[i].as_str())
+                .map(|v| {
+                    let r = v
+                        .iter()
+                        .find(|r| r.0 <= pos && pos <= r.1)
+                        .expect("validated complete coverage");
+                    if pos == site {
+                        r.3.as_str()
+                    } else {
+                        r.2.as_str()
+                    }
+                })
                 .collect::<Vec<_>>()
                 .join("\t")
         ));

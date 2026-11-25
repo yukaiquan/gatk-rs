@@ -3,6 +3,8 @@
 #[allow(dead_code)]
 #[path = "depth_annotations.rs"]
 mod depth;
+#[path = "block_partition.rs"]
+mod partition;
 #[allow(dead_code)]
 #[path = "../examples/joint_genotype_projection_dev.rs"]
 mod projection;
@@ -130,10 +132,21 @@ fn generate_profile(reference: &str, merged: &str, annotated: bool) -> Result<St
             rows.push(line.split('\t').collect::<Vec<_>>());
         }
     }
-    if rows.len() != 3 || rows.iter().any(|f| f.len() != 9 + names.len()) {
-        return Err("exact three-row single-SNP track required".into());
+    if !annotated && rows.len() != 3 {
+        return Err("unannotated three-row contract".into());
     }
-    let site = number(rows[1][1], bases.len() as u32)? as usize;
+    let spans = partition::spans(&rows, bases.len(), 9 + names.len())?;
+    let sites = rows
+        .iter()
+        .enumerate()
+        .filter(|(_, f)| f[4] != "<NON_REF>")
+        .map(|(i, _)| i)
+        .collect::<Vec<_>>();
+    if sites.len() != 1 {
+        return Err("exact single SNP".into());
+    }
+    let site_index = sites[0];
+    let site = spans[site_index].0;
     if site < 2 || site >= bases.len() {
         return Err("internal SNP required".into());
     }
@@ -153,7 +166,7 @@ fn generate_profile(reference: &str, merged: &str, annotated: bool) -> Result<St
         {
             return Err("record identity/REF".into());
         }
-        let is_site = i == 1;
+        let is_site = i == site_index;
         if is_site {
             let alt = f[4]
                 .strip_suffix(",<NON_REF>")
@@ -170,11 +183,7 @@ fn generate_profile(reference: &str, merged: &str, annotated: bool) -> Result<St
             {
                 return Err("single SNP format".into());
             }
-        } else if f[4] != "<NON_REF>"
-            || f[8] != "GT:DP:GQ:MIN_DP:PL"
-            || pos != if i == 0 { 1 } else { site + 1 }
-            || f[7] != format!("END={}", if i == 0 { site - 1 } else { bases.len() })
-        {
+        } else if f[4] != "<NON_REF>" || f[8] != "GT:DP:GQ:MIN_DP:PL" {
             return Err("contiguous reference blocks".into());
         }
         for s in &f[9..] {
@@ -384,8 +393,8 @@ fn generate_profile(reference: &str, merged: &str, annotated: bool) -> Result<St
         .join(";");
     out.push_str(&format!(
         "{name}\t{site}\t.\t{}\t{}\t{}\t.\t{info}\tGT:AD:DP:GQ:PL\t{}\n",
-        rows[1][3],
-        rows[1][4].split(',').next().unwrap(),
+        rows[site_index][3],
+        rows[site_index][4].split(',').next().unwrap(),
         depth::cohort_qual(q.qual)?,
         values.join("\t")
     ));

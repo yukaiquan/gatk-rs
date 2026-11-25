@@ -2,7 +2,7 @@
 """Positive-depth artificial single-SNP annotation oracle; no native admission."""
 import argparse, ast, hashlib, json, pathlib, subprocess
 R=pathlib.Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
+p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--unaligned',action='store_true');a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar'
 assert hashlib.sha256(J.read_bytes()).hexdigest()=='882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365'
 def run(cmd):
@@ -28,6 +28,16 @@ for n,k in [(6,1),(6,3),(12,1),(12,6)]:
    lines.append(f'toy\t49\t.\tA\tC,<NON_REF>\t80\t.\t{info}\tGT:AD:DP:GQ:PL:SB\t0/1:{dp//2},{dp//2},0:{dp}:80:80,0,80,100,100,160:'+','.join(map(str,sb)))
   else:lines.append(f'toy\t49\t.\tA\t<NON_REF>\t.\t.\tEND=49\tGT:DP:GQ:MIN_DP:PL\t0/0:{dp}:60:{dp}:0,60,600')
   lines.append(f'toy\t50\t.\tC\t<NON_REF>\t.\t.\tEND=100\tGT:DP:GQ:MIN_DP:PL\t0/0:{dp}:60:{dp}:0,60,600')
+  if a.unaligned:
+   headerline=lines[0];snp=lines[2] if variant else None
+   intervals=([(1,20+i),(21+i,48),(50,70+i),(71+i,100)] if variant else [(1,30+i),(31+i,60+i),(61+i,100)])
+   blocks=[]
+   for start,end in intervals:
+    bd=dp if start<=49<=end else dp+2
+    bg=60+(start%3)
+    blocks.append((start,f'toy\t{start}\t.\t{seq[start-1]}\t<NON_REF>\t.\t.\tEND={end}\tGT:DP:GQ:MIN_DP:PL\t0/0:{bd}:{bg}:{bd}:0,{bg},{10*bg}'))
+   if snp:blocks.append((49,snp))
+   lines=[headerline]+[line for _,line in sorted(blocks)]
   x=d/f'S{i:02}.g.vcf';x.write_text('\n'.join(lines)+'\n');inputs.append(x)
  prior=None
  for label,order in [('forward',inputs),('reverse',inputs[::-1])]:
@@ -35,7 +45,7 @@ for n,k in [(6,1),(6,3),(12,1),(12,6)]:
   run(['java','-XX:-UsePerfData','-Xmx512m','-jar',J,'CombineGVCFs','-R',ref,*sum([['-V',x] for x in order],[]),'-O',m,'--create-output-variant-index','false'])
   run(['java','-XX:-UsePerfData','-Xmx512m','-jar',J,'GenotypeGVCFs','-R',ref,'-V',m,'-O',f,'--create-output-variant-index','false'])
   mr,fr=rows(m),rows(f)
-  assert len(mr)==3 and len(fr)==1
+  assert len(mr)>=3 and len(fr)==1
   if prior is not None:assert prior==(mr,fr)
   prior=mr,fr
   cases.append(dict(samples=n,contributors=k,order=label,values=values,merged_rows=mr,final_rows=fr,input_hashes={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in inputs}))

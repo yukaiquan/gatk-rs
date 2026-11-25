@@ -1,3 +1,7 @@
+# Unaligned six/twelve-sample reference blocks — 2026-11-25
+
+Internal positive-depth artificial merge/final kernels now share bounded interval validation instead of assuming three aligned rows. Eight original comparisons cover 162 complete merged records; sixteen independently reopened final rows and 25 guards pass, including varied per-block GQ/PL. Public CLI boundaries remain unchanged. [Implementation, reproduction and limitations](COHORT-BLOCK-PARTITIONS.md), [evidence](cohort-block-results.json).
+
 # Six/twelve-sample artificial annotation inference — 2026-11-25
 
 Fixed the shared merge upper-median shortcut for more than two contributors. Eight independently generated original merge/final pairs now match eight Rust merged and sixteen independently re-opened final data-row sets, including SB-derived FS/SOR, raw MQ, RankSum and InbreedingCoeff. Nineteen guards pass. This is an internal positive-depth artificial single-SNP contract; public 3–5-sample limits and default behavior are unchanged. [Scope, reproduction and remaining gaps](COHORT-ANNOTATIONS.md), [Rust evidence](cohort-annotation-results.json).
