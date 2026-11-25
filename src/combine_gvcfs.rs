@@ -149,17 +149,18 @@ fn execute(
     {
         return Err("region profile requires original plain gVCF inputs/output".into());
     }
-    let reference = if region {
-        let mut indexed = crate::core_reference::BoundedReference::open(Path::new(reference))?;
+    let mut indexed_reference = if region {
+        let indexed = crate::core_reference::BoundedReference::open(Path::new(reference))?;
         if indexed.length() > 4096 {
             return Err("region reference limit 4096".into());
         }
-        let mut text = format!(">{}\n", indexed.contig());
-        for position in 1..=indexed.length() {
-            text.push(indexed.base(position)? as char);
-        }
-        text.push('\n');
-        text
+        indexed.require_acgt()?;
+        Some(indexed)
+    } else {
+        None
+    };
+    let reference = if region {
+        String::new()
     } else {
         native::read_small(Path::new(reference))?
     };
@@ -207,7 +208,17 @@ fn execute(
             ],
         )?
     } else if region {
-        native::merge_region(&reference, &a, &b)?
+        let indexed = indexed_reference
+            .as_mut()
+            .ok_or("indexed reference required")?;
+        let contig = indexed.contig().to_owned();
+        native::merge_region_indexed(
+            &contig,
+            indexed.length(),
+            &mut |pos| indexed.base(pos),
+            &a,
+            &b,
+        )?
     } else if rust_pair {
         native::merge_rust_pair(&reference, &a, &b)?
     } else {

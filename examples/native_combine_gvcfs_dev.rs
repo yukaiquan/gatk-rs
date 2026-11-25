@@ -77,7 +77,8 @@ fn vector(s: &str, n: usize) -> Result<Vec<u32>> {
 fn decode(
     h: &schema::Header<'_>,
     contig: &str,
-    bases: &[u8],
+    length: usize,
+    base: &mut dyn FnMut(u64) -> Result<u8>,
     shape: Shape,
     rust: bool,
     native_reference_tail: bool,
@@ -93,16 +94,23 @@ fn decode(
         }
         let pos = num(f[1])?;
         if pos == 0
-            || pos as usize > bases.len()
+            || pos as usize > length
             || f[3].len()
                 != if (deletion || (overlap && f[3].len() == 2)) && f[4] != "<NON_REF>" {
                     2
                 } else {
                     1
                 }
-            || bases.get(pos as usize - 1..pos as usize - 1 + f[3].len()) != Some(f[3].as_bytes())
+            || (pos as usize - 1)
+                .checked_add(f[3].len())
+                .is_none_or(|end| end > length)
         {
             return Err("reference mismatch".into());
+        }
+        for (i, expected) in f[3].bytes().enumerate() {
+            if base(u64::from(pos) + i as u64)? != expected {
+                return Err("reference mismatch".into());
+            }
         }
         if let Some(previous) = records.last()
             && pos != previous.end() + 1
@@ -130,7 +138,7 @@ fn decode(
             {
                 return Err("Rust reference block depth/GQ or producer boundary".into());
             }
-            if b.end as usize > bases.len() {
+            if b.end as usize > length {
                 return Err("block outside reference".into());
             }
             Record::Ref(b)
@@ -417,13 +425,6 @@ fn merge_profile(
     rust: bool,
     region: bool,
 ) -> Result<String> {
-    let cohort = (3..=5).contains(&sources.len());
-    if !(sources.len() == 2 || (cohort && shape == Shape::Snp)) {
-        return Err("unsupported source count/profile".into());
-    }
-    let insertion = shape == Shape::Insertion;
-    let deletion = shape == Shape::Deletion;
-    let overlap = shape == Shape::DeletionSnp;
     let (name, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
     let contig = name.strip_prefix('>').ok_or("FASTA name")?;
     if contig.is_empty()
@@ -441,15 +442,84 @@ fn merge_profile(
     {
         return Err("bounded ACGT reference".into());
     }
+    merge_access(
+        contig,
+        bases.len(),
+        &mut |position| {
+            bases
+                .get(position as usize - 1)
+                .copied()
+                .ok_or_else(|| "reference position".into())
+        },
+        sources,
+        distinct,
+        many,
+        shape,
+        rust,
+        region,
+    )
+}
+/// Original region profile only. Caller must fully audit FASTA/FAI/dictionary/M5
+/// and ACGT content before supplying this absolute-coordinate accessor.
+#[allow(dead_code)]
+pub fn merge_region_indexed(
+    contig: &str,
+    length: u64,
+    base: &mut dyn FnMut(u64) -> Result<u8>,
+    a: &str,
+    b: &str,
+) -> Result<String> {
+    if length == 0 || length > 4096 {
+        return Err("region reference limit 4096".into());
+    }
+    merge_access(
+        contig,
+        length as usize,
+        base,
+        &[a, b],
+        false,
+        false,
+        Shape::Snp,
+        false,
+        true,
+    )
+}
+#[allow(clippy::too_many_arguments)]
+fn merge_access(
+    contig: &str,
+    length: usize,
+    base: &mut dyn FnMut(u64) -> Result<u8>,
+    sources: &[&str],
+    distinct: bool,
+    many: bool,
+    shape: Shape,
+    rust: bool,
+    region: bool,
+) -> Result<String> {
+    let cohort = (3..=5).contains(&sources.len());
+    if !(sources.len() == 2 || (cohort && shape == Shape::Snp)) {
+        return Err("unsupported source count/profile".into());
+    }
+    let insertion = shape == Shape::Insertion;
+    let deletion = shape == Shape::Deletion;
+    let overlap = shape == Shape::DeletionSnp;
+    if contig.is_empty()
+        || contig.len() > 100
+        || !contig
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"_.-".contains(&c))
+    {
+        return Err("reference identifier".into());
+    }
     let mut headers = sources
         .iter()
         .map(|s| {
             if rust {
-                rust_schema::validate(s, contig, bases.len())
+                rust_schema::validate(s, contig, length)
             } else if region {
-                schema::validate_region(s, contig, bases.len())
+                schema::validate_region(s, contig, length)
             } else {
-                schema::validate(s, contig, bases.len())
+                schema::validate(s, contig, length)
             }
         })
         .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -474,7 +544,7 @@ fn merge_profile(
                 && h.records
                     .iter()
                     .all(|line| line.split('\t').nth(4) == Some("<NON_REF>"));
-            decode(h, contig, &bases, shape, rust, native_reference_tail)
+            decode(h, contig, length, base, shape, rust, native_reference_tail)
         })
         .collect::<Result<Vec<_>>>()?;
     if !rust {
@@ -519,7 +589,7 @@ fn merge_profile(
                     .iter()
                     .find(|l| l.starts_with("##bcftools_viewCommand="))
                     .ok_or("region command")?;
-                schema::region_metadata::command(l, contig, bases.len() as u64)
+                schema::region_metadata::command(l, contig, length as u64)
             })
             .collect::<Result<Vec<_>>>()?;
         if windows.len() != 2 || windows[0] != windows[1] {
@@ -940,7 +1010,13 @@ fn merge_profile(
             if let Some(s) = snp.filter(|s| s.pos == pos) {
                 s.reference.clone()
             } else {
-                (bases[pos as usize - 1] as char).to_string()
+                {
+                    let value = base(u64::from(pos))?;
+                    if !b"ACGT".contains(&value) {
+                        return Err("non-ACGT output REF".into());
+                    }
+                    (value as char).to_string()
+                }
             },
             values.join("\t")
         ));

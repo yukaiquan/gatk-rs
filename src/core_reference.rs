@@ -18,6 +18,13 @@ impl BoundedReference {
         }
         Ok(Self { reference })
     }
+    /// Property accumulated during the existing full audit, not a second fetch.
+    pub fn require_acgt(&self) -> Result<()> {
+        if !self.reference.all_acgt {
+            return Err("bounded ACGT reference".into());
+        }
+        Ok(())
+    }
     pub fn contig(&self) -> &str {
         &self.reference.entries[0].name
     }

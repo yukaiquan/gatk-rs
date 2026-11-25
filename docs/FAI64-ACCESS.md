@@ -1,5 +1,7 @@
 # Checked 64-bit FAI access
 
+Subsequent change: [region reference access](REGION-REFERENCE-ACCESS.md) removes region Combine sequence reconstruction while retaining its limits. The bottleneck table below records the preceding milestone.
+
 `gatk_rust::fai_access::Layout` is a reusable plain-FASTA transport component.
 It checks FAI geometry, converts one-based sequence positions to physical file
 positions with checked u64 arithmetic, and reads an inclusive window using

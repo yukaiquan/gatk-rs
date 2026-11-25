@@ -1,3 +1,7 @@
+# Region Combine uses reference callbacks — 2026-11-25
+
+The existing single-window mode no longer reconstructs the whole sequence. Input REF and emitted block starts use audited absolute FAI access; full M5/dictionary and ACGT checks remain. Both frozen input orders and existing core regressions pass. [Contract and limits](REGION-REFERENCE-ACCESS.md), [evidence](region-reference-access-results.json). The 4096-base region limit is unchanged.
+
 # Shared checked 64-bit FAI access — 2026-11-25
 
 `Reference::fetch` now delegates to a reusable bounded u64 transport component. Seven distinct tests cover wrapping, overflow, truncation, one-seek windows and an actual sparse-file read beyond 4 GiB. Complete reference/M5 validation and core 4096/16384 limits stay intact; frozen Combine/Genotype regressions pass. [Scope and remaining bottlenecks](FAI64-ACCESS.md), [evidence](fai64-access-results.json). No long-chromosome core CLI admission.
