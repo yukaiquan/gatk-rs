@@ -343,5 +343,29 @@
     "rust_extensions": [
       "Explicit experimental command contract; not general upstream replacement."
     ]
+  },
+  "HaplotypeCaller": {
+    "source": "src/haplotype_caller.rs",
+    "experimental_public": true,
+    "verified_capabilities": [
+      "Explicit --rust-experimental true, -R/-I/one -L/-ERC GVCF/-O and index disabling. Existing isolated single-sample unpaired heterozygous SNP plus reference-block gVCF route; 12 saved-input whole-row comparisons."
+    ],
+    "missing_parameters_or_semantics": [
+      "General calling, paired reads, multi-site/indel integration, arbitrary assembly, ordinary VCF, other ploidies, reference-only fallback, broad interval and indexed-caller behavior."
+    ],
+    "unsupported_formats_or_domains": [
+      "Only existing bounded local BAM/indexed FASTA profile, <=2000-base ACGT contig, explicit quiet interval and plain new .g.vcf; no real/historical user data tested."
+    ],
+    "known_differences": [
+      "Strict opt-in and fixed component profile; truthful Rust producer headers; source-derived paired/multi rejection, not new acceptance testing of those restricted paths. Not a general replacement or public three-command BAM-to-joint pipeline."
+    ],
+    "evidence": [
+      "docs/HAPLOTYPE-EXPERIMENTAL.md",
+      "docs/haplotype-cli-results.json",
+      "scripts/haplotype_cli_frozen.py"
+    ],
+    "rust_extensions": [
+      "Explicit experimental admission; earlier denied integrations remain untouched."
+    ]
   }
 }

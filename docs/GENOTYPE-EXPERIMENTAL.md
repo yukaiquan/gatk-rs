@@ -75,7 +75,7 @@ python3 scripts/genotype_cli_audit.py \
 ```
 
 The script fails if the previously approved fixtures are absent; it never
-regenerates them. The coverage matrix separates two `public_experimental`
+regenerates them. The coverage matrix separates three `public_experimental`
 commands from 12 `public_partial` commands and the independent workflow.
-HaplotypeCaller remains a non-public developer path; zero commands are counted
+HaplotypeCaller now has a separate [isolated-SNP experiment](HAPLOTYPE-EXPERIMENTAL.md), not an integrated pipeline; zero commands are counted
 fully implemented. Licenses, upstream attribution and dependencies are unchanged.

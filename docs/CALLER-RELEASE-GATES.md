@@ -1,3 +1,5 @@
+Current note: the historical assessments below remain evidence of their recorded stages, not current command counts. A separate [explicit isolated-SNP HaplotypeCaller experiment](HAPLOTYPE-EXPERIMENTAL.md) now wraps the previously validated unpaired single-site producer. This does not satisfy all general caller gates or reopen denied integrations.
+
 # Calling-path release gates — milestone 98
 
 This checklist maps actual code to acceptance work, not a completion percentage. `src/main.rs` registers eleven partial tools: CountVariants, VariantsToTable, MakeVcfSampleNameMap, GetSampleName, CountReads, FastaReferenceMaker, Pileup, SelectVariants, VariantFiltration, GatherVcfs and IndexFeatureFile. Their restrictions remain in `--help` and COMPATIBILITY.md. **HaplotypeCaller is not registered.** Examples, ignored tests and original Java probes are not additional public upstream tools.

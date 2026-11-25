@@ -1,3 +1,5 @@
+Current note: the historical assessments below remain evidence of their recorded stages, not current command counts. A separate [explicit isolated-SNP HaplotypeCaller experiment](HAPLOTYPE-EXPERIMENTAL.md) now wraps the previously validated unpaired single-site producer. This does not satisfy all general caller gates or reopen denied integrations.
+
 # User milestone: an independently runnable experimental caller
 
 Assessment updated at milestone 109, against the existing seven gates in CALLER-RELEASE-GATES.md: **not ready to expose a new entry**, including in the private repository. Repository visibility does not satisfy a release gate. No HaplotypeCaller or new experimental CLI is registered in this stage.

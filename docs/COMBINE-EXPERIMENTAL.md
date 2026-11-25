@@ -70,6 +70,6 @@ python3 scripts/combine_cli_audit.py --out tests/work/NEW-combine-cli
 The audit requires previously saved approved synthetic fixtures and fails if
 missing. It never regenerates them. Main help and the 312-command matrix identify
 this and GenotypeGVCFs as `public_experimental`, separately from 12 `public_partial` commands;
-HaplotypeCaller remains a non-public developer path. Zero commands
+HaplotypeCaller now has a separate [isolated-SNP experiment](HAPLOTYPE-EXPERIMENTAL.md), not an integrated pipeline. Zero commands
 are claimed fully implemented. Existing GATK attribution, LICENSE and NOTICE and
 all downstream restrictions are unchanged; no new dependencies.

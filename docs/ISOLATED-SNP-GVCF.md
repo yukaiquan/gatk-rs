@@ -1,5 +1,7 @@
 # Isolated SNP gVCF development producer
 
+Current command wrapper: [explicit experimental HaplotypeCaller](HAPLOTYPE-EXPERIMENTAL.md) reuses this single-SNP path without widening its contract.
+
 Current quality update: the single-SNP producer/joint-reference helper admit [continuous BQ20–40 with mixtures](SINGLE-SNP-QUALITY-RANGE.md). Historical Q40 evidence below remains unchanged.
 
 Current integration: the later [explicit Rust joint workflow](RUST-COHORT.md) resolves the historical schema/terminal-tail boundary below for its strict 3–5-sample one-SNP contract. The standalone producer itself is unchanged.

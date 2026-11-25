@@ -72,7 +72,7 @@ def self_test():
     actual = dispatch(source)
     changed = source.replace('if args[0] == "Pileup"', 'if args[0] == "NewCommand"')
     assert 'NewCommand' in dispatch(changed) and dispatch(changed) != actual
-    assert 'HaplotypeCaller' not in actual and 'RustVcfWorkflow' in actual
+    assert actual['HaplotypeCaller'] == 'src/haplotype_caller.rs' and 'RustVcfWorkflow' in actual
 
 def render(jar):
     lock = json.loads((ROOT / 'docs/upstream-lock.json').read_text())
@@ -123,8 +123,8 @@ def render(jar):
         evidence = '; '.join(f'[{Path(f).name}]({"../" if not f.startswith("docs/") else ""}{f if not f.startswith("docs/") else f[5:]})' for f in p['evidence'])
         text += f'| {name} | {" ".join(p["verified_capabilities"])} | {" ".join(p["missing_parameters_or_semantics"] + p["unsupported_formats_or_domains"])} | {evidence} |\n'
     text += '\n## Unimplemented and experimental surface\n\n'
-    text += f'Of the upstream catalog, {counts["not_implemented"]} commands have no public implementation and no mapped replacement example. The other {counts["experimental_not_public"]} absent public command is HaplotypeCaller: bounded developer examples/components exist, but none is dispatched by that upstream name. Their limited SNP/gVCF/joint paths do not implement complete callers, all ploidies, all variant types or production cohort semantics. Pending caller integrations remain closed. All other Picard/Spark/CNV/BQSR/somatic/cloud/distributed paths must be treated as unimplemented unless the matrix explicitly marks a partial public entrance.\n\n'
-    text += 'The matrix distinguishes public experimental admission from partial ordinary commands. It reconciles current contracts; older milestone evidence is historical and is not rewritten. Format/parameter gaps and stricter failures remain even for public commands. CombineGVCFs and GenotypeGVCFs require explicit experimental opt-in and are not general replacements. CSI generation/full scans are not VCF indexed seeking or complete freshness verification.\n\n'
+    text += f'Of the upstream catalog, {counts["not_implemented"]} commands have no public implementation and no mapped replacement example. The three core commands have explicitly experimental opt-in public contracts; their bounded examples are not general replacements. Paired and multi-site caller integrations remain closed. All other Picard/Spark/CNV/BQSR/somatic/cloud/distributed paths remain unimplemented unless the matrix explicitly marks an entrance.\n\n'
+    text += 'The matrix distinguishes public experimental admission from partial ordinary commands. It reconciles current contracts; older milestone evidence is historical and is not rewritten. Format/parameter gaps and stricter failures remain even for public commands. HaplotypeCaller, CombineGVCFs and GenotypeGVCFs require explicit experimental opt-in and are not general replacements. CSI generation/full scans are not VCF indexed seeking or complete freshness verification.\n\n'
     text += '## Reproduce and prevent drift\n\n```sh\npython3 scripts/command_inventory.py --self-test\npython3 scripts/command_inventory.py --check\n# After reviewing a real change to dispatch or contracts:\npython3 scripts/command_inventory.py\n```\n\nThe script verifies the original JAR SHA-256, executes its help, parses actual Rust dispatch, checks evidence paths and hashes all Rust sources. `--check` fails on changed catalog, dispatch, contracts or sources. Review and update the contracts before regenerating; this check cannot prove semantic completeness. It needs Java only to inspect the independent reference JAR, not to run gatkrs.\n'
     return {'docs/command-coverage.json': json.dumps(matrix, indent=2, ensure_ascii=False)+'\n',
             'docs/tool-inventory.json': json.dumps(rows, indent=2, ensure_ascii=False)+'\n',

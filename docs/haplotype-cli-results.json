@@ -1,0 +1,369 @@
+{
+  "oracle": "Frozen GATK 4.7.0.0 whole data rows, no new BAM/Java",
+  "runtime_PATH": "",
+  "checks": [
+    {
+      "case": "balanced24",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/balanced24.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/reads.bam": "429a0167a150bc27aa10809d12abe093d6e345198312281354a28e8b23ed6a3c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "balanced20",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced20/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced20/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/balanced20.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced20/reads.bam": "12ec8b76f63f7cb23598b7b1d40d245eea22b03be3a9c1e516b1b1d892985756",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced20/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "ref_heavy",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/ref_heavy/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/ref_heavy/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/ref_heavy.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/ref_heavy/reads.bam": "5063102986402cfa9ee24e87b9cbe07f4c72b4629d32b08fff5f3ddcc7b5e8de",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/ref_heavy/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "alt_heavy",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/alt_heavy/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/alt_heavy/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/alt_heavy.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/alt_heavy/reads.bam": "e919b02c0fc330559109f4cda982a545820b0a60e58da43f61cad3f12e297a85",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/alt_heavy/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "mapq60",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/mapq60/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/mapq60/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/mapq60.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/mapq60/reads.bam": "82fd605b44f891f7348ee79842657321c346750aaec9171714fa82c9cff40edb",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/mapq60/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "mixed_strands",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/mixed_strands/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/mixed_strands/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/mixed_strands.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/mixed_strands/reads.bam": "0cadd9aecb96c3fc584a70eac30ef21b0fc77ce22a3eaa5bc46b8ace087aac4c",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/mixed_strands/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "other_context",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/other_context/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/other_context/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/other_context.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/other_context/reads.bam": "217b8c813428d8e50e8f595e02f6f568d261e99adf85f28e02c52e49ca7b7484",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/other_context/ref.fa": "b490bea3b7a1c2fb7ab632a228738685f7a0cee8eff87812e6f85bd483f8de42"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "mq_by_allele",
+      "rows": 5,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/mq_by_allele/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/mq_by_allele/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/mq_by_allele.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/mq_by_allele/reads.bam": "dff67c6919fe0f8f93ca59888606073108d8b73063ab97a5fcdd4742deb37be8",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/mq_by_allele/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "alt_earlier",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/alt_earlier/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/alt_earlier/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/alt_earlier.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/alt_earlier/reads.bam": "e11985876826b73588631ffd229a4bbcedb172b30330a403c2d5a2ec721bb5ae",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/alt_earlier/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "alt_later",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/alt_later/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/alt_later/reads.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/alt_later.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/alt_later/reads.bam": "54a6ee06472f3782dbeb5e5bf441b3aedf7ec678a47071c9aaa33c6d06aea2bd",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/alt_later/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "edge_A",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/caller-joint-edge/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/caller-joint-edge/A.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/edge_A.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/caller-joint-edge/A.bam": "659ad2a0fcde78139638b0ca026ffa23161f1d452f8a12fc77c27bb9f3141aa2",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/caller-joint-edge/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e"
+      },
+      "exact": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "edge_B",
+      "rows": 7,
+      "command": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/target/debug/gatkrs",
+        "HaplotypeCaller",
+        "--rust-experimental",
+        "true",
+        "-R",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/caller-joint-edge/ref.fa",
+        "-I",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/caller-joint-edge/B.bam",
+        "-L",
+        "chr1:301-750",
+        "-ERC",
+        "GVCF",
+        "-O",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/haplotype-cli-final/edge_B.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "input_hashes": {
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/caller-joint-edge/B.bam": "8eceb4ef8416c13b17300679efa74ce138053c15de9caae5e356a9bbef954c70",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/caller-joint-edge/ref.fa": "54605e0f359634384da8d5a8809f51b954db92ff54f47a60826dd63680884d0e"
+      },
+      "exact": true,
+      "preserve_existing": true
+    }
+  ],
+  "guards": [
+    "ordinary_vcf",
+    "bad_interval",
+    "wide_interval",
+    "multiple_intervals",
+    "missing_bam",
+    "wrong_suffix",
+    "index_enabled",
+    "not_opted_in",
+    "unknown",
+    "ploidy",
+    "repeat_interval",
+    "sidecar.idx",
+    "sidecar.tbi",
+    "sidecar.csi"
+  ],
+  "not_run": [
+    "paired BAM writes",
+    "multi-site integration",
+    "SNP inside flat terminal block"
+  ],
+  "regression": {
+    "rust_tests_passed": 559,
+    "existing_ignored_tests": 6,
+    "clippy_all_targets": "passed -D warnings",
+    "fmt": "passed"
+  }
+}

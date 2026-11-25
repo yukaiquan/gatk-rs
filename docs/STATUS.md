@@ -1,3 +1,7 @@
+# Isolated-SNP experimental HaplotypeCaller — 2026-11-25
+
+The explicit public experiment wraps only the existing unpaired single-sample single-SNP producer. Twelve frozen full-gVCF comparisons and14 refusal checks pass. [Contract](HAPLOTYPE-EXPERIMENTAL.md), [results](haplotype-cli-results.json). Paired writes, multi-site integration and flat-terminal-block supplemental tests were not retried. This does not establish general HaplotypeCaller compatibility.
+
 # Explicit experimental GenotypeGVCFs — 2026-11-25
 
 The installed `gatkrs` now accepts a bounded merged gVCF through opt-in GenotypeGVCFs, preserving original/Rust producer schema distinction and zero-depth evidence. Sixteen installed full-row comparisons and 30 contract/publication checks pass. [Command and scope](GENOTYPE-EXPERIMENTAL.md), [evidence](genotype-cli-results.json). No general compatibility, BAM integration or new biological fixtures are claimed.
@@ -12,7 +16,7 @@ The new bounded `merged_genotype_dev` reads either the original or Rust merged p
 
 # Current whole-project audit — 2026-11-25
 
-[Current matrix](TOOL-INVENTORY.md): 312 visible pinned commands, 12 partial public matches, two explicitly experimental CombineGVCFs/GenotypeGVCFs entries and one Rust workflow; HaplotypeCaller examples are not public replacements. CSI capacity and quality fixes have separate [evidence](QUALITY-REVIEW.md). Historical milestones below describe their then-current state and may be superseded; use the current matrix links for scope.
+[Current matrix](TOOL-INVENTORY.md): 312 visible pinned commands, 12 partial public matches, three explicitly experimental core-command entries and one Rust workflow; the isolated HaplotypeCaller experiment is not a general replacement. CSI capacity and quality fixes have separate [evidence](QUALITY-REVIEW.md). Historical milestones below describe their then-current state and may be superseded; use the current matrix links for scope.
 
 # Bounded wide TSV output — 2026-11-25
 
