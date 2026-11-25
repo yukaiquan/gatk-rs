@@ -105,8 +105,8 @@ cargo build --locked --bin gatkrs
 python3 scripts/rust_pair_merge_audit.py --out tests/work/NEW-rust-pair
 ```
 
-**This is merging only.** The current public GenotypeGVCFs consumer rejects this
-truthful native-producer merged header in all six cases. Its separate contract
-has not been broadened. Do not label this a connected three-command pipeline;
-row equality does not establish header interoperability or general compatibility.
+**The ce09878 milestone verified merging only.** Default GenotypeGVCFs still
+rejects this header; the later explicit `--rust-input-mode rust-pair` consumer
+now verifies the saved products separately (see GENOTYPE-EXPERIMENTAL.md). This
+is not a cold three-command pipeline run or general compatibility.
 No dependencies, license terms or upstream attribution changed.

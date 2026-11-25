@@ -45,7 +45,7 @@
     "src/gather_vcfs.rs": "8e65206e54257b5c6148f21a0501e3fcd2863ce294a16407bec88ebed2c05229",
     "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
-    "src/genotype_gvcfs.rs": "d34a8f42a802c86cb504899f48dc79b227f99be3a7480961ff161dd99a0570ae",
+    "src/genotype_gvcfs.rs": "a4b99c77094d04320f848d2b6a158b61c860b3d6283201beea2af12009f91971",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
@@ -88,7 +88,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "130c275369d38c757032cf9eb6d97ecf995120e001681b41634ac1183d45356e",
+  "profiles_sha256": "adea77fffb2353548b1a6488deda1a65da64070a9dff352b1fd9d96a3489f8a3",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -1194,7 +1194,7 @@
         ],
         "known_differences": [
           "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality.",
-          "Rust-pair reference <=2000 bases; its merged header is not accepted by the current public GenotypeGVCFs consumer."
+          "Rust-pair reference <=2000 bases; its merged header requires the separate explicit GenotypeGVCFs rust-pair mode."
         ],
         "evidence": [
           "docs/COMBINE-EXPERIMENTAL.md",
@@ -2367,7 +2367,8 @@
         "source": "src/genotype_gvcfs.rs",
         "experimental_public": true,
         "verified_capabilities": [
-          "Explicit --rust-experimental true; -R, one -V merged plain gVCF, -O new ordinary VCF, --create-output-variant-index false. Strict original/Rust producer selection, two samples and one heterozygous SNP contributor with covered or explicit zero-depth reference evidence. Installed CLI frozen complete-row comparisons."
+          "Explicit --rust-experimental true; -R, one -V merged plain gVCF, -O new ordinary VCF, --create-output-variant-index false. Strict original/Rust producer selection, two samples and one heterozygous SNP contributor with covered or explicit zero-depth reference evidence. Installed CLI frozen complete-row comparisons.",
+          "Explicit --rust-input-mode rust-pair validates the native Rust pair merged schema and all records; six saved two-sample single-SNP merges match complete frozen original final rows. No caller rerun."
         ],
         "missing_parameters_or_semantics": [
           "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2381,7 +2382,9 @@
         "evidence": [
           "docs/GENOTYPE-EXPERIMENTAL.md",
           "docs/genotype-cli-results.json",
-          "scripts/genotype_cli_audit.py"
+          "scripts/genotype_cli_audit.py",
+          "scripts/rust_pair_genotype_audit.py",
+          "docs/rust-pair-genotype-results.json"
         ],
         "rust_extensions": [
           "Explicit experimental command contract; not general upstream replacement."

@@ -79,3 +79,41 @@ regenerates them. The coverage matrix separates three `public_experimental`
 commands from 12 `public_partial` commands and the independent workflow.
 HaplotypeCaller now has a separate [isolated-SNP experiment](HAPLOTYPE-EXPERIMENTAL.md), not an integrated pipeline; zero commands are counted
 fully implemented. Licenses, upstream attribution and dependencies are unchanged.
+
+## Explicit native Rust-pair input
+
+`--rust-input-mode rust-pair` selects the separately validated merged schema
+emitted by `CombineGVCFs --rust-input-mode rust-pair`. It does not change default
+producer detection or admit this schema implicitly. Example:
+
+```sh
+gatkrs GenotypeGVCFs --rust-experimental true --rust-input-mode rust-pair \
+  -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false
+```
+
+The complete required native declarations (including Number/Type/descriptions
+and GQ bands), one contig and exactly two sorted sample columns are validated.
+No GATK command records are required or allowed in this mode; no original
+provenance is fabricated. Source strings are schema declarations, not proof of
+file authenticity. Altered declarations, mixed/original metadata and source-only
+spoofing are rejected. The existing whole-record validator then checks contiguous
+coverage, reference alleles, one heterozygous SNP contributor, reference evidence,
+FORMAT cardinalities, AD/DP/SB and INFO/raw-MQ consistency before inference or
+publication. FASTA descriptions are parsed; reference length is limited to 2000.
+Existing byte/record/depth budgets remain. Explicit zero-depth site evidence in
+this new profile remains unsupported; old DP0 paths are unchanged.
+
+[Results](rust-pair-genotype-results.json): six saved ce09878 merge outputs
+(three ordinary reference depths, both orders) match the complete frozen original
+final data rows from e9916c1. Seventeen malformed-input and publication checks
+pass, along with preservation of existing outputs and implicit-mode rejection
+for all six positives. Headers remain truthful and are not claimed identical.
+Run `python3 scripts/rust_pair_genotype_audit.py --out tests/work/NEW-pair-genotype`
+after building `gatkrs`; the script requires saved approved fixtures and uses an
+empty runtime PATH. No Java, BAM construction or caller rerun is used.
+
+This verifies the **saved merged-product to final-VCF handoff**. Prior milestones
+verified each single-sample product and merging separately. It is not a cold
+three-command BAM-to-joint run in this milestone, nor general HaplotypeCaller,
+CombineGVCFs or GenotypeGVCFs compatibility. Existing license and attribution
+remain unchanged; no dependency changes.

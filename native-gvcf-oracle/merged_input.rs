@@ -9,6 +9,8 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 pub enum Producer {
     Original,
     Rust,
+    #[allow(dead_code)] // Not enabled by the older developer entry.
+    RustPair,
 }
 pub struct Validated {
     pub zero_depth: bool,
@@ -56,17 +58,37 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
     let contig = fasta
         .next()
         .and_then(|l| l.strip_prefix('>'))
+        .and_then(|l| {
+            if matches!(producer, Producer::RustPair) {
+                l.split_whitespace().next()
+            } else {
+                Some(l)
+            }
+        })
         .filter(|x| id(x))
         .ok_or("one simple FASTA contig required")?;
     let bases = fasta.collect::<String>();
-    if bases.is_empty() || bases.len() > 4096 || !bases.bytes().all(|b| b"ACGT".contains(&b)) {
+    if bases.is_empty()
+        || bases.len()
+            > if matches!(producer, Producer::RustPair) {
+                2000
+            } else {
+                4096
+            }
+        || !bases.bytes().all(|b| b"ACGT".contains(&b))
+    {
         return Err("bounded ACGT reference required".into());
     }
     let template = match producer {
         Producer::Original => include_str!("merged-original-schema.txt"),
         Producer::Rust => include_str!("merged-rust-schema.txt"),
+        Producer::RustPair => include_str!("rust-snp-schema.txt"),
     };
     let mut required: BTreeSet<String> = template.lines().map(str::to_owned).collect();
+    if matches!(producer, Producer::RustPair) {
+        required.remove("##source=gatk-rust-isolated-snp-development");
+        required.insert("##source=gatk-rust-native-combine-dev".to_string());
+    }
     required.insert(format!("##contig=<ID={contig},length={}>", bases.len()));
     let mut provenance = Vec::new();
     let mut seen = BTreeSet::new();
@@ -114,9 +136,10 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
             format!("HaplotypeCaller_{}", head[9]),
             format!("HaplotypeCaller_{}", head[10]),
         ],
+        Producer::RustPair => Vec::new(),
     };
-    if provenance.len() != 2 {
-        return Err("two provenance declarations required".into());
+    if provenance.len() != expected.len() {
+        return Err("provenance declaration count does not match selected producer".into());
     }
     for name in expected {
         let prefix = format!("##GATKCommandLine=<ID={name},");
@@ -275,6 +298,9 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
     }
     if sites != 1 || contributor.is_none() || flat_tail.contains(&contributor.unwrap()) {
         return Err("one SNP/reference-tail scope".into());
+    }
+    if matches!(producer, Producer::RustPair) && zero_depth {
+        return Err("Rust-pair zero-depth site not validated".into());
     }
     Ok(Validated { zero_depth })
 }
