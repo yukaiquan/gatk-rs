@@ -338,3 +338,5 @@ Current core-command handoff: [read-only contract audit](docs/CORE-HANDOFF-AUDIT
 HaplotypeCaller also has a separately selected [reference-only block experiment](docs/HAPLOTYPE-REFERENCE-EXPERIMENTAL.md) via `--rust-reference-only true`; it preserves the existing strict pure-reference contract and does not connect Rust producers to CombineGVCFs.
 
 [Two-sample Rust producer audit](docs/RUST-PAIR-CONTRACT.md): natural same-reference/same-interval saved pairs exist, but their pair-level original merge/final baseline and faithful merged-reader schema are not established; public Combine admission remains unchanged.
+
+[Independent original three-pair baseline](docs/ORIGINAL-RUST-PAIR-BASELINE.md) now records CombineGVCFs/GenotypeGVCFs results at reference depths1/3/8 in both orders. This is oracle evidence only, not a Rust merge or pipeline release.

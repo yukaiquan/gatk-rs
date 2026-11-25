@@ -1,5 +1,7 @@
 # Natural two-sample Rust producer pairs: evidence boundary
 
+Update: a later [original-only three-pair baseline](ORIGINAL-RUST-PAIR-BASELINE.md) now supplies combined/final evidence for selected saved pairs. The audit below records the earlier absence; Rust integration remains unopened.
+
 At private main `0a79774`, **natural saved pairs exist, but this audit does not
 establish a verified two-sample merge**. No public/internal admission or runtime
 code changes are made.
