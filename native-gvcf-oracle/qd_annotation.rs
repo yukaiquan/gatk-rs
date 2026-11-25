@@ -10,6 +10,21 @@ pub fn annotate(
     stream: &mut QdStream,
 ) -> Result<String, &'static str> {
     let raw = depth_annotations::raw_qd(qual, samples)?;
+    finish(raw, stream)
+}
+/// Strict internal artificial positive-depth 6/12-sample annotation.
+#[allow(dead_code)]
+pub fn annotate_artificial(
+    qual: f64,
+    samples: &[depth_annotations::Sample<'_>],
+    stream: &mut QdStream,
+) -> Result<String, &'static str> {
+    if ![6, 12].contains(&samples.len()) {
+        return Err("annotated artificial QD sample count");
+    }
+    finish(depth_annotations::raw_qd_artificial(qual, samples)?, stream)
+}
+fn finish(raw: f64, stream: &mut QdStream) -> Result<String, &'static str> {
     let mut next = stream.clone();
     let text = depth_annotations::decimal_two(next.adjust(raw)?)?;
     *stream = next;

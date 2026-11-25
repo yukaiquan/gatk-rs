@@ -3,6 +3,12 @@
 #[allow(dead_code)]
 #[path = "depth_annotations.rs"]
 mod depth;
+use depth as depth_annotations;
+#[allow(dead_code)]
+#[path = "qd_annotation.rs"]
+mod qd_annotation;
+#[path = "qd_rng.rs"]
+mod qd_rng;
 #[path = "block_partition.rs"]
 mod partition;
 #[allow(dead_code)]
@@ -153,7 +159,7 @@ fn generate_profile(reference: &str, merged: &str, annotated: bool) -> Result<St
     let mut evidence = Vec::new();
     let mut arguments = Vec::new();
     let mut total = 0;
-    let mut sb = [0_u32; 4];
+    let mut sb = Vec::new();
     let mut annotations = BTreeMap::new();
     for (i, f) in rows.iter().enumerate() {
         let pos = number(f[1], bases.len() as u32)? as usize;
@@ -241,9 +247,7 @@ fn generate_profile(reference: &str, merged: &str, annotated: bool) -> Result<St
                     {
                         return Err("SB versus AD inconsistent".into());
                     }
-                    for (sum, value) in sb.iter_mut().zip(counts) {
-                        *sum += value;
-                    }
+                    sb.push(<[u32; 4]>::try_from(counts).map_err(|_| "SB cardinality")?);
                 } else if annotated && (v[1] != "." || v[4] != v[2]) {
                     return Err(
                         "reference contributor must have absent SB/AD and matching MIN_DP".into(),
@@ -335,16 +339,23 @@ fn generate_profile(reference: &str, merged: &str, annotated: bool) -> Result<St
         "MLEAF",
         info::vcf_double((f64::from(q.mle_snp_count) / f64::from(an)).min(1.0))?,
     );
-    fields.insert("QD", depth::qd_artificial(q.qual, &samples)?);
+    // This function has validated exactly one site. One fresh invocation stream
+    // is therefore correct; it must be lifted if the single-site contract changes.
+    let qd = if annotated {
+        qd_annotation::annotate_artificial(q.qual, &samples, &mut qd_rng::QdStream::default())?
+    } else {
+        depth::qd_artificial(q.qual, &samples)?
+    };
+    fields.insert("QD", qd);
     fields.insert("ExcessHet", info::excess_het_artificial(&pls)?);
     if annotated {
-        let (fs, sor) = strand::annotations(sb)?;
+        let (fs, sor) = strand::annotations_by_sample(&sb)?;
         fields.insert("FS", fs);
         fields.insert("SOR", sor);
         let (_, count) = annotations["RAW_MQandDP"]
             .split_once(',')
             .ok_or("raw MQ cardinality")?;
-        if number(count, 200)? != sb.iter().sum::<u32>() {
+        if number(count, 200)? != sb.iter().flatten().sum::<u32>() {
             return Err("raw MQ contributor depth inconsistent".into());
         }
         fields.insert("MQ", depth::mq(annotations["RAW_MQandDP"])?);

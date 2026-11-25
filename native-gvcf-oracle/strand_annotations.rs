@@ -41,9 +41,49 @@ pub fn annotations(counts: [u32; 4]) -> Result<(String, String), &'static str> {
     Ok((format!("{fs:.3}"), format!("{sor:.3}")))
 }
 
+/// Artificial positive-depth profile: FS filters each sample at >2 counts,
+/// while SOR pools positive counts. Never apply the FS threshold after pooling.
+#[allow(dead_code)]
+pub fn annotations_by_sample(samples: &[[u32; 4]]) -> Result<(String, String), &'static str> {
+    let (mut all, mut fisher) = ([0_u32; 4], [0_u32; 4]);
+    for sample in samples {
+        let total = sample
+            .iter()
+            .try_fold(0_u32, |a, &b| a.checked_add(b))
+            .ok_or("SB overflow")?;
+        if !(1..=200).contains(&total) {
+            return Err("positive bounded SB required");
+        }
+        for i in 0..4 {
+            all[i] = all[i].checked_add(sample[i]).ok_or("SB overflow")?;
+            if total > 2 {
+                fisher[i] = fisher[i].checked_add(sample[i]).ok_or("SB overflow")?;
+            }
+        }
+    }
+    let sor = annotations(all)?.1;
+    let fs = if fisher == [0; 4] {
+        "0.000".to_owned()
+    } else {
+        annotations(fisher)?.0
+    };
+    Ok((fs, sor))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn per_sample_threshold_before_pooling() {
+        assert_eq!(
+            annotations_by_sample(&[[1, 0, 0, 1]; 3]).unwrap(),
+            ("0.000".into(), "2.776".into())
+        );
+        let mixed = [[1, 0, 0, 1], [2, 0, 0, 1]];
+        let got = annotations_by_sample(&mixed).unwrap();
+        assert_eq!(got.0, annotations([2, 0, 0, 1]).unwrap().0);
+        assert_eq!(got.1, annotations([3, 0, 0, 2]).unwrap().1);
+    }
     #[test]
     fn guards() {
         for counts in [[0; 4], [1, 0, 1, 0], [201, 0, 0, 0], [u32::MAX; 4]] {

@@ -36,11 +36,18 @@ pub fn qd_artificial(qual: f64, samples: &[Sample<'_>]) -> Result<String, &'stat
     if ![6, 12, 32].contains(&samples.len()) {
         return Err("artificial sample count");
     }
-    let qd = raw_qd_samples(qual, samples)?;
+    let qd = raw_qd_artificial(qual, samples)?;
     if qd >= 35.0 {
         return Err("artificial high QD unsupported");
     }
     decimal_two(qd)
+}
+/// Internal annotated artificial profile only; no admission decision here.
+pub fn raw_qd_artificial(qual: f64, samples: &[Sample<'_>]) -> Result<f64, &'static str> {
+    if ![6, 12, 32].contains(&samples.len()) {
+        return Err("artificial sample count");
+    }
+    raw_qd_samples(qual, samples)
 }
 fn raw_qd_samples(qual: f64, samples: &[Sample<'_>]) -> Result<f64, &'static str> {
     if !qual.is_finite() || qual < 0.0 {

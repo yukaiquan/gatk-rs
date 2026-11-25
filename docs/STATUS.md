@@ -1,3 +1,7 @@
+## Artificial single-SNP high-QD file chain
+
+Internal annotated 6/12-sample merge → independent reopened-file genotype now uses the QD stream. Four positive-depth numeric scenarios (low/high × 6/12), both orders: 8 complete merges and 16 independent final rows match GATK 4.7.0.0. The full-row test also found and fixed per-sample FS thresholding (SOR retains positive counts). Existing annotated regression: 8 merges/16 finals. No native CLI/sample admission change. See [scope and commands](ARTIFICIAL-HIGH-QD.md).
+
 ## Positive-depth QD computation chain
 
 Extracted the shared two-sample QD finalizer, reusing GT/AD denominator, Java-compatible stream and decimal formatter. Eight numeric cases repeated in two fresh streams exactly match pinned original annotations; four numeric tests and 14 interval/BED regressions pass. Existing optional stream branch reuses this module; all input admission remains unchanged. No new merged-file or Caller execution evidence. See [QD computation scope](QD-ANNOTATION-CHAIN.md).
