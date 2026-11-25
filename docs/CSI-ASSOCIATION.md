@@ -4,8 +4,9 @@
 bounded core component. It reads already-open regular files, validates CSI using
 the existing parser, completely decodes BGZF data with CRC/EOF checks, and compares
 CSI against the scanned records before returning text. It does not genotype.
-The existing Combine/Genotype CLI still uses its previous structural check;
-**this milestone does not claim mismatched CSI is rejected by those CLI paths**.
+The component was initially delivered without CLI integration. The subsequent
+[Genotype region opt-in](GENOTYPE-CSI-ASSOCIATION.md) now uses it explicitly;
+default Genotype and all Combine input behavior remain structural-only.
 
 The parser now retains ordered contig names and ordinary bin/chunk ranges, so the
 component does not implement a second CSI parser. BGZF line decoding exposes the
