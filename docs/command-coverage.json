@@ -48,7 +48,7 @@
     "src/gather_vcfs.rs": "8e65206e54257b5c6148f21a0501e3fcd2863ce294a16407bec88ebed2c05229",
     "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
-    "src/genotype_gvcfs.rs": "86b97d33932a702fe41c6bd9d8332402b837aa7379aa533d331bb0e8cccf8be0",
+    "src/genotype_gvcfs.rs": "c112f5cead01321833dec77e180e8779183deb77ae11935d27433d8de956687e",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
@@ -91,7 +91,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "7be3a24ece0d83643f6bc7d87875f7d68760098480d3e9411630e595dc8f14fe",
+  "profiles_sha256": "247038f9f8477d41c8bf1b2c1de4fc900a7658e45faadb2a1d98c6395f508695",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -2386,7 +2386,8 @@
           "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary or explicit BGZF output.",
           "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries.",
           "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
-          "Explicit --rust-indexed-reference true, original merged producer only: full streaming FASTA/FAI/dictionary/optional M5 validation, absolute REF fetch; one contig <=16384 bases and file <=1 MiB. Three full-row original diagnostic comparisons at POS500/4500/8700."
+          "Explicit --rust-indexed-reference true, original merged producer only: full streaming FASTA/FAI/dictionary/optional M5 validation, absolute REF fetch; one contig <=16384 bases and file <=1 MiB. Three full-row original diagnostic comparisons at POS500/4500/8700.",
+          "Indexed-reference original-producer mode accepts pinned bcftools 1.21 single-window metadata and five merged records with absent SNP-contributor outer blocks; two frozen complete final-row comparisons, 17 guards. Not arbitrary region or schema support."
         ],
         "missing_parameters_or_semantics": [
           "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2411,7 +2412,10 @@
           "docs/CORE-CSI-INPUT.md",
           "docs/core-csi-results.json",
           "docs/GENOTYPE-INDEXED-REFERENCE.md",
-          "docs/genotype-indexed-reference-results.json"
+          "docs/genotype-indexed-reference-results.json",
+          "docs/GENOTYPE-REGION-INPUT.md",
+          "docs/genotype-region-results.json",
+          "scripts/genotype_region_audit.py"
         ],
         "rust_extensions": [
           "Explicit experimental command contract; not general upstream replacement.",

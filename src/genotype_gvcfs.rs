@@ -9,7 +9,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -139,7 +139,7 @@ fn execute(
         let mut indexed = crate::core_reference::BoundedReference::open(Path::new(reference))?;
         let contig = indexed.contig().to_owned();
         let length = indexed.length();
-        input::validate_reference(&contig, length, &merged, producer, |pos| indexed.base(pos))?
+        input::validate_indexed(&contig, length, &merged, producer, |pos| indexed.base(pos))?
     } else {
         input::validate(
             plain_reference.as_deref().ok_or("reference input")?,

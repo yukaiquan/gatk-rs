@@ -2292,7 +2292,8 @@
         "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary or explicit BGZF output.",
         "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries.",
         "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
-        "Explicit --rust-indexed-reference true, original merged producer only: full streaming FASTA/FAI/dictionary/optional M5 validation, absolute REF fetch; one contig <=16384 bases and file <=1 MiB. Three full-row original diagnostic comparisons at POS500/4500/8700."
+        "Explicit --rust-indexed-reference true, original merged producer only: full streaming FASTA/FAI/dictionary/optional M5 validation, absolute REF fetch; one contig <=16384 bases and file <=1 MiB. Three full-row original diagnostic comparisons at POS500/4500/8700.",
+        "Indexed-reference original-producer mode accepts pinned bcftools 1.21 single-window metadata and five merged records with absent SNP-contributor outer blocks; two frozen complete final-row comparisons, 17 guards. Not arbitrary region or schema support."
       ],
       "missing_parameters_or_semantics": [
         "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2317,7 +2318,10 @@
         "docs/CORE-CSI-INPUT.md",
         "docs/core-csi-results.json",
         "docs/GENOTYPE-INDEXED-REFERENCE.md",
-        "docs/genotype-indexed-reference-results.json"
+        "docs/genotype-indexed-reference-results.json",
+        "docs/GENOTYPE-REGION-INPUT.md",
+        "docs/genotype-region-results.json",
+        "scripts/genotype_region_audit.py"
       ],
       "rust_extensions": [
         "Explicit experimental command contract; not general upstream replacement.",

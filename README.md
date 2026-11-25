@@ -356,3 +356,5 @@ A limited [GenotypeGVCFs indexed-reference mode](docs/GENOTYPE-INDEXED-REFERENCE
 The [shared bounded-reference component](docs/CORE-REFERENCE-COMPONENT.md) now supplies the existing Genotype path and independently verifies absolute coordinate access. Combine indexed-reference admission remains closed pending a qualifying naturally matched long-reference pair baseline.
 
 [Region-extracted core gVCF audit](docs/CORE-REGION-INPUT.md) documents a standard bcftools overlap-input incompatibility; no additional core input mode is enabled.
+
+[Genotype single-window input](docs/GENOTYPE-REGION-INPUT.md) supports the verified original merged region profile only with indexed-reference opt-in; Combine remains unchanged.

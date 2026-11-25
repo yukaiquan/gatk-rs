@@ -94,7 +94,27 @@ pub fn validate_reference(
     length: u64,
     text: &str,
     producer: Producer,
+    base_at: impl FnMut(u64) -> Result<u8>,
+) -> Result<Validated> {
+    validate_profile(contig, length, text, producer, base_at, false)
+}
+#[allow(dead_code)]
+pub fn validate_indexed(
+    contig: &str,
+    length: u64,
+    text: &str,
+    producer: Producer,
+    base_at: impl FnMut(u64) -> Result<u8>,
+) -> Result<Validated> {
+    validate_profile(contig, length, text, producer, base_at, true)
+}
+fn validate_profile(
+    contig: &str,
+    length: u64,
+    text: &str,
+    producer: Producer,
     mut base_at: impl FnMut(u64) -> Result<u8>,
+    allow_region: bool,
 ) -> Result<Validated> {
     if !id(contig) || length == 0 || text.len() > 1 << 20 {
         return Err("reference/input contract".into());
@@ -125,18 +145,42 @@ pub fn validate_reference(
     if header_at > 128 {
         return Err("header budget".into());
     }
+    let mut region = None;
+    let mut region_metadata = 0;
     for line in &lines[..header_at] {
         if !seen.insert(*line) {
             return Err("duplicate metadata".into());
         }
         if line.starts_with("##GATKCommandLine=") {
             provenance.push(*line);
+        } else if allow_region
+            && matches!(producer, Producer::Original)
+            && **line == *"##FILTER=<ID=PASS,Description=\"All filters passed\">"
+        {
+            region_metadata |= 1;
+        } else if allow_region
+            && matches!(producer, Producer::Original)
+            && **line == *"##bcftools_viewVersion=1.21 (pysam)+htslib-1.21"
+        {
+            region_metadata |= 2;
+        } else if allow_region
+            && matches!(producer, Producer::Original)
+            && line.starts_with("##bcftools_viewCommand=")
+        {
+            if region.is_some() {
+                return Err("duplicate region command".into());
+            }
+            region = Some(region_command(line, contig, length)?);
+            region_metadata |= 4;
         } else if !required.remove(*line) {
             return Err("unexpected/conflicting merged declaration".into());
         }
     }
     if !required.is_empty() {
         return Err("missing merged declaration".into());
+    }
+    if region_metadata != 0 && region_metadata != 7 {
+        return Err("incomplete region producer metadata".into());
     }
     let head: Vec<_> = lines[header_at].split('\t').collect();
     if head.len() != 11
@@ -176,6 +220,10 @@ pub fn validate_reference(
     if records.is_empty() || records.len() > 4096 {
         return Err("record budget".into());
     }
+    if region.is_some() && records.len() != 5 {
+        return Err("region profile requires five merged records".into());
+    }
+    let mut absent = Vec::new();
     let mut previous = None;
     let mut sites = 0;
     let mut zero_depth = false;
@@ -204,6 +252,13 @@ pub fn validate_reference(
         let end = if f[4] == "<NON_REF>" {
             let mut ends = Vec::new();
             for (sample, value) in f[9..].iter().enumerate() {
+                if region.is_some() && *value == "./." {
+                    if index != 0 && index + 1 != records.len() {
+                        return Err("missing evidence only allowed in outer blocks".into());
+                    }
+                    absent.push((index, sample));
+                    continue;
+                }
                 let b = block::Block::decode_merged_reference(
                     f[1],
                     f[7],
@@ -212,6 +267,9 @@ pub fn validate_reference(
                     index + 1 == records.len(),
                     u32::try_from(length)?,
                 )?;
+                if region.is_some() && (b.min_dp == 0 || b.gq == 0) {
+                    return Err("region reference evidence must be positive and nonflat".into());
+                }
                 if b.dp > 200 {
                     return Err("reference depth budget".into());
                 }
@@ -220,11 +278,16 @@ pub fn validate_reference(
                 }
                 ends.push(b.end);
             }
-            if ends[0] != ends[1] {
+            if ends.is_empty() || ends.iter().any(|e| *e != ends[0]) {
                 return Err("reference block ends disagree".into());
             }
             ends[0]
         } else {
+            if let Some((start, end)) = region
+                && (index != 2 || u64::from(pos) < start || u64::from(pos) > end)
+            {
+                return Err("SNP outside declared region/profile".into());
+            }
             sites += 1;
             if sites != 1 {
                 return Err("exactly one SNP required".into());
@@ -318,6 +381,20 @@ pub fn validate_reference(
         if u64::from(end) > length {
             return Err("record beyond contig".into());
         }
+        if let Some((start, stop)) = region {
+            let (pos, end) = (u64::from(pos), u64::from(end));
+            let fits = match index {
+                0 => end < start,
+                1 => pos <= start && start <= end,
+                2 => true,
+                3 => pos <= stop && stop <= end,
+                4 => pos > stop,
+                _ => false,
+            };
+            if !fits {
+                return Err("records disagree with extraction boundaries".into());
+            }
+        }
         previous = Some(end);
     }
     if sites != 1 || contributor.is_none() || flat_tail.contains(&contributor.unwrap()) {
@@ -326,5 +403,39 @@ pub fn validate_reference(
     if matches!(producer, Producer::RustPair) && zero_depth {
         return Err("Rust-pair zero-depth site not validated".into());
     }
+    if region.is_some()
+        && (zero_depth || absent != vec![(0, contributor.unwrap()), (4, contributor.unwrap())])
+    {
+        return Err("region missing evidence must belong to SNP contributor outer blocks".into());
+    }
     Ok(Validated { zero_depth })
+}
+
+// Pinned standard single-window view metadata; command text is never executed.
+fn region_command(line: &str, contig: &str, length: u64) -> Result<(u64, u64)> {
+    let value = line
+        .strip_prefix("##bcftools_viewCommand=")
+        .ok_or("region command")?;
+    let (command, date) = value.split_once("; Date=").ok_or("region date")?;
+    if date.len() != 24 || !date.is_ascii() || date.chars().any(char::is_control) {
+        return Err("region date shape".into());
+    }
+    let args: Vec<_> = command.split_whitespace().collect();
+    if args.len() != 7
+        || args[0] != "view"
+        || args[1] != "-r"
+        || args[3] != "-Ov"
+        || args[4] != "-o"
+        || !args[5].ends_with(".gvcf")
+        || !args[6].ends_with(".g.vcf.gz")
+    {
+        return Err("unsupported region extraction command".into());
+    }
+    let (name, span) = args[2].split_once(':').ok_or("region contig")?;
+    let (start, end) = span.split_once('-').ok_or("single region required")?;
+    let (start, end) = (start.parse::<u64>()?, end.parse::<u64>()?);
+    if name != contig || start == 0 || start > end || end > length {
+        return Err("region bounds".into());
+    }
+    Ok((start, end))
 }
