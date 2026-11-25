@@ -306,19 +306,20 @@
       "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries.",
       "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
       "Explicit --rust-region-input true: pinned original bcftools single-window plain pair, one SNP, unequal outer coverage only in validated five-row profile; indexed reference <=4096, missing outer columns preserved.",
-      "Explicit --rust-three-sample true: three original plain same-interval gVCFs, one shared biallelic SNP, one/two heterozygous contributors with reference-only sample and positive site DP; 12 frozen full-row comparisons across six orders. Merge only; public Genotype remains two-sample.",
+      "Explicit --rust-three-sample true: three original plain same-interval gVCFs, one shared biallelic SNP, one/two heterozygous contributors with reference-only sample and positive site DP; 12 frozen full-row comparisons across six orders. Independent Genotype has a separate explicit three-sample contract; see its profile.",
       "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged.",
       "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion.",
-      "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion."
+      "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion.",
+      "Explicit region-only --rust-output-bundle CSI publishes merged.g.vcf.gz and CSI into one new Linux directory; installed independent Genotype consumes the actual pair. Two complete frozen chains, 48 explicit CSI queries, 27 guards. Omit --create-output-variant-index only in this explicit bundle mode; default single-file behavior unchanged."
     ],
     "missing_parameters_or_semantics": [
-      "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
+      "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, general automatic index creation outside the explicit region CSI directory bundle and upstream default admission."
     ],
     "unsupported_formats_or_domains": [
       "Plain .g.vcf/.gvcf or bounded standard BGZF .g.vcf.gz with TBI; bounded one-contig ACGT reference <=4096 bases, 1 MiB per source; no BAM, remote inputs or unknown producer schemas."
     ],
     "known_differences": [
-      "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality.",
+      "Explicit opt-in required; index disabling remains mandatory for single-file output, while the region CSI bundle requires omitting it; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality.",
       "Rust-pair reference <=2000 bases; its merged header requires the separate explicit GenotypeGVCFs rust-pair mode."
     ],
     "evidence": [
@@ -348,7 +349,10 @@
       "scripts/core_cohort_bgzf_audit.py",
       "docs/STANDALONE-REGION-INPUT.md",
       "docs/standalone-region-results.json",
-      "scripts/standalone_region_audit.py"
+      "scripts/standalone_region_audit.py",
+      "docs/COMBINE-REGION-CSI-BUNDLE.md",
+      "docs/combine-region-bundle-results.json",
+      "scripts/combine_region_bundle_audit.py"
     ],
     "rust_extensions": [
       "Opt-in experimental admission only; no general compatibility claim.",

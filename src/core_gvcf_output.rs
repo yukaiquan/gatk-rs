@@ -37,7 +37,13 @@ pub fn publish(path: &Path, text: &str, gvcf: bool) -> Result<()> {
 
 /// One new directory is the publication unit; input index selection is unrelated.
 pub fn publish_csi_bundle(target: &Path, text: &str) -> Result<()> {
-    publish_bundle_with(target, text, |vcf| {
+    publish_csi_kind(target, text, false)
+}
+pub fn publish_merged_csi_bundle(target: &Path, text: &str) -> Result<()> {
+    publish_csi_kind(target, text, true)
+}
+fn publish_csi_kind(target: &Path, text: &str, gvcf: bool) -> Result<()> {
+    publish_bundle_with(target, text, gvcf, |vcf| {
         crate::vcf_index::run_quiet(&[
             "-I".into(),
             vcf.to_str().ok_or("UTF-8 output path required")?.into(),
@@ -50,6 +56,7 @@ pub fn publish_csi_bundle(target: &Path, text: &str) -> Result<()> {
 fn publish_bundle_with(
     target: &Path,
     text: &str,
+    gvcf: bool,
     index: impl FnOnce(&Path) -> Result<()>,
 ) -> Result<()> {
     let name = target.file_name().ok_or("new directory name required")?;
@@ -66,10 +73,15 @@ fn publish_bundle_with(
         Err(e) => return Err(e.into()),
     }
     let mut stage = crate::vcf_workflow::Stage::new(&parent).map_err(|e| e.message)?;
-    let vcf = stage.path.join("final.vcf.gz");
-    publish(&vcf, text, false)?;
+    let filename = if gvcf {
+        "merged.g.vcf.gz"
+    } else {
+        "final.vcf.gz"
+    };
+    let vcf = stage.path.join(filename);
+    publish(&vcf, text, gvcf)?;
     index(&vcf)?;
-    let csi = fs::File::open(stage.path.join("final.vcf.gz.csi"))?;
+    let csi = fs::File::open(stage.path.join(format!("{filename}.csi")))?;
     crate::vcf_csi::validate(
         crate::vcf_index_stream::Lines::complete(csi).with_decoded_limit(1 << 20),
     )?;
@@ -83,14 +95,32 @@ mod bundle_tests {
     #[test]
     fn index_failures_after_vcf_and_partial_index_leave_no_bundle_or_stage() {
         let root = crate::vcf_workflow::Stage::new(&std::env::temp_dir()).unwrap();
-        for partial in [false, true] {
+        for (gvcf, partial) in [(false, false), (false, true), (true, false), (true, true)] {
             let out = root.path.join(if partial { "partial" } else { "failed" });
-            let result = publish_bundle_with(&out, "header-only diagnostic", |vcf| {
+            let result = publish_bundle_with(&out, "header-only diagnostic", gvcf, |vcf| {
                 assert!(vcf.is_file());
                 if partial {
-                    fs::write(vcf.with_file_name("final.vcf.gz.csi"), b"partial")?;
+                    let mut index = vcf.as_os_str().to_os_string();
+                    index.push(".csi");
+                    fs::write(index, b"partial")?;
                 }
                 Err("injected index write failure".into())
+            });
+            assert!(result.is_err());
+            assert!(!out.exists());
+            assert_eq!(fs::read_dir(&root.path).unwrap().count(), 0);
+        }
+    }
+    #[test]
+    fn invalid_generated_index_is_not_published() {
+        let root = crate::vcf_workflow::Stage::new(&std::env::temp_dir()).unwrap();
+        for gvcf in [false, true] {
+            let out = root.path.join("invalid");
+            let result = publish_bundle_with(&out, "diagnostic", gvcf, |vcf| {
+                let mut side = vcf.as_os_str().to_os_string();
+                side.push(".csi");
+                fs::write(side, b"invalid index")?;
+                Ok(())
             });
             assert!(result.is_err());
             assert!(!out.exists());

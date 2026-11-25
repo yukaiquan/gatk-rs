@@ -4,7 +4,7 @@
 pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Input remains plain original region files; no other producer/profile is enabled. See docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.";
 fn gvcf(s: &str) -> bool {
     Path::new(s)
         .file_name()
@@ -28,6 +28,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut no_index = false;
     let mut csi = false;
     let mut region = false;
+    let mut output_bundle = false;
     let mut three = false;
     let mut cohort_size = None;
     let mut input_mode = None;
@@ -42,6 +43,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--rust-input-mode"
                 | "--rust-index-format"
                 | "--rust-region-input"
+                | "--rust-output-bundle"
                 | "--rust-three-sample"
                 | "--rust-cohort-size"
         ) {
@@ -63,6 +65,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             {
                 cohort_size = Some(if value == "4" { 4 } else { 5 })
             }
+            "--rust-output-bundle" if !output_bundle && value == "CSI" => output_bundle = true,
             "--rust-three-sample" if !three && value == "true" => three = true,
             "--rust-region-input" if !region && value == "true" => region = true,
             "--rust-index-format" if !csi && value == "CSI" => csi = true,
@@ -85,15 +88,20 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         return Err(Failure::cli(HELP));
     };
     if !experimental
-        || !no_index
+        || (no_index == output_bundle)
         || variants.len() != cohort_size.unwrap_or(if three { 3 } else { 2 })
         || (three && cohort_size.is_some())
-        || (!gvcf(output) && !output.ends_with(".g.vcf.gz"))
+        || (!output_bundle && !gvcf(output) && !output.ends_with(".g.vcf.gz"))
         || variants
             .iter()
             .any(|s| !gvcf(s) && !s.ends_with(".g.vcf.gz"))
     {
         return Err(Failure::cli(HELP));
+    }
+    if output_bundle && (!region || three || cohort_size.is_some() || input_mode.is_some()) {
+        return Err(Failure::cli(
+            "Combine CSI bundle requires only the validated original two-sample region profile",
+        ));
     }
     if three
         && (region
@@ -120,6 +128,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         region,
         three,
         cohort_size,
+        output_bundle,
     )
     .map_err(|e| Failure::from(e.to_string()))
 }
@@ -133,6 +142,7 @@ fn execute(
     region: bool,
     three: bool,
     cohort_size: Option<usize>,
+    output_bundle: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     for suffix in ["", ".idx", ".tbi", ".csi"] {
         match fs::symlink_metadata(format!("{output}{suffix}")) {
@@ -145,7 +155,7 @@ fn execute(
         && (csi
             || rust_pair
             || inputs.iter().any(|s| s.ends_with(".gz"))
-            || output.ends_with(".gz"))
+            || (!output_bundle && output.ends_with(".gz")))
     {
         return Err("region profile requires original plain gVCF inputs/output".into());
     }
@@ -245,7 +255,9 @@ fn execute(
             return Err("three-sample positive SNP depth required".into());
         }
     }
-    if output.ends_with(".g.vcf.gz") {
+    if output_bundle {
+        crate::core_gvcf_output::publish_merged_csi_bundle(Path::new(output), &merged)?;
+    } else if output.ends_with(".g.vcf.gz") {
         crate::core_gvcf_output::publish(Path::new(output), &merged, true)?;
     } else {
         gatk_rust::output_pair::write_new_file(Path::new(output), merged.as_bytes())?;

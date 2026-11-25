@@ -26,21 +26,24 @@
     "src/bam.rs": "e93103d267c8e4d46c1501ab68a5ec074acd95acbb0f5220878c83f2ab58b3b9",
     "src/bam_index.rs": "14d27132e772616dfe55d6a37f26254171060cdd49a3a7d21cb250072f9e033b",
     "src/bgzf_output.rs": "f94acc55164c4a110829a011ead1a9f6bebd8f0e4460d3111ccbb5885b49e16a",
-    "src/bounded_annotations.rs": "3dce3c7015585abd67efe5ef6d32d78310aabc5ad75910456f1662fafa6317c3",
+    "src/bounded_annotations.rs": "6b966bd154a5c4f7759c0cf6bf1d37ff4b932c73e1c55663a84e79e77d6183b0",
     "src/bounded_caller/event_ownership.rs": "e9b0ff96fca6169b9078364f3cbdc66d946670b066bdfda63156a67b40e7a27a",
     "src/bounded_caller/event_window.rs": "a03cfcd3372541a400d02a21c48aa1004f3a78632f2981c21b209a9a1d5c7d47",
     "src/bounded_caller/mod.rs": "d69dbbed09d520cd140188c49a1e6937d716ca563cbf08c8062d17d1456dae9f",
     "src/caller_quality.rs": "49bebfe784e67e1b7f00e8395074c1f00de45c8740531251d27f3928fbb087de",
     "src/candidate_events.rs": "ebcff911efb9eac76d4f22438733295eee5233666ead642bca5cefe3feb89623",
     "src/candidate_likelihoods.rs": "4f18cc3266979cbdb153d301362d32199e845dbcf2b43526f31900064693b483",
-    "src/combine_gvcfs.rs": "e7fefa73a74dfbcf685f0f287db1408b6d6014a7511c152be4c379dfd2dc975d",
-    "src/core_gvcf_input.rs": "817fb9dfe988b8b2cd0482e7c436e2b92b950b3b9e1e0dcdc6566a22f930d443",
-    "src/core_gvcf_output.rs": "bfb73e026d0b022de971a93ceff8be8ce3f4b36b81a36ce57f48fe13beb8cb2c",
-    "src/core_reference.rs": "0f62a005299f0706d8e430b167818bed59bd20f1a298cebebb95150ab2c4cb88",
+    "src/combine_gvcfs.rs": "410b33b91d3be3a3b321719bc316827481ff21146704e7e8418bc3b936fdd203",
+    "src/core_gvcf_input.rs": "41fbdad94647e9b6e57dcb3929e8530e8feb629b3fa04bd4aacff4085767ecca",
+    "src/core_gvcf_output.rs": "27f6e82f5278040ac5305180c75c09ffc873d8aaf103f541acac96f84d820b14",
+    "src/core_reference.rs": "3179664dd7028100e62f146b3a7ac58689f3753df2fc8cbac3ce37440ac0f51e",
     "src/count_reads.rs": "5eda596bd3835d573bae49fcbdf0672e4921e5a1a5b040533d0dd9eb79198915",
     "src/dangling_tail.rs": "8d5cbc85a16ae799c68396c0db14c4054860a7679b6900ff0c53e71f435f1378",
+    "src/diagnostic_gvcf_input.rs": "b0edd7c61cec22d9a526bd77f97daa5fe6df99bb210ed5292542de802d717fb1",
     "src/diploid_genotyping.rs": "97084d58db7c649fa3f9a2a52eaa0c5183cdaab3efd5846986a0586d360717fe",
+    "src/directory_publish.rs": "9d23e53958079aeb728e2430fbe2570a7988f6d80ef343fbf9b7fbdac717d91a",
     "src/experimental_vcf.rs": "c947bc8e9d99b0186cc889ab010955c1e93932bb95f851e22d1852a1f35feb82",
+    "src/fai_access.rs": "763f6ab9bd37c8497f09223d00ffa5cef280e82f6710a99dbc0a6ddcc168e590",
     "src/fasta_maker.rs": "60f7c1fc89f448bdc8a94dcd2b3424effb977bc83f7f12bd7dffd206be9a8b54",
     "src/filter_order.rs": "7d294ab39ff780c139fd9809fc08dfe4541532bdcccc00ae0c53cff112380ad5",
     "src/format_error.rs": "b6bf4bc056057ce02ab118b9c633941b860599c7ff5498c465cb5535eb804e92",
@@ -48,16 +51,16 @@
     "src/gather_vcfs.rs": "8e65206e54257b5c6148f21a0501e3fcd2863ce294a16407bec88ebed2c05229",
     "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
-    "src/genotype_gvcfs.rs": "fe88c06abf14c5b932dfb269c7c8614859b6d9603b3d049f32bd1b0be7468f53",
+    "src/genotype_gvcfs.rs": "4f6bc75a1a184bb4967371ff1795b77932388c25181f688ff93611cb191c27fb",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
     "src/inbreeding_coeff.rs": "5af7c76a5796802eb6cf6dc1238d4b822ac80b15cbe49b91c8ad2af5864adb7d",
     "src/interval.rs": "3cd062a62e01f268fcc2213c53bf4283c971a5198cc60dbf146d0c355dbd8423",
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
-    "src/lib.rs": "b8439de8b20f1b8f66cebfcaac8b9663e78dc0a9d91c95205af3ec626fff52ed",
+    "src/lib.rs": "fd998f48ac87ae428be4dc43797af7b4214f17606c086d1372f88f920b124c0e",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "a0dcbeb6d61e08bb1dfe7bc1ff1f687481456d990dfa55c2c89b0a53837dbb1f",
+    "src/main.rs": "39bcd06db349004c342bb1519aaca9f0696dce907175e1d9bc57050682440bed",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -69,9 +72,10 @@
     "src/read_clipping.rs": "ed986c99444caf25704dfb08ab9566b87f2a943be6ac428fd8d5a681b9dd0137",
     "src/read_filters.rs": "bf4fc01630272dd3dfc332936af1154b67e6300bf39ab6fbe71819540b1711dc",
     "src/read_threading.rs": "6286d28d4c25084e4555172b5b0c94ae6da3832e5bb6fe81719bbfd11b9beee7",
-    "src/reference.rs": "a5a5dd85502cc008a1d1251d7f81e0be8c502b8101f4999dd51ef2570096c21a",
+    "src/reference.rs": "4aed3ef7e8c9e2dd176109d6e2ab5483a7648aa143690aebb1ef5ab4d1bcb6a4",
     "src/reference_confidence.rs": "4c9478b40a4fa9b6697159ac90e7248c0e64676c4368e4e956fbff76ee5a94db",
     "src/reference_confidence_bam.rs": "f7593281fa92ccaf423e52bff80c9ec8b3ae964f49a481f63007d497899a3557",
+    "src/reference_session.rs": "ab5ee4c2468829e789ffe22b5fac0ae4d2fee1386d53f2a8ce33e2b343ee2758",
     "src/region_calls.rs": "9276f51ffb292594e24073c5630c089cedb4b87c5b2577cfaf8205943172186e",
     "src/sam_sample.rs": "70442eade30fb82bc268fa174d9c73f513377b14676769b6c3b6a06f8f266c82",
     "src/sample_map.rs": "a8aeb3539ed0de7cc6ba1612eefd3bf1d2b674ae51dc55d57fe8e3807f4f598d",
@@ -90,9 +94,9 @@
     "src/vcf_index_stream.rs": "f3fd3a215913e0144050a36d9f7a096b35ceef10b4f0ec51d283d34078dc5105",
     "src/vcf_input.rs": "b1a6ee81491d4d775fc2bcc15004ed2bdecd9c6788c9dabd27cbb856f1d6c0c7",
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
-    "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
+    "src/vcf_workflow.rs": "f1aafc2db19c5de03f4b187a06fd3496d0f6a9ffffce1063296539fa7a8384ce"
   },
-  "profiles_sha256": "46d03a644e856f8d30ca276397d825a62e8033098c3c823452b3a7ddafe7148b",
+  "profiles_sha256": "885a04f06fbe064641d7e9a8c221f9d30afc1fce8f538010580584d5c1470852",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -1193,19 +1197,20 @@
           "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries.",
           "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
           "Explicit --rust-region-input true: pinned original bcftools single-window plain pair, one SNP, unequal outer coverage only in validated five-row profile; indexed reference <=4096, missing outer columns preserved.",
-          "Explicit --rust-three-sample true: three original plain same-interval gVCFs, one shared biallelic SNP, one/two heterozygous contributors with reference-only sample and positive site DP; 12 frozen full-row comparisons across six orders. Merge only; public Genotype remains two-sample.",
+          "Explicit --rust-three-sample true: three original plain same-interval gVCFs, one shared biallelic SNP, one/two heterozygous contributors with reference-only sample and positive site DP; 12 frozen full-row comparisons across six orders. Independent Genotype has a separate explicit three-sample contract; see its profile.",
           "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged.",
           "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion.",
-          "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion."
+          "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion.",
+          "Explicit region-only --rust-output-bundle CSI publishes merged.g.vcf.gz and CSI into one new Linux directory; installed independent Genotype consumes the actual pair. Two complete frozen chains, 48 explicit CSI queries, 27 guards. Omit --create-output-variant-index only in this explicit bundle mode; default single-file behavior unchanged."
         ],
         "missing_parameters_or_semantics": [
-          "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
+          "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, general automatic index creation outside the explicit region CSI directory bundle and upstream default admission."
         ],
         "unsupported_formats_or_domains": [
           "Plain .g.vcf/.gvcf or bounded standard BGZF .g.vcf.gz with TBI; bounded one-contig ACGT reference <=4096 bases, 1 MiB per source; no BAM, remote inputs or unknown producer schemas."
         ],
         "known_differences": [
-          "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality.",
+          "Explicit opt-in required; index disabling remains mandatory for single-file output, while the region CSI bundle requires omitting it; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality.",
           "Rust-pair reference <=2000 bases; its merged header requires the separate explicit GenotypeGVCFs rust-pair mode."
         ],
         "evidence": [
@@ -1235,7 +1240,10 @@
           "scripts/core_cohort_bgzf_audit.py",
           "docs/STANDALONE-REGION-INPUT.md",
           "docs/standalone-region-results.json",
-          "scripts/standalone_region_audit.py"
+          "scripts/standalone_region_audit.py",
+          "docs/COMBINE-REGION-CSI-BUNDLE.md",
+          "docs/combine-region-bundle-results.json",
+          "scripts/combine_region_bundle_audit.py"
         ],
         "rust_extensions": [
           "Opt-in experimental admission only; no general compatibility claim.",

@@ -78,3 +78,7 @@ source attribution remains intact. Earlier audit reports describe historical
 rejections; this opt-in closes only the exact profile above.
 
 [Standalone bcftools follow-up](STANDALONE-REGION-INPUT.md) verifies real 1.21 `view --threads N -r REGION -Ov INPUT -o OUTPUT` input metadata and both original/Rust merged consumption. The biological region contract above is unchanged.
+
+## Explicit directory output
+
+The original plain output contract remains unchanged. See [installed region CSI bundles](COMBINE-REGION-CSI-BUNDLE.md) for the separate opt-in new-directory output and actual independent Genotype handoff.

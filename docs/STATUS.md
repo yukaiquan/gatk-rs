@@ -1,3 +1,7 @@
+# Installed region Combine → Genotype CSI bundles — 2026-11-25
+
+Combine now reuses the existing atomic directory publisher under explicit `--rust-region-input true --rust-output-bundle CSI`. Installed Genotype independently reads the newly created gVCF/CSI and emits its own bundle. Both frozen input orders match complete original rows; 48 HTSlib queries and 27 guards pass. Default single-file/index-disabled behavior is unchanged. [Commands and bounds](COMBINE-REGION-CSI-BUNDLE.md), [evidence](combine-region-bundle-results.json).
+
 # Unaligned six/twelve-sample reference blocks — 2026-11-25
 
 Internal positive-depth artificial merge/final kernels now share bounded interval validation instead of assuming three aligned rows. Eight original comparisons cover 162 complete merged records; sixteen independently reopened final rows and 25 guards pass, including varied per-block GQ/PL. Public CLI boundaries remain unchanged. [Implementation, reproduction and limitations](COHORT-BLOCK-PARTITIONS.md), [evidence](cohort-block-results.json).
