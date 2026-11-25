@@ -354,3 +354,5 @@ Ploidy 2/4/6 Number=G numerical research also targets the pinned Apache-2.0 Geno
 Numerical higher-ploidy subsetting research consults pinned Apache-2.0 AlleleSubsettingUtils and GATKVariantContextUtils; independently authored API probes and deliberately limited compatibility are documented in docs/POLY-SUBSET.md.
 
 Bounded ploidy 4/6 AF numerical research consults pinned Apache-2.0 GATK AlleleFrequencyCalculator and Dirichlet (Broad Institute). Independently authored implementation and in-memory original API comparisons, including explicit prior and limits, are documented in docs/POLY-AF.md. Existing upstream attribution and licensing remain retained.
+
+Bounded nominal NON_REF mapping research uses the pinned Apache-2.0 GATK AlleleSubsettingUtils, GenotypeIndexCalculator and ReferenceConfidenceVariantContextMerger APIs (Broad Institute). Independently authored adapter and numerical-only evidence are documented in docs/POLY-NONREF.md; prior attribution remains retained.
