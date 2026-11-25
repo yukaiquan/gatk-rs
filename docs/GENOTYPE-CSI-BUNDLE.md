@@ -1,6 +1,6 @@
 # Native GenotypeGVCFs CSI output bundle
 
-The existing experimental native two-sample, single-SNP command can now generate
+The existing experimental native single-SNP command can generate
 BGZF VCF and native CSI together with explicit `--rust-output-bundle CSI`.
 `-O` then names a **new directory**, not a VCF file. Default single-file behavior
 and biological input limits remain unchanged.
@@ -28,9 +28,10 @@ Input and output controls are independent:
 
 Passing either true or false for the old index option together with the bundle
 option is rejected, rather than silently overriding contradictory requests.
-Three/four/five-sample and rust-pair modes are not admitted to this new output
-contract. Original native merged inputs and the already-validated Rust region
-producer are supported. Non-region Rust merged inputs remain excluded from the
+The independently validated three/four/five-sample modes are also supported;
+see [cohort parameters and unchanged input limits](COHORT-CSI-BUNDLE.md). Rust-pair
+remains excluded. Original native merged inputs and the already-validated Rust region
+producer are supported. In the two-sample mode, non-region Rust merged inputs remain excluded from the
 bundle even without indexed-reference mode; their existing single-file paths
 are unchanged. All schema, annotation, reference, sample and site validators
 still run before output generation.

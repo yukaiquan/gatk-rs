@@ -9,7 +9,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle limited to native two-sample profile. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -93,20 +93,18 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err(Failure::cli(HELP));
     }
-    if output_bundle && (three || cohort_size.is_some() || rust_pair) {
-        return Err(Failure::cli(
-            "CSI bundle requires the existing two-sample native profile",
-        ));
+    if output_bundle && rust_pair {
+        return Err(Failure::cli("CSI bundle does not support rust-pair input"));
     }
     if three
         && (rust_pair
             || csi
             || indexed_reference
             || variant.ends_with(".gz")
-            || !output.ends_with(".vcf"))
+            || (!output_bundle && !output.ends_with(".vcf")))
     {
         return Err(Failure::cli(
-            "three-sample profile requires plain original/native merged gVCF to ordinary VCF, no other mode options",
+            "three-sample profile requires plain original/native merged gVCF; only ordinary VCF or explicit CSI output bundle, no input CSI/indexed-reference",
         ));
     }
     if cohort_size.is_some() && (rust_pair || indexed_reference) {
@@ -175,6 +173,8 @@ fn execute(
         }
     };
     if output_bundle
+        && !three
+        && cohort_size.is_none()
         && matches!(producer, input::Producer::Rust)
         && !merged
             .lines()

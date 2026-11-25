@@ -131,3 +131,5 @@ New limited option: [indexed reference validation](GENOTYPE-INDEXED-REFERENCE.md
 Combined-option verification: [indexed reference with BGZF/CSI input and plain/BGZF output](GENOTYPE-INDEXED-CSI.md), including strict CSI EOF and failure guards.
 
 Optional new-directory output: [native BGZF+CSI bundle](GENOTYPE-CSI-BUNDLE.md), with separate input-index selection and atomic directory publication.
+
+Cohort bundle extension: [three/four/five-sample CSI output](COHORT-CSI-BUNDLE.md), reusing publication with unchanged input restrictions and statistics.

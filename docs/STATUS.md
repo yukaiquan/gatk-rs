@@ -1,3 +1,7 @@
+# Three/four/five-sample native CSI bundles — 2026-11-25
+
+The existing cohort modes now reuse the same atomic directory publisher, without changing genotype/annotation code or input limits. Installed tests pass 120 bundles plus three race winners, 246 CSI queries and 154 guards. Three-sample compressed input remains closed. [Commands and six-plus evidence gaps](COHORT-CSI-BUNDLE.md), [results](cohort-csi-bundle-results.json).
+
 # Native Genotype CSI directory output — 2026-11-25
 
 Explicit `--rust-output-bundle CSI` writes BGZF+CSI in a private stage and publishes one new directory. Installed tests pass 27 complete bundles plus a race winner, 56 HTSlib queries and 43 guards; old single-file behavior remains unchanged. [Command and limits](GENOTYPE-CSI-BUNDLE.md), [evidence](genotype-csi-bundle-results.json). Native short-reference two-sample single-SNP profiles only.
