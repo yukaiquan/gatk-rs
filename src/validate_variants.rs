@@ -114,21 +114,16 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let mut vcf_dictionary = HashMap::new();
     let prepared = crate::vcf_input::prepare(&input, false, false)?;
-    let mut data = Vec::new();
-    prepared
-        .reader
-        .take(LIMIT + 1)
-        .read_to_end(&mut data)
-        .map_err(|e| Failure::malformed(e.to_string()))?;
-    if data.len() as u64 > LIMIT {
-        return Err(Failure::from(
-            "validation exceeds 64 MiB decoded-input budget",
-        ));
-    }
+    let reader = crate::select_stream::Lines::new(prepared.reader);
+    let mut header_bytes = 0usize;
     let mut definitions = HashSet::new();
-    visit_vcf(BufReader::new(Cursor::new(data)), None, None, |event| {
+    visit_vcf(reader, None, None, |event| {
         match event {
             VcfEvent::Metadata(line) => {
+                header_bytes += line.len() + 1;
+                if header_bytes > 8 * 1024 * 1024 {
+                    return Err("validation header exceeds 8 MiB budget".into());
+                }
                 if (reference.is_some() || known.is_some()) && line.starts_with("##contig=") {
                     crate::interval::add_contig(line, &mut vcf_dictionary)?;
                 }

@@ -861,3 +861,6 @@ Streaming BGZF output uses bounded native block encoding and the same no-replace
 
 
 Native IndexFeatureFile now streams BGZF source decoding and record offsets, removing the previous 64 MiB source caps while retaining index/dictionary/coordinate budgets. It refuses pre-existing destinations and uses exact disk-backed source comparison before no-replace publication. [Acceptance and limitations](INDEX-STREAM.md).
+
+
+ValidateVariants now streams its driving plain/BGZF VCF via bounded lines (1 MiB) and metadata (8 MiB), removing the old total decoded-input cap. Known-site/reference budgets remain independent. The 250000-record input validates, but wide VariantsToTable output still exceeds its unchanged 64 MiB budget. [Scope and acceptance](VALIDATE-STREAM.md).

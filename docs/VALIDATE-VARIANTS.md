@@ -1,5 +1,7 @@
 # Bounded local ValidateVariants
 
+**Driving-input update:** [streaming validation](VALIDATE-STREAM.md) replaces its former total 64 MiB cap with bounded lines/metadata. Known-site resource limits remain unchanged.
+
 This independent CLI checks REF, known-site IDs, ALT usage and chromosome counts after local VCF processing. It is not a full VCF schema validator or a complete GATK replacement. With `-R`, REF checking is enabled by default; `--dbsnp` enables the bounded local IDS mode below. Without a reference, explicitly exclude REF; without either reference or known sites, retain explicit REF/IDS exclusions:
 
 ```sh

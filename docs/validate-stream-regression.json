@@ -1,0 +1,27 @@
+{
+  "rust": {
+    "passed": 489,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy_warnings_denied": true,
+  "fmt_check": true,
+  "core": {
+    "cases": 24,
+    "compressed": 4,
+    "guards": 19
+  },
+  "reference": {
+    "cases": 38,
+    "known_stricter_cases": [
+      "all-excluded",
+      "no-reference-default"
+    ]
+  },
+  "IDS": {
+    "cases": 35,
+    "guards": 10
+  },
+  "native_pipeline_regressions": 3,
+  "oracle": "frozen original GATK 4.7.0.0 outputs plus native pipeline executions"
+}

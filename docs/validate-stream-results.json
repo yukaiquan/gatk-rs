@@ -1,0 +1,62 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "source_decoded_bytes": 77278621,
+  "source_records": 250000,
+  "reference_alleles_counts_original_and_rust_success": true,
+  "validation_metrics": {
+    "exit": 0,
+    "seconds": 3.9523739229989587,
+    "max_rss_kib": 9344,
+    "stderr": "Validated REF/ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\n"
+  },
+  "negative_cases": [
+    {
+      "case": "late-AC",
+      "rust_original_exits": [
+        2,
+        2
+      ]
+    },
+    {
+      "case": "late-REF",
+      "rust_original_exits": [
+        2,
+        2
+      ]
+    },
+    {
+      "case": "tail-crc",
+      "rust_original_exits": [
+        3,
+        0
+      ]
+    },
+    {
+      "case": "bad-index",
+      "rust_original_exits": [
+        3,
+        3
+      ]
+    },
+    {
+      "case": "long-line",
+      "rust_exit": 3
+    },
+    {
+      "case": "large-header",
+      "rust_exit": 2
+    }
+  ],
+  "concurrent_validation_read_only": true,
+  "unsupported_output_absent_or_preserved": true,
+  "narrow_table_bytes": 52527803,
+  "narrow_table_complete_original_match": true,
+  "wide_original_table_bytes": 69777880,
+  "wide_rust_table_still_rejects_64MiB": true,
+  "wide_failure_absent_or_preserved": true,
+  "before_change": {
+    "validation_error": "validation exceeds 64 MiB decoded-input budget",
+    "narrow_table_succeeded": true,
+    "wide_table_error": "table exceeds supported 64 MiB output limit"
+  }
+}
