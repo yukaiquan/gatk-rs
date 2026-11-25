@@ -73,3 +73,5 @@ python3 scripts/core_cohort_cli_audit.py --out tests/work/NEW-core-cohort
 This is a sample-axis extension of the independent single-SNP tools, not a new
 BAM-to-cohort pipeline, arbitrary sample count, region cohort or multi-site mode.
 Existing licenses, attribution, BioTools and all other repositories are unchanged.
+
+Later transport extension: [cohort BGZF/TBI/CSI handoff](CORE-COHORT-BGZF.md) supersedes the plain-only transport restriction above for explicit four/five modes; other restrictions remain.

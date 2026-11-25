@@ -9,7 +9,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input; see docs/CORE-FOUR-FIVE-SAMPLES.md. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -86,7 +86,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if !experimental || !no_index || !valid_input || (three && cohort_size.is_some()) {
         return Err(Failure::cli(HELP));
     }
-    if (three || cohort_size.is_some())
+    if three
         && (rust_pair
             || csi
             || indexed_reference
@@ -95,6 +95,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err(Failure::cli(
             "three-sample profile requires plain original/native merged gVCF to ordinary VCF, no other mode options",
+        ));
+    }
+    if cohort_size.is_some() && (rust_pair || indexed_reference) {
+        return Err(Failure::cli(
+            "cohort transport cannot combine rust-pair or indexed-reference profiles",
         ));
     }
     execute(

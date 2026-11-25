@@ -307,7 +307,8 @@
       "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
       "Explicit --rust-region-input true: pinned original bcftools single-window plain pair, one SNP, unequal outer coverage only in validated five-row profile; indexed reference <=4096, missing outer columns preserved.",
       "Explicit --rust-three-sample true: three original plain same-interval gVCFs, one shared biallelic SNP, one/two heterozygous contributors with reference-only sample and positive site DP; 12 frozen full-row comparisons across six orders. Merge only; public Genotype remains two-sample.",
-      "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged."
+      "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged.",
+      "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion."
     ],
     "missing_parameters_or_semantics": [
       "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
@@ -340,7 +341,10 @@
       "scripts/combine_three_cli_audit.py",
       "docs/CORE-FOUR-FIVE-SAMPLES.md",
       "docs/core-cohort-cli-results.json",
-      "scripts/core_cohort_cli_audit.py"
+      "scripts/core_cohort_cli_audit.py",
+      "docs/CORE-COHORT-BGZF.md",
+      "docs/core-cohort-bgzf-results.json",
+      "scripts/core_cohort_bgzf_audit.py"
     ],
     "rust_extensions": [
       "Opt-in experimental admission only; no general compatibility claim.",
@@ -360,7 +364,8 @@
       "Indexed-reference original-producer mode accepts pinned bcftools 1.21 single-window metadata and five merged records with absent SNP-contributor outer blocks; two frozen complete final-row comparisons, 17 guards. Not arbitrary region or schema support.",
       "Indexed-reference accepts the truthful native region merge schema after complete region/evidence validation; two frozen full merge-to-final comparisons.",
       "Explicit --rust-three-sample true directly validates original or native merged plain three-sample, single-biallelic-SNP files before existing three-sample inference; 24 frozen complete-row comparisons and 67 guards. No single-sample reads or remerge.",
-      "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged."
+      "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged.",
+      "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion."
     ],
     "missing_parameters_or_semantics": [
       "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -397,7 +402,10 @@
       "scripts/genotype_three_cli_audit.py",
       "docs/CORE-FOUR-FIVE-SAMPLES.md",
       "docs/core-cohort-cli-results.json",
-      "scripts/core_cohort_cli_audit.py"
+      "scripts/core_cohort_cli_audit.py",
+      "docs/CORE-COHORT-BGZF.md",
+      "docs/core-cohort-bgzf-results.json",
+      "scripts/core_cohort_bgzf_audit.py"
     ],
     "rust_extensions": [
       "Explicit experimental command contract; not general upstream replacement.",

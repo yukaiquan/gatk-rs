@@ -1,0 +1,5093 @@
+{
+  "checks": [
+    {
+      "case": "four_single",
+      "order": "ABCD",
+      "format": "TBI",
+      "merged_rows": 58,
+      "merged_sha256": "3e0abca149be97a5f18bc3f758ee4af65855fc88f77abbbde25539d2f65e4fd0",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "c1467827b9bad76f1c82f3f8214d0cc0f4ed986709ec52c1d380e79e467143bd",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "c1467827b9bad76f1c82f3f8214d0cc0f4ed986709ec52c1d380e79e467143bd",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "four_single",
+      "order": "DCBA",
+      "format": "TBI",
+      "merged_rows": 58,
+      "merged_sha256": "3e0abca149be97a5f18bc3f758ee4af65855fc88f77abbbde25539d2f65e4fd0",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "c1467827b9bad76f1c82f3f8214d0cc0f4ed986709ec52c1d380e79e467143bd",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "c1467827b9bad76f1c82f3f8214d0cc0f4ed986709ec52c1d380e79e467143bd",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "four_single",
+      "order": "ABCD",
+      "format": "CSI",
+      "merged_rows": 58,
+      "merged_sha256": "3e0abca149be97a5f18bc3f758ee4af65855fc88f77abbbde25539d2f65e4fd0",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "c1467827b9bad76f1c82f3f8214d0cc0f4ed986709ec52c1d380e79e467143bd",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "c1467827b9bad76f1c82f3f8214d0cc0f4ed986709ec52c1d380e79e467143bd",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "four_single",
+      "order": "DCBA",
+      "format": "CSI",
+      "merged_rows": 58,
+      "merged_sha256": "3e0abca149be97a5f18bc3f758ee4af65855fc88f77abbbde25539d2f65e4fd0",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "c1467827b9bad76f1c82f3f8214d0cc0f4ed986709ec52c1d380e79e467143bd",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "c1467827b9bad76f1c82f3f8214d0cc0f4ed986709ec52c1d380e79e467143bd",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "four_dual",
+      "order": "ABCD",
+      "format": "TBI",
+      "merged_rows": 58,
+      "merged_sha256": "7c1db70e80cf0e4cfc847ebc7ef060e17023aff3ce58a6fb0ecaafe20bda0d5c",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "0e3098ef9bc8e5b64f8ef4da01ada5c21e01433ad13c0b60b58519f062535a3d",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "0e3098ef9bc8e5b64f8ef4da01ada5c21e01433ad13c0b60b58519f062535a3d",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "four_dual",
+      "order": "DCBA",
+      "format": "TBI",
+      "merged_rows": 58,
+      "merged_sha256": "7c1db70e80cf0e4cfc847ebc7ef060e17023aff3ce58a6fb0ecaafe20bda0d5c",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "0e3098ef9bc8e5b64f8ef4da01ada5c21e01433ad13c0b60b58519f062535a3d",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "0e3098ef9bc8e5b64f8ef4da01ada5c21e01433ad13c0b60b58519f062535a3d",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "four_dual",
+      "order": "ABCD",
+      "format": "CSI",
+      "merged_rows": 58,
+      "merged_sha256": "7c1db70e80cf0e4cfc847ebc7ef060e17023aff3ce58a6fb0ecaafe20bda0d5c",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "0e3098ef9bc8e5b64f8ef4da01ada5c21e01433ad13c0b60b58519f062535a3d",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "0e3098ef9bc8e5b64f8ef4da01ada5c21e01433ad13c0b60b58519f062535a3d",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "four_dual",
+      "order": "DCBA",
+      "format": "CSI",
+      "merged_rows": 58,
+      "merged_sha256": "7c1db70e80cf0e4cfc847ebc7ef060e17023aff3ce58a6fb0ecaafe20bda0d5c",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "0e3098ef9bc8e5b64f8ef4da01ada5c21e01433ad13c0b60b58519f062535a3d",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "0e3098ef9bc8e5b64f8ef4da01ada5c21e01433ad13c0b60b58519f062535a3d",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "five_single",
+      "order": "ABCDE",
+      "format": "TBI",
+      "merged_rows": 64,
+      "merged_sha256": "c0515e9822771f24497a01e7e37809cc00f3aab7097c94fd2e94697a97e95f56",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "dac3859f8e46e325a896d6da910b8285cc6e356a9b477960c73ee9d1025a37b9",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "dac3859f8e46e325a896d6da910b8285cc6e356a9b477960c73ee9d1025a37b9",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "five_single",
+      "order": "EDCBA",
+      "format": "TBI",
+      "merged_rows": 64,
+      "merged_sha256": "c0515e9822771f24497a01e7e37809cc00f3aab7097c94fd2e94697a97e95f56",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "dac3859f8e46e325a896d6da910b8285cc6e356a9b477960c73ee9d1025a37b9",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "dac3859f8e46e325a896d6da910b8285cc6e356a9b477960c73ee9d1025a37b9",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "five_single",
+      "order": "ABCDE",
+      "format": "CSI",
+      "merged_rows": 64,
+      "merged_sha256": "c0515e9822771f24497a01e7e37809cc00f3aab7097c94fd2e94697a97e95f56",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "dac3859f8e46e325a896d6da910b8285cc6e356a9b477960c73ee9d1025a37b9",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "dac3859f8e46e325a896d6da910b8285cc6e356a9b477960c73ee9d1025a37b9",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "five_single",
+      "order": "EDCBA",
+      "format": "CSI",
+      "merged_rows": 64,
+      "merged_sha256": "c0515e9822771f24497a01e7e37809cc00f3aab7097c94fd2e94697a97e95f56",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "dac3859f8e46e325a896d6da910b8285cc6e356a9b477960c73ee9d1025a37b9",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "dac3859f8e46e325a896d6da910b8285cc6e356a9b477960c73ee9d1025a37b9",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "five_dual",
+      "order": "ABCDE",
+      "format": "TBI",
+      "merged_rows": 64,
+      "merged_sha256": "f80db793368847f979564200b3554a4706ba4a89a7a947293dcf5eb7ec688f66",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "ea7fd0b006c03b95af2b7e5fc822053b6c3a948a668bb3bc41fa634b2472ebde",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "ea7fd0b006c03b95af2b7e5fc822053b6c3a948a668bb3bc41fa634b2472ebde",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "five_dual",
+      "order": "EDCBA",
+      "format": "TBI",
+      "merged_rows": 64,
+      "merged_sha256": "f80db793368847f979564200b3554a4706ba4a89a7a947293dcf5eb7ec688f66",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "ea7fd0b006c03b95af2b7e5fc822053b6c3a948a668bb3bc41fa634b2472ebde",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "ea7fd0b006c03b95af2b7e5fc822053b6c3a948a668bb3bc41fa634b2472ebde",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "five_dual",
+      "order": "ABCDE",
+      "format": "CSI",
+      "merged_rows": 64,
+      "merged_sha256": "f80db793368847f979564200b3554a4706ba4a89a7a947293dcf5eb7ec688f66",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "ea7fd0b006c03b95af2b7e5fc822053b6c3a948a668bb3bc41fa634b2472ebde",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "ea7fd0b006c03b95af2b7e5fc822053b6c3a948a668bb3bc41fa634b2472ebde",
+          "rows": 1
+        }
+      ]
+    },
+    {
+      "case": "five_dual",
+      "order": "EDCBA",
+      "format": "CSI",
+      "merged_rows": 64,
+      "merged_sha256": "f80db793368847f979564200b3554a4706ba4a89a7a947293dcf5eb7ec688f66",
+      "finals": [
+        {
+          "producer": "rust",
+          "output_sha256": "ea7fd0b006c03b95af2b7e5fc822053b6c3a948a668bb3bc41fa634b2472ebde",
+          "rows": 1
+        },
+        {
+          "producer": "original",
+          "output_sha256": "ea7fd0b006c03b95af2b7e5fc822053b6c3a948a668bb3bc41fa634b2472ebde",
+          "rows": 1
+        }
+      ]
+    }
+  ],
+  "guards": [
+    "four_singleTBIABCDrust-overwrite",
+    "four_singleTBIABCDoriginal-overwrite",
+    "four_singleTBIABCD-overwrite",
+    "four_singleTBIDCBArust-overwrite",
+    "four_singleTBIDCBAoriginal-overwrite",
+    "four_singleTBIDCBA-overwrite",
+    "four_singleCSIABCDrust-overwrite",
+    "four_singleCSIABCDoriginal-overwrite",
+    "four_singleCSIABCD-overwrite",
+    "four_singleCSIDCBArust-overwrite",
+    "four_singleCSIDCBAoriginal-overwrite",
+    "four_singleCSIDCBA-overwrite",
+    "four_dualTBIABCDrust-overwrite",
+    "four_dualTBIABCDoriginal-overwrite",
+    "four_dualTBIABCD-overwrite",
+    "four_dualTBIDCBArust-overwrite",
+    "four_dualTBIDCBAoriginal-overwrite",
+    "four_dualTBIDCBA-overwrite",
+    "four_dualCSIABCDrust-overwrite",
+    "four_dualCSIABCDoriginal-overwrite",
+    "four_dualCSIABCD-overwrite",
+    "four_dualCSIDCBArust-overwrite",
+    "four_dualCSIDCBAoriginal-overwrite",
+    "four_dualCSIDCBA-overwrite",
+    "five_singleTBIABCDErust-overwrite",
+    "five_singleTBIABCDEoriginal-overwrite",
+    "five_singleTBIABCDE-overwrite",
+    "five_singleTBIEDCBArust-overwrite",
+    "five_singleTBIEDCBAoriginal-overwrite",
+    "five_singleTBIEDCBA-overwrite",
+    "five_singleCSIABCDErust-overwrite",
+    "five_singleCSIABCDEoriginal-overwrite",
+    "five_singleCSIABCDE-overwrite",
+    "five_singleCSIEDCBArust-overwrite",
+    "five_singleCSIEDCBAoriginal-overwrite",
+    "five_singleCSIEDCBA-overwrite",
+    "five_dualTBIABCDErust-overwrite",
+    "five_dualTBIABCDEoriginal-overwrite",
+    "five_dualTBIABCDE-overwrite",
+    "five_dualTBIEDCBArust-overwrite",
+    "five_dualTBIEDCBAoriginal-overwrite",
+    "five_dualTBIEDCBA-overwrite",
+    "five_dualCSIABCDErust-overwrite",
+    "five_dualCSIABCDEoriginal-overwrite",
+    "five_dualCSIABCDE-overwrite",
+    "five_dualCSIEDCBArust-overwrite",
+    "five_dualCSIEDCBAoriginal-overwrite",
+    "five_dualCSIEDCBA-overwrite",
+    {
+      "format": "TBI",
+      "role": "merge",
+      "case": "ambiguous",
+      "error": "ERROR: conflicting index sidecar for selected gVCF index format"
+    },
+    {
+      "format": "TBI",
+      "role": "merge",
+      "case": "missing_index",
+      "error": "ERROR: No such file or directory (os error 2)"
+    },
+    {
+      "format": "TBI",
+      "role": "merge",
+      "case": "bad_index",
+      "error": "ERROR: unexpected end of file"
+    },
+    {
+      "format": "TBI",
+      "role": "merge",
+      "case": "late_crc",
+      "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+    },
+    {
+      "format": "TBI",
+      "role": "merge",
+      "case": "missing_eof",
+      "error": "ERROR: streamed BGZF requires a complete EOF member"
+    },
+    {
+      "format": "TBI",
+      "role": "merge",
+      "case": "plain_gzip",
+      "error": "ERROR: indexed compressed input requires standard BGZF framing"
+    },
+    {
+      "format": "TBI",
+      "role": "merge",
+      "case": "existing_output",
+      "error": "ERROR: existing output or index sidecar"
+    },
+    {
+      "format": "TBI",
+      "role": "merge",
+      "case": "write_failure",
+      "error": "ERROR: File too large (os error 27)"
+    },
+    "TBImerge-race",
+    {
+      "format": "TBI",
+      "role": "genotype",
+      "case": "ambiguous",
+      "error": "ERROR: conflicting index sidecar for selected gVCF index format"
+    },
+    {
+      "format": "TBI",
+      "role": "genotype",
+      "case": "missing_index",
+      "error": "ERROR: No such file or directory (os error 2)"
+    },
+    {
+      "format": "TBI",
+      "role": "genotype",
+      "case": "bad_index",
+      "error": "ERROR: unexpected end of file"
+    },
+    {
+      "format": "TBI",
+      "role": "genotype",
+      "case": "late_crc",
+      "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+    },
+    {
+      "format": "TBI",
+      "role": "genotype",
+      "case": "missing_eof",
+      "error": "ERROR: streamed BGZF requires a complete EOF member"
+    },
+    {
+      "format": "TBI",
+      "role": "genotype",
+      "case": "plain_gzip",
+      "error": "ERROR: indexed compressed input requires standard BGZF framing"
+    },
+    {
+      "format": "TBI",
+      "role": "genotype",
+      "case": "existing_output",
+      "error": "ERROR: existing output (including same-file aliases)"
+    },
+    {
+      "format": "TBI",
+      "role": "genotype",
+      "case": "write_failure",
+      "error": "ERROR: File too large (os error 27)"
+    },
+    "TBIgenotype-race",
+    {
+      "format": "CSI",
+      "role": "merge",
+      "case": "ambiguous",
+      "error": "ERROR: conflicting index sidecar for selected gVCF index format"
+    },
+    {
+      "format": "CSI",
+      "role": "merge",
+      "case": "missing_index",
+      "error": "ERROR: No such file or directory (os error 2)"
+    },
+    {
+      "format": "CSI",
+      "role": "merge",
+      "case": "bad_index",
+      "error": "ERROR: failed to fill whole buffer"
+    },
+    {
+      "format": "CSI",
+      "role": "merge",
+      "case": "late_crc",
+      "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+    },
+    {
+      "format": "CSI",
+      "role": "merge",
+      "case": "missing_eof",
+      "error": "ERROR: streamed BGZF requires a complete EOF member"
+    },
+    {
+      "format": "CSI",
+      "role": "merge",
+      "case": "plain_gzip",
+      "error": "ERROR: failed to fill whole buffer"
+    },
+    {
+      "format": "CSI",
+      "role": "merge",
+      "case": "existing_output",
+      "error": "ERROR: existing output or index sidecar"
+    },
+    {
+      "format": "CSI",
+      "role": "merge",
+      "case": "write_failure",
+      "error": "ERROR: File too large (os error 27)"
+    },
+    "CSImerge-race",
+    {
+      "format": "CSI",
+      "role": "genotype",
+      "case": "ambiguous",
+      "error": "ERROR: conflicting index sidecar for selected gVCF index format"
+    },
+    {
+      "format": "CSI",
+      "role": "genotype",
+      "case": "missing_index",
+      "error": "ERROR: No such file or directory (os error 2)"
+    },
+    {
+      "format": "CSI",
+      "role": "genotype",
+      "case": "bad_index",
+      "error": "ERROR: failed to fill whole buffer"
+    },
+    {
+      "format": "CSI",
+      "role": "genotype",
+      "case": "late_crc",
+      "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+    },
+    {
+      "format": "CSI",
+      "role": "genotype",
+      "case": "missing_eof",
+      "error": "ERROR: streamed BGZF requires a complete EOF member"
+    },
+    {
+      "format": "CSI",
+      "role": "genotype",
+      "case": "plain_gzip",
+      "error": "ERROR: failed to fill whole buffer"
+    },
+    {
+      "format": "CSI",
+      "role": "genotype",
+      "case": "existing_output",
+      "error": "ERROR: existing output (including same-file aliases)"
+    },
+    {
+      "format": "CSI",
+      "role": "genotype",
+      "case": "write_failure",
+      "error": "ERROR: File too large (os error 27)"
+    },
+    "CSIgenotype-race"
+  ],
+  "queries": [
+    {
+      "file": "four_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 22
+    },
+    {
+      "file": "four_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 18
+    },
+    {
+      "file": "four_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 11
+    },
+    {
+      "file": "four_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 10
+    },
+    {
+      "file": "four_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_single-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_single-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 22
+    },
+    {
+      "file": "four_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 18
+    },
+    {
+      "file": "four_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 11
+    },
+    {
+      "file": "four_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 10
+    },
+    {
+      "file": "four_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_single-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_single-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_single-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 20
+    },
+    {
+      "file": "four_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 20
+    },
+    {
+      "file": "four_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 11
+    },
+    {
+      "file": "four_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 12
+    },
+    {
+      "file": "four_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_dual-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/ABCD/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_dual-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-TBI/DCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 20
+    },
+    {
+      "file": "four_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 20
+    },
+    {
+      "file": "four_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 11
+    },
+    {
+      "file": "four_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 12
+    },
+    {
+      "file": "four_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_dual-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/ABCD/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_dual-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 58
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "four_dual-CSI/DCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 20
+    },
+    {
+      "file": "five_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 18
+    },
+    {
+      "file": "five_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 11
+    },
+    {
+      "file": "five_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 10
+    },
+    {
+      "file": "five_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 9
+    },
+    {
+      "file": "five_single-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_single-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_single-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 20
+    },
+    {
+      "file": "five_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 18
+    },
+    {
+      "file": "five_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 11
+    },
+    {
+      "file": "five_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 10
+    },
+    {
+      "file": "five_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 9
+    },
+    {
+      "file": "five_single-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_single-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_single-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_single-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 22
+    },
+    {
+      "file": "five_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/A.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 18
+    },
+    {
+      "file": "five_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/B.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 11
+    },
+    {
+      "file": "five_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/C.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 12
+    },
+    {
+      "file": "five_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/D.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 7
+    },
+    {
+      "file": "five_dual-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/E.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/ABCDE/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/merged.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.g.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/rust.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-TBI/EDCBA/original.vcf.gz",
+      "index": ".tbi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 22
+    },
+    {
+      "file": "five_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/A.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 18
+    },
+    {
+      "file": "five_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/B.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 11
+    },
+    {
+      "file": "five_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/C.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 12
+    },
+    {
+      "file": "five_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/D.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 7
+    },
+    {
+      "file": "five_dual-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/E.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/ABCDE/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/merged.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        610
+      ],
+      "hits": 64
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        300,
+        300
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        610,
+        610
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.g.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/rust.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        451,
+        451
+      ],
+      "hits": 1
+    },
+    {
+      "file": "five_dual-CSI/EDCBA/original.vcf.gz",
+      "index": ".csi",
+      "region": [
+        900,
+        910
+      ],
+      "hits": 0
+    }
+  ],
+  "input_hashes": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_single/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_single/A.g.vcf": "dcb661dd1a95687893c41660cbb3460976d06c5c078757635d683867bef94e15",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_single/B.g.vcf": "f1f8838439afecc1d00b72ea51012aa1460dd8973d3b1b6eb8a57c075b5ca971",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_single/C.g.vcf": "bc47a574d90ffafac7dd7594aeaa8c43493a1e4176d5a2325b125033cbd343ae",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_single/D.g.vcf": "11019f9a9e309082df500d76038797ed6f1d03b188656cd5ca6bc3c8e1fc77c4",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native-final/four_single/ABCD.original.g.vcf": "0e38a07f5ea48e576f89ecac72cd6eb4f1ea6a7bec6eba9a1e15c991a031c81a",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native-final/four_single/DCBA.original.g.vcf": "6713c0bda26b69f4d0312fdfac292ba90e1f587bb07d2418604bdee39414f973",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_dual/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_dual/A.g.vcf": "cff730882bbf8b11a8774b1a9148cf4e03aa8005922be6b64d30e3fd5461bfc9",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_dual/B.g.vcf": "0b7aa9d1e3ecf272a2dac5ae03b0557b72fb23e29a767c761ad0f51ed8706259",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_dual/C.g.vcf": "7a13cba3b2d8648d99467b962fd5736b5c6b65f7abacc8186c4bc899615891f7",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/four_dual/D.g.vcf": "d1d29fcb3f36869b27cac840e1830e4f8488c4e292e044fc13c5cab6ef1bb04b",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native-final/four_dual/ABCD.original.g.vcf": "02134ab968d627509c0efe668682cd03ac732af49781ad06572e523b5fcd62b5",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native-final/four_dual/DCBA.original.g.vcf": "e873af05ca95730d7d1f75c6fcd9786f409036aa644c189f1b83b26d14e9eb89",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_single/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_single/A.g.vcf": "07fa91db807d62ca14d15210b3bf22e08dc6e15905cc9548426d30411f737e81",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_single/B.g.vcf": "efe37f4688318871b8cab9fbfecb2eb5c736ddbc9221930f1251b036d80c1e1c",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_single/C.g.vcf": "6e3e2e864c2856fb4861871d380cb270cda5d3955a2a7a672198d3371835ccf4",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_single/D.g.vcf": "64d61108840ebf7296bd6c9721ed9fd87f34dcecb010603c4cea3ccca4a174ae",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_single/E.g.vcf": "224dafe3700466be77ea149db4b74f961b7ee93c14d52995af236eff0fc45eb8",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native-final/five_single/ABCDE.original.g.vcf": "e1bbcb68c27c9db3c2a6b53177cac5ed7a6600198c4411a9c68810146fe9477f",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native-final/five_single/EDCBA.original.g.vcf": "f0c15f6fca0486cd276f2640fb70ce46627b9be3e3b98066bab660c8838a13f1",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_dual/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_dual/A.g.vcf": "0ff5947c1fdcfea9628271e2e63648282264c469877e913dbe70c2c6ff5504ec",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_dual/B.g.vcf": "217273b679abef57594c9799002368ba058b6178b3fec9dce0a6b56ff749acc3",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_dual/C.g.vcf": "67895092dd08529c438ccfccafc42b894ceef8187f245355c277f6a64dbadd76",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_dual/D.g.vcf": "1134e43bb69d419ccb078bc49d8501a32182fa5733d4e0da3bbe7ebee3cc67bc",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native/five_dual/E.g.vcf": "b1370ec7c820f738ef3939e2292938e9e1674f223a5e767a5bf6b540e4b7347f",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native-final/five_dual/ABCDE.original.g.vcf": "8c1941f2f088577e59ce13510cb9a2291e1b8e24dba8a23282524e88dd33ad43",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/cohort-native-final/five_dual/EDCBA.original.g.vcf": "351884e86b660ae395a65dbd22be461a78248fc26cd9ecbeee4b3170b525cd92"
+  },
+  "pysam": "0.23.3",
+  "oracle_sha256": "ea0c843217dc46b11ce505ce34a165321bc3f69b739cdab8f87b66ac2091d49d",
+  "physical_compression_only": true,
+  "index_policy": "structural validation and full scan, no source-index seeking/freshness proof",
+  "new_Java_BAM_caller": false
+}

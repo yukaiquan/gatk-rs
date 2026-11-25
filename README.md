@@ -366,3 +366,5 @@ The [shared bounded-reference component](docs/CORE-REFERENCE-COMPONENT.md) now s
 [Independent three-sample Genotype](docs/GENOTYPE-THREE-SAMPLE.md) now consumes the validated original/native merged single-SNP files via explicit opt-in, without reading single-sample inputs or remerging.
 
 [Explicit four/five-sample core modes](docs/CORE-FOUR-FIVE-SAMPLES.md) extend the independently validated plain single-SNP Combine and merged-file Genotype commands along the sample axis only.
+
+[Four/five-sample BGZF handoff](docs/CORE-COHORT-BGZF.md) adds selected TBI/CSI inputs and native compressed outputs to the existing cohort modes, with independent indexing and unchanged biological limits.
