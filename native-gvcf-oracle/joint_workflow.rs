@@ -130,18 +130,25 @@ fn joint_kind(
     state: Option<&mut qd_rng::QdStream>,
     insertion: bool,
 ) -> Result<String> {
-    joint_count(merged, native, state, insertion, 2)
+    joint_count(merged, native, state, insertion, 2, false)
 }
 /// Only canonical merge_three output: one biallelic SNP and a reference-only source.
 pub fn native_three_joint(merged: &str) -> Result<String> {
-    joint_count(merged, true, None, false, 3)
+    joint_count(merged, true, None, false, 3, false)
 }
 /// Only canonical merge_cohort output; sample count validated independently of row contents.
 pub fn native_cohort_joint(merged: &str, sample_count: usize) -> Result<String> {
     if !(4..=5).contains(&sample_count) {
         return Err("joint cohort requires four or five samples".into());
     }
-    joint_count(merged, true, None, false, sample_count)
+    joint_count(merged, true, None, false, sample_count, false)
+}
+/// Independent original-gVCF file profile only: one biallelic SNP and one
+/// explicit flat, zero-depth reference sample. Existing caller/cohort APIs do
+/// not request this mode. Inference must retain zero-depth PL evidence.
+#[allow(dead_code)]
+pub fn native_zero_depth_snp(merged: &str) -> Result<String> {
+    joint_count(merged, true, None, false, 2, true)
 }
 fn joint_count(
     merged: &str,
@@ -149,6 +156,7 @@ fn joint_count(
     state: Option<&mut qd_rng::QdStream>,
     insertion: bool,
     sample_count: usize,
+    zero_depth_profile: bool,
 ) -> Result<String> {
     // Only the existing merge() validator can supply this canonical intermediate.
     let header = merged
@@ -178,10 +186,38 @@ fn joint_count(
         .iter()
         .map(|s| keys.iter().copied().zip(s.split(':')).collect())
         .collect();
+    if zero_depth_profile {
+        if !native || insertion || sample_count != 2 || f[3].len() != 1 || alt.len() != 1 {
+            return Err("zero-depth profile requires one two-sample biallelic SNP".into());
+        }
+        let mut zero = 0;
+        for sample in &samples {
+            if sample.get("DP") == Some(&"0") {
+                if sample.get("GT") != Some(&"./.")
+                    || sample.get("GQ") != Some(&"0")
+                    || sample.get("MIN_DP") != Some(&"0")
+                    || sample.get("PL") != Some(&"0,0,0,0,0,0")
+                    || sample.get("AD").is_some_and(|s| *s != ".")
+                    || sample.get("SB").is_some_and(|s| *s != ".")
+                {
+                    return Err(
+                        "zero-depth profile requires explicit canonical reference evidence".into(),
+                    );
+                }
+                zero += 1;
+            }
+        }
+        if zero != 1 {
+            return Err("zero-depth profile requires exactly one zero-depth sample".into());
+        }
+    }
     // Native entry deliberately remains narrower than the component contracts.
     let mut annotations = if native {
         for sample in &samples {
             let dp: u32 = sample.get("DP").ok_or("native DP required")?.parse()?;
+            if zero_depth_profile && dp == 0 {
+                continue; // Validated above; retained below for AF inference.
+            }
             if dp == 0 || dp > 200 {
                 return Err("native joint requires DP 1..200".into());
             }
@@ -271,6 +307,13 @@ fn joint_count(
             "./." => (),
             _ => return Err("unsupported genotype".into()),
         }
+        if native && zero_depth_profile && sample.get("DP") == Some(&"0") {
+            if p != ["./.", ".", ".", ".", "."] {
+                return Err("unexpected zero-depth projection".into());
+            }
+            values.push("./.".to_string());
+            continue; // No projected annotation evidence, but AF already used PL.
+        }
         if native {
             let ad: [u32; 2] = p[4]
                 .split(',')
@@ -298,7 +341,19 @@ fn joint_count(
             .iter()
             .map(|(gt, ad)| depth_annotations::Sample { gt, ad: *ad })
             .collect();
-        let qd = if sample_count >= 4 {
+        let qd = if zero_depth_profile {
+            let [sample] = samples.as_slice() else {
+                return Err("zero-depth QD requires one called contributor".into());
+            };
+            if sample.gt != "0/1" {
+                return Err("zero-depth profile requires heterozygous contributor".into());
+            }
+            let raw = depth_annotations::raw_qd_single(q.qual, sample)?;
+            if raw >= 35.0 {
+                return Err("zero-depth high QD unverified".into());
+            }
+            depth_annotations::decimal_two(raw)?
+        } else if sample_count >= 4 {
             depth_annotations::qd_cohort(q.qual, &samples)?
         } else if sample_count == 3 {
             depth_annotations::qd_three(q.qual, samples.as_slice().try_into()?)?
@@ -313,8 +368,9 @@ fn joint_count(
             .find_map(|x| x.strip_prefix("RAW_MQandDP="))
             .ok_or("missing raw MQ")?;
         let mq = depth_annotations::mq(raw_mq)?;
-        // Require every admitted diploid sample to be called; no missing-AN extrapolation.
-        if an != 2 * sample_count as u32 {
+        // The explicit zero-depth profile counts only the called contributor.
+        // Other profiles still require every admitted diploid sample called.
+        if an != 2 * (sample_count as u32 - u32::from(zero_depth_profile)) {
             return Err("native MLEAF requires all diploid samples called".into());
         }
         let af = gatk_rust::bounded_annotations::vcf_double(f64::from(ac) / f64::from(an))?;
@@ -327,7 +383,12 @@ fn joint_count(
             format!("{frequency:.3}")
         };
         annotations.push_str(&format!(";MQ={mq};QD={qd};MLEAC={mleac};MLEAF={mleaf}"));
-        let eh = if sample_count >= 4 {
+        let eh = if zero_depth_profile {
+            let [pl] = projected_pls.as_slice() else {
+                return Err("zero-depth ExcessHet requires one projected contributor".into());
+            };
+            gatk_rust::bounded_annotations::excess_het_single(pl)?
+        } else if sample_count >= 4 {
             gatk_rust::bounded_annotations::excess_het_cohort(&projected_pls)?
         } else if sample_count == 3 {
             gatk_rust::bounded_annotations::excess_het_three(projected_pls.as_slice().try_into()?)?
@@ -428,4 +489,48 @@ pub fn publish(dest: &Path, output: &str) -> Result<()> {
     }
     write_new_file(dest, output.as_bytes())?;
     Ok(())
+}
+
+#[cfg(test)]
+mod zero_depth_tests {
+    use super::*;
+    fn merged(second: &str) -> String {
+        format!(
+            "##fileformat=VCFv4.2\n##contig=<ID=chr1,length=900>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB\nchr1\t451\t.\tT\tA,<NON_REF>\t.\t.\tDP=24;RAW_MQandDP=86400,24\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0\t{second}\n"
+        )
+    }
+    #[test]
+    fn zero_depth_is_opt_in_and_not_annotation_evidence() {
+        let input = merged("./.:.:0:0:0:0,0,0,0,0,0");
+        assert!(
+            joint_mode(&input, true, None)
+                .unwrap_err()
+                .to_string()
+                .contains("DP 1..200")
+        );
+        let output = native_zero_depth_snp(&input).unwrap();
+        let row = output.lines().find(|l| !l.starts_with('#')).unwrap();
+        assert!(row.contains("\t458.41\t"));
+        assert!(row.contains("AC=1;AF=0.500;AN=2;"));
+        assert!(row.contains("MLEAF=0.500"));
+        assert!(row.contains("QD=19.10"));
+        assert!(row.ends_with("\t0/1:12,12:24:99:465,0,465\t./."));
+        for value in [
+            "./.",
+            "./.:.:12:0:12:0,0,0,0,0,0",
+            "./.:.:0:0:0:.",
+            "./.:.:0:1:0:0,0,0,0,0,0",
+            "./.:.:0:0:0:0,1,40,1,40,40",
+            "./.:1,0,0:0:0:0:0,0,0,0,0,0",
+        ] {
+            assert!(native_zero_depth_snp(&merged(value)).is_err(), "{value}");
+        }
+        let high = input.replace("465,0,465,501,501,1002", "1000,0,1000,1040,1040,2080");
+        assert!(
+            native_zero_depth_snp(&high)
+                .unwrap_err()
+                .to_string()
+                .contains("high QD")
+        );
+    }
 }

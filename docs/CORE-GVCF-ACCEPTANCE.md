@@ -1,5 +1,7 @@
 # Three-stage native gVCF acceptance and a bounded merge fix
 
+Update: the independent file-mode DP=0 joint gap recorded below is now addressed in the [zero-depth milestone](JOINT-ZERO-DEPTH.md). The earlier report and its unexecuted supplemental test remain historical evidence, not rerun claims.
+
 This increment prioritizes HaplotypeCaller / CombineGVCFs / GenotypeGVCFs, but does not register those public CLI names. It changes only an existing, independent original-gVCF merge profile. No paired BAM write, blocked multi-site BAM integration, input rewriting, Java/Python runtime fallback or other repository is involved. No license or attribution change: the existing project and upstream provenance still apply.
 
 ## First reproducible defect and repair

@@ -1,0 +1,197 @@
+{
+  "oracle": "Stored pinned original complete rows; all source hashes reverified; Java not rerun in this regression. Synthetic fixtures only.",
+  "checks": [
+    {
+      "case": "mixed_five",
+      "profile": "snp",
+      "order": "AB",
+      "rows": 5,
+      "original_sha256": "73645e8583e50caa8e02adb67f9d41ef22ca7e1895ea1404a0d901072a7cc4c4",
+      "no_overwrite": true
+    },
+    {
+      "case": "mixed_five",
+      "profile": "snp",
+      "order": "BA",
+      "rows": 5,
+      "original_sha256": "73645e8583e50caa8e02adb67f9d41ef22ca7e1895ea1404a0d901072a7cc4c4",
+      "no_overwrite": true
+    },
+    {
+      "case": "reordered_five",
+      "profile": "snp",
+      "order": "AB",
+      "rows": 5,
+      "original_sha256": "9b341130d8c57ca1785f54a4073fc3a422fe5440d770a740c3d844f4ffd2eb68",
+      "no_overwrite": true
+    },
+    {
+      "case": "reordered_five",
+      "profile": "snp",
+      "order": "BA",
+      "rows": 5,
+      "original_sha256": "9b341130d8c57ca1785f54a4073fc3a422fe5440d770a740c3d844f4ffd2eb68",
+      "no_overwrite": true
+    },
+    {
+      "case": "mixed_three",
+      "profile": "snp",
+      "order": "AB",
+      "rows": 3,
+      "original_sha256": "ca007c6c6b6175893dae829bdbe769c32a7a12ef0435feba5eece56d5ef8d51e",
+      "no_overwrite": true
+    },
+    {
+      "case": "mixed_three",
+      "profile": "snp",
+      "order": "BA",
+      "rows": 3,
+      "original_sha256": "ca007c6c6b6175893dae829bdbe769c32a7a12ef0435feba5eece56d5ef8d51e",
+      "no_overwrite": true
+    },
+    {
+      "case": "mixed_four",
+      "profile": "snp",
+      "order": "AB",
+      "rows": 4,
+      "original_sha256": "6e128a60b788e4e4b21f278aa03abc6a1160de5cfba1dbbf4f5164f4673eb21e",
+      "no_overwrite": true
+    },
+    {
+      "case": "mixed_four",
+      "profile": "snp",
+      "order": "BA",
+      "rows": 4,
+      "original_sha256": "6e128a60b788e4e4b21f278aa03abc6a1160de5cfba1dbbf4f5164f4673eb21e",
+      "no_overwrite": true
+    },
+    {
+      "case": "high_five",
+      "profile": "snp",
+      "order": "AB",
+      "rows": 5,
+      "original_sha256": "47d02294cc71b304b217f32515b6453279565c96c015270d2a424fb838fefc2c",
+      "no_overwrite": true
+    },
+    {
+      "case": "high_five",
+      "profile": "snp",
+      "order": "BA",
+      "rows": 5,
+      "original_sha256": "47d02294cc71b304b217f32515b6453279565c96c015270d2a424fb838fefc2c",
+      "no_overwrite": true
+    },
+    {
+      "case": "insertion_single",
+      "profile": "insertion",
+      "order": "AB",
+      "rows": 1,
+      "original_sha256": "b0bfee433199e547a5d0e8b33b1909c1f3a859d138083a79eab4c321d5410a1c",
+      "no_overwrite": true
+    },
+    {
+      "case": "insertion_single",
+      "profile": "insertion",
+      "order": "BA",
+      "rows": 1,
+      "original_sha256": "b0bfee433199e547a5d0e8b33b1909c1f3a859d138083a79eab4c321d5410a1c",
+      "no_overwrite": true
+    },
+    {
+      "case": "insertion_dual",
+      "profile": "insertion",
+      "order": "AB",
+      "rows": 1,
+      "original_sha256": "287392ad485bbcee06e702568b0194f65c03a07346d0dd88d7a8ed38ea022cd7",
+      "no_overwrite": true
+    },
+    {
+      "case": "insertion_dual",
+      "profile": "insertion",
+      "order": "BA",
+      "rows": 1,
+      "original_sha256": "287392ad485bbcee06e702568b0194f65c03a07346d0dd88d7a8ed38ea022cd7",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_single",
+      "profile": "deletion",
+      "order": "AB",
+      "rows": 1,
+      "original_sha256": "797a1eea7068c5681cb3a237d04fd2d999010afcd24dd3af513393f2e2d3c922",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_single",
+      "profile": "deletion",
+      "order": "BA",
+      "rows": 1,
+      "original_sha256": "797a1eea7068c5681cb3a237d04fd2d999010afcd24dd3af513393f2e2d3c922",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_dual",
+      "profile": "deletion",
+      "order": "AB",
+      "rows": 1,
+      "original_sha256": "69f74752fe90588864bd0667984a6b26d6eae6c26324ddb91b01a2a6ad922f0d",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_dual",
+      "profile": "deletion",
+      "order": "BA",
+      "rows": 1,
+      "original_sha256": "69f74752fe90588864bd0667984a6b26d6eae6c26324ddb91b01a2a6ad922f0d",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_A",
+      "profile": "deletion-snp",
+      "order": "AB",
+      "rows": 2,
+      "original_sha256": "932c2d4f569be74746894a7f606e6f14062f5d45fb7c7d2ecb3ae85dc83505bb",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_A",
+      "profile": "deletion-snp",
+      "order": "BA",
+      "rows": 2,
+      "original_sha256": "932c2d4f569be74746894a7f606e6f14062f5d45fb7c7d2ecb3ae85dc83505bb",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_B",
+      "profile": "deletion-snp",
+      "order": "AB",
+      "rows": 2,
+      "original_sha256": "6d2ad2cd0e4f05d112b83e94605eaca20cbe548efd5086d7ceee83928c04b064",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_B",
+      "profile": "deletion-snp",
+      "order": "BA",
+      "rows": 2,
+      "original_sha256": "6d2ad2cd0e4f05d112b83e94605eaca20cbe548efd5086d7ceee83928c04b064",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_A_strand",
+      "profile": "deletion-snp",
+      "order": "AB",
+      "rows": 2,
+      "original_sha256": "a548384e891aeec28242055220156d0c547057bc0e158edf8e85ad2cc3d0b89b",
+      "no_overwrite": true
+    },
+    {
+      "case": "deletion_A_strand",
+      "profile": "deletion-snp",
+      "order": "BA",
+      "rows": 2,
+      "original_sha256": "a548384e891aeec28242055220156d0c547057bc0e158edf8e85ad2cc3d0b89b",
+      "no_overwrite": true
+    }
+  ]
+}

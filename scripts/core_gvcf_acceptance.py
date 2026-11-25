@@ -137,10 +137,7 @@ for case in ['covered_reference', 'zero_depth_reference', 'coverage_gap_at_snp',
         assert comparison['merge']['exit'] == 0 and comparison['merge']['all_data_rows_exact'], comparison
         assert comparison['original_on_rust_merge']['all_data_rows_exact'], comparison
         genotype = comparison['joint_from_original_gvcfs']
-        if case == 'covered_reference':
-            assert genotype['exit'] == 0 and genotype['all_data_rows_exact'], genotype
-        else:
-            assert genotype['exit'] == 2 and 'native joint requires DP 1..200' in genotype['stderr'], genotype
+        assert genotype['exit'] == 0 and genotype['all_data_rows_exact'], genotype
     report['cases'].append(item)
     (O/'results.json').write_text(json.dumps(report,indent=2)+'\n')
     print(case,[(x['merge']['exit'],x['joint_from_original_gvcfs']['exit']) for x in item['orders']],flush=True)

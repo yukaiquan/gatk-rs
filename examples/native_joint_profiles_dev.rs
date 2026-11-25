@@ -42,7 +42,25 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let b = native::read_small(Path::new(b))?;
     // Choose exactly one validated path before any merge or inference; errors propagate.
     let output = match profile {
-        Profile::Snp => many::joint(&native::merge_many(&reference, &a, &b)?)?,
+        Profile::Snp => {
+            let merged = native::merge_many(&reference, &a, &b)?;
+            // Select a declared evidence shape before inference, never retry a
+            // failed model. Only this independent original-file entry opts in.
+            let zero_depth = merged.lines().filter(|l| !l.starts_with('#')).any(|line| {
+                let f: Vec<_> = line.split('\t').collect();
+                if f[4] == "<NON_REF>" {
+                    return false;
+                }
+                f[8].split(':')
+                    .position(|k| k == "DP")
+                    .is_some_and(|dp| f[9..].iter().any(|s| s.split(':').nth(dp) == Some("0")))
+            });
+            if zero_depth {
+                joint::native_zero_depth_snp(&merged)?
+            } else {
+                many::joint(&merged)?
+            }
+        }
         Profile::Insertion => {
             joint::native_insertion_joint(&native::merge_insertion(&reference, &a, &b)?)?
         }

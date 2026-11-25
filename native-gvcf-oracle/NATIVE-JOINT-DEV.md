@@ -62,3 +62,7 @@ The command remains experimental and is intended for these ordinary synthetic no
 A separate [three-sample merge-only example](THREE-SAMPLE-MERGE.md) validates one biallelic SNP with a reference-only sample. It does not expand any of the four joint profiles above.
 
 The independent [four/five-sample cohort example](COHORT-JOINT.md) uses sample-count-driven shared logic with a separately tested bound. It does not alter this command’s two-sample profiles.
+
+## Explicit zero-depth reference evidence
+
+The existing `snp` file profile additionally accepts one canonical zero-depth reference sample alongside one informative heterozygous contributor, at exactly one biallelic SNP. It retains all six zero PLs during posterior inference, then writes the zero-depth sample as `./.` with no borrowed fields. AN/AF/MLEAF and annotations use the proper projected contributors. Missing producer fields, positive-depth flat evidence, multiple zero-depth sites, high QD and other unverified states still reject. See [complete saved-input original comparison and boundaries](../docs/JOINT-ZERO-DEPTH.md). This change is not wired into BAM/caller/cohort APIs.

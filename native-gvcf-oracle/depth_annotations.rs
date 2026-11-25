@@ -6,6 +6,11 @@ pub struct Sample<'a> {
     pub ad: [u32; 2],
 }
 
+/// Only called evidence is passed; a missing sample is not replaced with AD.
+#[allow(dead_code)]
+pub fn raw_qd_single(qual: f64, sample: &Sample<'_>) -> Result<f64, &'static str> {
+    raw_qd_samples(qual, std::slice::from_ref(sample))
+}
 pub fn raw_qd(qual: f64, samples: &[Sample<'_>; 2]) -> Result<f64, &'static str> {
     raw_qd_samples(qual, samples)
 }
