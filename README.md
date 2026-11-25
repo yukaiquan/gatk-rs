@@ -1,5 +1,7 @@
 # gatk-rust
 
+Large native TBI indexing: [bounded BGZF input, exact disk-backed source recheck and limits](docs/INDEX-STREAM.md).
+
 Streaming BGZF output: [SelectVariants `.vcf.gz`, large-file evidence and separate indexing](docs/SELECT-STREAM-BGZF.md).
 
 Plain VCF disk streaming: [explicit SelectVariants option, >64 MiB evidence and limits](docs/SELECT-STREAM.md).

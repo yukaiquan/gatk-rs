@@ -14,6 +14,8 @@ The final partial block and EOF are written before flush, file sync, validation 
 
 ## Indexing is separate
 
+**Update:** [bounded input indexing](INDEX-STREAM.md) now removes the old source-size caps. The paragraph below describes the original BGZF milestone and its historical evidence.
+
 No index is automatically generated. Existing native `IndexFeatureFile` can be invoked independently within its own limits. **Its 64 MiB decoded-input limit remains**, so the large acceptance output requires the pinned original indexer or another compatible independent Tabix implementation. This audit runs original GATK `IndexFeatureFile` and original indexed `SelectVariants` reads. It explicitly checks that the native large index request rejects without an index. Do not infer that the end-to-end native workflow now admits outputs of this size.
 
 ## Evidence and reproduction

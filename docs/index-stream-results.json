@@ -1,0 +1,53 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "decoded_large_bytes": 77278621,
+  "records": 250000,
+  "measurements": {
+    "exit": 0,
+    "seconds": 1.540177226997912,
+    "max_rss_kib": 9344,
+    "stderr": ""
+  },
+  "original_index_query_matches": [
+    [
+      "large",
+      "chr1:1-3"
+    ],
+    [
+      "large",
+      "chr1:124999-125002"
+    ],
+    [
+      "large",
+      "chr1:249998-250000"
+    ],
+    [
+      "boundary",
+      "chr2:1-1"
+    ],
+    [
+      "boundary",
+      "chr2:16384-16385"
+    ],
+    [
+      "boundary",
+      "chr1:2-2"
+    ]
+  ],
+  "long_line_bytes": 100000,
+  "full_65536_block": true,
+  "ties_no_final_newline": true,
+  "old_native_tbi_byte_exact": true,
+  "guards": [
+    "unsorted",
+    "truncated",
+    "bad-crc",
+    "embedded-empty",
+    "long-line",
+    "malformed-last"
+  ],
+  "snapshot_write_failure": true,
+  "existing_symlink_arriving_protected": true,
+  "race_one_complete_winner": true,
+  "temporary_cleanup": true
+}

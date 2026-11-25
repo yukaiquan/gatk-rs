@@ -25,6 +25,7 @@ mod validate_variants;
 mod variant_filtration;
 mod variant_properties;
 mod vcf_index;
+mod vcf_index_stream;
 mod vcf_input;
 mod vcf_output;
 mod vcf_workflow;

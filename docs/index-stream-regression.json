@@ -1,0 +1,39 @@
+{
+  "rust": {
+    "passed": 489,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy_warnings_denied": true,
+  "fmt_check": true,
+  "record_budget": [
+    {
+      "records": 1000000,
+      "exit": 0
+    },
+    {
+      "records": 1000001,
+      "exit": 2
+    }
+  ],
+  "old_order": {
+    "latest_binary_complete_vcf": 6,
+    "latest_binary_workflows": 3,
+    "dictionary_budgets": [
+      {
+        "dictionary_contigs": 10000,
+        "exit": 0
+      },
+      {
+        "dictionary_contigs": 10001,
+        "exit": 2
+      }
+    ],
+    "contig_block_limit_rejects": true
+  },
+  "old_subset_combinations": {
+    "complete_comparisons": 72,
+    "guards": 34,
+    "oracle": "frozen original GATK 4.7.0.0 outputs"
+  }
+}

@@ -23,108 +23,19 @@ fn bin(start: u32, end: u32) -> u32 {
     }
     0
 }
-fn bounded_read(path: &Path) -> Result<Vec<u8>, Failure> {
-    let mut bytes = Vec::new();
-    File::open(path)
-        .map_err(|e| Failure::from(e.to_string()))?
-        .take((LIMIT + 1) as u64)
-        .read_to_end(&mut bytes)
-        .map_err(|e| Failure::from(e.to_string()))?;
-    if bytes.len() > LIMIT {
-        return Err(Failure::from(
-            "compressed source exceeds 64 MiB index-building limit",
-        ));
-    }
-    Ok(bytes)
-}
-struct Snapshot {
-    data: Vec<u8>,
-    offsets: Vec<(u64, u64)>,
-}
-fn snapshot(raw: &[u8]) -> Result<Snapshot, Failure> {
-    // The pinned VCF codec cannot reliably index data after an empty member.
-    let (mut at, mut empty_seen) = (0usize, false);
-    while at < raw.len() {
-        if raw.len() - at < 18 {
-            return Err(Failure::malformed("truncated BGZF header"));
-        }
-        let size = usize::from(u16::from_le_bytes([raw[at + 16], raw[at + 17]])) + 1;
-        if size < 28 || size > raw.len() - at {
-            return Err(Failure::malformed("invalid/truncated BGZF block"));
-        }
-        let empty = raw[at + size - 4..at + size] == [0, 0, 0, 0];
-        if empty_seen && !empty {
-            return Err(Failure::from(
-                "embedded empty BGZF members are unsupported for VCF indexing",
-            ));
-        }
-        empty_seen |= empty;
-        at += size;
-    }
-    let mut reader = crate::bam::Bgzf::new(Cursor::new(raw));
-    let (mut data, mut offsets) = (Vec::new(), Vec::new());
-    let (mut line_at, mut line_start, mut last_end) = (0, None, 0);
-    let mut buffer = [0u8; 65536];
-    while reader
-        .prepare_record(u64::MAX)
-        .map_err(|e| Failure::malformed(e.to_string()))?
-    {
-        let begin = reader.virtual_position();
-        let n = reader
-            .read(&mut buffer)
-            .map_err(|e| Failure::malformed(e.to_string()))?;
-        let end = reader.virtual_position();
-        last_end = end;
-        let base = data.len();
-        if base + n > LIMIT {
-            return Err(Failure::from(
-                "decoded VCF exceeds 64 MiB index-building limit",
-            ));
-        }
-        data.extend_from_slice(&buffer[..n]);
-        for (i, &byte) in buffer[..n].iter().enumerate() {
-            if line_start.is_none() {
-                line_start = Some(begin + i as u64);
-            }
-            if byte == b'\n' {
-                let line = &data[line_at..base + i];
-                let line = line.strip_suffix(b"\r").unwrap_or(line);
-                if !line.is_empty() && line[0] != b'#' {
-                    offsets.push((
-                        line_start.expect("line start"),
-                        if i + 1 == n {
-                            end
-                        } else {
-                            begin + i as u64 + 1
-                        },
-                    ));
-                    if offsets.len() > MAX_RECORDS {
-                        return Err(Failure::from("at most one million records can be indexed"));
-                    }
-                }
-                line_at = base + i + 1;
-                line_start = None;
-            }
-        }
-    }
-    let line = &data[line_at..];
-    let line = line.strip_suffix(b"\r").unwrap_or(line);
-    if !line.is_empty() && line[0] != b'#' {
-        offsets.push((line_start.expect("final line start"), last_end));
-        if offsets.len() > MAX_RECORDS {
-            return Err(Failure::from("at most one million records can be indexed"));
-        }
-    }
-    Ok(Snapshot { data, offsets })
-}
-fn build(raw: &[u8]) -> Result<Vec<u8>, Failure> {
-    let Snapshot { data, offsets } = snapshot(raw)?;
-    let mut positions = offsets.into_iter();
+fn build(source: File) -> Result<Vec<u8>, Failure> {
+    let offsets = std::rc::Rc::new(std::cell::Cell::new((0, 0)));
+    let reader = crate::vcf_index_stream::Lines::new(source, offsets.clone());
+    let mut records = 0usize;
     let mut references: Vec<Reference> = Vec::new();
     let mut seen = HashSet::new();
     let (mut last_position, mut linear_total, mut names_bytes) = (0u32, 0usize, 0usize);
-    visit_vcf(Cursor::new(data), None, None, |event| {
+    visit_vcf(reader, None, None, |event| {
         if let VcfEvent::Record(cols) = event {
+            records += 1;
+            if records > MAX_RECORDS {
+                return Err("at most one million records can be indexed".into());
+            }
             let name = cols[0];
             if name.is_empty() || name.len() > 1024 || !name.bytes().all(|b| b.is_ascii_graphic()) {
                 return Err(Failure::from(
@@ -175,9 +86,7 @@ fn build(raw: &[u8]) -> Result<Vec<u8>, Failure> {
                     "TBI supports coordinates only through 2^29; native CSI creation is not implemented",
                 ));
             }
-            let (begin, finish) = positions
-                .next()
-                .ok_or_else(|| Failure::from("record/offset count mismatch"))?;
+            let (begin, finish) = offsets.get();
             if begin >= finish {
                 return Err(Failure::from("invalid record virtual offsets"));
             }
@@ -205,9 +114,6 @@ fn build(raw: &[u8]) -> Result<Vec<u8>, Failure> {
         }
         Ok(())
     })?;
-    if positions.next().is_some() {
-        return Err(Failure::from("unused record virtual offsets"));
-    }
     let mut bytes = b"TBI\x01".to_vec();
     for value in [
         references.len() as u32,
@@ -271,26 +177,29 @@ fn validate_target(input: &Path, output: &Path) -> Result<(), Failure> {
     }
     Ok(())
 }
-fn unchanged_source(input: &Path, raw: &[u8]) -> Result<(), Failure> {
-    let mut check = File::open(input).map_err(|e| Failure::from(e.to_string()))?;
-    let mut offset = 0;
-    let mut block = [0u8; 65536];
+fn unchanged_source(input: &Path, snapshot: &Path) -> Result<(), Failure> {
+    let mut source = File::open(input).map_err(|e| Failure::from(e.to_string()))?;
+    let mut saved = File::open(snapshot).map_err(|e| Failure::from(e.to_string()))?;
+    let mut left = [0; 65536];
+    let mut right = [0; 65536];
     loop {
-        let n = check
-            .read(&mut block)
+        let n = source
+            .read(&mut left)
             .map_err(|e| Failure::from(e.to_string()))?;
         if n == 0 {
-            break;
+            if saved
+                .read(&mut right[..1])
+                .map_err(|e| Failure::from(e.to_string()))?
+                != 0
+            {
+                return Err("source changed while building its index".into());
+            }
+            return Ok(());
         }
-        if offset + n > raw.len() || raw[offset..offset + n] != block[..n] {
-            return Err(Failure::from("source changed while building its index"));
+        if saved.read_exact(&mut right[..n]).is_err() || left[..n] != right[..n] {
+            return Err("source changed while building its index".into());
         }
-        offset += n;
     }
-    if offset != raw.len() {
-        return Err(Failure::from("source changed while building its index"));
-    }
-    Ok(())
 }
 pub fn run(args: &[String]) -> Result<(), Failure> {
     run_impl(args, true)
@@ -337,8 +246,11 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
         PathBuf::from(p)
     });
     validate_target(&input, &output)?;
-    let raw = bounded_read(&input)?;
-    let index = build(&raw)?;
+    if fs::symlink_metadata(&output).is_ok() {
+        return Err("index destination already exists".into());
+    }
+    let snapshot = crate::vcf_index_stream::Snapshot::new(&input, &output)?;
+    let index = build(File::open(&snapshot.path).map_err(|e| Failure::from(e.to_string()))?)?;
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -353,9 +265,9 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
         crate::bgzf_output::write(&mut file, &index).map_err(|e| Failure::from(e.to_string()))?;
         file.sync_all().map_err(|e| Failure::from(e.to_string()))?;
         // Recheck the actual compressed bytes, not only size/mtime, before publishing offsets.
-        unchanged_source(&input, &raw)?;
+        unchanged_source(&input, &snapshot.path)?;
         validate_target(&input, &output)?;
-        fs::rename(&temporary, &output).map_err(|e| Failure::from(e.to_string()))
+        crate::vcf_workflow::publish(&temporary, &output).map_err(|e| Failure::from(e.to_string()))
     })();
     if publish.is_err() {
         let _ = fs::remove_file(&temporary);
@@ -388,11 +300,14 @@ mod tests {
             .unwrap();
         drop(file);
         fs::write(&path, b"original").unwrap();
-        assert!(unchanged_source(&path, b"original").is_ok());
+        let snapshot = path.with_extension("snapshot");
+        fs::write(&snapshot, b"original").unwrap();
+        assert!(unchanged_source(&path, &snapshot).is_ok());
         for bytes in [b"modified".as_slice(), b"orig", b"original plus"] {
             fs::write(&path, bytes).unwrap();
-            assert!(unchanged_source(&path, b"original").is_err());
+            assert!(unchanged_source(&path, &snapshot).is_err());
         }
         fs::remove_file(path).unwrap();
+        fs::remove_file(snapshot).unwrap();
     }
 }

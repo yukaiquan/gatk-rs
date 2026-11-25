@@ -1,0 +1,6 @@
+{
+  "original_index_original_query_exit": 3,
+  "first_error": "CRLF INFO token rejected by original SelectVariants writer",
+  "rust_index_original_query_same_error": true,
+  "not_counted_as_successful_interoperability": true
+}
