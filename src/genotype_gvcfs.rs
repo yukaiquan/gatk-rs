@@ -160,20 +160,7 @@ fn execute(
             _ => return Err("missing, duplicate or ambiguous merged producer".into()),
         }
     };
-    let checked = if let Some(count) = cohort_size {
-        input::validate_cohort(
-            plain_reference.as_deref().ok_or("reference input")?,
-            &merged,
-            producer,
-            count,
-        )?
-    } else if three {
-        input::validate_three(
-            plain_reference.as_deref().ok_or("reference input")?,
-            &merged,
-            producer,
-        )?
-    } else if indexed_reference {
+    if indexed_reference {
         if !matches!(producer, input::Producer::Original | input::Producer::Rust) {
             return Err(
                 "indexed reference requires original or validated native region merged producer"
@@ -187,10 +174,28 @@ fn execute(
         {
             return Err("indexed Rust input requires the region merge profile".into());
         }
-        let mut indexed = crate::core_reference::BoundedReference::open(Path::new(reference))?;
-        let contig = indexed.contig().to_owned();
-        let length = indexed.length();
-        input::validate_indexed(&contig, length, &merged, producer, |pos| indexed.base(pos))?
+        let meta = fs::metadata(reference)?;
+        if !meta.is_file() || meta.len() > 1 << 20 {
+            return Err("indexed reference file budget: 1 MiB".into());
+        }
+        let mut session = gatk_rust::reference_session::Session::open(Path::new(reference))?;
+        let result = input::genotype_session(&mut session, &merged, producer, true)?;
+        session.check_unchanged()?;
+        return publish_result(output, &result);
+    }
+    let checked = if let Some(count) = cohort_size {
+        input::validate_cohort(
+            plain_reference.as_deref().ok_or("reference input")?,
+            &merged,
+            producer,
+            count,
+        )?
+    } else if three {
+        input::validate_three(
+            plain_reference.as_deref().ok_or("reference input")?,
+            &merged,
+            producer,
+        )?
     } else {
         input::validate(
             plain_reference.as_deref().ok_or("reference input")?,
@@ -207,9 +212,12 @@ fn execute(
     } else {
         joint::native_joint(&merged)?
     };
+    publish_result(output, &result)
+}
+fn publish_result(output: &str, result: &str) -> Result<(), Box<dyn std::error::Error>> {
     if output.ends_with(".vcf.gz") {
-        crate::core_gvcf_output::publish(Path::new(output), &result, false)
+        crate::core_gvcf_output::publish(Path::new(output), result, false)
     } else {
-        joint::publish(Path::new(output), &result)
+        joint::publish(Path::new(output), result)
     }
 }

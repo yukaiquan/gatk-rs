@@ -1,0 +1,219 @@
+{
+  "checks": [
+    {
+      "case": "forward",
+      "producer": "original",
+      "source": "original.g.vcf",
+      "sha256": "aff07f62156717c9d26d1daaf0948b54b0f0eb9109801d91529d576e2f808253",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "forward",
+      "producer": "rust",
+      "source": "rust.g.vcf",
+      "sha256": "1007c145e6c2adbba6dd23104ccd32c7e7ba1f520e0f9bce5ea4aeb1afd67a8c",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "forward",
+      "producer": "rust",
+      "source": "reverse.g.vcf",
+      "sha256": "1007c145e6c2adbba6dd23104ccd32c7e7ba1f520e0f9bce5ea4aeb1afd67a8c",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "mixed",
+      "producer": "original",
+      "source": "original.g.vcf",
+      "sha256": "a6660508255f8024dc022dcc96075daea133ecfb2bc1ac56dc4798b369bb8ff6",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "mixed",
+      "producer": "rust",
+      "source": "rust.g.vcf",
+      "sha256": "45a18d4fe6cebfe129b8e4d5d97f4a2874846f5ce620816f1eca845b5a5202c6",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "mixed",
+      "producer": "rust",
+      "source": "reverse.g.vcf",
+      "sha256": "45a18d4fe6cebfe129b8e4d5d97f4a2874846f5ce620816f1eca845b5a5202c6",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "balanced",
+      "producer": "original",
+      "source": "original.g.vcf",
+      "sha256": "4127d4ef5459b80c08030cc83c608bd43d2eed6321eb0f2ab68e4617daac899e",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "balanced",
+      "producer": "rust",
+      "source": "rust.g.vcf",
+      "sha256": "759a06bbbc2002c010de2afbf94784f63269c8206633c9410055f9649dcdb779",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "balanced",
+      "producer": "rust",
+      "source": "reverse.g.vcf",
+      "sha256": "759a06bbbc2002c010de2afbf94784f63269c8206633c9410055f9649dcdb779",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "flipped_all",
+      "producer": "original",
+      "source": "original.g.vcf",
+      "sha256": "f35656027de5e1d3f9db4fda55e7e4cb7cb37207317adcb0174e5d682f6159d8",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "flipped_all",
+      "producer": "rust",
+      "source": "rust.g.vcf",
+      "sha256": "c78f1310e1102a9f2540deff1533e72af62fead9bb5bb6a5e682ed2851803e35",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "flipped_all",
+      "producer": "rust",
+      "source": "reverse.g.vcf",
+      "sha256": "c78f1310e1102a9f2540deff1533e72af62fead9bb5bb6a5e682ed2851803e35",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "flipped_reference",
+      "producer": "original",
+      "source": "original.g.vcf",
+      "sha256": "5f3fcba2dd3c5a16df8012f152bab30cf600df35a5e0242e83dca72cc8ad004d",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "flipped_reference",
+      "producer": "rust",
+      "source": "rust.g.vcf",
+      "sha256": "ac0f787594fe972561bcf42c729de7c222bee55dd70f92fa82a83158dd86bc65",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    },
+    {
+      "case": "flipped_reference",
+      "producer": "rust",
+      "source": "reverse.g.vcf",
+      "sha256": "ac0f787594fe972561bcf42c729de7c222bee55dd70f92fa82a83158dd86bc65",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "session": "requests=3 audited_bytes=921"
+    }
+  ],
+  "guards": [
+    "forward-original.g.vcf-no-overwrite",
+    "forward-rust.g.vcf-unchanged-indexed-rust-contract",
+    "forward-rust.g.vcf-no-overwrite",
+    "forward-reverse.g.vcf-unchanged-indexed-rust-contract",
+    "forward-reverse.g.vcf-no-overwrite",
+    "mixed-original.g.vcf-no-overwrite",
+    "mixed-rust.g.vcf-unchanged-indexed-rust-contract",
+    "mixed-rust.g.vcf-no-overwrite",
+    "mixed-reverse.g.vcf-unchanged-indexed-rust-contract",
+    "mixed-reverse.g.vcf-no-overwrite",
+    "balanced-original.g.vcf-no-overwrite",
+    "balanced-rust.g.vcf-unchanged-indexed-rust-contract",
+    "balanced-rust.g.vcf-no-overwrite",
+    "balanced-reverse.g.vcf-unchanged-indexed-rust-contract",
+    "balanced-reverse.g.vcf-no-overwrite",
+    "flipped_all-original.g.vcf-no-overwrite",
+    "flipped_all-rust.g.vcf-unchanged-indexed-rust-contract",
+    "flipped_all-rust.g.vcf-no-overwrite",
+    "flipped_all-reverse.g.vcf-unchanged-indexed-rust-contract",
+    "flipped_all-reverse.g.vcf-no-overwrite",
+    "flipped_reference-original.g.vcf-no-overwrite",
+    "flipped_reference-rust.g.vcf-unchanged-indexed-rust-contract",
+    "flipped_reference-rust.g.vcf-no-overwrite",
+    "flipped_reference-reverse.g.vcf-unchanged-indexed-rust-contract",
+    "flipped_reference-reverse.g.vcf-no-overwrite",
+    {
+      "case": "late",
+      "error": "Error: \"merged row layout/QUAL/FILTER\""
+    },
+    {
+      "case": "unknown-schema",
+      "error": "Error: \"unexpected/conflicting merged declaration\""
+    },
+    {
+      "case": "bad-ref",
+      "error": "Error: \"reference/contiguous record coordinates\""
+    },
+    {
+      "case": "bad-mq",
+      "error": "Error: \"unsigned decimal required\""
+    },
+    {
+      "case": "bad-ranksum",
+      "error": "Error: \"nonfinite/unverified INFO\""
+    },
+    {
+      "case": "missing-sb",
+      "error": "Error: \"one SNP plus reference FORMAT required\""
+    },
+    "m5",
+    "fai"
+  ],
+  "runtime_PATH": "",
+  "baseline_sha256": "e86efcf440346d098e9650c6d10d1b621e615706557562b1f483c01fc58f95a2",
+  "scope": "native short reference, unchanged source/schema, session reference checks + existing annotation kernel; no long-coordinate producer evidence",
+  "regression": {
+    "rust_test_invocations_passed": 672,
+    "ignored": 6,
+    "native_cli": "16 complete rows, 30 contract/publication checks",
+    "region_cli": "2 complete rows, 17 guards",
+    "annotation_cli": "20 complete rows, plus preserved rejection of non-region Rust indexed profile",
+    "clippy": "all targets -D warnings; isolated adapter driver -D warnings",
+    "format": "passed"
+  }
+}

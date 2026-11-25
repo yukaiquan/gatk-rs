@@ -459,3 +459,48 @@ fn validate_profile(
     }
     Ok(Validated { zero_depth })
 }
+
+/// Session-backed native merged input; annotation evidence stays byte-for-byte intact.
+/// Existing short-reference contracts only, not artificial high-coordinate admission.
+#[allow(dead_code)]
+pub fn genotype_session(
+    session: &mut gatk_rust::reference_session::Session,
+    text: &str,
+    producer: Producer,
+    indexed_region_contract: bool,
+) -> Result<String> {
+    if session.audited_bytes() > 1 << 20 || matches!(producer, Producer::RustPair) {
+        return Err("native session reference/producer budget".into());
+    }
+    session.request(|view| {
+        let contigs = view.contigs();
+        let limit = if indexed_region_contract { 16384 } else { 4096 };
+        if contigs.len() != 1
+            || contigs[0].1 > limit
+            || (!indexed_region_contract && !view.all_acgt())
+        {
+            return Err("native session contig contract".into());
+        }
+        let (name, length) = (contigs[0].0.to_owned(), contigs[0].1);
+        let checked = validate_profile(
+            &name,
+            length,
+            text,
+            producer,
+            |pos| {
+                let base = view.fetch(0, pos, pos)?[0];
+                if !b"ACGT".contains(&base) {
+                    return Err("non-ACGT queried REF unsupported".into());
+                }
+                Ok(base)
+            },
+            indexed_region_contract,
+            2,
+        )?;
+        if checked.zero_depth {
+            super::joint::native_zero_depth_snp(text)
+        } else {
+            super::joint::native_joint(text)
+        }
+    })
+}

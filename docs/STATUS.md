@@ -1,3 +1,7 @@
+# Native annotations through reference sessions — 2026-11-25
+
+The native merged-file parser now connects audited absolute reference access directly to the existing joint/annotation kernel without rewriting merged evidence. Fifteen frozen session whole-row comparisons and 20 CLI comparisons pass, plus existing region/core regressions. [Changes and missing long-coordinate evidence](NATIVE-SESSION-ANNOTATIONS.md), [results](native-session-annotations-results.json). Public input limits remain unchanged; no new example or mode.
+
 # Installed artificial high-coordinate acceptance — 2026-11-25
 
 A separately installable Rust example reuses the existing artificial merge and independent genotype kernels, invokes installed gatkrs for CSI, and publishes one new directory. Empty-PATH installed tests cover both input orders, failure cleanup and same-target concurrency. [Commands and exact scope](ARTIFICIAL-HIGH-ACCEPTANCE.md), [evidence](artificial-high-installed-results.json). No public production-mode expansion.
