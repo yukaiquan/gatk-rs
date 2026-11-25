@@ -1,3 +1,7 @@
+## Coordinate-only resolved window correction
+
+`IntervalSet::resolve` now materializes padding, contig clipping and post-padding union even without exclusions. Fixed GATK 4.7.0.0 integer API comparison improved from 3/10 to 10/10; all 12 targeted coordinate tests pass. No Caller/read/sequence/variant execution or new mode. See [scope, reproduction and source](COORDINATE-WINDOWS.md).
+
 # Installed Rust-pair CSI file handoff
 
 Existing compressed input already supports explicit CSI with rust-pair. Verified saved producer text -> newly published BGZF/CSI -> installed Combine -> newly written/indexed merged BGZF -> independent Genotype. Six compressed and six equivalent plain chains match complete frozen original rows; 48 downstream CSI queries and 28 guards pass. No algorithm/CLI changes or Caller/BAM execution. See [commands and exact boundaries](RUST-PAIR-CSI-HANDOFF.md).

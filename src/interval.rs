@@ -202,11 +202,6 @@ impl IntervalSet {
                 .with_exclusions(self.exclusions.clone(), self.exclusion_padding)
                 .resolve(dictionary);
         }
-        if self.exclusions.is_empty() {
-            return Ok(self.clone());
-        }
-        let excluded = Self::new(self.exclusions.clone()).with_padding(self.exclusion_padding);
-        excluded.validate(dictionary)?;
         let expand = |set: &Self| {
             Self::new(
                 set.originals
@@ -220,6 +215,14 @@ impl IntervalSet {
                     .collect(),
             )
         };
+        // Materialize padding and whole-contig bounds even without exclusions.
+        // Otherwise ranges() and overlaps() describe different coordinate sets.
+        // Re-normalize after expansion: padding may join formerly separate cores.
+        if self.exclusions.is_empty() {
+            return Ok(expand(self));
+        }
+        let excluded = Self::new(self.exclusions.clone()).with_padding(self.exclusion_padding);
+        excluded.validate(dictionary)?;
         let included = if self.originals.is_empty() {
             Self::new(
                 dictionary
@@ -346,6 +349,68 @@ pub fn add_contig(line: &str, dictionary: &mut HashMap<String, i32>) -> Result<(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn resolved_window_geometry_is_materialized_and_idempotent() {
+        let d = HashMap::from([("b".to_owned(), 100), ("a".to_owned(), 50)]);
+        let set = IntervalSet::new(
+            ["b:14-14", "a", "b:10-10"]
+                .iter()
+                .map(|s| Interval::parse(s).unwrap())
+                .collect(),
+        )
+        .with_padding(2)
+        .resolve(&d)
+        .unwrap();
+        assert_eq!(set.ranges("b").collect::<Vec<_>>(), [(8, 16)]);
+        assert_eq!(set.ranges("a").collect::<Vec<_>>(), [(1, 50)]);
+        assert!(!set.overlaps("a", 51, 51));
+        assert!(set.ranges("absent").next().is_none());
+        let again = set.resolve(&d).unwrap();
+        assert_eq!(again.ranges("b").collect::<Vec<_>>(), [(8, 16)]);
+        assert_eq!(again.ranges("a").collect::<Vec<_>>(), [(1, 50)]);
+    }
+    #[test]
+    fn resolved_windows_match_integer_membership() {
+        let d = HashMap::from([("x".to_owned(), 20), ("y".to_owned(), 12)]);
+        for a in 1..=20 {
+            for b in 1..=20 {
+                for pad in [0, 1, 3, 20] {
+                    let s = IntervalSet::new(
+                        [format!("x:{b}-{b}"), format!("x:{a}-{a}"), "y".into()]
+                            .iter()
+                            .map(|s| Interval::parse(s).unwrap())
+                            .collect(),
+                    )
+                    .with_padding(pad)
+                    .resolve(&d)
+                    .unwrap();
+                    let ranges: Vec<_> = s.ranges("x").collect();
+                    assert!(ranges.windows(2).all(|w| w[0].1 + 1 < w[1].0));
+                    for n in 1i32..=21 {
+                        let expected = n <= 20 && ((n - a).abs() <= pad || (n - b).abs() <= pad);
+                        assert_eq!(ranges.iter().any(|&(l, r)| l <= n && n <= r), expected);
+                        assert_eq!(s.overlaps("x", n, n), expected);
+                    }
+                    assert_eq!(s.ranges("y").collect::<Vec<_>>(), [(1, 12)]);
+                }
+            }
+        }
+    }
+    #[test]
+    fn coordinate_limits_retain_strict_refusal() {
+        let d = HashMap::from([("x".to_owned(), i32::MAX)]);
+        let make = |text| IntervalSet::new(vec![Interval::parse(text).unwrap()]);
+        let s = make("x:2147483647-2147483647").resolve(&d).unwrap();
+        assert_eq!(s.ranges("x").collect::<Vec<_>>(), [(i32::MAX, i32::MAX)]);
+        assert!(make("x:1-1").with_padding(1).resolve(&d).is_err());
+        assert!(Interval::parse("x:2147483648-2147483648").is_err());
+        assert!(Interval::parse("x:0-1").is_err());
+        assert!(Interval::parse("x:3-2").is_err());
+        assert!(make("missing").resolve(&d).is_err());
+        let short = HashMap::from([("x".to_owned(), 10)]);
+        // Reject bad cores before padding/clipping could conceal them.
+        assert!(make("x:9-11").with_padding(2).resolve(&short).is_err());
+    }
     #[test]
     fn exclusion_matches_per_base_subtraction() {
         let dictionary = HashMap::from([("1".to_owned(), 30), ("2".to_owned(), 30)]);

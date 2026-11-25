@@ -1,0 +1,168 @@
+{
+  "scope": "integer interval API only, no biological payload",
+  "dictionary": [
+    [
+      "b",
+      100
+    ],
+    [
+      "a",
+      50
+    ]
+  ],
+  "source_sha256": "3cd062a62e01f268fcc2213c53bf4283c971a5198cc60dbf146d0c355dbd8423",
+  "cases": [
+    {
+      "padding": 0,
+      "intervals": [
+        "b:20-30",
+        "b:5-10",
+        "b:11-19",
+        "a:2-3"
+      ],
+      "gatk": [
+        "b:5-30",
+        "a:2-3"
+      ],
+      "rust": [
+        "b:5-30",
+        "a:2-3"
+      ],
+      "match": true
+    },
+    {
+      "padding": 2,
+      "intervals": [
+        "b:10-10",
+        "b:14-14"
+      ],
+      "gatk": [
+        "b:8-16"
+      ],
+      "rust": [
+        "b:10-10",
+        "b:14-14"
+      ],
+      "match": false
+    },
+    {
+      "padding": 10,
+      "intervals": [
+        "b:1-2",
+        "b:98-100"
+      ],
+      "gatk": [
+        "b:1-12",
+        "b:88-100"
+      ],
+      "rust": [
+        "b:1-2",
+        "b:98-100"
+      ],
+      "match": false
+    },
+    {
+      "padding": 0,
+      "intervals": [
+        "b"
+      ],
+      "gatk": [
+        "b:1-100"
+      ],
+      "rust": [
+        "b:1-2147483647"
+      ],
+      "match": false
+    },
+    {
+      "padding": 3,
+      "intervals": [
+        "a",
+        "b:99-100"
+      ],
+      "gatk": [
+        "b:96-100",
+        "a:1-50"
+      ],
+      "rust": [
+        "b:99-100",
+        "a:1-2147483647"
+      ],
+      "match": false
+    },
+    {
+      "padding": 0,
+      "intervals": [
+        "b:1-1",
+        "b:3-3"
+      ],
+      "gatk": [
+        "b:1-1",
+        "b:3-3"
+      ],
+      "rust": [
+        "b:1-1",
+        "b:3-3"
+      ],
+      "match": true
+    },
+    {
+      "padding": 1,
+      "intervals": [
+        "b:1-1",
+        "b:3-3"
+      ],
+      "gatk": [
+        "b:1-4"
+      ],
+      "rust": [
+        "b:1-1",
+        "b:3-3"
+      ],
+      "match": false
+    },
+    {
+      "padding": 1000,
+      "intervals": [
+        "a:4-5"
+      ],
+      "gatk": [
+        "a:1-50"
+      ],
+      "rust": [
+        "a:4-5"
+      ],
+      "match": false
+    },
+    {
+      "padding": 0,
+      "intervals": [
+        "b:100-100"
+      ],
+      "gatk": [
+        "b:100-100"
+      ],
+      "rust": [
+        "b:100-100"
+      ],
+      "match": true
+    },
+    {
+      "padding": 2,
+      "intervals": [
+        "b:10-12",
+        "a:10-12",
+        "b:10-12"
+      ],
+      "gatk": [
+        "b:8-14",
+        "a:8-14"
+      ],
+      "rust": [
+        "b:10-12",
+        "a:10-12"
+      ],
+      "match": false
+    }
+  ]
+}
