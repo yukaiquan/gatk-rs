@@ -52,9 +52,10 @@
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
+    "src/inbreeding_coeff.rs": "5af7c76a5796802eb6cf6dc1238d4b822ac80b15cbe49b91c8ad2af5864adb7d",
     "src/interval.rs": "3cd062a62e01f268fcc2213c53bf4283c971a5198cc60dbf146d0c355dbd8423",
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
-    "src/lib.rs": "c4e665cdf66f3dea0c8416d1bec74b04598a235c475cd9d05068649924a0ca59",
+    "src/lib.rs": "b8439de8b20f1b8f66cebfcaac8b9663e78dc0a9d91c95205af3ec626fff52ed",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
     "src/main.rs": "a0dcbeb6d61e08bb1dfe7bc1ff1f687481456d990dfa55c2c89b0a53837dbb1f",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
@@ -91,7 +92,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "4c95465dfccc1991a5468a3e0487c7b3c53a39be613474887e5879bf74f7cadb",
+  "profiles_sha256": "46d03a644e856f8d30ca276397d825a62e8033098c3c823452b3a7ddafe7148b",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -1194,7 +1195,8 @@
           "Explicit --rust-region-input true: pinned original bcftools single-window plain pair, one SNP, unequal outer coverage only in validated five-row profile; indexed reference <=4096, missing outer columns preserved.",
           "Explicit --rust-three-sample true: three original plain same-interval gVCFs, one shared biallelic SNP, one/two heterozygous contributors with reference-only sample and positive site DP; 12 frozen full-row comparisons across six orders. Merge only; public Genotype remains two-sample.",
           "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged.",
-          "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion."
+          "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion.",
+          "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion."
         ],
         "missing_parameters_or_semantics": [
           "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
@@ -1230,7 +1232,10 @@
           "scripts/core_cohort_cli_audit.py",
           "docs/CORE-COHORT-BGZF.md",
           "docs/core-cohort-bgzf-results.json",
-          "scripts/core_cohort_bgzf_audit.py"
+          "scripts/core_cohort_bgzf_audit.py",
+          "docs/STANDALONE-REGION-INPUT.md",
+          "docs/standalone-region-results.json",
+          "scripts/standalone_region_audit.py"
         ],
         "rust_extensions": [
           "Opt-in experimental admission only; no general compatibility claim.",
@@ -2407,7 +2412,8 @@
           "Indexed-reference accepts the truthful native region merge schema after complete region/evidence validation; two frozen full merge-to-final comparisons.",
           "Explicit --rust-three-sample true directly validates original or native merged plain three-sample, single-biallelic-SNP files before existing three-sample inference; 24 frozen complete-row comparisons and 67 guards. No single-sample reads or remerge.",
           "Explicit --rust-cohort-size 4 or 5: bounded plain single-biallelic-SNP original cohort axis, one/two same-ALT contributors. Independent Combine and merged-file Genotype; 16 full merge and 32 full final-row matches, 88 guards. Other modes unchanged.",
-          "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion."
+          "Four/five cohort modes reuse bounded BGZF/TBI and explicit CSI-only inputs plus optional native BGZF output with separate indexing. 16 full merge/32 full final comparisons, 500 explicit-path HTSlib queries, 84 transport/publication guards; no sample/site/reference expansion.",
+          "Existing region opt-in accepts actual standalone bcftools 1.21/HTSlib 1.21 view metadata with bounded --threads and measured getopt ordering; 10 complete merge comparisons, 20 final input-path comparisons, 45 guards/old-path checks. No sample/site expansion."
         ],
         "missing_parameters_or_semantics": [
           "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2447,7 +2453,10 @@
           "scripts/core_cohort_cli_audit.py",
           "docs/CORE-COHORT-BGZF.md",
           "docs/core-cohort-bgzf-results.json",
-          "scripts/core_cohort_bgzf_audit.py"
+          "scripts/core_cohort_bgzf_audit.py",
+          "docs/STANDALONE-REGION-INPUT.md",
+          "docs/standalone-region-results.json",
+          "scripts/standalone_region_audit.py"
         ],
         "rust_extensions": [
           "Explicit experimental command contract; not general upstream replacement.",

@@ -76,3 +76,5 @@ No BioTools or other repository changes; no paired/multi-site caller path or
 long-reference Combine admission. No dependency/license changes. Existing
 source attribution remains intact. Earlier audit reports describe historical
 rejections; this opt-in closes only the exact profile above.
+
+[Standalone bcftools follow-up](STANDALONE-REGION-INPUT.md) verifies real 1.21 `view --threads N -r REGION -Ov INPUT -o OUTPUT` input metadata and both original/Rust merged consumption. The biological region contract above is unchanged.

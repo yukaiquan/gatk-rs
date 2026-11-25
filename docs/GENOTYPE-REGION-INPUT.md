@@ -22,9 +22,12 @@ explicit zero depth in this new profile is refused. Existing zero-depth profiles
 and their tests are unchanged.
 
 Extra metadata is accepted only as a complete set: exact standard PASS declaration,
-`##bcftools_viewVersion=1.21 (pysam)+htslib-1.21`, and one `view -r CONTIG:START-END
--Ov -o PATH.gvcf PATH.g.vcf.gz; Date=...` command declaration. Paths cannot contain
-whitespace in this subset. Date has the observed 24-byte ASCII non-control shape;
+`##bcftools_viewVersion=1.21 (pysam)+htslib-1.21` or the measured standalone
+`##bcftools_viewVersion=1.21+htslib-1.21`, and one `view [--threads N] -r
+CONTIG:START-END -Ov -o PATH.gvcf PATH.g.vcf.gz; Date=...` declaration. Optional N
+is decimal 0..64. Paths use only ASCII alphanumerics and `/_.-`, and cannot start
+with `-`; whitespace, quoting and shell/URL metacharacters are refused. See
+[standalone acceptance](STANDALONE-REGION-INPUT.md) for actual argv and evidence. Date has the observed 24-byte ASCII non-control shape;
 it is not authenticated. The command is parsed as metadata, never executed. Other
 versions, commands, extra declarations, duplicate/incomplete metadata or multiple
 regions are refused. Existing GATK provenance/schema validation remains mandatory.

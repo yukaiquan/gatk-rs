@@ -197,8 +197,11 @@ fn validate_profile(
             region_metadata |= 1;
         } else if allow_region
             && matches!(producer, Producer::Original | Producer::Rust)
-            && **line == *"##bcftools_viewVersion=1.21 (pysam)+htslib-1.21"
+            && schema::region_metadata::version(line)
         {
+            if region_metadata & 2 != 0 {
+                return Err("duplicate region version".into());
+            }
             region_metadata |= 2;
         } else if allow_region
             && matches!(producer, Producer::Original | Producer::Rust)

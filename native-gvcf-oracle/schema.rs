@@ -167,7 +167,10 @@ fn validate_profile<'a>(
             command = true;
         } else if region && line == "##FILTER=<ID=PASS,Description=\"All filters passed\">" {
             region_bits |= 1;
-        } else if region && line == "##bcftools_viewVersion=1.21 (pysam)+htslib-1.21" {
+        } else if region && region_metadata::version(line) {
+            if region_bits & 2 != 0 {
+                return Err("duplicate region version".into());
+            }
             region_bits |= 2;
         } else if region && line.starts_with("##bcftools_viewCommand=") {
             if region_bits & 4 != 0 {

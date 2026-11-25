@@ -1,0 +1,525 @@
+{
+  "bcftools_version": "bcftools 1.21\nUsing htslib 1.21\nCopyright (C) 2024 Genome Research Ltd.\nLicense Expat: The MIT/Expat license\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n",
+  "bcftools_binary_sha256": "1632f7681ba0569bb0042515103d9e443df909e8d13df143cb5c75b757a1da3f",
+  "build_source": {
+    "url": "https://github.com/samtools/bcftools/releases/download/1.21/bcftools-1.21.tar.bz2",
+    "sha256": "528a4cc1d3555368db75a700b22a3c95da893fd1827f6d304716dfd45ea4e282"
+  },
+  "input_hashes": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/nonref-likelihoods/balanced24/ref.fa": "4d7d6579323220979917868d6bdb9ff2fb659360a747c75595a23e8f95da7397",
+    "/workspace/scratch/d19527c3d183/gatk-rust/upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz": "408b05a6b2d867920c6e8adb74739e4fa64959dc6e5f229412f522b836eb12f9",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz": "0f5b2bdaeec1e54430b24aa7735c2b30b02ba06d8fec0ae885ed7c470c7db093",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/isolated-snp-gvcf-v1/balanced24/original.g.vcf": "e593447ad46ffbba75bdf34b23fb30589bb94ef740da9c16375e1068d4040957",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/reference-only-bam/depth3q30/GVCF.vcf": "348068a588f99033bc9def89c276a368fa3672b31605a556137d192d91e874e7"
+  },
+  "extractions": [
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "0",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/sample0.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 0 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/sample0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:30:28 2026"
+      ],
+      "rows": [
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0;DP=24;ExcessHet=0;MLEAC=1,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074"
+      ],
+      "sha256": "fd8a4dea041908dc16e6209257f7e3693ade7b18379bcda28364181006cc613a"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "0",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/sample1.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 0 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/sample1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:30:28 2026"
+      ],
+      "rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104"
+      ],
+      "sha256": "fd888297a442a8a7d6572b8b0cadc36653beabce137251b64e32561b6a032102"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "1",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "tests/work/core-region-input-v3/source0.g.vcf.gz",
+        "-o",
+        "tests/work/standalone-region-verified/threads1/sample0.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 1 -r chr1:450-550 -Ov -o tests/work/standalone-region-verified/threads1/sample0.gvcf tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:30:37 2026"
+      ],
+      "rows": [
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0;DP=24;ExcessHet=0;MLEAC=1,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074"
+      ],
+      "sha256": "665d42330bcb554de5a13ce24a07ecf9d687489b0062f1c6490e365f5fd3d9ce"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "1",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "tests/work/core-region-input-v3/source1.g.vcf.gz",
+        "-o",
+        "tests/work/standalone-region-verified/threads1/sample1.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 1 -r chr1:450-550 -Ov -o tests/work/standalone-region-verified/threads1/sample1.gvcf tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:30:37 2026"
+      ],
+      "rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104"
+      ],
+      "sha256": "fbe73e69cf81a01ae05e66909e5949e855f099dfaf376b8c9e0a34cc2be70902"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "2",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/sample0.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 2 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/sample0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:30:45 2026"
+      ],
+      "rows": [
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0;DP=24;ExcessHet=0;MLEAC=1,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074"
+      ],
+      "sha256": "d6b4b13480f65b50f425616257eafec039256fc268ec160cb6c24c5afde09b9c"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "2",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/sample1.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 2 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/sample1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:30:45 2026"
+      ],
+      "rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104"
+      ],
+      "sha256": "05d3980f9bb95d6506e2457b609a23be6206a3fd4214ce054f59f6bb12df03f6"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "4",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/sample0.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 4 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/sample0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:30:54 2026"
+      ],
+      "rows": [
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0;DP=24;ExcessHet=0;MLEAC=1,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074"
+      ],
+      "sha256": "38ba9582cb18d5ceb9a519a8b6d8a7c0cb988bc115ea6dc38f1748a172d415ef"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "4",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/sample1.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 4 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/sample1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:30:54 2026"
+      ],
+      "rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104"
+      ],
+      "sha256": "e4c83e5b87b8242d557c87ab409613d837c918a23271065e536b3f003ed9b3eb"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "64",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/sample0.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 64 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/sample0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:31:02 2026"
+      ],
+      "rows": [
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0;DP=24;ExcessHet=0;MLEAC=1,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074"
+      ],
+      "sha256": "f24032ddf90ab16b32ec2d1390a4d182ab133516bda4660ca53241d07a048258"
+    },
+    {
+      "argv": [
+        "/workspace/scratch/d19527c3d183/gatk-rust/upstream/bcftools-1.21/bcftools",
+        "view",
+        "--threads",
+        "64",
+        "-r",
+        "chr1:450-550",
+        "-Ov",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz",
+        "-o",
+        "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/sample1.gvcf"
+      ],
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 64 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/sample1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:31:02 2026"
+      ],
+      "rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,104"
+      ],
+      "sha256": "7e7667af42973e8b4e71491f7a722169a7b40b4321d9a3dbaa9b6f42c711c231"
+    }
+  ],
+  "checks": [
+    {
+      "threads": 0,
+      "order": "SR",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 0 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/sample0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:30:28 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 0,
+      "order": "RS",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 0 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/sample1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:30:28 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 1,
+      "order": "SR",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 1 -r chr1:450-550 -Ov -o tests/work/standalone-region-verified/threads1/sample0.gvcf tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:30:37 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 1,
+      "order": "RS",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 1 -r chr1:450-550 -Ov -o tests/work/standalone-region-verified/threads1/sample1.gvcf tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:30:37 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 2,
+      "order": "SR",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 2 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/sample0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:30:45 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 2,
+      "order": "RS",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 2 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/sample1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:30:45 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 4,
+      "order": "SR",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 4 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/sample0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:30:54 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 4,
+      "order": "RS",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 4 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/sample1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:30:54 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 64,
+      "order": "SR",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 64 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/sample0.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:31:02 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    },
+    {
+      "threads": 64,
+      "order": "RS",
+      "merged_rows": [
+        "chr1\t301\t.\tA\t<NON_REF>\t.\t.\tEND=380\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.",
+        "chr1\t381\t.\tT\t<NON_REF>\t.\t.\tEND=499\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t500\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=27;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=0.033\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:.:3:9:3:0,9,104,9,104,104\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0",
+        "chr1\t501\t.\tA\t<NON_REF>\t.\t.\tEND=620\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./.:24:72:24:0,72,1074",
+        "chr1\t621\t.\tC\t<NON_REF>\t.\t.\tEND=740\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,104\t./."
+      ],
+      "final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ],
+      "original_merged_headers": [
+        "##bcftools_viewCommand=view --threads 64 -r chr1:450-550 -Ov -o /workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/sample1.gvcf /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source1.g.vcf.gz; Date=Wed Nov 25 15:31:02 2026",
+        "##bcftools_viewVersion=1.21+htslib-1.21"
+      ]
+    }
+  ],
+  "guards": [
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/SR.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/SR.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/RS.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads0/RS.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads1/SR.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads1/SR.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads1/RS.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads1/RS.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/SR.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/SR.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/RS.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads2/RS.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/SR.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/SR.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/RS.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads4/RS.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/SR.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/SR.rust.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/RS.rust.g.vcf",
+    "overwrite-/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/threads64/RS.rust.vcf",
+    {
+      "case": "version",
+      "error": "ERROR: unexpected or conflicting producer declaration: ##bcftools_viewVersion=1.22+htslib-1.21"
+    },
+    {
+      "case": "threads-negative",
+      "error": "ERROR: region thread count outside 0..64"
+    },
+    {
+      "case": "threads-text",
+      "error": "ERROR: region thread count outside 0..64"
+    },
+    {
+      "case": "threads-over",
+      "error": "ERROR: region thread count outside 0..64"
+    },
+    {
+      "case": "unknown-option",
+      "error": "ERROR: unsupported region extraction command"
+    },
+    {
+      "case": "duplicate-option",
+      "error": "ERROR: unsupported region extraction command"
+    },
+    {
+      "case": "late-record",
+      "error": "ERROR: experimental contributor count or heterozygous genotype contract"
+    },
+    {
+      "case": "duplicate-version",
+      "error": "ERROR: duplicate region version"
+    },
+    {
+      "case": "path-metachar",
+      "error": "ERROR: ambiguous or unsupported region path"
+    },
+    {
+      "case": "real-space-path",
+      "headers": [
+        "##bcftools_viewVersion=1.21+htslib-1.21",
+        "##bcftools_viewCommand=view --threads 2 -r chr1:450-550 -Ov -o '/workspace/scratch/d19527c3d183/gatk-rust/tests/work/standalone-region-verified/with space.gvcf' /workspace/scratch/d19527c3d183/gatk-rust/tests/work/core-region-input-v3/source0.g.vcf.gz; Date=Wed Nov 25 15:31:10 2026"
+      ],
+      "error": "ERROR: unsupported region extraction command"
+    },
+    {
+      "case": "genotype-unknown-version",
+      "error": "ERROR: unexpected/conflicting merged declaration"
+    },
+    {
+      "case": "genotype-unknown-argv",
+      "error": "ERROR: unsupported region extraction command"
+    },
+    {
+      "case": "genotype-duplicate-version",
+      "error": "ERROR: duplicate region version"
+    },
+    {
+      "case": "genotype-late",
+      "error": "ERROR: region profile requires five merged records"
+    },
+    "empty-region",
+    "merge-race",
+    "merge.tbi",
+    "merge.csi",
+    "merge.idx",
+    "genotype-race",
+    "genotype.tbi",
+    "genotype.csi",
+    "genotype.idx",
+    "old-pysam-SR",
+    "old-pysam-RS"
+  ],
+  "baseline_rejection": false,
+  "new_BAM_or_caller": false
+}

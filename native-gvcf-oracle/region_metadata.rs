@@ -1,4 +1,20 @@
 // Pinned standard single-window view metadata; command text is never executed.
+pub fn version(line: &str) -> bool {
+    matches!(
+        line,
+        "##bcftools_viewVersion=1.21 (pysam)+htslib-1.21"
+            | "##bcftools_viewVersion=1.21+htslib-1.21"
+    )
+}
+
+fn plain_path(value: &str, suffix: &str) -> bool {
+    !value.starts_with('-')
+        && value.ends_with(suffix)
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"/_-.".contains(&b))
+}
+
 pub fn command(
     line: &str,
     contig: &str,
@@ -12,21 +28,55 @@ pub fn command(
         return Err("region date shape".into());
     }
     let args: Vec<_> = command.split_whitespace().collect();
-    if args.len() != 7
-        || args[0] != "view"
-        || args[1] != "-r"
-        || args[3] != "-Ov"
-        || args[4] != "-o"
-        || !args[5].ends_with(".gvcf")
-        || !args[6].ends_with(".g.vcf.gz")
-    {
+    let tail = match args.as_slice() {
+        ["view", "--threads", threads, tail @ ..] => {
+            if threads.is_empty()
+                || !threads.bytes().all(|b| b.is_ascii_digit())
+                || threads.parse::<u32>().ok().filter(|n| *n <= 64).is_none()
+            {
+                return Err("region thread count outside 0..64".into());
+            }
+            tail
+        }
+        ["view", tail @ ..] => tail,
+        _ => return Err("unsupported region extraction command".into()),
+    };
+    let ["-r", region, "-Ov", "-o", output, input] = tail else {
         return Err("unsupported region extraction command".into());
+    };
+    if !plain_path(output, ".gvcf") || !plain_path(input, ".g.vcf.gz") {
+        return Err("ambiguous or unsupported region path".into());
     }
-    let (name, span) = args[2].split_once(':').ok_or("region contig")?;
+    let (name, span) = region.split_once(':').ok_or("region contig")?;
     let (start, end) = span.split_once('-').ok_or("single region required")?;
     let (start, end) = (start.parse::<u64>()?, end.parse::<u64>()?);
     if name != contig || start == 0 || start > end || end > length {
         return Err("region bounds".into());
     }
     Ok((start, end))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn measured_getopt_order_and_strict_tokens() {
+        let end = "; Date=Wed Nov 25 15:27:48 2026";
+        for n in [0, 1, 2, 4, 64] {
+            let text = format!(
+                "##bcftools_viewCommand=view --threads {n} -r chr1:450-550 -Ov -o out.gvcf input.g.vcf.gz{end}"
+            );
+            assert_eq!(command(&text, "chr1", 1000).unwrap(), (450, 550));
+        }
+        for argv in [
+            "view --threads 65 -r chr1:450-550 -Ov -o out.gvcf input.g.vcf.gz",
+            "view --threads -1 -r chr1:450-550 -Ov -o out.gvcf input.g.vcf.gz",
+            "view --threads 2 -r chr1:450-550 -Ov input.g.vcf.gz -o out.gvcf",
+            "view --threads 2 -r chr1:450-550 -Ov -o out;bad.gvcf input.g.vcf.gz",
+            "view --threads 2 -r chr1:450-550 -Ov -o out.gvcf https://host/input.g.vcf.gz",
+        ] {
+            assert!(command(&format!("##bcftools_viewCommand={argv}{end}"), "chr1", 1000).is_err());
+        }
+        assert!(!version("##bcftools_viewVersion=1.22+htslib-1.21"));
+    }
 }
