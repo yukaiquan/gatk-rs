@@ -1,0 +1,368 @@
+{
+  "checks": [
+    {
+      "order": "AB",
+      "merged_rows": [
+        "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+        "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+        "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+        "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+        "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+        "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+        "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+        "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+        "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+        "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+        "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+        "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+        "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+        "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+        "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+        "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+        "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+        "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+        "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+        "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+        "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+        "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+        "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+        "chr1\t451\t.\tTC\tT,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=-6.370e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:414,0,413,450,449,899:12,0,12,0\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+        "chr1\t452\t.\tC\t*,<NON_REF>\t.\t.\tDP=48\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:414,0,413,450,449,899:12,0,12,0\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+        "chr1\t453\t.\tA\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+        "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+        "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+        "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+        "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+        "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+        "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+        "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+        "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+        "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+        "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+        "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+        "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+        "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+        "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+        "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=610\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+      ],
+      "final_rows": [
+        "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "merged_sha256": "1895e6d6704271a077935bc512f86636cddae0cd537ca42b48a26bc3a372b2f0"
+    },
+    {
+      "order": "BA",
+      "merged_rows": [
+        "chr1\t300\t.\tG\t<NON_REF>\t.\t.\tEND=310\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+        "chr1\t311\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:2:6:2:0,6,90\t./.:0:0:0:0,0,0",
+        "chr1\t312\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:4:12:4:0,12,179\t./.:0:0:0:0,0,0",
+        "chr1\t313\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:0:0:0:0,0,0",
+        "chr1\t314\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:8:24:8:0,24,358\t./.:0:0:0:0,0,0",
+        "chr1\t315\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:10:30:10:0,30,448\t./.:0:0:0:0,0,0",
+        "chr1\t316\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:0:0:0:0,0,0",
+        "chr1\t317\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:14:42:14:0,42,627\t./.:0:0:0:0,0,0",
+        "chr1\t318\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:16:48:16:0,48,716\t./.:0:0:0:0,0,0",
+        "chr1\t319\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:0:0:0:0,0,0",
+        "chr1\t320\t.\tT\t<NON_REF>\t.\t.\tEND=321\tGT:DP:GQ:MIN_DP:PL\t./.:21:60:20:0,60,895\t./.:0:0:0:0,0,0",
+        "chr1\t322\t.\tA\t<NON_REF>\t.\t.\tEND=360\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:0:0:0:0,0,0",
+        "chr1\t361\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:2:6:2:0,6,90",
+        "chr1\t362\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:4:12:4:0,12,179",
+        "chr1\t363\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:6:18:6:0,18,269",
+        "chr1\t364\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:8:24:8:0,24,358",
+        "chr1\t365\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:10:30:10:0,30,448",
+        "chr1\t366\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:12:36:12:0,36,537",
+        "chr1\t367\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:14:42:14:0,42,627",
+        "chr1\t368\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:16:48:16:0,48,716",
+        "chr1\t369\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:18:54:18:0,54,806",
+        "chr1\t370\t.\tA\t<NON_REF>\t.\t.\tEND=371\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:21:60:20:0,60,895",
+        "chr1\t372\t.\tG\t<NON_REF>\t.\t.\tEND=450\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+        "chr1\t451\t.\tTC\tT,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=38400,24;ReadPosRankSum=-6.370e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:414,0,413,450,449,899:12,0,12,0\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+        "chr1\t452\t.\tC\t*,<NON_REF>\t.\t.\tDP=48\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:414,0,413,450,449,899:12,0,12,0\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+        "chr1\t453\t.\tA\t<NON_REF>\t.\t.\tEND=485\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+        "chr1\t486\t.\tC\t<NON_REF>\t.\t.\tEND=487\tGT:DP:GQ:MIN_DP:PL\t./.:24:60:24:0,60,900\t./.:24:72:24:0,72,1074",
+        "chr1\t488\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:72:24:0,72,1074",
+        "chr1\t489\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:48:24:0,48,720\t./.:24:72:24:0,72,1074",
+        "chr1\t490\t.\tG\t<NON_REF>\t.\t.\tEND=491\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:72:24:0,72,1074",
+        "chr1\t492\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:30:24:0,30,450\t./.:24:72:24:0,72,1074",
+        "chr1\t493\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:72:24:0,72,1074",
+        "chr1\t494\t.\tT\t<NON_REF>\t.\t.\tEND=496\tGT:DP:GQ:MIN_DP:PL\t./.:24:6:22:0,6,90\t./.:24:72:24:0,72,1074",
+        "chr1\t497\t.\tG\t<NON_REF>\t.\t.\tEND=533\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:72:24:0,72,1074",
+        "chr1\t534\t.\tA\t<NON_REF>\t.\t.\tEND=536\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:66:24:0,66,990",
+        "chr1\t537\t.\tA\t<NON_REF>\t.\t.\tEND=539\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:48:24:0,48,720",
+        "chr1\t540\t.\tT\t<NON_REF>\t.\t.\tEND=541\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:30:24:0,30,450",
+        "chr1\t542\t.\tC\t<NON_REF>\t.\t.\tEND=543\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:24:24:0,24,360",
+        "chr1\t544\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:18:24:0,18,270",
+        "chr1\t545\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:24:12:24:0,12,180",
+        "chr1\t546\t.\tG\t<NON_REF>\t.\t.\tEND=610\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+      ],
+      "final_rows": [
+        "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+      ],
+      "merged_sha256": "1895e6d6704271a077935bc512f86636cddae0cd537ca42b48a26bc3a372b2f0"
+    }
+  ],
+  "guards": [
+    "existing-AB",
+    "existing-BA",
+    {
+      "case": "region",
+      "error": "ERROR: single indel profile requires exactly two original plain gVCFs and plain merged output; no other profile or index option"
+    },
+    {
+      "case": "cohort",
+      "error": "ERROR: EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: two original plain gVCFs, one heterozygous contributor, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and rust-pair bundles remain unsupported. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md."
+    },
+    {
+      "case": "three",
+      "error": "ERROR: EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: two original plain gVCFs, one heterozygous contributor, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and rust-pair bundles remain unsupported. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md."
+    },
+    {
+      "case": "CSI-input",
+      "error": "ERROR: single indel profile requires exactly two original plain gVCFs and plain merged output; no other profile or index option"
+    },
+    {
+      "case": "rust-pair",
+      "error": "ERROR: single indel profile requires exactly two original plain gVCFs and plain merged output; no other profile or index option"
+    },
+    {
+      "case": "bundle",
+      "error": "ERROR: EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: two original plain gVCFs, one heterozygous contributor, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and rust-pair bundles remain unsupported. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md."
+    },
+    {
+      "case": "duplicate",
+      "error": "ERROR: duplicate, excess or unsupported option value"
+    },
+    {
+      "case": "unknown",
+      "error": "ERROR: unsupported CombineGVCFs argument: --unknown"
+    },
+    {
+      "case": "missing---rust-single-deletion",
+      "error": "ERROR: reference mismatch"
+    },
+    {
+      "case": "missing---rust-experimental",
+      "error": "ERROR: EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: two original plain gVCFs, one heterozygous contributor, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and rust-pair bundles remain unsupported. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md."
+    },
+    {
+      "case": "compressed-output",
+      "error": "ERROR: single indel profile requires exactly two original plain gVCFs and plain merged output; no other profile or index option"
+    },
+    {
+      "case": "compressed-input",
+      "error": "ERROR: single indel profile requires exactly two original plain gVCFs and plain merged output; no other profile or index option"
+    },
+    {
+      "case": "extra-source",
+      "error": "ERROR: EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: two original plain gVCFs, one heterozygous contributor, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and rust-pair bundles remain unsupported. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md."
+    },
+    {
+      "case": "two-bases",
+      "error": "ERROR: reference mismatch"
+    },
+    {
+      "case": "missing-sb",
+      "error": "ERROR: native SNP FORMAT must include exactly GT/AD/DP/GQ/PL/SB"
+    },
+    {
+      "case": "unknown",
+      "error": "ERROR: unsupported native annotation set"
+    },
+    {
+      "case": "late-corruption",
+      "error": "ERROR: experimental contributor count or heterozygous genotype contract"
+    },
+    {
+      "case": "unknown-source",
+      "error": "ERROR: unexpected or conflicting producer declaration: ##source=unknown"
+    },
+    {
+      "case": "write-failure",
+      "error": "ERROR: File too large (os error 27)"
+    },
+    {
+      "case": "sidecar.idx",
+      "error": "ERROR: existing output or index sidecar"
+    },
+    {
+      "case": "sidecar.tbi",
+      "error": "ERROR: existing output or index sidecar"
+    },
+    {
+      "case": "sidecar.csi",
+      "error": "ERROR: existing output or index sidecar"
+    },
+    "one-race-winner",
+    {
+      "case": "insertion-merge-refuses-deletion",
+      "error": "ERROR: reference mismatch"
+    },
+    {
+      "case": "mutually-exclusive",
+      "error": "ERROR: insertion and deletion profiles are mutually exclusive"
+    },
+    "independent-original-AB",
+    {
+      "case": "genotype-default-AB",
+      "error": "ERROR: reference/contiguous record coordinates"
+    },
+    {
+      "case": "genotype-insertion-AB",
+      "error": "ERROR: reference/contiguous record coordinates"
+    },
+    "independent-original-BA",
+    {
+      "case": "genotype-default-BA",
+      "error": "ERROR: reference/contiguous record coordinates"
+    },
+    {
+      "case": "genotype-insertion-BA",
+      "error": "ERROR: reference/contiguous record coordinates"
+    },
+    {
+      "case": "genotype-second-REF-base",
+      "error": "ERROR: complete REF span mismatch"
+    },
+    {
+      "case": "genotype-missing-star",
+      "error": "ERROR: reference/contiguous record coordinates"
+    },
+    {
+      "case": "genotype-star-REF",
+      "error": "ERROR: complete REF span mismatch"
+    },
+    {
+      "case": "genotype-star-position",
+      "error": "ERROR: reference/contiguous record coordinates"
+    },
+    {
+      "case": "genotype-star-AD",
+      "error": "ERROR: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "genotype-star-PL",
+      "error": "ERROR: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "genotype-star-SB",
+      "error": "ERROR: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "genotype-star-DP",
+      "error": "ERROR: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "genotype-star-INFO",
+      "error": "ERROR: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "genotype-following-gap",
+      "error": "ERROR: reference/contiguous record coordinates"
+    },
+    {
+      "case": "genotype-anchor-PL",
+      "error": "ERROR: invalid cardinality"
+    },
+    {
+      "case": "genotype-anchor-SB",
+      "error": "ERROR: inconsistent AD/DP/SB"
+    },
+    {
+      "case": "genotype-late-malformed",
+      "error": "ERROR: merged row layout/QUAL/FILTER"
+    },
+    {
+      "case": "genotype-truncated",
+      "error": "ERROR: reference-block cardinality"
+    },
+    {
+      "case": "genotype-write-failure",
+      "error": "ERROR: File too large (os error 27)"
+    },
+    {
+      "case": "genotype-conflict-insertion",
+      "error": "ERROR: insertion and deletion profiles are mutually exclusive"
+    },
+    {
+      "case": "genotype-conflict-cohort",
+      "error": "ERROR: single indel profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile"
+    },
+    {
+      "case": "genotype-conflict-region-reference",
+      "error": "ERROR: single indel profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile"
+    },
+    {
+      "case": "genotype-conflict-input-CSI",
+      "error": "ERROR: single indel profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile"
+    },
+    {
+      "case": "genotype-conflict-three",
+      "error": "ERROR: single indel profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile"
+    },
+    {
+      "case": "genotype-conflict-rust-pair",
+      "error": "ERROR: single indel profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile"
+    },
+    "old-SNP-unchanged"
+  ],
+  "queries": [
+    {
+      "order": "AB",
+      "start": 0,
+      "end": 1600,
+      "count": 1
+    },
+    {
+      "order": "AB",
+      "start": 450,
+      "end": 451,
+      "count": 1
+    },
+    {
+      "order": "AB",
+      "start": 451,
+      "end": 452,
+      "count": 1
+    },
+    {
+      "order": "AB",
+      "start": 900,
+      "end": 1000,
+      "count": 0
+    },
+    {
+      "order": "BA",
+      "start": 0,
+      "end": 1600,
+      "count": 1
+    },
+    {
+      "order": "BA",
+      "start": 450,
+      "end": 451,
+      "count": 1
+    },
+    {
+      "order": "BA",
+      "start": 451,
+      "end": 452,
+      "count": 1
+    },
+    {
+      "order": "BA",
+      "start": 900,
+      "end": 1000,
+      "count": 0
+    }
+  ],
+  "input_hashes": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/A.g.vcf": "df17dbb701bd806a19a10cceb65d228abcc1fa85c05722883091977f7be0aa84",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/B.g.vcf": "e46ef7f2a922f12107fcb31ca995f4f0420d2d67a5a613b1aae7ebabf3a539e6",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/original.g.vcf": "80feb198ea75687371eb0f72f49ce6406ceb1769e7ca99122b52f294910fbc82",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/original.vcf": "797a1eea7068c5681cb3a237d04fd2d999010afcd24dd3af513393f2e2d3c922"
+  },
+  "binary_sha256": "ab7fbcfa2308f3f64364ecdc822c2899badbc6456b05ae9c3e6828618814a3e0",
+  "runtime_path": "",
+  "scope": "one frozen deletion fixture; two independent installed process chains, two input orders"
+}

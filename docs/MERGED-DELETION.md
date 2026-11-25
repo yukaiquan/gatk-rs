@@ -41,3 +41,5 @@ python3 scripts/merged_deletion_audit.py --out tests/work/new-independent-deleti
 ```
 
 Retained approved artifacts are required; no regeneration fallback. Existing licenses and attribution remain unchanged. The earlier broader internal merge's diagnostic evidence is not used to silently admit changing interior blocks here. Additional evidence and explicit review are needed before considering a public deletion mode.
+
+Later explicit public integration: [CORE-DELETION.md](CORE-DELETION.md). The internal milestone above did not itself open the CLI; default SNP and insertion modes still reject deletion.

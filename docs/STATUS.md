@@ -1,3 +1,7 @@
+# Installed explicit deletion Combine → Genotype — 2026-11-25
+
+Separate `--rust-single-deletion true` options reuse the verified native merge, complete independent reader and model. Two installed orders of one frozen fixture match all 41 merged records and the final row; eight CSI queries and 55 guards/checks pass. Whole REF and interior-star evidence stay strict; old SNP/insertion modes remain unchanged. [Commands and bounds](CORE-DELETION.md), [evidence](core-deletion-cli-results.json).
+
 # Independent merged-file deletion reader — 2026-11-25
 
 The internal reader now validates the complete two-base REF and the canonical interior star before existing deletion inference. Five full-row comparisons from one frozen fixture and 25 guards pass; default/public insertion modes still refuse deletion. No BAM, Caller, Java or new variant generation. [Representation and limits](MERGED-DELETION.md), [evidence](merged-deletion-results.json).
