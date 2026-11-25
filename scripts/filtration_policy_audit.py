@@ -3,7 +3,7 @@
 import argparse,concurrent.futures,gzip,hashlib,itertools,json,pathlib,subprocess
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',required=True,type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
-E=R/'target/debug/gatk-rust';jar=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';digest=hashlib.sha256(jar.read_bytes()).hexdigest();assert digest==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];J=['java','-XX:-UsePerfData','-Xmx256m','-jar',str(jar)]
+E=R/'target/debug/gatkrs';jar=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';digest=hashlib.sha256(jar.read_bytes()).hexdigest();assert digest==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];J=['java','-XX:-UsePerfData','-Xmx256m','-jar',str(jar)]
 flags=['-OVI','false','--add-output-vcf-command-line','false'];filters=['--filter-expression','QD < 2.0','--filter-name','lowQD','--filter-expression','FS > 60.0','--filter-name','highFS']
 h='##fileformat=VCFv4.2\n##contig=<ID=chr1,length=100>\n##FILTER=<ID=old,Description="old">\n##INFO=<ID=QD,Number=1,Type=Float,Description="QD">\n##INFO=<ID=FS,Number=1,Type=Float,Description="FS">\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n'
 s=O/'input.vcf';s.write_text(h+''.join(f'chr1\t{i+1}\t.\tA\tC\t30\t{f}\t{v}\n' for i,(f,v) in enumerate(itertools.product(['.','PASS','old'],['FS=70.0;QD=1.0','FS=60.0;QD=2.0','.','QD=3.0']))));z=O/'input.vcf.gz';z.write_bytes(bgzf(s.read_bytes(),43))

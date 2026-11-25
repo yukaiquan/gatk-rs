@@ -4,7 +4,7 @@ import argparse, concurrent.futures, hashlib, json, pathlib, subprocess
 R=pathlib.Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--reuse',type=pathlib.Path);p.add_argument('--oracle-only',action='store_true');a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';digest=hashlib.sha256(J.read_bytes()).hexdigest();assert digest==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256']
-E=R/'target/debug/gatk-rust';flags=['-OVI','false','--add-output-vcf-command-line','false']
+E=R/'target/debug/gatkrs';flags=['-OVI','false','--add-output-vcf-command-line','false']
 h='##fileformat=VCFv4.2\n##contig=<ID=chr1,length=1000>\n'+''.join(f'##INFO=<ID={k},Number={n},Type={t},Description="{k}">\n' for k,n,t in [('AC','A','Integer'),('AF','A','Float'),('AN','1','Integer'),('DP','1','Integer')])+ '##FORMAT=<ID=GT,Number=1,Type=String,Description="GT">\n##FORMAT=<ID=DP,Number=1,Type=Integer,Description="DP">\n'
 rows=[('0/0:10','0/1:12','1/1:18'),('./.:10','0/1:12','1/1:18'),('0/.:10','0/1:12','1/1:18'),('1|0:.','0/1:12','1/1:18'),('1/0:0','./.:.','0/0:0'),('1/.:.','./.:.','0/0:.'),('.|.:.','./.:.','./.:.'),('0/1','1/1:7','0/0:5')]
 inputs={}

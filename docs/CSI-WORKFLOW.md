@@ -3,7 +3,7 @@
 Linux `RustVcfWorkflow --rust-stream-output true --rust-index-format CSI` publishes exactly `selected.vcf.gz`, `selected.vcf.gz.csi`, `alleles.tsv` and `run.txt`. It does not produce a TBI alongside CSI. Default mode and default index format remain TBI. CSI without explicit streaming is rejected.
 
 ```sh
-./target/debug/gatk-rust RustVcfWorkflow -V cohort.vcf.gz -O new-results \
+./target/debug/gatkrs RustVcfWorkflow -V cohort.vcf.gz -O new-results \
   --sample A --sample C --rust-stream-output true --rust-index-format CSI \
   --show-filtered --include-id
 ```

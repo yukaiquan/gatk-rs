@@ -4,7 +4,7 @@ Explicit `--rust-stream-output true` now supports the existing DP/GQ genotype co
 
 ```sh
 cargo build --release --locked
-./target/release/gatk-rust RustVcfWorkflow \
+./target/release/gatkrs RustVcfWorkflow \
   -V cohort.vcf.gz -O new-results --sample A --sample C \
   --rust-stream-output true \
   --genotype-filter-expression 'DP < 10' --genotype-filter-name LowDP \

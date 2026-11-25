@@ -28,13 +28,15 @@ try:
         report['cargo'] = subprocess.check_output([tool/'cargo','--version'],env=env,text=True).strip()
         report['rustc'] = subprocess.check_output([tool/'rustc','--version','--verbose'],env=env,text=True)
         report['lockfile_sha256'] = sha(source/'Cargo.lock')
-        command = ['cargo','install','--path',str(source),'--locked','--root',str(root/'install'),'--bin','gatk-rust']
+        command = ['cargo','install','--path',str(source),'--locked','--root',str(root/'install'),'--bin','gatkrs']
         report['install_command'] = command
         q = subprocess.run(command,cwd=source,env=env,capture_output=True,text=True,timeout=300)
         report['install_exit'] = q.returncode; (O/'install.log').write_text(q.stdout+q.stderr)
         assert q.returncode == 0, 'cold install failed; no cache/network fallback'
         assert sha(source/'Cargo.lock') == report['lockfile_sha256']
-        exe = root/'install/bin/gatk-rust'; report['binary_sha256'] = sha(exe)
+        exe = root/'install/bin/gatkrs'; report['binary_sha256'] = sha(exe)
+        assert sorted(x.name for x in (root/'install/bin').iterdir()) == ['gatkrs']
+        report['sole_installed_binary'] = 'gatkrs'
         report['downloaded_crates'] = sorted(x.name for x in (root/'cargo-home/registry/cache').glob('*/*.crate'))
         runtime = root/'runtime'; runtime.mkdir(); inputs = runtime/'inputs'; inputs.mkdir()
         baseline = json.loads((B/'results.json').read_text())
@@ -45,6 +47,10 @@ try:
         report['source_build_cache_removed_before_runtime'] = True
         def run(args):
             return subprocess.run([str(exe),*args],cwd=runtime,env={'PATH':''},capture_output=True,text=True,timeout=120)
+        help_result=run(['--help']);version_result=run(['--version'])
+        assert help_result.returncode==0 and help_result.stdout.startswith('gatkrs ') and 'Usage: gatkrs ' in help_result.stdout
+        assert version_result.returncode==0 and version_result.stdout.startswith('gatkrs ')
+        report['version']=version_result.stdout.strip();report['help_name_verified']=True
         profiles = {'overlap':(['chr2:8-12','chr2:10-21','chr1:9-11'],False), 'multi':(['chr2:10-20','chr1:10-30'],True), 'whole':([],False)}
         for i,c in enumerate(baseline['cases']):
             intervals,show = profiles[c['profile']]
@@ -89,6 +95,12 @@ try:
         assert q.returncode == 0, q.stderr
         assert (runtime/'demo-result/alleles.tsv').read_bytes() == (R/'tests/fixtures/workflow-demo/expected.tsv').read_bytes()
         report['checked_in_demo_empty_PATH'] = True
+        q=run(['IndexFeatureFile','-I','demo.vcf.gz','-O','standalone.csi','--rust-index-format','CSI']);assert q.returncode==0,q.stderr
+        assert gzip.decompress((runtime/'standalone.csi').read_bytes()).startswith(b'CSI\x01')
+        q=run(['RustVcfWorkflow','-V','demo.vcf.gz','-O','csi-result','--sample','z','--sample','a','--interval','chr2:8-12','--interval','chr2:10-21','--interval','chr1:9-11','--rust-stream-output','true','--rust-index-format','CSI']);assert q.returncode==0,q.stderr
+        assert {f.name for f in (runtime/'csi-result').iterdir()}=={'selected.vcf.gz','selected.vcf.gz.csi','alleles.tsv','run.txt'}
+        assert (runtime/'csi-result/alleles.tsv').read_bytes()==(R/'tests/fixtures/workflow-demo/expected.tsv').read_bytes()
+        report['installed_CSI_generation_and_workflow']=True
         report['success'] = True
         report['oracle_note'] = 'Stored pinned GATK 4.7.0.0 full ordered VCF/TSV; original not rerun in this installation audit'
         report['runtime_environment'] = {'PATH':''}

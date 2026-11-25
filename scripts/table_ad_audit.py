@@ -3,7 +3,7 @@
 import argparse,concurrent.futures,hashlib,json,pathlib,subprocess
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--reuse',type=pathlib.Path);p.add_argument('--oracle-only',action='store_true');a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
-E=R/'target/debug/gatk-rust';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)]
+E=R/'target/debug/gatkrs';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)]
 h='##fileformat=VCFv4.2\n##contig=<ID=chr1,length=100>\n##FILTER=<ID=LowQ,Description="low">\n##INFO=<ID=AC,Number=A,Type=Integer,Description="count">\n##INFO=<ID=AN,Number=1,Type=Integer,Description="count">\n'+''.join(f'##FORMAT=<ID={k},Number={n},Type={t},Description="{k}">\n' for k,n,t in [('GT','1','String'),('AD','R','Integer'),('DP','1','Integer'),('GQ','1','Integer'),('PL','G','Integer')])+'#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\n'
 def row(alt='C,G',ad='10,4,6',filt='PASS',gt='1/2',second='0/1:8,3,0:11:20:0,10,20,30,40,50',pos=10):return f'chr1\t{pos}\trs1\tA\t{alt}\t30\t{filt}\tAC=2,1;AN=4\tGT:AD:DP:GQ:PL\t{gt}:{ad}:20:40:40,30,20,10,0,50\t{second}\n'
 base=['-F','CHROM','-F','POS','-F','ALT','-F','FILTER','-GF','GT','-GF','DP','-ASGF','AD','-SMA']

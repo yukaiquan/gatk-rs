@@ -5,12 +5,12 @@ Update: [indexed standard BGZF input](BGZF-STREAM-INPUT.md) now joins plain VCF 
 Only Linux `--rust-stream-output true` changes: SelectVariants sample projection and VariantsToTable accept at most **1024 input samples**, sharing one named budget. RustVcfWorkflow already propagates that option to both stages. This is an input-column budget, not a claim that 250,000 records establish large-cohort correctness. Default SelectVariants subset selection still caps input at 128; default VariantsToTable had no 128-sample cap and retains its previous total-output budget.
 
 ```sh
-./target/debug/gatk-rust RustVcfWorkflow \
+./target/debug/gatkrs RustVcfWorkflow \
   -V cohort.vcf -O new-results --sample S0000 --sample S0665 \
   --rust-stream-output true --include-id
 
 # Independently export every sample, without first projecting to two:
-./target/debug/gatk-rust VariantsToTable -V cohort.vcf -O all-samples.tsv \
+./target/debug/gatkrs VariantsToTable -V cohort.vcf -O all-samples.tsv \
   -F CHROM -F POS -F ID -F REF -F ALT \
   -GF GT -GF AD -GF DP -GF GQ -GF PL --rust-stream-output true
 ```
@@ -37,4 +37,4 @@ python3 scripts/stream_sample_width_audit.py \
 python3 scripts/stream_width_budget_audit.py --out tests/work/width-budgets-new
 ```
 
-The audit generates all inputs itself. `--old-baseline` supplies historical acceptance only; it does not supply expected new VCF/TSV results, which are independently recomputed with the pinned jar. To regenerate old acceptance instead, build the preceding `59673d3` tree separately and run this script with that old executable at its documented `target/debug/gatk-rust` location using `--capture-old`; then build current and run without `--old-baseline` against the same audit directory. Do not use an existing output directory for repeated verification.
+The audit generates all inputs itself. `--old-baseline` supplies historical acceptance only; it does not supply expected new VCF/TSV results, which are independently recomputed with the pinned jar. To regenerate old acceptance instead, build the preceding `59673d3` tree separately and run this script with that old executable at its documented `target/debug/gatkrs` location using `--capture-old`; then build current and run without `--old-baseline` against the same audit directory. Do not use an existing output directory for repeated verification.

@@ -14,7 +14,7 @@ Update: [independent sample-width acceptance](STREAM-SAMPLE-WIDTH.md) raises onl
 
 ```sh
 cargo build --release --locked
-./target/release/gatk-rust RustVcfWorkflow \
+./target/release/gatkrs RustVcfWorkflow \
   -V cohort.vcf -O new-results --sample A --sample C \
   --reference reference.fa --rust-stream-output true --include-id
 ```

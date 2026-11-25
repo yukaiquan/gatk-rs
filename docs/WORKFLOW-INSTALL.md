@@ -1,5 +1,7 @@
 # Install and independently verify RustVcfWorkflow
 
+Current command: `gatkrs`. [Fresh rename-era installation evidence](GATKRS-RENAME.md) verifies this spelling and CSI support; the older evidence linked below retains its historical command name.
+
 Linux is the validated platform. No macOS CI or usable macOS executor was available for this milestone; publication remains Linux-only. No macOS implementation, host configuration changes or overwrite-prone rename fallback were added.
 
 ## Standard Cargo installation
@@ -7,11 +9,11 @@ Linux is the validated platform. No macOS CI or usable macOS executor was availa
 From an authenticated checkout of the private repository:
 
 ```sh
-cargo install --path . --locked --bin gatk-rust --root "$HOME/.local/gatk-rust"
-"$HOME/.local/gatk-rust/bin/gatk-rust" RustVcfWorkflow --help
+cargo install --path . --locked --bin gatkrs --root "$HOME/.local/gatkrs"
+"$HOME/.local/gatkrs/bin/gatkrs" RustVcfWorkflow --help
 ```
 
-Use an existing standard Rust toolchain and native linker. The audited toolchain is Rust/Cargo 1.100.0; this is not a minimum-version promise. `--bin` installs only the main executable, not developer caller examples. Cargo's default installation profile is release. `cargo build --release --locked --bin gatk-rust` is the build-only alternative. Neither command needs `scripts/cargo-local`, repository `.cargo` or `.rustup`. Empty caches require normal registry access. Do not add `--force` merely to replace an existing install; choose a new installation root when testing.
+Use an existing standard Rust toolchain and native linker. The audited toolchain is Rust/Cargo 1.100.0; this is not a minimum-version promise. `--bin` installs only the main executable, not developer caller examples. Cargo's default installation profile is release. `cargo build --release --locked --bin gatkrs` is the build-only alternative. Neither command needs `scripts/cargo-local`, repository `.cargo` or `.rustup`. Empty caches require normal registry access. Do not add `--force` merely to replace an existing install; choose a new installation root when testing.
 
 Runtime has no Python/Java dependency. It still uses the host executable loader/system libraries and requires the Linux filesystem's exclusive directory rename support. This is not a static or universally portable binary claim.
 
@@ -20,7 +22,7 @@ Runtime has no Python/Java dependency. It still uses the host executable loader/
 The checked-in [cohort](../tests/fixtures/workflow-demo/cohort.vcf) is wholly synthetic, has sorted sample columns, and contains two contigs, three samples and one/two-ALT SNPs. After installation, set `GATK_RS` to the absolute installed binary and `DEMO_SOURCE` to the absolute fixture directory. Run in a new directory of your choice:
 
 ```sh
-GATK_RS="$HOME/.local/gatk-rust/bin/gatk-rust"
+GATK_RS="$HOME/.local/gatkrs/bin/gatkrs"
 DEMO_SOURCE="/absolute/path/to/gatk-rs/tests/fixtures/workflow-demo"
 mkdir workflow-demo
 cd workflow-demo

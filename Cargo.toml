@@ -2,8 +2,13 @@
 name = "gatk-rust"
 version = "0.1.0"
 edition = "2024"
+autobins = false
 license = "Apache-2.0"
 description = "Experimental, independently developed GATK compatibility implementation"
+
+[[bin]]
+name = "gatkrs"
+path = "src/main.rs"
 
 [dependencies]
 flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }

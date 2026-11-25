@@ -26,7 +26,7 @@ for name,data,tbi,args,expected in cases:
  f=work/(name+'.vcf.gz');f.write_bytes(data);ip=pathlib.Path(str(f)+'.tbi');ip.unlink(missing_ok=True)
  if tbi is not None:ip.write_bytes(tbi)
  output=work/(name+'.preserve.txt');output.write_bytes(b'previous\n')
- r=subprocess.run([str(root/'target/release/gatk-rust'),'CountVariants','-V',str(f),'-O',str(output)]+args,capture_output=True,timeout=30)
+ r=subprocess.run([str(root/'target/release/gatkrs'),'CountVariants','-V',str(f),'-O',str(output)]+args,capture_output=True,timeout=30)
  ok=r.returncode==expected and not r.stdout and output.read_bytes()==b'previous\n'
  report.append({'case':name,'additional_interval':'1:50-50','exit':r.returncode,'expected_exit':expected,'output_unchanged':output.read_bytes()==b'previous\n','no_stdout':not bool(r.stdout),'pass':ok});print(name,ok,flush=True)
 (root/'docs/interval-safety-results.json').write_text(json.dumps(report,indent=2)+'\n')

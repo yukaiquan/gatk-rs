@@ -11,7 +11,7 @@ def main():
  p.add_argument('--reference',type=pathlib.Path)
  p.add_argument('--known-sites',type=pathlib.Path)
  p.add_argument('--show-filtered',action='store_true')
- p.add_argument('--binary',type=pathlib.Path,default=pathlib.Path(__file__).resolve().parents[1]/'target/debug/gatk-rust')
+ p.add_argument('--binary',type=pathlib.Path,default=pathlib.Path(__file__).resolve().parents[1]/'target/debug/gatkrs')
  a=p.parse_args();target=a.output_directory.absolute();stage=None
  try:
   if os.path.lexists(target):raise ValueError('output directory must not already exist')

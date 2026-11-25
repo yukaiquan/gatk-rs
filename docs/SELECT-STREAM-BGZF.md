@@ -3,7 +3,7 @@
 From `0cc6d41`, `SelectVariants --rust-stream-output true` accepts a new `.vcf.gz` destination. Input remains ordinary uncompressed `.vcf`, without intervals or ALT removal. Existing default behavior, input validation and limits remain unchanged.
 
 ```sh
-./target/debug/gatk-rust SelectVariants -V input.vcf -O new-selected.vcf.gz \
+./target/debug/gatkrs SelectVariants -V input.vcf -O new-selected.vcf.gz \
   -sn A -sn C -OVI false --add-output-vcf-command-line false \
   --rust-stream-output true
 ```

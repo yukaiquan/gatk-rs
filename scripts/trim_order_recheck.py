@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recheck current binary against frozen actual original records; contig budgets."""
 import argparse,gzip,json,pathlib,subprocess
-R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();B=a.baseline.resolve();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);d=json.loads((B/'results.json').read_text());E=R/'target/debug/gatk-rust';flags=['-OVI','false','--add-output-vcf-command-line','false']
+R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();B=a.baseline.resolve();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);d=json.loads((B/'results.json').read_text());E=R/'target/debug/gatkrs';flags=['-OVI','false','--add-output-vcf-command-line','false']
 def call(args):return subprocess.run([str(E),*map(str,args)],capture_output=True,text=True,env={'PATH':''},timeout=120)
 for c in d['original']:
  out=O/(c['case']+'.vcf');q=call(['SelectVariants','-V',B/(c['case']+'.vcf'),'-O',out,'-sn','A','-sn','C','--remove-unused-alternates','true',*flags]);assert q.returncode==0 and out.read_text()==c['original'],q.stderr

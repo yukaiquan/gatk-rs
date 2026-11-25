@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import pathlib,json,subprocess,gzip
 root=pathlib.Path(__file__).resolve().parents[1];work=root/'tests/work/bed_safety';work.mkdir(exist_ok=True)
-source=root/'tests/work/interval/input.vcf.gz';binary=root/'target/release/gatk-rust'
+source=root/'tests/work/interval/input.vcf.gz';binary=root/'target/release/gatkrs'
 cases=[('missing.bed',None,2),('compressed.bed.gz',gzip.compress(b'1\t9\t10\n'),2),('utf8.bed',b'\xff\n',2),('blocks.bed',b'1\t9\t10\tn\t0\t+\t9\t10\t0\t1\t1\t0\n',2),('list.interval_list',b'1\t10\t10\n',3),('late_error.bed',b'1\t9\t10\n1\t20\t10\n',2),('large.bed',b' '*(8*1024*1024+1),2),('many.bed',b'1\t9\t10\n'*100001,2)]
 report=[]
 for name,data,code in cases:

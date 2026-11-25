@@ -19,7 +19,7 @@ out.mkdir(parents=True, exist_ok=False)
 jar = ROOT / 'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar'
 jar_hash = hashlib.sha256(jar.read_bytes()).hexdigest()
 assert jar_hash == json.loads((ROOT / 'docs/upstream-lock.json').read_text())['local_jar_sha256']
-exe = ROOT / 'target/debug/gatk-rust'
+exe = ROOT / 'target/debug/gatkrs'
 flags = ['-OVI', 'false', '--add-output-vcf-command-line', 'false']
 header = '''##fileformat=VCFv4.2
 ##contig=<ID=chr1,length=1000>

@@ -7,7 +7,7 @@ Update: [explicit RustVcfWorkflow streaming mode](WORKFLOW-STREAM.md) now propag
 `--rust-stream-output true` is an explicit Linux Rust extension. It uses the existing renderer for field/sample ordering, missing values, FILTER selection, wildcard fields, genotype formatting, `-SMA`/`-ASGF AD` and moltenize. The ordered header and each complete input-record output group are written to the shared private temporary writer, instead of retaining all rows in one String. Complete input success precedes flush, file sync and no-replace publication.
 
 ```sh
-./target/debug/gatk-rust VariantsToTable -V selected.vcf.gz -O new-wide.tsv \
+./target/debug/gatkrs VariantsToTable -V selected.vcf.gz -O new-wide.tsv \
   -F CHROM -F POS -F ID -F REF -F ALT -F FILTER \
   -F AC -F AN -F AF -F DP -GF GT -GF AD -GF DP -GF GQ -GF PL \
   --rust-stream-output true

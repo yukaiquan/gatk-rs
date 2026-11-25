@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Additional synthetic streaming output guards, including injected write failure."""
 import argparse,json,pathlib,resource,signal,subprocess
-R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();B=a.baseline.resolve();O=a.out.resolve();O.mkdir();E=R/'target/debug/gatk-rust';opts=['-sn','A','-sn','C','-OVI','false','--add-output-vcf-command-line','false','--rust-stream-output','true']
+R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();B=a.baseline.resolve();O=a.out.resolve();O.mkdir();E=R/'target/debug/gatkrs';opts=['-sn','A','-sn','C','-OVI','false','--add-output-vcf-command-line','false','--rust-stream-output','true']
 def run(source,dest,extra=(),pre=None):return subprocess.run([str(E),'SelectVariants','-V',str(source),'-O',str(dest),*opts,*extra],capture_output=True,text=True,env={'PATH':''},preexec_fn=pre,timeout=120)
 def limit():
  signal.signal(signal.SIGXFSZ,signal.SIG_IGN);resource.setrlimit(resource.RLIMIT_FSIZE,(1048576,1048576))

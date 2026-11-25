@@ -6,9 +6,9 @@ Update: [CSI streaming workflow](CSI-WORKFLOW.md) now enables explicit full-scan
 
 ```sh
 cargo build --release --locked
-./target/release/gatk-rust IndexFeatureFile -I long.vcf.gz --rust-index-format CSI
+./target/release/gatkrs IndexFeatureFile -I long.vcf.gz --rust-index-format CSI
 # Optional explicit destination must end in .csi:
-./target/release/gatk-rust IndexFeatureFile -I long.vcf.gz --rust-index-format CSI -O new.csi
+./target/release/gatkrs IndexFeatureFile -I long.vcf.gz --rust-index-format CSI -O new.csi
 ```
 
 The source must be a local standard BGZF `.vcf.gz`, grouped by contig and nondecreasing POS. Success prints the absolute index path; existing destinations are refused. Input bytes are not modified. TBI and CSI generation are separate explicit choices, not automatic fallback, and no VCF/index pair is published atomically by this command.

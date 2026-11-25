@@ -4,7 +4,7 @@ import argparse,concurrent.futures,gzip,hashlib,json,pathlib,shutil,subprocess
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
-E=R/'target/debug/gatk-rust';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256']
+E=R/'target/debug/gatkrs';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256']
 java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)];flags=['-OVI','false','--add-output-vcf-command-line','false']
 def rust(args):return subprocess.run([str(E),*args],env={'PATH':''},capture_output=True,text=True,timeout=120)
 def original(args):return subprocess.run([*java,*args],capture_output=True,text=True,timeout=120)

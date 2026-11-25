@@ -24,7 +24,7 @@ See [standard Cargo installation and a complete synthetic example](WORKFLOW-INST
 
 ```sh
 cargo build --release --locked
-./target/release/gatk-rust RustVcfWorkflow \
+./target/release/gatkrs RustVcfWorkflow \
   -V cohort.vcf.gz -O new-results \
   --sample A --sample B \
   --interval chr1:100-200 --interval chr1:180-300

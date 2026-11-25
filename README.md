@@ -1,4 +1,6 @@
-# gatk-rust
+# gatkrs
+
+The executable is now **`gatkrs`**. The private repository remains `yukaiquan/gatk-rs`; the Cargo package identity remains `gatk-rust`, with a single explicitly named binary. See [installation and migration](docs/GATKRS-RENAME.md). Historical evidence and VCF producer identifiers retain their original spelling.
 
 CSI streaming workflow: [CSI-only full scans, long-coordinate VCF/TSV and atomic directory publication](docs/CSI-WORKFLOW.md).
 
@@ -127,16 +129,16 @@ Independent experimental Rust compatibility project targeting GATK 4.7.0.0. **No
 `SelectVariants`, `VariantFiltration` and `GatherVcfs` write native standard BGZF when the output ends in `.vcf.gz` (including `.g.vcf.gz`). Compression uses the existing pure-Rust backend and retains the same 64 MiB **uncompressed** output limit and atomic replacement protections. Keep automatic output indexing explicitly disabled. Native `IndexFeatureFile` now builds TBI separately for sorted standard-BGZF VCF/gVCF; CSI generation remains unsupported. HTSlib and GATK indexed queries validate these TBI files.
 
 ```sh
-./target/release/gatk-rust SelectVariants -V input.vcf -O selected.vcf.gz \
+./target/release/gatkrs SelectVariants -V input.vcf -O selected.vcf.gz \
   -OVI false --add-output-vcf-command-line false
 # Create a native TBI before tools that require it:
-./target/release/gatk-rust IndexFeatureFile -I selected.vcf.gz
+./target/release/gatkrs IndexFeatureFile -I selected.vcf.gz
 ```
 
 `GatherVcfs` now joins already ordered same-sample VCF/gVCF shards (plain or standard BGZF) into one VCF (plain or BGZF). It retains genotypes/likelihoods and uses atomic publication; it does not sort, jointly genotype or combine overlapping samples. Missing input indexes are allowed; an existing TBI is checked. The output is capped at 64 MiB.
 
 ```sh
-./target/release/gatk-rust GatherVcfs -I chr1.g.vcf.gz -I chr2.g.vcf.gz \
+./target/release/gatkrs GatherVcfs -I chr1.g.vcf.gz -I chr2.g.vcf.gz \
   -O gathered.g.vcf --CREATE_INDEX false
 ```
 
@@ -145,7 +147,7 @@ Supply shards in their header dictionary's contig order. Headers must agree exce
 The ninth command slice, `VariantFiltration`, supports common scalar hard-filter thresholds on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum and DP. It changes FILTER while retaining all records and sample payloads. It is a restricted numeric evaluator, not general JEXL; see the compatibility contract for explicit differences and limits.
 
 ```sh
-./target/release/gatk-rust VariantFiltration -V selected.vcf -O filtered.vcf \
+./target/release/gatkrs VariantFiltration -V selected.vcf -O filtered.vcf \
   --filter-expression 'QD < 2.0' --filter-name QD2 \
   --filter-expression 'QUAL < 30.0' --filter-name QUAL30 \
   -OVI false --add-output-vcf-command-line false
@@ -153,7 +155,7 @@ The ninth command slice, `VariantFiltration`, supports common scalar hard-filter
 
 ```sh
 ./scripts/cargo-local build --release --locked
-./target/release/gatk-rust CountVariants -V input.vcf -O count.txt
+./target/release/gatkrs CountVariants -V input.vcf -O count.txt
 ./scripts/cargo-local test
 python scripts/differential.py
 python scripts/compressed_differential.py
@@ -177,7 +179,7 @@ Explicit extension: CountVariants-only `--rust-allow-unindexed-compressed` bypas
 Multi-interval example (standard BGZF with an adjacent valid TBI and simple VCF contig ID/length headers):
 
 ```sh
-./target/release/gatk-rust CountVariants -V input.vcf.gz -L chr1:100-200 -L chr1:300-400 -O count.txt
+./target/release/gatkrs CountVariants -V input.vcf.gz -L chr1:100-200 -L chr1:300-400 -O count.txt
 ```
 
 Repeated `-L`/`--intervals` arguments in `contig` or `contig:start-end` syntax select their union by default; `-isr INTERSECTION` intersects groups after padding. Intersection file groups must currently be sorted, non-overlapping and single-contig. Compressed BED, BED7–12, other unsupported interval-file formats, single-position shorthand, unrestricted intersection groups, ordinary gzip inputs and combining intervals with the unindexed extension are explicitly rejected. All records are parsed; corruption outside the selected interval can fail the command. See the compatibility contract for exact restrictions.
@@ -193,7 +195,7 @@ Local BED3–BED6 files can be mixed with literal selections: `-L regions.bed -L
 `VariantsToTable` exports explicit CHROM, POS, ID, REF, ALT, QUAL and FILTER columns plus exact INFO names from local plain or indexed standard-BGZF VCF 4.0–4.2:
 
 ```sh
-./target/release/gatk-rust VariantsToTable -V input.vcf -O table.tsv -F CHROM -F POS -F REF -F ALT -F AC -F AF
+./target/release/gatkrs VariantsToTable -V input.vcf -O table.tsv -F CHROM -F POS -F REF -F ALT -F AC -F AF
 ```
 
 Repeated fields preserve order and duplicates. Default export excludes filtered records; `--show-filtered` (alias `-raw`, optional true/false) includes them. Allele-specific arguments and breakends are explicitly unsupported; supported interval selection is described below. Tables are buffered up to 64 MiB to preserve existing output on parse failures. This is a limited command slice, not whole-command compatibility. See `docs/table-differential-results.json`.
@@ -203,7 +205,7 @@ INFO values are exported as text, preserving numeric spelling and comma lists. A
 Multi-sample export supports repeated `-GF/--genotype-fields GT`, `DP`, `GQ`, `AD` and `PL`, alone or combined with `-F`. Samples are sorted by ASCII name; genotype columns follow site columns, named `sample.field` (spaces become underscores). GT is rendered using allele strings in original order. DP/GQ are normalized numerically. Missing attributes yield NA or fail with -EMD; no-call GT remains dot notation. Non-ASCII sample names in -GF export and hexadecimal GQ syntax remain unsupported; custom fields are described below.
 
 ```sh
-./target/release/gatk-rust VariantsToTable -V cohort.vcf -O cohort.tsv -F CHROM -F POS -GF GT -GF DP -GF GQ -GF AD -GF PL
+./target/release/gatkrs VariantsToTable -V cohort.vcf -O cohort.tsv -F CHROM -F POS -GF GT -GF DP -GF GQ -GF AD -GF PL
 ```
 
 AD/PL export normalizes signed integer arrays and preserves element order. Matching the fixed official GATK, an invalid element makes the entire attribute missing (`NA`, or an error under `-EMD`); array length is not checked against allele count/ploidy. This is extraction, not a genotype-likelihood validator.
@@ -217,7 +219,7 @@ CountVariants and VariantsToTable use a shared sequential input layer. `Variants
 `MakeVcfSampleNameMap` reads single-sample headers from local plain/gzip/BGZF VCF without an index:
 
 ```sh
-./target/release/gatk-rust MakeVcfSampleNameMap -I sample1.vcf -I sample2.vcf.gz -O samples.tsv
+./target/release/gatkrs MakeVcfSampleNameMap -I sample1.vcf -I sample2.vcf.gz -O samples.tsv
 ```
 
 Matching the bundled Picard implementation, output is **path first, sample name second**, with no header. Repeated identical paths collapse; distinct paths sharing a sample remain and warn. Rust sorts output paths; GATK's HashMap order can differ. This command reads headers only and does not validate variant records. An existing compressed TBI is validated; plain IDX sidecars are ignored. It supports -I/--INPUT, -O/--OUTPUT and INPUT=/OUTPUT= syntax. URI/BCF inputs, complete VCF header validation and generic Picard options are unsupported. See docs/sample-map-source.json for the separate Picard MIT license/provenance.
@@ -271,7 +273,7 @@ Quality-controlled BAM workflows: both `CountReads` and `Pileup` accept additive
 ## SelectVariants slice
 
 ```sh
-./target/release/gatk-rust SelectVariants -V sites.vcf -O snps.vcf \
+./target/release/gatkrs SelectVariants -V sites.vcf -O snps.vcf \
   -select-type SNP --exclude-filtered \
   -OVI false --add-output-vcf-command-line false
 ```

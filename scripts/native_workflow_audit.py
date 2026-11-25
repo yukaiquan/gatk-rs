@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Native command vs pinned-original workflow evidence and Python entry; empty PATH."""
 import argparse,concurrent.futures,gzip,hashlib,json,pathlib,subprocess,sys
-R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--baseline',type=pathlib.Path,required=True);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);B=a.baseline.resolve();base=json.loads((B/'results.json').read_text());assert base['jar_sha256']==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];E=R/'target/debug/gatk-rust'
+R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--baseline',type=pathlib.Path,required=True);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);B=a.baseline.resolve();base=json.loads((B/'results.json').read_text());assert base['jar_sha256']==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];E=R/'target/debug/gatkrs'
 profiles={'overlap':(['chr2:8-12','chr2:10-21','chr1:9-11'],False),'multi':(['chr2:10-20','chr1:10-30'],True),'whole':([],False)}
 def call(args):return subprocess.run([str(E),'RustVcfWorkflow',*args],capture_output=True,text=True,env={'PATH':''},timeout=120)
 def compare(c):

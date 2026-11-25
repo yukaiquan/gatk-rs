@@ -5,10 +5,10 @@ Update: [explicit CSI generation](VCF-CSI.md) reuses this traversal and publicat
 From `efac1cd`, standalone IndexFeatureFile no longer retains compressed input, decoded VCF or one offset pair per record in memory. The existing TBI bin/linear builder receives one validated line and its virtual begin/end directly from a bounded BGZF decoder. It shares the existing BGZF validation (framing, decoded size, CRC/trailer). A line may cross blocks, including 65,536-byte decoded blocks. Block-end offsets are normalized to the next compressed block start; equal-position records are not collapsed or omitted.
 
 ```sh
-./target/debug/gatk-rust SelectVariants -V input.vcf -O selected.vcf.gz \
+./target/debug/gatkrs SelectVariants -V input.vcf -O selected.vcf.gz \
   -sn A -sn C -OVI false --add-output-vcf-command-line false \
   --rust-stream-output true
-./target/debug/gatk-rust IndexFeatureFile -I selected.vcf.gz
+./target/debug/gatkrs IndexFeatureFile -I selected.vcf.gz
 ```
 
 These are **two independent publications**, not an atomic VCF/index pair. Existing output `.tbi` files, directories and dangling symlinks now reject instead of being replaced. Publication uses Linux no-replace rename, including targets appearing during traversal. Non-Linux publication is unsupported rather than silently using replacing rename. This stricter no-overwrite behavior is deliberate and differs from original replacement behavior.

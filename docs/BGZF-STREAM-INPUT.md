@@ -5,11 +5,11 @@ Update: [streamed full-scan intervals](STREAM-INTERVALS.md) now support the exis
 Linux `SelectVariants --rust-stream-output true` and `RustVcfWorkflow --rust-stream-output true` now accept plain `.vcf` **or standard BGZF `.vcf.gz` with a readable structurally valid `.tbi`**. This is a full-file scan. It neither seeks with the input index nor proves its association with the data. No interval, ALT-removal, filtration or known-sites combination is newly enabled.
 
 ```sh
-./target/debug/gatk-rust RustVcfWorkflow \
+./target/debug/gatkrs RustVcfWorkflow \
   -V cohort.vcf.gz -O new-results --sample A --sample C \
   --rust-stream-output true --include-id
 
-./target/debug/gatk-rust SelectVariants \
+./target/debug/gatkrs SelectVariants \
   -V cohort.vcf.gz -O new-selected.vcf.gz -sn A -sn C \
   -OVI false --add-output-vcf-command-line false --rust-stream-output true
 ```

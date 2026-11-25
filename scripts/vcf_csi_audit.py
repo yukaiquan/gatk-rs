@@ -5,7 +5,7 @@ import pysam
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True)
-E=R/'target/debug/gatk-rust';J=['java','-XX:-UsePerfData','-Xmx256m','-jar',str(R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar')]
+E=R/'target/debug/gatkrs';J=['java','-XX:-UsePerfData','-Xmx256m','-jar',str(R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar')]
 assert pysam.__version__=='0.23.3' and pysam.__samtools_version__=='1.21'
 assert hashlib.file_digest(open(J[-1],'rb'),'sha256').hexdigest()==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256']
 def rust(src,out=None,extra=(),limit=None):

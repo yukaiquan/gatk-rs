@@ -3,7 +3,7 @@
 import argparse,concurrent.futures,gzip,hashlib,json,pathlib,subprocess,sys,shutil
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--reuse',type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
-E=R/'target/debug/gatk-rust';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)]
+E=R/'target/debug/gatkrs';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)]
 meta=['##source=synthetic-workflow','##contig=<ID=chr2,length=100>','##contig=<ID=chr1,length=100>','##FILTER=<ID=LowQ,Description="low">']+[f'##INFO=<ID={k},Number={n},Type={t},Description="{k}">' for k,n,t in [('AN','1','Integer'),('AC','A','Integer')]]+[f'##FORMAT=<ID={k},Number={n},Type={t},Description="{k}">' for k,n,t in [('GT','1','String'),('PL','G','Integer'),('AD','R','Integer'),('DP','1','Integer'),('GQ','1','Integer')]]
 columns='#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tz\ta\tm\n'
 rows=''

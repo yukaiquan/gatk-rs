@@ -3,11 +3,11 @@
 Explicit Linux streaming SelectVariants and RustVcfWorkflow now accept `--remove-unused-alternates true` within the existing sample-subset, diploid FORMAT and bounded one/two-ALT SNP/short-indel contract. The existing Subset implementation still performs ALT retention, GT/AD/PL remapping, count/depth updates and suffix/prefix trimming. No variant calling or new allele types are introduced.
 
 ```sh
-./target/debug/gatk-rust RustVcfWorkflow \
+./target/debug/gatkrs RustVcfWorkflow \
   -V cohort.vcf.gz -O new-results --sample A --sample C \
   --rust-stream-output true --remove-unused-alternates true --include-id
 
-./target/debug/gatk-rust SelectVariants \
+./target/debug/gatkrs SelectVariants \
   -V cohort.vcf.gz -O selected.vcf.gz -sn A -sn C \
   --rust-stream-output true --remove-unused-alternates true \
   -L targets.bed -OVI false --add-output-vcf-command-line false

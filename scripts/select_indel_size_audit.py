@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real CLI indel-size selection, synthetic-only oracle and publication guards."""
 import argparse,pathlib,subprocess,json,hashlib,concurrent.futures,gzip
-R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--oracle-only',action='store_true');p.add_argument('--reuse',type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';assert hashlib.sha256(J.read_bytes()).hexdigest()==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];EX=R/'target/debug/gatk-rust';flags=['-OVI','false','--add-output-vcf-command-line','false']
+R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--oracle-only',action='store_true');p.add_argument('--reuse',type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';assert hashlib.sha256(J.read_bytes()).hexdigest()==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];EX=R/'target/debug/gatkrs';flags=['-OVI','false','--add-output-vcf-command-line','false']
 h='##fileformat=VCFv4.2\n##contig=<ID=chr1,length=1000>\n##FILTER=<ID=q,Description="synthetic">\n##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
 alleles=[('A','C'),('AC','GT'),('A','.'),('A','AT'),('A','ATTT'),('AC','A'),('ACGT','A'),('A','AT,ATTT'),('A','C,AT'),('A','<DEL>'),('A','C,<DEL>'),('A','*,AT'),('AC','A,ACTTT'),('AC','<DEL>,ACT'),('A','*')]
 inputs={}

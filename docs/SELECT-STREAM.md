@@ -12,7 +12,7 @@ Update: [independent sample-width acceptance](STREAM-SAMPLE-WIDTH.md) raises onl
 
 ```sh
 ./scripts/cargo-local build --locked
-./target/debug/gatk-rust SelectVariants -V input.vcf -O new-selected.vcf \
+./target/debug/gatkrs SelectVariants -V input.vcf -O new-selected.vcf \
   -sn A -sn C -OVI false --add-output-vcf-command-line false \
   --rust-stream-output true
 ```

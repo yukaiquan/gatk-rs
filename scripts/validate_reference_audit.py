@@ -4,7 +4,7 @@ import argparse, concurrent.futures, hashlib, json, pathlib, subprocess
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--oracle-only',action='store_true');p.add_argument('--reuse',type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
-J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];E=R/'target/debug/gatk-rust';java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)]
+J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];E=R/'target/debug/gatkrs';java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)]
 seqs=[('chr1','ACGTACGTNNACGTACGTAC'),('chr2','TTGGCCAATT')]
 def ref(d):
  data=b'';fai=[];dic=['@HD\tVN:1.6']

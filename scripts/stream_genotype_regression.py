@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Default genotype oracle replay and narrow streaming guards."""
 import argparse,hashlib,json,pathlib,subprocess
-R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();B=a.baseline.resolve();O=a.out.resolve();O.mkdir(parents=True);E=R/'target/debug/gatk-rust';flags=['-OVI','false','--add-output-vcf-command-line','false']
+R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--baseline',type=pathlib.Path,required=True);p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();B=a.baseline.resolve();O=a.out.resolve();O.mkdir(parents=True);E=R/'target/debug/gatkrs';flags=['-OVI','false','--add-output-vcf-command-line','false']
 def gp(pairs):return sum((['--genotype-filter-expression',e,'--genotype-filter-name',n] for e,n in pairs),[])
 both=gp([('DP < 10','LowDP'),('GQ < 20','LowGQ')]);profiles=[('dp',gp([('DP < 10','LowDP')])),('gq',gp([('GQ < 20','LowGQ')])),('het',gp([('isHet == 1','Het')])),('both',both),('invert',both+['--invert-genotype-filter-expression','true']),('missing',both+['--missing-values-evaluate-as-failing','true'])]
 def run(args):return subprocess.run([str(E),*map(str,args)],capture_output=True,text=True,env={'PATH':''})

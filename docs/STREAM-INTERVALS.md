@@ -7,12 +7,12 @@ Linux `SelectVariants --rust-stream-output true` now reuses its existing interva
 `RustVcfWorkflow` maps `--interval`, `--intervals` or `-L` to inclusion and `--exclude-interval`, `--exclude-intervals` or `-XL` to exclusion. The newly exposed workflow exclusion options require explicit streaming. The previous default workflow, including its existing inclusion option, is unchanged. ALT removal, site/genotype filtration and known-sites remain outside the streaming workflow's supported intersection.
 
 ```sh
-./target/debug/gatk-rust RustVcfWorkflow \
+./target/debug/gatkrs RustVcfWorkflow \
   -V cohort.vcf.gz -O new-results --sample A --sample C \
   --rust-stream-output true --include-id \
   -L chr1:1-250000 -XL chr1:100-200
 
-./target/debug/gatk-rust SelectVariants \
+./target/debug/gatkrs SelectVariants \
   -V cohort.vcf.gz -O selected.vcf.gz -sn A -sn C \
   -L targets.bed -XL excluded.interval_list \
   -OVI false --add-output-vcf-command-line false --rust-stream-output true

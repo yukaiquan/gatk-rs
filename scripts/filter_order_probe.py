@@ -44,7 +44,7 @@ assert not bad, bad[:2]
 report={'java_version':subprocess.run(['java','-version'],capture_output=True,text=True).stderr,'jar_sha256':digest,'processes':len(jobs),'rows':rows,'linked_bin_mismatches':bad,'same_outputs_across_runs':True};(O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('rows',len(rows),'mismatch',len(bad));print(json.dumps(bad[:4]))
 
 # Exercise the actual Rust CLI on each linked-bin case and each rejected collision case.
-E=R/'target/debug/gatk-rust';checks=[]
+E=R/'target/debug/gatkrs';checks=[]
 for i,row in enumerate(rows):
  f=O/'single.vcf';f.write_text(fixture(False).split('#CHROM')[0]+'#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\nchr1\t1\t.\tA\tC\t30\t'+';'.join(row['input'])+'\t.\n');out=O/'single.tsv';out.unlink(missing_ok=True)
  q=subprocess.run([str(E),'VariantsToTable','-V',str(f),'-O',str(out),'-F','FILTER','--show-filtered'],env={'PATH':''},capture_output=True,text=True)
