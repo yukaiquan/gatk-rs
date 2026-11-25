@@ -4,6 +4,8 @@ pub(crate) mod depth_annotations;
 #[allow(dead_code)]
 #[path = "../examples/joint_genotype_projection_dev.rs"]
 pub(crate) mod projection;
+#[path = "qd_annotation.rs"]
+mod qd_annotation;
 #[path = "qd_rng.rs"]
 pub(crate) mod qd_rng;
 #[path = "../joint-oracle/site-qual/model.rs"]
@@ -358,8 +360,7 @@ fn joint_count(
         } else if sample_count == 3 {
             depth_annotations::qd_three(q.qual, samples.as_slice().try_into()?)?
         } else if let Some(state) = state {
-            let raw = depth_annotations::raw_qd(q.qual, samples.as_slice().try_into()?)?;
-            depth_annotations::decimal_two(state.adjust(raw)?)?
+            qd_annotation::annotate(q.qual, samples.as_slice().try_into()?, state)?
         } else {
             depth_annotations::qd(q.qual, samples.as_slice().try_into()?)?
         };

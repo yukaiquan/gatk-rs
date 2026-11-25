@@ -1,3 +1,7 @@
+## Positive-depth QD computation chain
+
+Extracted the shared two-sample QD finalizer, reusing GT/AD denominator, Java-compatible stream and decimal formatter. Eight numeric cases repeated in two fresh streams exactly match pinned original annotations; four numeric tests and 14 interval/BED regressions pass. Existing optional stream branch reuses this module; all input admission remains unchanged. No new merged-file or Caller execution evidence. See [QD computation scope](QD-ANNOTATION-CHAIN.md).
+
 ## Coordinate-only resolved window correction
 
 `IntervalSet::resolve` now materializes padding, contig clipping and post-padding union even without exclusions. Fixed GATK 4.7.0.0 integer API comparison improved from 3/10 to 10/10; all 12 targeted coordinate tests pass. No Caller/read/sequence/variant execution or new mode. See [scope, reproduction and source](COORDINATE-WINDOWS.md).
