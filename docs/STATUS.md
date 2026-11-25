@@ -1,3 +1,7 @@
+# Internal same-process reference session — 2026-11-25
+
+A reusable session retains one audited FASTA handle and parsed sidecars across checked requests. Frozen region inputs pass five reordered/repeated computations in one Rust process; component scan instrumentation observes one audit. Source changes invalidate reuse. [Contract and limitations](REFERENCE-SESSION.md), [results](reference-session-results.json). No batch CLI, larger core reference limit or multi-site admission.
+
 # Region Combine uses reference callbacks — 2026-11-25
 
 The existing single-window mode no longer reconstructs the whole sequence. Input REF and emitted block starts use audited absolute FAI access; full M5/dictionary and ACGT checks remain. Both frozen input orders and existing core regressions pass. [Contract and limits](REGION-REFERENCE-ACCESS.md), [evidence](region-reference-access-results.json). The 4096-base region limit is unchanged.

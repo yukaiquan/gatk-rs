@@ -10,6 +10,7 @@ pub mod candidate_likelihoods;
 pub mod diploid_genotyping;
 pub mod experimental_vcf;
 pub use reference::fai_access;
+pub use reference::session as reference_session;
 pub mod fragment_quality;
 pub mod haplotype_alignment;
 pub mod likelihood_postprocess;

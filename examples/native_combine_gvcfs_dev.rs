@@ -459,6 +459,31 @@ fn merge_profile(
         region,
     )
 }
+/// Internal same-process region requests; no batch CLI or enlarged contract.
+#[allow(dead_code)]
+pub fn merge_region_session(
+    session: &mut gatk_rust::reference_session::Session,
+    a: &str,
+    b: &str,
+) -> Result<String> {
+    if session.audited_bytes() > 1 << 20 {
+        return Err("indexed reference file budget: 1 MiB".into());
+    }
+    session.request(|view| {
+        let contigs = view.contigs();
+        if contigs.len() != 1 || contigs[0].1 > 4096 || !view.all_acgt() {
+            return Err("region requires one ACGT contig <=4096".into());
+        }
+        let (name, length) = (contigs[0].0.to_owned(), contigs[0].1);
+        merge_region_indexed(
+            &name,
+            length,
+            &mut |position| Ok(view.fetch(0, position, position)?[0]),
+            a,
+            b,
+        )
+    })
+}
 /// Original region profile only. Caller must fully audit FASTA/FAI/dictionary/M5
 /// and ACGT content before supplying this absolute-coordinate accessor.
 #[allow(dead_code)]

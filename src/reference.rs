@@ -1,6 +1,11 @@
 //! Plain FASTA/FAI random access with an up-front streaming layout audit.
 #[path = "fai_access.rs"]
 pub mod fai_access;
+#[allow(dead_code)]
+#[path = "reference_session.rs"]
+pub mod session;
+#[cfg(test)]
+thread_local! { static AUDIT_RUNS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 use crate::Failure;
 use std::{
     collections::HashSet,
@@ -21,6 +26,7 @@ pub struct Entry {
 pub struct Reference {
     file: File,
     pub all_acgt: bool,
+    audit_bytes: u64,
     pub entries: Vec<Entry>,
 }
 pub fn dict_path(path: &Path) -> Result<PathBuf, Failure> {
@@ -153,6 +159,8 @@ impl Reference {
             }
             Ok(())
         };
+        #[cfg(test)]
+        AUDIT_RUNS.with(|count| count.set(count.get() + 1));
         loop {
             let mut line = Vec::new();
             let n = (&mut reader)
@@ -236,6 +244,7 @@ impl Reference {
         Ok(Self {
             file: reader.into_inner(),
             all_acgt,
+            audit_bytes: offset,
             entries,
         })
     }
