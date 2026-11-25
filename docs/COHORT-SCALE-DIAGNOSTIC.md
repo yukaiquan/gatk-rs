@@ -98,3 +98,5 @@ The reproducer needs the pinned local JAR, Java compiler module, repository Rust
 toolchain and previously built `target/debug/gatkrs`. Each output directory must
 be new. The compiled Rust probe runs with empty PATH and does not invoke Java;
 Python orchestrates independent reference and Rust runs.
+
+Follow-up: the [independent InbreedingCoeff kernel](INBREEDING-COEFF.md) now has numerical and frozen-result evidence. It is not wired into any CLI and does not remove the whole-file annotation or producer-contract blockers above.
