@@ -1,4 +1,5 @@
-//! Internal plain-file region handoff. No public CLI or new input profile.
+//! Shared plain-file region handoff used by the explicit RustRegionBatch CLI.
+//! The input profile is unchanged.
 //! Caller owns private staging paths. Each file is published independently;
 //! a successful merge remains if later genotyping fails. This is not a transaction.
 use gatk_rust::{diagnostic_gvcf_input, output_pair, reference_session::Session};

@@ -93,7 +93,7 @@ def render(jar):
         for path in [profile['source']] + profile['evidence']:
             assert (ROOT / path).is_file(), path
     upstream = {r['tool'] for r in rows}
-    if set(actual) - upstream != {'RustVcfWorkflow'}:
+    if set(actual) - upstream != {'RustVcfWorkflow', 'RustRegionBatch'}:
         raise ValueError('unreviewed Rust extension or upstream catalog drift')
     for row in rows:
         name = row['tool']
@@ -108,13 +108,13 @@ def render(jar):
             assert (ROOT / path).is_file(), path
     counts = {key: sum(r['status'] == key for r in rows) for key in ['public_partial', 'public_experimental', 'experimental_not_public', 'not_implemented']}
     matrix = {'baseline': lock, 'scope': 'Visible pinned JAR --help commands, including bundled Picard; excludes hidden APIs. Entry counts are not completion percentages.',
-              'counts': {'upstream_visible': len(rows), **counts, 'fully_implemented': 0, 'rust_only_public': 1},
+              'counts': {'upstream_visible': len(rows), **counts, 'fully_implemented': 0, 'rust_only_public': len(set(actual) - upstream)},
               'evidence_policy': 'Curated partial contracts link recorded evidence, not a claim all historical suites were rerun in this audit. Missing-option lists are material examples, not exhaustive CLI grammar equivalence. Source changes require regeneration and manual profile review.',
               'source_sha256': {str(p.relative_to(ROOT)): digest(p.read_bytes()) for p in sorted((ROOT/'src').rglob('*.rs'))},
               'profiles_sha256': digest((ROOT/'docs/command-capabilities.json').read_bytes()),
-              'commands': rows, 'rust_extensions': [{'tool': 'RustVcfWorkflow', 'status': 'rust_extension_partial', 'capabilities': profiles['RustVcfWorkflow']}]}
+              'commands': rows, 'rust_extensions': [{'tool': n, 'status': 'rust_extension_experimental' if profiles[n].get('experimental_public') else 'rust_extension_partial', 'capabilities': profiles[n]} for n in sorted(set(actual) - upstream)]}
     text = '# Whole-project command coverage audit\n\n'
-    text += f'Pinned GATK 4.7.0.0 live help contains **{len(rows)}** distinct commands, including Picard. Actual Rust dispatch exposes **{counts["public_partial"]} partial same-name commands** and **{counts["public_experimental"]} explicitly experimental same-name commands** plus **RustVcfWorkflow**, a Rust-only extension. **Zero** are classified fully implemented. These counts are not an overall completion percentage.\n\n'
+    text += f'Pinned GATK 4.7.0.0 live help contains **{len(rows)}** distinct commands, including Picard. Actual Rust dispatch exposes **{counts["public_partial"]} partial same-name commands** and **{counts["public_experimental"]} explicitly experimental same-name commands** plus **RustVcfWorkflow** and **RustRegionBatch**, Rust-only extensions. **Zero** are classified fully implemented. These counts are not an overall completion percentage.\n\n'
     text += 'The former 308-entry catalog missed four long names because column spacing is not fixed: CollectWgsMetricsWithNonZeroCoverage, RevertOriginalBaseQualitiesAndAddMateCigar, UmiAwareMarkDuplicatesWithMateCigar, DiscoverVariantsFromContigAlignmentsSAMSpark. The new parser uses the original colored field delimiters, not a name-width or multi-space assumption. Picard origin, category, beta/experimental markers and Spark-named status are retained per row. Spark-named is a label, not a claim to classify every dependency on Spark.\n\n'
     text += '[Machine-readable matrix](command-coverage.json) contains every command; [flat inventory](tool-inventory.json) is generated from the same rows. [Editable partial contracts](command-capabilities.json) list known capabilities, missing parameters/formats, differences, Rust extensions and evidence for every real entrance. No entry is promoted by the existence of a module, probe or passing subset.\n\n'
     text += '| Public command | Verified bounded capability | Material gaps | Evidence |\n|---|---|---|---|\n'

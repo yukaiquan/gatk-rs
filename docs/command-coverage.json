@@ -14,7 +14,7 @@
     "experimental_not_public": 0,
     "not_implemented": 297,
     "fully_implemented": 0,
-    "rust_only_public": 1
+    "rust_only_public": 2
   },
   "evidence_policy": "Curated partial contracts link recorded evidence, not a claim all historical suites were rerun in this audit. Missing-option lists are material examples, not exhaustive CLI grammar equivalence. Source changes require regeneration and manual profile review.",
   "source_sha256": {
@@ -34,10 +34,11 @@
     "src/candidate_events.rs": "ebcff911efb9eac76d4f22438733295eee5233666ead642bca5cefe3feb89623",
     "src/candidate_likelihoods.rs": "4f18cc3266979cbdb153d301362d32199e845dbcf2b43526f31900064693b483",
     "src/combine_gvcfs.rs": "fb83a468318652c2b90c407ed28a73594b8dbcb84ca03099bde5c5a9424282ce",
-    "src/core_gvcf_input.rs": "41fbdad94647e9b6e57dcb3929e8530e8feb629b3fa04bd4aacff4085767ecca",
+    "src/core_gvcf_input.rs": "3585a199de3583fc7df64324fc3185cb0582c3cfb8e5988f094093b35d5b21b6",
     "src/core_gvcf_output.rs": "924b5a41238eace6e406c70f25e6d8b73b1350276dad9c4eb9f7eeb635a8d891",
     "src/core_reference.rs": "3179664dd7028100e62f146b3a7ac58689f3753df2fc8cbac3ce37440ac0f51e",
     "src/count_reads.rs": "5eda596bd3835d573bae49fcbdf0672e4921e5a1a5b040533d0dd9eb79198915",
+    "src/csi_association.rs": "0ae2cae4af8ad4c6dc2f7b480741dcbf01d301bb6828acfcde33b41586043987",
     "src/dangling_tail.rs": "8d5cbc85a16ae799c68396c0db14c4054860a7679b6900ff0c53e71f435f1378",
     "src/diagnostic_gvcf_input.rs": "b0edd7c61cec22d9a526bd77f97daa5fe6df99bb210ed5292542de802d717fb1",
     "src/diploid_genotyping.rs": "97084d58db7c649fa3f9a2a52eaa0c5183cdaab3efd5846986a0586d360717fe",
@@ -51,16 +52,16 @@
     "src/gather_vcfs.rs": "8e65206e54257b5c6148f21a0501e3fcd2863ce294a16407bec88ebed2c05229",
     "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
-    "src/genotype_gvcfs.rs": "e9c990c0bc52bf39fe9bd179bb52c6f3ba8dd2f9487ba5b16f50b3b28386fe69",
+    "src/genotype_gvcfs.rs": "aa389c1ec879b6954d03ed137af941d4ee5550aa6ad9ab6b18d39736e89a4c99",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
     "src/inbreeding_coeff.rs": "5af7c76a5796802eb6cf6dc1238d4b822ac80b15cbe49b91c8ad2af5864adb7d",
-    "src/interval.rs": "3cd062a62e01f268fcc2213c53bf4283c971a5198cc60dbf146d0c355dbd8423",
+    "src/interval.rs": "d37ad504d9742b87500a1174ee1c61bb8600cbb32182c27a0fd77660e0d73ed4",
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
-    "src/lib.rs": "fd998f48ac87ae428be4dc43797af7b4214f17606c086d1372f88f920b124c0e",
+    "src/lib.rs": "e8eade8946030ba1bfb643a031e73e14022fd4d2391532485532f03f12129493",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "a189702b310eb8088b6a7d288d4078a35f7adb7574f402220757b2f1496b5d44",
+    "src/main.rs": "0bd2485347cfdb604994be572f4b5e8e27429a12611285323796807473d0ccb8",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -72,10 +73,11 @@
     "src/read_clipping.rs": "ed986c99444caf25704dfb08ab9566b87f2a943be6ac428fd8d5a681b9dd0137",
     "src/read_filters.rs": "bf4fc01630272dd3dfc332936af1154b67e6300bf39ab6fbe71819540b1711dc",
     "src/read_threading.rs": "6286d28d4c25084e4555172b5b0c94ae6da3832e5bb6fe81719bbfd11b9beee7",
-    "src/reference.rs": "aff09bc46100bcf28c02edaf8e3d77d8b5d3c74dc9eb20b2d7f6e7a3e43f0a5d",
+    "src/reference.rs": "59fff724cc87c3c8f78ac5535ff99c862c574e6a3646945fc9c90c6c99bb68cd",
     "src/reference_confidence.rs": "4c9478b40a4fa9b6697159ac90e7248c0e64676c4368e4e956fbff76ee5a94db",
     "src/reference_confidence_bam.rs": "f7593281fa92ccaf423e52bff80c9ec8b3ae964f49a481f63007d497899a3557",
-    "src/reference_session.rs": "ab5ee4c2468829e789ffe22b5fac0ae4d2fee1386d53f2a8ce33e2b343ee2758",
+    "src/reference_session.rs": "fe76a2da5bc1e602f1a9411f4a9b0e540d369fd0bd5a21725423a52f598ff9b8",
+    "src/region_batch.rs": "a93e4cac8051bed21d89d0d812247b6a2c425b2d06f441d37bef2b594c62e0bd",
     "src/region_calls.rs": "9276f51ffb292594e24073c5630c089cedb4b87c5b2577cfaf8205943172186e",
     "src/sam_sample.rs": "70442eade30fb82bc268fa174d9c73f513377b14676769b6c3b6a06f8f266c82",
     "src/sample_map.rs": "a8aeb3539ed0de7cc6ba1612eefd3bf1d2b674ae51dc55d57fe8e3807f4f598d",
@@ -89,14 +91,14 @@
     "src/validate_variants.rs": "73a14a7951def0852d5d69941301c1bedb34db6a19061e53dd22c85a7f7b0f64",
     "src/variant_filtration.rs": "2accd634589f02ab04ce3a33e033321a1356313d16f7a84f2be49d66bcb4b1b4",
     "src/variant_properties.rs": "38408a5e5a3fb397ace474800bd7e429c968cbdbf59b49c637e978ec26588d4a",
-    "src/vcf_csi.rs": "9d97cc35ccc567a48e0d58fc094d918c56e2c99ee4abbcc46469d5227950a3c4",
+    "src/vcf_csi.rs": "f301244c97960a994d5bcc7ea803873386bdfa5eb2c4bd23cf6587434cb6a749",
     "src/vcf_index.rs": "e1b6f1009e50f2f5cdf23b97b78dd2b933c863f52e9055c507aea5aa6e147992",
-    "src/vcf_index_stream.rs": "f3fd3a215913e0144050a36d9f7a096b35ceef10b4f0ec51d283d34078dc5105",
+    "src/vcf_index_stream.rs": "816598a4870bd4cbd98d4e9f669bf984574c6121e5f37f8e9dd19ce58a34a4b6",
     "src/vcf_input.rs": "b1a6ee81491d4d775fc2bcc15004ed2bdecd9c6788c9dabd27cbb856f1d6c0c7",
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "f1aafc2db19c5de03f4b187a06fd3496d0f6a9ffffce1063296539fa7a8384ce"
   },
-  "profiles_sha256": "00ce3dfcf11f0fc936dcfe030de7fec66ee63be37f572f35a4072f607bc3b50f",
+  "profiles_sha256": "badde98f9afe7ed55a63213c401995d577d04e6db3fc2cabb9a1689c365e8337",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -4505,6 +4507,33 @@
     }
   ],
   "rust_extensions": [
+    {
+      "tool": "RustRegionBatch",
+      "status": "rust_extension_experimental",
+      "capabilities": {
+        "source": "src/region_batch.rs",
+        "experimental_public": true,
+        "verified_capabilities": [
+          "Linux explicit 1–32 independent bounded region requests share one fully audited reference; per-request plain merged file is independently reopened for genotyping and new directory publication."
+        ],
+        "missing_parameters_or_semantics": [
+          "Not upstream GATK; no whole-batch transaction, arbitrary producer or request composition."
+        ],
+        "unsupported_formats_or_domains": [
+          "BAM/Caller, multiple sites per request, compressed inputs, CSI, long references, production use."
+        ],
+        "known_differences": [
+          "Independent successes remain on later failure; same-process reference audit only; no crash cleanup guarantee."
+        ],
+        "evidence": [
+          "docs/REGION-BATCH-CLI.md",
+          "docs/region-batch-cli-results.json"
+        ],
+        "rust_extensions": [
+          "RustRegionBatch --rust-experimental true -R REF --manifest TSV."
+        ]
+      }
+    },
     {
       "tool": "RustVcfWorkflow",
       "status": "rust_extension_partial",

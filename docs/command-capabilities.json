@@ -2,7 +2,7 @@
   "CountVariants": {
     "source": "src/main.rs",
     "verified_capabilities": [
-      "VCF 4.0\u20134.2 record counting, numeric output without newline; full-scan union/exclusion and restricted intersection, BED/interval_list, padding."
+      "VCF 4.0–4.2 record counting, numeric output without newline; full-scan union/exclusion and restricted intersection, BED/interval_list, padding."
     ],
     "missing_parameters_or_semantics": [
       "General engine/read/reference options; unrestricted interval intersection; full HTSJDK malformed-input taxonomy."
@@ -495,6 +495,29 @@
     ],
     "rust_extensions": [
       "Explicit experimental admission; earlier denied integrations remain untouched."
+    ]
+  },
+  "RustRegionBatch": {
+    "source": "src/region_batch.rs",
+    "experimental_public": true,
+    "verified_capabilities": [
+      "Linux explicit 1–32 independent bounded region requests share one fully audited reference; per-request plain merged file is independently reopened for genotyping and new directory publication."
+    ],
+    "missing_parameters_or_semantics": [
+      "Not upstream GATK; no whole-batch transaction, arbitrary producer or request composition."
+    ],
+    "unsupported_formats_or_domains": [
+      "BAM/Caller, multiple sites per request, compressed inputs, CSI, long references, production use."
+    ],
+    "known_differences": [
+      "Independent successes remain on later failure; same-process reference audit only; no crash cleanup guarantee."
+    ],
+    "evidence": [
+      "docs/REGION-BATCH-CLI.md",
+      "docs/region-batch-cli-results.json"
+    ],
+    "rust_extensions": [
+      "RustRegionBatch --rust-experimental true -R REF --manifest TSV."
     ]
   }
 }

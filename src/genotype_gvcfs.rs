@@ -3,7 +3,7 @@
 #[path = "../native-gvcf-oracle/distinct_joint.rs"]
 mod distinct_model;
 #[path = "../native-gvcf-oracle/merged_input.rs"]
-mod input;
+pub(crate) mod input;
 #[allow(dead_code)]
 #[path = "../native-gvcf-oracle/joint_workflow.rs"]
 mod joint;

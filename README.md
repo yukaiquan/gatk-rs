@@ -4,6 +4,8 @@ The executable is now **`gatkrs`**. The private repository remains `yukaiquan/ga
 
 Installed artificial high-coordinate acceptance: [separate Rust example, CSI generation and atomic result bundle](docs/ARTIFICIAL-HIGH-ACCEPTANCE.md). This is not production GenotypeGVCFs support.
 
+Experimental Linux [RustRegionBatch](docs/REGION-BATCH-CLI.md): 1–32 independent bounded region requests share one reference audit; each new output directory is published independently. Not a production GATK replacement.
+
 Experimental native GenotypeGVCFs: [automatic CSI output in a new result directory](docs/GENOTYPE-CSI-BUNDLE.md), within the existing short-reference single-SNP scope.
 
 CSI streaming workflow: [CSI-only full scans, long-coordinate VCF/TSV and atomic directory publication](docs/CSI-WORKFLOW.md).
