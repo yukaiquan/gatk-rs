@@ -1,5 +1,7 @@
 # Explicit streaming VCF workflow (Linux)
 
+Update: [independent sample-width acceptance](STREAM-SAMPLE-WIDTH.md) raises only explicit streaming selection/table input to 1024 samples. Earlier 128-sample streaming limits below describe the preceding milestone; default subset selection still caps at 128.
+
 `RustVcfWorkflow --rust-stream-output true` connects the existing bounded SelectVariants writer, native TBI builder, driving-VCF validator and TSV writer. It calls Rust code directly, without subprocesses or Java/Python at runtime. Defaults are unchanged; absent/false retains the former workflow and its whole-output budgets.
 
 ```sh

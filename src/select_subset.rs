@@ -46,6 +46,7 @@ fn supported_mixed_indels(reference: &str, alternates: &[&str]) -> bool {
 }
 
 pub struct Subset {
+    max_samples: usize,
     names: HashSet<String>,
     columns: Vec<usize>,
     definitions: HashSet<String>,
@@ -62,8 +63,14 @@ impl Subset {
         keep_dp: bool,
         remove_unused: bool,
         filtered_nocall: bool,
+        stream_output: bool,
     ) -> Self {
         Self {
+            max_samples: if stream_output {
+                crate::select_stream::MAX_SAMPLES
+            } else {
+                MAX_SAMPLES
+            },
             names,
             columns: Vec::new(),
             definitions: HashSet::new(),
@@ -138,10 +145,13 @@ impl Subset {
                 return Err(Failure::cli("selected sample absent from header"));
             }
         }
-        if !(2..=MAX_SAMPLES).contains(&names.len()) || !self.definitions.contains("##FORMAT=<GT") {
-            return Err(Failure::from(
-                "subset requires 2–128 samples and a GT declaration",
-            ));
+        if !(2..=self.max_samples).contains(&names.len())
+            || !self.definitions.contains("##FORMAT=<GT")
+        {
+            return Err(Failure::from(format!(
+                "subset requires 2–{} samples and a GT declaration",
+                self.max_samples
+            )));
         }
         let mut unique = HashSet::new();
         if names.iter().any(|name| {

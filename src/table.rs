@@ -262,8 +262,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     return info_header(line, &mut info_types).map(|_| ());
                 }
                 VcfEvent::Header(cols) => {
-                    if stream_output && cols.len().saturating_sub(9) > 128 {
-                        return Err("streamed table supports at most 128 samples".into());
+                    if stream_output
+                        && cols.len().saturating_sub(9) > crate::select_stream::MAX_SAMPLES
+                    {
+                        return Err(format!(
+                            "streamed table supports at most {} samples",
+                            crate::select_stream::MAX_SAMPLES
+                        )
+                        .into());
                     }
                     if wants_sample_name || fields.iter().any(|f| summary_field(f)) {
                         let mut names = std::collections::HashSet::new();

@@ -1,5 +1,7 @@
 # gatk-rust
 
+Explicit streaming sample width: [128/129/666/1024-sample original comparisons and limits](docs/STREAM-SAMPLE-WIDTH.md).
+
 Large VCF single-command workflow: [explicit Linux streaming mode and complete original comparison](docs/WORKFLOW-STREAM.md).
 
 Wide TSV disk streaming: [VariantsToTable option, original byte equality and no-replace publication](docs/TABLE-STREAM.md).

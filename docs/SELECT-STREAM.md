@@ -1,5 +1,7 @@
 # SelectVariants plain/BGZF disk streaming (Linux Rust extension)
 
+Update: [independent sample-width acceptance](STREAM-SAMPLE-WIDTH.md) raises only explicit streaming selection/table input to 1024 samples. Earlier 128-sample streaming limits below describe the preceding milestone; default subset selection still caps at 128.
+
 `--rust-stream-output true` is an explicit Rust extension, not a GATK argument. It writes selected records to a private, create-new, same-directory temporary file. After complete input validation, flush and file sync, the existing Linux `renameat2(RENAME_NOREPLACE)` publisher atomically installs the file. A destination appearing during traversal is never replaced. Existing ordinary/default SelectVariants behavior is unchanged.
 
 ```sh

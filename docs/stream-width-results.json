@@ -1,0 +1,138 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "old_behavior": [
+    {
+      "samples": 128,
+      "mode": "workflow",
+      "exit": 0,
+      "stderr": "Validated ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\n"
+    },
+    {
+      "samples": 128,
+      "mode": "wide-table",
+      "exit": 0,
+      "stderr": ""
+    },
+    {
+      "samples": 129,
+      "mode": "workflow",
+      "exit": 2,
+      "stderr": "ERROR: SelectVariants exited 2: subset requires 2\u2013128 samples and a GT declaration\n"
+    },
+    {
+      "samples": 129,
+      "mode": "wide-table",
+      "exit": 2,
+      "stderr": "ERROR: streamed table supports at most 128 samples\n"
+    },
+    {
+      "samples": 666,
+      "mode": "workflow",
+      "exit": 2,
+      "stderr": "ERROR: SelectVariants exited 2: subset requires 2\u2013128 samples and a GT declaration\n"
+    },
+    {
+      "samples": 666,
+      "mode": "wide-table",
+      "exit": 2,
+      "stderr": "ERROR: streamed table supports at most 128 samples\n"
+    }
+  ],
+  "cases": [
+    {
+      "samples": 128,
+      "input_sha256": "69ba991e96fd99f42be6327bc3bc5d15cc35ddd299061531f45e33999a79cfbc",
+      "vcf_sha256": "23f4c7f97a17bba9d213bc0082cece20d1e75df316ae883300efe9f2fc26ba4e",
+      "projected_table_sha256": "274e5e71b4ab9fb5e1784fbedfad1c30b9211e9717dd9e09077ace68ee161ad7",
+      "unprojected_columns": 645,
+      "unprojected_table_bytes": 14423,
+      "unprojected_table_sha256": "e50fb1fb50171290841ddb0fb4ae9a99a751af31126537305de2216b16e80429",
+      "real_index_queries": 2
+    },
+    {
+      "samples": 129,
+      "input_sha256": "a65f86179fffe9e932f7dc8a860f4c6681a7fed04db340c5e6c23ac1e9001531",
+      "vcf_sha256": "5be8f01126a38557f7d2c600c59b72defa55d2e3957435c3af2f6b82c7b7c765",
+      "projected_table_sha256": "8f3c0e5597881886770e2d1bccfcba8ff366f14573debb69357b8ec72b691264",
+      "unprojected_columns": 650,
+      "unprojected_table_bytes": 14537,
+      "unprojected_table_sha256": "b654c276901cda04fcb31d5a79b1e967d764d6230ff3824bf7e997cfc6e23f90",
+      "real_index_queries": 2
+    },
+    {
+      "samples": 666,
+      "input_sha256": "ea8c65f2980357044f2883111787c699eef9664c245b8dbd941417150b9ab9f8",
+      "vcf_sha256": "1ba840a441612b7d60eff17492b1c43da5e4063bfdc7e274e7310fd74e619a5e",
+      "projected_table_sha256": "15009c916ac2dfc64aa6d3174adb268fffaa3e7f1fe1b5b25371a5d7b690a555",
+      "unprojected_columns": 3335,
+      "unprojected_table_bytes": 74726,
+      "unprojected_table_sha256": "88ac3fb6d10881e4b65608e4b6c7f00586edfdc455ad68363ce6c0f214b7c6b4",
+      "real_index_queries": 2
+    },
+    {
+      "samples": 1024,
+      "input_sha256": "0170fa081f5e09f45489c5c536196f282658f770303ff133e060433c8eb77e3f",
+      "vcf_sha256": "e4520a1965a12cbe73f055371cf262d5be5709356abd3aa2a698546038705b50",
+      "projected_table_sha256": "8e815ccdba66ce1c9cdfbfdf6f0c495ba5fe66bba035fc3f5429007012fd2f0d",
+      "unprojected_columns": 5125,
+      "unprojected_table_bytes": 114852,
+      "unprojected_table_sha256": "46d594914d19602a793e18d12aae1caadd6583bfd57da246c95bbf357f9bfa0b",
+      "real_index_queries": 2
+    }
+  ],
+  "guards": [
+    [
+      "duplicate",
+      "workflow",
+      2
+    ],
+    [
+      "duplicate",
+      "table",
+      2
+    ],
+    [
+      "short-last",
+      "workflow",
+      2
+    ],
+    [
+      "short-last",
+      "table",
+      3
+    ],
+    [
+      "extra-last",
+      "workflow",
+      2
+    ],
+    [
+      "extra-last",
+      "table",
+      3
+    ],
+    [
+      "bad-unselected-last",
+      "workflow",
+      2
+    ],
+    [
+      "bad-unselected-last",
+      "table",
+      3
+    ],
+    [
+      "overlimit",
+      "workflow",
+      2
+    ],
+    [
+      "overlimit",
+      "table",
+      2
+    ]
+  ],
+  "default_behavior_preserved": true,
+  "existing_outputs_preserved": true,
+  "no_staging_left": true
+}

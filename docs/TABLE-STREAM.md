@@ -1,5 +1,7 @@
 # Bounded plain TSV output for VariantsToTable
 
+Update: [independent sample-width acceptance](STREAM-SAMPLE-WIDTH.md) raises only explicit streaming selection/table input to 1024 samples. Earlier 128-sample streaming limits below describe the preceding milestone; default subset selection still caps at 128.
+
 Update: [explicit RustVcfWorkflow streaming mode](WORKFLOW-STREAM.md) now propagates streaming under its documented parameter intersection. Workflow limitations below describe the preceding standalone milestone.
 
 `--rust-stream-output true` is an explicit Linux Rust extension. It uses the existing renderer for field/sample ordering, missing values, FILTER selection, wildcard fields, genotype formatting, `-SMA`/`-ASGF AD` and moltenize. The ordered header and each complete input-record output group are written to the shared private temporary writer, instead of retaining all rows in one String. Complete input success precedes flush, file sync and no-replace publication.

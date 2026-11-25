@@ -6,6 +6,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// Sample-column budget shared by explicitly streamed selection and table export.
+pub const MAX_SAMPLES: usize = 1024;
+
 pub struct Stage {
     path: PathBuf,
     writer: BufWriter<fs::File>,

@@ -197,6 +197,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             keep_dp.unwrap_or(false),
             remove_unused.unwrap_or(false),
             filtered_nocall.unwrap_or(false),
+            stream_output.unwrap_or(false),
         )
     });
     // The pinned engine installs no type predicate when the final set is empty.
