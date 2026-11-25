@@ -33,7 +33,7 @@
     "src/caller_quality.rs": "49bebfe784e67e1b7f00e8395074c1f00de45c8740531251d27f3928fbb087de",
     "src/candidate_events.rs": "ebcff911efb9eac76d4f22438733295eee5233666ead642bca5cefe3feb89623",
     "src/candidate_likelihoods.rs": "4f18cc3266979cbdb153d301362d32199e845dbcf2b43526f31900064693b483",
-    "src/combine_gvcfs.rs": "d8ace619e19ae55e19a5a0640b1410fb1eb87ada3bd5852d6a9a8129c5ff7ea0",
+    "src/combine_gvcfs.rs": "c4f837b732b52e2f5871daacfa56d7221a8401395c101ceafc92dedb338b36fd",
     "src/count_reads.rs": "5eda596bd3835d573bae49fcbdf0672e4921e5a1a5b040533d0dd9eb79198915",
     "src/dangling_tail.rs": "8d5cbc85a16ae799c68396c0db14c4054860a7679b6900ff0c53e71f435f1378",
     "src/diploid_genotyping.rs": "97084d58db7c649fa3f9a2a52eaa0c5183cdaab3efd5846986a0586d360717fe",
@@ -53,7 +53,7 @@
     "src/isolated_snp_annotations.rs": "6e394b7056e0dbdf3bc7e9fb4fbf45890bd40c68f95f0f5dce102b06338eeef6",
     "src/lib.rs": "c4e665cdf66f3dea0c8416d1bec74b04598a235c475cd9d05068649924a0ca59",
     "src/likelihood_postprocess.rs": "e66a03aa292d231d09a464d5b87715268603921115f93863cbc2e500467fd69d",
-    "src/main.rs": "8fb15bdd68461653f281f00e7f734904200b8203b17aef420a0da84f201a1c03",
+    "src/main.rs": "c08eb1e2eaa0e07e9618706bef3ad27a40f08cbacaac2976024edca3bbdec1b6",
     "src/multi_site.rs": "3ae2ecfd9661b42d118fe0af0973121ae70f09a95644339658a5b0377161f1f5",
     "src/nonref_likelihoods.rs": "3c148c6ef0e8feb2e9ad5979bd62c2f49307bf3a8d552ba4770956115b1633af",
     "src/output_pair.rs": "18078c9dbab51ac7653c0e6a11cdbdaca1cdd20f2897eac827b8299a356f2348",
@@ -88,7 +88,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "66f26c124e527d3b3ca5da309fb5baa7b6978b10d50285f20407bbda6a3e87e4",
+  "profiles_sha256": "130c275369d38c757032cf9eb6d97ecf995120e001681b41634ac1183d45356e",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -1183,7 +1183,8 @@
         "source": "src/combine_gvcfs.rs",
         "experimental_public": true,
         "verified_capabilities": [
-          "Explicit --rust-experimental true; -R, exactly two -V, -O and --create-output-variant-index false. Pinned original plain gVCF schema, one heterozygous SNP contributor and one reference track; frozen complete merge and downstream genotype rows."
+          "Explicit --rust-experimental true; -R, exactly two -V, -O and --create-output-variant-index false. Pinned original plain gVCF schema, one heterozygous SNP contributor and one reference track; frozen complete merge and downstream genotype rows.",
+          "Explicit --rust-input-mode rust-pair: one strict Rust SNP producer plus one strict Rust reference producer, equal interval, one heterozygous SNP; six complete merged-row comparisons, truthful provenance."
         ],
         "missing_parameters_or_semantics": [
           "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
@@ -1192,12 +1193,15 @@
           "Only plain .g.vcf/.gvcf; bounded one-contig ACGT reference <=4096 bases, 1 MiB per source; no BAM, compressed/remote inputs or unknown producer schemas."
         ],
         "known_differences": [
-          "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality."
+          "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality.",
+          "Rust-pair reference <=2000 bases; its merged header is not accepted by the current public GenotypeGVCFs consumer."
         ],
         "evidence": [
           "docs/COMBINE-EXPERIMENTAL.md",
           "docs/combine-cli-results.json",
-          "scripts/combine_cli_audit.py"
+          "scripts/combine_cli_audit.py",
+          "scripts/rust_pair_merge_audit.py",
+          "docs/rust-pair-merge-results.json"
         ],
         "rust_extensions": [
           "Opt-in experimental admission only; no general compatibility claim."

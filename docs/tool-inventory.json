@@ -1092,7 +1092,8 @@
       "source": "src/combine_gvcfs.rs",
       "experimental_public": true,
       "verified_capabilities": [
-        "Explicit --rust-experimental true; -R, exactly two -V, -O and --create-output-variant-index false. Pinned original plain gVCF schema, one heterozygous SNP contributor and one reference track; frozen complete merge and downstream genotype rows."
+        "Explicit --rust-experimental true; -R, exactly two -V, -O and --create-output-variant-index false. Pinned original plain gVCF schema, one heterozygous SNP contributor and one reference track; frozen complete merge and downstream genotype rows.",
+        "Explicit --rust-input-mode rust-pair: one strict Rust SNP producer plus one strict Rust reference producer, equal interval, one heterozygous SNP; six complete merged-row comparisons, truthful provenance."
       ],
       "missing_parameters_or_semantics": [
         "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
@@ -1101,12 +1102,15 @@
         "Only plain .g.vcf/.gvcf; bounded one-contig ACGT reference <=4096 bases, 1 MiB per source; no BAM, compressed/remote inputs or unknown producer schemas."
       ],
       "known_differences": [
-        "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality."
+        "Explicit opt-in and index disabling required; narrower schema and failure contracts, truthful Rust header provenance; data-row equality does not imply header equality.",
+        "Rust-pair reference <=2000 bases; its merged header is not accepted by the current public GenotypeGVCFs consumer."
       ],
       "evidence": [
         "docs/COMBINE-EXPERIMENTAL.md",
         "docs/combine-cli-results.json",
-        "scripts/combine_cli_audit.py"
+        "scripts/combine_cli_audit.py",
+        "scripts/rust_pair_merge_audit.py",
+        "docs/rust-pair-merge-results.json"
       ],
       "rust_extensions": [
         "Opt-in experimental admission only; no general compatibility claim."

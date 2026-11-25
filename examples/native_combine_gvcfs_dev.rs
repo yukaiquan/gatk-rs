@@ -348,6 +348,50 @@ pub fn merge_rust_cohort(reference: &str, sources: &[&str]) -> Result<String> {
     }
     merge_inputs_profile(reference, sources, false, false, Shape::Snp, true)
 }
+/// Explicit pair of truthful Rust SNP and pure-reference producers.
+pub fn merge_rust_pair(reference: &str, a: &str, b: &str) -> Result<String> {
+    let sources = [a, b];
+    let snp_source = "##source=gatk-rust-isolated-snp-development";
+    let reference_source = "##source=gatk-rust-reference-only-development";
+    if sources
+        .iter()
+        .filter(|s| s.lines().any(|l| l == snp_source))
+        .count()
+        != 1
+        || sources
+            .iter()
+            .filter(|s| s.lines().any(|l| l == reference_source))
+            .count()
+            != 1
+    {
+        return Err("Rust pair requires one SNP producer and one reference producer".into());
+    }
+    let events: Vec<_> = sources
+        .iter()
+        .flat_map(|s| s.lines())
+        .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
+        .collect();
+    if events.len() != 1
+        || events[0]
+            .split('\t')
+            .nth(9)
+            .and_then(|s| s.split(':').next())
+            != Some("0/1")
+    {
+        return Err("Rust pair requires exactly one heterozygous SNP".into());
+    }
+    // FASTA descriptions are not part of the sequence identifier. Parse them only
+    // for this explicit profile; retain all bases and the existing reference checks.
+    let (defline, sequence) = reference.split_once('\n').ok_or("FASTA header")?;
+    let name = defline
+        .strip_prefix('>')
+        .ok_or("FASTA header")?
+        .split_whitespace()
+        .next()
+        .ok_or("FASTA name")?;
+    let parsed_reference = format!(">{name}\n{sequence}");
+    merge_inputs_profile(&parsed_reference, &sources, false, false, Shape::Snp, true)
+}
 fn merge_inputs_profile(
     reference: &str,
     sources: &[&str],

@@ -4,7 +4,7 @@
 pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nOnly the pinned original single-sample producer schema, two samples, one heterozygous SNP contributor and one reference track. Plain .g.vcf/.gvcf only, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Plain .g.vcf/.gvcf only, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
 fn gvcf(s: &str) -> bool {
     Path::new(s)
         .file_name()
@@ -26,11 +26,16 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut variants = Vec::new();
     let mut experimental = false;
     let mut no_index = false;
+    let mut input_mode = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         if !matches!(
             arg.as_str(),
-            "-R" | "-V" | "-O" | "--rust-experimental" | "--create-output-variant-index"
+            "-R" | "-V"
+                | "-O"
+                | "--rust-experimental"
+                | "--create-output-variant-index"
+                | "--rust-input-mode"
         ) {
             return Err(Failure::cli(format!(
                 "unsupported CombineGVCFs argument: {arg}"
@@ -45,6 +50,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         match arg.as_str() {
+            "--rust-input-mode" if input_mode.is_none() && value == "rust-pair" => {
+                input_mode = Some(value)
+            }
             "-R" if reference.is_none() => reference = Some(value),
             "-O" if output.is_none() => output = Some(value),
             "-V" if variants.len() < 2 => variants.push(value),
@@ -68,12 +76,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err(Failure::cli(HELP));
     }
-    execute(reference, &variants, output).map_err(|e| Failure::from(e.to_string()))
+    execute(reference, &variants, output, input_mode.is_some())
+        .map_err(|e| Failure::from(e.to_string()))
 }
 fn execute(
     reference: &str,
     inputs: &[&String],
     output: &str,
+    rust_pair: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     for suffix in ["", ".idx", ".tbi", ".csi"] {
         match fs::symlink_metadata(format!("{output}{suffix}")) {
@@ -102,7 +112,11 @@ fn execute(
             "experimental contract requires exactly one heterozygous SNP contributor".into(),
         );
     }
-    let merged = native::merge(&reference, &a, &b)?;
+    let merged = if rust_pair {
+        native::merge_rust_pair(&reference, &a, &b)?
+    } else {
+        native::merge(&reference, &a, &b)?
+    };
     gatk_rust::output_pair::write_new_file(Path::new(output), merged.as_bytes())?;
     Ok(())
 }

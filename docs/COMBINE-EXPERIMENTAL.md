@@ -73,3 +73,40 @@ this and GenotypeGVCFs as `public_experimental`, separately from 12 `public_part
 HaplotypeCaller now has a separate [isolated-SNP experiment](HAPLOTYPE-EXPERIMENTAL.md), not an integrated pipeline. Zero commands
 are claimed fully implemented. Existing GATK attribution, LICENSE and NOTICE and
 all downstream restrictions are unchanged; no new dependencies.
+
+## Explicit Rust-producer pair mode
+
+Add `--rust-input-mode rust-pair` to the command above to merge one truthful
+`gatk-rust-isolated-snp-development` source and one
+`gatk-rust-reference-only-development` source. Omission retains the original-only
+mode; there is no source auto-detection or fallback. Mixed original/Rust sources,
+two SNP producers, two reference producers and unknown producer declarations fail.
+The existing internal three-to-five-sample entry retains its original threshold.
+
+This pair is limited to a single heterozygous SNP and a pure-reference track with
+distinct names and equal coverage bounds, on one ACGT reference of at most 2000
+bases. FASTA description text after the sequence identifier is parsed rather
+than treated as part of its name. All strict Rust schema, block, allele and
+annotation validation still applies. The 1 MiB input limits and publication
+protections above remain. Headers are intentionally different from original
+GATK: no original GATK command provenance is fabricated.
+
+[Pair results](rust-pair-merge-results.json) compare six complete merged outputs
+(three stored reference depths, both input orders) against the independently
+frozen [original baseline](ORIGINAL-RUST-PAIR-BASELINE.md). Each has eight exactly
+matching data rows. Eighteen additional rejection/publication checks pass, plus
+existing-output preservation in each positive case. Source hashes and equality
+of each saved Rust producer's rows with its original counterpart are checked.
+The Rust processes run with empty PATH; no new BAM, caller invocation or Java
+execution is used. The audit requires saved fixtures and never regenerates them:
+
+```sh
+cargo build --locked --bin gatkrs
+python3 scripts/rust_pair_merge_audit.py --out tests/work/NEW-rust-pair
+```
+
+**This is merging only.** The current public GenotypeGVCFs consumer rejects this
+truthful native-producer merged header in all six cases. Its separate contract
+has not been broadened. Do not label this a connected three-command pipeline;
+row equality does not establish header interoperability or general compatibility.
+No dependencies, license terms or upstream attribution changed.
