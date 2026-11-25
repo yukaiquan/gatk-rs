@@ -1,3 +1,7 @@
+## Calling confidence boundary correction
+
+The two-sample retained-call core now distinguishes strict log10 ALT plausibility (including upstream epsilon) from inclusive site emission. 140 pure numeric pinned-original API comparisons match; the old gate differs in 88 boundary combinations. Two unit tests and static checks pass. Default threshold remains 30; custom CLI thresholds are not enabled. Full-file regression remains unverified: available distinct-ALT files contain excluded zero-depth blocks, and automatic approval rejected the old file-reading regression. See [evidence and precise scope](CALL-CONFIDENCE.md).
+
 ## Native per-sample strand audit
 
 Native shared and distinct-SNP paths already refused each SB contributor at total <=2; the artificial low-count FS bug was not silently accepted there. Both now retain per-sample counts through the shared threshold helper, preserving refusal and replacing unchecked validation sums. Nine pure-count original FS/SOR comparisons pass; two installed positive-depth region finals match full frozen rows. 31 frozen candidates contain zero-depth reference blocks and were deliberately not executed under this task. See [exact coverage and remaining branch](NATIVE-STRAND-AUDIT.md).

@@ -11,6 +11,8 @@ pub enum Evidence {
 pub struct Posterior {
     pub qual: f64,
     pub allele_qual: [f64; 2],
+    /// Unscaled probabilities preserve threshold comparison precision.
+    pub allele_log10_absent: [f64; 2],
     pub iterations: usize,
     /// Rounded converged expected SNP copies, not the projected GT count.
     pub mle_snp_counts: [u32; 2],
@@ -151,6 +153,7 @@ fn calculate_mode(
             return Ok(Posterior {
                 qual: -10.0 * no_variant,
                 allele_qual: absent.map(|p| -10.0 * p),
+                allele_log10_absent: absent,
                 iterations,
                 mle_snp_counts: [counts[1].round() as u32, counts[2].round() as u32],
             });

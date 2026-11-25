@@ -1,6 +1,8 @@
-//! Shared automatic-retention core at fixed default confidence30; no file I/O.
+//! Shared automatic-retention core; public callers retain default confidence 30.
 #[path = "four_allele.rs"]
 pub(crate) mod af;
+#[path = "call_confidence.rs"]
+mod confidence;
 #[path = "three_allele_projection.rs"]
 pub(crate) mod projection;
 pub struct Call {
@@ -10,16 +12,18 @@ pub struct Call {
     pub samples: Vec<projection::Projection>,
 }
 pub fn call(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'static str> {
-    call_mode(pl, ad, false)
+    call_mode(pl, ad, false, 30.0)
 }
 pub fn call_star(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'static str> {
-    call_mode(pl, ad, true)
+    call_mode(pl, ad, true, 30.0)
 }
 fn call_mode(
     pl: [[u32; 10]; 2],
     ad: [[u32; 4]; 2],
     star: bool,
+    threshold: f64,
 ) -> Result<Option<Call>, &'static str> {
+    let confidence = confidence::Confidence::new(threshold)?;
     if ad
         .iter()
         .any(|v| v[3] != 0 || v.iter().any(|&x| x > 1000000))
@@ -36,12 +40,12 @@ fn call_mode(
         af::calculate(&evidence)?
     };
     let mut keep = vec![0];
-    for (i, confidence) in p.allele_qual.iter().enumerate() {
-        if *confidence >= 30.0 {
+    for (i, log10_absent) in p.allele_log10_absent.iter().enumerate() {
+        if confidence.retains(*log10_absent) {
             keep.push(i + 1);
         }
     }
-    if keep.len() == 1 || p.qual < 30.0 {
+    if !confidence.emits(p.qual, keep.len() > 1) {
         return Ok(None);
     }
     let samples = (0..2)
