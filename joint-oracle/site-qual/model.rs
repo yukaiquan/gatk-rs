@@ -57,6 +57,14 @@ pub fn calculate_cohort(samples: &[Evidence]) -> Result<Posterior, &'static str>
     }
     calculate_mode(samples, 0.01)
 }
+/// Internal artificial single-SNP diagnostics; does not widen cohort admission.
+#[allow(dead_code)]
+pub fn calculate_artificial(samples: &[Evidence]) -> Result<Posterior, &'static str> {
+    if ![6, 12, 32].contains(&samples.len()) {
+        return Err("artificial sample count");
+    }
+    calculate_mode(samples, 0.01)
+}
 fn calculate_mode(samples: &[Evidence], real_alt_pseudo: f64) -> Result<Posterior, &'static str> {
     let mut likelihoods = Vec::new();
     for s in samples {

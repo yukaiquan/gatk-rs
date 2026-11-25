@@ -30,6 +30,18 @@ pub fn qd_cohort(qual: f64, samples: &[Sample<'_>]) -> Result<String, &'static s
     }
     decimal_two(value)
 }
+/// Internal artificial single-SNP diagnostics; no high-QD random branch.
+#[allow(dead_code)]
+pub fn qd_artificial(qual: f64, samples: &[Sample<'_>]) -> Result<String, &'static str> {
+    if ![6, 12, 32].contains(&samples.len()) {
+        return Err("artificial sample count");
+    }
+    let qd = raw_qd_samples(qual, samples)?;
+    if qd >= 35.0 {
+        return Err("artificial high QD unsupported");
+    }
+    decimal_two(qd)
+}
 fn raw_qd_samples(qual: f64, samples: &[Sample<'_>]) -> Result<f64, &'static str> {
     if !qual.is_finite() || qual < 0.0 {
         return Err("finite nonnegative QUAL required for QD");

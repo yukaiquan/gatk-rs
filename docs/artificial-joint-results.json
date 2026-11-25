@@ -1,0 +1,202 @@
+{
+  "checks": [
+    {
+      "n": 6,
+      "contributors": 1,
+      "order": "forward",
+      "source_sha256": "5fe1b707c768b4d787f653ee7d5327c627ad61f801371fad81ceaa9936c30af0",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t69.83\t.\tAC=1;AF=0.083;AN=12;DP=80;ExcessHet=0.0000;MLEAC=1;MLEAF=0.083;QD=6.98\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 6,
+      "contributors": 1,
+      "order": "reverse",
+      "source_sha256": "9e4366ebf63c0a71579d52e3e6c787fb667beeb59be6c65f860b38112b093c92",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t69.83\t.\tAC=1;AF=0.083;AN=12;DP=80;ExcessHet=0.0000;MLEAC=1;MLEAF=0.083;QD=6.98\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 6,
+      "contributors": 3,
+      "order": "forward",
+      "source_sha256": "5ef3db9744d376909820301a53d7dcc41a8fe7c43bd91801bf9703c0de7ef01a",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t225.03\t.\tAC=3;AF=0.250;AN=12;DP=80;ExcessHet=1.3830;MLEAC=3;MLEAF=0.250;QD=6.25\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 6,
+      "contributors": 3,
+      "order": "reverse",
+      "source_sha256": "ff0504a84ef9fc705792aea38376cb95da35613424067a55c7b6dcd675579aaf",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t225.03\t.\tAC=3;AF=0.250;AN=12;DP=80;ExcessHet=1.3830;MLEAC=3;MLEAF=0.250;QD=6.25\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 12,
+      "contributors": 1,
+      "order": "forward",
+      "source_sha256": "7ebd2e420d0d0bd27d62d15ee911b7bf6fc1a743407c4129e655c1b434197d4b",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t67.87\t.\tAC=1;AF=0.042;AN=24;DP=162;ExcessHet=0.0000;InbreedingCoeff=-0.0435;MLEAC=1;MLEAF=0.042;QD=6.79\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 12,
+      "contributors": 1,
+      "order": "reverse",
+      "source_sha256": "5cee986a096109cc8546e5bda56abbb16ad852ba2b22cc9be2b8f4637261b157",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t67.87\t.\tAC=1;AF=0.042;AN=24;DP=162;ExcessHet=0.0000;InbreedingCoeff=-0.0435;MLEAC=1;MLEAF=0.042;QD=6.79\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 12,
+      "contributors": 6,
+      "order": "forward",
+      "source_sha256": "4aa69df0e72e4b35a475dd21527e97c2320fc1311e036439fa098ab398fa1d8b",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t457.96\t.\tAC=6;AF=0.250;AN=24;DP=162;ExcessHet=3.5718;InbreedingCoeff=-0.3333;MLEAC=6;MLEAF=0.250;QD=5.72\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/1:8,8:16:80:80,0,80\t0/1:9,9:18:80:80,0,80\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 12,
+      "contributors": 6,
+      "order": "reverse",
+      "source_sha256": "4bdd24b55b5b315c46e66c84018ff6b374a09f731689b92094837ed90d3be5e6",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t457.96\t.\tAC=6;AF=0.250;AN=24;DP=162;ExcessHet=3.5718;InbreedingCoeff=-0.3333;MLEAC=6;MLEAF=0.250;QD=5.72\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/1:8,8:16:80:80,0,80\t0/1:9,9:18:80:80,0,80\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 32,
+      "contributors": 1,
+      "order": "forward",
+      "source_sha256": "834d5f9bfb10449a4f6f6d0bce153ae3980672fee2570d3e3ec220dfbd6418dd",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t64.42\t.\tAC=1;AF=0.016;AN=64;DP=442;ExcessHet=0.0000;InbreedingCoeff=-0.0159;MLEAC=1;MLEAF=0.016;QD=6.44\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 32,
+      "contributors": 1,
+      "order": "reverse",
+      "source_sha256": "e11e193b0200d24c06b12e552922bec8ad56862c25002bef571656b6c2092a06",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t64.42\t.\tAC=1;AF=0.016;AN=64;DP=442;ExcessHet=0.0000;InbreedingCoeff=-0.0159;MLEAC=1;MLEAF=0.016;QD=6.44\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 32,
+      "contributors": 16,
+      "order": "forward",
+      "source_sha256": "12292ae1f92566236caecabf4dcf23dc0cd7c7cf06fb315ab4e5554599f90561",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t1238.72\t.\tAC=16;AF=0.250;AN=64;DP=442;ExcessHet=10.9348;InbreedingCoeff=-0.3333;MLEAC=16;MLEAF=0.250;QD=5.63\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/1:8,8:16:80:80,0,80\t0/1:9,9:18:80:80,0,80\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/1:8,8:16:80:80,0,80\t0/1:9,9:18:80:80,0,80\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/1:8,8:16:80:80,0,80\t0/1:9,9:18:80:80,0,80\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    },
+    {
+      "n": 32,
+      "contributors": 16,
+      "order": "reverse",
+      "source_sha256": "09bdc7a8a31be143e129fff26d84bee2eae02a44d9e62aab2029a6a447293594",
+      "final_rows": [
+        "toy\t49\t.\tA\tC\t1238.72\t.\tAC=16;AF=0.250;AN=64;DP=442;ExcessHet=10.9348;InbreedingCoeff=-0.3333;MLEAC=16;MLEAF=0.250;QD=5.63\tGT:AD:DP:GQ:PL\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/1:8,8:16:80:80,0,80\t0/1:9,9:18:80:80,0,80\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/1:8,8:16:80:80,0,80\t0/1:9,9:18:80:80,0,80\t0/1:5,5:10:80:80,0,80\t0/1:6,6:12:80:80,0,80\t0/1:7,7:14:80:80,0,80\t0/1:8,8:16:80:80,0,80\t0/1:9,9:18:80:80,0,80\t0/1:5,5:10:80:80,0,80\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600\t0/0:14,0:14:60:0,60,600\t0/0:16,0:16:60:0,60,600\t0/0:18,0:18:60:0,60,600\t0/0:10,0:10:60:0,60,600\t0/0:12,0:12:60:0,60,600"
+      ],
+      "all_columns_and_samples_equal": true
+    }
+  ],
+  "guards": [
+    "overwrite-n6-k1-forward.vcf",
+    "overwrite-n6-k1-reverse.vcf",
+    "overwrite-n6-k3-forward.vcf",
+    "overwrite-n6-k3-reverse.vcf",
+    "overwrite-n12-k1-forward.vcf",
+    "overwrite-n12-k1-reverse.vcf",
+    "overwrite-n12-k6-forward.vcf",
+    "overwrite-n12-k6-reverse.vcf",
+    "overwrite-n32-k1-forward.vcf",
+    "overwrite-n32-k1-reverse.vcf",
+    "overwrite-n32-k16-forward.vcf",
+    "overwrite-n32-k16-reverse.vcf",
+    {
+      "case": "late",
+      "error": "exact three-row single-SNP track required"
+    },
+    {
+      "case": "unknown_source",
+      "error": "unknown artificial schema/source"
+    },
+    {
+      "case": "wrong_version",
+      "error": "requires HaplotypeCaller 4.7.0.0 provenance fields"
+    },
+    {
+      "case": "extra_info",
+      "error": "site depth inconsistent"
+    },
+    {
+      "case": "extra_variant",
+      "error": "exact three-row single-SNP track required"
+    },
+    {
+      "case": "block_gap",
+      "error": "contiguous reference blocks"
+    },
+    {
+      "case": "wrong_depth",
+      "error": "site depth inconsistent"
+    },
+    {
+      "case": "wrong_ref",
+      "error": "record identity/REF"
+    },
+    {
+      "case": "extra_header",
+      "error": "unknown artificial schema/source"
+    },
+    {
+      "case": "late_pl_width",
+      "error": "normalized PL cardinality"
+    },
+    {
+      "case": "late_gq",
+      "error": "GQ inconsistent with bounded retained likelihoods"
+    },
+    ".idx",
+    ".tbi",
+    ".csi",
+    "race",
+    "public-6",
+    "public-12",
+    "public-32"
+  ],
+  "reference_sha256": "366e1e312498c5a017d0c63dfb90faff9694cbebdd1493eef69caae6c95f0f42",
+  "frozen_sha256": "32fab4b89d01bf36f5b9ddf1f0d83e0d6ab6100f3bbc85e1dcda112381890258",
+  "scope": "internal artificial merged profile; no CLI admission, no runtime Java or expected-result lookup",
+  "regression": {
+    "rust_passed": 586,
+    "rust_ignored": 6,
+    "old_cohort_merges": 16,
+    "old_cohort_final_comparisons": 32,
+    "old_cohort_guards": 88,
+    "fmt": true,
+    "clippy_all_targets": true,
+    "clippy_internal_driver": true
+  }
+}

@@ -1,5 +1,7 @@
 # GenotypeGVCFs annotation-stage evidence
 
+Subsequent work: [internal full-row generation](ARTIFICIAL-JOINT-FINAL.md) now validates the narrow artificial profile end to end in Rust. The account below records the earlier stage-only experiment.
+
 This diagnostic connects the independent InbreedingCoeff kernel to observed
 original engine inputs. It changes no Rust production code, sample-count limit,
 producer admission or CLI output. No larger-cohort end-to-end claim follows.

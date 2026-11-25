@@ -1,3 +1,7 @@
+# Internal artificial-cohort Genotype final rows — 2026-11-25
+
+The new internal 6/12/32-sample single-SNP path re-genotypes merged evidence and computes IC from projected genotypes. Twelve complete rows match frozen original CLI output; 30 guards and existing four/five-sample regressions pass. [Scope and reproduction](ARTIFICIAL-JOINT-FINAL.md), [results](artificial-joint-results.json). No public count/schema expansion or BAM work.
+
 # Isolated-SNP experimental HaplotypeCaller — 2026-11-25
 
 The explicit public experiment wraps only the existing unpaired single-sample single-SNP producer. Twelve frozen full-gVCF comparisons and14 refusal checks pass. [Contract](HAPLOTYPE-EXPERIMENTAL.md), [results](haplotype-cli-results.json). Paired writes, multi-site integration and flat-terminal-block supplemental tests were not retried. This does not establish general HaplotypeCaller compatibility.

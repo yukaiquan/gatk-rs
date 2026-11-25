@@ -80,6 +80,13 @@ pub fn excess_het_cohort(pls: &[[u32; 3]]) -> Result<String, &'static str> {
     }
     excess_het_samples(pls)
 }
+/// Internal artificial single-SNP diagnostics only.
+pub fn excess_het_artificial(pls: &[[u32; 3]]) -> Result<String, &'static str> {
+    if ![6, 12, 32].contains(&pls.len()) {
+        return Err("artificial sample count");
+    }
+    excess_het_samples(pls)
+}
 fn excess_het_samples(pls: &[[u32; 3]]) -> Result<String, &'static str> {
     let mut counts = [0_u32; 3];
     for pl in pls {
