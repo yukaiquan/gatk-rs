@@ -1,0 +1,278 @@
+{
+  "checks": [
+    {
+      "case": "forward",
+      "producer": "original",
+      "input_sha256": "aff07f62156717c9d26d1daaf0948b54b0f0eb9109801d91529d576e2f808253",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "forward",
+      "producer": "original",
+      "input_sha256": "aff07f62156717c9d26d1daaf0948b54b0f0eb9109801d91529d576e2f808253",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "mixed",
+      "producer": "original",
+      "input_sha256": "a6660508255f8024dc022dcc96075daea133ecfb2bc1ac56dc4798b369bb8ff6",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "mixed",
+      "producer": "original",
+      "input_sha256": "a6660508255f8024dc022dcc96075daea133ecfb2bc1ac56dc4798b369bb8ff6",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "balanced",
+      "producer": "original",
+      "input_sha256": "4127d4ef5459b80c08030cc83c608bd43d2eed6321eb0f2ab68e4617daac899e",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "balanced",
+      "producer": "original",
+      "input_sha256": "4127d4ef5459b80c08030cc83c608bd43d2eed6321eb0f2ab68e4617daac899e",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "flipped_all",
+      "producer": "original",
+      "input_sha256": "f35656027de5e1d3f9db4fda55e7e4cb7cb37207317adcb0174e5d682f6159d8",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "flipped_all",
+      "producer": "original",
+      "input_sha256": "f35656027de5e1d3f9db4fda55e7e4cb7cb37207317adcb0174e5d682f6159d8",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "flipped_reference",
+      "producer": "original",
+      "input_sha256": "5f3fcba2dd3c5a16df8012f152bab30cf600df35a5e0242e83dca72cc8ad004d",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "flipped_reference",
+      "producer": "original",
+      "input_sha256": "5f3fcba2dd3c5a16df8012f152bab30cf600df35a5e0242e83dca72cc8ad004d",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t451\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=19.109;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=0.029;SOR=2.610\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "case": "original-SR",
+      "producer": "original",
+      "input_sha256": "492b458fc39b0ef4232fe7e4fe0b2fd35ff12fc5d7d01b69e83662974c975e24",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    },
+    {
+      "case": "original-SR",
+      "producer": "original",
+      "input_sha256": "492b458fc39b0ef4232fe7e4fe0b2fd35ff12fc5d7d01b69e83662974c975e24",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    },
+    {
+      "case": "rust-region-SR",
+      "producer": "rust-region",
+      "input_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    },
+    {
+      "case": "rust-region-SR",
+      "producer": "rust-region",
+      "input_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    },
+    {
+      "case": "original-RS",
+      "producer": "original",
+      "input_sha256": "eae52bd66788b42afcaafdabb56bc634005da2b55acf632ae7ec5bf736d5083e",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    },
+    {
+      "case": "original-RS",
+      "producer": "original",
+      "input_sha256": "eae52bd66788b42afcaafdabb56bc634005da2b55acf632ae7ec5bf736d5083e",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    },
+    {
+      "case": "rust-region-RS",
+      "producer": "rust-region",
+      "input_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f",
+      "output": ".vcf",
+      "complete_final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    },
+    {
+      "case": "rust-region-RS",
+      "producer": "rust-region",
+      "input_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f",
+      "output": ".vcf.gz",
+      "complete_final_rows": [
+        "chr1\t500\t.\tT\tA\t457.09\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=27;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=19.05;ReadPosRankSum=0.033;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:3,0:3:9:0,9,104\t0/1:12,12:24:99:465,0,465"
+      ]
+    }
+  ],
+  "guards": [
+    "forward.vcf-overwrite",
+    "forward.vcf.gz-overwrite",
+    "mixed.vcf-overwrite",
+    "mixed.vcf.gz-overwrite",
+    "balanced.vcf-overwrite",
+    "balanced.vcf.gz-overwrite",
+    "flipped_all.vcf-overwrite",
+    "flipped_all.vcf.gz-overwrite",
+    "flipped_reference.vcf-overwrite",
+    "flipped_reference.vcf.gz-overwrite",
+    "original-SR.vcf-overwrite",
+    "original-SR.vcf.gz-overwrite",
+    "rust-region-SR.vcf-overwrite",
+    "rust-region-SR.vcf.gz-overwrite",
+    "original-RS.vcf-overwrite",
+    "original-RS.vcf.gz-overwrite",
+    "rust-region-RS.vcf-overwrite",
+    "rust-region-RS.vcf.gz-overwrite",
+    {
+      "case": "missing-payload",
+      "error": "ERROR: No such file or directory (os error 2)"
+    },
+    {
+      "case": "empty-payload",
+      "error": "ERROR: missing, duplicate or ambiguous merged producer"
+    },
+    {
+      "case": "data-eof",
+      "error": "ERROR: streamed BGZF requires a complete EOF member"
+    },
+    {
+      "case": "data-crc",
+      "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+    },
+    {
+      "case": "truncated-data",
+      "error": "ERROR: failed to fill whole buffer"
+    },
+    {
+      "case": "missing-csi",
+      "error": "ERROR: No such file or directory (os error 2)"
+    },
+    {
+      "case": "csi-eof",
+      "error": "ERROR: streamed BGZF requires a complete EOF member"
+    },
+    {
+      "case": "csi-crc",
+      "error": "ERROR: corrupt gzip stream does not have a matching checksum"
+    },
+    {
+      "case": "csi-magic",
+      "error": "ERROR: failed to fill whole buffer"
+    },
+    {
+      "case": "csi-gzip",
+      "error": "ERROR: failed to fill whole buffer"
+    },
+    {
+      "case": "tbi-conflict",
+      "error": "ERROR: conflicting index sidecar for selected gVCF index format"
+    },
+    {
+      "case": "idx-conflict",
+      "error": "ERROR: conflicting index sidecar for selected gVCF index format"
+    },
+    {
+      "case": "late-record",
+      "error": "ERROR: merged row layout/QUAL/FILTER"
+    },
+    {
+      "case": "nonregion-rust",
+      "error": "ERROR: indexed Rust input requires the region merge profile"
+    },
+    {
+      "case": "bad-m5",
+      "error": "ERROR: reference dictionary M5 mismatch"
+    },
+    {
+      "case": "bad-fai",
+      "error": "ERROR: FAI sequence offset differs from FASTA"
+    },
+    {
+      "case": "ref-mismatch",
+      "error": "ERROR: reference/contiguous record coordinates"
+    },
+    {
+      "case": "output-sidecar",
+      "error": "ERROR: existing output or index sidecar"
+    }
+  ],
+  "plain_regressions": 9,
+  "explicit_csi_queries": 9,
+  "runtime_PATH": "",
+  "cwd": "/tmp",
+  "binary_sha256": "f6858817e2886956a474539da657feeac25b8c5b8c368c55c05c4cb1ecf46345",
+  "scope": "installed native short-reference two-sample single-SNP only; structural CSI, full data scan",
+  "before_fix": {
+    "exit": 0,
+    "output_exists": true,
+    "stderr": "",
+    "removed_bytes": 28
+  },
+  "regression": {
+    "rust_test_invocations_passed": 672,
+    "ignored": 6,
+    "clippy": "all targets -D warnings passed",
+    "old_core_csi": "14 whole-row comparisons, 56 HTSlib queries, 15 guards; original CSI-only probes still exit 2",
+    "old_cli": "16 whole-row comparisons, 30 guards",
+    "install": "cargo install --path . --locked --offline --bin gatkrs; fresh prefix and warm caches"
+  }
+}

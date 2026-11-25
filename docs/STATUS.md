@@ -1,3 +1,7 @@
+# Native indexed-reference + CSI combination — 2026-11-25
+
+Installed GenotypeGVCFs now has direct combined-option evidence: 18 complete rows, nine plain regressions/CSI queries and 36 guards. Fixed a reproduced missing-EOF CSI acceptance bug using the existing complete bounded decoder, without changing BAM or input scope. [Command, fix and limits](GENOTYPE-INDEXED-CSI.md), [evidence](genotype-indexed-csi-results.json).
+
 # Native annotations through reference sessions — 2026-11-25
 
 The native merged-file parser now connects audited absolute reference access directly to the existing joint/annotation kernel without rewriting merged evidence. Fifteen frozen session whole-row comparisons and 20 CLI comparisons pass, plus existing region/core regressions. [Changes and missing long-coordinate evidence](NATIVE-SESSION-ANNOTATIONS.md), [results](native-session-annotations-results.json). Public input limits remain unchanged; no new example or mode.

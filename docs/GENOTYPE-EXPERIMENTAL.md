@@ -127,3 +127,5 @@ Later output extension: [native BGZF output and independent indexing](CORE-BGZF-
 Explicit later extension: [CSI-only input mode](CORE-CSI-INPUT.md) reuses structural validation with full scans. Default TBI-only admission remains unchanged.
 
 New limited option: [indexed reference validation](GENOTYPE-INDEXED-REFERENCE.md), original merged producer only, <=16384 bases, complete streaming reference validation before absolute REF fetch. Old defaults remain unchanged.
+
+Combined-option verification: [indexed reference with BGZF/CSI input and plain/BGZF output](GENOTYPE-INDEXED-CSI.md), including strict CSI EOF and failure guards.

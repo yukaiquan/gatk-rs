@@ -36,7 +36,10 @@ pub fn read(path: &Path, csi: bool) -> Result<String> {
         return Err("index must be regular and at most 1 MiB".into());
     }
     if csi {
-        crate::vcf_csi::validate(crate::bam::Bgzf::new(index))?;
+        // CSI is a complete bounded BGZF artifact, not a permissive BAM stream.
+        crate::vcf_csi::validate(
+            crate::vcf_index_stream::Lines::complete(index).with_decoded_limit(LIMIT),
+        )?;
     } else {
         crate::vcf_input::require_compressed_index(path).map_err(|e| e.message)?;
     }
