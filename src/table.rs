@@ -217,7 +217,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 .with_exclusions(exclusions, exclusion_padding.unwrap_or(0)),
         )
     };
-    let mut prepared = crate::vcf_input::prepare(path, region.is_some(), false)?;
+    let mut prepared = if stream_output {
+        crate::vcf_input::prepare_stream_scan(path, region.is_some())?
+    } else {
+        crate::vcf_input::prepare(path, region.is_some(), false)?
+    };
     if stream_output {
         prepared.reader = Box::new(crate::select_stream::Lines::new(prepared.reader));
     }

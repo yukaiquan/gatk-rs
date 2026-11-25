@@ -8,7 +8,7 @@ use std::{
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] || args == ["-h"] {
         println!(
-            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--exclude-interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--include-id] [--rust-stream-output true|false] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false] [--remove-unused-alternates true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
+            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--exclude-interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--include-id] [--rust-stream-output true|false] [--rust-index-format TBI|CSI] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false] [--remove-unused-alternates true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
         );
         return Ok(());
     }
@@ -19,6 +19,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut show = false;
     let mut include_id = false;
     let mut stream_option = None;
+    let mut index_format = None;
     let mut filter_args = Vec::new();
     let mut has_filter = false;
     let mut genotype_args = Vec::new();
@@ -48,6 +49,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             .ok_or_else(|| Failure::cli("missing workflow argument"))?;
         i += 1;
         match key {
+            "--rust-index-format" => {
+                if !matches!(value.as_str(), "TBI" | "CSI") {
+                    return Err(Failure::cli("index format must be TBI or CSI"));
+                }
+                set(&mut index_format, value)?;
+            }
             "-V" | "--variant" => set(&mut input, value)?,
             "-O" | "--output-directory" => set(&mut output, value)?,
             "--reference" => set(&mut reference, value)?,
@@ -99,6 +106,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let mut input = input.ok_or_else(|| Failure::cli("missing -V"))?;
     let stream = stream_option.as_deref() == Some("true");
+    let csi = index_format.as_deref() == Some("CSI");
+    if csi && !stream {
+        return Err(Failure::cli(
+            "workflow CSI requires explicit streaming mode",
+        ));
+    }
+    let suffix = if csi { "csi" } else { "tbi" };
     if !stream && !exclusions.is_empty() {
         return Err(Failure::cli(
             "workflow exclusion requires --rust-stream-output true",
@@ -158,7 +172,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "VariantFiltration(genotypes)",
             crate::variant_filtration::run(&args),
         )?;
-        let index = vec!["-I".into(), source.clone()];
+        let mut index = vec!["-I".into(), source.clone()];
+        if csi {
+            index.extend(["--rust-index-format".into(), "CSI".into()]);
+        }
         manifest += &format!("IndexFeatureFile {index:?}\n");
         step(
             "IndexFeatureFile(genotypes)",
@@ -205,7 +222,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     manifest += &format!("SelectVariants {select:?}\n");
     step("SelectVariants", crate::select_variants::run(&select))?;
     if let Some(source) = genotype_source {
-        for path in [source.clone(), format!("{source}.tbi")] {
+        for path in [source.clone(), format!("{source}.{suffix}")] {
             fs::remove_file(path).map_err(|e| Failure::from(e.to_string()))?;
         }
     }
@@ -228,10 +245,16 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         )?;
         fs::remove_file(&selected).map_err(|e| Failure::from(e.to_string()))?;
     }
-    let index = vec!["-I".into(), vcf.clone()];
+    let mut index = vec!["-I".into(), vcf.clone()];
+    if csi {
+        index.extend(["--rust-index-format".into(), "CSI".into()]);
+    }
     manifest += &format!("IndexFeatureFile {index:?}\n");
     step("IndexFeatureFile", crate::vcf_index::run_quiet(&index))?;
     let mut validate = vec!["-V".into(), vcf.clone()];
+    if csi {
+        validate.extend(["--rust-stream-output".into(), "true".into()]);
+    }
     validate.extend(reference.map_or_else(
         || vec!["-Xtype".into(), "REF".into()],
         |p| vec!["-R".into(), p],

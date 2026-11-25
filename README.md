@@ -1,5 +1,7 @@
 # gatk-rust
 
+CSI streaming workflow: [CSI-only full scans, long-coordinate VCF/TSV and atomic directory publication](docs/CSI-WORKFLOW.md).
+
 Native VCF CSI extension: [explicit long-coordinate indexing, HTSlib query evidence and limits](docs/VCF-CSI.md).
 
 Streaming genotype filtration: [bounded DP/GQ → FT → optional no-call workflow and >64 MiB original comparisons](docs/STREAM-GENOTYPE-FILTRATION.md).

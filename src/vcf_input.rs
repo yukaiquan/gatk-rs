@@ -116,7 +116,31 @@ pub fn prepare_stream_scan(input: &Path, has_intervals: bool) -> Result<Prepared
             "stream input suffix must match plain .vcf or standard BGZF .vcf.gz",
         ));
     }
-    let mut prepared = prepare(input, has_intervals, false)?;
+    // Streaming is an explicit Rust extension. Never silently choose between sidecars.
+    let sidecar = |suffix: &str| {
+        let mut name = input.as_os_str().to_os_string();
+        name.push(suffix);
+        std::path::PathBuf::from(name)
+    };
+    let tbi = sidecar(".tbi");
+    let csi = sidecar(".csi");
+    let has_tbi = std::fs::symlink_metadata(&tbi).is_ok();
+    let has_csi = std::fs::symlink_metadata(&csi).is_ok();
+    if compressed && has_tbi && has_csi {
+        return Err("ambiguous VCF indexes: both TBI and CSI present".into());
+    }
+    let mut prepared = if compressed && has_csi {
+        let index = File::open(csi).map_err(|e| Failure::malformed(e.to_string()))?;
+        crate::vcf_csi::validate(crate::bam::Bgzf::new(index)).map_err(Failure::malformed)?;
+        Prepared {
+            reader: Box::new(BufReader::new(
+                File::open(input).map_err(|e| e.to_string())?,
+            )),
+            plain_counts: None,
+        }
+    } else {
+        prepare(input, has_intervals, false)?
+    };
     if compressed {
         // Match the pinned original's full-scan index requirement. This validates
         // structure, not association with records, and never uses query offsets.

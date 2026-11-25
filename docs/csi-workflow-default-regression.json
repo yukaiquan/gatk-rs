@@ -1,0 +1,96 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "vcfFalse",
+      "nocall": false,
+      "filtered_vcf_sha256": "37bc4b292e558242dbd24f88ef0a3e5305855c9ac3012513691ebfa7fab58e3e",
+      "final_vcf_sha256": "7b8d27b7ebe948ac56fbe7b7a6d1acd1e3ca41737a032b4f651f76b0fb5d3c4f",
+      "tsv_sha256": "ec3c9b4921785b77ead9fcab3ca0a46cebea74c8dcc2f865badc3f30a379fb06",
+      "tsv_bytes": 303,
+      "metrics": null
+    },
+    {
+      "case": "vcfTrue",
+      "nocall": true,
+      "filtered_vcf_sha256": "37bc4b292e558242dbd24f88ef0a3e5305855c9ac3012513691ebfa7fab58e3e",
+      "final_vcf_sha256": "484f3c990b54632df27397957e4d49f8a2726062da77a72b791f6ce3d4ed4f0d",
+      "tsv_sha256": "568bac98d8f264da14510953a070400e488651bf0ef68905d2bfa63f7723a8d4",
+      "tsv_bytes": 303,
+      "metrics": null
+    },
+    {
+      "case": "vcf.gzFalse",
+      "nocall": false,
+      "filtered_vcf_sha256": "37bc4b292e558242dbd24f88ef0a3e5305855c9ac3012513691ebfa7fab58e3e",
+      "final_vcf_sha256": "7b8d27b7ebe948ac56fbe7b7a6d1acd1e3ca41737a032b4f651f76b0fb5d3c4f",
+      "tsv_sha256": "ec3c9b4921785b77ead9fcab3ca0a46cebea74c8dcc2f865badc3f30a379fb06",
+      "tsv_bytes": 303,
+      "metrics": null
+    },
+    {
+      "case": "vcf.gzTrue",
+      "nocall": true,
+      "filtered_vcf_sha256": "37bc4b292e558242dbd24f88ef0a3e5305855c9ac3012513691ebfa7fab58e3e",
+      "final_vcf_sha256": "484f3c990b54632df27397957e4d49f8a2726062da77a72b791f6ce3d4ed4f0d",
+      "tsv_sha256": "568bac98d8f264da14510953a070400e488651bf0ef68905d2bfa63f7723a8d4",
+      "tsv_bytes": 303,
+      "metrics": null
+    },
+    {
+      "case": "large",
+      "nocall": true,
+      "filtered_vcf_sha256": "fbb30e46b29d69d9d8d6c1a569ca2c8ea03f672d7e647d8c1c585f69a766d537",
+      "final_vcf_sha256": "902479f96dd9cbf7232e370817bc2d33222c5f8f078c2c4551257ede8cb361d5",
+      "tsv_sha256": "4b09425008d75c32047e0a22816f84c3c86763eb5b44db62a7aa0429a87d6eb1",
+      "tsv_bytes": 80402862,
+      "metrics": {
+        "exit": 0,
+        "seconds": 45.752719531003095,
+        "max_rss_kib": 9344,
+        "stderr": "Validated ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\n"
+      }
+    }
+  ],
+  "large_records": 250000,
+  "large_filtered_vcf_bytes": 95653417,
+  "large_final_vcf_bytes": 96153862,
+  "actual_queries": [
+    "chr1:1-4",
+    "chr1:124999-125002",
+    "chr1:249997-250000"
+  ],
+  "default_limit_preserved": true,
+  "late_bad_PL_no_output": true,
+  "guards": [
+    [
+      "site",
+      1
+    ],
+    [
+      "trim",
+      1
+    ],
+    [
+      "known",
+      1
+    ],
+    [
+      "isHet",
+      1
+    ],
+    [
+      "invert",
+      1
+    ],
+    [
+      "missing",
+      1
+    ]
+  ],
+  "terminal_crc_no_output": true,
+  "concurrent_one_winner": true,
+  "existing_preserved": true,
+  "write_error": "Validated ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\nERROR: VariantsToTable exited 2: File too large (os error 27)",
+  "no_staging_left": true
+}

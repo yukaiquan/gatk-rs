@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "case": "low",
+      "filtered": false,
+      "vcf_sha256": "9515d5c9ab0f7c59785f5c75561ea2b8de2d94701a0dd2fc042e7ac21d05109f",
+      "tsv_sha256": "7bfe289235eb21fbbaca317fc1f6d5198d6f335794add7144a0f6d89549bbcee"
+    },
+    {
+      "case": "long-plain",
+      "filtered": false,
+      "vcf_sha256": "d9461e8584e188158f382fd08a10ba815ef2df83ff816ee61bf4121ff5f4e922",
+      "tsv_sha256": "1fea5dafc452d8867fb23cc01d65287eca1d1c263562cd93052d6b02067cc036"
+    },
+    {
+      "case": "long-hts",
+      "filtered": false,
+      "vcf_sha256": "d9461e8584e188158f382fd08a10ba815ef2df83ff816ee61bf4121ff5f4e922",
+      "tsv_sha256": "1fea5dafc452d8867fb23cc01d65287eca1d1c263562cd93052d6b02067cc036"
+    },
+    {
+      "case": "low",
+      "filtered": true,
+      "vcf_sha256": "e214fdfcd5083356ee1a678a06fc3ee1620adf41982bbda124710b77dafa35e9",
+      "tsv_sha256": "a2def8f0d325cd26b904210dfe1ebdcfc0e9fa2f9812c7acca9ddc45e86d4cdf"
+    },
+    {
+      "case": "long-plain",
+      "filtered": true,
+      "vcf_sha256": "28357a94abde0d5521f29fc61028a46e6eb19630786af1acc81c85015176919c",
+      "tsv_sha256": "85c8c57f436093415df977dd54140a074077209f925b03a27c26b22223aa842d"
+    },
+    {
+      "case": "long-hts",
+      "filtered": true,
+      "vcf_sha256": "28357a94abde0d5521f29fc61028a46e6eb19630786af1acc81c85015176919c",
+      "tsv_sha256": "85c8c57f436093415df977dd54140a074077209f925b03a27c26b22223aa842d"
+    }
+  ],
+  "query_count": 72,
+  "native_csi_reinput": true,
+  "interval_counts": [
+    2,
+    0
+  ],
+  "guards": [
+    "wrong-magic",
+    "truncated",
+    "geometry",
+    "aux",
+    "bad-crc"
+  ],
+  "ambiguous_rejected": true,
+  "ordinary_dual_sidecars_stream_rejected_default_TBI_preserved": true,
+  "late_bad_record_clean": true,
+  "terminal_source_crc_clean": true,
+  "stale_index_not_association_checked": true,
+  "late_table_write_failure_clean": true,
+  "concurrent_one_winner": true,
+  "existing_preserved": true,
+  "default_TBI_preserved": true,
+  "source": "abstract synthetic final VCF; long expected outputs from independently specified coordinate mapping of complete low-coordinate GATK oracle"
+}

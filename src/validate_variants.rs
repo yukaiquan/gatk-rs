@@ -9,6 +9,7 @@ const LIMIT: u64 = 64 * 1024 * 1024;
 
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut input = None;
+    let mut stream = None;
     let mut reference_path = None;
     let mut known_path = None;
     let mut excluded = HashSet::new();
@@ -29,6 +30,16 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             value.as_str()
         };
         match key {
+            "--rust-stream-output" => {
+                let flag = match value {
+                    "true" => true,
+                    "false" => false,
+                    _ => return Err(Failure::cli("stream requires true/false")),
+                };
+                if stream.replace(flag).is_some() {
+                    return Err(Failure::cli("duplicate stream option"));
+                }
+            }
             "-V" | "--variant" => {
                 if input.replace(PathBuf::from(value)).is_some() {
                     return Err(Failure::cli("duplicate input"));
@@ -113,7 +124,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         }
     }
     let mut vcf_dictionary = HashMap::new();
-    let prepared = crate::vcf_input::prepare(&input, false, false)?;
+    let prepared = if stream == Some(true) {
+        crate::vcf_input::prepare_stream_scan(&input, false)?
+    } else {
+        crate::vcf_input::prepare(&input, false, false)?
+    };
     let reader = crate::select_stream::Lines::new(prepared.reader);
     let mut header_bytes = 0usize;
     let mut definitions = HashSet::new();
