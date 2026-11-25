@@ -32,6 +32,7 @@ mod trim_stream;
 mod validate_variants;
 mod variant_filtration;
 mod variant_properties;
+#[allow(dead_code)] // Association API is currently consumed by the library audit, not CLI.
 mod vcf_csi;
 mod vcf_index;
 mod vcf_index_stream;

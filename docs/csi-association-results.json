@@ -1,0 +1,72 @@
+{
+  "checks": [
+    {
+      "case": "text-htslib",
+      "accepted": true,
+      "error": ""
+    },
+    {
+      "case": "text-native",
+      "accepted": true,
+      "error": ""
+    },
+    {
+      "case": "region-htslib",
+      "accepted": true,
+      "error": ""
+    },
+    {
+      "case": "region-native",
+      "accepted": true,
+      "error": ""
+    },
+    {
+      "case": "empty-htslib",
+      "accepted": true,
+      "error": ""
+    },
+    {
+      "case": "empty-native",
+      "accepted": true,
+      "error": ""
+    },
+    {
+      "case": "longline-htslib",
+      "accepted": true,
+      "error": ""
+    },
+    {
+      "case": "longline-native",
+      "accepted": true,
+      "error": ""
+    },
+    {
+      "case": "wrong-contig",
+      "accepted": false,
+      "error": "Error: \"scanned contig missing from CSI\""
+    },
+    {
+      "case": "wrong-position",
+      "accepted": false,
+      "error": "Error: \"CSI chunk does not end at scanned record boundaries\""
+    },
+    {
+      "case": "wrong-offset",
+      "accepted": false,
+      "error": "Error: \"CSI chunk does not end at scanned record boundaries\""
+    },
+    {
+      "case": "empty-sidecar",
+      "accepted": false,
+      "error": "Error: \"scanned contig missing from CSI\""
+    },
+    {
+      "case": "same-layout-not-identity",
+      "accepted": true,
+      "error": ""
+    }
+  ],
+  "htslib": "0.23.3",
+  "frozen_sha256": "18d62c031aebd7f495f4b9383630fafc31cd20934b6cc210d252e4fbb052211f",
+  "scope": "finite association checks; same-layout replacement remains undetectable; no genotype/caller executed"
+}

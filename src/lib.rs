@@ -59,3 +59,5 @@ mod vcf_csi;
 mod vcf_index_stream;
 
 pub mod directory_publish;
+
+pub mod csi_association;

@@ -101,7 +101,10 @@ impl Lines {
     }
     /// Complete streamed VCF inputs must end in a validated empty BGZF member.
     pub fn complete(source: File) -> Self {
-        let mut reader = Self::new(source, Rc::new(Cell::new((0, 0))));
+        Self::complete_with_offsets(source, Rc::new(Cell::new((0, 0))))
+    }
+    pub fn complete_with_offsets(source: File, offsets: Rc<Cell<(u64, u64)>>) -> Self {
+        let mut reader = Self::new(source, offsets);
         reader.require_eof = true;
         reader
     }
