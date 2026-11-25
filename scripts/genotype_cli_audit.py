@@ -48,7 +48,7 @@ for name,change in {
 }.items():
  d=O/name;d.mkdir();src=d/'bad.gvcf';altered=change(text);assert altered!=text;src.write_text(altered)
  q=run(cmd(src,d/'new.vcf'));assert q.returncode!=0 and set(d.iterdir())=={src},(name,q.stderr);guards.append(name)
-for name in ['new.g.vcf','new.gvcf','new.vcf.gz','new.txt']:
+for name in ['new.g.vcf','new.gvcf','new.g.vcf.gz','new.txt']:
  q=run(cmd(source,O/name));assert q.returncode!=0 and not (O/name).exists();guards.append('output_'+name)
 for kind in ['hardlink','symlink','dangling']:
  d=O/kind;d.mkdir();dest=d/'alias.vcf';before=source.read_bytes()

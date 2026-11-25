@@ -344,3 +344,5 @@ HaplotypeCaller also has a separately selected [reference-only block experiment]
 [Independent installed three-stage acceptance](docs/THREE-STAGE-COLD.md) now verifies six fresh unpaired single-SNP/pure-reference chains (three saved depths, both merge orders): 24 stage outputs match frozen original data rows. This narrow cold run uses a fresh install/target and empty runtime PATH outside the repository; it does not expand any input contract.
 
 The experimental CombineGVCFs and GenotypeGVCFs profiles now also accept [bounded standard BGZF gVCF inputs with TBI](docs/CORE-BGZF-INPUT.md); outputs remain ordinary text, with full scans and no claim of index/data association validation.
+
+The two experimental core commands also support [native BGZF output handoff](docs/CORE-BGZF-OUTPUT.md), with explicit separate IndexFeatureFile operations and HTSlib query verification; automatic indexing remains disabled.

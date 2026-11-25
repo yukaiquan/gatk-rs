@@ -49,3 +49,5 @@ Use `--rust-input-mode rust-pair` only for the separately validated truthful
 Rust producer schema. This is not general GATK compatibility or a compressed
 output pipeline. Existing license and upstream attribution are unchanged;
 no new dependencies or changes to other projects.
+
+Later output extension: [native BGZF output and independent indexing](CORE-BGZF-OUTPUT.md) is now verified for the same narrow profiles; preceding plain-only statements describe the earlier milestone.

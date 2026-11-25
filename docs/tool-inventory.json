@@ -1094,7 +1094,8 @@
       "verified_capabilities": [
         "Explicit --rust-experimental true; -R, exactly two -V, -O and --create-output-variant-index false. Pinned original plain gVCF schema, one heterozygous SNP contributor and one reference track; frozen complete merge and downstream genotype rows.",
         "Explicit --rust-input-mode rust-pair: one strict Rust SNP producer plus one strict Rust reference producer, equal interval, one heterozygous SNP; six complete merged-row comparisons, truthful provenance.",
-        "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary output only."
+        "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary or explicit BGZF output.",
+        "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries."
       ],
       "missing_parameters_or_semantics": [
         "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
@@ -1114,7 +1115,9 @@
         "docs/rust-pair-merge-results.json",
         "docs/CORE-BGZF-INPUT.md",
         "docs/core-bgzf-results.json",
-        "docs/core-bgzf-probe.json"
+        "docs/core-bgzf-probe.json",
+        "docs/CORE-BGZF-OUTPUT.md",
+        "docs/core-bgzf-output-results.json"
       ],
       "rust_extensions": [
         "Opt-in experimental admission only; no general compatibility claim."
@@ -2282,7 +2285,8 @@
       "verified_capabilities": [
         "Explicit --rust-experimental true; -R, one -V merged plain gVCF, -O new ordinary VCF, --create-output-variant-index false. Strict original/Rust producer selection, two samples and one heterozygous SNP contributor with covered or explicit zero-depth reference evidence. Installed CLI frozen complete-row comparisons.",
         "Explicit --rust-input-mode rust-pair validates the native Rust pair merged schema and all records; six saved two-sample single-SNP merges match complete frozen original final rows. No caller rerun.",
-        "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary output only."
+        "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary or explicit BGZF output.",
+        "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries."
       ],
       "missing_parameters_or_semantics": [
         "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2301,7 +2305,9 @@
         "docs/rust-pair-genotype-results.json",
         "docs/CORE-BGZF-INPUT.md",
         "docs/core-bgzf-results.json",
-        "docs/core-bgzf-probe.json"
+        "docs/core-bgzf-probe.json",
+        "docs/CORE-BGZF-OUTPUT.md",
+        "docs/core-bgzf-output-results.json"
       ],
       "rust_extensions": [
         "Explicit experimental command contract; not general upstream replacement."

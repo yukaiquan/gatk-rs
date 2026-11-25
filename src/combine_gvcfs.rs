@@ -4,7 +4,7 @@
 pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI; output plain only, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI; output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
 fn gvcf(s: &str) -> bool {
     Path::new(s)
         .file_name()
@@ -71,7 +71,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if !experimental
         || !no_index
         || variants.len() != 2
-        || !gvcf(output)
+        || (!gvcf(output) && !output.ends_with(".g.vcf.gz"))
         || variants
             .iter()
             .any(|s| !gvcf(s) && !s.ends_with(".g.vcf.gz"))
@@ -119,6 +119,10 @@ fn execute(
     } else {
         native::merge(&reference, &a, &b)?
     };
-    gatk_rust::output_pair::write_new_file(Path::new(output), merged.as_bytes())?;
+    if output.ends_with(".g.vcf.gz") {
+        crate::core_gvcf_output::publish(Path::new(output), &merged, true)?;
+    } else {
+        gatk_rust::output_pair::write_new_file(Path::new(output), merged.as_bytes())?;
+    }
     Ok(())
 }
