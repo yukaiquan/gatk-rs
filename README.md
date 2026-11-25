@@ -1,5 +1,7 @@
 # gatk-rust
 
+Streaming interval selection: [full-scan inclusion/exclusion and complete original workflow comparisons](docs/STREAM-INTERVALS.md).
+
 Indexed BGZF full-scan streaming: [input contract, corruption rejection and original workflow comparisons](docs/BGZF-STREAM-INPUT.md).
 
 Explicit streaming sample width: [128/129/666/1024-sample original comparisons and limits](docs/STREAM-SAMPLE-WIDTH.md).

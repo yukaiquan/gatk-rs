@@ -1,5 +1,7 @@
 # Explicit streaming VCF workflow (Linux)
 
+Update: [streamed full-scan intervals](STREAM-INTERVALS.md) now support the existing literal/BED/interval_list inclusion and exclusion semantics. Earlier interval rejection below is historical; other unsupported combinations remain rejected.
+
 Update: [indexed standard BGZF input](BGZF-STREAM-INPUT.md) now joins plain VCF in explicit streaming mode, with strict framing/EOF checks. Earlier plain-only statements below describe the preceding milestone; other option limits remain.
 
 Update: [independent sample-width acceptance](STREAM-SAMPLE-WIDTH.md) raises only explicit streaming selection/table input to 1024 samples. Earlier 128-sample streaming limits below describe the preceding milestone; default subset selection still caps at 128.

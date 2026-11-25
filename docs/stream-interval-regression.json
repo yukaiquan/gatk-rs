@@ -1,0 +1,13 @@
+{
+  "rust": {
+    "passed": 489,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy_warnings_denied": true,
+  "fmt_check": true,
+  "default_cases": 18,
+  "default_guards": 10,
+  "default_races": 8,
+  "new_exclusion_option_requires_explicit_stream": "ERROR: workflow exclusion requires --rust-stream-output true"
+}

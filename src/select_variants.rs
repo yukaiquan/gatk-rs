@@ -226,9 +226,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let region = (!regions.is_empty() || !exclusions.is_empty())
         .then(|| crate::interval::IntervalSet::new(regions).with_exclusions(exclusions, 0));
     let mut stream = if stream_output.unwrap_or(false) {
-        if region.is_some() || remove_unused.unwrap_or(false) {
+        if remove_unused.unwrap_or(false) {
             return Err(Failure::cli(
-                "stream output requires plain .vcf or indexed standard BGZF .vcf.gz input, .vcf/.vcf.gz output, no intervals or ALT removal",
+                "stream output requires plain .vcf or indexed standard BGZF .vcf.gz input, .vcf/.vcf.gz output, no ALT removal",
             ));
         }
         Some(crate::select_stream::Stage::new(&output)?)
@@ -238,7 +238,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut dictionary = std::collections::HashMap::new();
     let mut effective_region = None;
     let mut prepared = if stream.is_some() {
-        crate::vcf_input::prepare_stream_scan(&input)?
+        crate::vcf_input::prepare_stream_scan(&input, region.is_some())?
     } else {
         crate::vcf_input::prepare(&input, region.is_some(), false)?
     };

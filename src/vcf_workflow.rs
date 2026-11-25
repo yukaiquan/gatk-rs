@@ -8,13 +8,14 @@ use std::{
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] || args == ["-h"] {
         println!(
-            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--include-id] [--rust-stream-output true|false] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false] [--remove-unused-alternates true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
+            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--exclude-interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--include-id] [--rust-stream-output true|false] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false] [--remove-unused-alternates true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
         );
         return Ok(());
     }
     let (mut input, mut output, mut reference, mut known) = (None, None, None, None);
     let mut samples = Vec::new();
     let mut intervals = Vec::new();
+    let mut exclusions = Vec::new();
     let mut show = false;
     let mut include_id = false;
     let mut stream_option = None;
@@ -58,7 +59,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 }
                 set(&mut stream_option, value)?;
             }
-            "--interval" => intervals.push(value.clone()),
+            "--interval" | "--intervals" | "-L" => intervals.push(value.clone()),
+            "--exclude-interval" | "--exclude-intervals" | "-XL" => exclusions.push(value.clone()),
             "--genotype-filter-expression" | "--genotype-filter-name" => {
                 genotype_args.extend([key.to_owned(), value.clone()])
             }
@@ -97,16 +99,20 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let mut input = input.ok_or_else(|| Failure::cli("missing -V"))?;
     let stream = stream_option.as_deref() == Some("true");
+    if !stream && !exclusions.is_empty() {
+        return Err(Failure::cli(
+            "workflow exclusion requires --rust-stream-output true",
+        ));
+    }
     if stream
         && (!(input.ends_with(".vcf") || input.ends_with(".vcf.gz"))
-            || !intervals.is_empty()
             || !filter_args.is_empty()
             || !genotype_args.is_empty()
             || remove_unused.as_deref() == Some("true")
             || known.is_some())
     {
         return Err(Failure::cli(
-            "stream workflow requires plain .vcf or indexed standard BGZF .vcf.gz input; intervals, filtration, unused-ALT removal and known-sites are unsupported",
+            "stream workflow requires plain .vcf or indexed standard BGZF .vcf.gz input; filtration, unused-ALT removal and known-sites are unsupported",
         ));
     }
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
@@ -190,6 +196,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     for interval in intervals {
         select.extend(["-L".into(), interval]);
+    }
+    for interval in exclusions {
+        select.extend(["-XL".into(), interval]);
     }
     manifest += &format!("SelectVariants {select:?}\n");
     step("SelectVariants", crate::select_variants::run(&select))?;

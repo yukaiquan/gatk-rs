@@ -108,26 +108,21 @@ pub fn prepare(
 }
 
 /// Explicit streaming-only full scan. Default and interval readers are unchanged.
-pub fn prepare_stream_scan(input: &Path) -> Result<Prepared, Failure> {
-    let (reader, compressed) = open(input)?;
+pub fn prepare_stream_scan(input: &Path, has_intervals: bool) -> Result<Prepared, Failure> {
+    let (_, compressed) = open(input)?;
     let name = input.file_name().and_then(|s| s.to_str()).unwrap_or("");
     if (compressed && !name.ends_with(".vcf.gz")) || (!compressed && !name.ends_with(".vcf")) {
         return Err(Failure::malformed(
             "stream input suffix must match plain .vcf or standard BGZF .vcf.gz",
         ));
     }
-    let reader: Box<dyn BufRead> = if compressed {
+    let mut prepared = prepare(input, has_intervals, false)?;
+    if compressed {
         // Match the pinned original's full-scan index requirement. This validates
         // structure, not association with records, and never uses query offsets.
-        require_compressed_index(input)?;
-        Box::new(crate::vcf_index_stream::Lines::complete(
+        prepared.reader = Box::new(crate::vcf_index_stream::Lines::complete(
             File::open(input).map_err(|e| Failure::from(e.to_string()))?,
-        ))
-    } else {
-        Box::new(reader)
-    };
-    Ok(Prepared {
-        reader,
-        plain_counts: None,
-    })
+        ));
+    }
+    Ok(prepared)
 }

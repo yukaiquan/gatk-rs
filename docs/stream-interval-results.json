@@ -1,0 +1,127 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "small_cases": [
+    {
+      "case": "input.vcf-ends",
+      "data_rows": 3,
+      "complete_vcf_sha256": "a9a9ddbd03b9c05510416484d726726aac54ee3123d43a0c1cacd598b05ce435",
+      "complete_tsv_sha256": "b4d6a95e974acb04d21793ec58cbd7c96ab2c11abe79caef92a9e997ce066249"
+    },
+    {
+      "case": "input.vcf-subtract",
+      "data_rows": 3,
+      "complete_vcf_sha256": "591e387300399904f8557bfa388f95f008bb026d7a71a39cbdf090f3b579c513",
+      "complete_tsv_sha256": "426adeb7106a13c51ff10a4bacfcece702544c5d3d3474fe245373a6ece35d62"
+    },
+    {
+      "case": "input.vcf-empty",
+      "data_rows": 0,
+      "complete_vcf_sha256": "59e60570efe8cc8451dd676b644ce2e5fd6ad5b77d77eda59648ba39c135a68d",
+      "complete_tsv_sha256": "8bbb90c16e15d1e1d90ac6b2f643f6db74e6577069a46fe4a764786d9d16d9f6"
+    },
+    {
+      "case": "input.vcf-bed",
+      "data_rows": 2,
+      "complete_vcf_sha256": "32110505431b0b15187edbac2aa88b01c9f7f7f683e93596985b3c7e97a40f44",
+      "complete_tsv_sha256": "c5e6914cfa9122f37619282aa6e42b1f18220ce16f0b4f1b8ade532fb23ad77d"
+    },
+    {
+      "case": "input.vcf-list",
+      "data_rows": 2,
+      "complete_vcf_sha256": "32110505431b0b15187edbac2aa88b01c9f7f7f683e93596985b3c7e97a40f44",
+      "complete_tsv_sha256": "c5e6914cfa9122f37619282aa6e42b1f18220ce16f0b4f1b8ade532fb23ad77d"
+    },
+    {
+      "case": "input.vcf-exclude-only",
+      "data_rows": 2,
+      "complete_vcf_sha256": "c8c1284a171cd13c5d0955f7fe7586b8bdde779fe3eafe9c4526fac787be4e97",
+      "complete_tsv_sha256": "cf1ef915ed3d47b2f1eef556a9aa6e70cfde6740361dbf71a80e48097a8f471f"
+    },
+    {
+      "case": "input.vcf.gz-ends",
+      "data_rows": 3,
+      "complete_vcf_sha256": "a9a9ddbd03b9c05510416484d726726aac54ee3123d43a0c1cacd598b05ce435",
+      "complete_tsv_sha256": "b4d6a95e974acb04d21793ec58cbd7c96ab2c11abe79caef92a9e997ce066249"
+    },
+    {
+      "case": "input.vcf.gz-subtract",
+      "data_rows": 3,
+      "complete_vcf_sha256": "591e387300399904f8557bfa388f95f008bb026d7a71a39cbdf090f3b579c513",
+      "complete_tsv_sha256": "426adeb7106a13c51ff10a4bacfcece702544c5d3d3474fe245373a6ece35d62"
+    },
+    {
+      "case": "input.vcf.gz-empty",
+      "data_rows": 0,
+      "complete_vcf_sha256": "59e60570efe8cc8451dd676b644ce2e5fd6ad5b77d77eda59648ba39c135a68d",
+      "complete_tsv_sha256": "8bbb90c16e15d1e1d90ac6b2f643f6db74e6577069a46fe4a764786d9d16d9f6"
+    },
+    {
+      "case": "input.vcf.gz-bed",
+      "data_rows": 2,
+      "complete_vcf_sha256": "32110505431b0b15187edbac2aa88b01c9f7f7f683e93596985b3c7e97a40f44",
+      "complete_tsv_sha256": "c5e6914cfa9122f37619282aa6e42b1f18220ce16f0b4f1b8ade532fb23ad77d"
+    },
+    {
+      "case": "input.vcf.gz-list",
+      "data_rows": 2,
+      "complete_vcf_sha256": "32110505431b0b15187edbac2aa88b01c9f7f7f683e93596985b3c7e97a40f44",
+      "complete_tsv_sha256": "c5e6914cfa9122f37619282aa6e42b1f18220ce16f0b4f1b8ade532fb23ad77d"
+    },
+    {
+      "case": "input.vcf.gz-exclude-only",
+      "data_rows": 2,
+      "complete_vcf_sha256": "c8c1284a171cd13c5d0955f7fe7586b8bdde779fe3eafe9c4526fac787be4e97",
+      "complete_tsv_sha256": "cf1ef915ed3d47b2f1eef556a9aa6e70cfde6740361dbf71a80e48097a8f471f"
+    }
+  ],
+  "large": {
+    "input_sha256": "208d9d396e478ccd2ae2153a60fc81ac1a8ad0d02498f9fded1bf724ed946756",
+    "selected_records": 249899,
+    "decoded_vcf_bytes": 93241453,
+    "vcf_sha256": "ecd28833f0adea20fb54e1a877a8c5cfe3264f3f713ede507541a330d0037eeb",
+    "tsv_bytes": 80995648,
+    "tsv_sha256": "de65ff6012d1c113e599693d6f462c83ed2a0a114603d390c9885ad324b61ff2",
+    "measurements": {
+      "exit": 0,
+      "seconds": 31.154609450000862,
+      "max_rss_kib": 9344,
+      "stderr": "INFO: intervals use a full-file scan; index offsets are not used or checked against data\nValidated ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\n"
+    },
+    "queries": [
+      "chr1:1-2",
+      "chr1:99-201",
+      "chr1:249999-250000"
+    ]
+  },
+  "guards": [
+    [
+      "select",
+      "outside-bad-GT",
+      2
+    ],
+    [
+      "workflow",
+      "outside-bad-GT",
+      2
+    ],
+    [
+      "unknown",
+      2
+    ],
+    [
+      "beyond",
+      2
+    ],
+    [
+      "trim",
+      1
+    ],
+    [
+      "padding",
+      1
+    ]
+  ],
+  "same_source_and_existing_preserved": true,
+  "concurrent_one_complete_winner": true,
+  "no_staging_left": true
+}

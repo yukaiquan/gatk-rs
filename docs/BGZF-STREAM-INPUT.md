@@ -1,5 +1,7 @@
 # Standard BGZF input in the explicit streaming workflow
 
+Update: [streamed full-scan intervals](STREAM-INTERVALS.md) now support the existing literal/BED/interval_list inclusion and exclusion semantics. Earlier interval rejection below is historical; other unsupported combinations remain rejected.
+
 Linux `SelectVariants --rust-stream-output true` and `RustVcfWorkflow --rust-stream-output true` now accept plain `.vcf` **or standard BGZF `.vcf.gz` with a readable structurally valid `.tbi`**. This is a full-file scan. It neither seeks with the input index nor proves its association with the data. No interval, ALT-removal, filtration or known-sites combination is newly enabled.
 
 ```sh
