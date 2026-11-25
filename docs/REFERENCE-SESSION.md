@@ -12,6 +12,39 @@ reference file <=1 MiB and the exact previously verified two-sample single-SNP
 region schema. It returns an unpublished string only after request checks succeed.
 It neither reopens FASTA nor reconstructs a full sequence per request.
 
+## Working-directory boundary correction
+
+A relative FASTA path used to remain relative in the session's source-check paths.
+After a caller changed its process working directory, the next request checked the
+wrong FASTA/FAI/dictionary names and poisoned an otherwise valid session. Opening
+now anchors the path to the original absolute location before both the audit and
+stamp capture. It does not canonicalize symlinks: replacement at the original
+pathname remains visible to the existing identity checks. No reference validation
+is skipped, and this is not a new session implementation or cross-process cache.
+
+The isolated subprocess regression opens `test.fa` relatively, changes working
+directory, then makes three requests across two artificial text contigs, including
+a line boundary. It measures the actual full-audit counter: exactly one scan, and
+`audited_bytes` equals the original file length. Removing the original FAI after
+those requests prevents the next closure from running, returns no result, keeps
+the completed-request count at three and permanently invalidates the session.
+The subprocess prevents cwd mutation from racing other unit tests.
+
+Executed on Linux: all four reference-session tests pass, including M5 rejection,
+changes during computation, replacements, truncation and sidecar failures;
+Clippy all-targets and formatting checks pass. Only the existing artificial text
+reference fixture was used. No variant-file regression, BAM, Caller or rejected
+confidence test was executed. There is no new production CLI or claim that
+independent per-shard processes now share an audit. Existing internal merge and
+genotype adapters can reuse this same session; separate processes still audit
+independently.
+
+```sh
+./scripts/cargo-local test --locked --lib reference::session::tests -- --nocapture
+./scripts/cargo-local clippy --locked --all-targets -- -D warnings
+./scripts/cargo-local fmt --all -- --check
+```
+
 ## Checks, identity and limits
 
 Before initial open, the session records metadata for FASTA, FAI and dictionary;

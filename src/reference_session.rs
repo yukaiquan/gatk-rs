@@ -68,16 +68,19 @@ impl Session {
     /// Performs the existing full layout/dictionary/M5 audit exactly once.
     /// FAI/dictionary are parsed once, retained in memory; FASTA stays open.
     pub fn open(path: &Path) -> Result<Self> {
+        // Anchor relative names once. Keep symlink components (no canonicalize):
+        // replacements at the original pathname must still invalidate the session.
+        let path = std::path::absolute(path)?;
         let paths = [
-            path.to_path_buf(),
-            fai_path(path),
-            dict_path(path).map_err(|e| e.message)?,
+            path.clone(),
+            fai_path(&path),
+            dict_path(&path).map_err(|e| e.message)?,
         ];
         let stamps = paths
             .iter()
             .map(|p| Stamp::from(fs::metadata(p)?))
             .collect::<Result<Vec<_>>>()?;
-        let reference = Reference::open(path).map_err(|e| e.message)?;
+        let reference = Reference::open(&path).map_err(|e| e.message)?;
         let mut session = Self {
             reference,
             paths,
@@ -179,6 +182,53 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.dir);
         }
+    }
+    #[test]
+    fn relative_paths_survive_working_directory_changes() {
+        const CHILD: &str = "GATKRS_REFERENCE_SESSION_CWD_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            // Changing cwd is process-global: isolate it from parallel tests.
+            let result = std::process::Command::new(std::env::current_exe().unwrap())
+                .arg("reference::session::tests::relative_paths_survive_working_directory_changes")
+                .arg("--exact")
+                .arg("--nocapture")
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            assert!(
+                result.status.success(),
+                "{}\n{}",
+                String::from_utf8_lossy(&result.stdout),
+                String::from_utf8_lossy(&result.stderr)
+            );
+            assert!(String::from_utf8_lossy(&result.stdout).contains("1 passed"));
+            return;
+        }
+        let original_cwd = std::env::current_dir().unwrap();
+        let f = Fixture::new();
+        std::env::set_current_dir(&f.dir).unwrap();
+        let before = super::super::AUDIT_RUNS.with(|x| x.get());
+        let mut s = Session::open(Path::new("test.fa")).unwrap();
+        std::env::set_current_dir(&original_cwd).unwrap();
+        for index in [1, 0, 1] {
+            let bytes = s.request(|v| v.fetch(index, 59, 63)).unwrap();
+            assert_eq!(bytes, vec![if index == 0 { b'A' } else { b'C' }; 5]);
+        }
+        assert_eq!(s.completed_requests(), 3);
+        assert_eq!(super::super::AUDIT_RUNS.with(|x| x.get()) - before, 1);
+        assert_eq!(s.audited_bytes(), fs::metadata(&f.path).unwrap().len());
+        // A failure at the anchored sidecar is still fatal; no result escapes.
+        fs::remove_file(fai_path(&f.path)).unwrap();
+        let mut entered = false;
+        let result = s.request(|_| {
+            entered = true;
+            Ok(())
+        });
+        assert!(result.is_err());
+        assert!(!entered);
+        assert_eq!(s.completed_requests(), 3);
+        assert!(s.poisoned);
+        assert_eq!(super::super::AUDIT_RUNS.with(|x| x.get()) - before, 1);
     }
     #[test]
     fn multiple_contigs_and_order_reuse_one_actual_audit() {
