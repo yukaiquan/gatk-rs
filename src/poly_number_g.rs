@@ -54,6 +54,29 @@ pub fn index(alleles: &[usize], source_alleles: usize) -> Result<usize, &'static
     }
     Ok(rank)
 }
+/// Inverse canonical rank, bounded numerical use only.
+pub fn genotype(
+    ploidy: usize,
+    alleles: usize,
+    mut rank: usize,
+) -> Result<Vec<usize>, &'static str> {
+    let count = cardinality(ploidy, alleles)?;
+    if count > MAX_GENOTYPES || rank >= count {
+        return Err("genotype rank outside budget");
+    }
+    let mut gt = vec![0; ploidy];
+    let mut upper = alleles - 1;
+    for k in (1..=ploidy).rev() {
+        let a = (0..=upper)
+            .rev()
+            .find(|&a| choose(a + k - 1, k).is_ok_and(|v| v <= rank))
+            .ok_or("invalid genotype rank")?;
+        rank -= choose(a + k - 1, k)?;
+        gt[k - 1] = a;
+        upper = a;
+    }
+    Ok(gt)
+}
 /// Projects integers without normalization/inference. Maximum result storage 400 kB.
 /// Both source and output cardinalities must be <=100,000, even when PL is absent.
 pub fn project(
@@ -151,6 +174,19 @@ mod tests {
         assert!(index(&[usize::MAX; 6], 64).is_err());
         assert!(project(4, None, 3, &[]).is_err());
         assert!(choose(usize::MAX, 6).is_err());
+    }
+    #[test]
+    fn inverse_rank_bounds() {
+        for p in [4, 6] {
+            let n = cardinality(p, 4).unwrap();
+            for rank in 0..n {
+                let gt = genotype(p, 4, rank).unwrap();
+                assert_eq!(index(&gt, 4).unwrap(), rank);
+            }
+            assert!(genotype(p, 4, n).is_err());
+        }
+        assert!(genotype(usize::MAX, 4, 0).is_err());
+        assert!(genotype(6, 64, 0).is_err());
     }
     #[test]
     fn budget_boundary() {

@@ -350,3 +350,5 @@ Standalone region metadata verification uses an independently built official bcf
 Diploid Number=G recoding research consulted pinned Apache-2.0 GATK GenotypeIndexCalculator; independently authored implementation and numerical API validation are documented in docs/NUMBER-G.md. Existing upstream notices are retained.
 
 Ploidy 2/4/6 Number=G numerical research also targets the pinned Apache-2.0 GenotypeIndexCalculator API; independent implementation, bounds and numerical-only validation are described in docs/POLY-NUMBER-G.md.
+
+Numerical higher-ploidy subsetting research consults pinned Apache-2.0 AlleleSubsettingUtils and GATKVariantContextUtils; independently authored API probes and deliberately limited compatibility are documented in docs/POLY-SUBSET.md.
