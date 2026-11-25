@@ -23,7 +23,7 @@ impl Block {
         sample: &str,
         combined: bool,
     ) -> Result<Self, &'static str> {
-        Self::decode_profile(start, info, format, sample, combined, false, false)
+        Self::decode_profile(start, info, format, sample, combined, false, false, 4096)
     }
     #[allow(dead_code)] // original-only diagnostic includes this file
     pub fn decode_rust(
@@ -32,7 +32,7 @@ impl Block {
         format: &str,
         sample: &str,
     ) -> Result<Self, &'static str> {
-        Self::decode_profile(start, info, format, sample, false, true, false)
+        Self::decode_profile(start, info, format, sample, false, true, false, 4096)
     }
     // Only the original two-sample SNP merger may request this profile, for a
     // terminal reference-only block outside all concrete variant positions.
@@ -43,7 +43,7 @@ impl Block {
         format: &str,
         sample: &str,
     ) -> Result<Self, &'static str> {
-        Self::decode_profile(start, info, format, sample, false, false, true)
+        Self::decode_profile(start, info, format, sample, false, false, true, 4096)
     }
     /// Combined reference row: caller must restrict this to a terminal reference
     /// track outside the variant; no GT/DP/PL values are rewritten.
@@ -54,8 +54,24 @@ impl Block {
         format: &str,
         sample: &str,
     ) -> Result<Self, &'static str> {
-        Self::decode_profile(start, info, format, sample, true, false, true)
+        Self::decode_profile(start, info, format, sample, true, false, true, 4096)
     }
+    /// Genotype-only absolute-coordinate validation; ordinary decoders retain 4096.
+    #[allow(dead_code)]
+    pub fn decode_merged_reference(
+        start: &str,
+        info: &str,
+        format: &str,
+        sample: &str,
+        terminal: bool,
+        length: u32,
+    ) -> Result<Self, &'static str> {
+        if length == 0 || length > 16384 {
+            return Err("reference length budget");
+        }
+        Self::decode_profile(start, info, format, sample, true, false, terminal, length)
+    }
+    #[allow(clippy::too_many_arguments)]
     fn decode_profile(
         start: &str,
         info: &str,
@@ -64,6 +80,7 @@ impl Block {
         combined: bool,
         rust: bool,
         native_terminal: bool,
+        reference_limit: u32,
     ) -> Result<Self, &'static str> {
         if format != "GT:DP:GQ:MIN_DP:PL" {
             return Err("unsupported reference-block FORMAT");
@@ -93,7 +110,7 @@ impl Block {
             .map_err(|_| "three PLs required")?;
         if start == 0
             || end < start
-            || end > 4096
+            || end > reference_limit
             || dp > 1_000_000
             || min_dp > dp
             || gq > 99

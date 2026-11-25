@@ -79,6 +79,26 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
     {
         return Err("bounded ACGT reference required".into());
     }
+    validate_reference(contig, bases.len() as u64, text, producer, |pos| {
+        bases
+            .as_bytes()
+            .get(pos as usize - 1)
+            .copied()
+            .ok_or_else(|| "reference coordinate".into())
+    })
+}
+/// Validate with absolute coordinates and the full contig length, never a rebased window.
+#[allow(dead_code)]
+pub fn validate_reference(
+    contig: &str,
+    length: u64,
+    text: &str,
+    producer: Producer,
+    mut base_at: impl FnMut(u64) -> Result<u8>,
+) -> Result<Validated> {
+    if !id(contig) || length == 0 || text.len() > 1 << 20 {
+        return Err("reference/input contract".into());
+    }
     let template = match producer {
         Producer::Original => include_str!("merged-original-schema.txt"),
         Producer::Rust => include_str!("merged-rust-schema.txt"),
@@ -89,7 +109,7 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
         required.remove("##source=gatk-rust-isolated-snp-development");
         required.insert("##source=gatk-rust-native-combine-dev".to_string());
     }
-    required.insert(format!("##contig=<ID={contig},length={}>", bases.len()));
+    required.insert(format!("##contig=<ID={contig},length={length}>"));
     let mut provenance = Vec::new();
     let mut seen = BTreeSet::new();
     let lines: Vec<_> = text.lines().collect();
@@ -175,7 +195,8 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
         let pos = number(f[1])?;
         if pos == 0
             || f[3].len() != 1
-            || bases.as_bytes().get(pos as usize - 1) != f[3].as_bytes().first()
+            || u64::from(pos) > length
+            || base_at(u64::from(pos))? != f[3].as_bytes()[0]
             || previous.is_some_and(|e| pos != e + 1)
         {
             return Err("reference/contiguous record coordinates".into());
@@ -183,11 +204,14 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
         let end = if f[4] == "<NON_REF>" {
             let mut ends = Vec::new();
             for (sample, value) in f[9..].iter().enumerate() {
-                let b = if index + 1 == records.len() {
-                    block::Block::decode_merged_terminal(f[1], f[7], f[8], value)?
-                } else {
-                    block::Block::decode(f[1], f[7], f[8], value, true)?
-                };
+                let b = block::Block::decode_merged_reference(
+                    f[1],
+                    f[7],
+                    f[8],
+                    value,
+                    index + 1 == records.len(),
+                    u32::try_from(length)?,
+                )?;
                 if b.dp > 200 {
                     return Err("reference depth budget".into());
                 }
@@ -291,7 +315,7 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
             }
             pos
         };
-        if end as usize > bases.len() {
+        if u64::from(end) > length {
             return Err("record beyond contig".into());
         }
         previous = Some(end);

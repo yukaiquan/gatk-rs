@@ -350,3 +350,5 @@ The two experimental core commands also support [native BGZF output handoff](doc
 The experimental core commands additionally offer [explicit CSI-only gVCF input](docs/CORE-CSI-INPUT.md), retaining existing small-reference/variant limits. This is a Rust input extension, not long-chromosome caller support.
 
 [Core indexed-reference contract audit](docs/CORE-REFERENCE-CONTRACT.md) locates the independent FASTA-size, absolute-coordinate and reference-identity blockers. No long-reference core mode is enabled; CSI structural input support does not lift these restrictions.
+
+A limited [GenotypeGVCFs indexed-reference mode](docs/GENOTYPE-INDEXED-REFERENCE.md) now verifies one contig up to 16384 bases through a full streaming FASTA/FAI/dictionary scan followed by absolute REF fetches; Combine and caller limits remain unchanged.
