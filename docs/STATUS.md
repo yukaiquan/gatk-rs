@@ -1,3 +1,7 @@
+## Native per-sample strand audit
+
+Native shared and distinct-SNP paths already refused each SB contributor at total <=2; the artificial low-count FS bug was not silently accepted there. Both now retain per-sample counts through the shared threshold helper, preserving refusal and replacing unchecked validation sums. Nine pure-count original FS/SOR comparisons pass; two installed positive-depth region finals match full frozen rows. 31 frozen candidates contain zero-depth reference blocks and were deliberately not executed under this task. See [exact coverage and remaining branch](NATIVE-STRAND-AUDIT.md).
+
 ## Artificial single-SNP high-QD file chain
 
 Internal annotated 6/12-sample merge → independent reopened-file genotype now uses the QD stream. Four positive-depth numeric scenarios (low/high × 6/12), both orders: 8 complete merges and 16 independent final rows match GATK 4.7.0.0. The full-row test also found and fixed per-sample FS thresholding (SOR retains positive counts). Existing annotated regression: 8 merges/16 finals. No native CLI/sample admission change. See [scope and commands](ARTIFICIAL-HIGH-QD.md).

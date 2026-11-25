@@ -72,7 +72,7 @@ fn joint_mode(
     let mut pls = [[0; 10]; 2];
     let mut ads = [[0; 4]; 2];
     let mut dps = [0; 2];
-    let mut sb = [0_u32; 4];
+    let mut sb = Vec::new();
     for i in 0..2 {
         let s: Vec<_> = f[9 + i].split(':').collect();
         if s.len() != 6 {
@@ -85,19 +85,22 @@ fn joint_mode(
             return Err("bounded sample depth required".into());
         }
         let counts: [u32; 4] = vector(s[5])?;
-        if counts.iter().sum::<u32>() <= 2 {
+        if counts
+            .iter()
+            .try_fold(0_u32, |a, &b| a.checked_add(b))
+            .ok_or("SB overflow")?
+            <= 2
+        {
             return Err("small SB contributor unverified".into());
         }
-        for j in 0..4 {
-            sb[j] = sb[j].checked_add(counts[j]).ok_or("SB overflow")?;
-        }
+        sb.push(counts);
     }
     let inputs: BTreeMap<_, _> = f[7]
         .split(';')
         .map(|t| t.split_once('=').ok_or("INFO value"))
         .collect::<std::result::Result<_, _>>()?;
     // Validate shared annotation/input bounds even when inference produces no data row.
-    let (fs, sor) = strand::annotations(sb)?;
+    let (fs, sor) = strand::annotations_by_sample(&sb)?;
     let mq = depth::mq(inputs.get("RAW_MQandDP").ok_or("raw MQ required")?)?;
     let mut ranks = BTreeMap::new();
     for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"] {

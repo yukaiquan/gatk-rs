@@ -85,6 +85,27 @@ mod tests {
         assert_eq!(got.1, annotations([3, 0, 0, 2]).unwrap().1);
     }
     #[test]
+    fn native_pool_equivalence_and_checked_bounds() {
+        let inputs = [
+            [2, 0, 0, 1],
+            [1, 1, 1, 0],
+            [0, 2, 1, 0],
+            [1, 0, 2, 1],
+            [9, 3, 2, 10],
+        ];
+        for a in inputs {
+            for b in inputs {
+                let sum = std::array::from_fn(|i| a[i] + b[i]);
+                assert_eq!(annotations_by_sample(&[a, b]), annotations(sum));
+            }
+        }
+        assert!(annotations_by_sample(&[[u32::MAX, 1, 1, 1]]).is_err());
+        assert!(annotations_by_sample(&[[201, 0, 0, 0]]).is_err());
+        // Native callers continue to reject <=2 per sample, even though the
+        // internal artificial helper can correctly pool several such samples.
+        assert!(annotations_by_sample(&[[1, 0, 0, 1]]).is_err());
+    }
+    #[test]
     fn guards() {
         for counts in [[0; 4], [1, 0, 1, 0], [201, 0, 0, 0], [u32::MAX; 4]] {
             assert!(annotations(counts).is_err());

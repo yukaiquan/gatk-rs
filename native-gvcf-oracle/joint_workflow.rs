@@ -232,7 +232,7 @@ fn joint_count(
         if sb.is_empty() || sb.len() > 2 {
             return Err("one or two native SB contributors required".into());
         }
-        let mut counts = [0_u32; 4];
+        let mut counts = Vec::new();
         for contributor in sb {
             let v: [u32; 4] = contributor
                 .split(',')
@@ -240,14 +240,16 @@ fn joint_count(
                 .collect::<std::result::Result<Vec<_>, _>>()?
                 .try_into()
                 .map_err(|_| "SB cardinality")?;
-            if v.iter().sum::<u32>() <= 2 {
+            if v.iter()
+                .try_fold(0_u32, |a, &b| a.checked_add(b))
+                .ok_or("SB overflow")?
+                <= 2
+            {
                 return Err("small SB contributor unverified".into());
             }
-            for i in 0..4 {
-                counts[i] = counts[i].checked_add(v[i]).ok_or("SB overflow")?;
-            }
+            counts.push(v);
         }
-        let (fs, sor) = strands::annotations(counts)?;
+        let (fs, sor) = strands::annotations_by_sample(&counts)?;
         format!(";FS={fs};SOR={sor}")
     } else {
         String::new()
