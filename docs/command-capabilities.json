@@ -1,0 +1,299 @@
+{
+  "CountVariants": {
+    "source": "src/main.rs",
+    "verified_capabilities": [
+      "VCF 4.0–4.2 record counting, numeric output without newline; full-scan union/exclusion and restricted intersection, BED/interval_list, padding."
+    ],
+    "missing_parameters_or_semantics": [
+      "General engine/read/reference options; unrestricted interval intersection; full HTSJDK malformed-input taxonomy."
+    ],
+    "unsupported_formats_or_domains": [
+      "BCF, remote/stdin; VCF CSI sidecars; unsupported Tribble variants."
+    ],
+    "known_differences": [
+      "Full scan, not indexed seeking; structural TBI checks do not establish freshness. Some damaged indexes rejected more strictly than GATK; logs/help differ."
+    ],
+    "evidence": [
+      "scripts/differential.py",
+      "scripts/index_differential.py",
+      "docs/COMPATIBILITY.md"
+    ],
+    "rust_extensions": [
+      "--rust-allow-unindexed-compressed bypasses index requirement/checks, incompatible with intervals."
+    ]
+  },
+  "VariantsToTable": {
+    "source": "src/table.rs",
+    "verified_capabilities": [
+      "-F/-GF standard, INFO and textual FORMAT fields; header discovery, ordered/repeated fields, missing values, FILTER policy, split/molt; bounded -ASGF AD with -SMA; bounded interval scans."
+    ],
+    "missing_parameters_or_semantics": [
+      "General -ASF/non-AD -ASGF, unrestricted field wildcards and interval engine options; ASGF/moltenize combination."
+    ],
+    "unsupported_formats_or_domains": [
+      "BCF, breakends, ordinary gzip, remote inputs; arbitrary sample/line/field sizes."
+    ],
+    "known_differences": [
+      "Full-scan index validation, not seeking/freshness. FILTER enumeration emulates pinned JDK behavior only within documented bounds. Default total-output budget remains."
+    ],
+    "evidence": [
+      "scripts/table_differential.py",
+      "docs/TABLE-ALLELE-DEPTH.md",
+      "docs/FILTER-ENUMERATION.md",
+      "docs/TABLE-STREAM.md",
+      "docs/STREAM-SAMPLE-WIDTH.md",
+      "docs/CSI-WORKFLOW.md"
+    ],
+    "rust_extensions": [
+      "--rust-stream-output true: bounded Linux TSV staging; up to 1024 sample columns; structural CSI-only input checks."
+    ]
+  },
+  "MakeVcfSampleNameMap": {
+    "source": "src/sample_map.rs",
+    "verified_capabilities": [
+      "Local single-distinct-sample VCF headers, including gzip/BGZF; duplicate path/sample checks; path-first mapping TSV."
+    ],
+    "missing_parameters_or_semantics": [
+      "General Picard/engine arguments and full header grammar."
+    ],
+    "unsupported_formats_or_domains": [
+      "BCF, remote/URI, multisample input; unbounded headers/output."
+    ],
+    "known_differences": [
+      "Does not promise original Java HashMap row enumeration; header inspection is not whole-file VCF validation."
+    ],
+    "evidence": [
+      "scripts/sample_map_differential.py",
+      "scripts/sample_map_safety.py",
+      "docs/COMPATIBILITY.md"
+    ],
+    "rust_extensions": []
+  },
+  "GetSampleName": {
+    "source": "src/sam_sample.rs",
+    "verified_capabilities": [
+      "Single local SAM or standard-BGZF BAM header; ordered distinct RG/SM sample names and optional URL encoding."
+    ],
+    "missing_parameters_or_semantics": [
+      "General engine options, multiple-input merging, full HTSJDK header grammar."
+    ],
+    "unsupported_formats_or_domains": [
+      "CRAM, gzip-SAM, remote input."
+    ],
+    "known_differences": [
+      "Header-only inspection is not complete alignment validation; original logging/error taxonomy not reproduced."
+    ],
+    "evidence": [
+      "scripts/sam_sample_differential.py",
+      "scripts/sam_sample_safety.py"
+    ],
+    "rust_extensions": []
+  },
+  "CountReads": {
+    "source": "src/count_reads.rs",
+    "verified_capabilities": [
+      "Local BAM sequential count or native BAI/CSI interval union; bounded wellformed/default filters plus named MAPQ/length filters; optional numeric output."
+    ],
+    "missing_parameters_or_semantics": [
+      "Arbitrary read filters, -R/reference-dependent behavior, unmapped interval selection, generalized engine options."
+    ],
+    "unsupported_formats_or_domains": [
+      "SAM/CRAM, remote; long-CIGAR CG and unrestricted malformed BAM semantics."
+    ],
+    "known_differences": [
+      "Bounded indexed traversal and validation; not a complete HTSJDK BAM/index engine. No native BAM index creation."
+    ],
+    "evidence": [
+      "src/read_filters.rs",
+      "src/bam_index.rs",
+      "docs/COMPATIBILITY.md"
+    ],
+    "rust_extensions": []
+  },
+  "FastaReferenceMaker": {
+    "source": "src/fasta_maker.rs",
+    "verified_capabilities": [
+      "Plain FASTA with FAI/dictionary, interval-union extraction, normalization/wrapping; corresponding FASTA/FAI/dictionary output."
+    ],
+    "missing_parameters_or_semantics": [
+      "Exclusion/intersection/padding, reference/index creation, overwrite."
+    ],
+    "unsupported_formats_or_domains": [
+      "Compressed/remote references, more than 64 MiB selected bases."
+    ],
+    "known_differences": [
+      "Bounded local reference contract; stricter output protections rather than complete upstream writer/error equivalence."
+    ],
+    "evidence": [
+      "scripts/fasta_differential.py",
+      "scripts/fasta_safety.py",
+      "scripts/fasta_roundtrip.py"
+    ],
+    "rust_extensions": []
+  },
+  "Pileup": {
+    "source": "src/pileup.rs",
+    "verified_capabilities": [
+      "Exactly one named sample in local BAM; optional local reference; native BAI/CSI union traversal; CIGAR base/quality projection, documented filters/adapter masking."
+    ],
+    "missing_parameters_or_semantics": [
+      "Verbose/insert/metadata columns, arbitrary filters/downsampling; interval exclusion/padding/intersection."
+    ],
+    "unsupported_formats_or_domains": [
+      "Multisample, CRAM/remote input, unbounded traversal."
+    ],
+    "known_differences": [
+      "Bounded subset; does not implement every GATK engine/read-filter/error behavior."
+    ],
+    "evidence": [
+      "scripts/pileup_differential.py",
+      "scripts/pileup_indexed_differential.py",
+      "scripts/pileup_safety.py"
+    ],
+    "rust_extensions": []
+  },
+  "SelectVariants": {
+    "source": "src/select_variants.rs",
+    "verified_capabilities": [
+      "Documented site predicates and proper sample subsets; GT/AD/DP/FT/GQ/PL/count projection for bounded one/two ALT SNP and short-indel shapes; FT/no-call/unused-ALT combinations and stable coordinate window; -L/-XL literals/BED/interval_list."
+    ],
+    "missing_parameters_or_semantics": [
+      "General JEXL selection, arbitrary annotation rewriting; interval padding/intersection, unrestricted allele/schema transformations."
+    ],
+    "unsupported_formats_or_domains": [
+      "BCF, arbitrary symbolic/complex/more-than-two-ALT subset transforms; remote/stdin; unbounded line/window/cohort sizes."
+    ],
+    "known_differences": [
+      "Full scans validate outside selected intervals; sidecar structure does not certify association. Default sample subset limit 128; stream 1024. Not every site-only metadata path has canonical output."
+    ],
+    "evidence": [
+      "docs/SELECT-SUBSET-COMBINATIONS.md",
+      "docs/TWO-ALT-INDEL-TRIMMING.md",
+      "docs/TRIM-WINDOW-REORDER.md",
+      "docs/STREAM-INTERVALS.md",
+      "docs/STREAM-TRIMMING.md",
+      "docs/STREAM-SAMPLE-WIDTH.md",
+      "docs/CSI-WORKFLOW.md"
+    ],
+    "rust_extensions": [
+      "--rust-stream-output true: bounded Linux plain/BGZF output, CSI-only full scans; explicit budgets and no-overwrite."
+    ]
+  },
+  "VariantFiltration": {
+    "source": "src/variant_filtration.rs",
+    "verified_capabilities": [
+      "Named scalar numeric hard-filter predicates, multiple tags and existing FILTER/missing/inversion policies; bounded genotype DP/GQ/isHet to FT, AD/PL payload preservation for biallelic SNP/short-indel shapes."
+    ],
+    "missing_parameters_or_semantics": [
+      "Full JEXL/array expressions, masking/clustering, unrestricted genotype expressions and FORMAT transformations, automatic output indexing."
+    ],
+    "unsupported_formats_or_domains": [
+      "Unverified multiallelic genotype filters, general schema/coercion, remote/BCF."
+    ],
+    "known_differences": [
+      "Limited expression grammar and finite budgets; exact pinned cases do not establish arbitrary expression equivalence."
+    ],
+    "evidence": [
+      "docs/FILTRATION-POLICIES.md",
+      "docs/GENOTYPE-ARRAYS-WORKFLOW.md",
+      "docs/SHORT-INDEL-GENOTYPES.md",
+      "docs/STREAM-GENOTYPE-FILTRATION.md"
+    ],
+    "rust_extensions": [
+      "--rust-stream-output true: bounded full-scan/staged filtering used by Linux workflow."
+    ]
+  },
+  "GatherVcfs": {
+    "source": "src/gather_vcfs.rs",
+    "verified_capabilities": [
+      "Ordered same-sample local plain/BGZF VCF/gVCF concatenation; matching metadata/dictionaries, optional validated TBI; plain/BGZF output."
+    ],
+    "missing_parameters_or_semantics": [
+      "REORDER_INPUT_BY_FIRST_VARIANT, list files, general header reconciliation, output index generation."
+    ],
+    "unsupported_formats_or_domains": [
+      "BCF, CSI/Tribble-indexed gather inputs, remote; arbitrary schema differences."
+    ],
+    "known_differences": [
+      "Not block-copy gathering or joint genotyping; bounded parsed concatenation."
+    ],
+    "evidence": [
+      "scripts/gather_differential.py",
+      "scripts/gather_gvcf_differential.py",
+      "scripts/gather_safety.py"
+    ],
+    "rust_extensions": []
+  },
+  "IndexFeatureFile": {
+    "source": "src/vcf_index.rs",
+    "verified_capabilities": [
+      "Native TBI for sorted standard-BGZF VCF/gVCF; streamed source decoding and virtual offsets; independent index output."
+    ],
+    "missing_parameters_or_semantics": [
+      "Plain VCF Tribble generation, general upstream writer options, paired data/index publication."
+    ],
+    "unsupported_formats_or_domains": [
+      "BCF, BAM index creation, remote; default TBI record/coordinate/index budgets."
+    ],
+    "known_differences": [
+      "No-replace Linux publication; structural/data bounds narrower than original. Explicit CSI is Rust extension, not GATK CSI interoperability claim; HTSlib queries verified."
+    ],
+    "evidence": [
+      "docs/INDEX-STREAM.md",
+      "docs/VCF-CSI.md",
+      "docs/CSI-CAPACITY.md",
+      "docs/QUALITY-REVIEW.md"
+    ],
+    "rust_extensions": [
+      "--rust-index-format CSI: min_shift=14/depth=6, signed-i32 VCF coordinates, structure/input budgets; no native VCF CSI random query."
+    ]
+  },
+  "ValidateVariants": {
+    "source": "src/validate_variants.rs",
+    "verified_capabilities": [
+      "Streaming local plain/BGZF driving VCF; local FASTA/FAI/dictionary REF; bounded indexed sites-only known VCF IDS; ALLELES/CHR_COUNTS and filtered-site skip/exclusions."
+    ],
+    "missing_parameters_or_semantics": [
+      "--warn-on-errors, general intervals and gVCF validation; full schema/numeric validation and unrestricted known-site annotations."
+    ],
+    "unsupported_formats_or_domains": [
+      "gVCF validation, BCF, remote; unbounded references/known-site resource schemas/scale."
+    ],
+    "known_differences": [
+      "Some corruption rejected more strictly than original; bounded structural sidecars do not prove index/data association."
+    ],
+    "evidence": [
+      "docs/VALIDATE-VARIANTS.md",
+      "docs/VALIDATE-STREAM.md",
+      "docs/CSI-WORKFLOW.md"
+    ],
+    "rust_extensions": [
+      "Explicit streamed CSI full-scan resource contract; not random access."
+    ]
+  },
+  "RustVcfWorkflow": {
+    "source": "src/vcf_workflow.rs",
+    "verified_capabilities": [
+      "Select/filter/index/validate/table composition; protected intermediates and one no-replace directory publication on Linux; verified bounded parameter intersection."
+    ],
+    "missing_parameters_or_semantics": [
+      "Arbitrary composition of individually supported flags, general JEXL, known-sites in explicit streaming mode."
+    ],
+    "unsupported_formats_or_domains": [
+      "Other platforms, BCF, unrestricted schema/size; BAM/gVCF calling not part of this workflow."
+    ],
+    "known_differences": [
+      "Entire command is Rust-only, not an upstream GATK command; process-kill/power-loss durability not guaranteed."
+    ],
+    "evidence": [
+      "docs/NATIVE-VCF-WORKFLOW.md",
+      "docs/WORKFLOW-STREAM.md",
+      "docs/STREAM-GENOTYPE-FILTRATION.md",
+      "docs/CSI-WORKFLOW.md",
+      "docs/quality-install-results.json"
+    ],
+    "rust_extensions": [
+      "--rust-stream-output true and --rust-index-format CSI for verified bounded pipeline intersection."
+    ]
+  }
+}

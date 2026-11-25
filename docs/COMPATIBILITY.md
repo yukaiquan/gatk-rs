@@ -1,7 +1,9 @@
 # Compatibility contract — verified partial commands and components
 
 Baseline: GATK 4.7.0.0, commit `0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8`.
-Official runtime inventory: 308 commands including bundled Picard, recorded in tool-inventory.json. CountVariants, VariantsToTable, MakeVcfSampleNameMap, GetSampleName, CountReads, FastaReferenceMaker, Pileup, SelectVariants, VariantFiltration, GatherVcfs IndexFeatureFile and ValidateVariants have partial implementations. This inventory is the public runtime help surface, not a claim to enumerate hidden tools, library APIs, workflows or all parameter combinations. Milestone 71 reconciled stale inventory statuses to these 11 partial commands; see TOOL-INVENTORY.md. Diagnostic examples and reusable libraries do not count as upstream command implementations, and help-command counts are not an overall completion percentage.
+Current command inventory: **312** visible commands from the pinned JAR, including Picard; **12 partial same-name Rust entries plus one Rust-only workflow**, zero fully implemented commands. The former 308-entry list missed four long names. See [current full matrix, limitations and regeneration](TOOL-INVENTORY.md) and [machine-readable coverage](command-coverage.json). HaplotypeCaller / CombineGVCFs / GenotypeGVCFs have bounded experimental components/examples but no public same-name CLI.
+
+The table and milestone sections below preserve historical contracts and later superseding evidence; they are not a single up-to-date option list. In particular, native CSI generation and explicit streamed CSI VCF scans now exist, and numerical caller components exist experimentally. Use the current matrix and its linked per-feature contracts for the present scope.
 
 | Surface | Implemented | Remaining |
 |---|---|---|
@@ -21,7 +23,7 @@ Official runtime inventory: 308 commands including bundled Picard, recorded in t
 | ValidateVariants | Local plain FASTA/FAI/dictionary REF, bounded indexed sites-only known-VCF IDS, plus ALLELES/CHR_COUNTS on plain or TBI-indexed BGZF, optional filtered-site skip; explicit exclusions without reference/resources | unrestricted dbSNP schemas/scale, gVCF, intervals, warn mode, full schema/numeric validation; see VALIDATE-VARIANTS.md |
 | Other tools | Explicit unsupported error | All other public commands, Picard, Spark, CNV, variant calling |
 
-No numerical variant calling is implemented. This is not a drop-in GATK replacement. Syntactic acceptance is deliberately narrower; ALT/INFO/genotype fields are not fully semantically validated. Do not treat CountVariants as ValidateVariants.
+No complete public variant caller is implemented; bounded numerical components and developer examples exist. This is not a drop-in GATK replacement. Syntactic acceptance is deliberately narrower; ALT/INFO/genotype fields are not fully semantically validated. Do not treat CountVariants as ValidateVariants.
 
 ## Test evidence and boundaries
 

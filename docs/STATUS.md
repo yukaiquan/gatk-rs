@@ -1,3 +1,7 @@
+# Current whole-project audit — 2026-11-25
+
+[Current matrix](TOOL-INVENTORY.md): 312 visible pinned commands, 12 partial public matches and one Rust workflow; caller/merge/joint examples are not public replacements. CSI capacity and quality fixes have separate [evidence](QUALITY-REVIEW.md). Historical milestones below describe their then-current state and may be superseded; use the current matrix links for scope.
+
 # Bounded wide TSV output — 2026-11-25
 
 From private main `7fb1397`, VariantsToTable `--rust-stream-output true` stages the existing renderer's header/record groups to a new plain TSV with Linux no-replace publication. The 69777880-byte wide table now exactly matches a fresh GATK 4.7.0.0 export: measured debug 8.80 s / 9344 KiB RSS. Twenty frozen small original cases and four fresh automatic/molten/split/interval cases pass; late GT/CRC/index, write failure, existing/arriving targets and competing publishers preserve outputs. [Contract](TABLE-STREAM.md), [acceptance](table-stream-results.json), [regression](table-stream-regression.json). 489 Rust tests pass, six ignored; Clippy/fmt, 20 default table cases/10 guards, native pipeline and shared VCF staging safety pass.

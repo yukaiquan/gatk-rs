@@ -328,3 +328,7 @@ Milestone 92 traces the two residual PL failures to differing candidate-window l
 ## Acknowledgments
 
 ChatGPT (OpenAI) assisted with implementation, testing, documentation, and code review.
+
+## Whole-project coverage
+
+The [current command audit](docs/TOOL-INVENTORY.md) reconciles all 312 visible pinned GATK commands against the actual Rust dispatcher: 12 partial same-name entries, one Rust-only workflow, and no fully implemented command. Experimental caller/merge/joint examples are separate from public CLI coverage. See the [machine-readable matrix](docs/command-coverage.json) for material parameter/format gaps, differences and evidence. Command counts are not a completion percentage.
