@@ -91,3 +91,5 @@ cargo test --locked --lib inbreeding_coeff
 The audit needs the local pinned JAR, Java compiler module and repository Rust
 toolchain. Output directory must be new. No BAM, HaplotypeCaller, new reference
 sequence, previous rejected integration or other repository is accessed.
+
+[Annotation-stage follow-up](GENOTYPE-ANNOTATION-STAGE.md) traces the actual original GenotypeGVCFs engine callback on the existing 6/12/32 artificial fixtures. It confirms the projected evidence and founder counts for those cases without wiring this kernel into any public command.
