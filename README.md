@@ -324,3 +324,7 @@ Milestone 90: actual full-command traces locate mixed PL preparation/normalizati
 Milestone 91 provides an independent **test-only** BAM mixed-candidate audit. The release gate fails on two controlled repeat-insertion PL differences; no public mixed-calling opt-in is enabled. See docs/INDEPENDENT-MIXED-AUDIT.md for scope, negative cases and reproduction.
 
 Milestone 92 traces the two residual PL failures to differing candidate-window lengths and PairHMM initialization, not a rounding implementation bug. No tolerance or public mixed opt-in is added. See docs/MIXED-ROUNDING-ROOT.md for exact-stage and rounding-boundary evidence.
+
+## Acknowledgments
+
+ChatGPT (OpenAI) assisted with implementation, testing, documentation, and code review.
