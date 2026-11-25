@@ -1,0 +1,158 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "cases": [
+    {
+      "case": "large",
+      "records": 250000,
+      "input_samples": 3,
+      "plain_source_sha256": "aec1256802918d3e00b70c72c158d2af62c93d26cee51de471b747215077ebec",
+      "plain_source_bytes": 99028390,
+      "compressed_source_bytes": 1598755,
+      "full_decoded_output_sha256": "a5ac66108a5f08685c51040a1e0a9d84d384ce0a86b4da20beb34ee581a15a1d",
+      "tsv_bytes": 81027867,
+      "tsv_sha256": "465a54f20f329e18edb296cd27f6ca4bee3154e4ebf7f14edbb272d9c94f430d",
+      "metrics": {
+        "exit": 0,
+        "seconds": 29.882281701000466,
+        "max_rss_kib": 9344,
+        "stderr": "Validated ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\n"
+      },
+      "actual_index_queries": [
+        "chr1:1-3",
+        "chr1:124999-125002",
+        "chr1:249998-250000"
+      ]
+    },
+    {
+      "case": "wide",
+      "records": 3,
+      "input_samples": 666,
+      "plain_source_sha256": "ea8c65f2980357044f2883111787c699eef9664c245b8dbd941417150b9ab9f8",
+      "plain_source_bytes": 48685,
+      "compressed_source_bytes": 3073,
+      "full_decoded_output_sha256": "1ba840a441612b7d60eff17492b1c43da5e4063bfdc7e274e7310fd74e619a5e",
+      "tsv_bytes": 290,
+      "tsv_sha256": "15009c916ac2dfc64aa6d3174adb268fffaa3e7f1fe1b5b25371a5d7b690a555",
+      "metrics": {
+        "exit": 0,
+        "seconds": 0.03724003700335743,
+        "max_rss_kib": 9344,
+        "stderr": "Validated ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\n"
+      },
+      "actual_index_queries": [
+        "chr1:10-10",
+        "chr1:20-30"
+      ]
+    }
+  ],
+  "unprojected_666_columns": 3335,
+  "unprojected_table_sha256": "88ac3fb6d10881e4b65608e4b6c7f00586edfdc455ad68363ce6c0f214b7c6b4",
+  "guards": [
+    [
+      "no-index",
+      "select",
+      2
+    ],
+    [
+      "no-index",
+      "workflow",
+      2
+    ],
+    [
+      "bad-index",
+      "select",
+      3
+    ],
+    [
+      "bad-index",
+      "workflow",
+      2
+    ],
+    [
+      "gzip",
+      "select",
+      3
+    ],
+    [
+      "gzip",
+      "workflow",
+      2
+    ],
+    [
+      "late-data-crc",
+      "select",
+      3
+    ],
+    [
+      "late-data-crc",
+      "workflow",
+      2
+    ],
+    [
+      "eof-crc",
+      "select",
+      3
+    ],
+    [
+      "eof-crc",
+      "workflow",
+      2
+    ],
+    [
+      "truncated",
+      "select",
+      3
+    ],
+    [
+      "truncated",
+      "workflow",
+      2
+    ],
+    [
+      "missing-eof",
+      "select",
+      3
+    ],
+    [
+      "missing-eof",
+      "workflow",
+      2
+    ],
+    [
+      "embedded-eof",
+      "select",
+      3
+    ],
+    [
+      "embedded-eof",
+      "workflow",
+      2
+    ],
+    [
+      "late-bad-record",
+      "select",
+      3
+    ],
+    [
+      "late-bad-record",
+      "workflow",
+      2
+    ],
+    [
+      "suffix-mismatch",
+      "select",
+      3
+    ],
+    [
+      "suffix-mismatch",
+      "workflow",
+      2
+    ]
+  ],
+  "same_source_preserved": true,
+  "default_small_equal": true,
+  "concurrent_one_winner": true,
+  "existing_preserved": true,
+  "final_table_write_failure_no_output": true,
+  "no_temporary_files": true
+}

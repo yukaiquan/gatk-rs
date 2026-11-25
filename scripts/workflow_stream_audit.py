@@ -50,7 +50,8 @@ q=run(workflow(s,O/'write-error',[*stream,*wide]),pre=limited);assert q.returnco
 guards=[['--interval','chr1:1-2'],['--remove-unused-alternates','true'],['--known-sites',original],['--filter-expression','DP < 10','--filter-name','Low'],['--genotype-filter-expression','DP < 10','--genotype-filter-name','Low']]
 for i,opts in enumerate(guards):
  dest=O/f'guard-{i}';q=run(workflow(small,dest,[*stream,*opts]));assert q.returncode and not dest.exists()
-q=run(workflow(original,O/'compressed-input',stream));assert q.returncode and not (O/'compressed-input').exists()
+unindexed=O/'unindexed.vcf.gz';shutil.copyfile(original,unindexed)
+q=run(workflow(unindexed,O/'unindexed-input',stream));assert q.returncode and not (O/'unindexed-input').exists()
 before={x.name:digest(x) for x in native.iterdir()};assert run(workflow(s,native,stream)).returncode;assert before=={x.name:digest(x) for x in native.iterdir()}
 # Two complete producers race; the directory itself is the publication unit.
 race=O/'race'

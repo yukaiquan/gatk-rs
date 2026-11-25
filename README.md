@@ -1,5 +1,7 @@
 # gatk-rust
 
+Indexed BGZF full-scan streaming: [input contract, corruption rejection and original workflow comparisons](docs/BGZF-STREAM-INPUT.md).
+
 Explicit streaming sample width: [128/129/666/1024-sample original comparisons and limits](docs/STREAM-SAMPLE-WIDTH.md).
 
 Large VCF single-command workflow: [explicit Linux streaming mode and complete original comparison](docs/WORKFLOW-STREAM.md).

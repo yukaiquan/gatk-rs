@@ -1,0 +1,74 @@
+{
+  "rust": {
+    "passed": 489,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy_warnings_denied": true,
+  "fmt_check": true,
+  "default_cases": 18,
+  "default_guards": 10,
+  "default_races": 8,
+  "extra_framing_guards": [
+    {
+      "case": "late-framing.vcf.gz",
+      "mode": "select",
+      "exit": 3,
+      "stderr": "ERROR: line 15: requires standard BGZF framing\n"
+    },
+    {
+      "case": "late-framing.vcf.gz",
+      "mode": "workflow",
+      "exit": 2,
+      "stderr": "ERROR: SelectVariants exited 3: line 15: requires standard BGZF framing\n"
+    },
+    {
+      "case": "late-size.vcf.gz",
+      "mode": "select",
+      "exit": 3,
+      "stderr": "ERROR: line 15: BGZF block length disagrees with gzip member\n"
+    },
+    {
+      "case": "late-size.vcf.gz",
+      "mode": "workflow",
+      "exit": 2,
+      "stderr": "ERROR: SelectVariants exited 3: line 15: BGZF block length disagrees with gzip member\n"
+    },
+    {
+      "case": "late-truncation.vcf.gz",
+      "mode": "select",
+      "exit": 3,
+      "stderr": "ERROR: line 15: failed to fill whole buffer\n"
+    },
+    {
+      "case": "late-truncation.vcf.gz",
+      "mode": "workflow",
+      "exit": 2,
+      "stderr": "ERROR: SelectVariants exited 3: line 15: failed to fill whole buffer\n"
+    },
+    {
+      "case": "disguised.vcf",
+      "mode": "select",
+      "exit": 3,
+      "stderr": "ERROR: stream input suffix must match plain .vcf or standard BGZF .vcf.gz\n"
+    },
+    {
+      "case": "disguised.vcf",
+      "mode": "workflow",
+      "exit": 2,
+      "stderr": "ERROR: SelectVariants exited 3: stream input suffix must match plain .vcf or standard BGZF .vcf.gz\n"
+    },
+    {
+      "case": "index-crc.vcf.gz",
+      "mode": "select",
+      "exit": 3,
+      "stderr": "ERROR: corrupt gzip stream does not have a matching checksum\n"
+    },
+    {
+      "case": "index-crc.vcf.gz",
+      "mode": "workflow",
+      "exit": 2,
+      "stderr": "ERROR: SelectVariants exited 3: corrupt gzip stream does not have a matching checksum\n"
+    }
+  ]
+}

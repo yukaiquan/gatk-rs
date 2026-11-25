@@ -61,6 +61,7 @@ pub struct Lines {
     start: u64,
     next: u64,
     empty_seen: bool,
+    require_eof: bool,
     done: bool,
     line: Vec<u8>,
     consumed: usize,
@@ -75,11 +76,18 @@ impl Lines {
             start: 0,
             next: 0,
             empty_seen: false,
+            require_eof: false,
             done: false,
             line: Vec::new(),
             consumed: 0,
             offsets,
         }
+    }
+    /// Complete streamed VCF inputs must end in a validated empty BGZF member.
+    pub fn complete(source: File) -> Self {
+        let mut reader = Self::new(source, Rc::new(Cell::new((0, 0))));
+        reader.require_eof = true;
+        reader
     }
     fn position(&self) -> u64 {
         if self.at == self.block.len() {
@@ -91,6 +99,11 @@ impl Lines {
     fn load(&mut self) -> io::Result<bool> {
         let mut header = [0; 18];
         if self.source.read(&mut header[..1])? == 0 {
+            if self.require_eof && !self.empty_seen {
+                return Err(io::Error::other(
+                    "streamed BGZF requires a complete EOF member",
+                ));
+            }
             self.done = true;
             return Ok(false);
         }

@@ -98,7 +98,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut input = input.ok_or_else(|| Failure::cli("missing -V"))?;
     let stream = stream_option.as_deref() == Some("true");
     if stream
-        && (!input.ends_with(".vcf")
+        && (!(input.ends_with(".vcf") || input.ends_with(".vcf.gz"))
             || !intervals.is_empty()
             || !filter_args.is_empty()
             || !genotype_args.is_empty()
@@ -106,7 +106,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             || known.is_some())
     {
         return Err(Failure::cli(
-            "stream workflow requires plain .vcf input; intervals, filtration, unused-ALT removal and known-sites are unsupported",
+            "stream workflow requires plain .vcf or indexed standard BGZF .vcf.gz input; intervals, filtration, unused-ALT removal and known-sites are unsupported",
         ));
     }
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;

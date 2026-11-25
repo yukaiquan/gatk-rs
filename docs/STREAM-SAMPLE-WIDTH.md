@@ -1,5 +1,7 @@
 # Sample-column width in explicit streaming paths
 
+Update: [indexed standard BGZF input](BGZF-STREAM-INPUT.md) now joins plain VCF in explicit streaming mode, with strict framing/EOF checks. Earlier plain-only statements below describe the preceding milestone; other option limits remain.
+
 Only Linux `--rust-stream-output true` changes: SelectVariants sample projection and VariantsToTable accept at most **1024 input samples**, sharing one named budget. RustVcfWorkflow already propagates that option to both stages. This is an input-column budget, not a claim that 250,000 records establish large-cohort correctness. Default SelectVariants subset selection still caps input at 128; default VariantsToTable had no 128-sample cap and retains its previous total-output budget.
 
 ```sh
