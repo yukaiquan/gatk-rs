@@ -1,0 +1,19 @@
+{
+  "default_original_cases": [
+    "plain-dp",
+    "plain-gq",
+    "plain-het",
+    "plain-both",
+    "plain-invert",
+    "plain-missing",
+    "bgzf-dp",
+    "bgzf-gq",
+    "bgzf-het",
+    "bgzf-both",
+    "bgzf-invert",
+    "bgzf-missing"
+  ],
+  "overwide_header_rejected": true,
+  "existing_direct_output_preserved": true,
+  "downstream_no_alt_failure_no_result": true
+}

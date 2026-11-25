@@ -150,10 +150,23 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         invert: false,
     };
     let mut genotype_invert_seen = false;
+    let mut stream_output = None;
     let mut i = 0;
     while i < args.len() {
         let key = &args[i];
         i += 1;
+        if key == "--rust-stream-output" {
+            let value = match args.get(i).map(String::as_str) {
+                Some("true") => true,
+                Some("false") => false,
+                _ => return Err(Failure::cli("stream output requires true/false")),
+            };
+            i += 1;
+            if stream_output.replace(value).is_some() {
+                return Err(Failure::cli("duplicate stream output option"));
+            }
+            continue;
+        }
         if matches!(
             key.as_str(),
             "--genotype-filter-expression"
@@ -298,10 +311,38 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if genotype.names.iter().any(|n| names.contains(n)) {
         return Err("site and genotype filter names must differ".into());
     }
+    if stream_output == Some(true)
+        && (genotype.expressions.is_empty()
+            || !expressions.is_empty()
+            || invalidate.is_some()
+            || missing_fails.is_some()
+            || invert.is_some()
+            || genotype_invert_seen
+            || genotype
+                .expressions
+                .iter()
+                .any(|e| !matches!(e.split_ascii_whitespace().next(), Some("DP" | "GQ"))))
+    {
+        return Err(Failure::cli(
+            "streamed filtration supports only existing DP/GQ genotype comparisons with default policies",
+        ));
+    }
     let input = input.ok_or_else(|| Failure::cli("missing -V"))?;
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
     crate::vcf_output::validate(&input, &output)?;
-    let mut prepared = crate::vcf_input::prepare(&input, false, false)?;
+    let mut stream = if stream_output == Some(true) {
+        Some(crate::select_stream::Stage::new(&output)?)
+    } else {
+        None
+    };
+    let mut prepared = if stream.is_some() {
+        crate::vcf_input::prepare_stream_scan(&input, false)?
+    } else {
+        crate::vcf_input::prepare(&input, false, false)?
+    };
+    if stream.is_some() {
+        prepared.reader = Box::new(crate::select_stream::Lines::new(prepared.reader));
+    }
     let mut first = String::new();
     prepared
         .reader
@@ -312,6 +353,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut genotype_definitions = HashSet::new();
     let reader = BufReader::new(Cursor::new(first).chain(prepared.reader));
     visit_vcf(reader, None, None, |event| {
+        let flush = !matches!(event, VcfEvent::Metadata(_));
         match event {
             VcfEvent::Metadata(line) => {
                 if line.starts_with("##INFO=<") {
@@ -374,6 +416,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 result.push('\n');
             }
             VcfEvent::Header(cols) => {
+                if stream.is_some() && !(10..=137).contains(&cols.len()) {
+                    return Err("streamed genotype filtration requires 1-128 samples".into());
+                }
                 crate::vcf_output::samples(cols)?;
                 if !genotype.expressions.is_empty()
                     && let Some((number, kind)) = schema.get("DP")
@@ -480,10 +525,21 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 result.push('\n');
             }
         }
-        if result.len() > LIMIT {
+        if let Some(stage) = stream.as_mut() {
+            if result.len() > 8 * 1024 * 1024 {
+                return Err("stream filtration header/record exceeds 8 MiB".into());
+            }
+            if flush {
+                stage.write(result.as_bytes())?;
+                result.clear();
+            }
+        } else if result.len() > LIMIT {
             return Err(Failure::from("filtered VCF exceeds 64 MiB output limit"));
         }
         Ok(())
     })?;
+    if let Some(stage) = stream {
+        return stage.finish(&input, &output);
+    }
     crate::vcf_output::publish(&output, &result)
 }

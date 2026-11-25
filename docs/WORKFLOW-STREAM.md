@@ -1,6 +1,8 @@
 # Explicit streaming VCF workflow (Linux)
 
-Update: [bounded streaming ALT trimming](STREAM-TRIMMING.md) now supports the existing verified allele projection with stable coordinate windows. Earlier trimming rejection below is historical; filtration/known-sites remain excluded.
+Update: [bounded DP/GQ genotype filtration](STREAM-GENOTYPE-FILTRATION.md) now supports optional downstream no-call conversion with a 128-sample limit. Earlier blanket filtration exclusions are historical; site filtering, known-sites and genotype-filter-plus-ALT-trimming remain excluded.
+
+Update: [bounded streaming ALT trimming](STREAM-TRIMMING.md) now supports the existing verified allele projection with stable coordinate windows. Earlier trimming rejection below is historical; see the genotype update above for the narrower current exclusions.
 
 Update: [streamed full-scan intervals](STREAM-INTERVALS.md) now support the existing literal/BED/interval_list inclusion and exclusion semantics. Earlier interval rejection below is historical; other unsupported combinations remain rejected.
 

@@ -1,5 +1,7 @@
 # gatk-rust
 
+Streaming genotype filtration: [bounded DP/GQ → FT → optional no-call workflow and >64 MiB original comparisons](docs/STREAM-GENOTYPE-FILTRATION.md).
+
 Streaming ALT trimming: [bounded stable coordinate windows and original comparisons above 64 MiB](docs/STREAM-TRIMMING.md).
 
 Streaming interval selection: [full-scan inclusion/exclusion and complete original workflow comparisons](docs/STREAM-INTERVALS.md).
