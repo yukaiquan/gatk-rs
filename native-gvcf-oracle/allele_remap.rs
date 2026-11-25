@@ -1,5 +1,9 @@
 //! Isolated diagnostic component; not connected to native merge/joint admission.
 //! Pinned GATK source/limitations: DISTINCT-ALT.md.
+// Path inclusion keeps standalone numerical probes usable without Cargo linkage.
+#[allow(dead_code, clippy::duplicate_mod)]
+#[path = "../src/number_g.rs"]
+mod number_g;
 pub fn remap(
     source: u8,
     target: [u8; 2],
@@ -46,12 +50,9 @@ fn remap_mode(
         2,
     ];
     let depths = map.map(|i| ad[i]);
-    let mut likelihoods = [0; 10];
-    for b in 0..4 {
-        for a in 0..=b {
-            let (x, y) = (map[a].min(map[b]), map[a].max(map[b]));
-            likelihoods[b * (b + 1) / 2 + a] = pl[y * (y + 1) / 2 + x];
-        }
-    }
+    let likelihoods = number_g::project(Some(&pl), 3, &map)?
+        .ok_or("present PL lost")?
+        .try_into()
+        .map_err(|_| "remap cardinality")?;
     Ok((depths, likelihoods))
 }

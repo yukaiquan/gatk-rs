@@ -39,6 +39,7 @@ pub mod allele_frequency;
 pub mod bounded_annotations;
 pub mod isolated_snp_annotations;
 pub mod nonref_likelihoods;
+pub mod number_g;
 pub mod reference_confidence;
 pub mod reference_confidence_bam;
 

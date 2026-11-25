@@ -692,30 +692,18 @@ fn distinct_sample(value: &str) -> Result<(u32, usize)> {
     {
         return Err("distinct AD/DP/SB consistency".into());
     }
-    let idx = |a: usize, b: usize| {
-        let (a, b) = (a.min(b), a.max(b));
-        b * (b + 1) / 2 + a
-    };
-    let source = [
-        pl[0],
-        pl[idx(0, allele)],
-        pl[idx(allele, allele)],
-        pl[idx(0, 3)],
-        pl[idx(allele, 3)],
-        pl[9],
-    ];
+    let source: [u32; 6] = gatk_rust::number_g::project(Some(&pl), 4, &[0, allele, 3])?
+        .ok_or("present PL lost")?
+        .try_into()
+        .map_err(|_| "source PL cardinality")?;
     let map = [
         0,
         if allele == 1 { 1 } else { 2 },
         if allele == 2 { 1 } else { 2 },
         2,
     ];
-    for b in 0..4 {
-        for a in 0..=b {
-            if pl[idx(a, b)] != source[idx(map[a], map[b])] {
-                return Err("distinct PL remapping inconsistent".into());
-            }
-        }
+    if gatk_rust::number_g::project(Some(&source), 3, &map)?.ok_or("present PL lost")? != pl {
+        return Err("distinct PL remapping inconsistent".into());
     }
     let args = [
         v[2].to_string(),

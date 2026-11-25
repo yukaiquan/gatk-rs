@@ -1,6 +1,11 @@
 //! Bounded sample-level projection for an independently retained joint REF+ALT SNP.
 //! This module does not decide whether a site is emitted or estimate site annotations.
 
+// Share checked Number=G recoding while retaining this profile's assignment rules.
+#[allow(dead_code, clippy::duplicate_mod)]
+#[path = "../src/number_g.rs"]
+mod number_g;
+
 #[derive(Clone, Copy)]
 enum Evidence {
     Absent,
@@ -30,7 +35,10 @@ fn project_with_cap(input: Evidence, cap: bool) -> Result<Projection, &'static s
         });
     };
     let [rr, ra, aa, rn, an, nn] = pl;
-    let retained = [rr, ra, aa];
+    let retained: [u16; 3] = number_g::project(Some(&pl), 3, &[0, 1])?
+        .ok_or("present PL lost")?
+        .try_into()
+        .map_err(|_| "retained PL cardinality")?;
     let mut ordered = retained;
     ordered.sort_unstable();
     if dp == 0 || ordered[0] != 0 || (!cap && ordered[1] > 99) {

@@ -1,5 +1,9 @@
 //! Isolated retained-allele projection; caller supplies retention/order, not inferred here.
 //! See FOUR-ALLELE.md. No native runtime admission change.
+// Path inclusion keeps standalone numerical probes usable without Cargo linkage.
+#[allow(dead_code, clippy::duplicate_mod)]
+#[path = "../src/number_g.rs"]
+mod number_g;
 #[derive(Debug)]
 pub struct Projection {
     pub gt: [usize; 2],
@@ -16,12 +20,10 @@ pub fn project(pl: [u32; 10], ad: [u32; 4], keep: &[usize]) -> Result<Projection
     {
         return Err("projection contract");
     }
-    let mut retained = Vec::new();
+    let mut retained = number_g::project(Some(&pl), 4, keep)?.ok_or("present PL lost")?;
     let mut pairs = Vec::new();
     for b in 0..keep.len() {
         for a in 0..=b {
-            let (x, y) = (keep[a].min(keep[b]), keep[a].max(keep[b]));
-            retained.push(pl[y * (y + 1) / 2 + x]);
             pairs.push([a, b]);
         }
     }
