@@ -1,5 +1,7 @@
 # Full-scan intervals in explicit streaming VCF processing
 
+Update: [bounded streaming ALT trimming](STREAM-TRIMMING.md) now supports the existing verified allele projection with stable coordinate windows. Earlier trimming rejection below is historical; filtration/known-sites remain excluded.
+
 Linux `SelectVariants --rust-stream-output true` now reuses its existing interval parser/resolver and record selector for repeated `-L`/`--intervals` and `-XL`/`--exclude-intervals`. Input may be plain VCF with a supported `.idx` or standard BGZF with a structurally valid `.tbi`. The existing indexing requirement is preserved; this is **full-file scanning, not input-index random access**.
 
 `RustVcfWorkflow` maps `--interval`, `--intervals` or `-L` to inclusion and `--exclude-interval`, `--exclude-intervals` or `-XL` to exclusion. The newly exposed workflow exclusion options require explicit streaming. The previous default workflow, including its existing inclusion option, is unchanged. ALT removal, site/genotype filtration and known-sites remain outside the streaming workflow's supported intersection.

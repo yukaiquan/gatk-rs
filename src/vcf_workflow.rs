@@ -108,11 +108,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         && (!(input.ends_with(".vcf") || input.ends_with(".vcf.gz"))
             || !filter_args.is_empty()
             || !genotype_args.is_empty()
-            || remove_unused.as_deref() == Some("true")
             || known.is_some())
     {
         return Err(Failure::cli(
-            "stream workflow requires plain .vcf or indexed standard BGZF .vcf.gz input; filtration, unused-ALT removal and known-sites are unsupported",
+            "stream workflow requires plain .vcf or indexed standard BGZF .vcf.gz input; filtration and known-sites are unsupported",
         ));
     }
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;

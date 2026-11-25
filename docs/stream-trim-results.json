@@ -1,0 +1,82 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "frozen_original_small_cases": [
+    {
+      "case": "ties2",
+      "input_sha256": "23e52c211c23cfcfd5d7e9db2eddd3c20e97040e82cb87ae3008a22227c933f6",
+      "vcf_sha256": "ca2dd546ea6f2f1ffd392bbd2fd80ded181d135b4c49e4d37e38c0659c0b7cd1"
+    },
+    {
+      "case": "ties3",
+      "input_sha256": "d7efa32ac55e5a653c4791b8d1c8d19fc62842bdec9da37b62eda9334dfaa3f7",
+      "vcf_sha256": "eab064c24fcbb84a06d3cfbb91306a3a35779e9f36781609da51a5272392c232"
+    },
+    {
+      "case": "ties4",
+      "input_sha256": "fce51b6276da1c81b8b8b85be3d8c34db91b7d41590902675bd7de6e2ed61608",
+      "vcf_sha256": "59693113a691e44e0577de4a78054333eb48f030cbe1b324fe41aae1af3dede1"
+    },
+    {
+      "case": "ties8",
+      "input_sha256": "f4329dba177f7004a7a942cc8c2afb9c0a37b199a6b62b0bd3a092d748dd8a2c",
+      "vcf_sha256": "e6e96d30aebf180046066ee52fd602e86870258a08d1846a0a31f0f231d04041"
+    },
+    {
+      "case": "cross",
+      "input_sha256": "738f9e55d8ccfcf7e56dae18f9dcd916549884e7047526732411ec02bcad9a44",
+      "vcf_sha256": "230e06e696e95f8c624dd427f732f32c1868a79760ea86aa3cda213c3a70bd86"
+    },
+    {
+      "case": "far",
+      "input_sha256": "3b904ab090889d54acbf12db8193945aad47e6e9a0a652d997de5014de435adb",
+      "vcf_sha256": "0ea1dc9a1c149a384851a7f6331e0ea042ccb0ff68a6657f6d6110d6df396bd1"
+    }
+  ],
+  "fresh_original_boundary_formats": [
+    "vcf",
+    "vcf.gz"
+  ],
+  "large": {
+    "input_bytes": 80901809,
+    "records": 100000,
+    "decoded_vcf_bytes": 71602063,
+    "vcf_sha256": "db6baec200d79409de5340efaf4be108f54152197408ff837ffaaae601695b12",
+    "tsv_bytes": 66601203,
+    "tsv_sha256": "1018538b1b3335d439f9a6df1683455b6e73d221e3a7baa123fad73fb9d60d3b",
+    "metrics": {
+      "exit": 0,
+      "seconds": 16.674862863997987,
+      "max_rss_kib": 9344,
+      "stderr": "Validated ALLELES/CHR_COUNTS only; IDS not performed (no dbSNP); no files written\n"
+    },
+    "queries": [
+      "chr2:1-22",
+      "chr2:399960-400000",
+      "chr1:1-22",
+      "chr1:399960-400000"
+    ]
+  },
+  "default_limit_retained": true,
+  "late_error_no_output": true,
+  "guards": [
+    [
+      "density",
+      2
+    ],
+    [
+      "bytes",
+      2
+    ],
+    [
+      "unsorted",
+      2
+    ],
+    [
+      "contig-order",
+      2
+    ]
+  ],
+  "concurrent_one_winner": true,
+  "existing_preserved": true,
+  "no_staging_left": true
+}

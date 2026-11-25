@@ -226,15 +226,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let region = (!regions.is_empty() || !exclusions.is_empty())
         .then(|| crate::interval::IntervalSet::new(regions).with_exclusions(exclusions, 0));
     let mut stream = if stream_output.unwrap_or(false) {
-        if remove_unused.unwrap_or(false) {
-            return Err(Failure::cli(
-                "stream output requires plain .vcf or indexed standard BGZF .vcf.gz input, .vcf/.vcf.gz output, no ALT removal",
-            ));
-        }
         Some(crate::select_stream::Stage::new(&output)?)
     } else {
         None
     };
+    let mut trim_window = (stream.is_some() && remove_unused.unwrap_or(false) && subset.is_some())
+        .then(crate::trim_stream::Window::default);
     let mut dictionary = std::collections::HashMap::new();
     let mut effective_region = None;
     let mut prepared = if stream.is_some() {
@@ -260,6 +257,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         let flush = !matches!(event, VcfEvent::Metadata(_));
         match event {
             VcfEvent::Metadata(line) => {
+                if let Some(window) = trim_window.as_mut() {
+                    window.metadata(line)?;
+                }
                 if region.is_some() && line.starts_with("##contig=") {
                     crate::interval::add_contig(line, &mut dictionary)?;
                 }
@@ -309,6 +309,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 }
             }
             VcfEvent::Record(cols) => {
+                if let (Some(window), Some(stage)) = (trim_window.as_mut(), stream.as_mut()) {
+                    window.source(cols, stage)?;
+                }
                 if remove_unused.unwrap_or(false) && subset.is_some() {
                     let pos = cols[1]
                         .parse::<u64>()
@@ -384,7 +387,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                             }
                             any_shift |= output_text != cols[1];
                         }
-                        result.push_str(&row);
+                        if let (Some(window), Some(stage)) = (trim_window.as_mut(), stream.as_mut())
+                        {
+                            window.push(row, stage)?;
+                        } else {
+                            result.push_str(&row);
+                        }
                     } else {
                         result.push_str(
                             &cols[..if sites_only.unwrap_or(false) {
@@ -395,7 +403,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                                 .join("\t"),
                         );
                     }
-                    result.push('\n');
+                    if trim_window.is_none() {
+                        result.push('\n');
+                    }
                 }
             }
         }
@@ -412,6 +422,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         }
         Ok(())
     })?;
+    if let (Some(window), Some(stage)) = (trim_window.as_mut(), stream.as_mut()) {
+        window.finish(stage)?;
+    }
     if let Some(stage) = stream {
         return stage.finish(&input, &output);
     }

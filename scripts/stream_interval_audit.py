@@ -38,7 +38,7 @@ for region in queries:
 bad=O/'bad-outside.vcf.gz';bad.write_bytes(bgzf((text+rows[-1].replace('0/0:20,0:20:40:0,40,80','0/9:20,0:20:40:0,40,80')).encode(),79));shutil.copyfile(str(inputs[1])+'.tbi',str(bad)+'.tbi');guards=[]
 for mode in ['select','workflow']:
  out=O/('bad-'+mode+('.vcf' if mode=='select' else '-result'));args=wf(bad,out,['-L','chr1:1-1']) if mode=='workflow' else ['SelectVariants','-V',bad,'-O',out,'-sn','A','-sn','C',*flags,*stream,'-L','chr1:1-1'];q=run(args);assert q.returncode and 'GT indices' in q.stderr and not out.exists(),q.stderr;guards.append([mode,'outside-bad-GT',q.returncode])
-for name,regions in [('unknown',['-L','missing:1-2']),('beyond',['-L','chr1:99-101']),('trim',['-L','chr1','--remove-unused-alternates','true']),('padding',['-L','chr1','-ip','1'])]:
+for name,regions in [('unknown',['-L','missing:1-2']),('beyond',['-L','chr1:99-101']),('trim-filter',['-L','chr1','--remove-unused-alternates','true','--filter-expression','DP < 10','--filter-name','Low']),('padding',['-L','chr1','-ip','1'])]:
  out=O/(name+'-result');q=run(wf(inputs[1],out,regions));assert q.returncode and not out.exists();guards.append([name,q.returncode])
 # Same-source and existing output protection; aliases map to the same exclusion logic.
 saved=digest(inputs[1]);q=run(['SelectVariants','-V',inputs[1],'-O',inputs[1],'-sn','A',*flags,*stream,'-L','chr1']);assert q.returncode and digest(inputs[1])==saved

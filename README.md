@@ -1,5 +1,7 @@
 # gatk-rust
 
+Streaming ALT trimming: [bounded stable coordinate windows and original comparisons above 64 MiB](docs/STREAM-TRIMMING.md).
+
 Streaming interval selection: [full-scan inclusion/exclusion and complete original workflow comparisons](docs/STREAM-INTERVALS.md).
 
 Indexed BGZF full-scan streaming: [input contract, corruption rejection and original workflow comparisons](docs/BGZF-STREAM-INPUT.md).

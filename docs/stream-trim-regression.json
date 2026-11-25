@@ -1,0 +1,46 @@
+{
+  "rust": {
+    "passed": 489,
+    "failed": 0,
+    "ignored": 6
+  },
+  "clippy_warnings_denied": true,
+  "fmt_check": true,
+  "fresh_original_shapes": [
+    {
+      "case": "deletion",
+      "vcf_sha256": "fc52210f19a712919097cb6853a5adc6bbba52da11864f4addcaf36363b1b193",
+      "table_sha256": "64cd237616bbb8aa4cc3ac55e19af523d66d91645f5b998e471678e4a5d52d5e"
+    },
+    {
+      "case": "insertion",
+      "vcf_sha256": "eb8c9a3a88243e97da7d4bc75dfb09df796f9db3d7d4360e86451c2409730d1e",
+      "table_sha256": "6dec318c92c78fc4ae0152ff3ac3619b379a6e614346d9c0a973101c9718ccf8"
+    },
+    {
+      "case": "ref-only",
+      "vcf_sha256": "7e309af1909d654bd9da9235554ae22fbefac61ab5c1298626174da24c0370dc",
+      "table_sha256": "8bbb90c16e15d1e1d90ac6b2f643f6db74e6577069a46fe4a764786d9d16d9f6"
+    },
+    {
+      "case": "both-alts",
+      "vcf_sha256": "9ec5b60a818c597cf3c6be2a44cc40654735dcac56f7c98b2c7c79fe1a80db1b",
+      "table_sha256": "2401acdde66fe53a1afc7818cf84c6615678564601a93ec6af5a9d0b13e8403b"
+    }
+  ],
+  "default_recheck": {
+    "latest_binary_complete_vcf": 6,
+    "latest_binary_workflows": 3,
+    "dictionary_budgets": [
+      {
+        "dictionary_contigs": 10000,
+        "exit": 0
+      },
+      {
+        "dictionary_contigs": 10001,
+        "exit": 2
+      }
+    ],
+    "contig_block_limit_rejects": true
+  }
+}

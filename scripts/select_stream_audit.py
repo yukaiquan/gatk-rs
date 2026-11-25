@@ -50,7 +50,7 @@ dest=O/'arriving.vcf';proc=subprocess.Popen([str(E),'SelectVariants','-V',str(s)
 while not list(O.glob('.gatk-select-stream-*.tmp')) and proc.poll() is None and time.monotonic()<deadline:time.sleep(.01)
 assert proc.poll() is None;dest.write_text('other writer');_,err=proc.communicate(timeout=180);assert proc.returncode!=0 and dest.read_text()=='other writer'
 guards=[]
-for name,extra in [('trim',['--remove-unused-alternates','true']),('interval',['-L','chr1:1-2'])]:
+for name,extra in [('trim-padding',['--remove-unused-alternates','true','-ip','1']),('interval-without-index',['-L','chr1:1-2'])]:
  dest=O/(name+'.vcf');q=run(['SelectVariants','-V',small,'-O',dest,*opts,'--rust-stream-output','true',*extra]);assert q.returncode!=0 and not dest.exists();guards.append(name)
 for name,source in [('long-line',h+row(1).replace('x'*192,'x'*(1024*1024))),('large-header','##fileformat=VCFv4.2\n'+('##comment='+('a'*1000)+'\n')*8400+h.split('\n',1)[1]+row(1))]:
  inp=O/(name+'.vcf');inp.write_text(source);dest=O/(name+'-output.vcf');q=run(['SelectVariants','-V',inp,'-O',dest,*opts,'--rust-stream-output','true']);assert q.returncode!=0 and not dest.exists();guards.append(name)

@@ -21,6 +21,7 @@ mod select_variants;
 mod tabix;
 mod table;
 mod tribble;
+mod trim_stream;
 mod validate_variants;
 mod variant_filtration;
 mod variant_properties;
