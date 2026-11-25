@@ -1,0 +1,62 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "records": 120005,
+  "input_bytes": 25710886,
+  "output_bytes": 14550675,
+  "complete_vcf_sha256": "138ab87c818054b973bf7de14edfbb2c79984fe83af9eead4cdfd9d99fc10309",
+  "complete_vcf_exact": true,
+  "original_seconds": 4.661639899000875,
+  "measurements": [
+    {
+      "label": "before",
+      "size": "small",
+      "exit": 0,
+      "seconds": 3.282608806002827,
+      "max_rss_kib": 18284,
+      "stderr": ""
+    },
+    {
+      "label": "before",
+      "size": "large",
+      "exit": 2,
+      "seconds": 7.92133480800112,
+      "max_rss_kib": 21068,
+      "stderr": "ERROR: trim reordering exceeds 100000 emitted records\n"
+    },
+    {
+      "label": "window",
+      "size": "small",
+      "exit": 0,
+      "seconds": 3.977911194000626,
+      "max_rss_kib": 15224,
+      "stderr": ""
+    },
+    {
+      "label": "window",
+      "size": "large",
+      "exit": 0,
+      "seconds": 8.212407782993978,
+      "max_rss_kib": 32104,
+      "stderr": ""
+    }
+  ],
+  "tabix_queries": [
+    "chr2:1-22",
+    "chr2:479900-480000",
+    "chr1:1-22",
+    "chr1:480001-480022"
+  ],
+  "complete_workflow_vcf_tsv_exact": true,
+  "late_guards": [
+    {
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "existing": true,
+      "exit": 2
+    }
+  ],
+  "late_workflow_cleanup": true,
+  "large_concurrent_publish_exact": true
+}

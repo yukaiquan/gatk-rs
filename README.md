@@ -1,5 +1,7 @@
 # gatk-rust
 
+Large final-VCF trimming: [bounded-window ordering and verified 120,005-record workflow](docs/TRIM-WINDOW-REORDER.md).
+
 Trimmed-record reordering: [stable coordinates, Tabix evidence and resource bounds](docs/TRIM-COORDINATE-ORDER.md).
 
 Two-ALT indel trimming: [coordinates, genotype projection and ordering limits](docs/TWO-ALT-INDEL-TRIMMING.md).

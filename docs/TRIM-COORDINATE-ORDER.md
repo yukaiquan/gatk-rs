@@ -1,5 +1,7 @@
 # Bounded coordinate reordering after VCF allele trimming
 
+**Update:** the historical whole-file record cap below is superseded by [bounded-window reordering](TRIM-WINDOW-REORDER.md); the original evidence remains unchanged.
+
 The reproduced crossing-record gap is now supported for the existing short-indel subset contract. SelectVariants reorders emitted records after an actual trimming-induced POS change; RustVcfWorkflow automatically uses it with `--remove-unused-alternates true`. No new command or normalization mode is introduced. The default without trimming is unchanged.
 
 ```sh

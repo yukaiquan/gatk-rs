@@ -345,6 +345,20 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                         if remove_unused.unwrap_or(false) {
                             let output_text =
                                 row.split('\t').nth(1).ok_or("missing projected POS")?;
+                            let source_pos = cols[1]
+                                .parse::<u64>()
+                                .map_err(|_| Failure::from("invalid input POS"))?;
+                            let target_pos = output_text
+                                .parse::<u64>()
+                                .map_err(|_| Failure::from("invalid projected POS"))?;
+                            if target_pos
+                                .checked_sub(source_pos)
+                                .is_none_or(|shift| shift > 20)
+                            {
+                                return Err(
+                                    "trim projection exceeds the verified 0-20 base shift".into()
+                                );
+                            }
                             any_shift |= output_text != cols[1];
                         }
                         result.push_str(&row);
@@ -373,8 +387,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     crate::vcf_output::publish(&output, &result)
 }
 
-/// Existing output is already <=64 MiB. Bound sort metadata separately and
-/// preserve input order on equal starts; never merge equal-coordinate records.
+/// Existing output is already <=64 MiB. Source starts are sorted and projection
+/// moves right by at most 20 bases. An incoming projected start p proves every
+/// future output is >= p-20, so pending starts strictly below that may be emitted.
+/// The ordinal preserves ties. Bound pending density, not total emitted records.
 fn reorder_projected(
     text: &str,
     input_contigs: &[String],
@@ -387,7 +403,9 @@ fn reorder_projected(
     }
     let mut dictionary = std::collections::HashMap::new();
     let mut header = String::new();
-    let mut records = Vec::new();
+    let mut pending = std::collections::BinaryHeap::<std::cmp::Reverse<(u64, usize, &str)>>::new();
+    let mut current_rank = None;
+    let mut ordinal = 0_usize;
     for line in text.lines() {
         if line.starts_with('#') {
             if line.starts_with("##contig=") {
@@ -405,9 +423,6 @@ fn reorder_projected(
             header.push_str(line);
             header.push('\n');
         } else {
-            if records.len() == 100_000 {
-                return Err("trim reordering exceeds 100000 emitted records".into());
-            }
             let mut fields = line.split('\t');
             let chrom = fields.next().ok_or("missing sorting CHROM")?;
             let pos = fields
@@ -421,7 +436,30 @@ fn reorder_projected(
             if pos == 0 || pos > *length {
                 return Err("sorting position outside contig".into());
             }
-            records.push((*rank, pos, line));
+            if current_rank.is_some_and(|previous| *rank < previous) {
+                return Err("projected contigs are not in dictionary order".into());
+            }
+            if current_rank != Some(*rank) {
+                while let Some(std::cmp::Reverse((_, _, row))) = pending.pop() {
+                    header.push_str(row);
+                    header.push('\n');
+                }
+                current_rank = Some(*rank);
+            }
+            let lower_bound = pos.saturating_sub(20);
+            while pending
+                .peek()
+                .is_some_and(|std::cmp::Reverse((start, _, _))| *start < lower_bound)
+            {
+                let std::cmp::Reverse((_, _, row)) = pending.pop().expect("peeked row");
+                header.push_str(row);
+                header.push('\n');
+            }
+            if pending.len() == 100_000 {
+                return Err("trim window exceeds 100000 pending records".into());
+            }
+            pending.push(std::cmp::Reverse((pos, ordinal, line)));
+            ordinal += 1;
         }
     }
     let mut previous = None;
@@ -435,9 +473,8 @@ fn reorder_projected(
         }
         previous = Some(rank);
     }
-    records.sort_by_key(|(rank, pos, _)| (*rank, *pos));
-    for (_, _, line) in records {
-        header.push_str(line);
+    while let Some(std::cmp::Reverse((_, _, row))) = pending.pop() {
+        header.push_str(row);
         header.push('\n');
     }
     Ok(header)

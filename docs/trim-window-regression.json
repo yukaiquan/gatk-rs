@@ -1,0 +1,172 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "comparisons": [
+    {
+      "case": "ties2",
+      "complete_vcf_exact": true,
+      "tabix_queries_exact": 2
+    },
+    {
+      "case": "ties3",
+      "complete_vcf_exact": true,
+      "tabix_queries_exact": 2
+    },
+    {
+      "case": "ties4",
+      "complete_vcf_exact": true,
+      "tabix_queries_exact": 2
+    },
+    {
+      "case": "ties8",
+      "complete_vcf_exact": true,
+      "tabix_queries_exact": 2
+    },
+    {
+      "case": "cross",
+      "complete_vcf_exact": true,
+      "tabix_queries_exact": 2
+    },
+    {
+      "case": "far",
+      "complete_vcf_exact": true,
+      "tabix_queries_exact": 2
+    }
+  ],
+  "workflows": [
+    {
+      "case": "cross",
+      "complete_vcf_tsv_exact": true,
+      "existing_preserved": true
+    },
+    {
+      "case": "ties8",
+      "complete_vcf_tsv_exact": true,
+      "existing_preserved": true
+    },
+    {
+      "case": "far",
+      "complete_vcf_tsv_exact": true,
+      "existing_preserved": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "missing-dictionary",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "missing-dictionary",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "missing-dictionary-workflow",
+      "exit": 2
+    },
+    {
+      "case": "dictionary-order",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "dictionary-order",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "dictionary-order-workflow",
+      "exit": 2
+    },
+    {
+      "case": "input-order",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "input-order",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "input-order-workflow",
+      "exit": 2
+    },
+    {
+      "case": "reentered-contig",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "reentered-contig",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "reentered-contig-workflow",
+      "exit": 2
+    },
+    {
+      "case": "late-bad-PL",
+      "existing": false,
+      "exit": 2
+    },
+    {
+      "case": "late-bad-PL",
+      "existing": true,
+      "exit": 2
+    },
+    {
+      "case": "late-bad-PL-workflow",
+      "exit": 2
+    }
+  ],
+  "budgets": [
+    {
+      "records": 100000,
+      "exit": 0
+    },
+    {
+      "records": 100001,
+      "exit": 2
+    }
+  ],
+  "races": [
+    {
+      "one_winner_complete": true
+    },
+    {
+      "one_winner_complete": true
+    },
+    {
+      "one_winner_complete": true
+    }
+  ],
+  "dictionary_recheck": {
+    "latest_binary_complete_vcf": 6,
+    "latest_binary_workflows": 3,
+    "dictionary_budgets": [
+      {
+        "dictionary_contigs": 10000,
+        "exit": 0
+      },
+      {
+        "dictionary_contigs": 10001,
+        "exit": 2
+      }
+    ],
+    "contig_block_limit_rejects": true
+  },
+  "rust": {
+    "passed": 488,
+    "failed": 0,
+    "ignored": 6,
+    "clippy_warnings_denied": true,
+    "fmt_check": true
+  },
+  "existing_snp_combinations": {
+    "complete_header_row_comparisons": 72,
+    "guards": 34,
+    "oracle": "reused frozen original GATK 4.7.0.0 results"
+  }
+}

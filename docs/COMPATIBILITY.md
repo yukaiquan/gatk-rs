@@ -849,4 +849,4 @@ The existing bounded two-ALT shape now supports used-ALT projection followed by 
 
 ## Stable output ordering after trimming
 
-Actual trimming-induced POS changes now use dictionary/POS stable ordering within the existing output budget, capped at 100000 emitted records and 10000 dictionary contigs. Unsorted input, dictionary disagreement and excess resources reject. Complete VCF, original Tabix interval queries and TSV workflows match pinned GATK. [Contract and evidence](TRIM-COORDINATE-ORDER.md).
+Actual trimming-induced POS changes now use dictionary/POS stable ordering within the existing output budget, capped at 100000 pending window records and 10000 dictionary contigs; total records are instead constrained by the unchanged 64 MiB output budget. Unsorted input, dictionary disagreement and excess resources reject. Complete VCF, original Tabix interval queries and TSV workflows match pinned GATK. [Original ordering evidence](TRIM-COORDINATE-ORDER.md) and [current window bounds](TRIM-WINDOW-REORDER.md).
