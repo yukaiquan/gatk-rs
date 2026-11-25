@@ -306,12 +306,12 @@ fn path_string(path: &Path) -> Result<String, Failure> {
 fn step(name: &str, result: Result<(), Failure>) -> Result<(), Failure> {
     result.map_err(|e| Failure::from(format!("{name} exited {}: {}", e.code, e.message)))
 }
-struct Stage {
-    path: PathBuf,
-    published: bool,
+pub(crate) struct Stage {
+    pub(crate) path: PathBuf,
+    pub(crate) published: bool,
 }
 impl Stage {
-    fn new(parent: &Path) -> Result<Self, Failure> {
+    pub(crate) fn new(parent: &Path) -> Result<Self, Failure> {
         #[cfg(not(target_os = "linux"))]
         return Err("native workflow publication requires Linux".into());
         #[cfg(target_os = "linux")]

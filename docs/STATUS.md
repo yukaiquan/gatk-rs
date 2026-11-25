@@ -1,3 +1,7 @@
+# Native Genotype CSI directory output — 2026-11-25
+
+Explicit `--rust-output-bundle CSI` writes BGZF+CSI in a private stage and publishes one new directory. Installed tests pass 27 complete bundles plus a race winner, 56 HTSlib queries and 43 guards; old single-file behavior remains unchanged. [Command and limits](GENOTYPE-CSI-BUNDLE.md), [evidence](genotype-csi-bundle-results.json). Native short-reference two-sample single-SNP profiles only.
+
 # Native indexed-reference + CSI combination — 2026-11-25
 
 Installed GenotypeGVCFs now has direct combined-option evidence: 18 complete rows, nine plain regressions/CSI queries and 36 guards. Fixed a reproduced missing-EOF CSI acceptance bug using the existing complete bounded decoder, without changing BAM or input scope. [Command, fix and limits](GENOTYPE-INDEXED-CSI.md), [evidence](genotype-indexed-csi-results.json).

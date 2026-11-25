@@ -129,3 +129,5 @@ Explicit later extension: [CSI-only input mode](CORE-CSI-INPUT.md) reuses struct
 New limited option: [indexed reference validation](GENOTYPE-INDEXED-REFERENCE.md), original merged producer only, <=16384 bases, complete streaming reference validation before absolute REF fetch. Old defaults remain unchanged.
 
 Combined-option verification: [indexed reference with BGZF/CSI input and plain/BGZF output](GENOTYPE-INDEXED-CSI.md), including strict CSI EOF and failure guards.
+
+Optional new-directory output: [native BGZF+CSI bundle](GENOTYPE-CSI-BUNDLE.md), with separate input-index selection and atomic directory publication.

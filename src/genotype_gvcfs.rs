@@ -9,7 +9,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle limited to native two-sample profile. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -20,6 +20,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut output = None;
     let mut experimental = false;
     let mut no_index = false;
+    let mut output_bundle = false;
     let mut csi = false;
     let mut indexed_reference = false;
     let mut rust_pair = false;
@@ -35,6 +36,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--create-output-variant-index"
                 | "--rust-input-mode"
                 | "--rust-index-format"
+                | "--rust-output-bundle"
                 | "--rust-indexed-reference"
                 | "--rust-three-sample"
                 | "--rust-cohort-size"
@@ -61,6 +63,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "--rust-indexed-reference" if !indexed_reference && value == "true" => {
                 indexed_reference = true
             }
+            "--rust-output-bundle" if !output_bundle && value == "CSI" => output_bundle = true,
             "--rust-index-format" if !csi && value == "CSI" => csi = true,
             "--rust-input-mode" if !rust_pair && value == "rust-pair" => rust_pair = true,
             "-R" if reference.is_none() => reference = Some(value),
@@ -83,8 +86,17 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                     .is_some_and(|stem| !stem.trim().is_empty())
             })
         });
-    if !experimental || !no_index || !valid_input || (three && cohort_size.is_some()) {
+    if !experimental
+        || (no_index == output_bundle)
+        || !valid_input
+        || (three && cohort_size.is_some())
+    {
         return Err(Failure::cli(HELP));
+    }
+    if output_bundle && (three || cohort_size.is_some() || rust_pair) {
+        return Err(Failure::cli(
+            "CSI bundle requires the existing two-sample native profile",
+        ));
     }
     if three
         && (rust_pair
@@ -111,6 +123,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         indexed_reference,
         three,
         cohort_size,
+        output_bundle,
     )
     .map_err(|e| Failure::from(e.to_string()))
 }
@@ -124,6 +137,7 @@ fn execute(
     indexed_reference: bool,
     three: bool,
     cohort_size: Option<usize>,
+    output_bundle: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Reject every existing directory entry, including dangling symlinks and hard
     // links to inputs, before reading. Publication checks again without replacing.
@@ -160,6 +174,14 @@ fn execute(
             _ => return Err("missing, duplicate or ambiguous merged producer".into()),
         }
     };
+    if output_bundle
+        && matches!(producer, input::Producer::Rust)
+        && !merged
+            .lines()
+            .any(|l| l.starts_with("##bcftools_viewCommand="))
+    {
+        return Err("CSI bundle Rust input requires the validated region merge profile".into());
+    }
     if indexed_reference {
         if !matches!(producer, input::Producer::Original | input::Producer::Rust) {
             return Err(
@@ -181,7 +203,7 @@ fn execute(
         let mut session = gatk_rust::reference_session::Session::open(Path::new(reference))?;
         let result = input::genotype_session(&mut session, &merged, producer, true)?;
         session.check_unchanged()?;
-        return publish_result(output, &result);
+        return publish_result(output, &result, output_bundle);
     }
     let checked = if let Some(count) = cohort_size {
         input::validate_cohort(
@@ -212,9 +234,16 @@ fn execute(
     } else {
         joint::native_joint(&merged)?
     };
-    publish_result(output, &result)
+    publish_result(output, &result, output_bundle)
 }
-fn publish_result(output: &str, result: &str) -> Result<(), Box<dyn std::error::Error>> {
+fn publish_result(
+    output: &str,
+    result: &str,
+    bundle: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if bundle {
+        return crate::core_gvcf_output::publish_csi_bundle(Path::new(output), result);
+    }
     if output.ends_with(".vcf.gz") {
         crate::core_gvcf_output::publish(Path::new(output), result, false)
     } else {
