@@ -2302,7 +2302,8 @@
         "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
         "Explicit --rust-indexed-reference true, original merged producer only: full streaming FASTA/FAI/dictionary/optional M5 validation, absolute REF fetch; one contig <=16384 bases and file <=1 MiB. Three full-row original diagnostic comparisons at POS500/4500/8700.",
         "Indexed-reference original-producer mode accepts pinned bcftools 1.21 single-window metadata and five merged records with absent SNP-contributor outer blocks; two frozen complete final-row comparisons, 17 guards. Not arbitrary region or schema support.",
-        "Indexed-reference accepts the truthful native region merge schema after complete region/evidence validation; two frozen full merge-to-final comparisons."
+        "Indexed-reference accepts the truthful native region merge schema after complete region/evidence validation; two frozen full merge-to-final comparisons.",
+        "Explicit --rust-three-sample true directly validates original or native merged plain three-sample, single-biallelic-SNP files before existing three-sample inference; 24 frozen complete-row comparisons and 67 guards. No single-sample reads or remerge."
       ],
       "missing_parameters_or_semantics": [
         "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2333,7 +2334,10 @@
         "scripts/genotype_region_audit.py",
         "docs/COMBINE-REGION-INPUT.md",
         "docs/combine-region-results.json",
-        "scripts/combine_region_audit.py"
+        "scripts/combine_region_audit.py",
+        "docs/GENOTYPE-THREE-SAMPLE.md",
+        "docs/genotype-three-cli-results.json",
+        "scripts/genotype_three_cli_audit.py"
       ],
       "rust_extensions": [
         "Explicit experimental command contract; not general upstream replacement.",

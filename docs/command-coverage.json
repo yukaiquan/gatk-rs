@@ -48,7 +48,7 @@
     "src/gather_vcfs.rs": "8e65206e54257b5c6148f21a0501e3fcd2863ce294a16407bec88ebed2c05229",
     "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
-    "src/genotype_gvcfs.rs": "3175c50062f2cba20d22d0b558d8e04e0cce41266d7e893b5aab4365e32033ec",
+    "src/genotype_gvcfs.rs": "94ef7d990a8bd4580492e9d97a00dfc6b538b1071be7daebfbe86652aea8e89d",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
@@ -91,7 +91,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "e00cc93fdb7678ef72850c35861f8b9034f66203b06028e53e419163375fbc7c",
+  "profiles_sha256": "309eee9003064da2301aa0a20b4984acfc272c2501e1567d12092f33e38e3b58",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -2396,7 +2396,8 @@
           "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion.",
           "Explicit --rust-indexed-reference true, original merged producer only: full streaming FASTA/FAI/dictionary/optional M5 validation, absolute REF fetch; one contig <=16384 bases and file <=1 MiB. Three full-row original diagnostic comparisons at POS500/4500/8700.",
           "Indexed-reference original-producer mode accepts pinned bcftools 1.21 single-window metadata and five merged records with absent SNP-contributor outer blocks; two frozen complete final-row comparisons, 17 guards. Not arbitrary region or schema support.",
-          "Indexed-reference accepts the truthful native region merge schema after complete region/evidence validation; two frozen full merge-to-final comparisons."
+          "Indexed-reference accepts the truthful native region merge schema after complete region/evidence validation; two frozen full merge-to-final comparisons.",
+          "Explicit --rust-three-sample true directly validates original or native merged plain three-sample, single-biallelic-SNP files before existing three-sample inference; 24 frozen complete-row comparisons and 67 guards. No single-sample reads or remerge."
         ],
         "missing_parameters_or_semantics": [
           "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2427,7 +2428,10 @@
           "scripts/genotype_region_audit.py",
           "docs/COMBINE-REGION-INPUT.md",
           "docs/combine-region-results.json",
-          "scripts/combine_region_audit.py"
+          "scripts/combine_region_audit.py",
+          "docs/GENOTYPE-THREE-SAMPLE.md",
+          "docs/genotype-three-cli-results.json",
+          "scripts/genotype_three_cli_audit.py"
         ],
         "rust_extensions": [
           "Explicit experimental command contract; not general upstream replacement.",

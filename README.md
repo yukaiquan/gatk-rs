@@ -362,3 +362,5 @@ The [shared bounded-reference component](docs/CORE-REFERENCE-COMPONENT.md) now s
 [Explicit single-window Combine → Genotype](docs/COMBINE-REGION-INPUT.md) now handles the verified original region pair with unequal outer coverage, preserving missing sample evidence and truthful Rust provenance.
 
 [Explicit three-sample Combine](docs/COMBINE-THREE-SAMPLE.md) supports the verified single-SNP original-producer cohort; independent public Genotype still refuses three-sample merged input.
+
+[Independent three-sample Genotype](docs/GENOTYPE-THREE-SAMPLE.md) now consumes the validated original/native merged single-SNP files via explicit opt-in, without reading single-sample inputs or remerging.

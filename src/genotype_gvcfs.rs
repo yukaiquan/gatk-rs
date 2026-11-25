@@ -9,7 +9,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -23,6 +23,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut csi = false;
     let mut indexed_reference = false;
     let mut rust_pair = false;
+    let mut three = false;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
         if !matches!(
@@ -34,6 +35,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--rust-input-mode"
                 | "--rust-index-format"
                 | "--rust-indexed-reference"
+                | "--rust-three-sample"
         ) {
             return Err(Failure::cli(format!(
                 "unsupported GenotypeGVCFs argument: {arg}"
@@ -48,6 +50,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         match arg.as_str() {
+            "--rust-three-sample" if !three && value == "true" => three = true,
             "--rust-indexed-reference" if !indexed_reference && value == "true" => {
                 indexed_reference = true
             }
@@ -76,6 +79,17 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if !experimental || !no_index || !valid_input {
         return Err(Failure::cli(HELP));
     }
+    if three
+        && (rust_pair
+            || csi
+            || indexed_reference
+            || variant.ends_with(".gz")
+            || !output.ends_with(".vcf"))
+    {
+        return Err(Failure::cli(
+            "three-sample profile requires plain original/native merged gVCF to ordinary VCF, no other mode options",
+        ));
+    }
     execute(
         reference,
         variant,
@@ -83,9 +97,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         rust_pair,
         csi,
         indexed_reference,
+        three,
     )
     .map_err(|e| Failure::from(e.to_string()))
 }
+#[allow(clippy::too_many_arguments)]
 fn execute(
     reference: &str,
     variant: &str,
@@ -93,6 +109,7 @@ fn execute(
     rust_pair: bool,
     csi: bool,
     indexed_reference: bool,
+    three: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Reject every existing directory entry, including dangling symlinks and hard
     // links to inputs, before reading. Publication checks again without replacing.
@@ -129,7 +146,13 @@ fn execute(
             _ => return Err("missing, duplicate or ambiguous merged producer".into()),
         }
     };
-    let checked = if indexed_reference {
+    let checked = if three {
+        input::validate_three(
+            plain_reference.as_deref().ok_or("reference input")?,
+            &merged,
+            producer,
+        )?
+    } else if indexed_reference {
         if !matches!(producer, input::Producer::Original | input::Producer::Rust) {
             return Err(
                 "indexed reference requires original or validated native region merged producer"
@@ -154,7 +177,9 @@ fn execute(
             producer,
         )?
     };
-    let result = if checked.zero_depth {
+    let result = if three {
+        joint::native_three_joint(&merged)?
+    } else if checked.zero_depth {
         joint::native_zero_depth_snp(&merged)?
     } else {
         joint::native_joint(&merged)?

@@ -51,6 +51,21 @@ fn fields(s: &str) -> Result<BTreeMap<&str, &str>> {
 /// Validate every record before any inference or publication. The original text
 /// is then passed unchanged to the existing joint model.
 pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
+    validate_plain(reference, text, producer, false)
+}
+#[allow(dead_code)]
+pub fn validate_three(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
+    if matches!(producer, Producer::RustPair) {
+        return Err("three-sample Rust-pair unsupported".into());
+    }
+    validate_plain(reference, text, producer, true)
+}
+fn validate_plain(
+    reference: &str,
+    text: &str,
+    producer: Producer,
+    three: bool,
+) -> Result<Validated> {
     if reference.len() > 8192 || text.len() > 1 << 20 {
         return Err("input byte budget".into());
     }
@@ -79,13 +94,21 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
     {
         return Err("bounded ACGT reference required".into());
     }
-    validate_reference(contig, bases.len() as u64, text, producer, |pos| {
-        bases
-            .as_bytes()
-            .get(pos as usize - 1)
-            .copied()
-            .ok_or_else(|| "reference coordinate".into())
-    })
+    validate_profile(
+        contig,
+        bases.len() as u64,
+        text,
+        producer,
+        |pos| {
+            bases
+                .as_bytes()
+                .get(pos as usize - 1)
+                .copied()
+                .ok_or_else(|| "reference coordinate".into())
+        },
+        false,
+        three,
+    )
 }
 /// Validate with absolute coordinates and the full contig length, never a rebased window.
 #[allow(dead_code)]
@@ -96,7 +119,7 @@ pub fn validate_reference(
     producer: Producer,
     base_at: impl FnMut(u64) -> Result<u8>,
 ) -> Result<Validated> {
-    validate_profile(contig, length, text, producer, base_at, false)
+    validate_profile(contig, length, text, producer, base_at, false, false)
 }
 #[allow(dead_code)]
 pub fn validate_indexed(
@@ -106,8 +129,9 @@ pub fn validate_indexed(
     producer: Producer,
     base_at: impl FnMut(u64) -> Result<u8>,
 ) -> Result<Validated> {
-    validate_profile(contig, length, text, producer, base_at, true)
+    validate_profile(contig, length, text, producer, base_at, true, false)
 }
+#[allow(clippy::too_many_arguments)]
 fn validate_profile(
     contig: &str,
     length: u64,
@@ -115,6 +139,7 @@ fn validate_profile(
     producer: Producer,
     mut base_at: impl FnMut(u64) -> Result<u8>,
     allow_region: bool,
+    three: bool,
 ) -> Result<Validated> {
     if !id(contig) || length == 0 || text.len() > 1 << 20 {
         return Err("reference/input contract".into());
@@ -183,23 +208,28 @@ fn validate_profile(
         return Err("incomplete region producer metadata".into());
     }
     let head: Vec<_> = lines[header_at].split('\t').collect();
-    if head.len() != 11
+    let sample_count = if three { 3 } else { 2 };
+    if head.len() != 9 + sample_count
         || head[..9]
             != [
                 "#CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO", "FORMAT",
             ]
-        || !id(head[9])
-        || !id(head[10])
-        || head[9] >= head[10]
+        || head[9..].iter().any(|s| !id(s))
+        || head[9..].windows(2).any(|w| w[0] >= w[1])
     {
-        return Err("two distinct sorted sample columns required".into());
+        return Err(if three {
+            "three distinct sorted sample columns required"
+        } else {
+            "two distinct sorted sample columns required"
+        }
+        .into());
     }
     let expected = match producer {
         Producer::Original => vec!["HaplotypeCaller".to_string(), "CombineGVCFs".to_string()],
-        Producer::Rust => vec![
-            format!("HaplotypeCaller_{}", head[9]),
-            format!("HaplotypeCaller_{}", head[10]),
-        ],
+        Producer::Rust => head[9..]
+            .iter()
+            .map(|s| format!("HaplotypeCaller_{s}"))
+            .collect(),
         Producer::RustPair => Vec::new(),
     };
     if provenance.len() != expected.len() {
@@ -228,10 +258,11 @@ fn validate_profile(
     let mut sites = 0;
     let mut zero_depth = false;
     let mut contributor = None;
+    let mut contributors = BTreeSet::new();
     let mut flat_tail = BTreeSet::new();
     for (index, line) in records.iter().enumerate() {
         let f: Vec<_> = line.split('\t').collect();
-        if f.len() != 11
+        if f.len() != 9 + sample_count
             || f.iter().any(|s| s.is_empty())
             || f[0] != contig
             || f[2] != "."
@@ -328,7 +359,7 @@ fn validate_profile(
                     return Err("missing or typed merged genotype".into());
                 }
                 let dp = number(v[2])?;
-                if dp > 200 {
+                if dp > 200 || (three && dp == 0) {
                     return Err("site depth budget".into());
                 }
                 depth += dp;
@@ -347,13 +378,16 @@ fn validate_profile(
                         return Err("positive flat reference unverified".into());
                     }
                 } else {
-                    if contributor.replace(sample).is_some()
+                    if (!three && contributor.is_some())
+                        || contributors.len() >= 2
                         || v.len() != 7
                         || v[4] != "."
                         || !projected.starts_with("0/1\t")
                     {
                         return Err("exactly one heterozygous contributor required".into());
                     }
+                    contributor = Some(sample);
+                    contributors.insert(sample);
                     let ad = vector::<3>(v[1])?;
                     let sb = vector::<4>(v[6])?;
                     if ad[0] == 0
@@ -365,7 +399,7 @@ fn validate_profile(
                     {
                         return Err("inconsistent AD/DP/SB".into());
                     }
-                    contributor_depth = dp;
+                    contributor_depth += dp;
                 }
             }
             let mq = vector::<2>(info["RAW_MQandDP"])?;
@@ -397,7 +431,7 @@ fn validate_profile(
         }
         previous = Some(end);
     }
-    if sites != 1 || contributor.is_none() || flat_tail.contains(&contributor.unwrap()) {
+    if sites != 1 || contributor.is_none() || contributors.iter().any(|s| flat_tail.contains(s)) {
         return Err("one SNP/reference-tail scope".into());
     }
     if matches!(producer, Producer::RustPair) && zero_depth {
