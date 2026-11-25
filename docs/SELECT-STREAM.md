@@ -1,4 +1,4 @@
-# SelectVariants plain disk streaming (Linux Rust extension)
+# SelectVariants plain/BGZF disk streaming (Linux Rust extension)
 
 `--rust-stream-output true` is an explicit Rust extension, not a GATK argument. It writes selected records to a private, create-new, same-directory temporary file. After complete input validation, flush and file sync, the existing Linux `renameat2(RENAME_NOREPLACE)` publisher atomically installs the file. A destination appearing during traversal is never replaced. Existing ordinary/default SelectVariants behavior is unchanged.
 
@@ -11,13 +11,15 @@
 
 ## Admitted scope
 
-Ordinary uncompressed `.vcf` input and output, full-file scanning, existing supported site selection and sample projection. No intervals (`-L`/`-XL`), no `--remove-unused-alternates true`, no compressed input/output and no stdout. Destination must be absent, including dangling symlinks. Existing index sidecars reject. The extension is not passed through RustVcfWorkflow; other commands, default output, compressed output, indexing and table stages retain their previous limits.
+Ordinary uncompressed `.vcf` input and plain `.vcf` or standard-BGZF `.vcf.gz` output, full-file scanning, existing supported site selection and sample projection. No intervals (`-L`/`-XL`), no `--remove-unused-alternates true`, no compressed input and no stdout. Destination must be absent, including dangling symlinks. Existing index sidecars reject. The extension is not passed through RustVcfWorkflow; other commands, default output, indexing and table stages retain their previous limits.
 
 The streaming mode removes only SelectVariants' total 64 MiB serialized-output limit. It reuses exactly the existing parser/projection and metadata ordering, flushes the ordered header once and each selected record thereafter, and continues validating discarded records. A 64 KiB disk-write buffer, 1 MiB physical input-line limit (including newline), and 8 MiB serialized header/record-buffer limit bound retention independent of the record count. Header processing and parsing have additional bounded transient allocations, so these sizes are not an exact RSS ceiling. There is no unbounded in-memory sorting or whole-file output copy. Disk usage still scales with output size and requires enough free space. Existing input contracts remain in force; no arbitrary malformed FORMAT validation is newly promised beyond the existing tool.
 
 Ordinary parse/write/sync/publication errors remove the temporary file without modifying an existing result. A crashed/killed process can leave its private `.gatk-select-stream-PID.tmp`; this is not crash cleanup or a power-loss durability guarantee. No multi-file atomic index publication is claimed. Concurrent external mutation of inputs, directories or index sidecars is not synchronized. No file replacement fallback, Java or Python runtime fallback is used.
 
-## Executed evidence
+BGZF output now uses the same staged publication with one additional 32 KiB pending block. [BGZF acceptance and indexing limits](SELECT-STREAM-BGZF.md).
+
+## Executed evidence (initial plain-output milestone)
 
 [Large acceptance](select-stream-results.json): 250,000 ordinary synthetic SNP records, 83,028,390 input bytes and **77,278,621 output bytes**, complete original GATK 4.7.0.0 VCF byte equality with command provenance disabled. The unchanged default rejects this output above 64 MiB. New output completes with measured debug-build wall time 11.97 s and peak child RSS 9,344 KiB (single run, not a benchmark guarantee).
 

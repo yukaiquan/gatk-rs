@@ -8,7 +8,7 @@ def limit():
 dest=O/'write-error.vcf';q=run(B/'large.vcf',dest,pre=limit);assert q.returncode>0 and not dest.exists() and not list(O.glob('.gatk-select-stream-*')),q.stderr
 write_exit=q.returncode
 checks=['injected-write-failure']
-for label,dest in [('directory',O/'directory.vcf'),('symlink',O/'link.vcf'),('sidecar',O/'sidecar.vcf'),('compressed-output',O/'output.vcf.gz')]:
+for label,dest in [('directory',O/'directory.vcf'),('symlink',O/'link.vcf'),('sidecar',O/'sidecar.vcf')]:
  if label=='directory':dest.mkdir()
  if label=='symlink':dest.symlink_to('missing.vcf')
  if label=='sidecar':pathlib.Path(str(dest)+'.tbi').write_text('existing-index')

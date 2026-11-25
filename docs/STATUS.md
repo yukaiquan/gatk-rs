@@ -1,3 +1,9 @@
+# Streaming BGZF output — 2026-11-25
+
+From private main `0cc6d41`, the explicit SelectVariants streaming option writes standard BGZF `.vcf.gz` with bounded 32 KiB block state and existing no-replace staging. All 77278621 decoded bytes of 250000 synthetic records match a newly run original GATK 4.7.0.0 output. 2360 blocks include exactly one terminal EOF; three original Tabix queries, small/header-only byte parity, late invalid PL, write-failure injection and destination races pass. Debug run: 12.66 s / 9344 KiB peak RSS. [Contract](SELECT-STREAM-BGZF.md), [acceptance](select-stream-bgzf-results.json), [regression](select-stream-bgzf-regression.json). 489 Rust tests pass, six ignored; Clippy/fmt and old/default paths pass.
+
+Indexing remains independent: native IndexFeatureFile still rejects this >64 MiB decoded input without leaving an index; original indexing and retrieval are verified. No paired publication, input compression, interval/ALT-trimming expansion, workflow streaming, BAM/gVCF/joint integration, dependency or other-project change. Historical milestones follow.
+
 # Plain SelectVariants streaming — 2026-11-25
 
 From private main `1591ab9`, explicit `--rust-stream-output true` stages ordinary VCF on disk with bounded buffers and no-replace Linux publication. 250000 synthetic records / 77278621 output bytes match complete original GATK 4.7.0.0 VCF; three Tabix queries, late invalid PL, injected write failure, old/arriving destinations and competing producers pass. Measured debug RSS 9344 KiB, 11.97 s. [Contract](SELECT-STREAM.md), [acceptance](select-stream-results.json), [safety](select-stream-safety-results.json), [regression](select-stream-regression.json). 489 Rust tests pass, six ignored; Clippy/fmt and old ordering/default combinations pass.

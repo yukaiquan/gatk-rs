@@ -7,6 +7,10 @@ const EOF: [u8; 28] = [
     31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0, 27, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 pub fn write(mut output: impl Write, input: &[u8]) -> io::Result<()> {
+    write_blocks(&mut output, input)?;
+    output.write_all(&EOF)
+}
+fn write_blocks(mut output: impl Write, input: &[u8]) -> io::Result<()> {
     for chunk in input.chunks(CHUNK) {
         let mut encoder = DeflateEncoder::new(Vec::new(), Compression::new(2));
         encoder.write_all(chunk)?;
@@ -23,7 +27,31 @@ pub fn write(mut output: impl Write, input: &[u8]) -> io::Result<()> {
         output.write_all(&crc.sum().to_le_bytes())?;
         output.write_all(&(chunk.len() as u32).to_le_bytes())?;
     }
-    output.write_all(&EOF)
+    Ok(())
+}
+
+/// Incremental framing with one 32 KiB pending block and a single final EOF.
+#[derive(Default)]
+pub struct Stream {
+    pending: Vec<u8>,
+}
+impl Stream {
+    pub fn write(&mut self, mut output: impl Write, mut input: &[u8]) -> io::Result<()> {
+        while !input.is_empty() {
+            let n = input.len().min(CHUNK - self.pending.len());
+            self.pending.extend_from_slice(&input[..n]);
+            input = &input[n..];
+            if self.pending.len() == CHUNK {
+                write_blocks(&mut output, &self.pending)?;
+                self.pending.clear();
+            }
+        }
+        Ok(())
+    }
+    pub fn finish(self, mut output: impl Write) -> io::Result<()> {
+        write_blocks(&mut output, &self.pending)?;
+        output.write_all(&EOF)
+    }
 }
 #[cfg(test)]
 mod tests {
@@ -61,6 +89,16 @@ mod tests {
             let mut again = Vec::new();
             write(&mut again, &bytes[..n]).unwrap();
             assert_eq!(out, again);
+            for step in [1, 997, 32768, 60000] {
+                let mut stream = Stream::default();
+                let mut incremental = Vec::new();
+                for fragment in bytes[..n].chunks(step) {
+                    stream.write(&mut incremental, fragment).unwrap();
+                    assert!(stream.pending.len() < CHUNK);
+                }
+                stream.finish(&mut incremental).unwrap();
+                assert_eq!(incremental, out);
+            }
         }
     }
     #[test]
@@ -74,6 +112,21 @@ mod tests {
                 Ok(())
             }
         }
+        let mut stream = Stream::default();
+        assert_eq!(
+            stream.write(Broken, &[0; CHUNK]).unwrap_err().kind(),
+            io::ErrorKind::BrokenPipe
+        );
+        assert_eq!(
+            Stream::default().finish(Broken).unwrap_err().kind(),
+            io::ErrorKind::BrokenPipe
+        );
+        let mut partial = Stream::default();
+        partial.write(io::sink(), b"VCF").unwrap();
+        assert_eq!(
+            partial.finish(Broken).unwrap_err().kind(),
+            io::ErrorKind::BrokenPipe
+        );
         assert_eq!(
             write(Broken, b"VCF").unwrap_err().kind(),
             io::ErrorKind::BrokenPipe

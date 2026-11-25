@@ -854,4 +854,7 @@ Actual trimming-induced POS changes now use dictionary/POS stable ordering withi
 
 ## Explicit plain SelectVariants disk streaming
 
-`--rust-stream-output true` is a Linux Rust extension for new ordinary `.vcf` outputs, plain input, no intervals or ALT removal. It stages bounded header/record buffers on disk and atomically publishes without replacement after complete traversal; default and other stages remain unchanged. Verified 250000 synthetic records and 77278621 output bytes against the complete original VCF, plus Tabix, late input/write failure and destination races. Line/header limits remain explicit. [Scope and evidence](SELECT-STREAM.md).
+`--rust-stream-output true` is a Linux Rust extension for new ordinary `.vcf` or BGZF `.vcf.gz` outputs, plain input, no intervals or ALT removal. It stages bounded header/record buffers on disk and atomically publishes without replacement after complete traversal; default and other stages remain unchanged. Verified 250000 synthetic records and 77278621 output bytes against the complete original VCF, plus Tabix, late input/write failure and destination races. Line/header limits remain explicit. [Scope and evidence](SELECT-STREAM.md).
+
+
+Streaming BGZF output uses bounded native block encoding and the same no-replace staging. Native index size limits remain, and no index is published with the VCF. [BGZF evidence and exact scope](SELECT-STREAM-BGZF.md).

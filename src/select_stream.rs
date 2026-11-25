@@ -1,4 +1,4 @@
-//! Explicit plain-VCF disk staging; no-replace publication after complete validation.
+//! Explicit VCF/BGZF disk staging; no-replace publication after complete validation.
 use crate::Failure;
 use std::{
     fs,
@@ -9,6 +9,7 @@ use std::{
 pub struct Stage {
     path: PathBuf,
     writer: BufWriter<fs::File>,
+    bgzf: Option<crate::bgzf_output::Stream>,
 }
 impl Stage {
     pub fn new(output: &Path) -> Result<Self, Failure> {
@@ -36,14 +37,27 @@ impl Stage {
         Ok(Self {
             path,
             writer: BufWriter::with_capacity(64 * 1024, file),
+            bgzf: output
+                .to_str()
+                .is_some_and(|s| s.ends_with(".vcf.gz"))
+                .then(crate::bgzf_output::Stream::default),
         })
     }
     pub fn write(&mut self, bytes: &[u8]) -> Result<(), Failure> {
+        if let Some(bgzf) = &mut self.bgzf {
+            return bgzf
+                .write(&mut self.writer, bytes)
+                .map_err(|e| Failure::from(e.to_string()));
+        }
         self.writer
             .write_all(bytes)
             .map_err(|e| Failure::from(e.to_string()))
     }
     pub fn finish(mut self, input: &Path, output: &Path) -> Result<(), Failure> {
+        if let Some(bgzf) = self.bgzf.take() {
+            bgzf.finish(&mut self.writer)
+                .map_err(|e| Failure::from(e.to_string()))?;
+        }
         self.writer
             .flush()
             .map_err(|e| Failure::from(e.to_string()))?;

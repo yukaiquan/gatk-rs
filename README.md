@@ -1,5 +1,7 @@
 # gatk-rust
 
+Streaming BGZF output: [SelectVariants `.vcf.gz`, large-file evidence and separate indexing](docs/SELECT-STREAM-BGZF.md).
+
 Plain VCF disk streaming: [explicit SelectVariants option, >64 MiB evidence and limits](docs/SELECT-STREAM.md).
 
 Large final-VCF trimming: [bounded-window ordering and verified 120,005-record workflow](docs/TRIM-WINDOW-REORDER.md).

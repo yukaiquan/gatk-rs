@@ -228,11 +228,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         if region.is_some()
             || remove_unused.unwrap_or(false)
             || input.extension().is_none_or(|x| x != "vcf")
-            || output.extension().is_none_or(|x| x != "vcf")
             || crate::vcf_input::open(&input)?.1
         {
             return Err(Failure::cli(
-                "stream output requires plain .vcf input/output, no intervals or ALT removal",
+                "stream output requires plain .vcf input, .vcf/.vcf.gz output, no intervals or ALT removal",
             ));
         }
         Some(crate::select_stream::Stage::new(&output)?)

@@ -1,0 +1,26 @@
+{
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "input_sha256": "35c8236860136d0fff23457f9a8739910784228666476c85a0cc34e1c5e51961",
+  "decoded_bytes": 77278621,
+  "decoded_sha256": "6b0249b4fa3da01ca2baf781a79de4f3e3a6170b4ba6b12fb979f0e7d2eed643",
+  "encoded_bytes": 1823387,
+  "blocks": 2360,
+  "terminal_eof_blocks": 1,
+  "cross_record_block_ends": 2358,
+  "measurements": {
+    "exit": 0,
+    "seconds": 12.661315963996458,
+    "max_rss_kib": 9344,
+    "stderr": ""
+  },
+  "original_full_vcf_exact": true,
+  "original_tabix_queries": 3,
+  "native_large_index_still_rejects": true,
+  "small_and_header_only_bgzf_byte_parity": true,
+  "late_error_no_output": true,
+  "write_error_exit": 2,
+  "two_producers_one_complete_winner": true,
+  "arriving_and_existing_destinations_preserved": true,
+  "trim_interval_reject": true,
+  "no_temporaries": true
+}
