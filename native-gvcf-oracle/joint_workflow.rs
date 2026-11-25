@@ -3,7 +3,7 @@
 pub(crate) mod depth_annotations;
 #[allow(dead_code)]
 #[path = "../examples/joint_genotype_projection_dev.rs"]
-mod projection;
+pub(crate) mod projection;
 #[path = "qd_rng.rs"]
 pub(crate) mod qd_rng;
 #[path = "../joint-oracle/site-qual/model.rs"]

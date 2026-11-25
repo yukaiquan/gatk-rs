@@ -2248,7 +2248,8 @@
     "missing_public_surface": "Entire upstream command and parameter surface; no same-name gatkrs dispatch.",
     "experimental_examples": [
       "examples/native_joint_profiles_dev.rs",
-      "examples/native_many_joint_dev.rs"
+      "examples/native_many_joint_dev.rs",
+      "examples/merged_genotype_dev.rs"
     ]
   },
   {

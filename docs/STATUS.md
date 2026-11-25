@@ -1,3 +1,7 @@
+# Independent merged-gVCF input — 2026-11-25
+
+The new bounded `merged_genotype_dev` reads either the original or Rust merged producer directly, validates all records, and reuses the existing inference model without splitting samples. Sixteen frozen complete final-row comparisons and 32 guard cases pass, with empty runtime PATH; missing fields remain distinct from explicit zero-depth evidence. [Contract and command](MERGED-GENOTYPE.md), [results](merged-genotype-results.json). This is not a public GenotypeGVCFs replacement or a new BAM integration.
+
 # Current whole-project audit — 2026-11-25
 
 [Current matrix](TOOL-INVENTORY.md): 312 visible pinned commands, 12 partial public matches and one Rust workflow; caller/merge/joint examples are not public replacements. CSI capacity and quality fixes have separate [evidence](QUALITY-REVIEW.md). Historical milestones below describe their then-current state and may be superseded; use the current matrix links for scope.

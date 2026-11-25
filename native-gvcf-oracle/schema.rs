@@ -41,12 +41,19 @@ fn attributes(s: &str) -> Result<Vec<&str>, String> {
     Ok(out)
 }
 fn provenance(line: &str) -> Result<(), String> {
+    validate_command_provenance(line, "HaplotypeCaller")
+}
+/// Exact four-attribute pinned provenance envelope; never executed.
+pub(crate) fn validate_command_provenance(line: &str, expected_id: &str) -> Result<(), String> {
     let payload = line
         .strip_prefix("##GATKCommandLine=<")
         .and_then(|s| s.strip_suffix('>'))
         .ok_or("invalid provenance envelope")?;
     let parts = attributes(payload)?;
-    if parts.len() != 4 || parts[0] != "ID=HaplotypeCaller" || parts[2] != "Version=\"4.7.0.0\"" {
+    if parts.len() != 4
+        || parts[0] != format!("ID={expected_id}")
+        || parts[2] != "Version=\"4.7.0.0\""
+    {
         return Err("requires HaplotypeCaller 4.7.0.0 provenance fields".into());
     }
     for (part, prefix) in [(parts[1], "CommandLine=\""), (parts[3], "Date=\"")] {

@@ -1,0 +1,301 @@
+{
+  "oracle": "Frozen GATK 4.7.0.0 complete final data rows; no Java executed; headers intentionally differ.",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "runtime_PATH": "",
+  "reference_sha256": "e84b718a8a2bbdaf743deee4724fdddb3507af90b089b477342982b226a452fc",
+  "comparisons": [
+    {
+      "case": "covered_reference",
+      "order": "01",
+      "producer": "original",
+      "input_sha256": "5aad931b881e223e1ea2beb12e9f2b8a52e9c4d1ffb81f155e4d7ad18a2a6a2f",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "covered_reference",
+      "order": "01",
+      "producer": "rust",
+      "input_sha256": "816c9551fefe6dca38ae86d36f17c712b413fe89e8593749cdc739ca0474defd",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "covered_reference",
+      "order": "10",
+      "producer": "original",
+      "input_sha256": "0c9e5dcdff0fd72bb764320a1eba0af8bc7c9c7c4377a9180cbf96a658f9553a",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "covered_reference",
+      "order": "10",
+      "producer": "rust",
+      "input_sha256": "816c9551fefe6dca38ae86d36f17c712b413fe89e8593749cdc739ca0474defd",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "01",
+      "producer": "original",
+      "input_sha256": "509bbe28d2442b74881ab670725418cdbb79a0115e207dc5bccf81c86b64648a",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "01",
+      "producer": "rust",
+      "input_sha256": "22a358d1ba100d37045133163e4f3904a7c18bb6b3331751316f3fa64b965623",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "10",
+      "producer": "original",
+      "input_sha256": "6c76d4df028da8e149d1a98b10dadba07667e97acca6c0886d5dfac276ddf1d5",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "zero_depth_reference",
+      "order": "10",
+      "producer": "rust",
+      "input_sha256": "22a358d1ba100d37045133163e4f3904a7c18bb6b3331751316f3fa64b965623",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "01",
+      "producer": "original",
+      "input_sha256": "6e036fa9330b1901ad35ced47847edf31fe9e46d85b0923016d0628a18b17a88",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "01",
+      "producer": "rust",
+      "input_sha256": "45e1b77a1c800832ccdf82c1aedeb360ad700d2ebec35b3462b29b7e96f69ede",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "10",
+      "producer": "original",
+      "input_sha256": "72cfa882b709cf4e5f783416a914621c960753e469b546170387445d91b1f63c",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_at_snp",
+      "order": "10",
+      "producer": "rust",
+      "input_sha256": "45e1b77a1c800832ccdf82c1aedeb360ad700d2ebec35b3462b29b7e96f69ede",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "01",
+      "producer": "original",
+      "input_sha256": "6861379aa2ba88a366ff16e92a2cb73d5abb59b766055f4269837dace161a5b6",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "01",
+      "producer": "rust",
+      "input_sha256": "14ee65ac1bdcd189954bb9bfe11bdf47c1d27ae3c74de7debc7f3710ed6a4981",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "10",
+      "producer": "original",
+      "input_sha256": "7d36b63cd425dd4875e824ec7bbcefa6d6f1db417a145e343c1e4370ad06c278",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    },
+    {
+      "case": "coverage_gap_double_depth",
+      "order": "10",
+      "producer": "rust",
+      "input_sha256": "14ee65ac1bdcd189954bb9bfe11bdf47c1d27ae3c74de7debc7f3710ed6a4981",
+      "complete_final_rows": 1,
+      "no_overwrite": true
+    }
+  ],
+  "guards": [
+    {
+      "case": "missing_schema",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "unknown_schema",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "duplicate_schema",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "wrong_version",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "duplicate_sample",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "unsorted_samples",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "late_bad_row",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "late_duplicate_row",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "missing_dp",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "missing_gq",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "missing_min_dp",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "missing_pl",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "pl_cardinality",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "positive_flat_pl",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "zero_nonflat",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "bad_ad",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "bad_sb",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "wrong_ref",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "extra_alt",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "indel",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "extra_info",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "missing_info",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "unknown_format",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "typed_gt",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "depth_budget",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "oversize_line",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "oversize_input",
+      "reject_clean": true,
+      "preserve_existing": true
+    },
+    {
+      "case": "wrong_mode",
+      "reject_clean": true
+    },
+    {
+      "case": "unknown_mode",
+      "reject_clean": true
+    },
+    {
+      "case": "gvcf_output",
+      "reject_clean": true
+    },
+    {
+      "case": "missing_parent",
+      "reject_clean": true
+    },
+    {
+      "case": "same_input",
+      "reject_clean": true
+    }
+  ],
+  "regression": {
+    "old_profile_complete_rows_and_preservation": 24,
+    "rust_tests_passed": 546,
+    "rust_tests_ignored": 6,
+    "clippy_all_targets": "passed with -D warnings",
+    "fmt": "passed",
+    "diff_check": "passed"
+  }
+}

@@ -45,6 +45,17 @@ impl Block {
     ) -> Result<Self, &'static str> {
         Self::decode_profile(start, info, format, sample, false, false, true)
     }
+    /// Combined reference row: caller must restrict this to a terminal reference
+    /// track outside the variant; no GT/DP/PL values are rewritten.
+    #[allow(dead_code)]
+    pub fn decode_merged_terminal(
+        start: &str,
+        info: &str,
+        format: &str,
+        sample: &str,
+    ) -> Result<Self, &'static str> {
+        Self::decode_profile(start, info, format, sample, true, false, true)
+    }
     fn decode_profile(
         start: &str,
         info: &str,

@@ -1,0 +1,284 @@
+//! Strict whole merged-gVCF validation, not reconstruction of producer files.
+use std::collections::{BTreeMap, BTreeSet};
+#[allow(dead_code)]
+#[path = "block.rs"]
+mod block;
+use crate::joint::projection;
+#[allow(dead_code)]
+#[path = "schema.rs"]
+mod schema;
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+#[derive(Clone, Copy)]
+pub enum Producer {
+    Original,
+    Rust,
+}
+pub struct Validated {
+    pub zero_depth: bool,
+}
+fn id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 100
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+}
+fn number(s: &str) -> Result<u32> {
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+        return Err("unsigned decimal required".into());
+    }
+    let n: u32 = s.parse()?;
+    if n > 1_000_000 {
+        return Err("integer budget".into());
+    }
+    Ok(n)
+}
+fn vector<const N: usize>(s: &str) -> Result<[u32; N]> {
+    s.split(',')
+        .map(number)
+        .collect::<Result<Vec<_>>>()?
+        .try_into()
+        .map_err(|_| "array cardinality".into())
+}
+fn fields(s: &str) -> Result<BTreeMap<&str, &str>> {
+    let mut out = BTreeMap::new();
+    for term in s.split(';') {
+        let (k, v) = term.split_once('=').ok_or("INFO value required")?;
+        if v.is_empty() || out.insert(k, v).is_some() {
+            return Err("empty/duplicate INFO".into());
+        }
+    }
+    Ok(out)
+}
+/// Validate every record before any inference or publication. The original text
+/// is then passed unchanged to the existing joint model.
+pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
+    if reference.len() > 8192 || text.len() > 1 << 20 {
+        return Err("input byte budget".into());
+    }
+    let mut fasta = reference.lines();
+    let contig = fasta
+        .next()
+        .and_then(|l| l.strip_prefix('>'))
+        .filter(|x| id(x))
+        .ok_or("one simple FASTA contig required")?;
+    let bases = fasta.collect::<String>();
+    if bases.is_empty() || bases.len() > 4096 || !bases.bytes().all(|b| b"ACGT".contains(&b)) {
+        return Err("bounded ACGT reference required".into());
+    }
+    let template = match producer {
+        Producer::Original => include_str!("merged-original-schema.txt"),
+        Producer::Rust => include_str!("merged-rust-schema.txt"),
+    };
+    let mut required: BTreeSet<String> = template.lines().map(str::to_owned).collect();
+    required.insert(format!("##contig=<ID={contig},length={}>", bases.len()));
+    let mut provenance = Vec::new();
+    let mut seen = BTreeSet::new();
+    let lines: Vec<_> = text.lines().collect();
+    if lines.first() != Some(&"##fileformat=VCFv4.2")
+        || lines.iter().any(|l| l.len() > 65536 || l.contains('\r'))
+    {
+        return Err("fileformat/physical line contract".into());
+    }
+    let header_at = lines
+        .iter()
+        .position(|l| l.starts_with("#CHROM\t"))
+        .ok_or("sample header required")?;
+    if header_at > 128 {
+        return Err("header budget".into());
+    }
+    for line in &lines[..header_at] {
+        if !seen.insert(*line) {
+            return Err("duplicate metadata".into());
+        }
+        if line.starts_with("##GATKCommandLine=") {
+            provenance.push(*line);
+        } else if !required.remove(*line) {
+            return Err("unexpected/conflicting merged declaration".into());
+        }
+    }
+    if !required.is_empty() {
+        return Err("missing merged declaration".into());
+    }
+    let head: Vec<_> = lines[header_at].split('\t').collect();
+    if head.len() != 11
+        || head[..9]
+            != [
+                "#CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO", "FORMAT",
+            ]
+        || !id(head[9])
+        || !id(head[10])
+        || head[9] >= head[10]
+    {
+        return Err("two distinct sorted sample columns required".into());
+    }
+    let expected = match producer {
+        Producer::Original => vec!["HaplotypeCaller".to_string(), "CombineGVCFs".to_string()],
+        Producer::Rust => vec![
+            format!("HaplotypeCaller_{}", head[9]),
+            format!("HaplotypeCaller_{}", head[10]),
+        ],
+    };
+    if provenance.len() != 2 {
+        return Err("two provenance declarations required".into());
+    }
+    for name in expected {
+        let prefix = format!("##GATKCommandLine=<ID={name},");
+        let p: Vec<_> = provenance
+            .iter()
+            .filter(|l| l.starts_with(&prefix))
+            .collect();
+        if p.len() != 1 {
+            return Err("merged provenance mode/sample mismatch".into());
+        }
+        schema::validate_command_provenance(p[0], &name)?;
+    }
+    let records = &lines[header_at + 1..];
+    if records.is_empty() || records.len() > 4096 {
+        return Err("record budget".into());
+    }
+    let mut previous = None;
+    let mut sites = 0;
+    let mut zero_depth = false;
+    let mut contributor = None;
+    let mut flat_tail = BTreeSet::new();
+    for (index, line) in records.iter().enumerate() {
+        let f: Vec<_> = line.split('\t').collect();
+        if f.len() != 11
+            || f.iter().any(|s| s.is_empty())
+            || f[0] != contig
+            || f[2] != "."
+            || f[5] != "."
+            || f[6] != "."
+        {
+            return Err("merged row layout/QUAL/FILTER".into());
+        }
+        let pos = number(f[1])?;
+        if pos == 0
+            || f[3].len() != 1
+            || bases.as_bytes().get(pos as usize - 1) != f[3].as_bytes().first()
+            || previous.is_some_and(|e| pos != e + 1)
+        {
+            return Err("reference/contiguous record coordinates".into());
+        }
+        let end = if f[4] == "<NON_REF>" {
+            let mut ends = Vec::new();
+            for (sample, value) in f[9..].iter().enumerate() {
+                let b = if index + 1 == records.len() {
+                    block::Block::decode_merged_terminal(f[1], f[7], f[8], value)?
+                } else {
+                    block::Block::decode(f[1], f[7], f[8], value, true)?
+                };
+                if b.dp > 200 {
+                    return Err("reference depth budget".into());
+                }
+                if b.min_dp > 0 && b.gq == 0 {
+                    flat_tail.insert(sample);
+                }
+                ends.push(b.end);
+            }
+            if ends[0] != ends[1] {
+                return Err("reference block ends disagree".into());
+            }
+            ends[0]
+        } else {
+            sites += 1;
+            if sites != 1 {
+                return Err("exactly one SNP required".into());
+            }
+            let alt = f[4]
+                .strip_suffix(",<NON_REF>")
+                .ok_or("NON_REF last required")?;
+            if alt.len() != 1
+                || !b"ACGT".contains(&alt.as_bytes()[0])
+                || alt == f[3]
+                || f[8] != "GT:AD:DP:GQ:MIN_DP:PL:SB"
+            {
+                return Err("one SNP plus reference FORMAT required".into());
+            }
+            let info = fields(f[7])?;
+            let keys = [
+                "BaseQRankSum",
+                "DP",
+                "ExcessHet",
+                "MQRankSum",
+                "RAW_MQandDP",
+                "ReadPosRankSum",
+            ];
+            if info.len() != keys.len() || keys.iter().any(|k| !info.contains_key(k)) {
+                return Err("unsupported merged INFO set".into());
+            }
+            for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum", "ExcessHet"] {
+                let n: f64 = info[key].parse()?;
+                if !n.is_finite() || (key == "ExcessHet" && n != 0.0) {
+                    return Err("nonfinite/unverified INFO".into());
+                }
+            }
+            let mut depth = 0;
+            let mut contributor_depth = 0;
+            for (sample, value) in f[9..].iter().enumerate() {
+                let v: Vec<_> = value.split(':').collect();
+                if !(6..=7).contains(&v.len()) || v[0] != "./." {
+                    return Err("missing or typed merged genotype".into());
+                }
+                let dp = number(v[2])?;
+                if dp > 200 {
+                    return Err("site depth budget".into());
+                }
+                depth += dp;
+                let args = [v[2], v[3], v[4], v[5], v[1]].map(str::to_owned);
+                let projected = projection::project_fields_capped(&args)?;
+                if v[1] == "." {
+                    if v.len() != 6 || v[4] != v[2] {
+                        return Err("reference fields/minimum depth required".into());
+                    }
+                    if dp == 0 {
+                        if projected != "./.\t.\t.\t.\t." {
+                            return Err("zero projection mismatch".into());
+                        }
+                        zero_depth = true;
+                    } else if !projected.starts_with("0/0\t") {
+                        return Err("positive flat reference unverified".into());
+                    }
+                } else {
+                    if contributor.replace(sample).is_some()
+                        || v.len() != 7
+                        || v[4] != "."
+                        || !projected.starts_with("0/1\t")
+                    {
+                        return Err("exactly one heterozygous contributor required".into());
+                    }
+                    let ad = vector::<3>(v[1])?;
+                    let sb = vector::<4>(v[6])?;
+                    if ad[0] == 0
+                        || ad[1] == 0
+                        || ad[2] != 0
+                        || ad[0] + ad[1] != dp
+                        || sb[0] + sb[1] != ad[0]
+                        || sb[2] + sb[3] != ad[1]
+                    {
+                        return Err("inconsistent AD/DP/SB".into());
+                    }
+                    contributor_depth = dp;
+                }
+            }
+            let mq = vector::<2>(info["RAW_MQandDP"])?;
+            if contributor.is_none()
+                || number(info["DP"])? != depth
+                || mq[1] != contributor_depth
+                || mq[0] > mq[1] * 254 * 254
+            {
+                return Err("site depth/raw MQ consistency".into());
+            }
+            pos
+        };
+        if end as usize > bases.len() {
+            return Err("record beyond contig".into());
+        }
+        previous = Some(end);
+    }
+    if sites != 1 || contributor.is_none() || flat_tail.contains(&contributor.unwrap()) {
+        return Err("one SNP/reference-tail scope".into());
+    }
+    Ok(Validated { zero_depth })
+}

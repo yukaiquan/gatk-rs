@@ -17,7 +17,7 @@ ANSI = re.compile(r'\x1b\[[0-9;]*m')
 EXAMPLES = {
     'HaplotypeCaller': ['examples/bounded_caller_dev.rs', 'examples/isolated_snp_gvcf_dev.rs', 'examples/rust_joint_dev.rs'],
     'CombineGVCFs': ['examples/combine_gvcfs_dev.rs', 'examples/native_combine_gvcfs_dev.rs'],
-    'GenotypeGVCFs': ['examples/native_joint_profiles_dev.rs', 'examples/native_many_joint_dev.rs'],
+    'GenotypeGVCFs': ['examples/native_joint_profiles_dev.rs', 'examples/native_many_joint_dev.rs', 'examples/merged_genotype_dev.rs'],
 }
 
 def digest(data):
