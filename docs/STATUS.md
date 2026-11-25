@@ -1,3 +1,7 @@
+# Shared checked 64-bit FAI access — 2026-11-25
+
+`Reference::fetch` now delegates to a reusable bounded u64 transport component. Seven distinct tests cover wrapping, overflow, truncation, one-seek windows and an actual sparse-file read beyond 4 GiB. Complete reference/M5 validation and core 4096/16384 limits stay intact; frozen Combine/Genotype regressions pass. [Scope and remaining bottlenecks](FAI64-ACCESS.md), [evidence](fai64-access-results.json). No long-chromosome core CLI admission.
+
 # Internal artificial-cohort Genotype final rows — 2026-11-25
 
 The new internal 6/12/32-sample single-SNP path re-genotypes merged evidence and computes IC from projected genotypes. Twelve complete rows match frozen original CLI output; 30 guards and existing four/five-sample regressions pass. [Scope and reproduction](ARTIFICIAL-JOINT-FINAL.md), [results](artificial-joint-results.json). No public count/schema expansion or BAM work.

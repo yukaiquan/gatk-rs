@@ -1,9 +1,11 @@
 //! Plain FASTA/FAI random access with an up-front streaming layout audit.
+#[path = "fai_access.rs"]
+pub mod fai_access;
 use crate::Failure;
 use std::{
     collections::HashSet,
     fs::File,
-    io::{BufRead, BufReader, Read, Seek, SeekFrom},
+    io::{BufRead, BufReader, Read},
     path::{Path, PathBuf},
 };
 const META_LIMIT: u64 = 8 * 1024 * 1024;
@@ -238,26 +240,11 @@ impl Reference {
         if start == 0 || end < start || end > e.length || end - start >= 64 * 1024 * 1024 {
             return Err("invalid or oversized reference query".into());
         }
-        let mut output = Vec::with_capacity((end - start + 1) as usize);
-        let mut p = start - 1;
-        while p < end {
-            let within = p % e.bases;
-            let n = (e.bases - within).min(end - p);
-            let offset = (p / e.bases)
-                .checked_mul(e.bytes)
-                .and_then(|n| n.checked_add(e.offset))
-                .and_then(|n| n.checked_add(within))
-                .ok_or("FAI seek offset overflow")?;
-            self.file
-                .seek(SeekFrom::Start(offset))
-                .map_err(|e| e.to_string())?;
-            let old = output.len();
-            output.resize(old + n as usize, 0);
-            self.file
-                .read_exact(&mut output[old..])
-                .map_err(|e| e.to_string())?;
-            p += n;
-        }
+        let layout = fai_access::Layout::new(e.length, e.offset, e.bases, e.bytes)
+            .map_err(|e| e.to_string())?;
+        let mut output = layout
+            .read_window(&mut self.file, start, end, fai_access::MAX_WINDOW)
+            .map_err(|e| e.to_string())?;
         for b in &mut output {
             b.make_ascii_uppercase();
             if !b"ACGTNRYSWKMBDHV".contains(b) {
