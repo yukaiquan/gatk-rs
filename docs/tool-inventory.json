@@ -2379,7 +2379,9 @@
         "docs/merged-insertion-results.json",
         "docs/GENOTYPE-INSERTION.md",
         "docs/genotype-insertion-cli-results.json",
-        "scripts/genotype_insertion_cli_audit.py"
+        "scripts/genotype_insertion_cli_audit.py",
+        "docs/MERGED-DELETION.md",
+        "docs/merged-deletion-results.json"
       ],
       "rust_extensions": [
         "Explicit experimental command contract; not general upstream replacement.",

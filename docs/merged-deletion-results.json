@@ -1,0 +1,141 @@
+{
+  "checks": [
+    {
+      "order": "AB",
+      "source": "deletion-original",
+      "input_sha256": "98d218b3d379c9142613cab61eacf650b1d947a3aa734a15f83b6f1110912aaa",
+      "intermediate_records": 41,
+      "final_rows": [
+        "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "order": "AB",
+      "source": "deletion-rust",
+      "input_sha256": "1895e6d6704271a077935bc512f86636cddae0cd537ca42b48a26bc3a372b2f0",
+      "intermediate_records": 41,
+      "final_rows": [
+        "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "order": "BA",
+      "source": "deletion-original",
+      "input_sha256": "cecf4b32812554eb24e6b40cfa9dd53a5f6b75178a3a504263f8ca3492f8a9bc",
+      "intermediate_records": 41,
+      "final_rows": [
+        "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "order": "BA",
+      "source": "deletion-rust",
+      "input_sha256": "1895e6d6704271a077935bc512f86636cddae0cd537ca42b48a26bc3a372b2f0",
+      "intermediate_records": 41,
+      "final_rows": [
+        "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+      ]
+    },
+    {
+      "source": "hash-locked-original",
+      "final_rows": [
+        "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074"
+      ]
+    }
+  ],
+  "guards": [
+    "existing-AB-deletion-original.vcf",
+    "existing-AB-deletion-rust.vcf",
+    "existing-BA-deletion-original.vcf",
+    "existing-BA-deletion-rust.vcf",
+    {
+      "case": "old-SNP-mode",
+      "error": "merged_genotype_dev: reference/contiguous record coordinates"
+    },
+    {
+      "case": "insertion-mode",
+      "error": "merged_genotype_dev: reference/contiguous record coordinates"
+    },
+    {
+      "case": "wrong-producer",
+      "error": "merged_genotype_dev: unexpected/conflicting merged declaration"
+    },
+    {
+      "case": "second-REF-base",
+      "error": "merged_genotype_dev: complete REF span mismatch"
+    },
+    {
+      "case": "long-REF",
+      "error": "merged_genotype_dev: reference/contiguous record coordinates"
+    },
+    {
+      "case": "missing-star",
+      "error": "merged_genotype_dev: reference/contiguous record coordinates"
+    },
+    {
+      "case": "star-REF",
+      "error": "merged_genotype_dev: complete REF span mismatch"
+    },
+    {
+      "case": "star-position",
+      "error": "merged_genotype_dev: reference/contiguous record coordinates"
+    },
+    {
+      "case": "star-AD",
+      "error": "merged_genotype_dev: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "star-PL",
+      "error": "merged_genotype_dev: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "star-SB",
+      "error": "merged_genotype_dev: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "star-DP",
+      "error": "merged_genotype_dev: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "star-INFO",
+      "error": "merged_genotype_dev: unverified deletion interior evidence or position"
+    },
+    {
+      "case": "following-gap",
+      "error": "merged_genotype_dev: reference/contiguous record coordinates"
+    },
+    {
+      "case": "anchor-PL",
+      "error": "merged_genotype_dev: invalid cardinality"
+    },
+    {
+      "case": "anchor-SB",
+      "error": "merged_genotype_dev: inconsistent AD/DP/SB"
+    },
+    {
+      "case": "late-malformed",
+      "error": "merged_genotype_dev: merged row layout/QUAL/FILTER"
+    },
+    {
+      "case": "truncated",
+      "error": "merged_genotype_dev: reference-block cardinality"
+    },
+    "old-insertion-unchanged",
+    "public-refusal-0",
+    "public-refusal-2"
+  ],
+  "input_hashes": {
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/A.g.vcf": "df17dbb701bd806a19a10cceb65d228abcc1fa85c05722883091977f7be0aa84",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/B.g.vcf": "e46ef7f2a922f12107fcb31ca995f4f0420d2d67a5a613b1aae7ebabf3a539e6",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/original.g.vcf": "80feb198ea75687371eb0f72f49ce6406ceb1769e7ca99122b52f294910fbc82",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-indel/deletion_single/original.vcf": "797a1eea7068c5681cb3a237d04fd2d999010afcd24dd3af513393f2e2d3c922",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-deletion-final/deletion_single/AB.original.g.vcf": "98d218b3d379c9142613cab61eacf650b1d947a3aa734a15f83b6f1110912aaa",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-deletion-final/deletion_single/AB.merged.vcf": "1895e6d6704271a077935bc512f86636cddae0cd537ca42b48a26bc3a372b2f0",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-deletion-final/deletion_single/BA.original.g.vcf": "cecf4b32812554eb24e6b40cfa9dd53a5f6b75178a3a504263f8ca3492f8a9bc",
+    "/workspace/scratch/d19527c3d183/gatk-rust/tests/work/simple-deletion-final/deletion_single/BA.merged.vcf": "1895e6d6704271a077935bc512f86636cddae0cd537ca42b48a26bc3a372b2f0"
+  },
+  "previous_manifest": "native-gvcf-oracle/simple-deletion-verification.json",
+  "runtime_path": "",
+  "scope": "one frozen deletion fixture, independent reopen, two orders/two schemas; no public admission"
+}

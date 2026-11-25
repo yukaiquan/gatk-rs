@@ -12,6 +12,12 @@ pub enum Producer {
     #[allow(dead_code)] // Not enabled by the older developer entry.
     RustPair,
 }
+#[derive(Clone, Copy, PartialEq)]
+enum Shape {
+    Snp,
+    Insertion,
+    Deletion,
+}
 pub struct Validated {
     pub zero_depth: bool,
 }
@@ -51,14 +57,14 @@ fn fields(s: &str) -> Result<BTreeMap<&str, &str>> {
 /// Validate every record before any inference or publication. The original text
 /// is then passed unchanged to the existing joint model.
 pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
-    validate_plain(reference, text, producer, 2, false)
+    validate_plain(reference, text, producer, 2, Shape::Snp)
 }
 #[allow(dead_code)]
 pub fn validate_three(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
     if matches!(producer, Producer::RustPair) {
         return Err("three-sample Rust-pair unsupported".into());
     }
-    validate_plain(reference, text, producer, 3, false)
+    validate_plain(reference, text, producer, 3, Shape::Snp)
 }
 #[allow(dead_code)]
 pub fn validate_cohort(
@@ -70,7 +76,7 @@ pub fn validate_cohort(
     if !(4..=5).contains(&count) || matches!(producer, Producer::RustPair) {
         return Err("four/five original or native merged samples required".into());
     }
-    validate_plain(reference, text, producer, count, false)
+    validate_plain(reference, text, producer, count, Shape::Snp)
 }
 /// Internal independently reopened insertion contract. Public SNP readers stay unchanged.
 #[allow(dead_code)]
@@ -78,14 +84,22 @@ pub fn validate_insertion(reference: &str, text: &str, producer: Producer) -> Re
     if matches!(producer, Producer::RustPair) {
         return Err("insertion Rust-pair producer unsupported".into());
     }
-    validate_plain(reference, text, producer, 2, true)
+    validate_plain(reference, text, producer, 2, Shape::Insertion)
+}
+/// Internal single-base deletion plus its canonical interior star, independently read.
+#[allow(dead_code)]
+pub fn validate_deletion(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
+    if matches!(producer, Producer::RustPair) {
+        return Err("deletion Rust-pair unsupported".into());
+    }
+    validate_plain(reference, text, producer, 2, Shape::Deletion)
 }
 fn validate_plain(
     reference: &str,
     text: &str,
     producer: Producer,
     sample_count: usize,
-    insertion: bool,
+    shape: Shape,
 ) -> Result<Validated> {
     if reference.len() > 8192 || text.len() > 1 << 20 {
         return Err("input byte budget".into());
@@ -129,7 +143,7 @@ fn validate_plain(
         },
         false,
         sample_count,
-        insertion,
+        shape,
     )
 }
 /// Validate with absolute coordinates and the full contig length, never a rebased window.
@@ -141,7 +155,16 @@ pub fn validate_reference(
     producer: Producer,
     base_at: impl FnMut(u64) -> Result<u8>,
 ) -> Result<Validated> {
-    validate_profile(contig, length, text, producer, base_at, false, 2, false)
+    validate_profile(
+        contig,
+        length,
+        text,
+        producer,
+        base_at,
+        false,
+        2,
+        Shape::Snp,
+    )
 }
 #[allow(dead_code)]
 pub fn validate_indexed(
@@ -151,7 +174,7 @@ pub fn validate_indexed(
     producer: Producer,
     base_at: impl FnMut(u64) -> Result<u8>,
 ) -> Result<Validated> {
-    validate_profile(contig, length, text, producer, base_at, true, 2, false)
+    validate_profile(contig, length, text, producer, base_at, true, 2, Shape::Snp)
 }
 #[allow(clippy::too_many_arguments)]
 fn validate_profile(
@@ -162,8 +185,10 @@ fn validate_profile(
     mut base_at: impl FnMut(u64) -> Result<u8>,
     allow_region: bool,
     sample_count: usize,
-    insertion: bool,
+    shape: Shape,
 ) -> Result<Validated> {
+    let insertion = shape == Shape::Insertion;
+    let deletion = shape == Shape::Deletion;
     if !id(contig) || length == 0 || text.len() > 1 << 20 {
         return Err("reference/input contract".into());
     }
@@ -279,6 +304,8 @@ fn validate_profile(
     if region.is_some() && records.len() != 5 {
         return Err("region profile requires five merged records".into());
     }
+    let mut deletion_anchor: Option<Vec<&str>> = None;
+    let mut star_seen = false;
     let mut absent = Vec::new();
     let mut previous = None;
     let mut sites = 0;
@@ -299,12 +326,40 @@ fn validate_profile(
         }
         let pos = number(f[1])?;
         if pos == 0
-            || f[3].len() != 1
-            || u64::from(pos) > length
-            || base_at(u64::from(pos))? != f[3].as_bytes()[0]
+            || f[3].len()
+                != if deletion && f[4] != "<NON_REF>" && f[4] != "*,<NON_REF>" {
+                    2
+                } else {
+                    1
+                }
+            || u64::from(pos) + f[3].len() as u64 - 1 > length
             || previous.is_some_and(|e| pos != e + 1)
         {
             return Err("reference/contiguous record coordinates".into());
+        }
+        for (offset, base) in f[3].bytes().enumerate() {
+            if base_at(u64::from(pos) + offset as u64)? != base {
+                return Err("complete REF span mismatch".into());
+            }
+        }
+        if deletion && f[4] == "*,<NON_REF>" {
+            let anchor = deletion_anchor.as_ref().ok_or("orphan interior star")?;
+            let anchor_pos = number(anchor[1])?;
+            let anchor_info = fields(anchor[7])?;
+            if star_seen
+                || pos != anchor_pos + 1
+                || previous != Some(anchor_pos)
+                || f[3] != &anchor[3][1..]
+                || f[7] != format!("DP={}", anchor_info["DP"])
+                || f[8..] != anchor[8..]
+            {
+                return Err("unverified deletion interior evidence or position".into());
+            }
+            // This narrow frozen profile preserves all per-sample evidence at the interior.
+            // Other block boundaries/evidence changes are rejected, never guessed from the anchor.
+            star_seen = true;
+            previous = Some(pos);
+            continue;
         }
         let end = if f[4] == "<NON_REF>" {
             let mut ends = Vec::new();
@@ -352,7 +407,9 @@ fn validate_profile(
             let alt = f[4]
                 .strip_suffix(",<NON_REF>")
                 .ok_or("NON_REF last required")?;
-            let allele_valid = if insertion {
+            let allele_valid = if deletion {
+                f[3].len() == 2 && f[3].as_bytes()[0] != f[3].as_bytes()[1] && alt == &f[3][..1]
+            } else if insertion {
                 alt.len() == 2
                     && alt.starts_with(f[3])
                     && alt.as_bytes()[1] != f[3].as_bytes()[0]
@@ -361,7 +418,9 @@ fn validate_profile(
                 alt.len() == 1 && b"ACGT".contains(&alt.as_bytes()[0]) && alt != f[3]
             };
             if !allele_valid || f[8] != "GT:AD:DP:GQ:MIN_DP:PL:SB" {
-                return Err(if insertion {
+                return Err(if deletion {
+                    "one single-base deletion plus reference FORMAT required"
+                } else if insertion {
                     "one nonrepeat single-base insertion plus reference FORMAT required"
                 } else {
                     "one SNP plus reference FORMAT required"
@@ -394,7 +453,7 @@ fn validate_profile(
                     return Err("missing or typed merged genotype".into());
                 }
                 let dp = number(v[2])?;
-                if dp > 200 || ((sample_count > 2 || insertion) && dp == 0) {
+                if dp > 200 || ((sample_count > 2 || insertion || deletion) && dp == 0) {
                     return Err("site depth budget".into());
                 }
                 depth += dp;
@@ -445,6 +504,9 @@ fn validate_profile(
             {
                 return Err("site depth/raw MQ consistency".into());
             }
+            if deletion {
+                deletion_anchor = Some(f.clone());
+            }
             pos
         };
         if u64::from(end) > length {
@@ -465,6 +527,9 @@ fn validate_profile(
             }
         }
         previous = Some(end);
+    }
+    if deletion && !star_seen {
+        return Err("canonical interior star required".into());
     }
     if sites != 1 || contributor.is_none() || contributors.iter().any(|s| flat_tail.contains(s)) {
         return Err("one SNP/reference-tail scope".into());
@@ -516,7 +581,7 @@ pub fn genotype_session(
             },
             indexed_region_contract,
             2,
-            false,
+            Shape::Snp,
         )?;
         if checked.zero_depth {
             super::joint::native_zero_depth_snp(text)

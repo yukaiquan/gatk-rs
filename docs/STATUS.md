@@ -1,3 +1,7 @@
+# Independent merged-file deletion reader — 2026-11-25
+
+The internal reader now validates the complete two-base REF and the canonical interior star before existing deletion inference. Five full-row comparisons from one frozen fixture and 25 guards pass; default/public insertion modes still refuse deletion. No BAM, Caller, Java or new variant generation. [Representation and limits](MERGED-DELETION.md), [evidence](merged-deletion-results.json).
+
 # Installed single insertion Combine → Genotype — 2026-11-25
 
 Combine now offers explicit `--rust-single-insertion true`, reusing native merge and independent downstream validation before plain-file publication. Two installed process chains from the same frozen fixture match all 40 merged rows and the final row per order; eight CSI queries and 28 guards pass. Compressed Combine input/output and other profiles remain closed. [Commands and scope](COMBINE-INSERTION.md), [evidence](combine-insertion-cli-results.json).

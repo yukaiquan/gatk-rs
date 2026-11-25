@@ -96,7 +96,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "f1aafc2db19c5de03f4b187a06fd3496d0f6a9ffffce1063296539fa7a8384ce"
   },
-  "profiles_sha256": "f02797dc0d86212a42aa0d548bc22ce67204f366d86bfa95edd9378e532d2be9",
+  "profiles_sha256": "31f89d634c4f6a4e44353090cfb948e3760e29b36668c61367283d6d0b331adf",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -2478,7 +2478,9 @@
           "docs/merged-insertion-results.json",
           "docs/GENOTYPE-INSERTION.md",
           "docs/genotype-insertion-cli-results.json",
-          "scripts/genotype_insertion_cli_audit.py"
+          "scripts/genotype_insertion_cli_audit.py",
+          "docs/MERGED-DELETION.md",
+          "docs/merged-deletion-results.json"
         ],
         "rust_extensions": [
           "Explicit experimental command contract; not general upstream replacement.",
