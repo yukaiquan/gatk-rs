@@ -123,3 +123,5 @@ A later [independent installed cold-run audit](THREE-STAGE-COLD.md) executes the
 Later input-only extension: [bounded standard BGZF `.g.vcf.gz` with TBI](CORE-BGZF-INPUT.md) is accepted in these same profiles. Output remains plain text. Earlier plain-only evidence describes its original milestone.
 
 Later output extension: [native BGZF output and independent indexing](CORE-BGZF-OUTPUT.md) is now verified for the same narrow profiles; preceding plain-only statements describe the earlier milestone.
+
+Explicit later extension: [CSI-only input mode](CORE-CSI-INPUT.md) reuses structural validation with full scans. Default TBI-only admission remains unchanged.

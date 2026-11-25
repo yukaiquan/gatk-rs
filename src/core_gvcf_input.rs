@@ -6,29 +6,40 @@ use std::{
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const LIMIT: u64 = 1 << 20;
-pub fn read(path: &Path) -> Result<String> {
+pub fn read(path: &Path, csi: bool) -> Result<String> {
     if !path.to_str().is_some_and(|s| s.ends_with(".g.vcf.gz")) {
+        if csi {
+            return Err("explicit CSI requires BGZF .g.vcf.gz input".into());
+        }
         return super::combine_gvcfs::native::read_small(path);
     }
     let file = File::open(path)?;
     if !file.metadata()?.is_file() || file.metadata()?.len() > LIMIT {
         return Err("BGZF input must be regular and at most 1 MiB compressed".into());
     }
-    // This narrow transport supports TBI only; never silently select sidecars.
-    for suffix in [".csi", ".idx"] {
+    // Never silently select a sidecar or fall back from the explicit format.
+    for suffix in [if csi { ".tbi" } else { ".csi" }, ".idx"] {
         match fs::symlink_metadata(format!("{}{suffix}", path.display())) {
             Ok(_) => {
-                return Err("experimental compressed gVCF requires only TBI, not CSI/IDX".into());
+                return Err("conflicting index sidecar for selected gVCF index format".into());
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
             Err(e) => return Err(e.into()),
         }
     }
-    let index = File::open(format!("{}.tbi", path.display()))?;
+    let index = File::open(format!(
+        "{}.{}",
+        path.display(),
+        if csi { "csi" } else { "tbi" }
+    ))?;
     if !index.metadata()?.is_file() || index.metadata()?.len() > LIMIT {
-        return Err("TBI must be regular and at most 1 MiB".into());
+        return Err("index must be regular and at most 1 MiB".into());
     }
-    crate::vcf_input::require_compressed_index(path).map_err(|e| e.message)?;
+    if csi {
+        crate::vcf_csi::validate(crate::bam::Bgzf::new(index))?;
+    } else {
+        crate::vcf_input::require_compressed_index(path).map_err(|e| e.message)?;
+    }
     let mut reader = crate::vcf_index_stream::Lines::complete(file).with_decoded_limit(LIMIT);
     let mut bytes = Vec::new();
     reader.read_to_end(&mut bytes)?;

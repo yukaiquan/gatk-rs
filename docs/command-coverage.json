@@ -33,8 +33,8 @@
     "src/caller_quality.rs": "49bebfe784e67e1b7f00e8395074c1f00de45c8740531251d27f3928fbb087de",
     "src/candidate_events.rs": "ebcff911efb9eac76d4f22438733295eee5233666ead642bca5cefe3feb89623",
     "src/candidate_likelihoods.rs": "4f18cc3266979cbdb153d301362d32199e845dbcf2b43526f31900064693b483",
-    "src/combine_gvcfs.rs": "89e05181c7974465f8d3618fb70c375f0e02bb2c237f3c6e68bb3b7619b80eec",
-    "src/core_gvcf_input.rs": "99ae80c97fb68024cadd34b543c28634a585f7d5dbce09d9265e42a6d311c5bd",
+    "src/combine_gvcfs.rs": "a23c2ad96859b55121f6b4f3a51ea36b78c3ad6f1a51627693b7ac6efae1950c",
+    "src/core_gvcf_input.rs": "817fb9dfe988b8b2cd0482e7c436e2b92b950b3b9e1e0dcdc6566a22f930d443",
     "src/core_gvcf_output.rs": "bfb73e026d0b022de971a93ceff8be8ce3f4b36b81a36ce57f48fe13beb8cb2c",
     "src/count_reads.rs": "5eda596bd3835d573bae49fcbdf0672e4921e5a1a5b040533d0dd9eb79198915",
     "src/dangling_tail.rs": "8d5cbc85a16ae799c68396c0db14c4054860a7679b6900ff0c53e71f435f1378",
@@ -47,7 +47,7 @@
     "src/gather_vcfs.rs": "8e65206e54257b5c6148f21a0501e3fcd2863ce294a16407bec88ebed2c05229",
     "src/genotype.rs": "44ba6dc25303c1697208568715f36dc050563f2b84009642f6eb77f9815e729b",
     "src/genotype_filter.rs": "477a4713f8d17abb2e8787d9afdfe3f92079f4927fa6aa94241052d429d0d76c",
-    "src/genotype_gvcfs.rs": "1c8b9f0482ac7a176ee5adcf930ce39b30550d3f50d6eefb8122e3b7c755a9ea",
+    "src/genotype_gvcfs.rs": "aed2b89f77d27a0065ddf2362f170c965ea3ca8ad62670712e614a24eb3d15f2",
     "src/haplotype_alignment.rs": "801c1c06391e9570bef414c8f2458f3f96494b375b2d2475f758dffb31caf4c3",
     "src/haplotype_caller.rs": "32dad4e66bcf8ea86b8e54bc033312a4c3c01b0566f4cb547bc542d75101b0e3",
     "src/id_selection.rs": "68756b23e7a24a3c945cc718b1744bf8e0574520da02ad77b68ed4f82e6e9b98",
@@ -90,7 +90,7 @@
     "src/vcf_output.rs": "b8e6409bded10de5abf4518bbdf0e804cacbd3f87dc20da19f8d7931c44e0eff",
     "src/vcf_workflow.rs": "d4348885cf708760ecec1e8a1fcca7c58caf1dbc3c7d6bede1f5122fd930bbfd"
   },
-  "profiles_sha256": "c7557734c9e157d684fd75b6b778c7cb0d5d0ecf75a24b624eb2afc65b649cb8",
+  "profiles_sha256": "8a8c6cb555e0fe939e9092413576e69812b16ca2dc7e5e2399d5d021e72da1b6",
   "commands": [
     {
       "tool": "ASEReadCounter",
@@ -1188,7 +1188,8 @@
           "Explicit --rust-experimental true; -R, exactly two -V, -O and --create-output-variant-index false. Pinned original plain gVCF schema, one heterozygous SNP contributor and one reference track; frozen complete merge and downstream genotype rows.",
           "Explicit --rust-input-mode rust-pair: one strict Rust SNP producer plus one strict Rust reference producer, equal interval, one heterozygous SNP; six complete merged-row comparisons, truthful provenance.",
           "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary or explicit BGZF output.",
-          "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries."
+          "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries.",
+          "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion."
         ],
         "missing_parameters_or_semantics": [
           "General CombineGVCFs behavior, multi-site/multi-ALT/indel/cohort merge, annotation options, intervals, automatic index creation and upstream default admission."
@@ -1210,10 +1211,13 @@
           "docs/core-bgzf-results.json",
           "docs/core-bgzf-probe.json",
           "docs/CORE-BGZF-OUTPUT.md",
-          "docs/core-bgzf-output-results.json"
+          "docs/core-bgzf-output-results.json",
+          "docs/CORE-CSI-INPUT.md",
+          "docs/core-csi-results.json"
         ],
         "rust_extensions": [
-          "Opt-in experimental admission only; no general compatibility claim."
+          "Opt-in experimental admission only; no general compatibility claim.",
+          "CSI-only core input: pinned original rejects these sidecars; default TBI remains unchanged."
         ]
       },
       "experimental_examples": [
@@ -2379,7 +2383,8 @@
           "Explicit --rust-experimental true; -R, one -V merged plain gVCF, -O new ordinary VCF, --create-output-variant-index false. Strict original/Rust producer selection, two samples and one heterozygous SNP contributor with covered or explicit zero-depth reference evidence. Installed CLI frozen complete-row comparisons.",
           "Explicit --rust-input-mode rust-pair validates the native Rust pair merged schema and all records; six saved two-sample single-SNP merges match complete frozen original final rows. No caller rerun.",
           "Bounded standard BGZF .g.vcf.gz + structural TBI input, complete CRC/EOF scan; same original and Rust-pair profiles, ordinary or explicit BGZF output.",
-          "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries."
+          "Native standard BGZF output, .g.vcf.gz for Combine / .vcf.gz for Genotype, 1 MiB encoded/decoded budget, no automatic sidecars; 14 full-row handoffs and 224 independent HTSlib queries.",
+          "Explicit --rust-index-format CSI selects CSI-only BGZF inputs; shared structural validator, full scan, no random seeking or long-reference model expansion."
         ],
         "missing_parameters_or_semantics": [
           "General GenotypeGVCFs, other cohorts/ploidies/variants, multiple loci, unverified confidence branches, intervals and automatic indexing."
@@ -2400,10 +2405,13 @@
           "docs/core-bgzf-results.json",
           "docs/core-bgzf-probe.json",
           "docs/CORE-BGZF-OUTPUT.md",
-          "docs/core-bgzf-output-results.json"
+          "docs/core-bgzf-output-results.json",
+          "docs/CORE-CSI-INPUT.md",
+          "docs/core-csi-results.json"
         ],
         "rust_extensions": [
-          "Explicit experimental command contract; not general upstream replacement."
+          "Explicit experimental command contract; not general upstream replacement.",
+          "CSI-only core input: pinned original rejects these sidecars; default TBI remains unchanged."
         ]
       },
       "experimental_examples": [

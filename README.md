@@ -346,3 +346,5 @@ HaplotypeCaller also has a separately selected [reference-only block experiment]
 The experimental CombineGVCFs and GenotypeGVCFs profiles now also accept [bounded standard BGZF gVCF inputs with TBI](docs/CORE-BGZF-INPUT.md); outputs remain ordinary text, with full scans and no claim of index/data association validation.
 
 The two experimental core commands also support [native BGZF output handoff](docs/CORE-BGZF-OUTPUT.md), with explicit separate IndexFeatureFile operations and HTSlib query verification; automatic indexing remains disabled.
+
+The experimental core commands additionally offer [explicit CSI-only gVCF input](docs/CORE-CSI-INPUT.md), retaining existing small-reference/variant limits. This is a Rust input extension, not long-chromosome caller support.

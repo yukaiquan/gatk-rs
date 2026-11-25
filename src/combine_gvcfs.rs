@@ -4,7 +4,7 @@
 pub(crate) mod native;
 use crate::Failure;
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI; output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nDefault: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. See docs/COMBINE-EXPERIMENTAL.md.";
 fn gvcf(s: &str) -> bool {
     Path::new(s)
         .file_name()
@@ -26,6 +26,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut variants = Vec::new();
     let mut experimental = false;
     let mut no_index = false;
+    let mut csi = false;
     let mut input_mode = None;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -36,6 +37,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--rust-experimental"
                 | "--create-output-variant-index"
                 | "--rust-input-mode"
+                | "--rust-index-format"
         ) {
             return Err(Failure::cli(format!(
                 "unsupported CombineGVCFs argument: {arg}"
@@ -50,6 +52,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         match arg.as_str() {
+            "--rust-index-format" if !csi && value == "CSI" => csi = true,
             "--rust-input-mode" if input_mode.is_none() && value == "rust-pair" => {
                 input_mode = Some(value)
             }
@@ -78,7 +81,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err(Failure::cli(HELP));
     }
-    execute(reference, &variants, output, input_mode.is_some())
+    execute(reference, &variants, output, input_mode.is_some(), csi)
         .map_err(|e| Failure::from(e.to_string()))
 }
 fn execute(
@@ -86,6 +89,7 @@ fn execute(
     inputs: &[&String],
     output: &str,
     rust_pair: bool,
+    csi: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     for suffix in ["", ".idx", ".tbi", ".csi"] {
         match fs::symlink_metadata(format!("{output}{suffix}")) {
@@ -95,8 +99,8 @@ fn execute(
         }
     }
     let reference = native::read_small(Path::new(reference))?;
-    let a = crate::core_gvcf_input::read(Path::new(inputs[0]))?;
-    let b = crate::core_gvcf_input::read(Path::new(inputs[1]))?;
+    let a = crate::core_gvcf_input::read(Path::new(inputs[0]), csi)?;
+    let b = crate::core_gvcf_input::read(Path::new(inputs[1]), csi)?;
     // Restrict this public experiment further than the existing merge component.
     let events: Vec<_> = [&a, &b]
         .into_iter()

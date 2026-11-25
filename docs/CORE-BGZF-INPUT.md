@@ -51,3 +51,5 @@ output pipeline. Existing license and upstream attribution are unchanged;
 no new dependencies or changes to other projects.
 
 Later output extension: [native BGZF output and independent indexing](CORE-BGZF-OUTPUT.md) is now verified for the same narrow profiles; preceding plain-only statements describe the earlier milestone.
+
+Explicit later extension: [CSI-only input mode](CORE-CSI-INPUT.md) reuses structural validation with full scans. Default TBI-only admission remains unchanged.

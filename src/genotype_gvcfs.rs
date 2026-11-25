@@ -9,7 +9,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nTwo samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -20,6 +20,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut output = None;
     let mut experimental = false;
     let mut no_index = false;
+    let mut csi = false;
     let mut rust_pair = false;
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
@@ -30,6 +31,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "--rust-experimental"
                 | "--create-output-variant-index"
                 | "--rust-input-mode"
+                | "--rust-index-format"
         ) {
             return Err(Failure::cli(format!(
                 "unsupported GenotypeGVCFs argument: {arg}"
@@ -44,6 +46,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         match arg.as_str() {
+            "--rust-index-format" if !csi && value == "CSI" => csi = true,
             "--rust-input-mode" if !rust_pair && value == "rust-pair" => rust_pair = true,
             "-R" if reference.is_none() => reference = Some(value),
             "-V" if variant.is_none() => variant = Some(value),
@@ -68,13 +71,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if !experimental || !no_index || !valid_input {
         return Err(Failure::cli(HELP));
     }
-    execute(reference, variant, output, rust_pair).map_err(|e| Failure::from(e.to_string()))
+    execute(reference, variant, output, rust_pair, csi).map_err(|e| Failure::from(e.to_string()))
 }
 fn execute(
     reference: &str,
     variant: &str,
     output: &str,
     rust_pair: bool,
+    csi: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Reject every existing directory entry, including dangling symlinks and hard
     // links to inputs, before reading. Publication checks again without replacing.
@@ -84,7 +88,7 @@ fn execute(
         Err(e) => return Err(e.into()),
     }
     let reference = read_small(Path::new(reference))?;
-    let merged = crate::core_gvcf_input::read(Path::new(variant))?;
+    let merged = crate::core_gvcf_input::read(Path::new(variant), csi)?;
     // Select from explicit producer metadata, never try one parser after another.
     let original = merged
         .lines()
