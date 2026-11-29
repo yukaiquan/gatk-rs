@@ -2,15 +2,14 @@
 
 `poly_nonref` is an internal nominal-index adapter over `poly_number_g`, with no
 file parser, sequence input, CLI admission or genotype inference. It accepts
-ploidy 4/6, unique REF-first lists of at most four labels: REF, ordinary ALT1,
+ploidy 2/4/6, unique REF-first lists of at most four labels: REF, ordinary ALT1,
 ordinary ALT2 and NON_REF. Other symbolic alleles (including star), reference
 padding, spanning events and real allele identity/normalization are excluded.
 
 Merge mapping requires a source NON_REF even if all target labels already exist.
 A missing ordinary target ALT maps to that source NON_REF index; multiple target
 labels can therefore reuse one source index. Example source [REF,ALT1,NON_REF],
-target [REF,ALT2,ALT1,NON_REF] gives [0,2,1,2]. Source NON_REF need not be last in
-this numerical API. PL expansion selects source genotype entries with that map;
+target [REF,ALT2,ALT1,NON_REF] gives [0,2,1,2]. Neither source nor target NON_REF needs to be last in this numerical API. PL expansion selects source genotype entries with that map;
 it neither normalizes nor fabricates independent likelihood evidence.
 
 Subsetting is different: all requested labels must already exist. Removing
@@ -31,11 +30,12 @@ input/output is created. APIs exercised:
 - `GenotypeIndexCalculator.newToOldGenotypeMap` for merged PL lookup;
 - `AlleleSubsettingUtils.subsettedPLIndices` for true subset PL lookup.
 
-376 comparisons (188 per ploidy) enumerate source order including NON_REF
-positions, absent/present ALT, target permutations, retained/dropped NON_REF and
+882 comparisons (294 per ploidy) enumerate source and target order, including
+NON_REF in each legal position, absent/present ALT, retained/dropped NON_REF and
 REF-only subsets. Both maps and every projected positive integer PL entry match
 exactly. A nonzero-offset, injective PL sequence detects unintended normalization
-or wrong lookup. Eleven targeted poly_* unit tests and library Clippy pass.
+or wrong lookup. Eleven targeted Number=G and nominal-mapping unit tests pass, including
+expand-then-subset round trips at all three supported ploidies.
 No whole-file merge or genotyping equivalence is claimed; existing commands are
 unchanged. The original mapping API has a separate duplicate-star branch; this
 adapter deliberately cannot represent star rather than treating every symbolic

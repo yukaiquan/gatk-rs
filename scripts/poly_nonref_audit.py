@@ -14,7 +14,7 @@ run(['java','-XX:-UsePerfData','-m','jdk.compiler/com.sun.tools.javac.Main','-pr
 rs=O/'probe.rs';rs.write_text(''.join('#[allow(dead_code)]\n#[path='+json.dumps(str(R/'src'/f'{n}.rs'))+'] mod '+n+';\n' for n in ['number_g','poly_number_g','poly_nonref'])+r'''use std::io::{self,BufRead};use poly_nonref::{Label,merge_map,subset_map,project};fn labels(s:&str)->Vec<Label>{s.split(',').map(|x|match x{"0"=>Label::Ref,"9"=>Label::NonRef,_=>Label::Alt(x.parse().unwrap())}).collect()}fn main(){for l in io::stdin().lock().lines(){let l=l.unwrap();let f:Vec<_>=l.split_whitespace().collect();let p=f[1].parse().unwrap();let s=labels(f[2]);let t=labels(f[3]);let m=f[0]=="M";let map=if m{merge_map(&s,&t)}else{subset_map(&s,&t)}.unwrap();let n=poly_number_g::cardinality(p,s.len()).unwrap();let pl:Vec<_>=(0..n).map(|x|7+13*x as u32).collect();println!("{:?}:{:?}",map,project(p,Some(&pl),&s,&t,m).unwrap().unwrap());}}''')
 env=dict(os.environ,CARGO_HOME=str(R/'.cargo'),RUSTUP_HOME=str(R/'.rustup'));run([R/'.cargo/bin/rustc','--edition=2024',rs,'-o',O/'probe'],env=env)
 cases=[];groups={}
-for p in [4,6]:
+for p in [2,4,6]:
  start=len(cases)
  for n in range(3):
   for tail in itertools.permutations([1,2],n):
@@ -22,8 +22,9 @@ for p in [4,6]:
     a=list(tail);a.insert(pos,9);source=[0]+a
     for k in range(3):
      for target_tail in itertools.permutations([1,2],k):
-      for retain in [False,True]:
-       target=[0]+list(target_tail)+([9] if retain else [])
+      for nr_pos in [None, *range(k+1)]:
+       target=[0]+list(target_tail)
+       if nr_pos is not None:target.insert(nr_pos+1,9)
        cases.append(f'M {p} '+','.join(map(str,source))+' '+','.join(map(str,target)))
        if all(x in source for x in target):cases.append(f'S {p} '+','.join(map(str,source))+' '+','.join(map(str,target)))
  groups[str(p)]=len(cases)-start

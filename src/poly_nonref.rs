@@ -49,8 +49,8 @@ pub fn project(
     target: &[Label],
     merge: bool,
 ) -> Result<Option<Vec<u32>>, &'static str> {
-    if !matches!(ploidy, 4 | 6) {
-        return Err("ploidy must be 4 or 6");
+    if !matches!(ploidy, 2 | 4 | 6) {
+        return Err("ploidy must be 2, 4 or 6");
     }
     let map = if merge {
         merge_map(source, target)?
@@ -69,10 +69,29 @@ mod tests {
         assert_eq!(merge_map(&s, &t).unwrap(), vec![0, 2, 1, 2]);
         assert!(subset_map(&s, &t).is_err());
         assert_eq!(subset_map(&t, &t[..3]).unwrap(), vec![0, 1, 2]);
-        for p in [4, 6] {
+        for p in [2, 4, 6] {
             assert_eq!(project(p, None, &s, &t, true).unwrap(), None);
             assert!(project(p, Some(&[1, 2, 3]), &s, &t, true).is_err());
         }
+    }
+    #[test]
+    fn expansion_and_true_subset_round_trip_in_all_supported_ploidies() {
+        let source = [Label::Ref, Label::NonRef, Label::Alt(1)];
+        let expanded = [Label::Ref, Label::Alt(2), Label::Alt(1), Label::NonRef];
+        assert_eq!(merge_map(&source, &expanded).unwrap(), [0, 1, 2, 1]);
+        assert_eq!(subset_map(&expanded, &source).unwrap(), [0, 3, 2]);
+        for p in [2, 4, 6] {
+            let n = poly_number_g::cardinality(p, source.len()).unwrap();
+            let original: Vec<u32> = (0..n as u32).map(|i| 7 + 13 * i).collect();
+            let projected = project(p, Some(&original), &source, &expanded, true)
+                .unwrap()
+                .unwrap();
+            assert_eq!(
+                project(p, Some(&projected), &expanded, &source, false).unwrap(),
+                Some(original)
+            );
+        }
+        assert!(project(3, None, &source, &expanded, true).is_err());
     }
     #[test]
     fn strict_labels() {

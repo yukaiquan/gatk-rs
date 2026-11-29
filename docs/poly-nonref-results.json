@@ -1,11 +1,12 @@
 {
-  "cases": 376,
+  "cases": 882,
   "by_ploidy": {
-    "4": 188,
-    "6": 188
+    "2": 294,
+    "4": 294,
+    "6": 294
   },
   "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
-  "input_sha256": "0aa9f0db4e24caccc82493cd817d0de79e42f231d33f463fa5fbd46a99f8a226",
-  "identical_output_sha256": "2c40f8ddae4bbdb14a26022b390e747a5a36f4794080264fe52491b97e194825",
+  "input_sha256": "26650ba663d2fd088e0801523c3df2d564a23969d8520b2849878df92c2264b5",
+  "identical_output_sha256": "bdb66520631e85414f60354caa85b010742338ea719cb4f06ee3045f5c0b9730",
   "scope": "Nominal in-memory labels and positive integer PL. Merge fallback versus exact subset; no files, sequences, GT inference or symbolic-star admission."
 }
