@@ -19,6 +19,6 @@ trap 'rm -rf "$tmp"' EXIT
 java -cp "$jar" scripts/StarProbe.java > "$tmp/broad"
 cargo test --locked --offline --lib spanning_deletion_mapping_matches_broad_probe -- --nocapture > "$tmp/rust.log"
 sed -n 's/^broad-span //p' "$tmp/rust.log" > "$tmp/rust"
-test "$(wc -l < "$tmp/broad")" -eq 15
+test "$(wc -l < "$tmp/broad")" -eq 30
 diff -u "$tmp/broad" "$tmp/rust"
 cat "$tmp/rust"

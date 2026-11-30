@@ -152,11 +152,39 @@ mod tests {
                 let projected_ad = map.map(|i| ad[i]);
                 assert_eq!(projected_ad, [30, 0, ad[selected], 0]);
                 let projected = poly_number_g::project(ploidy, pl, 4, &map).unwrap();
-                if let Some(projected) = projected {
+                if let Some(ref projected) = projected {
                     let source_star = poly_number_g::index(&vec![selected; ploidy], 4).unwrap();
                     assert_eq!(projected[second], pl.unwrap()[source_star]);
                 }
-                println!("broad-span {ploidy} {profile} {map:?} {projected_ad:?}");
+                let raw = projected.map_or_else(|| "null".into(), |v| format!("{v:?}"));
+                println!("broad-span {ploidy} {profile} {map:?} {projected_ad:?} {raw}");
+            }
+
+            let mut a: Vec<_> = (70..).take(count).collect();
+            let mut b = a.clone();
+            let mut raw = a.clone();
+            (a[first], a[second]) = (0, 40);
+            (b[first], b[second]) = (40, 0);
+            raw[1] = 0;
+            (raw[first], raw[second]) = (max, max);
+            let ad_b = [30, 21, 3, 0];
+            for (profile, pl, ad, winner) in [
+                ("AB_A", &a, ad, 1),
+                ("AB_B", &b, ad_b, 2),
+                ("BA_B", &b, ad_b, 2),
+                ("BA_A", &a, ad, 1),
+                ("discarded_zero", &raw, ad, 3),
+            ] {
+                let map = duplicate_spanning_deletion_map(ploidy, Some(pl)).unwrap();
+                assert_eq!(map, [0, 3, winner, 3]);
+                let projected_ad = map.map(|i| ad[i]);
+                let projected = poly_number_g::project(ploidy, Some(pl), 4, &map)
+                    .unwrap()
+                    .unwrap();
+                if profile == "discarded_zero" {
+                    assert_eq!(projected.iter().copied().min(), Some(70));
+                }
+                println!("broad-span {ploidy} {profile} {map:?} {projected_ad:?} {projected:?}");
             }
         }
     }

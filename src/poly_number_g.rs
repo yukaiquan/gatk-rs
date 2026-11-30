@@ -191,8 +191,7 @@ mod tests {
     #[test]
     fn budget_boundary() {
         let a = (1..=64)
-            .filter(|&a| cardinality(6, a).unwrap() <= MAX_GENOTYPES)
-            .last()
+            .rfind(|&a| cardinality(6, a).unwrap() <= MAX_GENOTYPES)
             .unwrap();
         let v = vec![7; cardinality(6, a).unwrap()];
         assert_eq!(project(6, Some(&v), a, &[0]).unwrap(), Some(vec![7]));
