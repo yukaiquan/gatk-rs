@@ -59,6 +59,44 @@ pub fn project(
     };
     poly_number_g::project(ploidy, values, source.len(), &map)
 }
+/// Experimental arithmetic for exactly one remapped shape:
+/// [REF, *, *, NON_REF] -> [REF, ordinary ALT, *, NON_REF].
+///
+/// The two stars correspond to distinct source alleles that were already
+/// classified as spanning deletions. This routine does not classify alleles,
+/// read records, or admit this shape through any command-line workflow.
+/// Consumers must use one returned map for PL and AD, not independently
+/// select the star with the largest depth.
+pub fn duplicate_spanning_deletion_map(
+    ploidy: usize,
+    pl: Option<&[u32]>,
+) -> Result<[usize; 4], &'static str> {
+    const NON_REF: usize = 3;
+    const JAVA_MAX_PL: u32 = i32::MAX as u32;
+    let count = poly_number_g::cardinality(ploidy, 4)?;
+    let Some(pl) = pl else {
+        return Ok([0, NON_REF, 1, NON_REF]);
+    };
+    if pl.len() != count {
+        return Err("PL cardinality mismatch");
+    }
+    if pl.iter().any(|&value| value > JAVA_MAX_PL) {
+        return Err("PL exceeds signed Java integer range");
+    }
+    let mut copies = [0; 6];
+    let mut best = JAVA_MAX_PL;
+    let mut selected = NON_REF;
+    for candidate in [1, 2] {
+        copies[..ploidy].fill(candidate);
+        let score = pl[poly_number_g::index(&copies[..ploidy], 4)?];
+        if score < best {
+            best = score;
+            selected = candidate;
+        }
+    }
+    Ok([0, NON_REF, selected, NON_REF])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -92,6 +130,41 @@ mod tests {
             );
         }
         assert!(project(3, None, &source, &expanded, true).is_err());
+    }
+    #[test]
+    fn spanning_deletion_mapping_matches_broad_probe() {
+        let ad = [30, 20, 2, 0];
+        for (ploidy, count, first, second) in [(2, 10, 2, 5), (4, 35, 4, 14), (6, 84, 6, 27)] {
+            let max = i32::MAX as u32;
+            for (profile, first_pl, second_pl, selected) in [
+                ("second_wins", 40, 0, 2),
+                ("first_wins", 0, 40, 1),
+                ("tie", 0, 0, 1),
+                ("ad_only", 0, 0, 1),
+                ("max_sentinel", max, max, 3),
+            ] {
+                let mut pl = vec![70; count];
+                pl[first] = first_pl;
+                pl[second] = second_pl;
+                let pl = (profile != "ad_only").then_some(pl.as_slice());
+                let map = duplicate_spanning_deletion_map(ploidy, pl).unwrap();
+                assert_eq!(map, [0, 3, selected, 3]);
+                let projected_ad = map.map(|i| ad[i]);
+                assert_eq!(projected_ad, [30, 0, ad[selected], 0]);
+                let projected = poly_number_g::project(ploidy, pl, 4, &map).unwrap();
+                if let Some(projected) = projected {
+                    let source_star = poly_number_g::index(&vec![selected; ploidy], 4).unwrap();
+                    assert_eq!(projected[second], pl.unwrap()[source_star]);
+                }
+                println!("broad-span {ploidy} {profile} {map:?} {projected_ad:?}");
+            }
+        }
+    }
+    #[test]
+    fn spanning_deletion_mapping_rejects_unverified_inputs() {
+        assert!(duplicate_spanning_deletion_map(3, None).is_err());
+        assert!(duplicate_spanning_deletion_map(6, Some(&[0; 83])).is_err());
+        assert!(duplicate_spanning_deletion_map(2, Some(&[u32::MAX; 10])).is_err());
     }
     #[test]
     fn strict_labels() {
