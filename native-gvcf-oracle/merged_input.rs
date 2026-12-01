@@ -648,13 +648,7 @@ pub fn genotype_session(
             length,
             text,
             producer,
-            |pos| {
-                let base = view.fetch(0, pos, pos)?[0];
-                if !b"ACGT".contains(&base) {
-                    return Err("non-ACGT queried REF unsupported".into());
-                }
-                Ok(base)
-            },
+            |pos| Ok(view.fetch_acgt_window(0, pos, pos)?[0]),
             indexed_region_contract,
             2,
             Shape::Snp,

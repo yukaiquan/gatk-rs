@@ -56,6 +56,20 @@ impl View<'_> {
             .fetch(index, start, end)
             .map_err(|e| e.message.into())
     }
+    /// Fetch an inclusive, one-based window at absolute contig coordinates.
+    /// Ambiguous bases outside that window are permitted. The reference layout
+    /// and dictionary are still audited when opening the session.
+    pub fn fetch_acgt_window(&mut self, index: usize, start: u64, end: u64) -> Result<Vec<u8>> {
+        const MAX_BASES: u64 = 4096;
+        if start == 0 || end < start || end - start >= MAX_BASES {
+            return Err("ACGT reference window must contain 1..=4096 bases".into());
+        }
+        let bases = self.fetch(index, start, end)?;
+        if !bases.iter().all(|base| b"ACGT".contains(base)) {
+            return Err("non-ACGT queried REF unsupported".into());
+        }
+        Ok(bases)
+    }
 }
 /// Actual full-layout audit starts on this thread, including failed audits.
 /// Diagnostic only: unrelated sessions on the same thread also contribute.
@@ -153,6 +167,9 @@ mod tests {
     }
     impl Fixture {
         fn new() -> Self {
+            Self::with_ambiguous_base(false)
+        }
+        fn with_ambiguous_base(ambiguous: bool) -> Self {
             let dir = std::env::temp_dir().join(format!(
                 "gatkrs-session-{}-{}",
                 std::process::id(),
@@ -166,7 +183,10 @@ mod tests {
             for (name, n, base) in [("first", 20000, b'A'), ("second", 18000, b'C')] {
                 file.extend(format!(">{name}\n").bytes());
                 let offset = file.len();
-                let bases = vec![base; n];
+                let mut bases = vec![base; n];
+                if ambiguous && name == "first" {
+                    bases[60] = b'N';
+                }
                 for line in bases.chunks(60) {
                     file.extend(line);
                     file.extend(b"\r\n");
@@ -255,6 +275,32 @@ mod tests {
         assert!(s.request(|r| r.fetch(0, 0, 1)).is_err());
         assert!(s.request(|r| r.fetch(0, 20000, 20000)).is_ok());
         assert_eq!(super::super::AUDIT_RUNS.with(|x| x.get()) - before, 1);
+    }
+    #[test]
+    fn scoped_acgt_checks_only_the_requested_absolute_window() {
+        let f = Fixture::with_ambiguous_base(true);
+        let mut s = Session::open(&f.path).unwrap();
+        s.request(|view| {
+            assert!(!view.all_acgt());
+            assert_eq!(view.fetch_acgt_window(0, 59, 60)?, b"AA");
+            assert_eq!(view.fetch_acgt_window(0, 62, 63)?, b"AA");
+            assert_eq!(view.fetch_acgt_window(1, 59, 63)?, b"CCCCC");
+            assert_eq!(view.fetch_acgt_window(1, 13905, 18000)?.len(), 4096);
+            for (index, start, end) in [
+                (0, 60, 62),
+                (0, 0, 1),
+                (0, 90, 89),
+                (1, 13904, 18000),
+                (1, 18000, 18001),
+                (2, 1, 1),
+                (0, u64::MAX, u64::MAX),
+            ] {
+                assert!(view.fetch_acgt_window(index, start, end).is_err());
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(s.completed_requests(), 1);
     }
     #[test]
     fn modifications_replacements_and_missing_sidecars_invalidate() {
