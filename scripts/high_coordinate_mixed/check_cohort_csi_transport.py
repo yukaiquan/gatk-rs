@@ -3,6 +3,7 @@ import argparse,gzip,hashlib,json,os,shutil,subprocess,time
 from pathlib import Path
 import pysam
 p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('--native-callers',action='store_true',help='cold-run each engine Caller from original BAM directly to its native indexed output; no pack/index preparation')
 p.add_argument('--plain-results',type=Path,required=True)
 p.add_argument('--binary',type=Path,required=True)
 p.add_argument('--output',type=Path,required=True)
@@ -10,7 +11,8 @@ a=p.parse_args();base=json.loads(a.plain_results.read_text());binary=a.binary.re
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 assert base['acceptance_complete'] and base['both_sites_multiple'] and base['sample_count'] in (6,12)
 assert sha(binary)==base['binary']
-r={'complete':False,'plain_results_sha256':sha(a.plain_results),'binary':sha(binary),'commands':{},'checks':{},'negative':{},'queries':0,'inputs':{}}
+if a.native_callers:assert not base.get('fast_callers'),'native acceptance requires cold plain baseline'
+r={'complete':False,'native_callers':a.native_callers,'plain_results_sha256':sha(a.plain_results),'binary':sha(binary),'commands':{},'checks':{},'negative':{},'queries':0,'inputs':{}}
 def save():r['seconds']=time.monotonic()-start;(out/'results.json').write_text(json.dumps(r,indent=2)+'\n')
 def run(label,cmd,success=True):
  q=subprocess.run(cmd,text=True,capture_output=True,env=os.environ|({'PATH':''} if cmd[0]==str(binary) else {}));r['commands'][label]={'argv':cmd,'code':q.returncode};(out/(label+'.log')).write_text(q.stdout+q.stderr);save()
@@ -52,7 +54,25 @@ for oi,tag in enumerate(orders):
   ref=original[original.index('-R')+1];inputs=[]
   for i,arg in enumerate(original):
    if arg=='-V':
-    source=Path(original[i+1]);dest=out/f'{oi}-{engine}-{len(inputs)}.g.vcf.gz';pack(source,dest,engine,prefix);queries(dest,engine);inputs.append(dest)
+    source=Path(original[i+1]);dest=out/f'{oi}-{engine}-{len(inputs)}.g.vcf.gz'
+    if a.native_callers:
+     candidates=[v for k,v in base['commands'].items() if k.endswith('-'+engine+'-Caller') and v[v.index('-O')+1]==str(source)]
+     assert len(candidates)==1,'native cold run requires permutation-specific Caller commands (not fast-callers)'
+     caller=candidates[0].copy();caller[:caller.index('HaplotypeCaller')]=prefix
+     bam=Path(caller[caller.index('-I')+1]);reference=Path(caller[caller.index('-R')+1])
+     assert sha(bam)==base['inputs'][bam.name] and sha(reference)==base['inputs']['reference']
+     r['inputs'][str(bam)]=sha(bam);r['inputs'][str(reference)]=sha(reference)
+     if engine=='Broad':assert sha(prefix[prefix.index('-jar')+1])==base['inputs']['jar']
+     j=caller.index('--create-output-variant-index');del caller[j:j+2]
+     if engine=='Rust':
+      bundle=out/f'{oi}-{engine}-{len(inputs)}-caller';dest=bundle/'sample.g.vcf.gz';caller[caller.index('-O')+1]=str(bundle);caller+=['--rust-output-bundle','CSI']
+     else:caller[caller.index('-O')+1]=str(dest)
+     run(f'{oi}-{engine}-{len(inputs)}-Caller',caller)
+     assert scientific(text(dest))==scientific(text(source))
+     if engine=='Rust':assert text(dest)==text(source)
+     r['inputs'][str(dest)]=sha(dest);r['inputs'][str(dest)+('.csi' if engine=='Rust' else '.tbi')]=sha(str(dest)+('.csi' if engine=='Rust' else '.tbi'))
+    else:pack(source,dest,engine,prefix)
+    queries(dest,engine);inputs.append(dest)
   target=out/f'{oi}-{engine}-merge';merged=target/'merged.g.vcf.gz' if engine=='Rust' else Path(str(target)+'.g.vcf.gz')
   cmd=prefix+['CombineGVCFs','-R',ref]+sum([['-V',str(x)] for x in inputs],[])+['-O',str(target if engine=='Rust' else merged)]
   if engine=='Rust':cmd+=['--rust-experimental','true','--rust-input-mode','rust-pair','--rust-cohort-size',str(base['sample_count']),'--rust-index-format','CSI','--rust-check-csi-association','true','--rust-output-bundle','CSI']
@@ -72,6 +92,21 @@ for oi,tag in enumerate(orders):
   queries(final,engine);outputs[engine]=(scientific(text(merged)),scientific(text(final)))
   if engine=='Rust' and oi==0:first_commands=(cmd,geno,inputs,merged)
  assert outputs['Rust']==outputs['Broad'];r['checks'][tag]={'merged_rows':len(outputs['Rust'][0][1]),'final_rows':len(outputs['Rust'][1][1]),'all_fields_and_sample_headers_equal':True,'rust_decompressed_whole_files_equal_plain':True};save()
+
+if a.native_callers:
+ caller=r['commands']['0-Rust-0-Caller']['argv']
+ for kind in ('missing-experimental','broken-BAM','existing-sidecar'):
+  cmd=caller.copy();target=out/('Caller-'+kind);cmd[cmd.index('-O')+1]=str(target)
+  if kind=='missing-experimental':i=cmd.index('--rust-experimental');del cmd[i:i+2]
+  elif kind=='existing-sidecar':Path(str(target)+'.csi').write_text('preserve')
+  else:
+   bam=Path(cmd[cmd.index('-I')+1]);bad=out/'broken.bam';bad.write_bytes(bam.read_bytes()[:-8]);cmd[cmd.index('-I')+1]=str(bad)
+  run('Caller-'+kind,cmd,False)
+  if kind=='existing-sidecar':assert Path(str(target)+'.csi').read_text()=='preserve'
+ race=out/'Caller-race';cmd=caller.copy();cmd[cmd.index('-O')+1]=str(race)
+ jobs=[subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=os.environ|{'PATH':''}) for _ in range(2)]
+ codes=[(j.communicate(),j.returncode)[1] for j in jobs];assert codes.count(0)==1 and all(code>=0 for code in codes),codes
+ queries(race/'sample.g.vcf.gz','Rust');before={p.name:sha(p) for p in race.iterdir()};q=subprocess.run(cmd,capture_output=True,env=os.environ|{'PATH':''});assert q.returncode and before=={p.name:sha(p) for p in race.iterdir()};r['checks']['Caller-race-no-clobber']=True
 
 combine,genotype,inputs,merged=first_commands
 for stage,original,source in [('Combine',combine,inputs[-1]),('Genotype',genotype,merged)]:

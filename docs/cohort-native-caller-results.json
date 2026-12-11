@@ -1,0 +1,88 @@
+{
+  "scope": "native Caller publication only for existing checked remote-reference SNP source; no scientific/default changes",
+  "initial_probe": "variant role rejected by bundle source guard; reference-only role already succeeded",
+  "binary_sha256": "9b7268391deb99d77d0b0e58193051bca4145718c6cfce11cb9d6817bfc8f3f0",
+  "tests": {
+    "passed": 459,
+    "failed": 0,
+    "ignored": 10,
+    "strict_all_target_clippy": true,
+    "fast_controls": true
+  },
+  "cohorts": {
+    "6": {
+      "plain_cold_seconds": 28.493237315999977,
+      "native_chain_seconds": 25.992684686999837,
+      "positive_caller_starts": {
+        "Rust": 12,
+        "Broad": 12
+      },
+      "positive_external_pack_or_index": false,
+      "plain_negative_count": 13,
+      "native_negative_count": 27,
+      "htslib_queries": 1071,
+      "checks": {
+        "A-B-C-synthetic03-synthetic04-synthetic05": {
+          "merged_rows": 33,
+          "final_rows": 2,
+          "all_fields_and_sample_headers_equal": true,
+          "rust_decompressed_whole_files_equal_plain": true
+        },
+        "synthetic05-synthetic03-B-A-C-synthetic04": {
+          "merged_rows": 33,
+          "final_rows": 2,
+          "all_fields_and_sample_headers_equal": true,
+          "rust_decompressed_whole_files_equal_plain": true
+        },
+        "Caller-race-no-clobber": true,
+        "Combine-race-no-clobber": true,
+        "Genotype-race-no-clobber": true
+      },
+      "locked_raw_inputs_verified": true,
+      "retained_artifact_hashes_unchanged": true,
+      "no_staging_residue": true,
+      "evidence": "../evidence/cohort-native-cold-6-chain",
+      "results_sha256": "838fade347deb7e45e47ccede785646f6fbcbda146f5c674a265b959d66bc959"
+    },
+    "12": {
+      "plain_cold_seconds": 44.18170143799989,
+      "native_chain_seconds": 57.74774144899993,
+      "positive_caller_starts": {
+        "Rust": 24,
+        "Broad": 24
+      },
+      "positive_external_pack_or_index": false,
+      "plain_negative_count": 18,
+      "native_negative_count": 27,
+      "htslib_queries": 1711,
+      "checks": {
+        "A-B-C-synthetic03-synthetic04-synthetic05-synthetic06-synthetic07-synthetic08-synthetic09-synthetic10-synthetic11": {
+          "merged_rows": 33,
+          "final_rows": 2,
+          "all_fields_and_sample_headers_equal": true,
+          "rust_decompressed_whole_files_equal_plain": true
+        },
+        "synthetic11-synthetic09-synthetic07-synthetic05-synthetic03-B-A-C-synthetic04-synthetic06-synthetic08-synthetic10": {
+          "merged_rows": 33,
+          "final_rows": 2,
+          "all_fields_and_sample_headers_equal": true,
+          "rust_decompressed_whole_files_equal_plain": true
+        },
+        "Caller-race-no-clobber": true,
+        "Combine-race-no-clobber": true,
+        "Genotype-race-no-clobber": true
+      },
+      "locked_raw_inputs_verified": true,
+      "retained_artifact_hashes_unchanged": true,
+      "no_staging_residue": true,
+      "evidence": "../evidence/cohort-native-cold-12-chain",
+      "results_sha256": "8eebec07a6dc9a71596d3b6ab0e374f36baf66d42de7815cfc2a089302c703fa"
+    }
+  },
+  "old_separated_native": {
+    "complete": true,
+    "negative_count": 15,
+    "queries_per_engine": 54,
+    "evidence": "../evidence/cohort-native-old-separated"
+  }
+}

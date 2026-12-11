@@ -1,5 +1,9 @@
 # Associated CSI transport for the checked remote multi-contributor cohort
 
+The subsequent [native Caller chain](COHORT-NATIVE-CALLER-CHAIN.md) removes the
+fixture compression step for the same checked roles using `--native-callers`.
+The preparation description below records this original transport milestone.
+
 This change wires existing transport into the already validated explicit
 six/twelve-sample diploid, two-distant-biallelic-SNP, same-ALT contributor profile.
 It changes neither Caller nor merger/genotyper arithmetic, variant admission,
