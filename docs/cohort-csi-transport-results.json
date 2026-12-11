@@ -1,0 +1,133 @@
+{
+  "scope": "explicit associated BGZF/CSI transport only; six/twelve diploid remote same-ALT multi-contributor two-SNP profile",
+  "initial_blocker": "associated Combine input requires explicit rust-pair CSI, two BGZF inputs and plain or bundle output",
+  "binary_sha256": "25957bc032189925988a7f1fe43719c34c36a795106e14f2f5a006417bcd5249",
+  "tests": {
+    "passed": 459,
+    "failed": 0,
+    "ignored": 10,
+    "strict_all_target_clippy": true,
+    "fast_controls": true
+  },
+  "cohorts": {
+    "6": {
+      "plain_cold_seconds": 26.30932798699996,
+      "transport_seconds": 21.97485847100006,
+      "plain_negative_count": 13,
+      "transport_negative_count": 24,
+      "transport_negative_names": [
+        "Combine-bad-index",
+        "Combine-crc",
+        "Combine-eof",
+        "Combine-existing-sidecar",
+        "Combine-late-END",
+        "Combine-missing-association",
+        "Combine-missing-experimental",
+        "Combine-missing-index",
+        "Combine-parent-file",
+        "Combine-truncated-PL",
+        "Combine-wrong-contig-index",
+        "Combine-wrong-source",
+        "Genotype-bad-index",
+        "Genotype-crc",
+        "Genotype-eof",
+        "Genotype-existing-sidecar",
+        "Genotype-late-END",
+        "Genotype-missing-association",
+        "Genotype-missing-experimental",
+        "Genotype-missing-index",
+        "Genotype-parent-file",
+        "Genotype-truncated-PL",
+        "Genotype-wrong-contig-index",
+        "Genotype-wrong-source"
+      ],
+      "htslib_queries": 1030,
+      "checks": {
+        "A-B-C-synthetic03-synthetic04-synthetic05": {
+          "merged_rows": 33,
+          "final_rows": 2,
+          "all_fields_and_sample_headers_equal": true,
+          "rust_decompressed_whole_files_equal_plain": true
+        },
+        "synthetic05-synthetic03-B-A-C-synthetic04": {
+          "merged_rows": 33,
+          "final_rows": 2,
+          "all_fields_and_sample_headers_equal": true,
+          "rust_decompressed_whole_files_equal_plain": true
+        },
+        "Combine-race-no-clobber": true,
+        "Genotype-race-no-clobber": true
+      },
+      "plain_evidence": "../evidence/cohort-csi-cold-6",
+      "transport_evidence": "../evidence/cohort-csi-cold-6-transport",
+      "no_stages_remaining": true,
+      "input_hashes_unchanged": true,
+      "report_sha256": "cb726630510c45adaa3f25ccf49b0dfe272a47853d2cf92883ab1b672f46fb69"
+    },
+    "12": {
+      "plain_cold_seconds": 42.39759710199996,
+      "transport_seconds": 35.164068845999964,
+      "plain_negative_count": 18,
+      "transport_negative_count": 24,
+      "transport_negative_names": [
+        "Combine-bad-index",
+        "Combine-crc",
+        "Combine-eof",
+        "Combine-existing-sidecar",
+        "Combine-late-END",
+        "Combine-missing-association",
+        "Combine-missing-experimental",
+        "Combine-missing-index",
+        "Combine-parent-file",
+        "Combine-truncated-PL",
+        "Combine-wrong-contig-index",
+        "Combine-wrong-source",
+        "Genotype-bad-index",
+        "Genotype-crc",
+        "Genotype-eof",
+        "Genotype-existing-sidecar",
+        "Genotype-late-END",
+        "Genotype-missing-association",
+        "Genotype-missing-experimental",
+        "Genotype-missing-index",
+        "Genotype-parent-file",
+        "Genotype-truncated-PL",
+        "Genotype-wrong-contig-index",
+        "Genotype-wrong-source"
+      ],
+      "htslib_queries": 1670,
+      "checks": {
+        "A-B-C-synthetic03-synthetic04-synthetic05-synthetic06-synthetic07-synthetic08-synthetic09-synthetic10-synthetic11": {
+          "merged_rows": 33,
+          "final_rows": 2,
+          "all_fields_and_sample_headers_equal": true,
+          "rust_decompressed_whole_files_equal_plain": true
+        },
+        "synthetic11-synthetic09-synthetic07-synthetic05-synthetic03-B-A-C-synthetic04-synthetic06-synthetic08-synthetic10": {
+          "merged_rows": 33,
+          "final_rows": 2,
+          "all_fields_and_sample_headers_equal": true,
+          "rust_decompressed_whole_files_equal_plain": true
+        },
+        "Combine-race-no-clobber": true,
+        "Genotype-race-no-clobber": true
+      },
+      "plain_evidence": "../evidence/cohort-csi-cold-12",
+      "transport_evidence": "../evidence/cohort-csi-cold-12-transport",
+      "no_stages_remaining": true,
+      "input_hashes_unchanged": true,
+      "report_sha256": "0eef713a3d6d7dd4cd9ca09a62054574353aa178a1c18b20159fc273b34e7750"
+    }
+  },
+  "old_separated_native": {
+    "complete": true,
+    "negative_count": 15,
+    "seconds": 10.294242794999946,
+    "queries_per_engine": 54,
+    "evidence": "../evidence/cohort-csi-old-native"
+  },
+  "compressed_to_plain": {
+    "exact_comparisons": 8,
+    "evidence": "../evidence/cohort-csi-initial/plain-readback.json"
+  }
+}

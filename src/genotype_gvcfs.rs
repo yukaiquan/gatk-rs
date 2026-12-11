@@ -12,7 +12,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "Explicit remote-reference plain Genotype accepts a bounded 3–12 diploid sample list, with per-site coverage validation, retained flat AF likelihoods and no-calls excluded from AN. Existing sample-count flag must match the file. Exactly two separated SNPs with distinct single contributors. The separately validated remote-multicontributor source accepts only six/twelve samples with same-ALT contributors, plain only; see docs/MULTI-CONTRIBUTOR-GENOTYPE.md. No other mode expansion. See docs/BOUNDED-REMOTE-GENOTYPE.md.\nPreviously verified cohort layouts (not the new general coverage rule): Explicit --rust-cohort-size 8 --rust-input-mode rust-pair supports the validated eight-diploid remote-reference two-SNP plain merge with two distinct canonical uncovered reference tracks per site. Independent per-site AF retains all likelihoods; no-calls are excluded from AN. See docs/EIGHT-REMOTE-REFERENCE-GENOTYPE.md.\nExplicit --rust-cohort-size 5 --rust-input-mode rust-pair also supports the validated remote-reference two-SNP plain cohort: two distinct single-SNP contributors, both covering the other site, and three reference-only tracks; exactly one different reference track is uncovered at each SNP. No compressed or general multi-site cohort support. See docs/FIVE-REMOTE-REFERENCE.md.\nExplicit --rust-three-sample true --rust-input-mode rust-pair also accepts the checked remote-reference merged source: two separated SNPs on different diploid contributors plus one reference-only sample, uncovered at exactly one SNP. Plain only; see docs/GENOTYPE-REMOTE-REFERENCE.md.\nExplicit --rust-cohort-size 5 with --rust-input-mode rust-pair: one checked overlapping SNP contributor, covered reference samples and one or two canonical uncovered tracks, plain only. Original-input five-sample mode also accepts this bounded shape. See docs/FIVE-UNCOVERED-JOINT.md.\nExplicit --rust-three-sample true with --rust-input-mode rust-pair accepts one checked overlapping SNP producer plus covered and canonical uncovered reference tracks, plain only. Original three-sample input also accepts this uncovered shape. See docs/THREE-UNCOVERED-JOINT.md.\nThe explicit plain rust-pair profile also accepts the independently validated nonoverlapping paired single-SNP merge plus covered reference; see docs/GENOTYPE-PAIRED-SNP.md. The separate validated overlapping paired single-SNP merge plus covered reference is also plain-only under rust-pair; see docs/GENOTYPE-OVERLAPPING-SNP.md. No paired compression or general overlap support.\nEXPERIMENTAL, not general GATK GenotypeGVCFs.\nExplicit --rust-check-csi-association true: requires --rust-index-format CSI and either --rust-indexed-reference true for the validated region profile, or --rust-input-mode rust-pair for the separately validated separated two-SNP profile (plain final output by default; optional CSI bundle for separated input). Checks contig/bin/chunk geometry; same-layout substitutions may pass, not file identity. Default unchanged. See docs/GENOTYPE-CSI-ASSOCIATION.md.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema; the shared cis/trans two-SNP plus covered reference profile is plain-only with validated phase metadata (see docs/GENOTYPE-SHARED-SNP.md). A distinct separated two-SNP merge source, plain or explicit CSI with mandatory association checking, is accepted in rust-pair mode after complete unphased, same-contributor and covered-reference validation; see docs/GENOTYPE-SEPARATED-SNP.md and docs/SEPARATED-COMPRESSED-INPUT.md. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle also supports the separately validated separated two-SNP rust-pair source using the existing final.vcf.gz plus CSI layout; see docs/GENOTYPE-SEPARATED-BUNDLE.md. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "Explicit six/twelve remote-multicontributor transport: --rust-input-mode rust-pair --rust-index-format CSI --rust-check-csi-association true accepts complete BGZF gVCF inputs after full decode and CSI layout validation. Output remains plain unless --rust-output-bundle CSI selects a new atomic directory. This does not enable indexed interval execution, TBI inputs for this profile, or content identity; same-layout CSI substitutions may pass. Plain-to-bundle remains closed. See docs/COHORT-CSI-TRANSPORT.md.\nExplicit remote-reference plain Genotype accepts a bounded 3–12 diploid sample list, with per-site coverage validation, retained flat AF likelihoods and no-calls excluded from AN. Existing sample-count flag must match the file. Exactly two separated SNPs with distinct single contributors. The separately validated remote-multicontributor source accepts only six/twelve samples with same-ALT contributors, plain or the explicit associated CSI transport above; see docs/MULTI-CONTRIBUTOR-GENOTYPE.md. No other mode expansion. See docs/BOUNDED-REMOTE-GENOTYPE.md.\nPreviously verified cohort layouts (not the new general coverage rule): Explicit --rust-cohort-size 8 --rust-input-mode rust-pair supports the validated eight-diploid remote-reference two-SNP plain merge with two distinct canonical uncovered reference tracks per site. Independent per-site AF retains all likelihoods; no-calls are excluded from AN. See docs/EIGHT-REMOTE-REFERENCE-GENOTYPE.md.\nExplicit --rust-cohort-size 5 --rust-input-mode rust-pair also supports the validated remote-reference two-SNP plain cohort: two distinct single-SNP contributors, both covering the other site, and three reference-only tracks; exactly one different reference track is uncovered at each SNP. No compressed or general multi-site cohort support. See docs/FIVE-REMOTE-REFERENCE.md.\nExplicit --rust-three-sample true --rust-input-mode rust-pair also accepts the checked remote-reference merged source: two separated SNPs on different diploid contributors plus one reference-only sample, uncovered at exactly one SNP. Plain only; see docs/GENOTYPE-REMOTE-REFERENCE.md.\nExplicit --rust-cohort-size 5 with --rust-input-mode rust-pair: one checked overlapping SNP contributor, covered reference samples and one or two canonical uncovered tracks, plain only. Original-input five-sample mode also accepts this bounded shape. See docs/FIVE-UNCOVERED-JOINT.md.\nExplicit --rust-three-sample true with --rust-input-mode rust-pair accepts one checked overlapping SNP producer plus covered and canonical uncovered reference tracks, plain only. Original three-sample input also accepts this uncovered shape. See docs/THREE-UNCOVERED-JOINT.md.\nThe explicit plain rust-pair profile also accepts the independently validated nonoverlapping paired single-SNP merge plus covered reference; see docs/GENOTYPE-PAIRED-SNP.md. The separate validated overlapping paired single-SNP merge plus covered reference is also plain-only under rust-pair; see docs/GENOTYPE-OVERLAPPING-SNP.md. No paired compression or general overlap support.\nEXPERIMENTAL, not general GATK GenotypeGVCFs.\nExplicit --rust-check-csi-association true: requires --rust-index-format CSI and either --rust-indexed-reference true for the validated region profile, or --rust-input-mode rust-pair for the separately validated separated two-SNP profile (plain final output by default; optional CSI bundle for separated input). Checks contig/bin/chunk geometry; same-layout substitutions may pass, not file identity. Default unchanged. See docs/GENOTYPE-CSI-ASSOCIATION.md.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema; the shared cis/trans two-SNP plus covered reference profile is plain-only with validated phase metadata (see docs/GENOTYPE-SHARED-SNP.md). A distinct separated two-SNP merge source, plain or explicit CSI with mandatory association checking, is accepted in rust-pair mode after complete unphased, same-contributor and covered-reference validation; see docs/GENOTYPE-SEPARATED-SNP.md and docs/SEPARATED-COMPRESSED-INPUT.md. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle also supports the separately validated separated two-SNP rust-pair source using the existing final.vcf.gz plus CSI layout; see docs/GENOTYPE-SEPARATED-BUNDLE.md. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -148,7 +148,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         && (!csi
             || indexed_reference == rust_pair
             || three
-            || cohort_size.is_some()
+            || (cohort_size.is_some() && !matches!(cohort_size, Some(6 | 12)))
             || insertion
             || deletion
             || distinct
@@ -220,11 +220,13 @@ fn execute(
     };
     if association
         && rust_pair
-        && !merged
-            .lines()
-            .any(|l| l == "##source=gatk-rust-native-combine-separated-dev")
+        && !merged.lines().any(|l| {
+            l == "##source=gatk-rust-native-combine-separated-dev"
+                || (matches!(cohort_size, Some(6 | 12))
+                    && l == "##source=gatk-rust-native-combine-remote-multicontributor-dev-v1")
+        })
     {
-        return Err("associated Rust-pair input requires separated merge source".into());
+        return Err("associated Rust-pair input requires separated or six/twelve remote-multicontributor merge source".into());
     }
     if association && !rust_pair {
         if !merged
@@ -275,6 +277,8 @@ fn execute(
     if remote_multi && !matches!(cohort_size, Some(6 | 12)) {
         return Err("multi-contributor genotype requires six/twelve samples".into());
     }
+    let remote_transport =
+        remote_multi && matches!(cohort_size, Some(6 | 12)) && association && csi;
     let remote = remote_multi
         || merged
             .lines()
@@ -290,14 +294,12 @@ fn execute(
             || rust != 0
             || shared
             || separated
-            || csi
-            || association
+            || ((csi || association || output_bundle || variant.ends_with(".gz"))
+                && !remote_transport)
             || indexed_reference
-            || output_bundle
             || insertion
             || deletion
             || distinct
-            || variant.ends_with(".gz")
             || output.ends_with(".gz"))
     {
         return Err("bounded remote-reference genotype requires its explicit plain profile".into());
@@ -330,7 +332,7 @@ fn execute(
             "paired single-SNP genotype requires its explicit plain Rust-pair profile".into(),
         );
     }
-    if output_bundle && rust_pair && !separated {
+    if output_bundle && rust_pair && !separated && !remote_transport {
         return Err("Rust-pair bundle requires separated two-SNP merged source".into());
     }
     let separated_compressed = separated && association && csi && rust_pair && !indexed_reference;
@@ -460,6 +462,7 @@ fn execute(
     };
     if (three || cohort_size.is_some_and(|n| (4..=12).contains(&n)))
         && checked.zero_depth
+        && !remote_transport
         && (output_bundle || csi || variant.ends_with(".gz") || output.ends_with(".gz"))
     {
         return Err("three-sample uncovered profile is plain output only".into());
