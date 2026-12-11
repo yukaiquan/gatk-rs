@@ -1,0 +1,18 @@
+{
+  "docs/both-sites-six-results.json": {
+    "sha256": "a267b891429f323d1bf4bb59b09ec125390428f9aee4197ad5b9ae4cd889f2ac",
+    "raw_sha256": "f6b2f728732a8ec770c7eca87374c893ce03dbee572e67dc3b522d552e97508b"
+  },
+  "docs/both-sites-six-support.json": {
+    "sha256": "5bfab45195661b10012853f9ec8e5023dd79e140e847ac335954e8ac47b3b3e7",
+    "raw_sha256": "5bfab45195661b10012853f9ec8e5023dd79e140e847ac335954e8ac47b3b3e7"
+  },
+  "docs/both-sites-twelve-results.json": {
+    "sha256": "a8b6cce9d4cfffa9395baac87cc041353047b586d8ff1c65140b2b8613f4312e",
+    "raw_sha256": "4146e78aca8524b701b20f0c41afcbb7461eb74448a961288a8b63e5f6c496f8"
+  },
+  "docs/both-sites-twelve-support.json": {
+    "sha256": "d0b560fff04044bda4384258e099beb8d49ff9bbb3874259857e0b621f2b86bd",
+    "raw_sha256": "d0b560fff04044bda4384258e099beb8d49ff9bbb3874259857e0b621f2b86bd"
+  }
+}

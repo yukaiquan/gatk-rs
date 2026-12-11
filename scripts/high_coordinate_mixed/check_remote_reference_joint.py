@@ -8,7 +8,9 @@ sizes=p.add_mutually_exclusive_group();sizes.add_argument("--five-sample",action
 p.add_argument("--weak-high-quality",action="store_true",help="diagnostic Q40 imbalanced ALT support, six/twelve samples")
 p.add_argument("--weak-single-contributor",action="store_true",help="Q40 12 REF/2 ALT at left SNP only; original strong right SNP")
 p.add_argument("--multi-contributor-joint",action="store_true",help="validated six/twelve Q40 same-ALT full-chain experiment")
+p.add_argument("--both-sites-multiple",action="store_true",help="disjoint same-ALT contributor sets at both distant SNPs")
 a=p.parse_args()
+if a.both_sites_multiple and (not a.multi_contributor_joint or a.sample_count not in (6,12)):p.error("both-sites-multiple requires six/twelve multi-contributor-joint mode")
 if a.multi_contributor_joint and (not a.weak_high_quality or a.combine_only or a.record_blocker):p.error("multi joint requires weak-high-quality full-chain mode")
 if a.weak_single_contributor and (a.weak_evidence or a.weak_high_quality or a.sample_count not in (6,12) or a.combine_only):p.error("single weak contributor requires six/twelve samples without other weak modes")
 if a.weak_high_quality and (a.weak_evidence or a.sample_count not in (6,12) or not (a.record_blocker or a.combine_only or a.multi_contributor_joint)):p.error("high-quality weak mode requires six/twelve diagnostic or combine-only samples")
@@ -27,22 +29,28 @@ if a.five_sample or a.eight_sample or a.sample_count:
   if a.weak_high_quality:added=[(n,'both' if i<2 else c) for i,(n,c) in enumerate(added)]
   for name,coverage in added:
    weak_quality=({'synthetic03':20,'synthetic04':25}.get(name) if a.weak_evidence else None);local_count=0;alt_count=0;weak_limit=({'synthetic03':14,'synthetic04':18}.get(name) if a.weak_high_quality else None)
+   reads=original_reads
+   right_event=a.both_sites_multiple and name=='synthetic04'
+   if right_event:
+    with pysam.AlignmentFile(str(case/'B.bam')) as right_src:reads=list(right_src)
+    weak_limit=14
    header['RG']=[{'ID':name,'SM':name,'PL':'ILLUMINA'}];path=out/(name+'.bam')
    with pysam.AlignmentFile(str(path),'wb',header=header) as dst:
-    for old in original_reads:
+    for old in reads:
      # Existing locked clusters are disjoint; select the right cluster by their midpoint.
      sites=lock['sites'];midpoint=sum(sites)//2
      local=old.reference_end<midpoint
+     event_local=(not local) if right_event else local
      if weak_quality is not None and local:
       local_count+=1
       if local_count>6:continue
-     if weak_limit is not None and local:
+     if weak_limit is not None and event_local:
       local_count+=1
       if local_count>weak_limit:continue
      if coverage=='right' and old.reference_end<midpoint:continue
      if coverage=='left' and old.reference_start>midpoint:continue
      x=pysam.AlignedSegment(dst.header);x.query_name=name+'_'+old.query_name;x.flag=old.flag;x.reference_id=old.reference_id;x.reference_start=old.reference_start;x.mapping_quality=old.mapping_quality;x.cigartuples=old.cigartuples;x.query_sequence=(old.query_sequence if weak_quality is not None and local else fa.fetch(fa.references[x.reference_id],x.reference_start,x.reference_start+old.query_length));x.query_qualities=([weak_quality]*old.query_length if weak_quality is not None and local else old.query_qualities);x.set_tag('RG',name)
-     if weak_limit is not None and local:
+     if weak_limit is not None and event_local:
       if old.query_sequence!=x.query_sequence and alt_count<2:x.query_sequence=old.query_sequence;alt_count+=1
       x.query_qualities=old.query_qualities
      dst.write(x)
@@ -73,7 +81,7 @@ if a.sample_count:
     reference_only[name]=all(x.query_sequence==fa.fetch(src.get_reference_name(x.reference_id),x.reference_start,x.reference_end) for x in observed)
 first='-'.join(orders[0])
 diagnostic=a.record_blocker
-r={'complete':False,'acceptance_complete':False,'sample_count':len(orders[0]),'combine_only':a.combine_only,'weak_evidence':a.weak_evidence,'weak_high_quality':a.weak_high_quality,'weak_single_contributor':a.weak_single_contributor,'oracle':{},'blockers':{},'inputs':lock['inputs'],'binary':sha(binary),'commands':{},'runs':{},'comparisons':{}}
+r={'complete':False,'acceptance_complete':False,'sample_count':len(orders[0]),'combine_only':a.combine_only,'weak_evidence':a.weak_evidence,'weak_high_quality':a.weak_high_quality,'weak_single_contributor':a.weak_single_contributor,'both_sites_multiple':a.both_sites_multiple,'oracle':{},'blockers':{},'inputs':lock['inputs'],'binary':sha(binary),'commands':{},'runs':{},'comparisons':{}}
 def save():r['seconds']=time.monotonic()-start;(out/'results.json').write_text(json.dumps(r,indent=2)+'\n')
 def run(label,cmd):
  q=subprocess.run(cmd,text=True,capture_output=True,env=os.environ|({'PATH':''} if cmd[0]==str(binary) else {}));r['commands'][label]=cmd;r['runs'][label]={'code':q.returncode,'error':q.stderr.strip() if q.returncode else None};(out/(label+'.log')).write_text(q.stdout+q.stderr);save()
