@@ -9,7 +9,9 @@ p.add_argument("--weak-high-quality",action="store_true",help="diagnostic Q40 im
 p.add_argument("--weak-single-contributor",action="store_true",help="Q40 12 REF/2 ALT at left SNP only; original strong right SNP")
 p.add_argument("--multi-contributor-joint",action="store_true",help="validated six/twelve Q40 same-ALT full-chain experiment")
 p.add_argument("--both-sites-multiple",action="store_true",help="disjoint same-ALT contributor sets at both distant SNPs")
+p.add_argument("--fast-callers",action="store_true",help="development only: compute each engine/sample Caller once inside this new output directory; final acceptance still requires cold mode")
 a=p.parse_args()
+if a.fast_callers and (not a.multi_contributor_joint or a.sample_count not in (6,12) or a.record_blocker or a.combine_only):p.error("fast-callers requires six/twelve full-chain multi-contributor mode")
 if a.both_sites_multiple and (not a.multi_contributor_joint or a.sample_count not in (6,12)):p.error("both-sites-multiple requires six/twelve multi-contributor-joint mode")
 if a.multi_contributor_joint and (not a.weak_high_quality or a.combine_only or a.record_blocker):p.error("multi joint requires weak-high-quality full-chain mode")
 if a.weak_single_contributor and (a.weak_evidence or a.weak_high_quality or a.sample_count not in (6,12) or a.combine_only):p.error("single weak contributor requires six/twelve samples without other weak modes")
@@ -81,9 +83,10 @@ if a.sample_count:
     reference_only[name]=all(x.query_sequence==fa.fetch(src.get_reference_name(x.reference_id),x.reference_start,x.reference_end) for x in observed)
 first='-'.join(orders[0])
 diagnostic=a.record_blocker
-r={'complete':False,'acceptance_complete':False,'sample_count':len(orders[0]),'combine_only':a.combine_only,'weak_evidence':a.weak_evidence,'weak_high_quality':a.weak_high_quality,'weak_single_contributor':a.weak_single_contributor,'both_sites_multiple':a.both_sites_multiple,'oracle':{},'blockers':{},'inputs':lock['inputs'],'binary':sha(binary),'commands':{},'runs':{},'comparisons':{}}
+r={'complete':False,'acceptance_complete':False,'sample_count':len(orders[0]),'combine_only':a.combine_only,'weak_evidence':a.weak_evidence,'weak_high_quality':a.weak_high_quality,'weak_single_contributor':a.weak_single_contributor,'both_sites_multiple':a.both_sites_multiple,'fast_callers':a.fast_callers,'caller_cache':{},'startup_counts':{},'oracle':{},'blockers':{},'inputs':lock['inputs'],'binary':sha(binary),'commands':{},'runs':{},'comparisons':{}}
 def save():r['seconds']=time.monotonic()-start;(out/'results.json').write_text(json.dumps(r,indent=2)+'\n')
 def run(label,cmd):
+ engine='Rust' if cmd[0]==str(binary) else 'Broad';stage=next((x for x in ('HaplotypeCaller','CombineGVCFs','GenotypeGVCFs') if x in cmd),'other');key=engine+'-'+stage;r['startup_counts'][key]=r['startup_counts'].get(key,0)+1
  q=subprocess.run(cmd,text=True,capture_output=True,env=os.environ|({'PATH':''} if cmd[0]==str(binary) else {}));r['commands'][label]=cmd;r['runs'][label]={'code':q.returncode,'error':q.stderr.strip() if q.returncode else None};(out/(label+'.log')).write_text(q.stdout+q.stderr);save()
  if q.returncode:assert not Path(cmd[cmd.index('-O')+1]).exists()
  return q
@@ -94,23 +97,43 @@ def compare(label,x,y):
  assert a==b
  with pysam.VariantFile(str(x)) as vx,pysam.VariantFile(str(y)) as vy:assert list(vx.header.samples)==list(vy.header.samples);assert len(list(vx))==len(a)
  return True
+def caller_path(tag,sample,impl):
+ return out/((first if a.fast_callers else tag)+'.'+sample+'.'+impl+'.g.vcf')
+def caller_command(impl,prefix,sample,dest):
+ cmd=prefix+['HaplotypeCaller','-R',str(ref),'-I',str(bams[sample]),'-L','admissionSynthetic:400-1750','-ERC','GVCF','--create-output-variant-index','false','-O',str(dest)]
+ if impl=='Rust':cmd+=['--rust-experimental','true']+(['--rust-reference-only','true'] if (reference_only[sample] if a.sample_count else sample not in ('A','B')) else [])
+ return cmd
+def verify_callers():
+ if a.fast_callers:
+  for path,entry in r['caller_cache'].items():
+   assert sha(Path(path))==entry['sha256'],('Caller changed',path)
+  r['caller_cache_verified']=True;save()
+if a.fast_callers:
+ for impl,prefix in [('Broad',['java','-Xmx512m','-jar',str(jar)]),('Rust',[str(binary)])]:
+  for sample in orders[0]:
+   dest=caller_path(first,sample,impl);cmd=caller_command(impl,prefix,sample,dest);q=run(first+'-'+sample+'-'+impl+'-Caller',cmd);assert q.returncode==0
+   with pysam.VariantFile(str(dest)) as v:assert list(v.header.samples)==[sample]
+   r['caller_cache'][str(dest)]={'engine':impl,'sample':sample,'sha256':sha(dest),'command':cmd};dest.chmod(0o444);save()
+ for sample in orders[0]:compare(first+'-'+sample+'-Caller',caller_path(first,sample,'Rust'),caller_path(first,sample,'Broad'))
+ verify_callers()
 for order in orders:
  tag='-'.join(order)
  for impl,prefix in [('Broad',['java','-Xmx512m','-jar',str(jar)]),('Rust',[str(binary)])]:
   blocked_callers=[]
   for sample in order:
-   dest=out/(tag+'.'+sample+'.'+impl+'.g.vcf');cmd=prefix+['HaplotypeCaller','-R',str(ref),'-I',str(bams[sample]),'-L','admissionSynthetic:400-1750','-ERC','GVCF','--create-output-variant-index','false','-O',str(dest)]
-   if impl=='Rust':cmd+=['--rust-experimental','true']+(['--rust-reference-only','true'] if (reference_only[sample] if a.sample_count else sample not in ('A','B')) else [])
+   dest=caller_path(tag,sample,impl);cmd=caller_command(impl,prefix,sample,dest)
+   if a.fast_callers:
+    assert cmd==r['caller_cache'][str(dest)]['command'];verify_callers();continue
    code=run(tag+'-'+sample+'-'+impl+'-Caller',cmd).returncode
    if code:
     assert a.record_blocker and impl=='Rust';blocked_callers.append(sample);r['blockers'][tag+'-'+sample]={'stage':'Caller','error':r['runs'][tag+'-'+sample+'-'+impl+'-Caller']['error']};save()
   for sample in order:
    if impl=='Rust' and sample not in blocked_callers:
-    if not compare(tag+'-'+sample+'-Caller',out/(tag+'.'+sample+'.Rust.g.vcf'),out/(tag+'.'+sample+'.Broad.g.vcf')):
+    if not compare(tag+'-'+sample+'-Caller',caller_path(tag,sample,'Rust'),caller_path(tag,sample,'Broad')):
      blocked_callers.append(sample);r['blockers'][tag+'-'+sample]={'stage':'Caller','difference':r['comparisons'][tag+'-'+sample+'-Caller']['first_difference']};save()
   if blocked_callers:continue
   merged=out/(tag+'.'+impl+'.g.vcf');extra=['--rust-experimental','true']+(['--rust-cohort-size',str(len(order))] if a.five_sample or a.eight_sample or a.sample_count else ['--rust-three-sample','true'])+['--rust-input-mode','rust-pair'] if impl=='Rust' else []
-  cmd=prefix+['CombineGVCFs','-R',str(ref)]+sum([['-V',str(out/(tag+'.'+s+'.'+impl+'.g.vcf'))] for s in order],[])+['-O',str(merged),'--create-output-variant-index','false']+extra
+  cmd=prefix+['CombineGVCFs','-R',str(ref)]+sum([['-V',str(caller_path(tag,s,impl))] for s in order],[])+['-O',str(merged),'--create-output-variant-index','false']+extra
   code=run(tag+'-'+impl+'-Combine',cmd).returncode
   if code:
    assert a.record_blocker and impl=='Rust';r['blockers'][tag]={'stage':'Combine','error':r['runs'][tag+'-Rust-Combine']['error']};save();continue
@@ -127,6 +150,7 @@ for order in orders:
    final=out/(tag+'.Broad.vcf');r['oracle'][tag]['final_rows']=rows(final)
    with pysam.VariantFile(str(final)) as v:r['oracle'][tag]['samples']=list(v.header.samples)
    save()
+ verify_callers()
  if a.combine_only:continue
  if a.record_blocker and not (out/(tag+'.Rust.vcf')).exists():continue
  compare(tag+'-Genotype',out/(tag+'.Rust.vcf'),out/(tag+'.Broad.vcf'))
@@ -214,4 +238,5 @@ if a.sample_count and (not a.multi_contributor_joint or a.sample_count == 12):
 for label,flag in [('missing-mode','--rust-cohort-size' if a.five_sample or a.eight_sample or a.sample_count else '--rust-three-sample'),('missing-experimental','--rust-experimental')]:
  cmd=r['commands'][first+'-Rust-Genotype'].copy();i=cmd.index(flag);del cmd[i:i+2];dest=out/(label+'.vcf');cmd[cmd.index('-O')+1]=str(dest);q=run(label,cmd);assert q.returncode!=0 and not dest.exists();r['negative'][label]=q.stderr.strip()
 cmd=r['commands'][first+'-Rust-Genotype'];target=Path(cmd[cmd.index('-O')+1]);before=sha(target);q=subprocess.run(cmd,text=True,capture_output=True,env=os.environ|{'PATH':''});assert q.returncode!=0 and sha(target)==before;r['negative']['existing-output']=q.stderr.strip()
+verify_callers()
 r['complete']=True;r['acceptance_complete']=True;save();print(json.dumps({'comparisons':{k:{x:y for x,y in v.items() if x not in ('Rust','Broad')} for k,v in r['comparisons'].items()},'seconds':r['seconds']}))
