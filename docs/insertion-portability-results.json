@@ -1,0 +1,496 @@
+{
+  "reference_seed": 912731,
+  "read_seed": 481903,
+  "contig": "syntheticMigration",
+  "anchor": 536872645,
+  "stages": {
+    "MIGALT-Broad": {
+      "returncode": 0,
+      "seconds": 3.557267233998573,
+      "stderr_tail": ""
+    },
+    "MIGREF-Broad": {
+      "returncode": 0,
+      "seconds": 2.5532168709978578,
+      "stderr_tail": ""
+    },
+    "MIGALT-Rust": {
+      "returncode": 0,
+      "seconds": 40.894438014001935,
+      "stderr_tail": ""
+    },
+    "MIGREF-Rust": {
+      "returncode": 0,
+      "seconds": 40.26952330900167,
+      "stderr_tail": ""
+    },
+    "MIGALT-MIGREF-Broad-merge": {
+      "returncode": 0,
+      "seconds": 3.190033887000027,
+      "stderr_tail": ""
+    },
+    "MIGALT-MIGREF-Broad-final": {
+      "returncode": 0,
+      "seconds": 2.485516942000686,
+      "stderr_tail": ""
+    },
+    "MIGALT-MIGREF-Rust-merge": {
+      "returncode": 0,
+      "seconds": 41.345757152997976,
+      "stderr_tail": ""
+    },
+    "MIGALT-MIGREF-Rust-final": {
+      "returncode": 0,
+      "seconds": 39.98326874099803,
+      "stderr_tail": ""
+    },
+    "MIGREF-MIGALT-Broad-merge": {
+      "returncode": 0,
+      "seconds": 3.1846285389983677,
+      "stderr_tail": ""
+    },
+    "MIGREF-MIGALT-Broad-final": {
+      "returncode": 0,
+      "seconds": 2.355873218002671,
+      "stderr_tail": ""
+    },
+    "MIGREF-MIGALT-Rust-merge": {
+      "returncode": 0,
+      "seconds": 40.58446275499955,
+      "stderr_tail": ""
+    },
+    "MIGREF-MIGALT-Rust-final": {
+      "returncode": 0,
+      "seconds": 40.254521235998254,
+      "stderr_tail": ""
+    }
+  },
+  "public_CLI_changed": false,
+  "geometry": {
+    "region": "syntheticMigration:536872376-536872876",
+    "inserted": "C",
+    "flanks": "GA",
+    "start_offsets": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      12,
+      14,
+      16,
+      17,
+      18,
+      19
+    ],
+    "reads_per_sample": 30,
+    "alt_support": 15,
+    "local_15mers_unique": true
+  },
+  "input_hashes": {
+    "ref.dict": "9d84426dc6c36a3747c0615e5a1a08f5d6c28747e701280c39a72cc7f91f9126",
+    "ref.fa.fai": "816f36778288ae88861ba7880e43bc40a3f8d76ea7601472efb9e1d09dffc204",
+    "MIGALT.bam": "1cf7994219fd093c149f584170a3664671ceda8f303b25c0588417c76898ab3a",
+    "MIGREF.bam": "d53435ad46481cd84525bb37bc6d1142a06e72019d0e8ee9d65e240df2891a6d",
+    "MIGALT.bam.csi": "0bc438b0518d6148b4b3ed3b563a2076f6eaeb49333f69f4bae819119128221d",
+    "MIGREF.bam.csi": "c6001d7f34c7b0565ad2a9bfa3388f823ffc8b70fd1b7d4b98b720b2ed10c4d2",
+    "ref.fa": "0e41d3e353e9061a7c5f65782192953818f2df5f557fd4f699d224677eafac97"
+  },
+  "seconds": 266.10166204100096,
+  "Broad_shape_gate": true,
+  "MIGALT_Caller_rows_equal": 30,
+  "MIGREF_Caller_rows_equal": 28,
+  "MIGALT-MIGREF": {
+    "merge_rows": 30,
+    "final_rows": 1,
+    "all_fields_equal": true
+  },
+  "MIGREF-MIGALT": {
+    "merge_rows": 30,
+    "final_rows": 1,
+    "all_fields_equal": true
+  },
+  "complete": true,
+  "no_clobber": {
+    "MIGALT-Rust": true,
+    "MIGREF-Rust": true,
+    "MIGALT-MIGREF-Rust-merge": true,
+    "MIGALT-MIGREF-Rust-final": true,
+    "MIGREF-MIGALT-Rust-merge": true,
+    "MIGREF-MIGALT-Rust-final": true
+  },
+  "product_hashes": {
+    "MIGALT-MIGREF.broad.vcf": "24c126f7bfbd6191f932d62bc9ca980e3df25aa3cf64e97a8c18fb61ef34640d",
+    "MIGREF-MIGALT.rust.vcf": "acbf90dd0a3e130dc0404b30d8f5c455b938f7865c95e28385351fad42573ac5",
+    "MIGALT.rust.g.vcf": "cf2b174de6afac0c19752b18db82a6ed3278a0c277ae2894813da6e6f104ee4d",
+    "MIGALT-MIGREF.rust.g.vcf": "b813a61d9e80e34c327dae4570202fdf55e86cc8e7678f731f5421fc3ff4e0ff",
+    "MIGALT.broad.g.vcf": "5ebf9f5bf2c1d87ed8d5428d834744ab6f439fe5709b21d75372664572030f20",
+    "MIGREF-MIGALT.broad.vcf": "b2eb78cc8cece31e9c1098c609c31ed8a000ae935f9eccc03d3589e34ef804f4",
+    "MIGALT-MIGREF.rust.vcf": "acbf90dd0a3e130dc0404b30d8f5c455b938f7865c95e28385351fad42573ac5",
+    "MIGREF-MIGALT.broad.g.vcf": "a836b6dcc068bf7332462727db71c22bdde726fe3c78c8c901988d695f43403a",
+    "MIGALT-MIGREF.broad.g.vcf": "830582750c0d557f2ae3f4b5d9d68e614c9e2c7dc00b2e3ab346e1f8bad26a93",
+    "MIGREF.rust.g.vcf": "7bb00acc33bf26ed85cbb827942fac4cc9c56d3b874c4fa9266889fbdd7c9adb",
+    "MIGREF-MIGALT.rust.g.vcf": "b813a61d9e80e34c327dae4570202fdf55e86cc8e7678f731f5421fc3ff4e0ff",
+    "MIGREF.broad.g.vcf": "65087fb747729c754b12db9ad1fa2ab0fcb48f54859a456a92b273139bdece09"
+  },
+  "final_fields": {
+    "MIGALT-MIGREF": {
+      "POS": 536872645,
+      "REF": "G",
+      "ALT": [
+        "GC"
+      ],
+      "AC": [
+        3
+      ],
+      "AN": 12,
+      "samples": {
+        "MIGALT": {
+          "GT": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "AD": [
+            15,
+            15
+          ],
+          "DP": 30,
+          "GQ": 8,
+          "PL": [
+            516,
+            38,
+            8,
+            0,
+            8,
+            38,
+            517
+          ]
+        },
+        "MIGREF": {
+          "GT": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "AD": [
+            30,
+            0
+          ],
+          "DP": 30,
+          "GQ": 24,
+          "PL": [
+            0,
+            24,
+            53,
+            90,
+            143,
+            233,
+            1343
+          ]
+        }
+      },
+      "QUAL_HTSlib_f32": 505.3599853515625,
+      "data_rows": [
+        "syntheticMigration\t536872645\t.\tG\tGC\t505.36\t.\tAC=3;AF=0.250;AN=12;DP=60;MLEAC=3;MLEAF=0.250;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=0.457;FS=78.896;SOR=5.545;QD=16.85\tGT:AD:DP:GQ:PL\t0/0/0/1/1/1:15,15:30:8:516,38,8,0,8,38,517\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343"
+      ]
+    },
+    "MIGREF-MIGALT": {
+      "POS": 536872645,
+      "REF": "G",
+      "ALT": [
+        "GC"
+      ],
+      "AC": [
+        3
+      ],
+      "AN": 12,
+      "samples": {
+        "MIGALT": {
+          "GT": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            1
+          ],
+          "AD": [
+            15,
+            15
+          ],
+          "DP": 30,
+          "GQ": 8,
+          "PL": [
+            516,
+            38,
+            8,
+            0,
+            8,
+            38,
+            517
+          ]
+        },
+        "MIGREF": {
+          "GT": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "AD": [
+            30,
+            0
+          ],
+          "DP": 30,
+          "GQ": 24,
+          "PL": [
+            0,
+            24,
+            53,
+            90,
+            143,
+            233,
+            1343
+          ]
+        }
+      },
+      "QUAL_HTSlib_f32": 505.3599853515625,
+      "data_rows": [
+        "syntheticMigration\t536872645\t.\tG\tGC\t505.36\t.\tAC=3;AF=0.250;AN=12;DP=60;MLEAC=3;MLEAF=0.250;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=0.457;FS=78.896;SOR=5.545;QD=16.85\tGT:AD:DP:GQ:PL\t0/0/0/1/1/1:15,15:30:8:516,38,8,0,8,38,517\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343"
+      ]
+    }
+  },
+  "old_aggregate": {
+    "base": "fb5c71a98a245a8902d186b6da78930a8c956a78",
+    "cases": [
+      {
+        "name": "native-trio-csi-v1",
+        "seconds": 75.21167703700121,
+        "records": 2,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536871611,
+            0
+          ],
+          [
+            "artificialHigh",
+            536871612,
+            1
+          ],
+          [
+            "artificialHigh",
+            536871613,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "six-deletion-final-bundle-v1",
+        "seconds": 78.9115546489993,
+        "records": 1,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872083,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "dosage-trio-final-v1",
+        "seconds": 39.393425722002576,
+        "records": 2,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536871611,
+            0
+          ],
+          [
+            "artificialHigh",
+            536871612,
+            1
+          ],
+          [
+            "artificialHigh",
+            536871613,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "six-overlap-final-bundle-v1",
+        "seconds": 78.92664971500199,
+        "records": 2,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            2
+          ],
+          [
+            "artificialHigh",
+            536872083,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "insertion-SIXINS-INSREF",
+        "seconds": 81.6312199080021,
+        "records": 1,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "insertion-INSREF-SIXINS",
+        "seconds": 81.50748589200157,
+        "records": 1,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      }
+    ],
+    "seconds": 240.9101655389968,
+    "preflight_seconds": 1.5554352709987143,
+    "locked_files": 62,
+    "Broad_regenerated_this_run": false,
+    "Rust": "actual original-input replay plus persisted products, final native bundle",
+    "HTSlib": "1.21",
+    "PATH": "empty",
+    "public_CLI_changed": false
+  },
+  "checks": {
+    "strict_clippy": "passed",
+    "format": "passed",
+    "HTSlib": "1.21"
+  }
+}

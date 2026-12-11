@@ -1,0 +1,1425 @@
+{
+  "separated-downstream-before-v1": {
+    "commands": {
+      "A-Broad-Caller": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-I",
+        "$ROOT/evidence/separated-admission-replay-v2/reads.bam",
+        "-L",
+        "admissionSynthetic:400-1750",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/A.Broad.g.vcf"
+      ],
+      "A-Rust-Caller": [
+        "$ROOT/install-separated-admission-v1/bin/gatkrs",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-I",
+        "$ROOT/evidence/separated-admission-replay-v2/reads.bam",
+        "-L",
+        "admissionSynthetic:400-1750",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/A.Rust.g.vcf",
+        "--rust-experimental",
+        "true"
+      ],
+      "R-Broad-Caller": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-I",
+        "$ROOT/evidence/separated-downstream-before-v1/reference.bam",
+        "-L",
+        "admissionSynthetic:400-1750",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/R.Broad.g.vcf"
+      ],
+      "R-Rust-Caller": [
+        "$ROOT/install-separated-admission-v1/bin/gatkrs",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-I",
+        "$ROOT/evidence/separated-downstream-before-v1/reference.bam",
+        "-L",
+        "admissionSynthetic:400-1750",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/R.Rust.g.vcf",
+        "--rust-experimental",
+        "true",
+        "--rust-reference-only",
+        "true"
+      ],
+      "A-R-Broad-Combine": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/A.Broad.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/R.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/A-R.Broad.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "A-R-Broad-Genotype": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/A-R.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/A-R.Broad.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "A-R-Rust-Combine": [
+        "$ROOT/install-separated-admission-v1/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/A.Rust.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/A-R.Rust.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "R-A-Broad-Combine": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/R.Broad.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/A.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/R-A.Broad.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "R-A-Broad-Genotype": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/R-A.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/R-A.Broad.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "R-A-Rust-Combine": [
+        "$ROOT/install-separated-admission-v1/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/R.Rust.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-before-v1/A.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-before-v1/R-A.Rust.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ]
+    },
+    "runs": {
+      "A-Broad-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "A-Rust-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "R-Broad-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "R-Rust-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Broad-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Broad-Genotype": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Rust-Combine": {
+        "code": 2,
+        "error": "ERROR: experimental contributor count or heterozygous genotype contract"
+      },
+      "R-A-Broad-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Broad-Genotype": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Rust-Combine": {
+        "code": 2,
+        "error": "ERROR: experimental contributor count or heterozygous genotype contract"
+      }
+    },
+    "comparisons": {
+      "A-Caller": {
+        "rows": 33,
+        "equal": true
+      },
+      "R-Caller": {
+        "rows": 29,
+        "equal": true
+      },
+      "A-R-Broad-Combine": {
+        "rows": [
+          "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=674\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t675\t.\tC\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t676\t.\tT\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:63:24:0,63,945\t./.:24:63:24:0,63,945",
+          "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1474\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t1476\t.\tA\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:36:24:0,36,540",
+          "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+        ]
+      },
+      "A-R-Broad-Genotype": {
+        "rows": [
+          "admissionSynthetic\t675\t.\tC\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=-3.200e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=-3.200e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+        ]
+      },
+      "R-A-Broad-Combine": {
+        "rows": [
+          "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=674\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t675\t.\tC\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t676\t.\tT\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:63:24:0,63,945\t./.:24:63:24:0,63,945",
+          "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1474\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t1476\t.\tA\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:36:24:0,36,540",
+          "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+        ]
+      },
+      "R-A-Broad-Genotype": {
+        "rows": [
+          "admissionSynthetic\t675\t.\tC\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=-3.200e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=-3.200e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+        ]
+      }
+    },
+    "input_sha256": {
+      "ref.fa": "0d520cfdabf722a7a5f7f09cc0eda84af8086fbf52ff46bc60adb8fc80c12e51",
+      "ref.fa.fai": "3374f10e6af7c3d142a7b82e9b3095cf352ab1f216d0f18805fb24669662becf",
+      "ref.dict": "36b95f2e9f3dea22ddb61166f408bc6bc530397d3673524c83b1879171953ea7",
+      "reads.bam": "9349fd1b524ce03ece8028d46811b2cd589ab9501f1adbcc4eb61266de01d9b6",
+      "reads.bam.bai": "02a36cc45e19122dfd47dda75a300c34cda1a79db26188c8098614b520173dd3"
+    },
+    "reference_bam_sha256": "cccdb2131e49f4cc39df0147d1b92069bb361c64ec6c9cc42a769bde7c8b3d70",
+    "complete": true,
+    "seconds": 11.224215858999742
+  },
+  "separated-downstream-acceptance-v2": {
+    "commands": {
+      "A-Broad-Caller": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-I",
+        "$ROOT/evidence/separated-admission-replay-v2/reads.bam",
+        "-L",
+        "admissionSynthetic:400-1750",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A.Broad.g.vcf"
+      ],
+      "A-Rust-Caller": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-I",
+        "$ROOT/evidence/separated-admission-replay-v2/reads.bam",
+        "-L",
+        "admissionSynthetic:400-1750",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A.Rust.g.vcf",
+        "--rust-experimental",
+        "true"
+      ],
+      "R-Broad-Caller": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-I",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/reference.bam",
+        "-L",
+        "admissionSynthetic:400-1750",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Broad.g.vcf"
+      ],
+      "R-Rust-Caller": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-I",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/reference.bam",
+        "-L",
+        "admissionSynthetic:400-1750",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "--rust-experimental",
+        "true",
+        "--rust-reference-only",
+        "true"
+      ],
+      "A-R-Broad-Combine": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A.Broad.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A-R.Broad.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "A-R-Broad-Genotype": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A-R.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A-R.Broad.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "A-R-Rust-Combine": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A.Rust.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A-R.Rust.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "A-R-Rust-Genotype": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A-R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A-R.Rust.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "R-A-Broad-Combine": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Broad.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R-A.Broad.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "R-A-Broad-Genotype": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R-A.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R-A.Broad.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "R-A-Rust-Combine": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R-A.Rust.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "R-A-Rust-Genotype": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R-A.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R-A.Rust.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "missing-source": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/missing-source.input.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/missing-source.output.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "duplicate-source": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/duplicate-source.input.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/duplicate-source.output.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "shared-source": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/shared-source.input.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/shared-source.output.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "wrong-anchor": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/wrong-anchor.input.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/wrong-anchor.output.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "phase-field": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/phase-field.input.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/phase-field.output.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "third-event": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/third-event.input.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/third-event.output.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "late-END": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/late-END.input.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/late-END.output.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "existing-output": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A.Rust.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A-R.Rust.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "no-reference-coverage": [
+        "$ROOT/install-separated-merge-v2/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/no-reference-coverage.input.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/A.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-downstream-acceptance-v2/no-reference-coverage.output.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ]
+    },
+    "runs": {
+      "A-Broad-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "A-Rust-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "R-Broad-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "R-Rust-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Broad-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Broad-Genotype": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Rust-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Rust-Genotype": {
+        "code": 2,
+        "error": "ERROR: explicit Rust-pair producer mismatch"
+      },
+      "R-A-Broad-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Broad-Genotype": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Rust-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Rust-Genotype": {
+        "code": 2,
+        "error": "ERROR: explicit Rust-pair producer mismatch"
+      },
+      "missing-source": {
+        "code": 2,
+        "error": "ERROR: experimental contributor count or heterozygous genotype contract"
+      },
+      "duplicate-source": {
+        "code": 2,
+        "error": "ERROR: exactly one known Rust producer source required; original/unknown/mixed provenance rejected"
+      },
+      "shared-source": {
+        "code": 2,
+        "error": "ERROR: invalid sample or missing Rust declaration"
+      },
+      "wrong-anchor": {
+        "code": 2,
+        "error": "ERROR: reference mismatch"
+      },
+      "phase-field": {
+        "code": 2,
+        "error": "ERROR: native SNP FORMAT must include exactly GT/AD/DP/GQ/PL/SB"
+      },
+      "third-event": {
+        "code": 2,
+        "error": "ERROR: experimental contributor count or heterozygous genotype contract"
+      },
+      "late-END": {
+        "code": 2,
+        "error": "ERROR: reference-block bounds or normalization"
+      },
+      "existing-output": {
+        "code": 2,
+        "error": "ERROR: existing output or index sidecar"
+      }
+    },
+    "comparisons": {
+      "A-Caller": {
+        "rows": 33,
+        "equal": true
+      },
+      "R-Caller": {
+        "rows": 29,
+        "equal": true
+      },
+      "A-R-Broad-Combine": {
+        "rows": [
+          "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=674\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t675\t.\tC\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t676\t.\tT\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:63:24:0,63,945\t./.:24:63:24:0,63,945",
+          "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1474\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t1476\t.\tA\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:36:24:0,36,540",
+          "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+        ]
+      },
+      "A-R-Broad-Genotype": {
+        "rows": [
+          "admissionSynthetic\t675\t.\tC\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=-3.200e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=-3.200e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+        ]
+      },
+      "A-R-Rust-Combine": {
+        "rows": [
+          "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=674\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t675\t.\tC\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t676\t.\tT\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:63:24:0,63,945\t./.:24:63:24:0,63,945",
+          "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1474\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t1476\t.\tA\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:36:24:0,36,540",
+          "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+        ]
+      },
+      "R-A-Broad-Combine": {
+        "rows": [
+          "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=674\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t675\t.\tC\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t676\t.\tT\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:63:24:0,63,945\t./.:24:63:24:0,63,945",
+          "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1474\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t1476\t.\tA\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:36:24:0,36,540",
+          "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+        ]
+      },
+      "R-A-Broad-Genotype": {
+        "rows": [
+          "admissionSynthetic\t675\t.\tC\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=-3.200e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA\t456.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=19.04;ReadPosRankSum=-3.200e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:465,0,465\t0/0:24,0:24:72:0,72,1074"
+        ]
+      },
+      "R-A-Rust-Combine": {
+        "rows": [
+          "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=674\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t675\t.\tC\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t676\t.\tT\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:63:24:0,63,945\t./.:24:63:24:0,63,945",
+          "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0",
+          "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:3:9:3:0,9,134\t./.:3:9:3:0,9,134",
+          "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:6:18:6:0,18,269\t./.:6:18:6:0,18,269",
+          "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:9:27:9:0,27,403\t./.:9:27:9:0,27,403",
+          "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:12:36:12:0,36,537\t./.:12:36:12:0,36,537",
+          "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:15:45:15:0,45,672\t./.:15:45:15:0,45,672",
+          "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:18:54:18:0,54,806\t./.:18:54:18:0,54,806",
+          "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:21:63:21:0,63,940\t./.:21:63:21:0,63,940",
+          "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1474\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1475\t.\tT\tA,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=48;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=86400,24;ReadPosRankSum=-3.200e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:6,6,6,6\t./.:.:24:72:24:0,72,1074,72,1074,1074",
+          "admissionSynthetic\t1476\t.\tA\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t./.:24:72:24:0,72,1074\t./.:24:72:24:0,72,1074",
+          "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t./.:24:54:24:0,54,810\t./.:24:54:24:0,54,810",
+          "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:45:24:0,45,675\t./.:24:45:24:0,45,675",
+          "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:36:24:0,36,540\t./.:24:36:24:0,36,540",
+          "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:27:24:0,27,405\t./.:24:27:24:0,27,405",
+          "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\t.\tGT:DP:GQ:MIN_DP:PL\t./.:24:18:24:0,18,270\t./.:24:18:24:0,18,270",
+          "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t./.:0:0:0:0,0,0\t./.:0:0:0:0,0,0"
+        ]
+      },
+      "A-R-full-merge": {
+        "rows": 33,
+        "equal": true
+      },
+      "R-A-full-merge": {
+        "rows": 33,
+        "equal": true
+      }
+    },
+    "input_sha256": {
+      "ref.fa": "0d520cfdabf722a7a5f7f09cc0eda84af8086fbf52ff46bc60adb8fc80c12e51",
+      "ref.fa.fai": "3374f10e6af7c3d142a7b82e9b3095cf352ab1f216d0f18805fb24669662becf",
+      "ref.dict": "36b95f2e9f3dea22ddb61166f408bc6bc530397d3673524c83b1879171953ea7",
+      "reads.bam": "9349fd1b524ce03ece8028d46811b2cd589ab9501f1adbcc4eb61266de01d9b6",
+      "reads.bam.bai": "02a36cc45e19122dfd47dda75a300c34cda1a79db26188c8098614b520173dd3"
+    },
+    "reference_bam_sha256": "cccdb2131e49f4cc39df0147d1b92069bb361c64ec6c9cc42a769bde7c8b3d70",
+    "complete": true,
+    "seconds": 9.410373640999751,
+    "negative": {
+      "missing-source": "ERROR: experimental contributor count or heterozygous genotype contract",
+      "duplicate-source": "ERROR: exactly one known Rust producer source required; original/unknown/mixed provenance rejected",
+      "shared-source": "ERROR: invalid sample or missing Rust declaration",
+      "wrong-anchor": "ERROR: reference mismatch",
+      "phase-field": "ERROR: native SNP FORMAT must include exactly GT/AD/DP/GQ/PL/SB",
+      "third-event": "ERROR: experimental contributor count or heterozygous genotype contract",
+      "late-END": "ERROR: reference-block bounds or normalization",
+      "no-reference-coverage": "ERROR: unexpected block genotype"
+    },
+    "no_clobber": true,
+    "binary_sha256": "0a83aa1309eb776be6f29bdfe2ebdb681c3520efcc302d92a1e1a3f48ae19b01"
+  },
+  "separated-merge-unphased-regression-v1": {
+    "commands": {
+      "A-Broad-Caller": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-I",
+        "$ROOT/evidence/public-unlinked-control-v1/shared.bam",
+        "-L",
+        "artificialHigh:900-1400",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A.Broad.g.vcf"
+      ],
+      "A-Rust-Caller": [
+        "$ROOT/install-separated-merge-v1/bin/gatkrs",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-I",
+        "$ROOT/evidence/public-unlinked-control-v1/shared.bam",
+        "-L",
+        "artificialHigh:900-1400",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A.Rust.g.vcf",
+        "--rust-experimental",
+        "true"
+      ],
+      "R-Broad-Caller": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-I",
+        "$ROOT/evidence/public-forward-reference-v1/FWD.bam",
+        "-L",
+        "artificialHigh:900-1400",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R.Broad.g.vcf"
+      ],
+      "R-Rust-Caller": [
+        "$ROOT/install-separated-merge-v1/bin/gatkrs",
+        "HaplotypeCaller",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-I",
+        "$ROOT/evidence/public-forward-reference-v1/FWD.bam",
+        "-L",
+        "artificialHigh:900-1400",
+        "-ERC",
+        "GVCF",
+        "--create-output-variant-index",
+        "false",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R.Rust.g.vcf",
+        "--rust-experimental",
+        "true",
+        "--rust-reference-only",
+        "true"
+      ],
+      "A-R-Broad-Combine": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A.Broad.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A-R.Broad.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "A-R-Broad-Genotype": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A-R.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A-R.Broad.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "A-R-Rust-Combine": [
+        "$ROOT/install-separated-merge-v1/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A.Rust.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A-R.Rust.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "A-R-Rust-Genotype": [
+        "$ROOT/install-separated-merge-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A-R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A-R.Rust.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "R-A-Broad-Combine": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R.Broad.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R-A.Broad.g.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "R-A-Broad-Genotype": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R-A.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R-A.Broad.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "R-A-Rust-Combine": [
+        "$ROOT/install-separated-merge-v1/bin/gatkrs",
+        "CombineGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R.Rust.g.vcf",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/A.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R-A.Rust.g.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "R-A-Rust-Genotype": [
+        "$ROOT/install-separated-merge-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R-A.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/separated-merge-unphased-regression-v1/R-A.Rust.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ]
+    },
+    "runs": {
+      "A-Broad-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "A-Rust-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "R-Broad-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "R-Rust-Caller": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Broad-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Broad-Genotype": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Rust-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Rust-Genotype": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Broad-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Broad-Genotype": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Rust-Combine": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Rust-Genotype": {
+        "code": 0,
+        "error": null
+      }
+    },
+    "comparisons": {
+      "A-Caller": {
+        "rows": 24,
+        "byte_equal": true
+      },
+      "R-Caller": {
+        "rows": 20,
+        "byte_equal": true
+      },
+      "A-R-Combine": {
+        "rows": [
+          24,
+          24
+        ],
+        "byte_equal": true,
+        "first_difference": null
+      },
+      "A-R-Genotype": {
+        "rows": [
+          2,
+          2
+        ],
+        "byte_equal": true,
+        "first_difference": null
+      },
+      "R-A-Combine": {
+        "rows": [
+          24,
+          24
+        ],
+        "byte_equal": true,
+        "first_difference": null
+      },
+      "R-A-Genotype": {
+        "rows": [
+          2,
+          2
+        ],
+        "byte_equal": true,
+        "first_difference": null
+      }
+    },
+    "binary_sha256": "2f5e29900ba1b46ee88f0a91d5e2fb1da72f3dc841a5b69c81e994158f4e8525",
+    "input_sha256": {
+      "shared.bam": "092d2248c99624d55c5c9ce135ea3ccff0115de5a4ceb7da981352ff04f9f5fe",
+      "FWD.bam": "6733d7aee95cd7c022b9152bcca1ed955986228c1cd2453cbc5b814bbe009238",
+      "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+    },
+    "seconds": 9.914162428000054,
+    "complete": true
+  },
+  "separated-merge-single-regression-v2": {
+    "stages": {
+      "A-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 1.7993207879990223
+      },
+      "A-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.015533642001173575
+      },
+      "FWD-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 1.4256786440000724
+      },
+      "FWD-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.0031731070012028795
+      },
+      "A-FWD-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.3404186829993705
+      },
+      "A-FWD-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.4644276180006273
+      },
+      "A-FWD-Rust-Combine": {
+        "returncode": 0,
+        "seconds": 0.0034995019996131305
+      },
+      "A-FWD-Rust-Genotype": {
+        "returncode": 0,
+        "seconds": 0.002591062000647071
+      },
+      "FWD-A-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.501068862999091
+      },
+      "FWD-A-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.4290175170008297
+      },
+      "FWD-A-Rust-Combine": {
+        "returncode": 0,
+        "seconds": 0.0034699589996307623
+      },
+      "FWD-A-Rust-Genotype": {
+        "returncode": 0,
+        "seconds": 0.0026840400005312404
+      },
+      "A-Rust-Caller-existing": {
+        "returncode": 2,
+        "seconds": 0.001264689999516122
+      },
+      "A-FWD-Rust-Combine-existing": {
+        "returncode": 2,
+        "seconds": 0.0011966589991061483
+      },
+      "A-FWD-Rust-Genotype-existing": {
+        "returncode": 2,
+        "seconds": 0.0010098109996761195
+      },
+      "Combine-late-error": {
+        "returncode": 2,
+        "seconds": 0.001184290000310284
+      },
+      "Genotype-late-error": {
+        "returncode": 2,
+        "seconds": 0.0011964889999944717
+      }
+    },
+    "comparisons": {
+      "A-Caller": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "5d71587195b64679cc9b07581ca98d198aef6b727033c25cc7181b3662071672",
+        "Broad_sha256": "dc32bf1b0cc6bd094a6be7c60917fa97a7639d4abc7f4c94ec16148838805f7e"
+      },
+      "FWD-Caller": {
+        "rows": 20,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "e9c8ba49186e306f851ac31e5f5bb63d97c09b65671617c0dfebf1cd62dbe570",
+        "Broad_sha256": "78367a2e2aa5958a94820cbcba103485a5c11ccb0ed7804754853774d36a8b26"
+      },
+      "A-FWD-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fea17f61ad27677054bb6ed8f6e2b07d7089b61c3114ba2facbb0cc9503aaa39",
+        "Broad_sha256": "12c92cf3d65322cc4fb3148dfeef9196baf8aa990c558a22ef5a7fd21922462a"
+      },
+      "A-FWD-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "53b9f18dd14fbdfa4f8eb0aac17392049aa7f3788c30039179339b446a5d4d96",
+        "Broad_sha256": "0b29563ca3e28cea5e7218fe09bba9b9fbc42b1deb3b6f606eaae097f69d10e3"
+      },
+      "FWD-A-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fea17f61ad27677054bb6ed8f6e2b07d7089b61c3114ba2facbb0cc9503aaa39",
+        "Broad_sha256": "5049b630aecbfdbd6cae2b7ecaf6be720a93e4c0d5c87fa5ea0bfe1da6727579"
+      },
+      "FWD-A-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "53b9f18dd14fbdfa4f8eb0aac17392049aa7f3788c30039179339b446a5d4d96",
+        "Broad_sha256": "9d86d262204c82d7b7a809f40e5cef7c095611a8879a9a1fcf12213662f4af8a"
+      }
+    },
+    "negative": {
+      "A-Rust-Caller-existing": "rejected; bytes unchanged",
+      "A-FWD-Rust-Combine-existing": "rejected; bytes unchanged",
+      "A-FWD-Rust-Genotype-existing": "rejected; bytes unchanged",
+      "Combine-late-error": "ERROR: unsupported record layout/filter",
+      "Genotype-late-error": "ERROR: merged row layout/QUAL/FILTER"
+    },
+    "formal_CLI": true,
+    "binary_sha256": "0a83aa1309eb776be6f29bdfe2ebdb681c3520efcc302d92a1e1a3f48ae19b01",
+    "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "input_sha256": {
+      "A.bam": "0b24c95c85c19b1f9da21b8652399e03ae00e0726fe2f638915b3fe6bd74d019",
+      "FWD.bam": "6733d7aee95cd7c022b9152bcca1ed955986228c1cd2453cbc5b814bbe009238",
+      "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+    },
+    "complete": true,
+    "seconds": 9.246497931999329
+  }
+}

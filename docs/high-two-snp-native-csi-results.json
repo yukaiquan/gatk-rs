@@ -1,0 +1,151 @@
+{
+  "results": [
+    {
+      "order": [
+        "TWO",
+        "REF"
+      ],
+      "decoded_bytes_equal": true,
+      "records": 2,
+      "EOF": true,
+      "HTSlib_queries": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          0
+        ],
+        [
+          536871611,
+          0
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          0
+        ],
+        [
+          536871900,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ]
+      ],
+      "hashes": {
+        "final.vcf.gz": "1f5c40a95b959a79c19eea63590bd6f29274e816b7298d5d4e67bd7439d45dba",
+        "final.vcf.gz.csi": "0448de21b165a8b19f51b257b48da68c7d953bca362518be62aba93ebc265f05"
+      }
+    },
+    {
+      "order": [
+        "REF",
+        "TWO"
+      ],
+      "decoded_bytes_equal": true,
+      "records": 2,
+      "EOF": true,
+      "HTSlib_queries": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          0
+        ],
+        [
+          536871611,
+          0
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          0
+        ],
+        [
+          536871900,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ]
+      ],
+      "hashes": {
+        "final.vcf.gz": "1f5c40a95b959a79c19eea63590bd6f29274e816b7298d5d4e67bd7439d45dba",
+        "final.vcf.gz.csi": "0448de21b165a8b19f51b257b48da68c7d953bca362518be62aba93ebc265f05"
+      }
+    }
+  ],
+  "race_status": [
+    1,
+    0
+  ],
+  "race_complete_pair": true,
+  "plain_unchanged": true,
+  "staging_residue": false,
+  "PATH": "empty",
+  "native_indexer": "gatkrs",
+  "HTSlib": "read/query only; never writes or indexes in this test",
+  "checks": {
+    "new_failure_tests": 2,
+    "existing_bundle_tests_passed": 2,
+    "existing_saved_producer_probe": "ignored; not invoked",
+    "BGZF_tests": 2,
+    "strict_all_target_clippy": true,
+    "fmt_check": true,
+    "old_high_single_final_bytes_equal": true,
+    "low_SNP_callers_exact_rows": 64,
+    "low_SNP_merge_rows_each_order": 31,
+    "low_SNP_final_all_fields_equal": true,
+    "low_deletion_merge_rows_each_order": 23,
+    "low_deletion_final_all_fields_equal": true
+  },
+  "script_correction": "First-run EOF assertion used 30 bytes; corrected to canonical 28. Native output was valid and old evidence retained.",
+  "native_binary_sha256": {
+    "gatkrs": "cb52e1fbbaca8c3b19e9f30a6ee1ec1e31216f0cde3938803c7b871c694e06f8",
+    "check_absolute_two_snp_genotype_dev": "d59005599d03cf2d472ad0c0e19c9db4e8d5580ad56551fbe50ac2d366c75534"
+  }
+}

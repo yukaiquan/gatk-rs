@@ -1,0 +1,185 @@
+{
+  "complete": false,
+  "commands": {
+    "sparse-agree": [
+      "$ROOT/source/../tools/oracle/bin/python",
+      "$ROOT/source/scripts/high_coordinate_mixed/check_paired_combine.py",
+      "--fixture",
+      "$ROOT/same-alt-low",
+      "--paired-case",
+      "$ROOT/evidence/overlap-combine-v1/sparse-agree-input",
+      "--reference-case",
+      "$ROOT/evidence/public-forward-reference-v1",
+      "--binary",
+      "$ROOT/install-overlap-combine-v1/bin/gatkrs",
+      "--jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "--output",
+      "$ROOT/evidence/overlap-combine-v1/sparse-agree-run"
+    ]
+  },
+  "cases": {
+    "sparse-agree": {
+      "complete": false,
+      "commands": {
+        "P-Broad": [
+          "java",
+          "-Xmx512m",
+          "-jar",
+          "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+          "HaplotypeCaller",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-I",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-input/paired.bam",
+          "-L",
+          "artificialHigh:900-1400",
+          "-ERC",
+          "GVCF",
+          "--create-output-variant-index",
+          "false",
+          "-O",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/P.Broad.g.vcf"
+        ],
+        "P-Rust": [
+          "$ROOT/install-overlap-combine-v1/bin/gatkrs",
+          "HaplotypeCaller",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-I",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-input/paired.bam",
+          "-L",
+          "artificialHigh:900-1400",
+          "-ERC",
+          "GVCF",
+          "--create-output-variant-index",
+          "false",
+          "-O",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/P.Rust.g.vcf",
+          "--rust-experimental",
+          "true"
+        ],
+        "R-Broad": [
+          "java",
+          "-Xmx512m",
+          "-jar",
+          "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+          "HaplotypeCaller",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-I",
+          "$ROOT/evidence/public-forward-reference-v1/FWD.bam",
+          "-L",
+          "artificialHigh:900-1400",
+          "-ERC",
+          "GVCF",
+          "--create-output-variant-index",
+          "false",
+          "-O",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/R.Broad.g.vcf"
+        ],
+        "R-Rust": [
+          "$ROOT/install-overlap-combine-v1/bin/gatkrs",
+          "HaplotypeCaller",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-I",
+          "$ROOT/evidence/public-forward-reference-v1/FWD.bam",
+          "-L",
+          "artificialHigh:900-1400",
+          "-ERC",
+          "GVCF",
+          "--create-output-variant-index",
+          "false",
+          "-O",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/R.Rust.g.vcf",
+          "--rust-experimental",
+          "true",
+          "--rust-reference-only",
+          "true"
+        ],
+        "P-R-Broad": [
+          "java",
+          "-Xmx512m",
+          "-jar",
+          "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+          "CombineGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/P.Broad.g.vcf",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/R.Broad.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/P-R.Broad.g.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "P-R-Rust": [
+          "$ROOT/install-overlap-combine-v1/bin/gatkrs",
+          "CombineGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/P.Rust.g.vcf",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-combine-v1/sparse-agree-run/P-R.Rust.g.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ]
+      },
+      "runs": {
+        "P-Broad": {
+          "code": 0,
+          "error": null
+        },
+        "P-Rust": {
+          "code": 0,
+          "error": null
+        },
+        "R-Broad": {
+          "code": 0,
+          "error": null
+        },
+        "R-Rust": {
+          "code": 0,
+          "error": null
+        },
+        "P-R-Broad": {
+          "code": 0,
+          "error": null
+        },
+        "P-R-Rust": {
+          "code": 2,
+          "error": "ERROR: small-group indel annotation contract unsupported\n"
+        }
+      },
+      "comparisons": {
+        "P": {
+          "rows": 10,
+          "equal": true
+        },
+        "R": {
+          "rows": 20,
+          "equal": true
+        }
+      },
+      "negative": {},
+      "inputs": {
+        "paired.bam": "3aeeb8b4c2a8d453426e0df9d71829f07854b413bb91defea5e916de13119458",
+        "reference.bam": "6733d7aee95cd7c022b9152bcca1ed955986228c1cd2453cbc5b814bbe009238",
+        "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+      },
+      "binary_sha256": "0ddc4cf656a42e9e660f3feba206bd88630227babd962eee977df96bfd0ba39b",
+      "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+      "seconds": 5.16049602000021
+    }
+  },
+  "seconds": 5.938024786999904
+}

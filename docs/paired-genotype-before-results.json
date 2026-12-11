@@ -1,0 +1,96 @@
+{
+  "complete": false,
+  "commands": {
+    "P-R-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/paired-combine-v2/P-R.Broad.g.vcf",
+      "-O",
+      "$ROOT/evidence/paired-genotype-before-v1/P-R.Broad.vcf",
+      "--create-output-variant-index",
+      "false"
+    ],
+    "P-R-Rust": [
+      "$ROOT/install-paired-combine-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/paired-combine-v2/P-R.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/paired-genotype-before-v1/P-R.Rust.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ],
+    "R-P-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/paired-combine-v2/R-P.Broad.g.vcf",
+      "-O",
+      "$ROOT/evidence/paired-genotype-before-v1/R-P.Broad.vcf",
+      "--create-output-variant-index",
+      "false"
+    ],
+    "R-P-Rust": [
+      "$ROOT/install-paired-combine-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/paired-combine-v2/R-P.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/paired-genotype-before-v1/R-P.Rust.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ]
+  },
+  "runs": {
+    "P-R-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "P-R-Rust": {
+      "code": 2,
+      "error": "ERROR: explicit Rust-pair producer mismatch\n"
+    },
+    "R-P-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "R-P-Rust": {
+      "code": 2,
+      "error": "ERROR: explicit Rust-pair producer mismatch\n"
+    }
+  },
+  "comparisons": {},
+  "negative": {},
+  "inputs": {
+    "P-R-Broad": "9068d9dadbcd6a3b3672628b983228f615f94814dc187b6bea51be87f13b4cd2",
+    "P-R-Rust": "cb86d887a9e62a726bc6051b285006c4dd69df5f8739dfcef00d01d80fd2bc25",
+    "R-P-Broad": "28bd9266648943194f256d7f9ca3583a0e5bd09121b7601b9164015cd203c5fd",
+    "R-P-Rust": "cb86d887a9e62a726bc6051b285006c4dd69df5f8739dfcef00d01d80fd2bc25"
+  },
+  "binary_sha256": "e0804fb82705b1a51d1c94433865ab56f53246daf1c072ecfd9078d75e9093f2",
+  "seconds": 2.984971248000022,
+  "blocker_recorded": true
+}

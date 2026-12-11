@@ -1,0 +1,76 @@
+{
+  "results": [
+    {
+      "order": [
+        "TWO",
+        "REF",
+        "EMPTY6"
+      ],
+      "all_final_fields_equal": 2,
+      "only_normalization": "INFO key order",
+      "full_reference_audits": 1,
+      "AN": 12,
+      "empty_GT": "six no-calls, other FORMAT absent",
+      "sha256": "7a539464c189ca3413bcdbf51771af69bf06e3c6307d9673420cd37ce6082f16"
+    },
+    {
+      "order": [
+        "EMPTY6",
+        "TWO",
+        "REF"
+      ],
+      "all_final_fields_equal": 2,
+      "only_normalization": "INFO key order",
+      "full_reference_audits": 1,
+      "AN": 12,
+      "empty_GT": "six no-calls, other FORMAT absent",
+      "sha256": "7a539464c189ca3413bcdbf51771af69bf06e3c6307d9673420cd37ce6082f16"
+    },
+    {
+      "order": [
+        "REF",
+        "EMPTY6",
+        "TWO"
+      ],
+      "all_final_fields_equal": 2,
+      "only_normalization": "INFO key order",
+      "full_reference_audits": 1,
+      "AN": 12,
+      "empty_GT": "six no-calls, other FORMAT absent",
+      "sha256": "7a539464c189ca3413bcdbf51771af69bf06e3c6307d9673420cd37ce6082f16"
+    }
+  ],
+  "negatives": {
+    "late-PL": "Error: \"persisted trio merge/replay mismatch\"",
+    "truncated": "Error: \"persisted trio merge/replay mismatch\"",
+    "duplicate": "Error: \"duplicate sample\"",
+    "wrong-window": "Error: \"absolute Caller product differs from input-bound replay\"",
+    "wrong-receipt": "Error: \"empty Caller product differs from independent replay\"",
+    "cross-window-budget": "Error: \"three distinct roles and one bounded complete window required\""
+  },
+  "Rust_input": "persisted own merge and BAM/CSI-bound three Caller products",
+  "Broad": "frozen independent oracle, comparison only",
+  "output": "plain VCF, no native CSI claim",
+  "default_CLI_changed": false,
+  "base": "fbf8dc12ba48be9e60e610325ecda54050075814",
+  "numeric_oracle": {
+    "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "trim_present_flat_QUAL": 573.6897053238486,
+    "trim_absent_PL_QUAL": 570.4072912271165,
+    "Rust_tolerance": 1e-09,
+    "AF_formula_changed": false,
+    "probe_sha256": "fdf669e3732317b7015a5f9122ee3c96004dc064172a972303858d494105136e"
+  },
+  "regressions": {
+    "old_high_pair_final": "entire VCF byte-identical",
+    "low_SNP": "64 Caller rows, 31 merged rows/order, all final fields, no-coverage and negative tests passed",
+    "low_deletion": "22/20 Caller rows, 23 merged rows/order, 1 final record/order, all fields and negatives passed",
+    "strict_Clippy": "all-targets -D warnings passed",
+    "mixed_AF_tests": 4,
+    "trio_preflight_tests": 1
+  },
+  "early_checks": [
+    "Clippy test-module ordering corrected without semantics changes",
+    "HTSlib missing array tuple assertion corrected; v1/v2 outputs retained"
+  ]
+}

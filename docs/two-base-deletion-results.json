@@ -1,0 +1,395 @@
+{
+  "base": "214632d418a62d912c6ec4d1fcdfa09a87f7c50e",
+  "baseline": {
+    "seed": 819273,
+    "contig": "syntheticMigration",
+    "anchor": 536872648,
+    "deleted": "AT",
+    "flanks": "CATG",
+    "offsets": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      13,
+      15,
+      17,
+      18,
+      19
+    ],
+    "region": "syntheticMigration:536872376-536872876",
+    "stages": {
+      "Broad": {
+        "returncode": 0,
+        "seconds": 3.467060250000941
+      },
+      "Rust-before": {
+        "returncode": 1,
+        "seconds": 40.596661221999966
+      }
+    },
+    "before_error": "Error: \"only full M or internal M1DM accepted\"\n",
+    "before_output_exists": false,
+    "hashes": {
+      "DELETE2.bam.csi": "6822bb0bbfb69a6725a0e979857d4864d4154a70ec7083313e933d966aae0de2",
+      "DELETE2.broad.g.vcf": "882dec2faeee6683719a8ed7c297efef50143b4299a993424b9094dbc0b420e0",
+      "DELETE2.bam": "9e0dbb35e43a7874da639c655835cf5b12389d9c4f7fa7d690f173b2575fa047"
+    },
+    "reference_sha256": "0e41d3e353e9061a7c5f65782192953818f2df5f557fd4f699d224677eafac97"
+  },
+  "acceptance": {
+    "all_data_rows_equal": true,
+    "row_count": 36,
+    "times": {
+      "rows": 40.728765634998126,
+      "publish": 45.84563345499919,
+      "existing": 0.011430751001171302,
+      "bad-index": 41.20272780700179,
+      "truncated": 41.24131965400011,
+      "unsupported-3D": 41.68543858300109
+    },
+    "public_CLI_changed": false,
+    "downstream_tested": false,
+    "negative": {
+      "truncated": "Error: Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+      "bad-index": "Error: Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+      "unsupported-3D": "Error: \"only full M or internal M(1\u20132)DM accepted\""
+    },
+    "no_clobber": true,
+    "HTSlib": "1.21",
+    "variant": "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t579.04\t.\tBaseQRankSum=0;DP=30;MLEAC=3,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=-0.81\tGT:AD:DP:GQ:PL:SB\t0/0/0/1/1/1:15,15,0:30:8:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0",
+    "all_28_PL_and_7_block_PL": true,
+    "contiguous_reference_blocks": true,
+    "sha256": "c33c1d25d6cf8dc822e9b5c3cd15abaae85d4cf249622fedfde8e245b4ad5961",
+    "reference_audits_publisher": 1
+  },
+  "Broad_data_rows": 36,
+  "raw_variant_rows": [
+    "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t579.04\t.\tBaseQRankSum=0.000;DP=30;MLEAC=3,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=-0.810\tGT:AD:DP:GQ:PL:SB\t0/0/0/1/1/1:15,15,0:30:8:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0"
+  ],
+  "span": {
+    "sequential_HTSlib_REF_span": {
+      "536872647": [
+        "syntheticMigration\t536872598\t.\tT\t<NON_REF>\t.\t.\tEND=536872647\tGT:DP:GQ:MIN_DP:PL\t0/0/0/0/0/0:30:24:30:0,24,53,90,143,233,1343"
+      ],
+      "536872648": [
+        "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t579.04\t.\tBaseQRankSum=0;DP=30;MLEAC=3,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=-0.81\tGT:AD:DP:GQ:PL:SB\t0/0/0/1/1/1:15,15,0:30:8:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0"
+      ],
+      "536872649": [
+        "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t579.04\t.\tBaseQRankSum=0;DP=30;MLEAC=3,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=-0.81\tGT:AD:DP:GQ:PL:SB\t0/0/0/1/1/1:15,15,0:30:8:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0"
+      ],
+      "536872650": [
+        "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t579.04\t.\tBaseQRankSum=0;DP=30;MLEAC=3,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=-0.81\tGT:AD:DP:GQ:PL:SB\t0/0/0/1/1/1:15,15,0:30:8:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0"
+      ],
+      "536872651": [
+        "syntheticMigration\t536872651\t.\tG\t<NON_REF>\t.\t.\tEND=536872677\tGT:DP:GQ:MIN_DP:PL\t0/0/0/0/0/0:30:24:30:0,24,53,90,143,233,1343"
+      ]
+    },
+    "not_random_CSI_query": true
+  },
+  "final_rebuilt_binary": {
+    "bytes_equal": true,
+    "Broad_rows_equal": 36,
+    "seconds": 42.37320306100082,
+    "sha256": "c33c1d25d6cf8dc822e9b5c3cd15abaae85d4cf249622fedfde8e245b4ad5961",
+    "audit": "full reference audits: 1"
+  },
+  "regressions": {
+    "old_1D_Caller": {
+      "data_rows_byte_exact": 29,
+      "reference_blocks": 28,
+      "variant_rows": 1,
+      "variant_POS": 536872081,
+      "deletion_REF": "TG",
+      "deletion_ALT": [
+        "T",
+        "<NON_REF>"
+      ],
+      "full_reference_audits": 1,
+      "HTSlib": "1.21",
+      "transport": "plain gVCF only",
+      "source": "truthful isolated Rust producer; no downstream admission",
+      "negatives": {
+        "complex": "Error: \"only full M or internal M(1\u20132)DM accepted\"",
+        "truncated": "Error: Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+        "boundary": "Error: \"read outside request\"",
+        "missing-CSI": "Error: Os { code: 2, kind: NotFound, message: \"No such file or directory\" }",
+        "wrong-reference": "Error: \"absolute interval exceeds supported contig\""
+      },
+      "existing_output_unchanged": true,
+      "public_CLI_changed": false,
+      "runtime_PATH": "empty",
+      "Broad_is_runtime_input": false,
+      "Rust_sha256": "8b5c2142e0b53120d5c133f066b6dd71a9e6c8b9c3c0e7d5a09faf8dc8bb2411"
+    },
+    "old_2I_Caller": {
+      "all_data_rows_equal": true,
+      "row_count": 32,
+      "times": {
+        "rows": 42.08432905099835,
+        "publish": 41.939479700002266,
+        "existing": 0.008386110999708762,
+        "bad-index": 41.46076445699873,
+        "truncated": 41.46799106199978,
+        "unsupported-3I": 40.55045092100045
+      },
+      "public_CLI_changed": false,
+      "downstream_tested": false,
+      "negative": {
+        "truncated": "Error: Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+        "bad-index": "Error: Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+        "unsupported-3I": "Error: \"only full M or internal M(1\u20132)IM accepted\""
+      },
+      "no_clobber": true,
+      "HTSlib": "1.21",
+      "variant": "syntheticMigration\t536872645\t.\tG\tGCA,<NON_REF>\t579.04\t.\tBaseQRankSum=0;DP=30;MLEAC=3,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=1.04\tGT:AD:DP:GQ:PL:SB\t0/0/0/1/1/1:15,15,0:30:8:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0",
+      "all_28_PL_and_7_block_PL": true,
+      "contiguous_reference_blocks": true,
+      "reference_audits_each": 1,
+      "sha256": "d51fc7e18bce072456d8bc86bbb3d5e50bd93098eae2953bcaf9687d44a76b9f"
+    },
+    "low_diploid": {
+      "full_data_rows_byte_exact": 22,
+      "reference_blocks": 21,
+      "variant_rows": 1,
+      "HTSlib": "1.21",
+      "empty_PATH": true,
+      "source": "gatk-rust-single-deletion-development",
+      "negative": [
+        "existing target unchanged",
+        "late BAM truncation no output",
+        "softclip plus deletion rejected no output"
+      ],
+      "default_CLI_changed": false,
+      "not_verified": [
+        "general indels",
+        "polyploid deletion",
+        "downstream producer admission",
+        "BGZF/CSI output"
+      ]
+    },
+    "aggregate": {
+      "cases": [
+        {
+          "name": "native-trio-csi-v1",
+          "seconds": 80.38046532299995,
+          "records": 2,
+          "decoded_bytes_equal": true,
+          "saved_Broad_fields_equal": true,
+          "queries": [
+            [
+              "artificialHigh",
+              536871611,
+              0
+            ],
+            [
+              "artificialHigh",
+              536871612,
+              1
+            ],
+            [
+              "artificialHigh",
+              536871613,
+              0
+            ],
+            [
+              "artificialHigh",
+              536872080,
+              0
+            ],
+            [
+              "artificialHigh",
+              536872081,
+              1
+            ],
+            [
+              "artificialHigh",
+              536872082,
+              0
+            ]
+          ],
+          "no_clobber": true,
+          "bad_input_unpublished": true,
+          "full_reference_audits_per_positive": 1
+        },
+        {
+          "name": "six-deletion-final-bundle-v1",
+          "seconds": 84.88665075600147,
+          "records": 1,
+          "decoded_bytes_equal": true,
+          "saved_Broad_fields_equal": true,
+          "queries": [
+            [
+              "artificialHigh",
+              536872080,
+              0
+            ],
+            [
+              "artificialHigh",
+              536872081,
+              1
+            ],
+            [
+              "artificialHigh",
+              536872082,
+              1
+            ],
+            [
+              "artificialHigh",
+              536872083,
+              0
+            ]
+          ],
+          "no_clobber": true,
+          "bad_input_unpublished": true,
+          "full_reference_audits_per_positive": 1
+        },
+        {
+          "name": "dosage-trio-final-v1",
+          "seconds": 46.50204287000088,
+          "records": 2,
+          "decoded_bytes_equal": true,
+          "saved_Broad_fields_equal": true,
+          "queries": [
+            [
+              "artificialHigh",
+              536871611,
+              0
+            ],
+            [
+              "artificialHigh",
+              536871612,
+              1
+            ],
+            [
+              "artificialHigh",
+              536871613,
+              0
+            ],
+            [
+              "artificialHigh",
+              536872080,
+              0
+            ],
+            [
+              "artificialHigh",
+              536872081,
+              1
+            ],
+            [
+              "artificialHigh",
+              536872082,
+              0
+            ]
+          ],
+          "no_clobber": true,
+          "bad_input_unpublished": true,
+          "full_reference_audits_per_positive": 1
+        },
+        {
+          "name": "six-overlap-final-bundle-v1",
+          "seconds": 85.81453367499853,
+          "records": 2,
+          "decoded_bytes_equal": true,
+          "saved_Broad_fields_equal": true,
+          "queries": [
+            [
+              "artificialHigh",
+              536872080,
+              0
+            ],
+            [
+              "artificialHigh",
+              536872081,
+              1
+            ],
+            [
+              "artificialHigh",
+              536872082,
+              2
+            ],
+            [
+              "artificialHigh",
+              536872083,
+              0
+            ]
+          ],
+          "no_clobber": true,
+          "bad_input_unpublished": true,
+          "full_reference_audits_per_positive": 1
+        },
+        {
+          "name": "insertion-SIXINS-INSREF",
+          "seconds": 82.36919972899705,
+          "records": 1,
+          "decoded_bytes_equal": true,
+          "saved_Broad_fields_equal": true,
+          "queries": [
+            [
+              "artificialHigh",
+              536872080,
+              0
+            ],
+            [
+              "artificialHigh",
+              536872081,
+              1
+            ],
+            [
+              "artificialHigh",
+              536872082,
+              0
+            ]
+          ],
+          "no_clobber": true,
+          "bad_input_unpublished": true,
+          "full_reference_audits_per_positive": 1
+        },
+        {
+          "name": "insertion-INSREF-SIXINS",
+          "seconds": 80.01618699600294,
+          "records": 1,
+          "decoded_bytes_equal": true,
+          "saved_Broad_fields_equal": true,
+          "queries": [
+            [
+              "artificialHigh",
+              536872080,
+              0
+            ],
+            [
+              "artificialHigh",
+              536872081,
+              1
+            ],
+            [
+              "artificialHigh",
+              536872082,
+              0
+            ]
+          ],
+          "no_clobber": true,
+          "bad_input_unpublished": true,
+          "full_reference_audits_per_positive": 1
+        }
+      ],
+      "seconds": 252.06813380899985,
+      "Broad_regenerated": false
+    }
+  },
+  "checks": {
+    "strict_all_target_clippy": true,
+    "format": true,
+    "deletion_tests": 3,
+    "absolute_window_tests": 4
+  },
+  "public_CLI_changed": false,
+  "new_downstream_tested": false,
+  "new_compression_tested": false
+}

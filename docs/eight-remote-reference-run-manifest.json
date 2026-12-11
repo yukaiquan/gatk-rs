@@ -1,0 +1,20 @@
+{
+  "eight-separated-before": {
+    "complete": true,
+    "acceptance_complete": false,
+    "seconds": 34.63811061599972,
+    "sha256": "90155c6583163cd1114cb1d68035a034a0163bd1c9edfb4f0bae4efb6347337f"
+  },
+  "eight-baseline-old-three": {
+    "complete": true,
+    "acceptance_complete": true,
+    "seconds": 19.911590691999663,
+    "sha256": "bcfd4982a530da2ccb4911834371fd7259245d00ff5693e80f840e1a815f9ef4"
+  },
+  "eight-baseline-old-five": {
+    "complete": true,
+    "acceptance_complete": true,
+    "seconds": 24.676989384999615,
+    "sha256": "1a9d038aeed930ddb7f0ccef948e6a754d371b18f92734aa8c32eda3903e6edd"
+  }
+}

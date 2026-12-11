@@ -302,6 +302,26 @@ pub fn snps_flanking_sites(
     end: usize,
     events: &[(usize, u8)],
 ) -> Result<Vec<Site>, &'static str> {
+    snps_flanking_profile(reference, reads, start, end, events, false)
+}
+/// Development-only prepared overlap evidence: zero qualities allowed at excluded SNPs only.
+pub fn overlap_snps_flanking_sites(
+    reference: &[u8],
+    reads: &[ReferenceRead],
+    start: usize,
+    end: usize,
+    events: &[(usize, u8)],
+) -> Result<Vec<Site>, &'static str> {
+    snps_flanking_profile(reference, reads, start, end, events, true)
+}
+fn snps_flanking_profile(
+    reference: &[u8],
+    reads: &[ReferenceRead],
+    start: usize,
+    end: usize,
+    events: &[(usize, u8)],
+    overlap: bool,
+) -> Result<Vec<Site>, &'static str> {
     if reference.is_empty()
         || reference.len() > 4096
         || reference.iter().any(|b| !b"ACGT".contains(b))
@@ -327,7 +347,10 @@ pub fn snps_flanking_sites(
         if r.bases.is_empty()
             || stop > reference.len()
             || r.bases.len() != r.qualities.len()
-            || r.qualities.iter().any(|q| !(20..=60).contains(q))
+            || r.qualities.iter().enumerate().any(|(i, q)| {
+                !(20..=60).contains(q)
+                    && !(overlap && *q == 0 && events.iter().any(|(p, _)| *p == r.start + i + 1))
+            })
             || r.bases.iter().enumerate().any(|(i, &b)| {
                 b != reference[r.start + i]
                     && !events
@@ -422,6 +445,253 @@ mod snp_tests {
                 b'A'
             )
             .is_err()
+        );
+    }
+}
+
+/// Prepared reference-aligned one-base deletion evidence. The gap has no base
+/// quality; it is excluded with the called REF span, never counted as an M base.
+/// GATK 4.7.0.0 ReferenceConfidenceModel/AlignmentUtils, Apache-2.0.
+pub fn deletion_flanking_sites(
+    reference: &[u8],
+    reads: &[ReferenceRead],
+    start: usize,
+    end: usize,
+    anchor: usize,
+) -> Result<Vec<Site>, &'static str> {
+    deletion_flanking_sites_with_length(reference, reads, start, end, anchor, 1)
+}
+/// Bounded contiguous deletion span. Legacy one-base callers keep their contract.
+pub(crate) fn deletion_flanking_sites_with_length(
+    reference: &[u8],
+    reads: &[ReferenceRead],
+    start: usize,
+    end: usize,
+    anchor: usize,
+    deleted: usize,
+) -> Result<Vec<Site>, &'static str> {
+    let deletion_end = anchor.checked_add(deleted).ok_or("deletion end overflow")?;
+    if !(1..=2).contains(&deleted) || deletion_end > end {
+        return Err("bounded deletion length required");
+    }
+    if reference.is_empty()
+        || reference.len() > 4096
+        || reference.iter().any(|b| !b"ACGT".contains(b))
+        || start == 0
+        || start > end
+        || end > reference.len()
+        || anchor < start
+        || anchor >= end
+        || reads.len() > 128
+    {
+        return Err("deletion reference/request bounds");
+    }
+    let mut masks = Vec::new();
+    for r in reads {
+        let stop = r.start.checked_add(r.bases.len()).ok_or("read overflow")?;
+        if r.bases.len() <= 10 || stop > reference.len() || r.qualities.len() != r.bases.len() {
+            return Err("deletion read shape");
+        }
+        let mut gaps = 0;
+        for (i, (&base, &q)) in r.bases.iter().zip(&r.qualities).enumerate() {
+            if base == b'-' {
+                if !(anchor..deletion_end).contains(&(r.start + i)) || q != 0 {
+                    return Err("unexpected deletion gap");
+                }
+                gaps += 1;
+            } else if base != reference[r.start + i] || !(20..=40).contains(&q) {
+                return Err("unsupported flank mismatch/quality");
+            }
+        }
+        if gaps != 0 && gaps != deleted {
+            return Err("multiple gaps unsupported");
+        }
+        let n = r.bases.len();
+        // In this exact-aligned contract baseline mismatch cost is zero. Ignore
+        // alignment gaps when scoring hypothetical shifted suffixes, not their
+        // reference span. Keep upstream's query-length secondary tail boundary.
+        let secondary = n
+            .checked_sub(gaps + 10)
+            .ok_or("insufficient ungapped read span")?;
+        let last = n - 10;
+        let flip_end = if last <= secondary {
+            last
+        } else {
+            secondary + 1
+        };
+        let mut mask: Vec<_> = (0..n).map(|i| i < flip_end).collect();
+        for shift in 1..=10 {
+            let dn = (reference.len() - r.start).saturating_sub(shift).min(n);
+            let ins = n - shift;
+            let (mut dc, mut ic) = (false, false);
+            for i in (0..n).rev() {
+                if i < dn && r.bases[i] != b'-' {
+                    dc |= r.bases[i] != reference[r.start + i + shift];
+                }
+                if i < ins && r.bases[i + shift] != b'-' {
+                    ic |= r.bases[i + shift] != reference[r.start + i];
+                }
+                if r.bases[i] != b'-' {
+                    mask[i] &= dc && ic;
+                }
+            }
+        }
+        masks.push(mask);
+    }
+    calculate_sites(
+        reference,
+        reads,
+        &masks,
+        start,
+        end,
+        &(anchor..=deletion_end).collect::<Vec<_>>(),
+    )
+}
+
+#[cfg(test)]
+mod deletion_tests {
+    use super::*;
+    #[test]
+    fn two_base_gap_excludes_full_span_and_rejects_partial_or_wider() {
+        let reference = b"ACGTCAGGATCCTAGCTAGGACTACGATCGTAGCATGCATGCTAGCTAGGATCACGATCGTAGCTAGC";
+        let mut r = ReferenceRead {
+            start: 0,
+            bases: reference.to_vec(),
+            qualities: vec![40; reference.len()],
+        };
+        for i in 20..22 {
+            r.bases[i] = b'-';
+            r.qualities[i] = 0;
+        }
+        let sites = deletion_flanking_sites_with_length(
+            reference,
+            std::slice::from_ref(&r),
+            1,
+            reference.len(),
+            20,
+            2,
+        )
+        .unwrap();
+        assert!(
+            sites
+                .iter()
+                .all(|s| !(20..=22).contains(&s.position) && s.dp == 1)
+        );
+        assert!(
+            reference_blocks(&sites)
+                .unwrap()
+                .iter()
+                .all(|b| b.end < 20 || b.start > 22)
+        );
+        assert!(
+            deletion_flanking_sites(reference, std::slice::from_ref(&r), 1, reference.len(), 20)
+                .is_err()
+        );
+        assert!(
+            deletion_flanking_sites_with_length(
+                reference,
+                std::slice::from_ref(&r),
+                1,
+                reference.len(),
+                20,
+                3
+            )
+            .is_err()
+        );
+        let mut short = ReferenceRead {
+            start: 0,
+            bases: reference[..11].to_vec(),
+            qualities: vec![40; 11],
+        };
+        for i in 3..5 {
+            short.bases[i] = b'-';
+            short.qualities[i] = 0;
+        }
+        assert_eq!(
+            deletion_flanking_sites_with_length(reference, &[short], 1, reference.len(), 3, 2),
+            Err("insufficient ungapped read span")
+        );
+        r.bases[21] = reference[21];
+        r.qualities[21] = 40;
+        assert!(
+            deletion_flanking_sites_with_length(reference, &[r], 1, reference.len(), 20, 2)
+                .is_err()
+        );
+    }
+    #[test]
+    fn exact_reference_and_gap_span_are_distinct() {
+        let reference = b"ACGTCAGGATCCTAGCTAGGACTACGATCGTAGCATGCATGCTAGCTAGGATCACGATCGTAGCTAGC";
+        let r = ReferenceRead {
+            start: 0,
+            bases: reference.to_vec(),
+            qualities: vec![39; reference.len()],
+        };
+        let actual =
+            deletion_flanking_sites(reference, std::slice::from_ref(&r), 1, reference.len(), 20)
+                .unwrap();
+        let expected: Vec<_> =
+            reference_sites(reference, std::slice::from_ref(&r), 1, reference.len())
+                .unwrap()
+                .into_iter()
+                .filter(|s| s.position != 20 && s.position != 21)
+                .collect();
+        assert_eq!(actual, expected);
+        let mut gap = r.clone();
+        gap.bases[20] = b'-';
+        gap.qualities[20] = 0;
+        let sites = deletion_flanking_sites(
+            reference,
+            std::slice::from_ref(&gap),
+            1,
+            reference.len(),
+            20,
+        )
+        .unwrap();
+        assert!(
+            sites
+                .iter()
+                .all(|s| s.dp == 1 && s.position != 20 && s.position != 21)
+        );
+        assert!(
+            reference_blocks(&sites)
+                .unwrap()
+                .iter()
+                .all(|b| b.end < 20 || b.start > 21)
+        );
+        gap.bases[22] = b'-';
+        gap.qualities[22] = 0;
+        assert!(deletion_flanking_sites(reference, &[gap], 1, reference.len(), 20).is_err());
+        let mut overflow = r;
+        overflow.start = usize::MAX;
+        assert!(deletion_flanking_sites(reference, &[overflow], 1, reference.len(), 20).is_err());
+    }
+}
+
+#[cfg(test)]
+mod overlap_reference_tests {
+    use super::*;
+    #[test]
+    fn zero_quality_is_limited_to_excluded_discovered_event() {
+        let reference = b"ACGTACGTTAGCTAGCATCGATCGATGCTAGCTAGCATCGATCG";
+        let mut r = ReferenceRead {
+            start: 0,
+            bases: reference.to_vec(),
+            qualities: vec![30; reference.len()],
+        };
+        r.bases[10] = b'A';
+        r.qualities[10] = 0;
+        assert!(
+            snps_flanking_sites(reference, &[r.clone()], 1, reference.len(), &[(11, b'A')])
+                .is_err()
+        );
+        let sites =
+            overlap_snps_flanking_sites(reference, &[r.clone()], 1, reference.len(), &[(11, b'A')])
+                .unwrap();
+        assert!(!sites.iter().any(|s| s.position == 11));
+        r.qualities[9] = 0;
+        assert!(
+            overlap_snps_flanking_sites(reference, &[r], 1, reference.len(), &[(11, b'A')])
+                .is_err()
         );
     }
 }

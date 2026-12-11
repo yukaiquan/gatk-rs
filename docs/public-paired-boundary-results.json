@@ -1,0 +1,371 @@
+{
+  "complete": true,
+  "binary_sha256": "7eea87c20b62455216d5d23d69f55cd782548ffc197de35e5861204f09479567",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "inputs": {
+    "original_A.bam": "0b24c95c85c19b1f9da21b8652399e03ae00e0726fe2f638915b3fe6bd74d019",
+    "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503",
+    "paired.bam": "610d483e008ecba1fb6a00cac6bc52fcfc0edd60572e6afbe734b1bf3f8fc52f",
+    "paired.bam.bai": "47e4bfd28662d8f1577e7c1d5bbd57dcbc99be156523a77a77ac47b07751fbe9"
+  },
+  "geometry": [
+    {
+      "name": "artificial_fragment_000",
+      "first_start": 1101,
+      "first_end": 1210,
+      "second_start": 1271,
+      "second_end": 1380,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_001",
+      "first_start": 1101,
+      "first_end": 1210,
+      "second_start": 1271,
+      "second_end": 1380,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_002",
+      "first_start": 1101,
+      "first_end": 1210,
+      "second_start": 1271,
+      "second_end": 1380,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_003",
+      "first_start": 1102,
+      "first_end": 1211,
+      "second_start": 1272,
+      "second_end": 1381,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_004",
+      "first_start": 1102,
+      "first_end": 1211,
+      "second_start": 1272,
+      "second_end": 1381,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_005",
+      "first_start": 1102,
+      "first_end": 1211,
+      "second_start": 1272,
+      "second_end": 1381,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_006",
+      "first_start": 1103,
+      "first_end": 1212,
+      "second_start": 1273,
+      "second_end": 1382,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_007",
+      "first_start": 1103,
+      "first_end": 1212,
+      "second_start": 1273,
+      "second_end": 1382,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_008",
+      "first_start": 1103,
+      "first_end": 1212,
+      "second_start": 1273,
+      "second_end": 1382,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_009",
+      "first_start": 1104,
+      "first_end": 1213,
+      "second_start": 1274,
+      "second_end": 1383,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_010",
+      "first_start": 1104,
+      "first_end": 1213,
+      "second_start": 1274,
+      "second_end": 1383,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_011",
+      "first_start": 1104,
+      "first_end": 1213,
+      "second_start": 1274,
+      "second_end": 1383,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_012",
+      "first_start": 1105,
+      "first_end": 1214,
+      "second_start": 1275,
+      "second_end": 1384,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_013",
+      "first_start": 1105,
+      "first_end": 1214,
+      "second_start": 1275,
+      "second_end": 1384,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_014",
+      "first_start": 1105,
+      "first_end": 1214,
+      "second_start": 1275,
+      "second_end": 1384,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_015",
+      "first_start": 1106,
+      "first_end": 1215,
+      "second_start": 1276,
+      "second_end": 1385,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_016",
+      "first_start": 1106,
+      "first_end": 1215,
+      "second_start": 1276,
+      "second_end": 1385,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_017",
+      "first_start": 1106,
+      "first_end": 1215,
+      "second_start": 1276,
+      "second_end": 1385,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_018",
+      "first_start": 1107,
+      "first_end": 1216,
+      "second_start": 1277,
+      "second_end": 1386,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_019",
+      "first_start": 1107,
+      "first_end": 1216,
+      "second_start": 1277,
+      "second_end": 1386,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_020",
+      "first_start": 1107,
+      "first_end": 1216,
+      "second_start": 1277,
+      "second_end": 1386,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_021",
+      "first_start": 1108,
+      "first_end": 1217,
+      "second_start": 1278,
+      "second_end": 1387,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_022",
+      "first_start": 1108,
+      "first_end": 1217,
+      "second_start": 1278,
+      "second_end": 1387,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_023",
+      "first_start": 1108,
+      "first_end": 1217,
+      "second_start": 1278,
+      "second_end": 1387,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_024",
+      "first_start": 1109,
+      "first_end": 1218,
+      "second_start": 1279,
+      "second_end": 1388,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_025",
+      "first_start": 1109,
+      "first_end": 1218,
+      "second_start": 1279,
+      "second_end": 1388,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_026",
+      "first_start": 1109,
+      "first_end": 1218,
+      "second_start": 1279,
+      "second_end": 1388,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_027",
+      "first_start": 1110,
+      "first_end": 1219,
+      "second_start": 1280,
+      "second_end": 1389,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_028",
+      "first_start": 1110,
+      "first_end": 1219,
+      "second_start": 1280,
+      "second_end": 1389,
+      "TLEN": 280
+    },
+    {
+      "name": "artificial_fragment_029",
+      "first_start": 1110,
+      "first_end": 1219,
+      "second_start": 1280,
+      "second_end": 1389,
+      "TLEN": 280
+    }
+  ],
+  "commands": {
+    "Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-I",
+      "$ROOT/evidence/public-paired-boundary-v1/paired.bam",
+      "-L",
+      "artificialHigh:900-1400",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/public-paired-boundary-v1/Broad.g.vcf"
+    ],
+    "Rust": [
+      "$ROOT/install-caller-bundle-v1/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-I",
+      "$ROOT/evidence/public-paired-boundary-v1/paired.bam",
+      "-L",
+      "artificialHigh:900-1400",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "-O",
+      "$ROOT/evidence/public-paired-boundary-v1/Rust.g.vcf"
+    ]
+  },
+  "runs": {
+    "Broad": {
+      "code": 0,
+      "error": null,
+      "output_exists": true
+    },
+    "Rust": {
+      "code": 2,
+      "error": "ERROR: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads\n",
+      "output_exists": false
+    }
+  },
+  "seconds": 2.072822457001166,
+  "Broad": {
+    "rows": 40,
+    "all_rows": [
+      "artificialHigh\t900\t.\tC\t<NON_REF>\t.\t.\tEND=1100\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "artificialHigh\t1101\t.\tC\t<NON_REF>\t.\t.\tEND=1101\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,131",
+      "artificialHigh\t1102\t.\tA\t<NON_REF>\t.\t.\tEND=1102\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,263",
+      "artificialHigh\t1103\t.\tT\t<NON_REF>\t.\t.\tEND=1103\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,394",
+      "artificialHigh\t1104\t.\tA\t<NON_REF>\t.\t.\tEND=1104\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,525",
+      "artificialHigh\t1105\t.\tA\t<NON_REF>\t.\t.\tEND=1105\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,657",
+      "artificialHigh\t1106\t.\tA\t<NON_REF>\t.\t.\tEND=1106\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,788",
+      "artificialHigh\t1107\t.\tT\t<NON_REF>\t.\t.\tEND=1107\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,919",
+      "artificialHigh\t1108\t.\tT\t<NON_REF>\t.\t.\tEND=1108\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1050",
+      "artificialHigh\t1109\t.\tA\t<NON_REF>\t.\t.\tEND=1109\tGT:DP:GQ:MIN_DP:PL\t0/0:27:81:27:0,81,1182",
+      "artificialHigh\t1110\t.\tG\t<NON_REF>\t.\t.\tEND=1168\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1313",
+      "artificialHigh\t1169\t.\tT\tA,<NON_REF>\t558.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=-0.292\tGT:AD:DP:GQ:PL:SB\t0/1:15,15,0:30:99:566,0,566,611,611,1223:15,0,15,0",
+      "artificialHigh\t1170\t.\tG\t<NON_REF>\t.\t.\tEND=1199\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1313",
+      "artificialHigh\t1200\t.\tT\t<NON_REF>\t.\t.\tEND=1201\tGT:DP:GQ:MIN_DP:PL\t0/0:30:81:30:0,81,1215",
+      "artificialHigh\t1202\t.\tG\t<NON_REF>\t.\t.\tEND=1202\tGT:DP:GQ:MIN_DP:PL\t0/0:30:72:30:0,72,1080",
+      "artificialHigh\t1203\t.\tG\t<NON_REF>\t.\t.\tEND=1204\tGT:DP:GQ:MIN_DP:PL\t0/0:30:54:30:0,54,810",
+      "artificialHigh\t1205\t.\tA\t<NON_REF>\t.\t.\tEND=1205\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:30:0,45,675",
+      "artificialHigh\t1206\t.\tC\t<NON_REF>\t.\t.\tEND=1206\tGT:DP:GQ:MIN_DP:PL\t0/0:30:36:30:0,36,540",
+      "artificialHigh\t1207\t.\tG\t<NON_REF>\t.\t.\tEND=1207\tGT:DP:GQ:MIN_DP:PL\t0/0:30:27:30:0,27,405",
+      "artificialHigh\t1208\t.\tG\t<NON_REF>\t.\t.\tEND=1208\tGT:DP:GQ:MIN_DP:PL\t0/0:30:18:30:0,18,270",
+      "artificialHigh\t1209\t.\tA\t<NON_REF>\t.\t.\tEND=1209\tGT:DP:GQ:MIN_DP:PL\t0/0:30:9:30:0,9,135",
+      "artificialHigh\t1210\t.\tT\t<NON_REF>\t.\t.\tEND=1270\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+      "artificialHigh\t1271\t.\tT\t<NON_REF>\t.\t.\tEND=1271\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,131",
+      "artificialHigh\t1272\t.\tC\t<NON_REF>\t.\t.\tEND=1272\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,263",
+      "artificialHigh\t1273\t.\tT\t<NON_REF>\t.\t.\tEND=1273\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,394",
+      "artificialHigh\t1274\t.\tT\t<NON_REF>\t.\t.\tEND=1274\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,525",
+      "artificialHigh\t1275\t.\tA\t<NON_REF>\t.\t.\tEND=1275\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,657",
+      "artificialHigh\t1276\t.\tA\t<NON_REF>\t.\t.\tEND=1276\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,788",
+      "artificialHigh\t1277\t.\tT\t<NON_REF>\t.\t.\tEND=1277\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,919",
+      "artificialHigh\t1278\t.\tG\t<NON_REF>\t.\t.\tEND=1278\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1050",
+      "artificialHigh\t1279\t.\tT\t<NON_REF>\t.\t.\tEND=1279\tGT:DP:GQ:MIN_DP:PL\t0/0:27:81:27:0,81,1182",
+      "artificialHigh\t1280\t.\tA\t<NON_REF>\t.\t.\tEND=1369\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1313",
+      "artificialHigh\t1370\t.\tC\t<NON_REF>\t.\t.\tEND=1370\tGT:DP:GQ:MIN_DP:PL\t0/0:30:81:30:0,81,1215",
+      "artificialHigh\t1371\t.\tG\t<NON_REF>\t.\t.\tEND=1372\tGT:DP:GQ:MIN_DP:PL\t0/0:30:72:30:0,72,1080",
+      "artificialHigh\t1373\t.\tA\t<NON_REF>\t.\t.\tEND=1374\tGT:DP:GQ:MIN_DP:PL\t0/0:30:54:30:0,54,810",
+      "artificialHigh\t1375\t.\tG\t<NON_REF>\t.\t.\tEND=1375\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:30:0,45,675",
+      "artificialHigh\t1376\t.\tA\t<NON_REF>\t.\t.\tEND=1376\tGT:DP:GQ:MIN_DP:PL\t0/0:30:36:30:0,36,540",
+      "artificialHigh\t1377\t.\tG\t<NON_REF>\t.\t.\tEND=1377\tGT:DP:GQ:MIN_DP:PL\t0/0:30:27:30:0,27,405",
+      "artificialHigh\t1378\t.\tC\t<NON_REF>\t.\t.\tEND=1379\tGT:DP:GQ:MIN_DP:PL\t0/0:30:9:30:0,9,135",
+      "artificialHigh\t1380\t.\tT\t<NON_REF>\t.\t.\tEND=1400\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+    ],
+    "variant": {
+      "CHROM": "artificialHigh",
+      "POS": "1169",
+      "ID": ".",
+      "REF": "T",
+      "ALT": "A,<NON_REF>",
+      "QUAL": "558.64",
+      "FILTER": ".",
+      "INFO": "BaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=-0.292",
+      "FORMAT": "GT:AD:DP:GQ:PL:SB",
+      "sample": "0/1:15,15,0:30:99:566,0,566,611,611,1223:15,0,15,0"
+    },
+    "sample_fields": {
+      "GT": "0/1",
+      "AD": "15,15,0",
+      "DP": "30",
+      "GQ": "99",
+      "PL": "566,0,566,611,611,1223",
+      "SB": "15,0,15,0"
+    }
+  },
+  "first_blocker": "Formal Rust Caller rejects paired primary evidence before fragment correction, genotype likelihoods or emission; no Rust DP/AD/PL comparison is possible."
+}

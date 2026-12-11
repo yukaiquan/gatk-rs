@@ -56,6 +56,39 @@ pub fn project<T: Copy>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    // Actual independent Broad 4.7.0.0 distinct-ALT BAM oracle, diploid.
+    // Tests only: no caller/merger code consumes these expected values.
+    #[test]
+    fn distinct_alt_caller_likelihoods_follow_allele_order() {
+        let caller = [581, 0, 581, 626, 626, 1253];
+        let own_first = project(Some(&caller[..]), 3, &[0, 1, 2, 2])
+            .unwrap()
+            .unwrap();
+        let own_second = project(Some(&caller[..]), 3, &[0, 2, 1, 2])
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            own_first,
+            [581, 0, 581, 626, 626, 1253, 626, 626, 1253, 1253]
+        );
+        assert_eq!(
+            own_second,
+            [581, 626, 1253, 0, 626, 581, 626, 1253, 626, 1253]
+        );
+        assert_eq!(
+            project(Some(&own_first[..]), 4, &[0, 1, 2])
+                .unwrap()
+                .unwrap(),
+            [581, 0, 581, 626, 626, 1253]
+        );
+        assert_eq!(
+            project(Some(&own_second[..]), 4, &[0, 1, 2])
+                .unwrap()
+                .unwrap(),
+            [581, 626, 1253, 0, 626, 581]
+        );
+        assert!(project(Some(&caller[..]), 4, &[0, 1, 2]).is_err());
+    }
     #[test]
     fn permutation_and_symbolic_expansion() {
         assert_eq!(

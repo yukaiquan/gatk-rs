@@ -1,0 +1,36 @@
+{
+  "bounded-combine-six": {
+    "complete": true,
+    "seconds": 24.37286118300017,
+    "sha256": "6b240befe0f87fe2725e6cd6f7a5288b493bdc77ce9b9733efc14b86c560a614",
+    "negative_count": 14
+  },
+  "bounded-combine-twelve": {
+    "complete": true,
+    "seconds": 45.92560538399903,
+    "sha256": "c057034b2e4bbce95bca8bedc8aa44d619cc61d11445c28f7c7fdd86a59e1979",
+    "negative_count": 14
+  },
+  "bounded-combine-old-three": {
+    "complete": true,
+    "seconds": 27.148798942999747,
+    "sha256": "708975cdcc9eda5895efdff2ddf7c17ee69b407d81558c6d687cbf5ec71e08c0",
+    "negative_count": 13
+  },
+  "bounded-combine-old-five": {
+    "complete": true,
+    "seconds": 34.80108237500008,
+    "sha256": "2c8256f94dc2842e47eda0b559a06f52fd1d26945b91408e4f89907f141d7c21",
+    "negative_count": 15
+  },
+  "bounded-combine-old-eight": {
+    "complete": true,
+    "seconds": 45.51595526500023,
+    "sha256": "e4f8d64a4abcec9018b659466c37cc870e415993a197df06feb6a4eb40fa3fe6",
+    "negative_count": 15
+  },
+  "final-install-replay": {
+    "sha256": "0cfa0686a9a1894fdc126d369a483ce00a93fed03df4cfc823cf552c607096ab",
+    "outputs": 14
+  }
+}

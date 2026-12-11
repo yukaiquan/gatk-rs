@@ -1,10 +1,12 @@
 //! Prepared exact-match read diagnostic, not a gVCF producer or BAM caller.
-use gatk_rust::reference_confidence::{ReferenceRead, reference_blocks, reference_sites};
+use gatk_rust::reference_confidence::{
+    ReferenceRead, reference_blocks, reference_sites, snps_flanking_sites,
+};
 use std::io::Read;
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if args.len() != 4 {
-        return Err("reference-text reads.tsv start end".into());
+    if args.len() != 4 && args.len() != 5 {
+        return Err("reference-text reads.tsv start end [observed-position:alt,...]".into());
     }
     let mut reference = String::new();
     std::fs::File::open(&args[0])?
@@ -31,12 +33,33 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             })
         })
         .collect();
-    let sites = reference_sites(
-        reference.trim().as_bytes(),
-        &reads?,
-        args[2].parse()?,
-        args[3].parse()?,
-    )?;
+    let reads = reads?;
+    let sites = if args.len() == 5 {
+        let events = args[4]
+            .split(',')
+            .map(|x| {
+                let (pos, alt) = x.split_once(':').ok_or("event syntax")?;
+                if alt.len() != 1 {
+                    return Err("one ALT base".into());
+                }
+                Ok((pos.parse::<usize>()?, alt.as_bytes()[0]))
+            })
+            .collect::<Result<Vec<_>, Box<dyn std::error::Error>>>()?;
+        snps_flanking_sites(
+            reference.trim().as_bytes(),
+            &reads,
+            args[2].parse()?,
+            args[3].parse()?,
+            &events,
+        )?
+    } else {
+        reference_sites(
+            reference.trim().as_bytes(),
+            &reads,
+            args[2].parse()?,
+            args[3].parse()?,
+        )?
+    };
     let blocks = reference_blocks(&sites)?;
     let mut output = String::new();
     for s in sites {

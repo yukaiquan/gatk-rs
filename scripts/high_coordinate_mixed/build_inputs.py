@@ -4,11 +4,15 @@ import argparse, random
 import pysam
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument("--workdir",type=Path,required=True)
+p.add_argument("--anchor",type=int,default=536871168)
+p.add_argument("--length",type=int,default=536872000)
+p.add_argument("--acgt-padding",action="store_true",help="Deterministic nonorganism padding for the small-reference gate")
 a=p.parse_args()
+if not 600 <= a.anchor <= a.length-600: p.error("anchor requires 600 bases of context on both sides")
 d=a.workdir.resolve()/"fixture"
 d.mkdir(exist_ok=False)
-length=536872000
-anchor=536871168
+length=a.length
+anchor=a.anchor
 snp=anchor+1
 start=anchor-480
 rng=random.Random(61030)
@@ -19,7 +23,8 @@ def ref(lo,hi):
     return region[lo-start:hi-start]
 with (d/"ref.fa").open("wb") as f:
     f.write(b">artificialHigh\n")
-    pad=(b"N"*80+b"\n")
+    padding=("ACGT"*20 if a.acgt_padding else "N"*80)
+    pad=padding.encode()+b"\n"
     left=start//80
     right=(start+len(region)+79)//80
     width=80
@@ -27,10 +32,10 @@ with (d/"ref.fa").open("wb") as f:
         f.write(pad*min(32768,left-a))
     for l in range(left,right):
         lo=l*80
-        f.write(("".join(base(i) if start<=i<start+len(region) else "N" for i in range(lo,lo+80))+"\n").encode())
+        f.write(("".join(base(i) if start<=i<start+len(region) else padding[i%80] for i in range(lo,lo+80))+"\n").encode())
     for a in range(right,length//80,32768):
         f.write(pad*min(32768,length//80-a))
-    if length%80:f.write(b"N"*(length%80)+b"\n")
+    if length%80:f.write(padding[:length%80].encode()+b"\n")
 pysam.faidx(str(d/"ref.fa"))
 (d/"ref.dict").write_text(f"@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:artificialHigh\tLN:{length}\n")
 alt=next(x for x in "ACGT" if x!=base(snp-1))

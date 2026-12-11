@@ -62,8 +62,8 @@ impl Drop for Snapshot {
     }
 }
 
-pub struct Lines {
-    source: BufReader<File>,
+pub struct Lines<R: Read = File> {
+    source: BufReader<R>,
     block: Vec<u8>,
     at: usize,
     start: u64,
@@ -77,8 +77,8 @@ pub struct Lines {
     decoded_limit: u64,
     offsets: Rc<Cell<(u64, u64)>>,
 }
-impl Lines {
-    pub fn new(source: File, offsets: Rc<Cell<(u64, u64)>>) -> Self {
+impl<R: Read> Lines<R> {
+    pub fn new(source: R, offsets: Rc<Cell<(u64, u64)>>) -> Self {
         Self {
             source: BufReader::new(source),
             block: Vec::new(),
@@ -100,10 +100,10 @@ impl Lines {
         self
     }
     /// Complete streamed VCF inputs must end in a validated empty BGZF member.
-    pub fn complete(source: File) -> Self {
+    pub fn complete(source: R) -> Self {
         Self::complete_with_offsets(source, Rc::new(Cell::new((0, 0))))
     }
-    pub fn complete_with_offsets(source: File, offsets: Rc<Cell<(u64, u64)>>) -> Self {
+    pub fn complete_with_offsets(source: R, offsets: Rc<Cell<(u64, u64)>>) -> Self {
         let mut reader = Self::new(source, offsets);
         reader.require_eof = true;
         reader
@@ -193,7 +193,7 @@ impl Lines {
         Ok(())
     }
 }
-impl Read for Lines {
+impl<R: Read> Read for Lines<R> {
     fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
         let data = self.fill_buf()?;
         let n = data.len().min(out.len());
@@ -202,7 +202,7 @@ impl Read for Lines {
         Ok(n)
     }
 }
-impl BufRead for Lines {
+impl<R: Read> BufRead for Lines<R> {
     fn fill_buf(&mut self) -> io::Result<&[u8]> {
         if self.consumed == self.line.len() && !self.done {
             self.line()?;
@@ -217,6 +217,39 @@ impl BufRead for Lines {
 #[cfg(test)]
 mod budget_tests {
     use super::*;
+    #[test]
+    fn immutable_cursor_preserves_complete_bgzf_checks_and_offsets() {
+        let text = b"placeholder\t1\tEND=7\n";
+        let mut encoded = Vec::new();
+        crate::bgzf_output::write(&mut encoded, text).unwrap();
+        let offsets = Rc::new(Cell::new((0, 0)));
+        let mut reader =
+            Lines::complete_with_offsets(Cursor::new(encoded.clone()), offsets.clone());
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        assert_eq!(line.as_bytes(), text);
+        let (start, end) = offsets.get();
+        assert!(end > start);
+        assert_eq!(reader.read_line(&mut String::new()).unwrap(), 0);
+        let mut crc = encoded.clone();
+        let size = usize::from(u16::from_le_bytes([crc[16], crc[17]])) + 1;
+        crc[size - 8] ^= 1;
+        let mut tail = encoded.clone();
+        tail.push(1);
+        for data in [encoded[..encoded.len() - 28].to_vec(), crc, tail] {
+            assert!(
+                Lines::complete(Cursor::new(data))
+                    .read_to_end(&mut Vec::new())
+                    .is_err()
+            );
+        }
+        assert!(
+            Lines::complete(Cursor::new(encoded))
+                .with_decoded_limit(3)
+                .read_to_end(&mut Vec::new())
+                .is_err()
+        );
+    }
     #[test]
     fn source_and_decode_budgets_fail_without_leaking_snapshot() {
         let root =

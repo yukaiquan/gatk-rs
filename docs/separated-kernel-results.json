@@ -1,0 +1,310 @@
+{
+  "commands": {
+    "Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-windows-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/separated-windows-v2/reads.bam",
+      "-L",
+      "separatedSynthetic:400-1600",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "--assembly-region-out",
+      "$ROOT/evidence/separated-kernel-acceptance-v1/regions.igv",
+      "--debug-assembly",
+      "true",
+      "--verbosity",
+      "DEBUG",
+      "-O",
+      "$ROOT/evidence/separated-kernel-acceptance-v1/Broad.g.vcf"
+    ],
+    "trace": [
+      "$ROOT/source/target/debug/examples/separated_window_evidence_probe",
+      "$ROOT/evidence/separated-windows-v2/reads.bam",
+      "$ROOT/evidence/separated-windows-v2/ref.fa",
+      "separatedSynthetic:400-1600"
+    ],
+    "records": [
+      "$ROOT/source/target/debug/examples/isolated_snp_annotations_probe",
+      "separated",
+      "$ROOT/evidence/separated-windows-v2/reads.bam",
+      "$ROOT/evidence/separated-windows-v2/ref.fa",
+      "separatedSynthetic:400-1600"
+    ],
+    "Q38": [
+      "$ROOT/source/target/debug/examples/isolated_snp_annotations_probe",
+      "separated",
+      "$ROOT/evidence/separated-kernel-acceptance-v1/Q38.bam",
+      "$ROOT/evidence/separated-windows-v2/ref.fa",
+      "separatedSynthetic:400-1600"
+    ],
+    "mixed-quality": [
+      "$ROOT/source/target/debug/examples/isolated_snp_annotations_probe",
+      "separated",
+      "$ROOT/evidence/separated-kernel-acceptance-v1/mixed-quality.bam",
+      "$ROOT/evidence/separated-windows-v2/ref.fa",
+      "separatedSynthetic:400-1600"
+    ],
+    "shared-reads": [
+      "$ROOT/source/target/debug/examples/isolated_snp_annotations_probe",
+      "separated",
+      "$ROOT/evidence/public-shared-snps-v1/shared.bam",
+      "$ROOT/same-alt-low/ref.fa",
+      "artificialHigh:900-1400"
+    ],
+    "whole-public": [
+      "$ROOT/source/target/debug/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-windows-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/separated-windows-v2/reads.bam",
+      "-L",
+      "separatedSynthetic:400-1600",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "-O",
+      "$ROOT/evidence/separated-kernel-acceptance-v1/whole.public.g.vcf"
+    ],
+    "left-public": [
+      "$ROOT/source/target/debug/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-windows-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/separated-windows-v2/reads.bam",
+      "-L",
+      "separatedSynthetic:400-999",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "-O",
+      "$ROOT/evidence/separated-kernel-acceptance-v1/left.public.g.vcf"
+    ]
+  },
+  "runs": {
+    "Broad": {
+      "code": 0,
+      "error": null
+    },
+    "trace": {
+      "code": 0,
+      "error": null
+    },
+    "records": {
+      "code": 0,
+      "error": null
+    },
+    "Q38": {
+      "code": 2,
+      "error": "unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads"
+    },
+    "mixed-quality": {
+      "code": 2,
+      "error": "single-M unpaired Q40 SNP diagnostic evidence required"
+    },
+    "shared-reads": {
+      "code": 2,
+      "error": "one or two separated SNPs required"
+    },
+    "whole-public": {
+      "code": 2,
+      "error": "ERROR: one joint assembly window required"
+    },
+    "left-public": {
+      "code": 2,
+      "error": "ERROR: quiet interval must contain every retained read completely"
+    }
+  },
+  "inputs": {
+    "ref.fa": "16b6c4e7da7c10dbe694b2339891ff61de895e7db7c06545e01724f3d3351fd8",
+    "ref.fa.fai": "f8729b9bb89afcd1938990677cb38808c9377ce8b1bd94b2d9835f28be9ab1f9",
+    "ref.dict": "29b3b8e4c1d5fe029fac40f096ed1cca7429887b3f6be0ae10b94d0c2fc2d36b",
+    "reads.bam": "e95310178eabbd9aa6f7c751c0eddedd117e6cd7fa4bf3518c3a4f1f5a5354ff",
+    "reads.bam.bai": "9d0f8a461f5246fa842e20304cae22d9f7ba3c8efc4b60bde5ebe98fd40c1f2c"
+  },
+  "complete": true,
+  "seconds": 4.172493598999608,
+  "full_rows": {
+    "counts": [
+      41,
+      41
+    ],
+    "equal": true,
+    "first_difference": null
+  },
+  "regions": {
+    "Broad_active_padded_count": [
+      [
+        563,
+        637,
+        30,
+        463,
+        737
+      ],
+      [
+        1363,
+        1437,
+        30,
+        1263,
+        1537
+      ]
+    ],
+    "Rust_active_padded": [
+      [
+        563,
+        637,
+        463,
+        737
+      ],
+      [
+        1363,
+        1437,
+        1263,
+        1537
+      ]
+    ],
+    "Broad_trim": [
+      [
+        580,
+        620
+      ],
+      [
+        1380,
+        1420
+      ]
+    ],
+    "Rust_window": [
+      [
+        580,
+        620
+      ],
+      [
+        1380,
+        1420
+      ]
+    ]
+  },
+  "sites": [
+    {
+      "position": 600,
+      "read_count": 30,
+      "same_padded_membership": true,
+      "actual": {
+        "GT": [
+          0,
+          1
+        ],
+        "GQ": 99,
+        "AD": [
+          15,
+          15,
+          0
+        ],
+        "PL": [
+          566,
+          0,
+          566,
+          611,
+          611,
+          1223
+        ]
+      },
+      "expected": {
+        "GT": [
+          0,
+          1
+        ],
+        "GQ": 99,
+        "AD": [
+          15,
+          15,
+          0
+        ],
+        "PL": [
+          566,
+          0,
+          566,
+          611,
+          611,
+          1223
+        ]
+      }
+    },
+    {
+      "position": 1400,
+      "read_count": 30,
+      "same_padded_membership": true,
+      "actual": {
+        "GT": [
+          0,
+          1
+        ],
+        "GQ": 99,
+        "AD": [
+          15,
+          15,
+          0
+        ],
+        "PL": [
+          566,
+          0,
+          566,
+          611,
+          611,
+          1223
+        ]
+      },
+      "expected": {
+        "GT": [
+          0,
+          1
+        ],
+        "GQ": 99,
+        "AD": [
+          15,
+          15,
+          0
+        ],
+        "PL": [
+          566,
+          0,
+          566,
+          611,
+          611,
+          1223
+        ]
+      }
+    }
+  ],
+  "negative": {
+    "Q38": "unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads",
+    "mixed-quality": "single-M unpaired Q40 SNP diagnostic evidence required",
+    "shared-reads": "one or two separated SNPs required",
+    "whole-public": "ERROR: one joint assembly window required",
+    "left-public": "ERROR: quiet interval must contain every retained read completely"
+  },
+  "Broad_trace_options_preserve_prior_data": true,
+  "base": "3beeead9603275b2db5f89a99378b42e002df644",
+  "quality_unit_test": "passed",
+  "strict_clippy": "passed all-targets -D warnings",
+  "binary_sha256": {
+    "records": "ede41d52f6a644b725bd4ddc119d473cd7652011c4b66a2bf83ed10d79c65c16",
+    "trace": "c0f7ea60d41e34e8d98b850ed9fa702f0796d92215a401967005017b16293e1f",
+    "public": "9bfc0999651a73a3cd55e14d742f60bab386afcb2020c2d4702a4ad38d2396c1"
+  }
+}

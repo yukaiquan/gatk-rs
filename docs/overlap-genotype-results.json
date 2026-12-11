@@ -1,0 +1,926 @@
+{
+  "complete": true,
+  "commands": {
+    "sparse-agree": [
+      "$ROOT/source/../tools/oracle/bin/python",
+      "$ROOT/source/scripts/high_coordinate_mixed/check_paired_genotype.py",
+      "--fixture",
+      "$ROOT/same-alt-low",
+      "--case",
+      "$ROOT/evidence/overlap-combine-v3/sparse-agree-run",
+      "--binary",
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "--jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "--output",
+      "$ROOT/evidence/overlap-genotype-v2/sparse-agree"
+    ],
+    "conflict": [
+      "$ROOT/source/../tools/oracle/bin/python",
+      "$ROOT/source/scripts/high_coordinate_mixed/check_paired_genotype.py",
+      "--fixture",
+      "$ROOT/same-alt-low",
+      "--case",
+      "$ROOT/evidence/overlap-combine-v3/conflict-run",
+      "--binary",
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "--jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "--output",
+      "$ROOT/evidence/overlap-genotype-v2/conflict"
+    ],
+    "sparse-agree-unknown-source": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-genotype-v2/sparse-agree/unknown-source.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/sparse-agree/unknown-source.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ],
+    "sparse-agree-mixed-known-source": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-genotype-v2/sparse-agree/mixed-known-source.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/sparse-agree/mixed-known-source.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ],
+    "sparse-agree-compressed-output": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/sparse-agree/compressed-output.vcf.gz",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ],
+    "sparse-agree-csi-mode": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/sparse-agree/csi-mode.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair",
+      "--rust-index-format",
+      "CSI"
+    ],
+    "sparse-agree-missing-rust-mode": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/sparse-agree/missing-rust-mode.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true"
+    ],
+    "conflict-unknown-source": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-genotype-v2/conflict/unknown-source.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/conflict/unknown-source.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ],
+    "conflict-mixed-known-source": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-genotype-v2/conflict/mixed-known-source.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/conflict/mixed-known-source.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ],
+    "conflict-compressed-output": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/conflict/compressed-output.vcf.gz",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ],
+    "conflict-csi-mode": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/conflict/csi-mode.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair",
+      "--rust-index-format",
+      "CSI"
+    ],
+    "conflict-missing-rust-mode": [
+      "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+      "GenotypeGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/overlap-genotype-v2/conflict/missing-rust-mode.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true"
+    ]
+  },
+  "cases": {
+    "sparse-agree": {
+      "complete": true,
+      "commands": {
+        "P-R-Broad": [
+          "java",
+          "-Xmx512m",
+          "-jar",
+          "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Broad.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/P-R.Broad.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "P-R-Rust": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/P-R.Rust.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "R-P-Broad": [
+          "java",
+          "-Xmx512m",
+          "-jar",
+          "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/R-P.Broad.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/R-P.Broad.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "R-P-Rust": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/R-P.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/R-P.Rust.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "missing-source": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/missing-source.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/missing-source.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "duplicate-source": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/duplicate-source.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/duplicate-source.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "bad-PL": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/bad-PL.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/bad-PL.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "duplicate-sample": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/duplicate-sample.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/duplicate-sample.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "wrong-REF": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/wrong-REF.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/wrong-REF.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "late-END": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/late-END.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/late-END.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "truncated": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/truncated.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/truncated.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "existing": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/existing.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "wrong-reference": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/wrong.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/wrong-reference.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "default": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/default.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "bundle": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/sparse-agree-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/sparse-agree/bundle.vcf",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair",
+          "--rust-output-bundle",
+          "CSI"
+        ]
+      },
+      "runs": {
+        "P-R-Broad": {
+          "code": 0,
+          "error": null
+        },
+        "P-R-Rust": {
+          "code": 0,
+          "error": null
+        },
+        "R-P-Broad": {
+          "code": 0,
+          "error": null
+        },
+        "R-P-Rust": {
+          "code": 0,
+          "error": null
+        },
+        "missing-source": {
+          "code": 2,
+          "error": "ERROR: explicit Rust-pair producer mismatch\n"
+        },
+        "duplicate-source": {
+          "code": 2,
+          "error": "ERROR: unexpected/conflicting merged declaration\n"
+        },
+        "bad-PL": {
+          "code": 2,
+          "error": "ERROR: invalid cardinality\n"
+        },
+        "duplicate-sample": {
+          "code": 2,
+          "error": "ERROR: two distinct sorted sample columns required\n"
+        },
+        "wrong-REF": {
+          "code": 2,
+          "error": "ERROR: complete REF span mismatch\n"
+        },
+        "late-END": {
+          "code": 2,
+          "error": "ERROR: reference-block bounds or normalization\n"
+        },
+        "truncated": {
+          "code": 2,
+          "error": "ERROR: merged row layout/QUAL/FILTER\n"
+        },
+        "existing": {
+          "code": 2,
+          "error": "ERROR: existing output (including same-file aliases)\n"
+        },
+        "wrong-reference": {
+          "code": 2,
+          "error": "ERROR: complete REF span mismatch\n"
+        },
+        "default": {
+          "code": 1,
+          "error": "ERROR: The explicit plain rust-pair profile also accepts the independently validated nonoverlapping paired single-SNP merge plus covered reference; see docs/GENOTYPE-PAIRED-SNP.md. The separate validated overlapping paired single-SNP merge plus covered reference is also plain-only under rust-pair; see docs/GENOTYPE-OVERLAPPING-SNP.md. No paired compression or general overlap support.\nEXPERIMENTAL, not general GATK GenotypeGVCFs.\nExplicit --rust-check-csi-association true: requires --rust-index-format CSI and either --rust-indexed-reference true for the validated region profile, or --rust-input-mode rust-pair for the separately validated separated two-SNP profile (plain final output by default; optional CSI bundle for separated input). Checks contig/bin/chunk geometry; same-layout substitutions may pass, not file identity. Default unchanged. See docs/GENOTYPE-CSI-ASSOCIATION.md.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema; the shared cis/trans two-SNP plus covered reference profile is plain-only with validated phase metadata (see docs/GENOTYPE-SHARED-SNP.md). A distinct separated two-SNP merge source, plain or explicit CSI with mandatory association checking, is accepted in rust-pair mode after complete unphased, same-contributor and covered-reference validation; see docs/GENOTYPE-SEPARATED-SNP.md and docs/SEPARATED-COMPRESSED-INPUT.md. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle also supports the separately validated separated two-SNP rust-pair source using the existing final.vcf.gz plus CSI layout; see docs/GENOTYPE-SEPARATED-BUNDLE.md. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.\n"
+        },
+        "bundle": {
+          "code": 2,
+          "error": "ERROR: paired single-SNP genotype requires its explicit plain Rust-pair profile\n"
+        }
+      },
+      "comparisons": {
+        "P-R": {
+          "actual": [
+            "artificialHigh\t1169\t.\tT\tA\t103.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=42;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=8.66;ReadPosRankSum=0.00;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:30,0:30:90:0,90,1343\t0/1:6,6:12:99:112,0,112"
+          ],
+          "expected": [
+            "artificialHigh\t1169\t.\tT\tA\t103.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=42;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=8.66;ReadPosRankSum=0.00;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:30,0:30:90:0,90,1343\t0/1:6,6:12:99:112,0,112"
+          ],
+          "equal": true
+        },
+        "R-P": {
+          "actual": [
+            "artificialHigh\t1169\t.\tT\tA\t103.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=42;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=8.66;ReadPosRankSum=0.00;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:30,0:30:90:0,90,1343\t0/1:6,6:12:99:112,0,112"
+          ],
+          "expected": [
+            "artificialHigh\t1169\t.\tT\tA\t103.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=42;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=8.66;ReadPosRankSum=0.00;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:30,0:30:90:0,90,1343\t0/1:6,6:12:99:112,0,112"
+          ],
+          "equal": true
+        }
+      },
+      "negative": {
+        "missing-source": "ERROR: explicit Rust-pair producer mismatch",
+        "duplicate-source": "ERROR: unexpected/conflicting merged declaration",
+        "bad-PL": "ERROR: invalid cardinality",
+        "duplicate-sample": "ERROR: two distinct sorted sample columns required",
+        "wrong-REF": "ERROR: complete REF span mismatch",
+        "late-END": "ERROR: reference-block bounds or normalization",
+        "truncated": "ERROR: merged row layout/QUAL/FILTER",
+        "existing": "ERROR: existing output (including same-file aliases)",
+        "wrong-reference": "ERROR: complete REF span mismatch",
+        "default": "ERROR: The explicit plain rust-pair profile also accepts the independently validated nonoverlapping paired single-SNP merge plus covered reference; see docs/GENOTYPE-PAIRED-SNP.md. The separate validated overlapping paired single-SNP merge plus covered reference is also plain-only under rust-pair; see docs/GENOTYPE-OVERLAPPING-SNP.md. No paired compression or general overlap support.\nEXPERIMENTAL, not general GATK GenotypeGVCFs.\nExplicit --rust-check-csi-association true: requires --rust-index-format CSI and either --rust-indexed-reference true for the validated region profile, or --rust-input-mode rust-pair for the separately validated separated two-SNP profile (plain final output by default; optional CSI bundle for separated input). Checks contig/bin/chunk geometry; same-layout substitutions may pass, not file identity. Default unchanged. See docs/GENOTYPE-CSI-ASSOCIATION.md.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema; the shared cis/trans two-SNP plus covered reference profile is plain-only with validated phase metadata (see docs/GENOTYPE-SHARED-SNP.md). A distinct separated two-SNP merge source, plain or explicit CSI with mandatory association checking, is accepted in rust-pair mode after complete unphased, same-contributor and covered-reference validation; see docs/GENOTYPE-SEPARATED-SNP.md and docs/SEPARATED-COMPRESSED-INPUT.md. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle also supports the separately validated separated two-SNP rust-pair source using the existing final.vcf.gz plus CSI layout; see docs/GENOTYPE-SEPARATED-BUNDLE.md. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.",
+        "bundle": "ERROR: paired single-SNP genotype requires its explicit plain Rust-pair profile"
+      },
+      "inputs": {
+        "P-R-Broad": "1443755c7f20b7298fae74637fccc2d2d27bf15de62f741ff69a2a99c74735d7",
+        "P-R-Rust": "77757aae5d79d3d301ae2edd5f415202642e4b6974b518e8695ae75b0992560b",
+        "R-P-Broad": "cd84b917094ae457b9956792fe42c65c4c6373967d6a691e53e4270bc480903a",
+        "R-P-Rust": "77757aae5d79d3d301ae2edd5f415202642e4b6974b518e8695ae75b0992560b"
+      },
+      "binary_sha256": "9bdef21a6e68f2da92f3aa471a182178220dc3c991cbf37cac7ea3efa1c985e5",
+      "seconds": 3.067287741999735
+    },
+    "conflict": {
+      "complete": true,
+      "commands": {
+        "P-R-Broad": [
+          "java",
+          "-Xmx512m",
+          "-jar",
+          "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Broad.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/P-R.Broad.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "P-R-Rust": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/P-R.Rust.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "R-P-Broad": [
+          "java",
+          "-Xmx512m",
+          "-jar",
+          "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/conflict-run/R-P.Broad.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/R-P.Broad.vcf",
+          "--create-output-variant-index",
+          "false"
+        ],
+        "R-P-Rust": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/conflict-run/R-P.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/R-P.Rust.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "missing-source": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/missing-source.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/missing-source.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "duplicate-source": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/duplicate-source.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/duplicate-source.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "bad-PL": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/bad-PL.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/bad-PL.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "duplicate-sample": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/duplicate-sample.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/duplicate-sample.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "wrong-REF": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/wrong-REF.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/wrong-REF.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "late-END": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/late-END.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/late-END.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "truncated": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/truncated.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/truncated.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "existing": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/existing.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "wrong-reference": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/wrong.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/wrong-reference.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "default": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/default.vcf",
+          "--create-output-variant-index",
+          "false",
+          "--rust-input-mode",
+          "rust-pair"
+        ],
+        "bundle": [
+          "$ROOT/install-overlap-genotype-v1/bin/gatkrs",
+          "GenotypeGVCFs",
+          "-R",
+          "$ROOT/same-alt-low/ref.fa",
+          "-V",
+          "$ROOT/evidence/overlap-combine-v3/conflict-run/P-R.Rust.g.vcf",
+          "-O",
+          "$ROOT/evidence/overlap-genotype-v2/conflict/bundle.vcf",
+          "--rust-experimental",
+          "true",
+          "--rust-input-mode",
+          "rust-pair",
+          "--rust-output-bundle",
+          "CSI"
+        ]
+      },
+      "runs": {
+        "P-R-Broad": {
+          "code": 0,
+          "error": null
+        },
+        "P-R-Rust": {
+          "code": 0,
+          "error": null
+        },
+        "R-P-Broad": {
+          "code": 0,
+          "error": null
+        },
+        "R-P-Rust": {
+          "code": 0,
+          "error": null
+        },
+        "missing-source": {
+          "code": 2,
+          "error": "ERROR: explicit Rust-pair producer mismatch\n"
+        },
+        "duplicate-source": {
+          "code": 2,
+          "error": "ERROR: unexpected/conflicting merged declaration\n"
+        },
+        "bad-PL": {
+          "code": 2,
+          "error": "ERROR: invalid cardinality\n"
+        },
+        "duplicate-sample": {
+          "code": 2,
+          "error": "ERROR: two distinct sorted sample columns required\n"
+        },
+        "wrong-REF": {
+          "code": 2,
+          "error": "ERROR: complete REF span mismatch\n"
+        },
+        "late-END": {
+          "code": 2,
+          "error": "ERROR: reference-block bounds or normalization\n"
+        },
+        "truncated": {
+          "code": 2,
+          "error": "ERROR: merged row layout/QUAL/FILTER\n"
+        },
+        "existing": {
+          "code": 2,
+          "error": "ERROR: existing output (including same-file aliases)\n"
+        },
+        "wrong-reference": {
+          "code": 2,
+          "error": "ERROR: complete REF span mismatch\n"
+        },
+        "default": {
+          "code": 1,
+          "error": "ERROR: The explicit plain rust-pair profile also accepts the independently validated nonoverlapping paired single-SNP merge plus covered reference; see docs/GENOTYPE-PAIRED-SNP.md. The separate validated overlapping paired single-SNP merge plus covered reference is also plain-only under rust-pair; see docs/GENOTYPE-OVERLAPPING-SNP.md. No paired compression or general overlap support.\nEXPERIMENTAL, not general GATK GenotypeGVCFs.\nExplicit --rust-check-csi-association true: requires --rust-index-format CSI and either --rust-indexed-reference true for the validated region profile, or --rust-input-mode rust-pair for the separately validated separated two-SNP profile (plain final output by default; optional CSI bundle for separated input). Checks contig/bin/chunk geometry; same-layout substitutions may pass, not file identity. Default unchanged. See docs/GENOTYPE-CSI-ASSOCIATION.md.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema; the shared cis/trans two-SNP plus covered reference profile is plain-only with validated phase metadata (see docs/GENOTYPE-SHARED-SNP.md). A distinct separated two-SNP merge source, plain or explicit CSI with mandatory association checking, is accepted in rust-pair mode after complete unphased, same-contributor and covered-reference validation; see docs/GENOTYPE-SEPARATED-SNP.md and docs/SEPARATED-COMPRESSED-INPUT.md. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle also supports the separately validated separated two-SNP rust-pair source using the existing final.vcf.gz plus CSI layout; see docs/GENOTYPE-SEPARATED-BUNDLE.md. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.\n"
+        },
+        "bundle": {
+          "code": 2,
+          "error": "ERROR: paired single-SNP genotype requires its explicit plain Rust-pair profile\n"
+        }
+      },
+      "comparisons": {
+        "P-R": {
+          "actual": [
+            "artificialHigh\t1169\t.\tT\tA\t467.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.011;DP=90;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=7.80;ReadPosRankSum=-3.700e-02;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:30,0:30:90:0,90,1343\t0/1:30,30:60:99:476,0,476"
+          ],
+          "expected": [
+            "artificialHigh\t1169\t.\tT\tA\t467.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.011;DP=90;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=7.80;ReadPosRankSum=-3.700e-02;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:30,0:30:90:0,90,1343\t0/1:30,30:60:99:476,0,476"
+          ],
+          "equal": true
+        },
+        "R-P": {
+          "actual": [
+            "artificialHigh\t1169\t.\tT\tA\t467.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.011;DP=90;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=7.80;ReadPosRankSum=-3.700e-02;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:30,0:30:90:0,90,1343\t0/1:30,30:60:99:476,0,476"
+          ],
+          "expected": [
+            "artificialHigh\t1169\t.\tT\tA\t467.91\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.011;DP=90;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=60.00;MQRankSum=0.00;QD=7.80;ReadPosRankSum=-3.700e-02;SOR=0.693\tGT:AD:DP:GQ:PL\t0/0:30,0:30:90:0,90,1343\t0/1:30,30:60:99:476,0,476"
+          ],
+          "equal": true
+        }
+      },
+      "negative": {
+        "missing-source": "ERROR: explicit Rust-pair producer mismatch",
+        "duplicate-source": "ERROR: unexpected/conflicting merged declaration",
+        "bad-PL": "ERROR: invalid cardinality",
+        "duplicate-sample": "ERROR: two distinct sorted sample columns required",
+        "wrong-REF": "ERROR: complete REF span mismatch",
+        "late-END": "ERROR: reference-block bounds or normalization",
+        "truncated": "ERROR: merged row layout/QUAL/FILTER",
+        "existing": "ERROR: existing output (including same-file aliases)",
+        "wrong-reference": "ERROR: complete REF span mismatch",
+        "default": "ERROR: The explicit plain rust-pair profile also accepts the independently validated nonoverlapping paired single-SNP merge plus covered reference; see docs/GENOTYPE-PAIRED-SNP.md. The separate validated overlapping paired single-SNP merge plus covered reference is also plain-only under rust-pair; see docs/GENOTYPE-OVERLAPPING-SNP.md. No paired compression or general overlap support.\nEXPERIMENTAL, not general GATK GenotypeGVCFs.\nExplicit --rust-check-csi-association true: requires --rust-index-format CSI and either --rust-indexed-reference true for the validated region profile, or --rust-input-mode rust-pair for the separately validated separated two-SNP profile (plain final output by default; optional CSI bundle for separated input). Checks contig/bin/chunk geometry; same-layout substitutions may pass, not file identity. Default unchanged. See docs/GENOTYPE-CSI-ASSOCIATION.md.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema; the shared cis/trans two-SNP plus covered reference profile is plain-only with validated phase metadata (see docs/GENOTYPE-SHARED-SNP.md). A distinct separated two-SNP merge source, plain or explicit CSI with mandatory association checking, is accepted in rust-pair mode after complete unphased, same-contributor and covered-reference validation; see docs/GENOTYPE-SEPARATED-SNP.md and docs/SEPARATED-COMPRESSED-INPUT.md. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle also supports the separately validated separated two-SNP rust-pair source using the existing final.vcf.gz plus CSI layout; see docs/GENOTYPE-SEPARATED-BUNDLE.md. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.",
+        "bundle": "ERROR: paired single-SNP genotype requires its explicit plain Rust-pair profile"
+      },
+      "inputs": {
+        "P-R-Broad": "cfab352cfe284ef639fbf015de12e5c77c869de711fd815b05b7e31dbd31306e",
+        "P-R-Rust": "201b8e5567fb97feb5122a3ab41ae5ed90f155396e9ad76330c5ccfe68f9be7a",
+        "R-P-Broad": "e3d084ffd141bcb158a3b5c4e7661de41e0164e515b1e9a687f9f8a2a69b8e77",
+        "R-P-Rust": "201b8e5567fb97feb5122a3ab41ae5ed90f155396e9ad76330c5ccfe68f9be7a"
+      },
+      "binary_sha256": "9bdef21a6e68f2da92f3aa471a182178220dc3c991cbf37cac7ea3efa1c985e5",
+      "seconds": 2.9595136220000313
+    }
+  },
+  "seconds": 7.578927766000106,
+  "extra_negative": {
+    "sparse-agree-unknown-source": {
+      "code": 2,
+      "error": "ERROR: explicit Rust-pair producer mismatch\n"
+    },
+    "sparse-agree-mixed-known-source": {
+      "code": 2,
+      "error": "ERROR: unexpected/conflicting merged declaration\n"
+    },
+    "sparse-agree-compressed-output": {
+      "code": 2,
+      "error": "ERROR: paired single-SNP genotype requires its explicit plain Rust-pair profile\n"
+    },
+    "sparse-agree-csi-mode": {
+      "code": 2,
+      "error": "ERROR: explicit CSI requires BGZF .g.vcf.gz input\n"
+    },
+    "sparse-agree-missing-rust-mode": {
+      "code": 2,
+      "error": "ERROR: paired single-SNP genotype requires its explicit plain Rust-pair profile\n"
+    },
+    "conflict-unknown-source": {
+      "code": 2,
+      "error": "ERROR: explicit Rust-pair producer mismatch\n"
+    },
+    "conflict-mixed-known-source": {
+      "code": 2,
+      "error": "ERROR: unexpected/conflicting merged declaration\n"
+    },
+    "conflict-compressed-output": {
+      "code": 2,
+      "error": "ERROR: paired single-SNP genotype requires its explicit plain Rust-pair profile\n"
+    },
+    "conflict-csi-mode": {
+      "code": 2,
+      "error": "ERROR: explicit CSI requires BGZF .g.vcf.gz input\n"
+    },
+    "conflict-missing-rust-mode": {
+      "code": 2,
+      "error": "ERROR: paired single-SNP genotype requires its explicit plain Rust-pair profile\n"
+    }
+  }
+}

@@ -49,6 +49,17 @@ pub fn raw_qd_artificial(qual: f64, samples: &[Sample<'_>]) -> Result<f64, &'sta
     }
     raw_qd_samples(qual, samples)
 }
+/// Called samples only, from the independently validated bounded remote profile.
+pub fn qd_remote(qual: f64, samples: &[Sample<'_>]) -> Result<String, &'static str> {
+    if !(2..=12).contains(&samples.len()) {
+        return Err("remote QD called-sample budget");
+    }
+    let value = raw_qd_samples(qual, samples)?;
+    if value >= 35.0 {
+        return Err("remote high QD requires unsupported RNG");
+    }
+    decimal_two(value)
+}
 fn raw_qd_samples(qual: f64, samples: &[Sample<'_>]) -> Result<f64, &'static str> {
     if !qual.is_finite() || qual < 0.0 {
         return Err("finite nonnegative QUAL required for QD");
@@ -147,6 +158,25 @@ pub fn cohort_qual(value: f64) -> Result<String, &'static str> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn remote_qd_uses_called_variant_depth_and_rejects_rng() {
+        let mut evidence = vec![
+            super::Sample {
+                gt: "0/0",
+                ad: [20, 0]
+            };
+            9
+        ];
+        evidence[0] = super::Sample {
+            gt: "0/1",
+            ad: [10, 10],
+        };
+        assert_eq!(super::qd_remote(200.0, &evidence).unwrap(), "10.00");
+        assert!(super::qd_remote(700.0, &evidence).is_err());
+        evidence[1].gt = "./.";
+        assert!(super::qd_remote(200.0, &evidence).is_err());
+    }
+
     use super::*;
     #[test]
     fn depth_selection_and_high_qd_guard() {

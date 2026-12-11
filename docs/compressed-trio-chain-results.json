@@ -1,0 +1,124 @@
+{
+  "results": [
+    {
+      "order": [
+        "TWO",
+        "REF",
+        "EMPTY6"
+      ],
+      "merge": {
+        "rows": 41,
+        "plain_whole_bytes_equal": true,
+        "Broad_fields_equal": true,
+        "END_queries": 103,
+        "hashes": {
+          "sample.g.vcf.gz": "73b306f0fc320b257ee8bdc98a34b6bdf62c298587311ff25fed5f6e2d557962",
+          "sample.g.vcf.gz.csi": "164f03fa75b8bef09308bfad4a8491edb3f616a94496110f230b30ed21273814"
+        }
+      },
+      "genotype": {
+        "rows": 2,
+        "plain_whole_bytes_equal": true,
+        "Broad_fields_equal": true,
+        "END_queries": 12,
+        "hashes": {
+          "final.vcf.gz": "aa7446bb1e2f2aa1de324c708c09762104268516c66ceb53cb9bd1cd0b7acecc",
+          "final.vcf.gz.csi": "addaceed23970a9d06e5f208133321fbe6949dff5310e8e21d66a5e68e5633db"
+        }
+      }
+    },
+    {
+      "order": [
+        "EMPTY6",
+        "TWO",
+        "REF"
+      ],
+      "merge": {
+        "rows": 41,
+        "plain_whole_bytes_equal": true,
+        "Broad_fields_equal": true,
+        "END_queries": 103,
+        "hashes": {
+          "sample.g.vcf.gz": "73b306f0fc320b257ee8bdc98a34b6bdf62c298587311ff25fed5f6e2d557962",
+          "sample.g.vcf.gz.csi": "164f03fa75b8bef09308bfad4a8491edb3f616a94496110f230b30ed21273814"
+        }
+      },
+      "genotype": {
+        "rows": 2,
+        "plain_whole_bytes_equal": true,
+        "Broad_fields_equal": true,
+        "END_queries": 12,
+        "hashes": {
+          "final.vcf.gz": "aa7446bb1e2f2aa1de324c708c09762104268516c66ceb53cb9bd1cd0b7acecc",
+          "final.vcf.gz.csi": "addaceed23970a9d06e5f208133321fbe6949dff5310e8e21d66a5e68e5633db"
+        }
+      }
+    },
+    {
+      "order": [
+        "REF",
+        "EMPTY6",
+        "TWO"
+      ],
+      "merge": {
+        "rows": 41,
+        "plain_whole_bytes_equal": true,
+        "Broad_fields_equal": true,
+        "END_queries": 103,
+        "hashes": {
+          "sample.g.vcf.gz": "73b306f0fc320b257ee8bdc98a34b6bdf62c298587311ff25fed5f6e2d557962",
+          "sample.g.vcf.gz.csi": "164f03fa75b8bef09308bfad4a8491edb3f616a94496110f230b30ed21273814"
+        }
+      },
+      "genotype": {
+        "rows": 2,
+        "plain_whole_bytes_equal": true,
+        "Broad_fields_equal": true,
+        "END_queries": 12,
+        "hashes": {
+          "final.vcf.gz": "aa7446bb1e2f2aa1de324c708c09762104268516c66ceb53cb9bd1cd0b7acecc",
+          "final.vcf.gz.csi": "addaceed23970a9d06e5f208133321fbe6949dff5310e8e21d66a5e68e5633db"
+        }
+      }
+    }
+  ],
+  "race_status": {
+    "merge": [
+      0,
+      1
+    ],
+    "genotype": [
+      0,
+      1
+    ]
+  },
+  "negatives": {
+    "wrong-csi": "Error: \"CSI chunk does not end at scanned record boundaries\"",
+    "CRC": "Error: Custom { kind: InvalidInput, error: \"corrupt gzip stream does not have a matching checksum\" }",
+    "truncated": "Error: Custom { kind: Other, error: \"streamed BGZF requires a complete EOF member\" }",
+    "wrong-merge-receipt": "Error: \"persisted compressed trio merge/replay mismatch\"",
+    "wrong-window": "Error: \"compressed Caller product differs from input-bound replay\"",
+    "merge-index-failure": "full reference audits: 1\nError: \"native CSI index stage failed: \"",
+    "genotype-index-failure": "full reference audits: 1\nError: \"native CSI index stage failed: \""
+  },
+  "full_reference_audits_per_command": 1,
+  "PATH": "empty",
+  "HTSlib": "read-only queries; no compression or indexing",
+  "input_mode": "complete sequential BGZF + finite CSI layout association, not random access or content identity",
+  "staging_residue": false,
+  "public_CLI_changed": false,
+  "scientific_model_changed": false,
+  "base": "8444ad816daa91071be0fead23fce92d9cff81bd",
+  "regressions": {
+    "old_plain_trio_final": "whole file byte-identical",
+    "old_pair_final": "whole file byte-identical",
+    "low_SNP": "64 Caller rows, 31 merged/order and all final fields; negatives passed",
+    "low_deletion": "22/20 Caller rows, 23 merged/order and final fields; negatives passed",
+    "focused_tests": {
+      "trio_preflight": 1,
+      "publication_faults": 3,
+      "mixed_AF": 4
+    },
+    "strict_Clippy": "all-targets -D warnings passed"
+  }
+}

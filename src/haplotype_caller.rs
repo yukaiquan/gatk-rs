@@ -1,10 +1,10 @@
-//! Explicit disjoint single-SNP/reference-only experiments; never inference fallback.
+//! Explicit bounded single/shared-SNP and reference-only experiments; no inference fallback.
 use crate::Failure;
 use gatk_rust::bounded_caller::{
     Clipping, Config, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess,
 };
 use std::{collections::BTreeMap, fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general HaplotypeCaller.\nUsage: gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf --create-output-variant-index false\nDefault: bounded unpaired single-sample isolated heterozygous SNP plus reference blocks. Optional --rust-reference-only true selects the separate MAPQ60 forward reference-only block profile. No reference-only fallback, paired reads, multiple sites, indels, ordinary VCF or other ploidies. See docs/HAPLOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "EXPERIMENTAL, not general HaplotypeCaller.\nUsage: gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf --create-output-variant-index false\nOpt-in: bounded unpaired single-sample isolated heterozygous SNP, or exactly two heterozygous biallelic SNPs in one joint assembly window with every retained read spanning both events, or two nonoverlapping active/padded windows with disjoint complete SNP evidence and per-read uniform Q39/Q40. Separated output uses its own development source. An unpaired single SNP with one disjoint exact-reference read cluster outside its active padding is also admitted under a distinct plain-only source, uniform Q39/Q40 and MAPQ60; see docs/CALLER-REMOTE-REFERENCE.md. Its downstream contract is limited to the separately validated three-sample remote-reference profile; see docs/GENOTYPE-REMOTE-REFERENCE.md. For separated-SNP or explicit reference-only output only, replace --create-output-variant-index false with --rust-output-bundle CSI and use -O NEWDIR to atomically publish sample.g.vcf.gz and sample.g.vcf.gz.csi. Other Caller shapes remain plain-only. See docs/CALLER-SEPARATED-BUNDLE.md for the tested three-stage chain. See docs/SEPARATED-SNP-INSTALLED.md. Optional --rust-reference-only true selects the separate MAPQ60 forward/reverse exact-reference single-M block profile. The same experimental switch also admits a separately validated proper-FR, complete nonoverlapping single-M diploid single-SNP paired profile, with distinct source and plain output only; see docs/PAIRED-CALLER-INSTALLED.md. The same switch admits a separately validated homogeneous overlapping FR single-M diploid single-SNP profile (BQ20..40, complete mates, all evidence spanning the SNP), plain only with a distinct source; see docs/OVERLAP-CALLER-INSTALLED.md. No reference-only fallback, orphan/arbitrary or mixed-overlap paired reads, arbitrary multiple sites, indels, ordinary VCF or other ploidies. See docs/SHARED-SNP-INSTALLED.md for tested shapes and limits.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -23,6 +23,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "-O"
                 | "--create-output-variant-index"
                 | "--rust-reference-only"
+                | "--rust-output-bundle"
         ) {
             return Err(Failure::cli(format!(
                 "unsupported HaplotypeCaller argument: {key}"
@@ -35,23 +36,19 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             return Err(Failure::cli("duplicate/missing option value"));
         }
     }
-    if [
-        "--rust-experimental",
-        "-R",
-        "-I",
-        "-L",
-        "-ERC",
-        "-O",
-        "--create-output-variant-index",
-    ]
-    .iter()
-    .any(|k| !options.contains_key(k))
+    if ["--rust-experimental", "-R", "-I", "-L", "-ERC", "-O"]
+        .iter()
+        .any(|k| !options.contains_key(k))
         || options
             .get("--rust-reference-only")
             .is_some_and(|v| *v != "true")
         || options.get("--rust-experimental") != Some(&"true")
         || options.get("-ERC") != Some(&"GVCF")
-        || options.get("--create-output-variant-index") != Some(&"false")
+        || match options.get("--rust-output-bundle") {
+            None => options.get("--create-output-variant-index") != Some(&"false"),
+            Some(&"CSI") => options.contains_key("--create-output-variant-index"),
+            _ => true,
+        }
     {
         return Err(Failure::cli(HELP));
     }
@@ -59,13 +56,15 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
 }
 fn execute(o: &BTreeMap<&str, &str>) -> Result<(), Box<dyn std::error::Error>> {
     let dest = o["-O"];
-    if !Path::new(dest)
-        .file_name()
-        .and_then(|s| s.to_str())
-        .is_some_and(|s| {
-            s.strip_suffix(".g.vcf")
-                .is_some_and(|s| !s.trim().is_empty())
-        })
+    let bundle = o.get("--rust-output-bundle") == Some(&"CSI");
+    if !bundle
+        && !Path::new(dest)
+            .file_name()
+            .and_then(|s| s.to_str())
+            .is_some_and(|s| {
+                s.strip_suffix(".g.vcf")
+                    .is_some_and(|s| !s.trim().is_empty())
+            })
     {
         return Err("new plain .g.vcf required".into());
     }
@@ -99,7 +98,7 @@ fn execute(o: &BTreeMap<&str, &str>) -> Result<(), Box<dyn std::error::Error>> {
             end as usize,
             gatk_rust::reference_confidence_bam::OutputMode::Blocks,
         )?;
-        gatk_rust::output_pair::write_new_file(Path::new(dest), output.as_bytes())?;
+        publish(dest, &output, bundle)?;
         return Ok(());
     }
     let config = Config {
@@ -112,7 +111,30 @@ fn execute(o: &BTreeMap<&str, &str>) -> Result<(), Box<dyn std::error::Error>> {
         clipping: Clipping::DisjointIndel,
         inactive: InactivePolicy::CoveredReference,
     };
-    let output = gatk_rust::isolated_snp_annotations::call(&config)?;
-    gatk_rust::output_pair::write_new_file(Path::new(dest), output.as_bytes())?;
+    let output = gatk_rust::isolated_snp_annotations::experimental_call(&config)?;
+    publish(dest, &output, bundle)?;
+    Ok(())
+}
+
+// Only text computed by the checked Caller paths reaches this transport adapter.
+// No reference reopen or source relabeling is needed to publish the same bytes.
+fn publish(dest: &str, output: &str, bundle: bool) -> Result<(), Box<dyn std::error::Error>> {
+    if bundle {
+        let sources: Vec<_> = output
+            .lines()
+            .filter(|l| l.starts_with("##source="))
+            .collect();
+        if sources != ["##source=gatk-rust-separated-snps-development"]
+            && sources != ["##source=gatk-rust-reference-only-development"]
+        {
+            return Err(
+                "Caller CSI bundle supports only separated-SNP or explicit reference-only output"
+                    .into(),
+            );
+        }
+        crate::core_gvcf_output::publish_computed_caller_bundle(Path::new(dest), output)?;
+    } else {
+        gatk_rust::output_pair::write_new_file(Path::new(dest), output.as_bytes())?;
+    }
     Ok(())
 }

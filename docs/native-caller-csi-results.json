@@ -1,0 +1,60 @@
+{
+  "results": [
+    {
+      "sample": "TWO",
+      "records": 41,
+      "plain_bytes_equal": true,
+      "Broad_data_lines_equal": true,
+      "EOF": true,
+      "hashes": {
+        "sample.g.vcf.gz": "eace3880adefeb6a38e072008f5be95d99378e1c289bd133ed0e8ee136297a84",
+        "sample.g.vcf.gz.csi": "f61c179cf080f088eff606dfde5823889e197b91f9aba65a5a93d44d76772fb2"
+      },
+      "END_overlap_query_count": 103,
+      "query_evidence_sha256": "1916fab56de8e97fff1b1a51a4463b28047eb0a8a225bdde666eb033c6c94953"
+    },
+    {
+      "sample": "REF",
+      "records": 37,
+      "plain_bytes_equal": true,
+      "Broad_data_lines_equal": true,
+      "EOF": true,
+      "hashes": {
+        "sample.g.vcf.gz": "f451cc840c5738bcc98294379025cad417216701e1d60cb45f972271d45f1e3a",
+        "sample.g.vcf.gz.csi": "e8cc4e2e010ddf35616b531549e98dd23eb6355e21a8c0223ec2218aa08f74b0"
+      },
+      "END_overlap_query_count": 91,
+      "query_evidence_sha256": "c1a934525ca687d921d9672fe80eb0a15a24298b96ed769f9238c13756320c98"
+    },
+    {
+      "sample": "EMPTY6",
+      "records": 1,
+      "plain_bytes_equal": true,
+      "Broad_data_lines_equal": true,
+      "EOF": true,
+      "hashes": {
+        "sample.g.vcf.gz": "b56218178842ac3a8eaa6b5ba937d1ce1980c8644d3e7b630c6a3e60dc460f6d",
+        "sample.g.vcf.gz.csi": "3aee0bd64ef16853e3ecb9686046097fd13ffc352b9ca993c9082dfa62b37396"
+      },
+      "END_overlap_query_count": 8,
+      "query_evidence_sha256": "03796e545bdd7bccccb9fd3af7608a2543fc316c01e024c20376ca093bdf05cb"
+    }
+  ],
+  "negatives": {
+    "index-failure": "full reference audits: 1\nError: \"native CSI index stage failed: \"",
+    "wrong-empty-input": "Error: \"empty BAM and CSI agreement required\""
+  },
+  "staging_residue": false,
+  "generation": "Rust BGZF writer and native gatkrs IndexFeatureFile; empty PATH",
+  "HTSlib": "read-only, END-based overlap, no external indexing",
+  "downstream_new_format_tested": false,
+  "scientific_caller_changed": false,
+  "base": "4b66bea309b05e8257074c4f2fd3ba0ab93d3765",
+  "regressions": {
+    "publisher_fault_tests": 3,
+    "strict_Clippy": "all-targets -D warnings passed",
+    "old_final_bundle": "whole decoded VCF bytes and native CSI anchor query unchanged",
+    "low_SNP": "64 Caller, 31 merged/order, all final fields and negative tests passed",
+    "low_deletion": "22/20 Caller, 23 merged/order, final row and negative tests passed"
+  }
+}

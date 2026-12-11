@@ -1,0 +1,205 @@
+{
+  "complete": false,
+  "commands": {
+    "P-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-I",
+      "$ROOT/evidence/public-paired-boundary-v1/paired.bam",
+      "-L",
+      "artificialHigh:900-1400",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/paired-combine-before-v1/P.Broad.g.vcf"
+    ],
+    "P-Rust": [
+      "$ROOT/install-paired-caller-v1/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-I",
+      "$ROOT/evidence/public-paired-boundary-v1/paired.bam",
+      "-L",
+      "artificialHigh:900-1400",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/paired-combine-before-v1/P.Rust.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "R-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-I",
+      "$ROOT/evidence/public-forward-reference-v1/FWD.bam",
+      "-L",
+      "artificialHigh:900-1400",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/paired-combine-before-v1/R.Broad.g.vcf"
+    ],
+    "R-Rust": [
+      "$ROOT/install-paired-caller-v1/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-I",
+      "$ROOT/evidence/public-forward-reference-v1/FWD.bam",
+      "-L",
+      "artificialHigh:900-1400",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/paired-combine-before-v1/R.Rust.g.vcf",
+      "--rust-experimental",
+      "true",
+      "--rust-reference-only",
+      "true"
+    ],
+    "P-R-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "CombineGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/paired-combine-before-v1/P.Broad.g.vcf",
+      "-V",
+      "$ROOT/evidence/paired-combine-before-v1/R.Broad.g.vcf",
+      "-O",
+      "$ROOT/evidence/paired-combine-before-v1/P-R.Broad.g.vcf",
+      "--create-output-variant-index",
+      "false"
+    ],
+    "P-R-Rust": [
+      "$ROOT/install-paired-caller-v1/bin/gatkrs",
+      "CombineGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/paired-combine-before-v1/P.Rust.g.vcf",
+      "-V",
+      "$ROOT/evidence/paired-combine-before-v1/R.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/paired-combine-before-v1/P-R.Rust.g.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ],
+    "R-P-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "CombineGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/paired-combine-before-v1/R.Broad.g.vcf",
+      "-V",
+      "$ROOT/evidence/paired-combine-before-v1/P.Broad.g.vcf",
+      "-O",
+      "$ROOT/evidence/paired-combine-before-v1/R-P.Broad.g.vcf",
+      "--create-output-variant-index",
+      "false"
+    ],
+    "R-P-Rust": [
+      "$ROOT/install-paired-caller-v1/bin/gatkrs",
+      "CombineGVCFs",
+      "-R",
+      "$ROOT/same-alt-low/ref.fa",
+      "-V",
+      "$ROOT/evidence/paired-combine-before-v1/R.Rust.g.vcf",
+      "-V",
+      "$ROOT/evidence/paired-combine-before-v1/P.Rust.g.vcf",
+      "-O",
+      "$ROOT/evidence/paired-combine-before-v1/R-P.Rust.g.vcf",
+      "--create-output-variant-index",
+      "false",
+      "--rust-experimental",
+      "true",
+      "--rust-input-mode",
+      "rust-pair"
+    ]
+  },
+  "runs": {
+    "P-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "P-Rust": {
+      "code": 0,
+      "error": null
+    },
+    "R-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "R-Rust": {
+      "code": 0,
+      "error": null
+    },
+    "P-R-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "P-R-Rust": {
+      "code": 2,
+      "error": "ERROR: Rust pair requires one SNP producer and one reference producer\n"
+    },
+    "R-P-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "R-P-Rust": {
+      "code": 2,
+      "error": "ERROR: Rust pair requires one SNP producer and one reference producer\n"
+    }
+  },
+  "comparisons": {
+    "P": {
+      "rows": 40,
+      "equal": true
+    },
+    "R": {
+      "rows": 20,
+      "equal": true
+    }
+  },
+  "negative": {},
+  "inputs": {
+    "paired.bam": "610d483e008ecba1fb6a00cac6bc52fcfc0edd60572e6afbe734b1bf3f8fc52f",
+    "reference.bam": "6733d7aee95cd7c022b9152bcca1ed955986228c1cd2453cbc5b814bbe009238",
+    "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+  },
+  "binary_sha256": "b3b62565716439bed1a05c500b6050bf38cb01b154eacee49c671852947b305f",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "seconds": 7.111442038999982,
+  "blocker_recorded": true
+}

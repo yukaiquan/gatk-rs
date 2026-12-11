@@ -1,0 +1,917 @@
+{
+  "complete": true,
+  "inputs": {
+    "reference": "0d520cfdabf722a7a5f7f09cc0eda84af8086fbf52ff46bc60adb8fc80c12e51",
+    "parent_bam": "9349fd1b524ce03ece8028d46811b2cd589ab9501f1adbcc4eb61266de01d9b6",
+    "binary": "a105d0b4ab3461e24b8e38953ddd10894959e809c2c1a6d547f04ba43723e54f",
+    "jar": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "A.bam": "0b206011f6cc911e35237a09ba20170a42c2672b6278dfa41671910c639e782c",
+    "A.bam.bai": "a8e46047fa76c726b43a18029454d0470458b4c24e7b0f40d222cbef50d527c5",
+    "B.bam": "d6b99fc05dcd459557347a0d688965e46a5d263515b50513d8ee00013dcca61a",
+    "B.bam.bai": "b6ff84824a1b639fcb6470c270eb314732e84c6a10c34841f31bd4f15d4db73c",
+    "C.bam": "79e0bbd928c2408827f9404162140ce5c9df2bac3649c827891eee6736e6b099",
+    "C.bam.bai": "11ff986e5ab69760be37019ce0fc87a512da2f3b9c387e25ba06907d7d3c0ba8"
+  },
+  "binary": "9851183e2eaca144971d0f154626b3d7fb9e4daa5c6cd69583ecfaa93486040e",
+  "commands": {
+    "A-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/multisample-separated-v2/A.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/A.Broad.g.vcf",
+      "--assembly-region-out",
+      "$ROOT/evidence/remote-reference-caller-v2/A.regions.igv",
+      "--debug-assembly",
+      "true",
+      "--verbosity",
+      "DEBUG"
+    ],
+    "A-Rust": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/multisample-separated-v2/A.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/A.Rust.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "B-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/multisample-separated-v2/B.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/B.Broad.g.vcf",
+      "--assembly-region-out",
+      "$ROOT/evidence/remote-reference-caller-v2/B.regions.igv",
+      "--debug-assembly",
+      "true",
+      "--verbosity",
+      "DEBUG"
+    ],
+    "B-Rust": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/multisample-separated-v2/B.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/B.Rust.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "C-Broad": [
+      "java",
+      "-Xmx512m",
+      "-jar",
+      "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/multisample-separated-v2/C.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/C.Broad.g.vcf",
+      "--assembly-region-out",
+      "$ROOT/evidence/remote-reference-caller-v2/C.regions.igv",
+      "--debug-assembly",
+      "true",
+      "--verbosity",
+      "DEBUG"
+    ],
+    "C-Rust": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/multisample-separated-v2/C.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/C.Rust.g.vcf",
+      "--rust-experimental",
+      "true",
+      "--rust-reference-only",
+      "true"
+    ],
+    "near-padding-reference": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/remote-reference-caller-v2/near-padding-reference.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/near-padding-reference.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "remote-mismatch": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/remote-reference-caller-v2/remote-mismatch.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/remote-mismatch.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "remote-insertion": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/remote-reference-caller-v2/remote-insertion.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/remote-insertion.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "third-reference-cluster": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/remote-reference-caller-v2/third-reference-cluster.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/third-reference-cluster.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "truncated": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/remote-reference-caller-v2/truncated.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/truncated.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "existing-output": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/multisample-separated-v2/A.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/A.Rust.g.vcf",
+      "--rust-experimental",
+      "true"
+    ],
+    "default": [
+      "$ROOT/install-remote-reference-v2/bin/gatkrs",
+      "HaplotypeCaller",
+      "-R",
+      "$ROOT/evidence/separated-admission-replay-v2/ref.fa",
+      "-I",
+      "$ROOT/evidence/multisample-separated-v2/A.bam",
+      "-L",
+      "admissionSynthetic:400-1750",
+      "-ERC",
+      "GVCF",
+      "--create-output-variant-index",
+      "false",
+      "-O",
+      "$ROOT/evidence/remote-reference-caller-v2/default.g.vcf"
+    ]
+  },
+  "runs": {
+    "A-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "A-Rust": {
+      "code": 0,
+      "error": null
+    },
+    "B-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "B-Rust": {
+      "code": 0,
+      "error": null
+    },
+    "C-Broad": {
+      "code": 0,
+      "error": null
+    },
+    "C-Rust": {
+      "code": 0,
+      "error": null
+    },
+    "near-padding-reference": {
+      "code": 2,
+      "error": "ERROR: reference-only reads overlap active SNP padding"
+    },
+    "remote-mismatch": {
+      "code": 2,
+      "error": "ERROR: one isolated SNP required"
+    },
+    "remote-insertion": {
+      "code": 2,
+      "error": "ERROR: at most one short indel per active core"
+    },
+    "third-reference-cluster": {
+      "code": 2,
+      "error": "ERROR: multiple remote reference clusters unsupported"
+    },
+    "truncated": {
+      "code": 2,
+      "error": "ERROR: invalid BAM/BGZF data: failed to fill whole buffer"
+    },
+    "existing-output": {
+      "code": 2,
+      "error": "ERROR: existing output or sidecar"
+    },
+    "default": {
+      "code": 1,
+      "error": "ERROR: EXPERIMENTAL, not general HaplotypeCaller.\nUsage: gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf --create-output-variant-index false\nOpt-in: bounded unpaired single-sample isolated heterozygous SNP, or exactly two heterozygous biallelic SNPs in one joint assembly window with every retained read spanning both events, or two nonoverlapping active/padded windows with disjoint complete SNP evidence and per-read uniform Q39/Q40. Separated output uses its own development source. An unpaired single SNP with one disjoint exact-reference read cluster outside its active padding is also admitted under a distinct plain-only source, uniform Q39/Q40 and MAPQ60; see docs/CALLER-REMOTE-REFERENCE.md. Its downstream Combine/Genotype contract is not enabled. For separated-SNP or explicit reference-only output only, replace --create-output-variant-index false with --rust-output-bundle CSI and use -O NEWDIR to atomically publish sample.g.vcf.gz and sample.g.vcf.gz.csi. Other Caller shapes remain plain-only. See docs/CALLER-SEPARATED-BUNDLE.md for the tested three-stage chain. See docs/SEPARATED-SNP-INSTALLED.md. Optional --rust-reference-only true selects the separate MAPQ60 forward/reverse exact-reference single-M block profile. The same experimental switch also admits a separately validated proper-FR, complete nonoverlapping single-M diploid single-SNP paired profile, with distinct source and plain output only; see docs/PAIRED-CALLER-INSTALLED.md. The same switch admits a separately validated homogeneous overlapping FR single-M diploid single-SNP profile (BQ20..40, complete mates, all evidence spanning the SNP), plain only with a distinct source; see docs/OVERLAP-CALLER-INSTALLED.md. No reference-only fallback, orphan/arbitrary or mixed-overlap paired reads, arbitrary multiple sites, indels, ordinary VCF or other ploidies. See docs/SHARED-SNP-INSTALLED.md for tested shapes and limits."
+    }
+  },
+  "comparisons": {
+    "A": {
+      "counts": [
+        31,
+        31
+      ],
+      "equal": true,
+      "first_difference": null,
+      "Rust": [
+        "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\tEND=607\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\tEND=608\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\tEND=609\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\tEND=610\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\tEND=611\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\tEND=612\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\tEND=613\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=674\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t675\t.\tC\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=-0.320\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:6,6,6,6",
+        "admissionSynthetic\t676\t.\tT\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\tEND=707\tGT:DP:GQ:MIN_DP:PL\t0/0:24:63:24:0,63,945",
+        "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\tEND=708\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\tEND=709\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\tEND=712\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\tEND=1407\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\tEND=1408\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\tEND=1409\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\tEND=1410\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\tEND=1411\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\tEND=1412\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\tEND=1413\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\tEND=1509\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\tEND=1510\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:24:0,36,540",
+        "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\tEND=1511\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\tEND=1512\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "Broad": [
+        "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\tEND=607\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\tEND=608\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\tEND=609\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\tEND=610\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\tEND=611\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\tEND=612\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\tEND=613\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=674\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t675\t.\tC\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=-0.320\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:6,6,6,6",
+        "admissionSynthetic\t676\t.\tT\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\tEND=707\tGT:DP:GQ:MIN_DP:PL\t0/0:24:63:24:0,63,945",
+        "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\tEND=708\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\tEND=709\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\tEND=712\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\tEND=1407\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\tEND=1408\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\tEND=1409\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\tEND=1410\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\tEND=1411\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\tEND=1412\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\tEND=1413\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\tEND=1509\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\tEND=1510\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:24:0,36,540",
+        "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\tEND=1511\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\tEND=1512\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "assembly_trace": [
+        "14:56:28.908 INFO  HaplotypeCallerEngine - Assembling admissionSynthetic:638-712 with 24 reads:    (with overlap region = admissionSynthetic:538-812)",
+        "14:56:28.978 INFO  AssemblyResultSet - Trimmed region to admissionSynthetic:655-695 and reduced number of haplotypes from 2 to only 2"
+      ],
+      "blocks": [
+        {
+          "start": 400,
+          "end": 606,
+          "sample": "0/0:0:0:0:0,0,0"
+        },
+        {
+          "start": 607,
+          "end": 607,
+          "sample": "0/0:3:9:3:0,9,134"
+        },
+        {
+          "start": 608,
+          "end": 608,
+          "sample": "0/0:6:18:6:0,18,269"
+        },
+        {
+          "start": 609,
+          "end": 609,
+          "sample": "0/0:9:27:9:0,27,403"
+        },
+        {
+          "start": 610,
+          "end": 610,
+          "sample": "0/0:12:36:12:0,36,537"
+        },
+        {
+          "start": 611,
+          "end": 611,
+          "sample": "0/0:15:45:15:0,45,672"
+        },
+        {
+          "start": 612,
+          "end": 612,
+          "sample": "0/0:18:54:18:0,54,806"
+        },
+        {
+          "start": 613,
+          "end": 613,
+          "sample": "0/0:21:63:21:0,63,940"
+        },
+        {
+          "start": 614,
+          "end": 674,
+          "sample": "0/0:24:72:24:0,72,1074"
+        },
+        {
+          "start": 676,
+          "end": 706,
+          "sample": "0/0:24:72:24:0,72,1074"
+        },
+        {
+          "start": 707,
+          "end": 707,
+          "sample": "0/0:24:63:24:0,63,945"
+        },
+        {
+          "start": 708,
+          "end": 708,
+          "sample": "0/0:24:54:24:0,54,810"
+        },
+        {
+          "start": 709,
+          "end": 709,
+          "sample": "0/0:24:45:24:0,45,675"
+        },
+        {
+          "start": 710,
+          "end": 711,
+          "sample": "0/0:24:27:24:0,27,405"
+        },
+        {
+          "start": 712,
+          "end": 712,
+          "sample": "0/0:24:18:24:0,18,270"
+        },
+        {
+          "start": 713,
+          "end": 1406,
+          "sample": "0/0:0:0:0:0,0,0"
+        },
+        {
+          "start": 1407,
+          "end": 1407,
+          "sample": "0/0:3:9:3:0,9,134"
+        },
+        {
+          "start": 1408,
+          "end": 1408,
+          "sample": "0/0:6:18:6:0,18,269"
+        },
+        {
+          "start": 1409,
+          "end": 1409,
+          "sample": "0/0:9:27:9:0,27,403"
+        },
+        {
+          "start": 1410,
+          "end": 1410,
+          "sample": "0/0:12:36:12:0,36,537"
+        },
+        {
+          "start": 1411,
+          "end": 1411,
+          "sample": "0/0:15:45:15:0,45,672"
+        },
+        {
+          "start": 1412,
+          "end": 1412,
+          "sample": "0/0:18:54:18:0,54,806"
+        },
+        {
+          "start": 1413,
+          "end": 1413,
+          "sample": "0/0:21:63:21:0,63,940"
+        },
+        {
+          "start": 1414,
+          "end": 1505,
+          "sample": "0/0:24:72:24:0,72,1074"
+        },
+        {
+          "start": 1506,
+          "end": 1508,
+          "sample": "0/0:24:54:24:0,54,810"
+        },
+        {
+          "start": 1509,
+          "end": 1509,
+          "sample": "0/0:24:45:24:0,45,675"
+        },
+        {
+          "start": 1510,
+          "end": 1510,
+          "sample": "0/0:24:36:24:0,36,540"
+        },
+        {
+          "start": 1511,
+          "end": 1511,
+          "sample": "0/0:24:27:24:0,27,405"
+        },
+        {
+          "start": 1512,
+          "end": 1512,
+          "sample": "0/0:24:18:24:0,18,270"
+        },
+        {
+          "start": 1513,
+          "end": 1750,
+          "sample": "0/0:0:0:0:0,0,0"
+        }
+      ]
+    },
+    "B": {
+      "counts": [
+        31,
+        31
+      ],
+      "equal": true,
+      "first_difference": null,
+      "Rust": [
+        "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\tEND=607\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\tEND=608\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\tEND=609\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\tEND=610\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\tEND=611\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\tEND=612\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\tEND=613\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\tEND=707\tGT:DP:GQ:MIN_DP:PL\t0/0:24:63:24:0,63,945",
+        "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\tEND=708\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\tEND=709\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\tEND=712\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\tEND=1407\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\tEND=1408\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\tEND=1409\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\tEND=1410\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\tEND=1411\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\tEND=1412\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\tEND=1413\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1474\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t1475\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=-0.320\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:6,6,6,6",
+        "admissionSynthetic\t1476\t.\tA\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\tEND=1509\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\tEND=1510\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:24:0,36,540",
+        "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\tEND=1511\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\tEND=1512\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "Broad": [
+        "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\tEND=607\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\tEND=608\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\tEND=609\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\tEND=610\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\tEND=611\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\tEND=612\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\tEND=613\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\tEND=707\tGT:DP:GQ:MIN_DP:PL\t0/0:24:63:24:0,63,945",
+        "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\tEND=708\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\tEND=709\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\tEND=712\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1406\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t1407\t.\tC\t<NON_REF>\t.\t.\tEND=1407\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t1408\t.\tT\t<NON_REF>\t.\t.\tEND=1408\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t1409\t.\tA\t<NON_REF>\t.\t.\tEND=1409\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t1410\t.\tA\t<NON_REF>\t.\t.\tEND=1410\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t1411\t.\tT\t<NON_REF>\t.\t.\tEND=1411\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t1412\t.\tG\t<NON_REF>\t.\t.\tEND=1412\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t1413\t.\tA\t<NON_REF>\t.\t.\tEND=1413\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t1414\t.\tG\t<NON_REF>\t.\t.\tEND=1474\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t1475\t.\tT\tA,<NON_REF>\t457.64\t.\tBaseQRankSum=0.000;DP=24;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=86400,24;ReadPosRankSum=-0.320\tGT:AD:DP:GQ:PL:SB\t0/1:12,12,0:24:99:465,0,465,501,501,1002:6,6,6,6",
+        "admissionSynthetic\t1476\t.\tA\t<NON_REF>\t.\t.\tEND=1505\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t1506\t.\tA\t<NON_REF>\t.\t.\tEND=1508\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t1509\t.\tG\t<NON_REF>\t.\t.\tEND=1509\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t1510\t.\tT\t<NON_REF>\t.\t.\tEND=1510\tGT:DP:GQ:MIN_DP:PL\t0/0:24:36:24:0,36,540",
+        "admissionSynthetic\t1511\t.\tT\t<NON_REF>\t.\t.\tEND=1511\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t1512\t.\tA\t<NON_REF>\t.\t.\tEND=1512\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t1513\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "assembly_trace": [
+        "14:56:30.923 INFO  HaplotypeCallerEngine - Assembling admissionSynthetic:1438-1512 with 24 reads:    (with overlap region = admissionSynthetic:1338-1612)",
+        "14:56:30.976 INFO  AssemblyResultSet - Trimmed region to admissionSynthetic:1455-1495 and reduced number of haplotypes from 2 to only 2"
+      ],
+      "blocks": [
+        {
+          "start": 400,
+          "end": 606,
+          "sample": "0/0:0:0:0:0,0,0"
+        },
+        {
+          "start": 607,
+          "end": 607,
+          "sample": "0/0:3:9:3:0,9,134"
+        },
+        {
+          "start": 608,
+          "end": 608,
+          "sample": "0/0:6:18:6:0,18,269"
+        },
+        {
+          "start": 609,
+          "end": 609,
+          "sample": "0/0:9:27:9:0,27,403"
+        },
+        {
+          "start": 610,
+          "end": 610,
+          "sample": "0/0:12:36:12:0,36,537"
+        },
+        {
+          "start": 611,
+          "end": 611,
+          "sample": "0/0:15:45:15:0,45,672"
+        },
+        {
+          "start": 612,
+          "end": 612,
+          "sample": "0/0:18:54:18:0,54,806"
+        },
+        {
+          "start": 613,
+          "end": 613,
+          "sample": "0/0:21:63:21:0,63,940"
+        },
+        {
+          "start": 614,
+          "end": 706,
+          "sample": "0/0:24:72:24:0,72,1074"
+        },
+        {
+          "start": 707,
+          "end": 707,
+          "sample": "0/0:24:63:24:0,63,945"
+        },
+        {
+          "start": 708,
+          "end": 708,
+          "sample": "0/0:24:54:24:0,54,810"
+        },
+        {
+          "start": 709,
+          "end": 709,
+          "sample": "0/0:24:45:24:0,45,675"
+        },
+        {
+          "start": 710,
+          "end": 711,
+          "sample": "0/0:24:27:24:0,27,405"
+        },
+        {
+          "start": 712,
+          "end": 712,
+          "sample": "0/0:24:18:24:0,18,270"
+        },
+        {
+          "start": 713,
+          "end": 1406,
+          "sample": "0/0:0:0:0:0,0,0"
+        },
+        {
+          "start": 1407,
+          "end": 1407,
+          "sample": "0/0:3:9:3:0,9,134"
+        },
+        {
+          "start": 1408,
+          "end": 1408,
+          "sample": "0/0:6:18:6:0,18,269"
+        },
+        {
+          "start": 1409,
+          "end": 1409,
+          "sample": "0/0:9:27:9:0,27,403"
+        },
+        {
+          "start": 1410,
+          "end": 1410,
+          "sample": "0/0:12:36:12:0,36,537"
+        },
+        {
+          "start": 1411,
+          "end": 1411,
+          "sample": "0/0:15:45:15:0,45,672"
+        },
+        {
+          "start": 1412,
+          "end": 1412,
+          "sample": "0/0:18:54:18:0,54,806"
+        },
+        {
+          "start": 1413,
+          "end": 1413,
+          "sample": "0/0:21:63:21:0,63,940"
+        },
+        {
+          "start": 1414,
+          "end": 1474,
+          "sample": "0/0:24:72:24:0,72,1074"
+        },
+        {
+          "start": 1476,
+          "end": 1505,
+          "sample": "0/0:24:72:24:0,72,1074"
+        },
+        {
+          "start": 1506,
+          "end": 1508,
+          "sample": "0/0:24:54:24:0,54,810"
+        },
+        {
+          "start": 1509,
+          "end": 1509,
+          "sample": "0/0:24:45:24:0,45,675"
+        },
+        {
+          "start": 1510,
+          "end": 1510,
+          "sample": "0/0:24:36:24:0,36,540"
+        },
+        {
+          "start": 1511,
+          "end": 1511,
+          "sample": "0/0:24:27:24:0,27,405"
+        },
+        {
+          "start": 1512,
+          "end": 1512,
+          "sample": "0/0:24:18:24:0,18,270"
+        },
+        {
+          "start": 1513,
+          "end": 1750,
+          "sample": "0/0:0:0:0:0,0,0"
+        }
+      ]
+    },
+    "C": {
+      "counts": [
+        15,
+        15
+      ],
+      "equal": true,
+      "first_difference": null,
+      "Rust": [
+        "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\tEND=607\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\tEND=608\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\tEND=609\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\tEND=610\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\tEND=611\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\tEND=612\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\tEND=613\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\tEND=707\tGT:DP:GQ:MIN_DP:PL\t0/0:24:63:24:0,63,945",
+        "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\tEND=708\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\tEND=709\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\tEND=712\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "Broad": [
+        "admissionSynthetic\t400\t.\tG\t<NON_REF>\t.\t.\tEND=606\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+        "admissionSynthetic\t607\t.\tC\t<NON_REF>\t.\t.\tEND=607\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,134",
+        "admissionSynthetic\t608\t.\tA\t<NON_REF>\t.\t.\tEND=608\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,269",
+        "admissionSynthetic\t609\t.\tC\t<NON_REF>\t.\t.\tEND=609\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,403",
+        "admissionSynthetic\t610\t.\tA\t<NON_REF>\t.\t.\tEND=610\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,537",
+        "admissionSynthetic\t611\t.\tG\t<NON_REF>\t.\t.\tEND=611\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,672",
+        "admissionSynthetic\t612\t.\tT\t<NON_REF>\t.\t.\tEND=612\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,806",
+        "admissionSynthetic\t613\t.\tT\t<NON_REF>\t.\t.\tEND=613\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,940",
+        "admissionSynthetic\t614\t.\tC\t<NON_REF>\t.\t.\tEND=706\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1074",
+        "admissionSynthetic\t707\t.\tA\t<NON_REF>\t.\t.\tEND=707\tGT:DP:GQ:MIN_DP:PL\t0/0:24:63:24:0,63,945",
+        "admissionSynthetic\t708\t.\tT\t<NON_REF>\t.\t.\tEND=708\tGT:DP:GQ:MIN_DP:PL\t0/0:24:54:24:0,54,810",
+        "admissionSynthetic\t709\t.\tA\t<NON_REF>\t.\t.\tEND=709\tGT:DP:GQ:MIN_DP:PL\t0/0:24:45:24:0,45,675",
+        "admissionSynthetic\t710\t.\tT\t<NON_REF>\t.\t.\tEND=711\tGT:DP:GQ:MIN_DP:PL\t0/0:24:27:24:0,27,405",
+        "admissionSynthetic\t712\t.\tC\t<NON_REF>\t.\t.\tEND=712\tGT:DP:GQ:MIN_DP:PL\t0/0:24:18:24:0,18,270",
+        "admissionSynthetic\t713\t.\tC\t<NON_REF>\t.\t.\tEND=1750\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+      ],
+      "assembly_trace": [],
+      "blocks": [
+        {
+          "start": 400,
+          "end": 606,
+          "sample": "0/0:0:0:0:0,0,0"
+        },
+        {
+          "start": 607,
+          "end": 607,
+          "sample": "0/0:3:9:3:0,9,134"
+        },
+        {
+          "start": 608,
+          "end": 608,
+          "sample": "0/0:6:18:6:0,18,269"
+        },
+        {
+          "start": 609,
+          "end": 609,
+          "sample": "0/0:9:27:9:0,27,403"
+        },
+        {
+          "start": 610,
+          "end": 610,
+          "sample": "0/0:12:36:12:0,36,537"
+        },
+        {
+          "start": 611,
+          "end": 611,
+          "sample": "0/0:15:45:15:0,45,672"
+        },
+        {
+          "start": 612,
+          "end": 612,
+          "sample": "0/0:18:54:18:0,54,806"
+        },
+        {
+          "start": 613,
+          "end": 613,
+          "sample": "0/0:21:63:21:0,63,940"
+        },
+        {
+          "start": 614,
+          "end": 706,
+          "sample": "0/0:24:72:24:0,72,1074"
+        },
+        {
+          "start": 707,
+          "end": 707,
+          "sample": "0/0:24:63:24:0,63,945"
+        },
+        {
+          "start": 708,
+          "end": 708,
+          "sample": "0/0:24:54:24:0,54,810"
+        },
+        {
+          "start": 709,
+          "end": 709,
+          "sample": "0/0:24:45:24:0,45,675"
+        },
+        {
+          "start": 710,
+          "end": 711,
+          "sample": "0/0:24:27:24:0,27,405"
+        },
+        {
+          "start": 712,
+          "end": 712,
+          "sample": "0/0:24:18:24:0,18,270"
+        },
+        {
+          "start": 713,
+          "end": 1750,
+          "sample": "0/0:0:0:0:0,0,0"
+        }
+      ]
+    }
+  },
+  "negative": {
+    "near-padding-reference": "ERROR: reference-only reads overlap active SNP padding",
+    "remote-mismatch": "ERROR: one isolated SNP required",
+    "remote-insertion": "ERROR: at most one short indel per active core",
+    "third-reference-cluster": "ERROR: multiple remote reference clusters unsupported",
+    "truncated": "ERROR: invalid BAM/BGZF data: failed to fill whole buffer"
+  },
+  "seconds": 5.789744241000335
+}

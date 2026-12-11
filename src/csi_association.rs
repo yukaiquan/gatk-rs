@@ -9,6 +9,16 @@ pub fn read_checked(data: File, index: File) -> Result<String> {
             return Err("association input requires regular files <=1 MiB".into());
         }
     }
+    read_streams(data, index)
+}
+/// Immutable bounded snapshots, so decoding and association see the same bytes.
+pub(crate) fn read_snapshots(data: &[u8], index: &[u8]) -> Result<String> {
+    if data.len() as u64 > LIMIT || index.len() as u64 > LIMIT {
+        return Err("association snapshot budget".into());
+    }
+    read_streams(std::io::Cursor::new(data), std::io::Cursor::new(index))
+}
+fn read_streams(data: impl std::io::Read, index: impl std::io::Read) -> Result<String> {
     let index = crate::vcf_csi::parse(
         crate::vcf_index_stream::Lines::complete(index).with_decoded_limit(LIMIT),
     )?;

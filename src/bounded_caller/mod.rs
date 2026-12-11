@@ -7,10 +7,13 @@ use std::{
     fs::File,
     path::{Path, PathBuf},
 };
+pub(crate) mod absolute_window;
 #[doc(hidden)]
 pub mod event_ownership;
 #[doc(hidden)]
 pub mod event_window;
+/// Restricted assembly diagnostic: no gVCF is emitted.
+pub use absolute_window::{diagnose, diagnose_single_deletion, diagnose_single_insertion};
 
 /// Only models verified by the bounded complete-call comparisons.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -165,7 +168,7 @@ pub fn call_with_allele_evidence(
     config: &Config,
 ) -> Result<(CallOutput, Vec<AlleleEvidence>), Box<dyn std::error::Error>> {
     let mut evidence = Vec::new();
-    let output = call_impl(config, Some(&mut evidence), false, None, None)?;
+    let output = call_impl(config, Some(&mut evidence), false, None, None, None)?;
     Ok((output, evidence))
 }
 /// Single-SNP producer-only admission; outer adapter enforces Q20..=Q40 values.
@@ -174,13 +177,13 @@ pub(crate) fn call_with_q20_q40_evidence(
     config: &Config,
 ) -> Result<(CallOutput, Vec<AlleleEvidence>), Box<dyn std::error::Error>> {
     let mut evidence = Vec::new();
-    let output = call_impl(config, Some(&mut evidence), true, None, None)?;
+    let output = call_impl(config, Some(&mut evidence), true, None, None, None)?;
     Ok((output, evidence))
 }
 /// Compute only; errors publish no VCF, trace or temporary output.
 /// This research API does not establish general HaplotypeCaller compatibility.
 pub fn call(config: &Config) -> Result<CallOutput, Box<dyn std::error::Error>> {
-    call_impl(config, None, false, None, None)
+    call_impl(config, None, false, None, None, None)
 }
 /// Independent single-SNP assembly/matrix diagnostic; never returns a VCF artifact.
 pub struct PairedAlleleEvidence {
@@ -198,6 +201,17 @@ pub struct PairedAssemblyDiagnostic {
 pub fn diagnose_paired_assembly(
     config: &Config,
 ) -> Result<PairedAssemblyDiagnostic, Box<dyn std::error::Error>> {
+    diagnose_paired_profile(config, false)
+}
+pub fn diagnose_overlap_assembly(
+    config: &Config,
+) -> Result<PairedAssemblyDiagnostic, Box<dyn std::error::Error>> {
+    diagnose_paired_profile(config, true)
+}
+fn diagnose_paired_profile(
+    config: &Config,
+    overlap: bool,
+) -> Result<PairedAssemblyDiagnostic, Box<dyn std::error::Error>> {
     if config.evidence != EvidenceProfile::QuietInterval
         || config.read_access != ReadAccess::Scan
         || config.pcr_model != PcrModel::Conservative
@@ -212,13 +226,20 @@ pub fn diagnose_paired_assembly(
         .and_then(|s| s.split_once(':'))
         .ok_or("one paired diagnostic interval required")?;
     let (start, end) = range.split_once('-').ok_or("paired start-end required")?;
-    let pairs =
-        crate::paired_evidence::PairedEvidence::load(&config.bam, start.parse()?, end.parse()?)?;
+    let pairs = if overlap {
+        crate::paired_evidence::PairedEvidence::load_overlap_diagnostic(
+            &config.bam,
+            start.parse()?,
+            end.parse()?,
+        )?
+    } else {
+        crate::paired_evidence::PairedEvidence::load(&config.bam, start.parse()?, end.parse()?)?
+    };
     if contig != pairs.contig() {
         return Err("paired contig mismatch".into());
     }
     let mut sites = Vec::new();
-    let output = call_impl(config, None, true, Some(&pairs), Some(&mut sites))?;
+    let output = call_impl(config, None, true, Some(&pairs), Some(&mut sites), None)?;
     if sites.len() != 1 || sites[0].reference.len() != 1 || sites[0].alternate.len() != 1 {
         return Err("paired diagnostic requires one independently assembled SNP".into());
     }
@@ -256,6 +277,7 @@ fn call_impl(
     isolated_q20_q40: bool,
     paired: Option<&crate::paired_evidence::PairedEvidence>,
     mut paired_sink: Option<&mut Vec<PairedAlleleEvidence>>,
+    window: Option<absolute_window::AuditedWindow<'_>>,
 ) -> Result<CallOutput, Box<dyn std::error::Error>> {
     let allow_covered_reference = config.inactive == InactivePolicy::CoveredReference
         && matches!(
@@ -272,24 +294,45 @@ fn call_impl(
     }
     let k = 15;
     let mut bam = bam::Bam::new(bounded_file(Path::new(&args[0]))?)?;
-    drop(bounded_file(Path::new(&args[1]))?);
-    let mut fasta = reference::Reference::open(Path::new(&args[1]))?;
-    if bam.references.len() != 1
-        || fasta.entries.len() != 1
-        || bam.references[0].name != fasta.entries[0].name
-        || bam.references[0].length as u64 != fasta.entries[0].length
+    let (name, len, bases) = if let Some(absolute_window::AuditedWindow {
+        name,
+        len,
+        start,
+        data,
+        ..
+    }) = window
     {
-        return Err("one matching contig required".into());
-    }
-    let len = bam.references[0].length as u32;
-    if len == 0 || len > 2000 {
-        return Err("whole contig length 1..2000 required".into());
-    }
-    let name = bam.references[0].name.clone();
-    let bases = fasta.fetch(0, 1, len as u64)?;
-    if bases.iter().any(|b| !b"ACGT".contains(b)) {
-        return Err("ACGT reference required".into());
-    }
+        if bam.references.len() != 1
+            || bam.references[0].name != name
+            || u32::try_from(bam.references[0].length)? != len
+        {
+            return Err("one matching audited window contig required".into());
+        }
+        (
+            name.to_owned(),
+            len,
+            absolute_window::Bases::new(start, data.to_vec())?,
+        )
+    } else {
+        drop(bounded_file(Path::new(&args[1]))?);
+        let mut fasta = reference::Reference::open(Path::new(&args[1]))?;
+        if bam.references.len() != 1
+            || fasta.entries.len() != 1
+            || bam.references[0].name != fasta.entries[0].name
+            || bam.references[0].length as u64 != fasta.entries[0].length
+        {
+            return Err("one matching contig required".into());
+        }
+        let len = bam.references[0].length as u32;
+        if len == 0 || len > 2000 {
+            return Err("whole contig length 1..2000 required".into());
+        }
+        (
+            bam.references[0].name.clone(),
+            len,
+            absolute_window::Bases::new(1, fasta.fetch(0, 1, len as u64)?)?,
+        )
+    };
     let mut groups = HashMap::new();
     let mut sample = None;
     for line in bam.text.lines().filter(|l| l.starts_with("@RG\t")) {
@@ -473,7 +516,8 @@ fn call_impl(
             || r.bases.len() > 512
             || r.bases.len() <= k
             || r.bases.iter().any(|b| !b"ACGT".contains(b))
-            || !(isolated_q20_q40 && r.qualities.iter().all(|q| (20..=40).contains(q))) && !supported_base_qualities(&r.qualities,
+            || !(paired.is_some_and(|p| p.overlap_diagnostic()) && r.qualities.iter().all(|q| *q<=40))
+                && !(isolated_q20_q40 && r.qualities.iter().all(|q| (20..=40).contains(q))) && !supported_base_qualities(&r.qualities,
                 config.evidence == EvidenceProfile::QuietInterval
                     && config.pcr_model == PcrModel::Conservative
                     && config.clipping == Clipping::DisjointIndel)
@@ -535,7 +579,7 @@ fn call_impl(
                         let adjacent = (j == 0 && index > 0)
                             || (j + 1 == n as usize && index + 1 < r.cigar.len());
                         pile[locus].push((
-                            adjacent || r.bases[qp + j] != bases[rp + j],
+                            adjacent || r.bases[qp + j] != bases.at(rp + j)?,
                             r.qualities[qp + j],
                             false,
                         ));
@@ -559,7 +603,7 @@ fn call_impl(
         let read_events = mixed_haplotype_events(
             &name,
             r.position as u32 + 1,
-            &bases[r.position as usize..r.alignment_end() as usize],
+            bases.slice(r.position as usize, r.alignment_end() as usize)?,
             &r.bases,
         )?;
         let external = read_events
@@ -683,7 +727,9 @@ fn call_impl(
         && pile.iter().all(|locus| (4..=128).contains(&locus.len()))
         && records.iter().all(|r| {
             matches!(r.cigar.as_slice(), [(_, 0)])
-                && r.bases == bases[r.position as usize..r.alignment_end() as usize]
+                && bases
+                    .slice(r.position as usize, r.alignment_end() as usize)
+                    .is_ok_and(|b| r.bases == b)
         });
     if (active.is_empty() && !covered_reference) || active.len() > 2 {
         return Err("require one or two active regions".into());
@@ -802,7 +848,8 @@ fn call_impl(
         if region.padded_end - region.padded_start + 1 > 512 {
             return Err("assembly window budget".into());
         }
-        let reference = &bases[region.padded_start as usize - 1..region.padded_end as usize];
+        let reference =
+            bases.slice(region.padded_start as usize - 1, region.padded_end as usize)?;
         let mut attached = Vec::new();
         for r in records.iter().filter(|r| {
             r.position < region.padded_end as i32 && r.alignment_end() >= region.padded_start as i32
@@ -856,7 +903,14 @@ fn call_impl(
         let assembly = if paired.is_some() {
             crate::assembly_paths::prune_recover_tails_and_extract(k, reference, &segments, 0)?
         } else {
-            crate::assembly_paths::prune_and_extract(k, reference, &segments, 0)?
+            crate::assembly_paths::prune_and_extract(k, reference, &segments, 0).map_err(|error| {
+                if window.is_some() && error == "repeated kmer within a sequence unsupported"
+                    && let Some((sequence, first, second)) = crate::assembly_paths::repeated_kmer_location(k, reference, &segments) {
+                        let source = if sequence == 0 { "reference".to_owned() } else { format!("attached-read[{}]", sequence - 1) };
+                        return format!("{error}: core={}-{} padded={}-{} source={source} k={k} zero-based-offsets={first},{second}", region.start, region.end, region.padded_start, region.padded_end);
+                }
+                error.to_owned()
+            })?
         };
         let mut events = Vec::new();
         for h in &assembly.candidates {
@@ -901,15 +955,18 @@ fn call_impl(
         if indels.len() > 1 {
             return Err("at most one short indel per active core".into());
         }
-        let (left, right) = event_window::window(
-            &events,
-            &bases,
-            (region.start, region.end),
-            (region.padded_start, region.padded_end),
-        )?;
+        let core = (region.start, region.end);
+        let padded = (region.padded_start, region.padded_end);
+        let (left, right) = if window.is_some_and(|w| w.single_deletion) {
+            bases.single_deletion_window(&events, core, padded)?
+        } else if window.is_some_and(|w| w.single_insertion) {
+            bases.single_insertion_window(&events, core, padded)?
+        } else {
+            bases.event_window(&events, core, padded)?
+        };
         let first = events.iter().map(|e| e.start).min().ok_or("no events")?;
         let last = events.iter().map(|e| e.end).max().ok_or("no events")?;
-        let trimmed_ref = &bases[left as usize - 1..right as usize];
+        let trimmed_ref = bases.slice(left as usize - 1, right as usize)?;
         let prefix = (left - region.padded_start) as usize;
         let suffix = (region.padded_end - right) as usize;
         // Foreign SNPs may be discarded only outside the final scoring window;

@@ -42,6 +42,10 @@ pub fn publish_csi_bundle(target: &Path, text: &str) -> Result<()> {
 pub fn publish_merged_csi_bundle(target: &Path, text: &str) -> Result<()> {
     publish_csi_kind(target, text, true)
 }
+/// Internal transport for newly computed, checked Caller output, never saved input.
+pub(crate) fn publish_computed_caller_bundle(target: &Path, text: &str) -> Result<()> {
+    publish_named_bundle_with(target, text, true, "sample.g.vcf.gz", build_csi)
+}
 /// Saved producer text interface only; not wired into HaplotypeCaller.
 #[allow(dead_code)]
 pub fn publish_producer_csi_bundle(target: &Path, reference: &str, text: &str) -> Result<()> {

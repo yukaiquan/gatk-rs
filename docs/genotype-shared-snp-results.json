@@ -1,0 +1,506 @@
+{
+  "base": "ec6861e6b388ce0eeb3af2abc93a2fbd2e99c99b",
+  "genotype": {
+    "complete": true,
+    "commands": {
+      "A-R-Rust": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-merge-installed-v1/A-R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/A-R.Rust.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "A-R-Broad": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-merge-installed-v1/A-R.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/A-R.Broad.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "A-R-existing": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-merge-installed-v1/A-R.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/A-R.Rust.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "R-A-Rust": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-merge-installed-v1/R-A.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/R-A.Rust.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "R-A-Broad": [
+        "java",
+        "-Xmx512m",
+        "-jar",
+        "$ROOT/tools/gatk-package-4.7.0.0-local.jar",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-merge-installed-v1/R-A.Broad.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/R-A.Broad.vcf",
+        "--create-output-variant-index",
+        "false"
+      ],
+      "R-A-existing": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-merge-installed-v1/R-A.Rust.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/R-A.Rust.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "missing-PGT": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/missing-PGT.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/missing-PGT.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "opposite-PGT": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/opposite-PGT.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/opposite-PGT.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "wrong-PS": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/wrong-PS.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/wrong-PS.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "wrong-PID": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/wrong-PID.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/wrong-PID.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "wrong-sample": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/wrong-sample.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/wrong-sample.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "missing-PS-declaration": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/missing-PS-declaration.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/missing-PS-declaration.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "unknown-source": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/unknown-source.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/unknown-source.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "duplicate-source": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/duplicate-source.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/duplicate-source.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "short-PL": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/short-PL.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/short-PL.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "missing-site": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/missing-site.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/missing-site.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "third-site": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/third-site.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/third-site.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "late-block": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/late-block.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/late-block.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "unphased": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/unphased.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/unphased.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true",
+        "--rust-input-mode",
+        "rust-pair"
+      ],
+      "no-opt-in": [
+        "$ROOT/install-shared-genotype-v1/bin/gatkrs",
+        "GenotypeGVCFs",
+        "-R",
+        "$ROOT/same-alt-low/ref.fa",
+        "-V",
+        "$ROOT/evidence/shared-genotype-installed-v1/no-opt-in.g.vcf",
+        "-O",
+        "$ROOT/evidence/shared-genotype-installed-v1/no-opt-in.vcf",
+        "--create-output-variant-index",
+        "false",
+        "--rust-experimental",
+        "true"
+      ]
+    },
+    "runs": {
+      "A-R-Rust": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-Broad": {
+        "code": 0,
+        "error": null
+      },
+      "A-R-existing": {
+        "code": 2,
+        "error": "ERROR: existing output (including same-file aliases)"
+      },
+      "R-A-Rust": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-Broad": {
+        "code": 0,
+        "error": null
+      },
+      "R-A-existing": {
+        "code": 2,
+        "error": "ERROR: existing output (including same-file aliases)"
+      },
+      "missing-PGT": {
+        "code": 2,
+        "error": "ERROR: shared cis phase/sample fields required"
+      },
+      "opposite-PGT": {
+        "code": 2,
+        "error": "ERROR: shared cis phase/sample fields required"
+      },
+      "wrong-PS": {
+        "code": 2,
+        "error": "ERROR: shared phase sample/anchor mismatch"
+      },
+      "wrong-PID": {
+        "code": 2,
+        "error": "ERROR: shared phase sample/anchor mismatch"
+      },
+      "wrong-sample": {
+        "code": 2,
+        "error": "ERROR: shared phase sample/anchor mismatch"
+      },
+      "missing-PS-declaration": {
+        "code": 2,
+        "error": "ERROR: missing merged declaration"
+      },
+      "unknown-source": {
+        "code": 2,
+        "error": "ERROR: explicit Rust-pair producer mismatch"
+      },
+      "duplicate-source": {
+        "code": 2,
+        "error": "ERROR: duplicate metadata"
+      },
+      "short-PL": {
+        "code": 2,
+        "error": "ERROR: invalid cardinality"
+      },
+      "missing-site": {
+        "code": 2,
+        "error": "ERROR: reference/contiguous record coordinates"
+      },
+      "third-site": {
+        "code": 2,
+        "error": "ERROR: complete REF span mismatch"
+      },
+      "late-block": {
+        "code": 2,
+        "error": "ERROR: complete REF span mismatch"
+      },
+      "unphased": {
+        "code": 2,
+        "error": "ERROR: shared cis phase/sample fields required"
+      },
+      "no-opt-in": {
+        "code": 2,
+        "error": "ERROR: shared cis genotype requires plain explicit Rust-pair profile"
+      }
+    },
+    "comparisons": {
+      "A-R": {
+        "rows": [
+          2,
+          2
+        ],
+        "data_bytes_equal": true,
+        "first_difference": null
+      },
+      "R-A": {
+        "rows": [
+          2,
+          2
+        ],
+        "data_bytes_equal": true,
+        "first_difference": null
+      }
+    },
+    "negative": {
+      "missing-PGT": "ERROR: shared cis phase/sample fields required",
+      "opposite-PGT": "ERROR: shared cis phase/sample fields required",
+      "wrong-PS": "ERROR: shared phase sample/anchor mismatch",
+      "wrong-PID": "ERROR: shared phase sample/anchor mismatch",
+      "wrong-sample": "ERROR: shared phase sample/anchor mismatch",
+      "missing-PS-declaration": "ERROR: missing merged declaration",
+      "unknown-source": "ERROR: explicit Rust-pair producer mismatch",
+      "duplicate-source": "ERROR: duplicate metadata",
+      "short-PL": "ERROR: invalid cardinality",
+      "missing-site": "ERROR: reference/contiguous record coordinates",
+      "third-site": "ERROR: complete REF span mismatch",
+      "late-block": "ERROR: complete REF span mismatch",
+      "unphased": "ERROR: shared cis phase/sample fields required",
+      "no-opt-in": "ERROR: shared cis genotype requires plain explicit Rust-pair profile"
+    },
+    "input_sha256": {
+      "A-R.Rust.g.vcf": "bf243c581d7e894a3982e276ac9f62c5b4545f4b1e446d7946fa55d9ad677c55",
+      "A-R.Broad.g.vcf": "bf0eb0c9df515986050c04eace90fe5229bafecb7a1925c54e3dc7bbb3d50678",
+      "R-A.Rust.g.vcf": "bf243c581d7e894a3982e276ac9f62c5b4545f4b1e446d7946fa55d9ad677c55",
+      "R-A.Broad.g.vcf": "6fc5fb00073bb6ad81f0c5a0b9dace98b582a4b3b95a26cc42179d93f80c16f5"
+    },
+    "binary_sha256": "96973ffcf92cee97012f883d5c17cea5a279d0f4a4628787769081c1c2ebe63c",
+    "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "seconds": 3.4303246919998855,
+    "scope": "Installed plain cis two-SNP plus covered reference only. Broad independently genotypes Broad merge; Rust only reads Rust merge. No trans, unresolved, arbitrary multisite, compressed shared input or output."
+  },
+  "old_single_snp": {
+    "complete": true,
+    "comparisons": {
+      "A-Caller": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "5d71587195b64679cc9b07581ca98d198aef6b727033c25cc7181b3662071672",
+        "Broad_sha256": "c69452ff3be0a70f48932d06ed3f448dc26836ab439a806ed25a3b4b31f18c82"
+      },
+      "FWD-Caller": {
+        "rows": 20,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "e9c8ba49186e306f851ac31e5f5bb63d97c09b65671617c0dfebf1cd62dbe570",
+        "Broad_sha256": "d4b4df783c636027918cf2c725c23de14b057e79fac0227ae80bedc0bf81a7fb"
+      },
+      "A-FWD-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fea17f61ad27677054bb6ed8f6e2b07d7089b61c3114ba2facbb0cc9503aaa39",
+        "Broad_sha256": "ccbad6f922e20d9d6089ec2c64b643bbdf3d706ec16b0f4c190194c2049318ce"
+      },
+      "A-FWD-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "53b9f18dd14fbdfa4f8eb0aac17392049aa7f3788c30039179339b446a5d4d96",
+        "Broad_sha256": "f93e348934f89468ecf0c64e526f811366072097a697302f962b1d065627b7e6"
+      },
+      "FWD-A-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fea17f61ad27677054bb6ed8f6e2b07d7089b61c3114ba2facbb0cc9503aaa39",
+        "Broad_sha256": "7814c9f665045283144ad1342640f46164b1824e81339166ac533f108ac1740c"
+      },
+      "FWD-A-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "53b9f18dd14fbdfa4f8eb0aac17392049aa7f3788c30039179339b446a5d4d96",
+        "Broad_sha256": "b61b0b3ac4969e3801de4daeb82ee03685b86915c04e56bbf8863d29723e2926"
+      }
+    },
+    "negative": {
+      "A-Rust-Caller-existing": "rejected; bytes unchanged",
+      "A-FWD-Rust-Combine-existing": "rejected; bytes unchanged",
+      "A-FWD-Rust-Genotype-existing": "rejected; bytes unchanged",
+      "Combine-late-error": "ERROR: unsupported record layout/filter",
+      "Genotype-late-error": "ERROR: merged row layout/QUAL/FILTER"
+    },
+    "seconds": 9.989836961999572
+  },
+  "limitations": [
+    "plain short-reference cis two-SNP plus covered reference only",
+    "runtime headers are not compared",
+    "existing Caller/Combine artifacts reused for shared case; Genotype oracle freshly run",
+    "no trans/unresolved or compressed shared profile support",
+    "source schema is not cryptographic authentication"
+  ]
+}

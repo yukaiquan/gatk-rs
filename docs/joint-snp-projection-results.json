@@ -1,0 +1,455 @@
+{
+  "joint-projection-cis-v1": {
+    "comparisons": [
+      {
+        "position": 1169,
+        "Rust": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            585,
+            0,
+            585,
+            630,
+            630,
+            1260
+          ]
+        },
+        "Broad": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            585,
+            0,
+            585,
+            630,
+            630,
+            1260
+          ]
+        },
+        "phase_Rust": {
+          "GT": "0|1",
+          "PGT": "0|1",
+          "PID": "1169_T_A",
+          "PS": "1169"
+        },
+        "phase_Broad": {
+          "GT": "0|1",
+          "PGT": "0|1",
+          "PID": "1169_T_A",
+          "PS": "1169"
+        },
+        "equal": true
+      },
+      {
+        "position": 1179,
+        "Rust": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            585,
+            0,
+            585,
+            630,
+            630,
+            1260
+          ]
+        },
+        "Broad": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            585,
+            0,
+            585,
+            630,
+            630,
+            1260
+          ]
+        },
+        "phase_Rust": {
+          "GT": "0|1",
+          "PGT": "0|1",
+          "PID": "1169_T_A",
+          "PS": "1169"
+        },
+        "phase_Broad": {
+          "GT": "0|1",
+          "PGT": "0|1",
+          "PID": "1169_T_A",
+          "PS": "1169"
+        },
+        "equal": true
+      }
+    ],
+    "all_equal": true,
+    "windows": 1,
+    "haplotypes": 2,
+    "not_full_vcf": true
+  },
+  "joint-projection-trans-v1": {
+    "comparisons": [
+      {
+        "position": 1169,
+        "Rust": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            566,
+            0,
+            585,
+            611,
+            630,
+            1241
+          ]
+        },
+        "Broad": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            566,
+            0,
+            585,
+            611,
+            630,
+            1241
+          ]
+        },
+        "phase_Rust": {
+          "GT": "0|1",
+          "PGT": "0|1",
+          "PID": "1169_T_A",
+          "PS": "1169"
+        },
+        "phase_Broad": {
+          "GT": "0|1",
+          "PGT": "0|1",
+          "PID": "1169_T_A",
+          "PS": "1169"
+        },
+        "equal": true
+      },
+      {
+        "position": 1179,
+        "Rust": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            566,
+            0,
+            585,
+            611,
+            630,
+            1241
+          ]
+        },
+        "Broad": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            566,
+            0,
+            585,
+            611,
+            630,
+            1241
+          ]
+        },
+        "phase_Rust": {
+          "GT": "1|0",
+          "PGT": "1|0",
+          "PID": "1169_T_A",
+          "PS": "1169"
+        },
+        "phase_Broad": {
+          "GT": "1|0",
+          "PGT": "1|0",
+          "PID": "1169_T_A",
+          "PS": "1169"
+        },
+        "equal": true
+      }
+    ],
+    "all_equal": true,
+    "windows": 1,
+    "haplotypes": 3,
+    "not_full_vcf": true
+  },
+  "joint-projection-unlinked-v1": {
+    "comparisons": [
+      {
+        "position": 1169,
+        "Rust": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            566,
+            0,
+            566,
+            611,
+            611,
+            1223
+          ]
+        },
+        "Broad": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            15,
+            15,
+            0
+          ],
+          "PL": [
+            566,
+            0,
+            566,
+            611,
+            611,
+            1223
+          ]
+        },
+        "phase_Rust": {
+          "GT": "0/1",
+          "PGT": ".",
+          "PID": ".",
+          "PS": "."
+        },
+        "phase_Broad": {
+          "GT": "0/1",
+          "PGT": ".",
+          "PID": ".",
+          "PS": "."
+        },
+        "equal": true
+      },
+      {
+        "position": 1179,
+        "Rust": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            14,
+            16,
+            0
+          ],
+          "PL": [
+            610,
+            0,
+            522,
+            652,
+            571,
+            1223
+          ]
+        },
+        "Broad": {
+          "REF": "T",
+          "ALT": "A",
+          "GT": [
+            0,
+            1
+          ],
+          "GQ": 99,
+          "AD": [
+            14,
+            16,
+            0
+          ],
+          "PL": [
+            610,
+            0,
+            522,
+            652,
+            571,
+            1223
+          ]
+        },
+        "phase_Rust": {
+          "GT": "0/1",
+          "PGT": ".",
+          "PID": ".",
+          "PS": "."
+        },
+        "phase_Broad": {
+          "GT": "0/1",
+          "PGT": ".",
+          "PID": ".",
+          "PS": "."
+        },
+        "equal": true
+      }
+    ],
+    "all_equal": true,
+    "windows": 1,
+    "haplotypes": 4,
+    "not_full_vcf": true
+  },
+  "public-unlinked-control-v1": {
+    "trans_control": false,
+    "unlinked_control": true,
+    "events_1based": [
+      [
+        "artificialHigh",
+        1169,
+        "T",
+        "A"
+      ],
+      [
+        "artificialHigh",
+        1179,
+        "T",
+        "A"
+      ]
+    ],
+    "shared_read_counts": {
+      "REF_REF": 7,
+      "ALT_ALT": 8,
+      "ALT_REF": 7,
+      "REF_ALT": 8
+    },
+    "input_sha256": {
+      "shared.bam": "092d2248c99624d55c5c9ce135ea3ccff0115de5a4ceb7da981352ff04f9f5fe",
+      "shared.bam.bai": "39e182a34ea7e2000310bf2532abe2e7ecce00ed1d265e14436099096cf1731d"
+    },
+    "binary_sha256": "e92fdf659a35b5adafa17181e4343560a8ee7fb4ace08537ae1633da5563de0c",
+    "runs": {
+      "Broad": {
+        "status": 0,
+        "output_exists": true,
+        "error": null,
+        "rows": [
+          "artificialHigh\t900\t.\tC\t<NON_REF>\t.\t.\tEND=1100\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "artificialHigh\t1101\t.\tC\t<NON_REF>\t.\t.\tEND=1101\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,131",
+          "artificialHigh\t1102\t.\tA\t<NON_REF>\t.\t.\tEND=1102\tGT:DP:GQ:MIN_DP:PL\t0/0:6:18:6:0,18,263",
+          "artificialHigh\t1103\t.\tT\t<NON_REF>\t.\t.\tEND=1103\tGT:DP:GQ:MIN_DP:PL\t0/0:9:27:9:0,27,394",
+          "artificialHigh\t1104\t.\tA\t<NON_REF>\t.\t.\tEND=1104\tGT:DP:GQ:MIN_DP:PL\t0/0:12:36:12:0,36,525",
+          "artificialHigh\t1105\t.\tA\t<NON_REF>\t.\t.\tEND=1105\tGT:DP:GQ:MIN_DP:PL\t0/0:15:45:15:0,45,657",
+          "artificialHigh\t1106\t.\tA\t<NON_REF>\t.\t.\tEND=1106\tGT:DP:GQ:MIN_DP:PL\t0/0:18:54:18:0,54,788",
+          "artificialHigh\t1107\t.\tT\t<NON_REF>\t.\t.\tEND=1107\tGT:DP:GQ:MIN_DP:PL\t0/0:21:63:21:0,63,919",
+          "artificialHigh\t1108\t.\tT\t<NON_REF>\t.\t.\tEND=1108\tGT:DP:GQ:MIN_DP:PL\t0/0:24:72:24:0,72,1050",
+          "artificialHigh\t1109\t.\tA\t<NON_REF>\t.\t.\tEND=1109\tGT:DP:GQ:MIN_DP:PL\t0/0:27:81:27:0,81,1182",
+          "artificialHigh\t1110\t.\tG\t<NON_REF>\t.\t.\tEND=1168\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1313",
+          "artificialHigh\t1169\t.\tT\tA,<NON_REF>\t558.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=-0.292\tGT:AD:DP:GQ:PL:SB\t0/1:15,15,0:30:99:566,0,566,611,611,1223:8,7,8,7",
+          "artificialHigh\t1170\t.\tG\t<NON_REF>\t.\t.\tEND=1178\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1313",
+          "artificialHigh\t1179\t.\tT\tA,<NON_REF>\t602.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=0.021\tGT:AD:DP:GQ:PL:SB\t0/1:14,16,0:30:99:610,0,522,652,571,1223:0,14,16,0",
+          "artificialHigh\t1180\t.\tA\t<NON_REF>\t.\t.\tEND=1199\tGT:DP:GQ:MIN_DP:PL\t0/0:30:90:30:0,90,1313",
+          "artificialHigh\t1200\t.\tT\t<NON_REF>\t.\t.\tEND=1201\tGT:DP:GQ:MIN_DP:PL\t0/0:30:81:30:0,81,1215",
+          "artificialHigh\t1202\t.\tG\t<NON_REF>\t.\t.\tEND=1202\tGT:DP:GQ:MIN_DP:PL\t0/0:30:72:30:0,72,1080",
+          "artificialHigh\t1203\t.\tG\t<NON_REF>\t.\t.\tEND=1204\tGT:DP:GQ:MIN_DP:PL\t0/0:30:54:30:0,54,810",
+          "artificialHigh\t1205\t.\tA\t<NON_REF>\t.\t.\tEND=1205\tGT:DP:GQ:MIN_DP:PL\t0/0:30:45:30:0,45,675",
+          "artificialHigh\t1206\t.\tC\t<NON_REF>\t.\t.\tEND=1206\tGT:DP:GQ:MIN_DP:PL\t0/0:30:36:30:0,36,540",
+          "artificialHigh\t1207\t.\tG\t<NON_REF>\t.\t.\tEND=1207\tGT:DP:GQ:MIN_DP:PL\t0/0:30:27:30:0,27,405",
+          "artificialHigh\t1208\t.\tG\t<NON_REF>\t.\t.\tEND=1208\tGT:DP:GQ:MIN_DP:PL\t0/0:30:18:30:0,18,270",
+          "artificialHigh\t1209\t.\tA\t<NON_REF>\t.\t.\tEND=1209\tGT:DP:GQ:MIN_DP:PL\t0/0:30:9:30:0,9,135",
+          "artificialHigh\t1210\t.\tT\t<NON_REF>\t.\t.\tEND=1400\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        "htslib_records": 24
+      },
+      "Rust": {
+        "status": 2,
+        "output_exists": false,
+        "error": "ERROR: one isolated SNP required\n"
+      }
+    },
+    "seconds": 1.7353514649998942
+  }
+}

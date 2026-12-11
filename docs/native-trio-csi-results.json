@@ -1,0 +1,224 @@
+{
+  "results": [
+    {
+      "order": [
+        "TWO",
+        "REF",
+        "EMPTY6"
+      ],
+      "decoded_bytes_equal": true,
+      "records": 2,
+      "EOF": true,
+      "HTSlib_queries": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          0
+        ],
+        [
+          536871611,
+          0
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          0
+        ],
+        [
+          536871900,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ],
+        [
+          "whole",
+          2
+        ]
+      ],
+      "hashes": {
+        "final.vcf.gz": "aa7446bb1e2f2aa1de324c708c09762104268516c66ceb53cb9bd1cd0b7acecc",
+        "final.vcf.gz.csi": "addaceed23970a9d06e5f208133321fbe6949dff5310e8e21d66a5e68e5633db"
+      }
+    },
+    {
+      "order": [
+        "EMPTY6",
+        "TWO",
+        "REF"
+      ],
+      "decoded_bytes_equal": true,
+      "records": 2,
+      "EOF": true,
+      "HTSlib_queries": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          0
+        ],
+        [
+          536871611,
+          0
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          0
+        ],
+        [
+          536871900,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ],
+        [
+          "whole",
+          2
+        ]
+      ],
+      "hashes": {
+        "final.vcf.gz": "aa7446bb1e2f2aa1de324c708c09762104268516c66ceb53cb9bd1cd0b7acecc",
+        "final.vcf.gz.csi": "addaceed23970a9d06e5f208133321fbe6949dff5310e8e21d66a5e68e5633db"
+      }
+    },
+    {
+      "order": [
+        "REF",
+        "EMPTY6",
+        "TWO"
+      ],
+      "decoded_bytes_equal": true,
+      "records": 2,
+      "EOF": true,
+      "HTSlib_queries": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          0
+        ],
+        [
+          536871611,
+          0
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          0
+        ],
+        [
+          536871900,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ],
+        [
+          "whole",
+          2
+        ]
+      ],
+      "hashes": {
+        "final.vcf.gz": "aa7446bb1e2f2aa1de324c708c09762104268516c66ceb53cb9bd1cd0b7acecc",
+        "final.vcf.gz.csi": "addaceed23970a9d06e5f208133321fbe6949dff5310e8e21d66a5e68e5633db"
+      }
+    }
+  ],
+  "negatives": {
+    "late-input": "Error: \"persisted trio merge/replay mismatch\"",
+    "indexer-failure": "full reference audits: 1\nError: \"native CSI index stage failed: \""
+  },
+  "race_status": [
+    0,
+    1
+  ],
+  "race_complete_pair": true,
+  "plain_unchanged": true,
+  "staging_residue": false,
+  "PATH": "empty",
+  "native_indexer": "gatkrs",
+  "HTSlib": "read/query only; never writes or indexes in this test",
+  "base": "af0279b68a7ff1241b6b4b4ec195219b92d34e3d",
+  "regressions": {
+    "strict_Clippy": "all-targets -D warnings passed",
+    "publisher_fault_unit_tests": 2,
+    "old_pair": "decoded entire file unchanged, native CSI anchor query passed",
+    "low_SNP": "64 Caller rows, two orders of 31 merged rows and all final fields; negatives passed",
+    "low_deletion": "22/20 Caller rows, two orders of 23 merged rows and one final row; negatives passed"
+  },
+  "binaries_sha256": {
+    "gatkrs": "3563015498ccb898a74d1d3e493fe112bc704b8692841960fa9296fb2557b64d",
+    "trio_dev": "a2e4f2aa5b7d87d2e54e5db23a5adee0f0cc758d4570a970775639a15d0ab693"
+  },
+  "scientific_kernel_changed": false,
+  "public_CLI_changed": false
+}

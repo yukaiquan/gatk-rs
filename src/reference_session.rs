@@ -71,6 +71,95 @@ impl View<'_> {
         Ok(bases)
     }
 }
+/// A bounded copy of an audited window, for internal parser integration only.
+/// It is not a persistent identity proof or a complete VCF validator. Obtain and
+/// consume it inside `Session::request` so the post-request identity check runs.
+pub struct RecordWindow {
+    contig: String,
+    start: u64,
+    end: u64,
+    bases: Vec<u8>,
+}
+impl View<'_> {
+    pub fn record_window(&mut self, contig: &str, start: u64, end: u64) -> Result<RecordWindow> {
+        let index = self
+            .reference
+            .entries
+            .iter()
+            .position(|e| e.name == contig)
+            .ok_or("record window contig absent from audited dictionary")?;
+        let bases = self.fetch_acgt_window(index, start, end)?;
+        Ok(RecordWindow {
+            contig: contig.to_owned(),
+            start,
+            end,
+            bases,
+        })
+    }
+}
+impl RecordWindow {
+    /// Validate absolute REF span and optional inclusive END, without clipping.
+    /// ALT, FORMAT, provenance, coverage and ordering remain the caller's job.
+    pub fn validate(
+        &self,
+        contig: &str,
+        pos: u64,
+        reference: &[u8],
+        end: Option<u64>,
+    ) -> Result<()> {
+        if contig != self.contig {
+            return Err("record contig differs from requested window".into());
+        }
+        if reference.is_empty() || !reference.iter().all(|b| b"ACGT".contains(b)) {
+            return Err("record REF must be nonempty uppercase ACGT".into());
+        }
+        let len = u64::try_from(reference.len())?;
+        let ref_end = pos.checked_add(len - 1).ok_or("record REF span overflow")?;
+        let record_end = end.unwrap_or(ref_end);
+        if pos < self.start || ref_end > self.end || record_end < ref_end || record_end > self.end {
+            return Err("record REF/END crosses requested window or END precedes REF span".into());
+        }
+        let offset = usize::try_from(pos - self.start)?;
+        if self.bases.get(offset..offset + reference.len()) != Some(reference) {
+            return Err("record REF differs from audited reference window".into());
+        }
+        Ok(())
+    }
+}
+#[cfg(test)]
+mod record_window_tests {
+    use super::*;
+    #[test]
+    fn absolute_spans_and_end_are_not_clipped() {
+        let p = (1_u64 << 29) + 17;
+        let w = RecordWindow {
+            contig: "placeholder".into(),
+            start: p,
+            end: p + 3,
+            bases: b"ACGT".to_vec(),
+        };
+        for (pos, r, end) in [
+            (p, &b"AC"[..], None),
+            (p, &b"A"[..], Some(p + 3)),
+            (p + 3, &b"T"[..], None),
+        ] {
+            w.validate("placeholder", pos, r, end).unwrap();
+        }
+        for (pos, r, end) in [
+            (p - 1, &b"A"[..], None),
+            (p + 3, &b"TA"[..], None),
+            (p, &b"A"[..], Some(p + 4)),
+            (p, &b"AC"[..], Some(p)),
+            (p, &b"T"[..], None),
+            (p, &b""[..], None),
+            (p, &b"N"[..], None),
+            (u64::MAX, &b"AA"[..], None),
+        ] {
+            assert!(w.validate("placeholder", pos, r, end).is_err());
+        }
+        assert!(w.validate("other", p, b"A", None).is_err());
+    }
+}
 /// Actual full-layout audit starts on this thread, including failed audits.
 /// Diagnostic only: unrelated sessions on the same thread also contribute.
 pub fn thread_audit_runs() -> u64 {

@@ -1,0 +1,51 @@
+{
+  "results": [
+    {
+      "order": [
+        "ALT1",
+        "ALT2"
+      ],
+      "rows": 20,
+      "byte_equal": true,
+      "variant": [
+        "artificialLow\t1169\t.\tA\tG,C,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=60;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=216000,60;ReadPosRankSum=-4.666e+00\tGT:AD:DP:GQ:PL:SB\t./.:15,0,15,0:30:99:581,626,1253,0,626,581,626,1253,626,1253:7,8,8,7\t./.:15,15,0,0:30:99:581,0,581,626,626,1253,626,626,1253,1253:7,8,8,7"
+      ],
+      "sha256": "1a88dc7626125d452167fc05c579c5e057b8b5154fbe5bb2eb494d81bf2d923d"
+    },
+    {
+      "order": [
+        "ALT2",
+        "ALT1"
+      ],
+      "rows": 20,
+      "byte_equal": true,
+      "variant": [
+        "artificialLow\t1169\t.\tA\tC,G,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=60;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=216000,60;ReadPosRankSum=-4.666e+00\tGT:AD:DP:GQ:PL:SB\t./.:15,15,0,0:30:99:581,0,581,626,626,1253,626,626,1253,1253:7,8,8,7\t./.:15,0,15,0:30:99:581,626,1253,0,626,581,626,1253,626,1253:7,8,8,7"
+      ],
+      "sha256": "b33b68635e6f97e5195f1f04bf9a76d61710c4db477c469e8d934195a8b7968f"
+    }
+  ],
+  "negatives": {
+    "source": "Error: \"distinct Caller product/replay mismatch\"",
+    "late-END": "Error: \"distinct Caller product/replay mismatch\"",
+    "PL": "Error: \"distinct Caller product/replay mismatch\"",
+    "wrong-bam": "Error: \"distinct Caller product/replay mismatch\"",
+    "duplicate": "Error: \"distinct SNPs must share one reference position\"",
+    "window": "Error: \"distinct Caller product/replay mismatch\""
+  },
+  "public_CLI_changed": false,
+  "final_genotyping_verified": false,
+  "provenance": "exact raw BAM/reference replay, not trusted label",
+  "input_mode": "bounded plain low-coordinate diploid pair",
+  "reference_scans": "Caller replays and Session retain existing independent audits; no one-scan claim",
+  "initial_blocker": "one concrete ALT per record required (output validation, retained v1 failure evidence)",
+  "regressions": {
+    "strict_clippy": "all targets -D warnings passed",
+    "number_g": "9 passed",
+    "preflight": "1 passed",
+    "old_parser": "two concrete ALT still rejected, no report output",
+    "low_SNP": "64 Caller rows, 31 merged rows and one final per order, negatives pass",
+    "low_deletion": "23 merged rows and one final per order, negatives pass",
+    "high_compressed_final": "whole decoded file identical"
+  }
+}

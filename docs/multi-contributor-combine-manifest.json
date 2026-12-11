@@ -1,0 +1,27 @@
+{
+  "base": "746bcedd1aae6a00ccb9d791e58f48eca980046a",
+  "scope": "experimental Combine only; six/twelve diploid remote same-ALT contributors",
+  "reports": {
+    "six": {
+      "path": "docs/multi-contributor-combine-six.json",
+      "raw_sha256": "764f3a5bc55c66acbf7cc2f3d8ac1b19e814565008a49336eb32a82425bd080d",
+      "report_sha256": "8a5682c8a5bff8bc63be3fe80e34f68c2fa27f2892461461710ccdc1eebcf101"
+    },
+    "twelve": {
+      "path": "docs/multi-contributor-combine-twelve.json",
+      "raw_sha256": "0e093542fad3387e9707bedc3eba1058240988fd935fcb0a0e1872cab64ffbab",
+      "report_sha256": "09079fc9bc965ab8e251226c01eb1643f0174e55ff98dec70632a77417856555"
+    },
+    "replay": {
+      "path": "docs/multi-contributor-combine-replay.json",
+      "raw_sha256": "a6301b52a3c0bdabba2ee9ce7c8c7ec705cd0adf10ecceeba67e618c2aa60ffa",
+      "report_sha256": "bd60b18a130f10dacc0f3629923bc9d8039f32df357c3e4e69b170cd2d99bb68"
+    }
+  },
+  "tests": {
+    "passed": 437,
+    "ignored": 9,
+    "failed": 0,
+    "strict_all_target_clippy": true
+  }
+}

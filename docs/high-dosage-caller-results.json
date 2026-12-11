@@ -1,0 +1,62 @@
+{
+  "results": [
+    {
+      "label": "new-plain",
+      "rows": 41,
+      "sha256": "695b19b128aef167684df225dbb5f00d4e75b83463800b1f58d851e2fa5d9e44"
+    },
+    {
+      "label": "new-bundle",
+      "rows": 41,
+      "queries": 95,
+      "hashes": {
+        "sample.g.vcf.gz": "6cba0862c31259857cf4228b6c3eab024269a0c342c1279b74435d94fc5a9d99",
+        "sample.g.vcf.gz.csi": "621d739f68bf2b3cfd6332ddd21237255c4ad466406359c1e78f1d4ba8b77544"
+      }
+    },
+    {
+      "label": "old-balanced",
+      "rows": 41,
+      "sha256": "dee04a065d00c48fac9de1c75e6584371b9be55a6ecbb13f71d37f151af02047"
+    }
+  ],
+  "negatives": {
+    "old-rejects-dosage": "Error: \"absolute six-ploid producer requires balanced SNP dosage\"",
+    "new-rejects-balanced": "Error: \"absolute six-ploid dosage producer requires two ALT copies\"",
+    "index-failure": "full reference audits: 1\nError: \"native CSI index stage failed: \""
+  },
+  "one_reference_audit_per_positive": true,
+  "plain_bundle_bytes_equal": true,
+  "Broad_all_data_rows_equal": true,
+  "public_CLI_changed": false,
+  "new_contributor_downstream_verified": false,
+  "HTSlib": "read-only END overlap queries",
+  "PATH": "empty",
+  "oracle_manifest": {
+    "reference": {
+      "ref.fa": "e476589954a5bd3b5673098ab25927a6e6990030e19da8d492fd89bb3aee7d2f",
+      "ref.fa.fai": "48aa177ea2b3ef4ab8048d0587a321a7648e8649092995badf50efae03231a9c",
+      "ref.dict": "d9a5613994bfe9958624638fc75968282359449a28cac8265a4472cb1b63aa0d"
+    },
+    "files": {
+      "DOSE2.bam": "6350b645a26113ce062ee62d1a6fac426ee1d50803ee469fd4a2e199be16e49f",
+      "DOSE2.bam.csi": "0c160291e3c841bed4c6b90947c1424f94d73023e2fee5eb774c4a1506507c45",
+      "broad.g.vcf": "7afef6938a1e8de53101312da867445c8c5cf621728bc0a4669046404aee70dc"
+    },
+    "rows": 41,
+    "variant_rows": [
+      "artificialHigh\t536871612\t.\tC\tA,<NON_REF>\t360.15\t.\tBaseQRankSum=0.000;DP=30;MLEAC=2,0;MLEAF=0.333,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=-4.353\tGT:AD:DP:GQ:PL:SB\t0/0/0/0/1/1:20,10,0:30:7:365,11,0,7,30,81,812,381,30,25,43,90,820,400,55,60,103,830,425,90,120,843,460,150,860,520,890,1260:10,10,5,5",
+      "artificialHigh\t536872081\t.\tA\tC,<NON_REF>\t360.15\t.\tBaseQRankSum=0.000;DP=30;MLEAC=2,0;MLEAF=0.333,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=-4.353\tGT:AD:DP:GQ:PL:SB\t0/0/0/0/1/1:20,10,0:30:7:365,11,0,7,30,81,812,381,30,25,43,90,820,400,55,60,103,830,425,90,120,843,460,150,860,520,890,1260:10,10,5,5"
+    ],
+    "reads": 60,
+    "alt_reads_per_site": 10,
+    "reference_reads_per_site": 20
+  },
+  "regressions": {
+    "old_empty_trio_final": "native decoded whole-file bytes identical",
+    "low_SNP": "64 Caller rows; two orders 31 merged rows/one final all fields; negatives passed",
+    "low_deletion": "22/20 Caller rows; two orders 23 merged/one final all fields; negatives passed",
+    "strict_clippy": "all targets -D warnings passed",
+    "unit_tests": "2 isolated annotations + 3 native publisher passed"
+  }
+}

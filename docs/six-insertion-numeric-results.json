@@ -1,0 +1,127 @@
+{
+  "matched": {
+    "POS": 536872081,
+    "REF": "T",
+    "ALT": "TA",
+    "GT": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "GQ": 8,
+    "AD": [
+      15,
+      15,
+      0
+    ],
+    "PL": [
+      516,
+      38,
+      8,
+      0,
+      8,
+      38,
+      517,
+      528,
+      53,
+      26,
+      26,
+      53,
+      529,
+      543,
+      72,
+      53,
+      72,
+      543,
+      561,
+      98,
+      98,
+      562,
+      588,
+      143,
+      589,
+      633,
+      634,
+      1123
+    ],
+    "DP": 30
+  },
+  "PL_count": 28,
+  "audits": 1,
+  "no_insertion_rejected": "Error: \"insertion evidence missing\"",
+  "gVCF_emission_verified": false,
+  "unverified": [
+    "QUAL/INFO emitter",
+    "reference confidence blocks",
+    "complete insertion gVCF"
+  ],
+  "oracle_role": "comparison only after Rust process exits",
+  "input_geometry": {
+    "anchor": 536872081,
+    "inserted": "A",
+    "flanks": "TG",
+    "interval": "artificialHigh:536871812-536872312"
+  },
+  "artifact_sha256": {
+    "SIXINS.broad.g.vcf": "28b7c2ef685d6e8059357f8da0cab65cfb6c0c9bdb4f15e356416d4b8052fbcc",
+    "SIXINS.bam.csi": "ba50dbfaea8d71a3528f9a13aa3d1a54c88c6372529a3af0bc6cc8a66ebc7bf0",
+    "INSREF.bam.csi": "4edc808f3cdc0814aeb34d08a94429c7a7687762529937896e9673552c196edd",
+    "INSREF.bam": "690bb1a76da65a68ab892a322b6987c92903d7af240fcaa81b30af6b0ac01bf3",
+    "SIXINS.bam": "c65bfb6e5a024df9bc3d40b9a7b59167fe4b40fb31373b74122e708695824954",
+    "INSREF.broad.g.vcf": "6fefa1d307ea73e6b608d283458678f2065fb8fd12ce842e33dcc6e09ab6ec9f",
+    "INSREF.rust.g.vcf": "975dd020908da2f80bcfb88661e88370d054e42435e262feda5b9885a6241af8"
+  },
+  "Broad_caller_rows": {
+    "SIXINS": 29,
+    "INSREF": 27
+  },
+  "reference_rows_exact": true,
+  "old_insertion_publisher_rejected": "Error: \"absolute window supports validated SNPs only\"",
+  "old_high_regressions": [
+    {
+      "stage": "six-deletion-final-bundle-v1",
+      "whole_bytes_equal": true,
+      "rows": 1,
+      "CSI_query": true,
+      "existing_refused": true,
+      "audit": "full reference audits: 1"
+    },
+    {
+      "stage": "native-trio-csi-v1",
+      "whole_bytes_equal": true,
+      "rows": 2,
+      "CSI_query": true,
+      "existing_refused": true,
+      "audit": "full reference audits: 1"
+    },
+    {
+      "stage": "dosage-trio-final-v1",
+      "whole_bytes_equal": true,
+      "rows": 2,
+      "CSI_query": true,
+      "existing_refused": true,
+      "audit": "full reference audits: 1"
+    },
+    {
+      "stage": "six-overlap-final-bundle-v1",
+      "whole_bytes_equal": true,
+      "rows": 2,
+      "CSI_query": true,
+      "existing_refused": true,
+      "audit": "full reference audits: 1"
+    }
+  ],
+  "checks": {
+    "absolute_window_tests": 5,
+    "number_g_tests": 9,
+    "mixed_af_tests": 4,
+    "native_publisher_tests": 3,
+    "strict_clippy": true,
+    "fmt": true,
+    "low_deletion_both_orders": true,
+    "low_distinct_ALT_both_orders": true
+  }
+}

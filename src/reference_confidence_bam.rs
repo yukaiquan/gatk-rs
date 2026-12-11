@@ -30,6 +30,7 @@ fn identifier(s: &str) -> bool {
 }
 /// Compute only; scan and validate every BAM record, including outside the request.
 /// No filtering/downsampling: unsupported records and any reference mismatch reject.
+/// Blocks admit strand flag 0x10; BasePairs keeps its previous forward-only scope.
 pub fn call(
     bam_path: &Path,
     fasta_path: &Path,
@@ -38,7 +39,17 @@ pub fn call(
     end: usize,
     mode: OutputMode,
 ) -> Result<String, Box<dyn std::error::Error>> {
-    call_profile(bam_path, fasta_path, contig, start, end, mode, false)
+    call_profile(
+        bam_path,
+        fasta_path,
+        contig,
+        start,
+        end,
+        mode,
+        // BAM SEQ/QUAL already use alignment orientation on either strand.
+        // Only block emission is independently validated for reverse reads.
+        (false, matches!(mode, OutputMode::Blocks)),
+    )
 }
 /// Narrow Q20..=Q40, MAPQ40..60 reference profile for the separate Rust joint workflow.
 /// The original reference-only entry keeps its MAPQ60/BQ20..60 contract.
@@ -56,7 +67,26 @@ pub fn call_joint_reference(
         start,
         end,
         OutputMode::Blocks,
-        true,
+        (true, false),
+    )
+}
+/// Replay-only exact-reference profile also accepts reverse-strand single-M
+/// records, whose BAM bases already use alignment orientation. No filtering.
+pub(crate) fn call_replay_reference(
+    bam: &Path,
+    fasta: &Path,
+    contig: &str,
+    start: usize,
+    end: usize,
+) -> Result<String, Box<dyn std::error::Error>> {
+    call_profile(
+        bam,
+        fasta,
+        contig,
+        start,
+        end,
+        OutputMode::Blocks,
+        (true, true),
     )
 }
 fn call_profile(
@@ -66,8 +96,9 @@ fn call_profile(
     start: usize,
     end: usize,
     mode: OutputMode,
-    joint: bool,
+    profile: (bool, bool),
 ) -> Result<String, Box<dyn std::error::Error>> {
+    let (joint, reverse) = profile;
     let mut input = bam::Bam::new(bounded(bam_path)?)?;
     drop(bounded(fasta_path)?);
     let mut reference = reference::Reference::open(fasta_path)?;
@@ -124,7 +155,7 @@ fn call_profile(
         if r.reference != 0
             || r.position < 0
             || r.position < last
-            || r.flags != 0
+            || !reference_flags_supported(r.flags, reverse)
             || if joint {
                 !(40..=60).contains(&r.mapping_quality)
             } else {
@@ -137,7 +168,11 @@ fn call_profile(
             || r.read_group.as_ref().is_none_or(|g| !groups.contains(g))
             || !names.insert(r.read_name.clone())
         {
-            return Err("unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required".into());
+            return Err(if reverse {
+                "unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required"
+            } else {
+                "unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+            }.into());
         }
         last = r.position;
         let count = starts.entry(r.position).or_insert(0);
@@ -203,4 +238,28 @@ fn call_profile(
         }
     }
     Ok(out)
+}
+
+// Strand is the only permitted flag difference. Do not discard pairing, duplicate,
+// secondary, supplementary, unmapped or QC-failure flags as though they were strand.
+fn reference_flags_supported(flags: u16, reverse: bool) -> bool {
+    if reverse {
+        flags & !16 == 0
+    } else {
+        flags == 0
+    }
+}
+#[cfg(test)]
+mod strand_tests {
+    use super::reference_flags_supported;
+    #[test]
+    fn only_strand_bit_is_optional() {
+        for flags in 0..=u16::MAX {
+            assert_eq!(
+                reference_flags_supported(flags, true),
+                flags == 0 || flags == 16
+            );
+            assert_eq!(reference_flags_supported(flags, false), flags == 0);
+        }
+    }
 }

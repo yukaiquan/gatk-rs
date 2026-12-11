@@ -5,12 +5,22 @@ use super::schema;
 use std::collections::{BTreeMap, BTreeSet};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub enum Producer {
     Original,
     Rust,
     #[allow(dead_code)] // Not enabled by the older developer entry.
     RustPair,
+    #[allow(dead_code)] // Used by installed CLI, not the older developer entry.
+    RustShared,
+    #[allow(dead_code)] // Installed CLI only; older developer entry keeps its original admission.
+    RustSeparated,
+    #[allow(dead_code)] // Installed plain paired producer only.
+    RustPaired,
+    #[allow(dead_code)] // Installed plain overlapping producer only.
+    RustOverlapping,
+    #[allow(dead_code)]
+    RustRemoteReference,
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Shape {
@@ -21,6 +31,8 @@ enum Shape {
     Deletion,
 }
 pub struct Validated {
+    #[allow(dead_code)] // Consumed by installed shared-phase inference only.
+    pub phase: BTreeMap<u32, super::joint::Phase>,
     pub zero_depth: bool,
 }
 fn id(s: &str) -> bool {
@@ -63,10 +75,17 @@ pub fn validate(reference: &str, text: &str, producer: Producer) -> Result<Valid
 }
 #[allow(dead_code)]
 pub fn validate_three(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
-    if matches!(producer, Producer::RustPair) {
+    if matches!(
+        producer,
+        Producer::RustPair | Producer::RustShared | Producer::RustSeparated | Producer::RustPaired
+    ) {
         return Err("three-sample Rust-pair unsupported".into());
     }
-    validate_plain(reference, text, producer, 3, Shape::Snp)
+    let checked = validate_plain(reference, text, producer, 3, Shape::Snp)?;
+    if producer == Producer::RustOverlapping && !checked.zero_depth {
+        return Err("three-sample overlap requires canonical uncovered evidence".into());
+    }
+    Ok(checked)
 }
 #[allow(dead_code)]
 pub fn validate_cohort(
@@ -75,15 +94,39 @@ pub fn validate_cohort(
     producer: Producer,
     count: usize,
 ) -> Result<Validated> {
-    if !(4..=5).contains(&count) || matches!(producer, Producer::RustPair) {
+    if !((4..=5).contains(&count)
+        || ((4..=12).contains(&count) && producer == Producer::RustRemoteReference))
+        || matches!(
+            producer,
+            Producer::RustPair
+                | Producer::RustShared
+                | Producer::RustSeparated
+                | Producer::RustPaired
+        )
+    {
         return Err("four/five original or native merged samples required".into());
     }
-    validate_plain(reference, text, producer, count, Shape::Snp)
+    if producer == Producer::RustOverlapping && count != 5 {
+        return Err("only three/five overlap cohorts validated".into());
+    }
+    let checked = validate_plain(reference, text, producer, count, Shape::Snp)?;
+    if producer == Producer::RustOverlapping && !checked.zero_depth {
+        return Err("overlap cohort requires canonical uncovered evidence".into());
+    }
+    Ok(checked)
 }
 /// Internal independently reopened insertion contract. Public SNP readers stay unchanged.
 #[allow(dead_code)]
 pub fn validate_insertion(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
-    if matches!(producer, Producer::RustPair) {
+    if matches!(
+        producer,
+        Producer::RustPair
+            | Producer::RustShared
+            | Producer::RustSeparated
+            | Producer::RustPaired
+            | Producer::RustOverlapping
+            | Producer::RustRemoteReference
+    ) {
         return Err("insertion Rust-pair producer unsupported".into());
     }
     validate_plain(reference, text, producer, 2, Shape::Insertion)
@@ -115,7 +158,15 @@ pub fn validate_dual_insertion(
     text: &str,
     producer: Producer,
 ) -> Result<Validated> {
-    if matches!(producer, Producer::RustPair) {
+    if matches!(
+        producer,
+        Producer::RustPair
+            | Producer::RustShared
+            | Producer::RustSeparated
+            | Producer::RustPaired
+            | Producer::RustOverlapping
+            | Producer::RustRemoteReference
+    ) {
         return Err("dual insertion Rust-pair unsupported".into());
     }
     validate_plain(reference, text, producer, 2, Shape::DualInsertion)
@@ -123,7 +174,15 @@ pub fn validate_dual_insertion(
 /// One independently reopened two-ALT SNP; no source reconstruction or retention hints.
 #[allow(dead_code)]
 pub fn validate_distinct(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
-    if matches!(producer, Producer::RustPair) {
+    if matches!(
+        producer,
+        Producer::RustPair
+            | Producer::RustShared
+            | Producer::RustSeparated
+            | Producer::RustPaired
+            | Producer::RustOverlapping
+            | Producer::RustRemoteReference
+    ) {
         return Err("distinct Rust-pair unsupported".into());
     }
     validate_plain(reference, text, producer, 2, Shape::DistinctSnp)
@@ -131,7 +190,15 @@ pub fn validate_distinct(reference: &str, text: &str, producer: Producer) -> Res
 /// Internal single-base deletion plus its canonical interior star, independently read.
 #[allow(dead_code)]
 pub fn validate_deletion(reference: &str, text: &str, producer: Producer) -> Result<Validated> {
-    if matches!(producer, Producer::RustPair) {
+    if matches!(
+        producer,
+        Producer::RustPair
+            | Producer::RustShared
+            | Producer::RustSeparated
+            | Producer::RustPaired
+            | Producer::RustOverlapping
+            | Producer::RustRemoteReference
+    ) {
         return Err("deletion Rust-pair unsupported".into());
     }
     validate_plain(reference, text, producer, 2, Shape::Deletion)
@@ -151,7 +218,15 @@ fn validate_plain(
         .next()
         .and_then(|l| l.strip_prefix('>'))
         .and_then(|l| {
-            if matches!(producer, Producer::RustPair) {
+            if matches!(
+                producer,
+                Producer::RustPair
+                    | Producer::RustShared
+                    | Producer::RustSeparated
+                    | Producer::RustPaired
+                    | Producer::RustOverlapping
+                    | Producer::RustRemoteReference
+            ) {
                 l.split_whitespace().next()
             } else {
                 Some(l)
@@ -162,7 +237,15 @@ fn validate_plain(
     let bases = fasta.collect::<String>();
     if bases.is_empty()
         || bases.len()
-            > if matches!(producer, Producer::RustPair) {
+            > if matches!(
+                producer,
+                Producer::RustPair
+                    | Producer::RustShared
+                    | Producer::RustSeparated
+                    | Producer::RustPaired
+                    | Producer::RustOverlapping
+                    | Producer::RustRemoteReference
+            ) {
                 2000
             } else {
                 4096
@@ -239,10 +322,51 @@ fn validate_profile(
     let template = match producer {
         Producer::Original => include_str!("merged-original-schema.txt"),
         Producer::Rust => include_str!("merged-rust-schema.txt"),
+        Producer::RustPaired => include_str!("rust-paired-schema.txt"),
+        Producer::RustOverlapping => include_str!("rust-overlapping-schema.txt"),
         Producer::RustPair => include_str!("rust-snp-schema.txt"),
+        Producer::RustShared => include_str!("rust-shared-schema.txt"),
+        Producer::RustSeparated => include_str!("rust-separated-schema.txt"),
+        Producer::RustRemoteReference => include_str!("rust-remote-reference-schema.txt"),
     };
     let mut required: BTreeSet<String> = template.lines().map(str::to_owned).collect();
-    if matches!(producer, Producer::RustPair) {
+    let shared = matches!(producer, Producer::RustShared);
+    let separated = matches!(producer, Producer::RustSeparated);
+    let remote = producer == Producer::RustRemoteReference;
+    let multi = remote
+        && text
+            .lines()
+            .any(|l| l == "##source=gatk-rust-native-combine-remote-multicontributor-dev-v1");
+    if multi && !matches!(sample_count, 6 | 12) {
+        return Err("multi-contributor six/twelve sample contract".into());
+    }
+    let two_sites = shared || separated || remote;
+    if remote && !(3..=12).contains(&sample_count) {
+        return Err("remote merged input requires 3–12 samples".into());
+    }
+    if remote {
+        required.remove("##source=gatk-rust-snp-remote-reference-development-v1");
+        required.insert(
+            if multi {
+                "##source=gatk-rust-native-combine-remote-multicontributor-dev-v1"
+            } else {
+                "##source=gatk-rust-native-combine-remote-reference-dev-v1"
+            }
+            .into(),
+        );
+    } else if matches!(producer, Producer::RustOverlapping) {
+        required.remove("##source=gatk-rust-overlapping-paired-snp-development-v1");
+        required.insert("##source=gatk-rust-native-combine-overlapping-snp-dev-v1".into());
+    } else if matches!(producer, Producer::RustPaired) {
+        required.remove("##source=gatk-rust-nonoverlapping-paired-snp-development-v1");
+        required.insert("##source=gatk-rust-native-combine-paired-snp-dev-v1".into());
+    } else if separated {
+        required.remove("##source=gatk-rust-separated-snps-development");
+        required.insert("##source=gatk-rust-native-combine-separated-dev".into());
+    } else if shared {
+        required.remove("##source=gatk-rust-joint-snps-diagnostic-v1");
+        required.insert("##source=gatk-rust-native-combine-shared-dev".into());
+    } else if matches!(producer, Producer::RustPair) {
         required.remove("##source=gatk-rust-isolated-snp-development");
         required.insert("##source=gatk-rust-native-combine-dev".to_string());
     }
@@ -325,7 +449,12 @@ fn validate_profile(
             .iter()
             .map(|s| format!("HaplotypeCaller_{s}"))
             .collect(),
-        Producer::RustPair => Vec::new(),
+        Producer::RustPair
+        | Producer::RustShared
+        | Producer::RustSeparated
+        | Producer::RustPaired
+        | Producer::RustOverlapping
+        | Producer::RustRemoteReference => Vec::new(),
     };
     if provenance.len() != expected.len() {
         return Err("provenance declaration count does not match selected producer".into());
@@ -352,6 +481,10 @@ fn validate_profile(
     let mut star_seen = false;
     let mut absent = Vec::new();
     let mut previous = None;
+    let mut phase: BTreeMap<u32, super::joint::Phase> = BTreeMap::new();
+    let mut previous_separated_site: Option<u32> = None;
+    let mut shared_phase_mode = None;
+    let mut shared_contributor = None;
     let mut sites = 0;
     let mut zero_depth = false;
     let mut contributor = None;
@@ -445,7 +578,7 @@ fn validate_profile(
                 return Err("SNP outside declared region/profile".into());
             }
             sites += 1;
-            if sites != 1 {
+            if sites > if two_sites { 2 } else { 1 } {
                 return Err("exactly one SNP required".into());
             }
             let alt = f[4]
@@ -467,7 +600,25 @@ fn validate_profile(
             } else {
                 alt.len() == 1 && b"ACGT".contains(&alt.as_bytes()[0]) && alt != f[3]
             };
-            let expected_format = if dual_insertion || distinct {
+            if separated || remote {
+                if previous_separated_site.is_some_and(|p| pos.saturating_sub(p) < 250) {
+                    return Err("separated SNP distance contract".into());
+                }
+                previous_separated_site = Some(pos);
+            }
+            if two_sites {
+                contributor = None;
+            }
+            let site_phased = shared && f[8] == "GT:AD:DP:GQ:MIN_DP:PGT:PID:PL:PS:SB";
+            if shared {
+                if shared_phase_mode.is_some_and(|mode| mode != site_phased) {
+                    return Err("mixed phased/unphased shared sites".into());
+                }
+                shared_phase_mode = Some(site_phased);
+            }
+            let expected_format = if site_phased {
+                "GT:AD:DP:GQ:MIN_DP:PGT:PID:PL:PS:SB"
+            } else if dual_insertion || distinct {
                 "GT:AD:DP:GQ:PL:SB"
             } else {
                 "GT:AD:DP:GQ:MIN_DP:PL:SB"
@@ -511,11 +662,50 @@ fn validate_profile(
                     }
                     depth += dp;
                     contributor_depth += dp;
+                    if multi && contributors.contains(&sample) {
+                        return Err("single-event producer reused across remote SNPs".into());
+                    }
                     contributor = Some(sample);
                     contributors.insert(sample);
                     continue;
                 }
                 let mut v: Vec<_> = value.split(':').collect();
+                if site_phased {
+                    if v.len() == 8 && v[0] == "./." && v[1] == "." && v[5] == "." && v[6] == "." {
+                        v = vec![v[0], v[1], v[2], v[3], v[4], v[7]];
+                    } else if v.len() == 10
+                        && v[0] == ".|."
+                        && v[1] != "."
+                        && matches!(v[5], "0|1" | "1|0")
+                    {
+                        let ps = number(v[8])?;
+                        let expected_pid = format!("{}_{}_{}", pos, f[3], alt);
+                        if let Some((_, first)) = phase.first_key_value() {
+                            if first.sample != sample || first.pid != v[6] || first.ps != ps {
+                                return Err("shared phase sample/anchor mismatch".into());
+                            }
+                        } else if ps != pos || v[6] != expected_pid || v[5] != "0|1" {
+                            return Err("shared phase first anchor mismatch".into());
+                        }
+                        if phase
+                            .insert(
+                                pos,
+                                super::joint::Phase {
+                                    sample,
+                                    pgt: v[5].into(),
+                                    pid: v[6].into(),
+                                    ps,
+                                },
+                            )
+                            .is_some()
+                        {
+                            return Err("multiple phased contributors".into());
+                        }
+                        v = vec!["./.", v[1], v[2], v[3], v[4], v[7], v[9]];
+                    } else {
+                        return Err("shared phased sample fields required".into());
+                    }
+                }
                 if dual_insertion {
                     if v.len() != 6 || v[1] == "." {
                         return Err("two explicit insertion contributors required".into());
@@ -528,7 +718,9 @@ fn validate_profile(
                     return Err("missing or typed merged genotype".into());
                 }
                 let dp = number(v[2])?;
-                if dp > 200 || ((sample_count > 2 || insertion || deletion) && dp == 0) {
+                if dp > 200
+                    || (((sample_count == 4 && !remote) || insertion || deletion) && dp == 0)
+                {
                     return Err("site depth budget".into());
                 }
                 depth += dp;
@@ -547,13 +739,25 @@ fn validate_profile(
                         return Err("positive flat reference unverified".into());
                     }
                 } else {
-                    if (sample_count == 2 && !dual_insertion && contributor.is_some())
-                        || contributors.len() >= 2
+                    if (!multi
+                        && (sample_count == 2 || remote)
+                        && !dual_insertion
+                        && contributor.is_some())
+                        || contributors.len() >= if multi { sample_count - 1 } else { 2 }
                         || v.len() != 7
                         || v[4] != "."
                         || !projected.starts_with("0/1\t")
                     {
                         return Err("exactly one heterozygous contributor required".into());
+                    }
+                    if two_sites && !remote {
+                        if shared_contributor.is_some_and(|s| s != sample) {
+                            return Err("two-site contributor changed across sites".into());
+                        }
+                        shared_contributor = Some(sample);
+                    }
+                    if multi && contributors.contains(&sample) {
+                        return Err("single-event producer reused across remote SNPs".into());
                     }
                     contributor = Some(sample);
                     contributors.insert(sample);
@@ -570,6 +774,14 @@ fn validate_profile(
                     }
                     contributor_depth += dp;
                 }
+            }
+            if multi
+                && !f[9..].iter().any(|sample| {
+                    let v: Vec<_> = sample.split(':').collect();
+                    v.len() == 6 && v[2].parse::<u32>().is_ok_and(|d| d > 0) && v[4] != "."
+                })
+            {
+                return Err("multi-contributor site requires covered reference".into());
             }
             let mq = vector::<2>(info["RAW_MQandDP"])?;
             if contributor.is_none()
@@ -607,18 +819,68 @@ fn validate_profile(
     if deletion && !star_seen {
         return Err("canonical interior star required".into());
     }
-    if sites != 1 || contributor.is_none() || contributors.iter().any(|s| flat_tail.contains(s)) {
+    if sites != if two_sites { 2 } else { 1 }
+        || (shared && shared_phase_mode == Some(true) && phase.len() != 2)
+        || contributor.is_none()
+        || contributors.iter().any(|s| flat_tail.contains(s))
+    {
         return Err("one SNP/reference-tail scope".into());
     }
-    if matches!(producer, Producer::RustPair) && zero_depth {
+    if matches!(
+        producer,
+        Producer::RustPair
+            | Producer::RustShared
+            | Producer::RustSeparated
+            | Producer::RustPaired
+            | Producer::RustOverlapping
+            | Producer::RustRemoteReference
+    ) && zero_depth
+        && !remote
+        && !(matches!(sample_count, 3 | 5) && producer == Producer::RustOverlapping)
+    {
         return Err("Rust-pair zero-depth site not validated".into());
+    }
+    if remote {
+        if (!multi && contributors.len() != 2) || (multi && contributors.len() < 3) || !zero_depth {
+            return Err("two distinct remote contributors and uncovered evidence required".into());
+        }
+        let mut uncovered = BTreeSet::new();
+        for line in records {
+            let f: Vec<_> = line.split('\t').collect();
+            if f[4] == "<NON_REF>" {
+                continue;
+            }
+            let mut site_zero = 0;
+            for (i, sample) in f[9..].iter().enumerate() {
+                let v: Vec<_> = sample.split(':').collect();
+                if v[2] == "0" {
+                    if contributors.contains(&i)
+                        || v[3] != "0"
+                        || v[4] != "0"
+                        || v[5] != "0,0,0,0,0,0"
+                        || !uncovered.insert(i)
+                    {
+                        return Err(
+                            "canonical reference track uncovered at one SNP required".into()
+                        );
+                    }
+                    site_zero += 1;
+                }
+            }
+            if site_zero > sample_count - 2 {
+                return Err("remote SNP uncovered sample budget".into());
+            }
+        }
+        if uncovered.is_empty() {
+            return Err("remote reference coverage pattern unsupported".into());
+        }
     }
     if region.is_some()
         && (zero_depth || absent != vec![(0, contributor.unwrap()), (4, contributor.unwrap())])
     {
         return Err("region missing evidence must belong to SNP contributor outer blocks".into());
     }
-    Ok(Validated { zero_depth })
+    Ok(Validated { zero_depth, phase })
 }
 
 /// Session-backed native merged input; annotation evidence stays byte-for-byte intact.
@@ -630,7 +892,17 @@ pub fn genotype_session(
     producer: Producer,
     indexed_region_contract: bool,
 ) -> Result<String> {
-    if session.audited_bytes() > 1 << 20 || matches!(producer, Producer::RustPair) {
+    if session.audited_bytes() > 1 << 20
+        || matches!(
+            producer,
+            Producer::RustPair
+                | Producer::RustShared
+                | Producer::RustSeparated
+                | Producer::RustPaired
+                | Producer::RustOverlapping
+                | Producer::RustRemoteReference
+        )
+    {
         return Err("native session reference/producer budget".into());
     }
     session.request(|view| {

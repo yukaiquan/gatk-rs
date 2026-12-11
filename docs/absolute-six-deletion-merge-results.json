@@ -1,0 +1,64 @@
+{
+  "results": [
+    {
+      "order": "SIXDEL-SIXREF",
+      "rows_byte_exact": 30,
+      "star_POS": 536872082,
+      "star_row": "artificialHigh\t536872082\t.\tG\t*,<NON_REF>\t.\t.\tDP=60\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:517,38,8,0,8,38,516,529,53,26,26,53,528,543,72,53,72,543,562,98,98,561,589,143,588,634,633,1123:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:.",
+      "sha256": "7c3253ae1f9f25487720a0f9ad0d8f7efc6972a49155f7dd238ccda4f20d2618"
+    },
+    {
+      "order": "SIXREF-SIXDEL",
+      "rows_byte_exact": 30,
+      "star_POS": 536872082,
+      "star_row": "artificialHigh\t536872082\t.\tG\t*,<NON_REF>\t.\t.\tDP=60\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:517,38,8,0,8,38,516,529,53,26,26,53,528,543,72,53,72,543,562,98,98,561,589,143,588,634,633,1123:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:.",
+      "sha256": "7c3253ae1f9f25487720a0f9ad0d8f7efc6972a49155f7dd238ccda4f20d2618"
+    }
+  ],
+  "negatives": {
+    "source": "Error: \"product/replay or selected source mismatch\"",
+    "late-END": "Error: \"product/replay or selected source mismatch\"",
+    "wrong-bam": "Error: \"deletion evidence missing\"",
+    "duplicate-role": "Error: \"absolute six-ploid deletion pair/window budget\"",
+    "wrong-window": "Error: \"product/replay or selected source mismatch\"",
+    "wrong-reference": "Error: \"absolute interval exceeds supported contig\""
+  },
+  "audit_runs_per_merge": 1,
+  "HTSlib": "1.21",
+  "runtime_PATH": "empty",
+  "existing_outputs_unchanged": true,
+  "public_CLI_changed": false,
+  "Genotype_tested": false,
+  "transport": "plain only",
+  "Caller_baseline": {
+    "Caller_rows": {
+      "SIXDEL": 29,
+      "SIXREF": 27
+    },
+    "Broad_merge_rows": {
+      "SIXDEL-SIXREF": 30,
+      "SIXREF-SIXDEL": 30
+    },
+    "reference_sha256": "f3515e4ddd1dcd2856b20d8e2548ed319cb4eeab856cdc6a46a80992da02ad95",
+    "original_deletion_BAM_sha256": "4cfd8e47b18b3f067fc33e00c7552f3bfce65f0d2cd138cbac059e98fd051941",
+    "hashes": {
+      "SIXREF.broad.g.vcf": "cc760befddd257dd28ae104f008b7408795463744cae4c50beff20ee1edb268e",
+      "SIXDEL.broad.g.vcf": "e17e5fb5629e71ad1d97970aa80cb64f76f46ea27c3c8c561142290f26be6da9",
+      "SIXREF.rust.g.vcf": "628ca0df2ae84de36bcf3046f4550f191bcf6866d54129ab1e8d81871e89dc89",
+      "SIXREF.bam.csi": "600334d628d584e773a222d66685126b2f9679fb5d585cc5a53b9f10612f0fe9",
+      "SIXDEL-SIXREF.broad.g.vcf": "2dfd015acbeca7cb2044278c7e4658a304c879873c3c110b54f3442428efeb3c",
+      "SIXDEL.rust.g.vcf": "8b5c2142e0b53120d5c133f066b6dd71a9e6c8b9c3c0e7d5a09faf8dc8bb2411",
+      "SIXREF.bam": "42a553f815e72f6a179ce2145eabf5f1a1653bffa263d31040981e44b06e839a",
+      "SIXREF-SIXDEL.broad.g.vcf": "5426d0828e1abba47135575fc2e9530397bf943b02920383e23cc0ce83b846bc"
+    }
+  },
+  "regressions": {
+    "preflight_tests": 1,
+    "absolute_window_tests": 4,
+    "number_g_tests": 9,
+    "strict_Clippy": "passed",
+    "old_diploid_deletion_merge_and_final": "both orders passed",
+    "distinct_final_both_orders": "all fields match",
+    "old_high_compressed_final": "decoded whole file identical"
+  }
+}

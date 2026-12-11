@@ -1,0 +1,27 @@
+//! Explicit bounded development gVCF; no default CLI admission.
+use gatk_rust::bounded_caller::{
+    Clipping, Config, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess,
+};
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let a: Vec<_> = std::env::args().skip(1).collect();
+    if a.len() != 4 {
+        return Err("REF BAM INTERVAL NEW.g.vcf".into());
+    }
+    let target = std::path::Path::new(&a[3]);
+    if target.symlink_metadata().is_ok() {
+        return Err("output exists".into());
+    }
+    let config = Config {
+        fasta: a[0].clone().into(),
+        bam: a[1].clone().into(),
+        intervals: Some(a[2].clone()),
+        clipping: Clipping::DisjointIndel,
+        evidence: EvidenceProfile::QuietInterval,
+        inactive: InactivePolicy::CoveredReference,
+        pcr_model: PcrModel::Conservative,
+        read_access: ReadAccess::Scan,
+    };
+    let text = gatk_rust::deletion_annotations_dev::call(&config)?;
+    gatk_rust::output_pair::write_new_file(target, text.as_bytes())?;
+    Ok(())
+}

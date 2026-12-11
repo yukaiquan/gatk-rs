@@ -1,0 +1,27 @@
+{
+  "eight-combine-final": {
+    "complete": false,
+    "seconds": 15.903329830000075,
+    "sha256": "2291f4f847939fba0748e1a933ec713b3dd7c654960b76d5c4310f7cf8cdb55d"
+  },
+  "eight-combine-v2": {
+    "complete": true,
+    "seconds": 32.62885078100044,
+    "sha256": "8e4ca8c6e059d52c98384e8265af8e59badf2a05748ff72d9e526dcab8aca84f"
+  },
+  "eight-combine-old-three": {
+    "complete": true,
+    "seconds": 22.94559327600018,
+    "sha256": "2dca541c6c7f322c2a5db9e5698254b99347fc707fb52e444effc6e7b35c6b0f"
+  },
+  "eight-combine-old-five": {
+    "complete": true,
+    "seconds": 30.08550762499999,
+    "sha256": "2b3fab7fc99a61bc124f2314f2e2baa3ef277940e083e9d88a13c51bc8154994"
+  },
+  "eight-combine-legacy-final-replay": {
+    "complete": null,
+    "seconds": null,
+    "sha256": "911b9b4ca280ffc771e66c7b12c94947747e4fbfb70dc608e39b1689a9ecec72"
+  }
+}

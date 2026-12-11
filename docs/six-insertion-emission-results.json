@@ -1,0 +1,61 @@
+{
+  "exact_data_rows": 29,
+  "reference_blocks": 28,
+  "all_28_variant_PL_and_7_block_PL": true,
+  "contiguous_END_and_anchor_only_span": true,
+  "HTSlib": "1.21",
+  "one_reference_audit": true,
+  "empty_PATH": true,
+  "no_clobber": true,
+  "negative": {
+    "truncated": "Error: Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+    "bad-index": "Error: Failure { code: 2, message: \"unsupported BAM index (BAI or CSI required)\" }",
+    "unsupported-2I": "Error: \"only full M or internal M1IM accepted\"",
+    "no-insertion": "Error: \"insertion evidence missing\""
+  },
+  "sha256": "822b43edc9d6736c6544ad9565109ff7427235867e191258c80a987d482d8a20",
+  "public_CLI_changed": false,
+  "Combine_Genotype_tested": false,
+  "HTSlib_rendered_variant": "artificialHigh\t536872081\t.\tT\tTA,<NON_REF>\t510.04\t.\tBaseQRankSum=0;DP=30;MLEAC=3,0;MLEAF=0.5,0;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=0.623\tGT:AD:DP:GQ:PL:SB\t0/0/0/1/1/1:15,15,0:30:8:516,38,8,0,8,38,517,528,53,26,26,53,529,543,72,53,72,543,561,98,98,562,588,143,589,633,634,1123:0,15,15,0",
+  "raw_Broad_data_rows_equal": true,
+  "checks": {
+    "absolute_window": 5,
+    "reference_confidence": 6,
+    "tetraploid_reference": 4,
+    "native_publisher": 3,
+    "output_pair": 9,
+    "strict_all_target_clippy": true,
+    "format_check": true
+  },
+  "old_high_regressions": [
+    {
+      "stage": "six-deletion-final-bundle-v1",
+      "whole_bytes_equal": true,
+      "CSI": true,
+      "no_clobber": true,
+      "audit": "full reference audits: 1"
+    },
+    {
+      "stage": "native-trio-csi-v1",
+      "whole_bytes_equal": true,
+      "CSI": true,
+      "no_clobber": true,
+      "audit": "full reference audits: 1"
+    },
+    {
+      "stage": "dosage-trio-final-v1",
+      "whole_bytes_equal": true,
+      "CSI": true,
+      "no_clobber": true,
+      "audit": "full reference audits: 1"
+    },
+    {
+      "stage": "six-overlap-final-bundle-v1",
+      "whole_bytes_equal": true,
+      "CSI": true,
+      "no_clobber": true,
+      "audit": "full reference audits: 1"
+    }
+  ],
+  "low_deletion_and_distinct_both_orders": true
+}

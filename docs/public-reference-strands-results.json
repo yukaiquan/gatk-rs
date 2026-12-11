@@ -1,0 +1,325 @@
+{
+  "base": "12f1f12fa3a7bf9bcbe74b9fb25524f01e03afa8",
+  "before": {
+    "Broad": {
+      "returncode": 0,
+      "error": null
+    },
+    "old-public": {
+      "returncode": 2,
+      "error": "ERROR: unsupported record: sorted unique forward unpaired MAPQ60 single-M declared reads required"
+    },
+    "existing-replay": {
+      "returncode": 0,
+      "error": null
+    },
+    "replay_rows_equal": 20,
+    "flags": {
+      "0": 16,
+      "16": 14
+    },
+    "MQ": [
+      60
+    ]
+  },
+  "after": {
+    "stages": {
+      "A-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 2.094045830999903
+      },
+      "A-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.06127445099991746
+      },
+      "D2-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 1.5728916680000111
+      },
+      "D2-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.006374202999950285
+      },
+      "A-D2-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.465195198999936
+      },
+      "A-D2-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.6020212420000917
+      },
+      "A-D2-Rust-Combine": {
+        "returncode": 0,
+        "seconds": 0.005124810999859619
+      },
+      "A-D2-Rust-Genotype": {
+        "returncode": 0,
+        "seconds": 0.0057215490000999125
+      },
+      "D2-A-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.6633427780000147
+      },
+      "D2-A-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.549117805999913
+      },
+      "D2-A-Rust-Combine": {
+        "returncode": 0,
+        "seconds": 0.006744164000110686
+      },
+      "D2-A-Rust-Genotype": {
+        "returncode": 0,
+        "seconds": 0.004887408000058713
+      },
+      "A-Rust-Caller-existing": {
+        "returncode": 2,
+        "seconds": 0.0014855690001240873
+      },
+      "A-D2-Rust-Combine-existing": {
+        "returncode": 2,
+        "seconds": 0.0015067410001847747
+      },
+      "A-D2-Rust-Genotype-existing": {
+        "returncode": 2,
+        "seconds": 0.0015081930000633292
+      },
+      "Combine-late-error": {
+        "returncode": 2,
+        "seconds": 0.0017650050001520867
+      },
+      "Genotype-late-error": {
+        "returncode": 2,
+        "seconds": 0.001714819999961037
+      },
+      "late-flag-1": {
+        "returncode": 2,
+        "seconds": 0.0021486159998858056
+      },
+      "late-flag-256": {
+        "returncode": 2,
+        "seconds": 0.0021643289999246917
+      },
+      "late-flag-512": {
+        "returncode": 2,
+        "seconds": 0.009861869999895134
+      },
+      "late-flag-1024": {
+        "returncode": 2,
+        "seconds": 0.0018766709999908926
+      },
+      "late-flag-2048": {
+        "returncode": 2,
+        "seconds": 0.0018518239999139041
+      },
+      "reverse-mismatch": {
+        "returncode": 2,
+        "seconds": 0.001773748000005071
+      },
+      "mapq59": {
+        "returncode": 2,
+        "seconds": 0.0017242239998722653
+      },
+      "quality19": {
+        "returncode": 2,
+        "seconds": 0.00166326399994432
+      }
+    },
+    "comparisons": {
+      "A-Caller": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "5d71587195b64679cc9b07581ca98d198aef6b727033c25cc7181b3662071672",
+        "Broad_sha256": "96d148816097bb1ce711fa3b36fefcda25cba194be30f6afd7923bdb867a30b2"
+      },
+      "D2-Caller": {
+        "rows": 20,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "ab820e616bd9629b8a8c89499a34fca35dc6ac8f1a651bedc4b794b45ea14af2",
+        "Broad_sha256": "00b195e0b94bbcbf1c403cf8b4fd1baed9fd367e65830073d99557f03631722f"
+      },
+      "A-D2-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "07b3b24f93b56a907280a8526b5ce3f1bcd76f1b9c00f0d723d1ace135d97877",
+        "Broad_sha256": "242bdb319f0102c656acf1c3be4a32a66cb161b81b7182b49e17fc94bf45b4b8"
+      },
+      "A-D2-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "c75989357fff554255e12e9b2bd293fcae4077a2b5f07189ed86eef3fe226612",
+        "Broad_sha256": "675d18a5c5787aa8f308405b846da96156d0ec6766c4ca99e4512a3101adfde3"
+      },
+      "D2-A-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "07b3b24f93b56a907280a8526b5ce3f1bcd76f1b9c00f0d723d1ace135d97877",
+        "Broad_sha256": "15aeff072bdd74244f629d50a12d6cee915ac6ac4cff3df28790c4df736803bc"
+      },
+      "D2-A-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "c75989357fff554255e12e9b2bd293fcae4077a2b5f07189ed86eef3fe226612",
+        "Broad_sha256": "ff3152725bce46eb2be0c24390906226c4e298141e56f637fda58981b4c69617"
+      }
+    },
+    "negative": {
+      "A-Rust-Caller-existing": "rejected; bytes unchanged",
+      "A-D2-Rust-Combine-existing": "rejected; bytes unchanged",
+      "A-D2-Rust-Genotype-existing": "rejected; bytes unchanged",
+      "Combine-late-error": "ERROR: unsupported record layout/filter",
+      "Genotype-late-error": "ERROR: merged row layout/QUAL/FILTER",
+      "late-flag-1": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "late-flag-256": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "late-flag-512": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "late-flag-1024": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "late-flag-2048": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "reverse-mismatch": "ERROR: only prepared exact-reference reads with BQ20..60 supported",
+      "mapq59": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "quality19": "ERROR: only prepared exact-reference reads with BQ20..60 supported"
+    },
+    "formal_CLI": true,
+    "binary_sha256": "630f1a4009b88e7ea51f3ecfa568dfae8bdb93a8414d9ee419a12b48778d1a86",
+    "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "input_sha256": {
+      "A.bam": "0b24c95c85c19b1f9da21b8652399e03ae00e0726fe2f638915b3fe6bd74d019",
+      "D2.bam": "39679a5f3f65c34b4dfd6bfb4ffd4f443b4338194f128534d5d6cc06d88034a9",
+      "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+    },
+    "complete": true,
+    "seconds": 10.348714546999872
+  },
+  "forward_regression": {
+    "stages": {
+      "A-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 2.249718815000051
+      },
+      "A-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.07641202300010264
+      },
+      "FWD-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 1.5807657160000872
+      },
+      "FWD-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.006187156999885701
+      },
+      "A-FWD-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.5701286290000098
+      },
+      "A-FWD-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.5091850809999414
+      },
+      "A-FWD-Rust-Combine": {
+        "returncode": 0,
+        "seconds": 0.004949031000023751
+      },
+      "A-FWD-Rust-Genotype": {
+        "returncode": 0,
+        "seconds": 0.00726607700016757
+      },
+      "FWD-A-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.3383908170001177
+      },
+      "FWD-A-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.33430549600007
+      },
+      "FWD-A-Rust-Combine": {
+        "returncode": 0,
+        "seconds": 0.005201748999979827
+      },
+      "FWD-A-Rust-Genotype": {
+        "returncode": 0,
+        "seconds": 0.003718402000004062
+      },
+      "A-Rust-Caller-existing": {
+        "returncode": 2,
+        "seconds": 0.0012832090001211327
+      },
+      "A-FWD-Rust-Combine-existing": {
+        "returncode": 2,
+        "seconds": 0.0012305200000355399
+      },
+      "A-FWD-Rust-Genotype-existing": {
+        "returncode": 2,
+        "seconds": 0.001966204999916954
+      },
+      "Combine-late-error": {
+        "returncode": 2,
+        "seconds": 0.001520652000181144
+      },
+      "Genotype-late-error": {
+        "returncode": 2,
+        "seconds": 0.00214329400000679
+      }
+    },
+    "comparisons": {
+      "A-Caller": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "5d71587195b64679cc9b07581ca98d198aef6b727033c25cc7181b3662071672",
+        "Broad_sha256": "b2a48cdc11f7b8bc9e70efddddd263e610c117902732b05bbd6f092d3ec0b585"
+      },
+      "FWD-Caller": {
+        "rows": 20,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "e9c8ba49186e306f851ac31e5f5bb63d97c09b65671617c0dfebf1cd62dbe570",
+        "Broad_sha256": "811138cdc73746e66ac037d9794e2fb3e90580c304674c26886fb6b742996647"
+      },
+      "A-FWD-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fea17f61ad27677054bb6ed8f6e2b07d7089b61c3114ba2facbb0cc9503aaa39",
+        "Broad_sha256": "ba45538c2b0ab19a92a2d5d8cee5570292bd7a2e7ef6ce1541220f874ce54fb8"
+      },
+      "A-FWD-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "53b9f18dd14fbdfa4f8eb0aac17392049aa7f3788c30039179339b446a5d4d96",
+        "Broad_sha256": "afa8919e9acf95bf22c824b2014e7a124e229c3363d429bff68c53875c4daf2a"
+      },
+      "FWD-A-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fea17f61ad27677054bb6ed8f6e2b07d7089b61c3114ba2facbb0cc9503aaa39",
+        "Broad_sha256": "b1b10c7d941c20331b3f68092c90a7239d4e346dec986c5287beb05047098ea4"
+      },
+      "FWD-A-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "53b9f18dd14fbdfa4f8eb0aac17392049aa7f3788c30039179339b446a5d4d96",
+        "Broad_sha256": "47ee7af193f040754bdb79a1cfb045f18860023f7333b131f0129f7e660b2e84"
+      }
+    },
+    "negative": {
+      "A-Rust-Caller-existing": "rejected; bytes unchanged",
+      "A-FWD-Rust-Combine-existing": "rejected; bytes unchanged",
+      "A-FWD-Rust-Genotype-existing": "rejected; bytes unchanged",
+      "Combine-late-error": "ERROR: unsupported record layout/filter",
+      "Genotype-late-error": "ERROR: merged row layout/QUAL/FILTER"
+    },
+    "formal_CLI": true,
+    "binary_sha256": "630f1a4009b88e7ea51f3ecfa568dfae8bdb93a8414d9ee419a12b48778d1a86",
+    "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "input_sha256": {
+      "A.bam": "0b24c95c85c19b1f9da21b8652399e03ae00e0726fe2f638915b3fe6bd74d019",
+      "FWD.bam": "6733d7aee95cd7c022b9152bcca1ed955986228c1cd2453cbc5b814bbe009238",
+      "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+    },
+    "complete": true,
+    "seconds": 9.98059039299983
+  },
+  "forward_Rust_whole_files_unchanged": true,
+  "static": {
+    "strict_Clippy_all_targets": true,
+    "exhaustive_u16_flags_both_profiles": true
+  },
+  "scope": "artificial low-coordinate diploid exact-reference single-M block profile, flags 0 or 16 only"
+}

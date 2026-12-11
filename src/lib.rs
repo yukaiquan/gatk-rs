@@ -49,8 +49,7 @@ mod dangling_tail;
 
 pub mod inbreeding_coeff;
 
-#[cfg(test)]
-mod bgzf_output;
+pub mod bgzf_output;
 pub mod diagnostic_gvcf_input;
 #[allow(dead_code)]
 mod tabix;
@@ -69,3 +68,42 @@ pub mod poly_subset;
 
 pub mod poly_af;
 pub mod poly_nonref;
+
+pub mod mixed_ploidy_input;
+
+pub mod combined_block_input;
+
+pub mod retained_mixed_calls;
+
+pub mod mixed_af;
+
+pub mod auto_mixed_calls;
+pub mod called_frequencies;
+pub mod final_quality_annotations;
+pub mod genotype_depth_cleanup;
+pub mod narrow_vcf_info;
+pub mod sample_strand_bias;
+
+pub mod offline_mixed_merge;
+
+pub mod tetraploid_caller_likelihoods;
+
+pub mod tetraploid_reference;
+
+pub mod tetraploid_gvcf;
+
+pub mod absolute_deletion_gvcf_dev;
+pub mod absolute_six_deletion_replay;
+pub mod deletion_annotations_dev;
+pub mod deletion_pair_replay;
+pub mod rust_caller_replay;
+
+pub mod absolute_reference_dev;
+
+pub mod absolute_pair_replay;
+
+pub mod absolute_pair_genotype;
+
+pub mod development_csi_bundle;
+
+pub mod absolute_empty_trio;

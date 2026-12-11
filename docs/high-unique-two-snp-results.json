@@ -1,0 +1,172 @@
+{
+  "results": [
+    {
+      "sample": "TWO",
+      "rows_exact": 41,
+      "variants": 2,
+      "reference_audits": 1,
+      "queries": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          1
+        ],
+        [
+          536871611,
+          1
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          1
+        ],
+        [
+          536871900,
+          1
+        ],
+        [
+          536872080,
+          1
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          1
+        ],
+        [
+          536872312,
+          1
+        ],
+        [
+          536872313,
+          0
+        ]
+      ]
+    },
+    {
+      "sample": "REF",
+      "rows_exact": 37,
+      "variants": 0,
+      "reference_audits": 1,
+      "queries": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          1
+        ],
+        [
+          536871611,
+          1
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          1
+        ],
+        [
+          536871900,
+          1
+        ],
+        [
+          536872080,
+          1
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          1
+        ],
+        [
+          536872312,
+          1
+        ],
+        [
+          536872313,
+          0
+        ]
+      ]
+    }
+  ],
+  "old_guard": "Error: \"one assembled absolute SNP required\"",
+  "default_CLI_changed": false,
+  "downstream_admitted": false,
+  "CSI": "external HTSlib",
+  "oracle": "fresh full-window and independent single-site Broad calls from same BAM",
+  "oracle_gate": {
+    "seed": 87405,
+    "local_15mers_unique": true,
+    "requested_sites": [
+      536871612,
+      536872081
+    ],
+    "actual_variant_positions": [
+      536871612,
+      536872081
+    ],
+    "full_rows": 41,
+    "two_SNP_gate": true
+  },
+  "fixture_sha256": {
+    "ref.fa": "e476589954a5bd3b5673098ab25927a6e6990030e19da8d492fd89bb3aee7d2f",
+    "ref.fa.fai": "48aa177ea2b3ef4ab8048d0587a321a7648e8649092995badf50efae03231a9c",
+    "ref.dict": "d9a5613994bfe9958624638fc75968282359449a28cac8265a4472cb1b63aa0d",
+    "REF-site0.g.vcf": "a726cff0a96d851fb1d059cda07f45e135a5615dcc648e15f35107bc620fb2ea",
+    "REF-site1.g.vcf": "052ccbfa04223d7e556a271616adbc6b3159d13ec5d19536103512e35ab54960",
+    "REF-full.g.vcf": "34b2cdd8106eaa61c6a3a91e52a4c79c1a72dccbbf4cfc94842cd5135f11dbf4",
+    "REF.bam": "4c40e50f9e9bf385550d837d2056e2e5d5cecc1d4a8c0d4e5892b7205089e155",
+    "TWO.bam": "7eb32987d5963d3d77ee85509fbc6e8018ee6d24004d748b652c2d5d69677b3a",
+    "TWO-full.g.vcf": "90f63c6aaec00125e06aa5e17583c8db82f6b1ae827f386a88030ddbad1def61",
+    "TWO.bam.csi": "eef93c02423b9e03a4497a2534f53ef10ad267ab64d127ecf996c51f30ad330c",
+    "REF.bam.csi": "24d1ee05f4bbaf22cb715436e20b97699a903327e8a7737a81819aeb74611cb1",
+    "TWO-site0.g.vcf": "765a6a2ab976649dc9a96f747583da13432317b6abb5aaf8f6135f51c6b67fc8",
+    "TWO-site1.g.vcf": "cc447b1a6c2567036ddc175680b35185a3790966c4599f3e8cec2a3188a7614d"
+  },
+  "negative_cases": [
+    {
+      "case": "repeated-context",
+      "error": "Error: \"repeated kmer within a sequence unsupported: core=536871575-536871649 padded=536871475-536871749 source=reference k=15 zero-based-offsets=0,4\"\n",
+      "no_output": true
+    },
+    {
+      "case": "outside-window",
+      "error": "Error: \"quiet interval must contain every retained read completely\"\n",
+      "no_output": true
+    }
+  ],
+  "regressions": {
+    "assembly_unit": 3,
+    "reference_confidence_unit": 3,
+    "absolute_mapping_unit": 1,
+    "strict_all_target_clippy": true,
+    "format": true,
+    "high_single_six_ploid_entire_file_unchanged": true,
+    "low_SNP_callers_rows": 64,
+    "low_SNP_merge_rows_each_order": 31,
+    "low_SNP_final_fields_each_order": true,
+    "deletion_Caller_rows": [
+      22,
+      20
+    ],
+    "deletion_merge_rows_each_order": 23,
+    "deletion_final_fields_each_order": true
+  },
+  "test_driver_correction": "Compare raw SNP lines before HTSlib floating-point reserialization; first failed run retained."
+}

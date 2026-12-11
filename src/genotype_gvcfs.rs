@@ -12,7 +12,7 @@ use crate::{
     combine_gvcfs::native::{block, read_small, schema},
 };
 use std::{fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general GATK GenotypeGVCFs.\nExplicit --rust-check-csi-association true: requires --rust-index-format CSI and --rust-indexed-reference true, validated positive-depth two-sample region BGZF input only. Checks contig/bin/chunk geometry; same-layout substitutions may pass, not file identity. Default unchanged. See docs/GENOTYPE-CSI-ASSOCIATION.md.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.";
+const HELP: &str = "Explicit remote-reference plain Genotype accepts a bounded 3–12 diploid sample list, with per-site coverage validation, retained flat AF likelihoods and no-calls excluded from AN. Existing sample-count flag must match the file. Exactly two separated SNPs with distinct single contributors. The separately validated remote-multicontributor source accepts only six/twelve samples with same-ALT contributors, plain only; see docs/MULTI-CONTRIBUTOR-GENOTYPE.md. No other mode expansion. See docs/BOUNDED-REMOTE-GENOTYPE.md.\nPreviously verified cohort layouts (not the new general coverage rule): Explicit --rust-cohort-size 8 --rust-input-mode rust-pair supports the validated eight-diploid remote-reference two-SNP plain merge with two distinct canonical uncovered reference tracks per site. Independent per-site AF retains all likelihoods; no-calls are excluded from AN. See docs/EIGHT-REMOTE-REFERENCE-GENOTYPE.md.\nExplicit --rust-cohort-size 5 --rust-input-mode rust-pair also supports the validated remote-reference two-SNP plain cohort: two distinct single-SNP contributors, both covering the other site, and three reference-only tracks; exactly one different reference track is uncovered at each SNP. No compressed or general multi-site cohort support. See docs/FIVE-REMOTE-REFERENCE.md.\nExplicit --rust-three-sample true --rust-input-mode rust-pair also accepts the checked remote-reference merged source: two separated SNPs on different diploid contributors plus one reference-only sample, uncovered at exactly one SNP. Plain only; see docs/GENOTYPE-REMOTE-REFERENCE.md.\nExplicit --rust-cohort-size 5 with --rust-input-mode rust-pair: one checked overlapping SNP contributor, covered reference samples and one or two canonical uncovered tracks, plain only. Original-input five-sample mode also accepts this bounded shape. See docs/FIVE-UNCOVERED-JOINT.md.\nExplicit --rust-three-sample true with --rust-input-mode rust-pair accepts one checked overlapping SNP producer plus covered and canonical uncovered reference tracks, plain only. Original three-sample input also accepts this uncovered shape. See docs/THREE-UNCOVERED-JOINT.md.\nThe explicit plain rust-pair profile also accepts the independently validated nonoverlapping paired single-SNP merge plus covered reference; see docs/GENOTYPE-PAIRED-SNP.md. The separate validated overlapping paired single-SNP merge plus covered reference is also plain-only under rust-pair; see docs/GENOTYPE-OVERLAPPING-SNP.md. No paired compression or general overlap support.\nEXPERIMENTAL, not general GATK GenotypeGVCFs.\nExplicit --rust-check-csi-association true: requires --rust-index-format CSI and either --rust-indexed-reference true for the validated region profile, or --rust-input-mode rust-pair for the separately validated separated two-SNP profile (plain final output by default; optional CSI bundle for separated input). Checks contig/bin/chunk geometry; same-layout substitutions may pass, not file identity. Default unchanged. See docs/GENOTYPE-CSI-ASSOCIATION.md.\nUsage: gatkrs GenotypeGVCFs --rust-experimental true -R REF.fa -V MERGED.g.vcf -O NEW.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: separate plain merged input, two samples, one or two heterozygous contributors, one nonrepeat anchored single-base insertion; ordinary .vcf or CSI bundle output only. No compressed input or other profile combination. See docs/GENOTYPE-INSERTION.md. Default: two samples, one SNP, validated original/Rust merged schema only; local plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs) to new ordinary .vcf or standard BGZF .vcf.gz (not gVCF). Missing evidence is not zero. Explicit --rust-input-mode rust-pair accepts the strict native-producer pair merge schema; the shared cis/trans two-SNP plus covered reference profile is plain-only with validated phase metadata (see docs/GENOTYPE-SHARED-SNP.md). A distinct separated two-SNP merge source, plain or explicit CSI with mandatory association checking, is accepted in rust-pair mode after complete unphased, same-contributor and covered-reference validation; see docs/GENOTYPE-SEPARATED-SNP.md and docs/SEPARATED-COMPRESSED-INPUT.md. Optional --rust-indexed-reference true: full FASTA/FAI/dictionary validation, then absolute REF fetch; one contig <=16384 bases; narrowly validated bcftools 1.21 single-window merged profile (see docs/GENOTYPE-REGION-INPUT.md). Explicit --rust-three-sample true: directly validate one original/native merged plain three-sample single-SNP gVCF, then genotype; see docs/GENOTYPE-THREE-SAMPLE.md. Explicit --rust-cohort-size 4 or 5 directly consumes bounded original/native merged single-SNP input, including BGZF with TBI or explicit CSI and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI uses -O as a NEW Linux directory containing final.vcf.gz and final.vcf.gz.csi; omit --create-output-variant-index in this mode. Input --rust-index-format remains separate. Bundle also supports the separately validated separated two-SNP rust-pair source using the existing final.vcf.gz plus CSI layout; see docs/GENOTYPE-SEPARATED-BUNDLE.md. Bundle supports the existing native two-sample, explicit three-sample and four/five-sample profiles; three-sample input remains plain only. See docs/GENOTYPE-EXPERIMENTAL.md.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -69,9 +69,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "--rust-single-deletion" if !deletion && value == "true" => deletion = true,
             "--rust-single-insertion" if !insertion && value == "true" => insertion = true,
             "--rust-cohort-size"
-                if cohort_size.is_none() && matches!(value.as_str(), "4" | "5") =>
+                if cohort_size.is_none()
+                    && value.parse::<usize>().is_ok_and(|n| (4..=12).contains(&n)) =>
             {
-                cohort_size = Some(if value == "4" { 4 } else { 5 })
+                cohort_size = Some(value.parse().map_err(|_| Failure::cli("cohort size"))?)
             }
             "--rust-three-sample" if !three && value == "true" => three = true,
             "--rust-indexed-reference" if !indexed_reference && value == "true" => {
@@ -126,12 +127,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "selected isolated-variant profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile",
         ));
     }
-    if output_bundle && rust_pair {
-        return Err(Failure::cli("CSI bundle does not support rust-pair input"));
-    }
     if three
-        && (rust_pair
-            || csi
+        && (csi
             || indexed_reference
             || variant.ends_with(".gz")
             || (!output_bundle && !output.ends_with(".vcf")))
@@ -140,15 +137,16 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             "three-sample profile requires plain original/native merged gVCF; only ordinary VCF or explicit CSI output bundle, no input CSI/indexed-reference",
         ));
     }
-    if cohort_size.is_some() && (rust_pair || indexed_reference) {
+    if cohort_size.is_some()
+        && ((rust_pair && !cohort_size.is_some_and(|n| (4..=12).contains(&n))) || indexed_reference)
+    {
         return Err(Failure::cli(
             "cohort transport cannot combine rust-pair or indexed-reference profiles",
         ));
     }
     if association
         && (!csi
-            || !indexed_reference
-            || rust_pair
+            || indexed_reference == rust_pair
             || three
             || cohort_size.is_some()
             || insertion
@@ -157,7 +155,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             || !variant.ends_with(".g.vcf.gz"))
     {
         return Err(Failure::cli(
-            "CSI association requires explicit CSI + indexed-reference, two-sample region BGZF input",
+            "CSI association requires explicit CSI with either indexed-reference region or separated rust-pair BGZF input",
         ));
     }
     execute(
@@ -201,6 +199,15 @@ fn execute(
         Err(e) => return Err(e.into()),
     }
 
+    if output_bundle {
+        for suffix in [".idx", ".tbi", ".csi"] {
+            match fs::symlink_metadata(format!("{output}{suffix}")) {
+                Ok(_) => return Err("existing bundle index sidecar".into()),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+                Err(e) => return Err(e.into()),
+            }
+        }
+    }
     let plain_reference = if indexed_reference {
         None
     } else {
@@ -211,7 +218,15 @@ fn execute(
     } else {
         crate::core_gvcf_input::read(Path::new(variant), csi)?
     };
-    if association {
+    if association
+        && rust_pair
+        && !merged
+            .lines()
+            .any(|l| l == "##source=gatk-rust-native-combine-separated-dev")
+    {
+        return Err("associated Rust-pair input requires separated merge source".into());
+    }
+    if association && !rust_pair {
         if !merged
             .lines()
             .any(|l| l.starts_with("##bcftools_viewCommand="))
@@ -248,7 +263,116 @@ fn execute(
         .lines()
         .filter(|l| *l == "##source=gatk-rust-native-combine-dev")
         .count();
-    let producer = if rust_pair {
+    let shared = merged
+        .lines()
+        .any(|l| l == "##source=gatk-rust-native-combine-shared-dev");
+    let separated = merged
+        .lines()
+        .any(|l| l == "##source=gatk-rust-native-combine-separated-dev");
+    let remote_multi = merged
+        .lines()
+        .any(|l| l == "##source=gatk-rust-native-combine-remote-multicontributor-dev-v1");
+    if remote_multi && !matches!(cohort_size, Some(6 | 12)) {
+        return Err("multi-contributor genotype requires six/twelve samples".into());
+    }
+    let remote = remote_multi
+        || merged
+            .lines()
+            .any(|l| l == "##source=gatk-rust-native-combine-remote-reference-dev-v1");
+    if (cohort_size.is_some_and(|n| n > 5) || (cohort_size == Some(4) && rust_pair)) && !remote {
+        return Err("extended cohort requires the checked remote-reference merged source".into());
+    }
+    if remote
+        && (!(three || cohort_size.is_some_and(|n| (4..=12).contains(&n)))
+            || !rust_pair
+            || (cohort_size.is_some() && !cohort_size.is_some_and(|n| (4..=12).contains(&n)))
+            || original != 0
+            || rust != 0
+            || shared
+            || separated
+            || csi
+            || association
+            || indexed_reference
+            || output_bundle
+            || insertion
+            || deletion
+            || distinct
+            || variant.ends_with(".gz")
+            || output.ends_with(".gz"))
+    {
+        return Err("bounded remote-reference genotype requires its explicit plain profile".into());
+    }
+    let overlapping = merged
+        .lines()
+        .any(|l| l == "##source=gatk-rust-native-combine-overlapping-snp-dev-v1");
+    let paired = merged
+        .lines()
+        .any(|l| l == "##source=gatk-rust-native-combine-paired-snp-dev-v1");
+    if (paired || overlapping)
+        && (!rust_pair
+            || original != 0
+            || rust != 0
+            || shared
+            || separated
+            || csi
+            || association
+            || indexed_reference
+            || (three && !overlapping)
+            || (cohort_size.is_some() && !(overlapping && cohort_size == Some(5)))
+            || output_bundle
+            || insertion
+            || deletion
+            || distinct
+            || variant.ends_with(".gz")
+            || output.ends_with(".gz"))
+    {
+        return Err(
+            "paired single-SNP genotype requires its explicit plain Rust-pair profile".into(),
+        );
+    }
+    if output_bundle && rust_pair && !separated {
+        return Err("Rust-pair bundle requires separated two-SNP merged source".into());
+    }
+    let separated_compressed = separated && association && csi && rust_pair && !indexed_reference;
+    if (shared || separated)
+        && (!rust_pair
+            || (csi && !separated_compressed)
+            || indexed_reference
+            || three
+            || cohort_size.is_some()
+            || (output_bundle && !separated)
+            || insertion
+            || deletion
+            || distinct
+            || (variant.ends_with(".gz") && !separated_compressed)
+            || output.ends_with(".gz"))
+    {
+        return Err("two-site genotype requires explicit Rust-pair, plain/shared or separated bundle output with validated input".into());
+    }
+    if (three || cohort_size.is_some_and(|n| (4..=12).contains(&n)))
+        && rust_pair
+        && !overlapping
+        && !remote
+    {
+        return Err("three-sample Rust profile requires checked overlapping SNP producer".into());
+    }
+    let producer = if remote {
+        input::Producer::RustRemoteReference
+    } else if overlapping {
+        input::Producer::RustOverlapping
+    } else if paired {
+        input::Producer::RustPaired
+    } else if separated {
+        if original != 0 || rust != 0 || shared {
+            return Err("ambiguous separated producer".into());
+        }
+        input::Producer::RustSeparated
+    } else if shared {
+        if original != 0 || rust != 0 {
+            return Err("ambiguous shared producer".into());
+        }
+        input::Producer::RustShared
+    } else if rust_pair {
         if (original, rust) != (0, 1) {
             return Err("explicit Rust-pair producer mismatch".into());
         }
@@ -334,14 +458,30 @@ fn execute(
             producer,
         )?
     };
-    let result = if distinct {
+    if (three || cohort_size.is_some_and(|n| (4..=12).contains(&n)))
+        && checked.zero_depth
+        && (output_bundle || csi || variant.ends_with(".gz") || output.ends_with(".gz"))
+    {
+        return Err("three-sample uncovered profile is plain output only".into());
+    }
+    let result = if remote_multi {
+        joint::native_multi_remote_reference_joint(&merged)?
+    } else if remote {
+        joint::native_remote_reference_joint(&merged)?
+    } else if shared && !checked.phase.is_empty() {
+        joint::native_shared_joint(&merged, &checked.phase)?
+    } else if distinct {
         distinct_model::joint(&merged)?
     } else if deletion {
         joint::native_deletion_joint(&merged)?
     } else if insertion {
         joint::native_insertion_joint(&merged)?
+    } else if cohort_size == Some(5) && checked.zero_depth {
+        joint::native_five_zero_depth_snp(&merged)?
     } else if let Some(count) = cohort_size {
         joint::native_cohort_joint(&merged, count)?
+    } else if three && checked.zero_depth {
+        joint::native_three_zero_depth_snp(&merged)?
     } else if three {
         joint::native_three_joint(&merged)?
     } else if checked.zero_depth {
@@ -390,4 +530,39 @@ pub(crate) fn validate_distinct_merge(
 ) -> Result<(), Box<dyn std::error::Error>> {
     input::validate_distinct(reference, merged, input::Producer::Rust)?;
     Ok(())
+}
+
+/// Validate cohort zero-depth evidence before Combine publishes its intermediate.
+pub(crate) fn validate_three_merge(
+    reference: &str,
+    merged: &str,
+    overlapping: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let producer = if overlapping {
+        input::Producer::RustOverlapping
+    } else {
+        input::Producer::Rust
+    };
+    let checked = input::validate_three(reference, merged, producer)?;
+    if checked.zero_depth {
+        joint::native_three_zero_depth_snp(merged)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_five_merge(
+    reference: &str,
+    merged: &str,
+    overlapping: bool,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let producer = if overlapping {
+        input::Producer::RustOverlapping
+    } else {
+        input::Producer::Rust
+    };
+    let checked = input::validate_cohort(reference, merged, producer, 5)?;
+    if checked.zero_depth {
+        joint::native_five_zero_depth_snp(merged)?;
+    }
+    Ok(checked.zero_depth)
 }

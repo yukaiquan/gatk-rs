@@ -25,6 +25,80 @@ pub fn native_joint(merged: &str) -> Result<String> {
     native_joint_mode(merged, None)
 }
 
+pub struct Phase {
+    pub sample: usize,
+    pub pgt: String,
+    pub pid: String,
+    pub ps: u32,
+}
+
+/// Validated shared input: inferred GT order and physical PGT remain distinct.
+pub fn native_shared_joint(merged: &str, phase: &BTreeMap<u32, Phase>) -> Result<String> {
+    let result = native_joint(merged)?;
+    let mut output = String::new();
+    let mut count = 0;
+    for line in result.lines() {
+        if line.starts_with("#CHROM") {
+            for id in ["PGT", "PID", "PS"] {
+                let declaration = merged
+                    .lines()
+                    .find(|l| l.starts_with(&format!("##FORMAT=<ID={id},")))
+                    .ok_or("phase declaration missing")?;
+                output.push_str(declaration);
+                output.push('\n');
+            }
+        }
+        if line.starts_with('#') {
+            output.push_str(line);
+            output.push('\n');
+            continue;
+        }
+        let mut f: Vec<String> = line.split('\t').map(str::to_owned).collect();
+        let pos: u32 = f[1].parse()?;
+        let p = phase.get(&pos).ok_or("unvalidated output site")?;
+        if f[8] != "GT:AD:DP:GQ:PL" || f.len() != 11 {
+            return Err("unexpected shared model output".into());
+        }
+        for (sample, value) in f[9..].iter_mut().enumerate() {
+            let v: Vec<_> = value.split(':').collect();
+            if v.len() != 5 {
+                return Err("unexpected called sample fields".into());
+            }
+            *value = if sample == p.sample {
+                if v[0] != "0/1" {
+                    return Err(
+                        "computed genotype disagrees with validated heterozygous phase".into(),
+                    );
+                }
+                format!(
+                    "{}:{}:{}:{}:{}:{}:{}:{}",
+                    v[0].replace('/', "|"),
+                    v[1],
+                    v[2],
+                    v[3],
+                    p.pgt,
+                    p.pid,
+                    v[4],
+                    p.ps
+                )
+            } else {
+                if v[0] != "0/0" {
+                    return Err("shared reference genotype changed".into());
+                }
+                format!("{}:{}:{}:{}:.:.:{}", v[0], v[1], v[2], v[3], v[4])
+            };
+        }
+        f[8] = "GT:AD:DP:GQ:PGT:PID:PL:PS".into();
+        output.push_str(&f.join("\t"));
+        output.push('\n');
+        count += 1;
+    }
+    if count != 2 {
+        return Err("shared final must contain two validated SNPs".into());
+    }
+    Ok(output)
+}
+
 /// Explicit bounded two-site developer entry only; one stream per complete invocation.
 pub fn native_joint_with_qd_stream(merged: &str) -> Result<String> {
     let sites: Vec<_> = merged
@@ -134,6 +208,60 @@ fn joint_kind(
 ) -> Result<String> {
     joint_count(merged, native, state, insertion, 2, false)
 }
+/// Full merged input must first pass the independent remote-reference validator.
+pub fn native_remote_reference_joint(merged: &str) -> Result<String> {
+    remote_reference_joint(merged, false)
+}
+/// Input must pass the independent multi-contributor merged validator.
+pub fn native_multi_remote_reference_joint(merged: &str) -> Result<String> {
+    remote_reference_joint(merged, true)
+}
+fn remote_reference_joint(merged: &str, multi: bool) -> Result<String> {
+    let header: String = merged
+        .lines()
+        .filter(|l| l.starts_with('#'))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    let mut output = String::new();
+    let mut count = 0;
+    for row in merged
+        .lines()
+        .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
+    {
+        let fields: Vec<_> = row.split('\t').collect();
+        let keys: Vec<_> = fields[8].split(':').collect();
+        let dp = keys.iter().position(|k| *k == "DP").ok_or("DP required")?;
+        let zero = fields[9..]
+            .iter()
+            .any(|s| s.split(':').nth(dp) == Some("0"));
+        let samples = fields.len() - 9;
+        if !(3..=12).contains(&samples) {
+            return Err("3–12 validated remote samples required".into());
+        }
+        let result = joint_count_profile(
+            &format!("{header}{row}\n"),
+            true,
+            None,
+            false,
+            samples,
+            zero,
+            if multi { 2 } else { 1 },
+        )?;
+        if output.is_empty() {
+            output = result;
+        } else {
+            for line in result.lines().filter(|l| !l.starts_with('#')) {
+                output.push_str(line);
+                output.push('\n');
+            }
+        }
+        count += 1;
+    }
+    if count != 2 {
+        return Err("two validated remote SNPs required".into());
+    }
+    Ok(output)
+}
 /// Only canonical merge_three output: one biallelic SNP and a reference-only source.
 pub fn native_three_joint(merged: &str) -> Result<String> {
     joint_count(merged, true, None, false, 3, false)
@@ -152,6 +280,14 @@ pub fn native_cohort_joint(merged: &str, sample_count: usize) -> Result<String> 
 pub fn native_zero_depth_snp(merged: &str) -> Result<String> {
     joint_count(merged, true, None, false, 2, true)
 }
+/// Three diploid SNP samples: one canonical zero-depth track, one called
+/// reference and one heterozygous contributor. Keep all PLs in AF inference.
+pub fn native_three_zero_depth_snp(merged: &str) -> Result<String> {
+    joint_count(merged, true, None, false, 3, true)
+}
+pub fn native_five_zero_depth_snp(merged: &str) -> Result<String> {
+    joint_count(merged, true, None, false, 5, true)
+}
 fn joint_count(
     merged: &str,
     native: bool,
@@ -160,6 +296,30 @@ fn joint_count(
     sample_count: usize,
     zero_depth_profile: bool,
 ) -> Result<String> {
+    joint_count_profile(
+        merged,
+        native,
+        state,
+        insertion,
+        sample_count,
+        zero_depth_profile,
+        0,
+    )
+}
+fn joint_count_profile(
+    merged: &str,
+    native: bool,
+    state: Option<&mut qd_rng::QdStream>,
+    insertion: bool,
+    sample_count: usize,
+    zero_depth_profile: bool,
+    remote_mode: u8,
+) -> Result<String> {
+    let remote = remote_mode != 0;
+    let multi = remote_mode == 2;
+    if multi && !matches!(sample_count, 6 | 12) {
+        return Err("six/twelve multi-contributor profile".into());
+    }
     // Only the existing merge() validator can supply this canonical intermediate.
     let header = merged
         .lines()
@@ -189,8 +349,14 @@ fn joint_count(
         .map(|s| keys.iter().copied().zip(s.split(':')).collect())
         .collect();
     if zero_depth_profile {
-        if !native || insertion || sample_count != 2 || f[3].len() != 1 || alt.len() != 1 {
-            return Err("zero-depth profile requires one two-sample biallelic SNP".into());
+        if !native
+            || insertion
+            || !(matches!(sample_count, 2 | 3 | 5 | 8)
+                || (remote && (3..=12).contains(&sample_count)))
+            || f[3].len() != 1
+            || alt.len() != 1
+        {
+            return Err("zero-depth profile requires one bounded diploid biallelic SNP".into());
         }
         let mut zero = 0;
         for sample in &samples {
@@ -209,8 +375,16 @@ fn joint_count(
                 zero += 1;
             }
         }
-        if zero != 1 {
-            return Err("zero-depth profile requires exactly one zero-depth sample".into());
+        if !(1..=if remote {
+            sample_count - 2
+        } else if matches!(sample_count, 5 | 8) {
+            2
+        } else {
+            1
+        })
+            .contains(&zero)
+        {
+            return Err("zero-depth profile exceeds canonical uncovered sample budget".into());
         }
     }
     // Native entry deliberately remains narrower than the component contracts.
@@ -229,7 +403,7 @@ fn joint_count(
             }
         }
         let sb: Vec<_> = samples.iter().filter_map(|s| s.get("SB")).collect();
-        if sb.is_empty() || sb.len() > 2 {
+        if sb.is_empty() || sb.len() > if multi { sample_count - 1 } else { 2 } {
             return Err("one or two native SB contributors required".into());
         }
         let mut counts = Vec::new();
@@ -269,8 +443,38 @@ fn joint_count(
             total_depth = total_depth.checked_add(depth).ok_or("depth overflow")?;
         }
     }
-    // Infer site before projection; DP0 is NOT missing and flat PL is not removed.
-    let q = if sample_count >= 4 {
+    // Infer before GT projection; DP0 is not missing. The new three-sample
+    // branch maps away NON_REF first, preserving the sample and its flat PL.
+    let q = if remote || (zero_depth_profile && matches!(sample_count, 3 | 5 | 8)) {
+        // GenotypeGVCFsEngine.callRegion merges with removeNonRef=true.
+        // Retain the zero-information sample while mapping PL to REF/real ALT.
+        let inputs: Vec<_> = evidence
+            .iter()
+            .map(|e| gatk_rust::mixed_af::Input {
+                ploidy: 2,
+                pl: match e {
+                    quality::Evidence::Present { pl, .. } => Some(&pl[..3]),
+                    quality::Evidence::Missing => None,
+                },
+            })
+            .collect();
+        let p = if remote {
+            gatk_rust::mixed_af::calculate_remote_diploid_snp(&inputs)?
+        } else if sample_count == 8 {
+            gatk_rust::mixed_af::calculate_diploid_snp_cohort(&inputs)?
+        } else if sample_count == 5 {
+            gatk_rust::mixed_af::calculate_diploid_five(&inputs)?
+        } else {
+            gatk_rust::mixed_af::calculate(&inputs, &[10.0, 0.01], None)?
+        };
+        quality::Posterior {
+            qual: p.qual,
+            snp_qual: p.qual,
+            iterations: p.iterations,
+            mle_snp_count: p.mle[0],
+            mle_nonref_count: 0,
+        }
+    } else if sample_count >= 4 {
         quality::calculate_cohort(&evidence)?
     } else if sample_count == 3 {
         quality::calculate_three(evidence.as_slice().try_into()?)?
@@ -345,7 +549,27 @@ fn joint_count(
             .iter()
             .map(|(gt, ad)| depth_annotations::Sample { gt, ad: *ad })
             .collect();
-        let qd = if zero_depth_profile {
+        if zero_depth_profile
+            && sample_count == 3
+            && (samples.iter().filter(|s| s.gt == "0/1").count() != 1
+                || samples.iter().filter(|s| s.gt == "0/0").count() != samples.len() - 1)
+        {
+            return Err(
+                "three-sample zero-depth profile requires one called SNP and covered reference"
+                    .into(),
+            );
+        }
+        let qd = if remote {
+            depth_annotations::qd_remote(q.qual, &samples)?
+        } else if zero_depth_profile && sample_count == 8 && samples.len() == 6 {
+            depth_annotations::qd_artificial(q.qual, &samples)?
+        } else if zero_depth_profile && samples.len() == 4 {
+            depth_annotations::qd_cohort(q.qual, &samples)?
+        } else if zero_depth_profile && samples.len() == 3 {
+            depth_annotations::qd_three(q.qual, samples.as_slice().try_into()?)?
+        } else if zero_depth_profile && samples.len() == 2 {
+            depth_annotations::qd(q.qual, samples.as_slice().try_into()?)?
+        } else if zero_depth_profile {
             let [sample] = samples.as_slice() else {
                 return Err("zero-depth QD requires one called contributor".into());
             };
@@ -371,22 +595,40 @@ fn joint_count(
             .find_map(|x| x.strip_prefix("RAW_MQandDP="))
             .ok_or("missing raw MQ")?;
         let mq = depth_annotations::mq(raw_mq)?;
-        // The explicit zero-depth profile counts only the called contributor.
+        // The explicit zero-depth profile counts only the called samples.
         // Other profiles still require every admitted diploid sample called.
-        if an != 2 * (sample_count as u32 - u32::from(zero_depth_profile)) {
+        if an
+            != 2 * if zero_depth_profile {
+                projected_pls.len() as u32
+            } else {
+                sample_count as u32
+            }
+        {
             return Err("native MLEAF requires all diploid samples called".into());
         }
         let af = gatk_rust::bounded_annotations::vcf_double(f64::from(ac) / f64::from(an))?;
         annotations.push_str(&format!(";AF={af}"));
         let mleac = q.mle_snp_count;
         let frequency = (f64::from(mleac) / f64::from(an)).min(1.0);
-        let mleaf = if frequency == 0.0 || frequency == 1.0 {
+        let mleaf = if remote {
+            gatk_rust::bounded_annotations::vcf_double(frequency)?
+        } else if frequency == 0.0 || frequency == 1.0 {
             format!("{frequency:.2}")
         } else {
             format!("{frequency:.3}")
         };
         annotations.push_str(&format!(";MQ={mq};QD={qd};MLEAC={mleac};MLEAF={mleaf}"));
-        let eh = if zero_depth_profile {
+        let eh = if remote {
+            gatk_rust::bounded_annotations::excess_het_remote(&projected_pls)?
+        } else if zero_depth_profile && sample_count == 8 && projected_pls.len() == 6 {
+            gatk_rust::bounded_annotations::excess_het_artificial(&projected_pls)?
+        } else if zero_depth_profile && projected_pls.len() == 4 {
+            gatk_rust::bounded_annotations::excess_het_cohort(&projected_pls)?
+        } else if zero_depth_profile && projected_pls.len() == 3 {
+            gatk_rust::bounded_annotations::excess_het_three(projected_pls.as_slice().try_into()?)?
+        } else if zero_depth_profile && projected_pls.len() == 2 {
+            gatk_rust::bounded_annotations::excess_het(projected_pls.as_slice().try_into()?)?
+        } else if zero_depth_profile {
             let [pl] = projected_pls.as_slice() else {
                 return Err("zero-depth ExcessHet requires one projected contributor".into());
             };
@@ -399,6 +641,20 @@ fn joint_count(
             gatk_rust::bounded_annotations::excess_het(projected_pls.as_slice().try_into()?)?
         };
         annotations.push_str(&format!(";ExcessHet={eh}"));
+        if multi {
+            use gatk_rust::inbreeding_coeff::{Call, Sample};
+            let inputs: Vec<_> = projected_pls
+                .iter()
+                .map(|pl| Sample {
+                    call: Call::Uncalled,
+                    pl: Some(*pl),
+                    gq: None,
+                })
+                .collect();
+            if let Some(value) = gatk_rust::inbreeding_coeff::annotate(&inputs)?.value {
+                annotations.push_str(&format!(";InbreedingCoeff={value}"));
+            }
+        }
         for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum"] {
             if let Some(value) = f[7]
                 .split(';')
@@ -416,6 +672,9 @@ fn joint_count(
     let mut output =
         format!("##fileformat=VCFv4.2\n##source=gatk-rust-bounded-joint-dev\n{contig}\n");
     output.push_str("##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in called genotypes\">\n##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total called alleles\">\n##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Input depth at the site\">\n");
+    if multi {
+        output.push_str("##INFO=<ID=InbreedingCoeff,Number=1,Type=Float,Description=\"Likelihood-based diploid inbreeding coefficient\">\n");
+    }
     if native {
         output = output.replace("gatk-rust-bounded-joint-dev", "gatk-rust-native-joint-dev");
         output.push_str("##INFO=<ID=FS,Number=1,Type=Float,Description=\"Phred-scaled two-sided Fisher strand test\">\n##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric strand odds ratio\">\n");
@@ -501,6 +760,82 @@ mod zero_depth_tests {
         format!(
             "##fileformat=VCFv4.2\n##contig=<ID=chr1,length=900>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB\nchr1\t451\t.\tT\tA,<NON_REF>\t.\t.\tDP=24;RAW_MQandDP=86400,24\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./.:12,12,0:24:99:.:465,0,465,501,501,1002:12,0,12,0\t{second}\n"
         )
+    }
+    #[test]
+    fn five_zero_depth_counts_called_samples_from_fields() {
+        let zero = "./.:.:0:0:0:0,0,0,0,0,0";
+        let reference = "./.:.:30:90:30:0,90,1343,90,1343,1343";
+        for (last, expected_an) in [(zero, 6), (reference, 8)] {
+            let input = merged(reference)
+                .replace("\tA\tB\n", "\tA\tB\tC\tD\tE\n")
+                .replace(
+                    &format!("{reference}\n"),
+                    &format!("{reference}\t{zero}\t{reference}\t{last}\n"),
+                );
+            let output = native_five_zero_depth_snp(&input).unwrap();
+            let row = output.lines().find(|l| !l.starts_with('#')).unwrap();
+            assert!(row.contains(&format!("AN={expected_an};")));
+            let mut fields: Vec<_> = input.lines().last().unwrap().split('\t').collect();
+            fields[9..].reverse();
+            let reordered = input.lines().take(3).collect::<Vec<_>>().join("\n")
+                + "\n"
+                + &fields.join("\t")
+                + "\n";
+            let swapped = native_five_zero_depth_snp(&reordered).unwrap();
+            let values: Vec<_> = swapped
+                .lines()
+                .find(|l| !l.starts_with('#'))
+                .unwrap()
+                .split('\t')
+                .collect();
+            assert_eq!(&values[..9], &row.split('\t').collect::<Vec<_>>()[..9]);
+            assert!(native_five_zero_depth_snp(&input.replace(reference, zero)).is_err());
+            assert!(native_five_zero_depth_snp(&input.replace(zero, "./.:.:0:0:0:.")).is_err());
+        }
+    }
+    #[test]
+    fn three_zero_depth_keeps_af_but_not_called_annotations() {
+        let zero = "./.:.:0:0:0:0,0,0,0,0,0";
+        let reference = "./.:.:30:90:30:0,90,1343,90,1343,1343";
+        let two = merged(reference);
+        let input = two
+            .replace("\tA\tB\n", "\tA\tB\tC\n")
+            .replace(&format!("{reference}\n"), &format!("{reference}\t{zero}\n"));
+        let output = native_three_zero_depth_snp(&input).unwrap();
+        let row = output.lines().find(|l| !l.starts_with('#')).unwrap();
+        assert!(row.contains("AC=1;AF=0.250;AN=4;"));
+        assert!(row.ends_with("\t0/0:30,0:30:90:0,90,1343\t./."));
+        let pair = native_joint(&two).unwrap();
+        assert_ne!(
+            row.split('\t').nth(5),
+            pair.lines()
+                .find(|l| !l.starts_with('#'))
+                .unwrap()
+                .split('\t')
+                .nth(5)
+        );
+        let permuted = input.replace(
+            &format!("{reference}\t{zero}"),
+            &format!("{zero}\t{reference}"),
+        );
+        let swapped = native_three_zero_depth_snp(&permuted).unwrap();
+        let fields: Vec<_> = swapped
+            .lines()
+            .find(|l| !l.starts_with('#'))
+            .unwrap()
+            .split('\t')
+            .collect();
+        assert_eq!(&fields[..9], &row.split('\t').collect::<Vec<_>>()[..9]);
+        assert_eq!(fields[10], "./.");
+        for bad in [
+            "./.:.:0:1:0:0,0,0,0,0,0",
+            "./.:.:0:0:0:0,1,2,3,4,5",
+            "./.:.:0:0:0:.",
+            "./.:.:1:0:1:0,0,0,0,0,0",
+        ] {
+            assert!(native_three_zero_depth_snp(&input.replace(zero, bad)).is_err());
+        }
+        assert!(native_three_zero_depth_snp(&input.replace(reference, zero)).is_err());
     }
     #[test]
     fn zero_depth_is_opt_in_and_not_annotation_evidence() {

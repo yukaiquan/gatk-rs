@@ -1,0 +1,10 @@
+{
+  "inputs": {
+    "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503",
+    "ref.fa.fai": "75a6fac08cef9b3d4f0f3d3df92605c2833dce745b7da630918deeaec7633389",
+    "ref.dict": "99575bfc1193141cf5498a0421ba09c98372a32f591f1bd9fa7125f92e82355b",
+    "A.bam": "0b24c95c85c19b1f9da21b8652399e03ae00e0726fe2f638915b3fe6bd74d019",
+    "A.bam.bai": "a5dd9ff2c275a8d732dcdf8e4f6b7ee794026c0a3220f32004a2ffa14ebad3ca"
+  },
+  "oracle_sha256": "9bd70292b4ea325fb8fafc4738c0f796cc2ce73548c4408edbec19e5cde53d00"
+}

@@ -1,0 +1,375 @@
+{
+  "results": [
+    {
+      "order": [
+        "TWO",
+        "REF"
+      ],
+      "merge_rows_exact": 41,
+      "final_all_fields": 2,
+      "final_literal_equal": false,
+      "merge_CSI": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          1
+        ],
+        [
+          536871611,
+          1
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          1
+        ],
+        [
+          536871900,
+          1
+        ],
+        [
+          536872080,
+          1
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          1
+        ],
+        [
+          536872312,
+          1
+        ],
+        [
+          536872313,
+          0
+        ]
+      ],
+      "final_CSI": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          0
+        ],
+        [
+          536871611,
+          0
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          0
+        ],
+        [
+          536871900,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ]
+      ],
+      "audits_each": 1
+    },
+    {
+      "order": [
+        "REF",
+        "TWO"
+      ],
+      "merge_rows_exact": 41,
+      "final_all_fields": 2,
+      "final_literal_equal": false,
+      "merge_CSI": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          1
+        ],
+        [
+          536871611,
+          1
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          1
+        ],
+        [
+          536871900,
+          1
+        ],
+        [
+          536872080,
+          1
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          1
+        ],
+        [
+          536872312,
+          1
+        ],
+        [
+          536872313,
+          0
+        ]
+      ],
+      "final_CSI": [
+        [
+          536871311,
+          0
+        ],
+        [
+          536871312,
+          0
+        ],
+        [
+          536871611,
+          0
+        ],
+        [
+          536871612,
+          1
+        ],
+        [
+          536871613,
+          0
+        ],
+        [
+          536871900,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ]
+      ],
+      "audits_each": 1
+    }
+  ],
+  "negatives": {
+    "late-PL": "Error: \"persisted absolute merge/replay mismatch\"",
+    "missing-EOF": "Error: Custom { kind: Other, error: \"streamed BGZF requires a complete EOF member\" }",
+    "wrong-CSI": "Error: \"CSI chunk does not end at scanned record boundaries\""
+  },
+  "default_CLI_changed": false,
+  "CSI": "external HTSlib; layout association not content identity",
+  "oracle": "locked original-BAM Broad Caller, fresh two-order Combine/Genotype",
+  "Rust_input": "own persisted Caller and merged bytes, input-bound replay",
+  "regressions": {
+    "strict_all_target_clippy": true,
+    "fmt_check": true,
+    "absolute_pair_contract_unit": true,
+    "low_SNP_callers_exact_rows": 64,
+    "low_SNP_merge_exact_rows_each_order": 31,
+    "low_SNP_final_fields_equal": true,
+    "low_deletion_merge_exact_rows_each_order": 23,
+    "low_deletion_final_fields_equal": true,
+    "old_high_six_pair": {
+      "cases": [
+        {
+          "case": "AR",
+          "all_fields_exact": true,
+          "literal_row_equal": false,
+          "reference_audits": 1,
+          "external_HTSlib_CSI_queries": [
+            [
+              536871811,
+              0
+            ],
+            [
+              536871812,
+              0
+            ],
+            [
+              536872080,
+              0
+            ],
+            [
+              536872081,
+              1
+            ],
+            [
+              536872082,
+              0
+            ],
+            [
+              536872312,
+              0
+            ],
+            [
+              536872313,
+              0
+            ]
+          ]
+        },
+        {
+          "case": "RA",
+          "all_fields_exact": true,
+          "literal_row_equal": false,
+          "reference_audits": 1,
+          "external_HTSlib_CSI_queries": [
+            [
+              536871811,
+              0
+            ],
+            [
+              536871812,
+              0
+            ],
+            [
+              536872080,
+              0
+            ],
+            [
+              536872081,
+              1
+            ],
+            [
+              536872082,
+              0
+            ],
+            [
+              536872312,
+              0
+            ],
+            [
+              536872313,
+              0
+            ]
+          ]
+        },
+        {
+          "case": "plain",
+          "all_fields_exact": true,
+          "literal_row_equal": false,
+          "reference_audits": 1,
+          "external_HTSlib_CSI_queries": [
+            [
+              536871811,
+              0
+            ],
+            [
+              536871812,
+              0
+            ],
+            [
+              536872080,
+              0
+            ],
+            [
+              536872081,
+              1
+            ],
+            [
+              536872082,
+              0
+            ],
+            [
+              536872312,
+              0
+            ],
+            [
+              536872313,
+              0
+            ]
+          ]
+        }
+      ],
+      "negatives": {
+        "changed-PL": "Error: \"persisted absolute merge/replay mismatch\"",
+        "wrong-window": "Error: \"absolute Caller product differs from input-bound replay\"",
+        "mismatched-CSI": "Error: \"CSI chunk does not end at scanned record boundaries\"",
+        "missing-EOF": "Error: Custom { kind: Other, error: \"streamed BGZF requires a complete EOF member\" }"
+      },
+      "INFO_difference": "key order only",
+      "native_output": "plain VCF only",
+      "compressed_input": "BGZF + explicit CSI association/full EOF checked",
+      "output_CSI": "external HTSlib 1.21, not native publisher",
+      "default_CLI_changed": false,
+      "scope": "one balanced six-ploid SNP plus covered 6-ploid reference",
+      "oracle_Caller_Combine": "locked actual Broad raw-BAM runs from previous merge stage"
+    }
+  },
+  "output_sha256": {
+    "Broad-TWO-REF.vcf": "aa195dc0faf7d9c6cb4e56123b4bbaba94ecad34a3d288d15fae62ca8c95c0af",
+    "TWO-REF.vcf": "61f8fce7d30a1f4baa20c719e5aac49c26780250142603db2eb4279b618d6848",
+    "TWO-REF.g.vcf": "cc856f076ada68931f711aac1a7463894759d919c0a58f5a1b8203cd852736e4",
+    "REF-TWO.g.vcf": "cc856f076ada68931f711aac1a7463894759d919c0a58f5a1b8203cd852736e4",
+    "Broad-TWO-REF.g.vcf": "a4575cec1285538c2c40ed4558e0555f8b8493b4f7cb3be4bfb29f2d6effeb59",
+    "Broad-REF-TWO.g.vcf": "bffbb0567ae974eb9a105b48923b34cfb7c1f78767a8ed35802fd20d3dfc35fa",
+    "Broad-REF-TWO.vcf": "d959e740ed3fcd51363a1160b86633248afd9cc113c80d948198c48027006c9f",
+    "REF-TWO.vcf": "61f8fce7d30a1f4baa20c719e5aac49c26780250142603db2eb4279b618d6848"
+  },
+  "full_row_difference": "Final INFO order only; merged rows byte-identical.",
+  "replay_negatives": [
+    {
+      "case": "truncated-BAM",
+      "error": "Error: Failure { code: 2, message: \"invalid BAM/BGZF data: failed to fill whole buffer\" }",
+      "no_output": true
+    },
+    {
+      "case": "changed-source",
+      "error": "Error: \"absolute Caller product differs from input-bound replay\"",
+      "no_output": true
+    }
+  ]
+}

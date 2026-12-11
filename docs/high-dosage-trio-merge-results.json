@@ -1,0 +1,80 @@
+{
+  "results": [
+    {
+      "order": [
+        "TWO",
+        "REF",
+        "DOSE2"
+      ],
+      "rows": 41,
+      "queries": 95,
+      "whole_plain_bytes_equal": true,
+      "Broad_rows_byte_equal": true,
+      "hashes": {
+        "sample.g.vcf.gz": "3dc14bf6b41447606f7c14b83378c8f6fc02bb9a615ea199be2d857c94af8bab",
+        "sample.g.vcf.gz.csi": "509b0dde0f77d172952884cd9355c39a49a7cf1150256e6d6de0b23f9da78651"
+      }
+    },
+    {
+      "order": [
+        "DOSE2",
+        "TWO",
+        "REF"
+      ],
+      "rows": 41,
+      "queries": 95,
+      "whole_plain_bytes_equal": true,
+      "Broad_rows_byte_equal": true,
+      "hashes": {
+        "sample.g.vcf.gz": "3dc14bf6b41447606f7c14b83378c8f6fc02bb9a615ea199be2d857c94af8bab",
+        "sample.g.vcf.gz.csi": "509b0dde0f77d172952884cd9355c39a49a7cf1150256e6d6de0b23f9da78651"
+      }
+    },
+    {
+      "order": [
+        "REF",
+        "DOSE2",
+        "TWO"
+      ],
+      "rows": 41,
+      "queries": 95,
+      "whole_plain_bytes_equal": true,
+      "Broad_rows_byte_equal": true,
+      "hashes": {
+        "sample.g.vcf.gz": "3dc14bf6b41447606f7c14b83378c8f6fc02bb9a615ea199be2d857c94af8bab",
+        "sample.g.vcf.gz.csi": "509b0dde0f77d172952884cd9355c39a49a7cf1150256e6d6de0b23f9da78651"
+      }
+    }
+  ],
+  "negatives": {
+    "wrong-csi": "Error: \"CSI chunk does not end at scanned record boundaries\"",
+    "CRC": "Error: Custom { kind: InvalidInput, error: \"corrupt gzip stream does not have a matching checksum\" }",
+    "truncated": "Error: Custom { kind: Other, error: \"streamed BGZF requires a complete EOF member\" }",
+    "wrong-replay": "Error: \"compressed Caller product differs from input-bound replay\"",
+    "wrong-window": "Error: \"compressed Caller product differs from input-bound replay\"",
+    "duplicate": "Error: \"three distinct roles and one bounded complete window required\"",
+    "index-failure": "full reference audits: 1\nError: \"native CSI index stage failed: \""
+  },
+  "reference_audits_per_success": 1,
+  "public_CLI_changed": false,
+  "final_genotyping_verified": false,
+  "CSI": "complete sequential layout association; HTSlib read-only END queries, not content identity",
+  "regressions": {
+    "old_empty_trio_merge": "whole decoded bytes identical",
+    "old_empty_trio_final": "whole decoded bytes identical",
+    "low_mixed_SNP": "64 Caller rows; two orders 31 merge rows and one final, all fields equal; negatives passed",
+    "strict_clippy": "all targets -D warnings passed",
+    "tests": "1 contract + 2 annotation + 3 publisher tests passed"
+  },
+  "oracle_output_sha256": {
+    "REF-DOSE2-TWO.broad.g.vcf": "37bf0dff5c5448fcdfcb2699f9dbeaa5d54c8cd724756ce43a544e5bdcf0abe6",
+    "REF-DOSE2-TWO.rust.g.vcf": "0592ab45ca76bbaf5d3b18d43b4e6d00dbcc06ff51ca94ca8182be48778e882b",
+    "DOSE2-TWO-REF.rust.g.vcf": "0592ab45ca76bbaf5d3b18d43b4e6d00dbcc06ff51ca94ca8182be48778e882b",
+    "REF.g.vcf": "ac4b6378dc04a39a0ccbd9c9ad2801d9c3b7d2feaabc39d203fa1a21dd79a3d4",
+    "DOSE2-TWO-REF.broad.g.vcf": "a039d15947d18b88fe5435e8c5bf59ee5fa3f6473122c962d022ca846afa4b30",
+    "TWO-REF-DOSE2.rust.g.vcf": "0592ab45ca76bbaf5d3b18d43b4e6d00dbcc06ff51ca94ca8182be48778e882b",
+    "DOSE2.g.vcf": "a770471c5cde6eb3555a74ab4d1a915ba0476be5b167b3b63e67a5040385ee77",
+    "TWO.g.vcf": "77503c29115d85ec1fa97564d84b4aee4257cc68056a2f43f0e7afee250d6522",
+    "TWO-REF-DOSE2.broad.g.vcf": "048341855c96d1f30db3e5e5f3a9d48302e11d674c91539f699089539916a744"
+  }
+}

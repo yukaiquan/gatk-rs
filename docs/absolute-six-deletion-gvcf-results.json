@@ -1,0 +1,37 @@
+{
+  "data_rows_byte_exact": 29,
+  "reference_blocks": 28,
+  "variant_rows": 1,
+  "variant_POS": 536872081,
+  "deletion_REF": "TG",
+  "deletion_ALT": [
+    "T",
+    "<NON_REF>"
+  ],
+  "full_reference_audits": 1,
+  "HTSlib": "1.21",
+  "transport": "plain gVCF only",
+  "source": "truthful isolated Rust producer; no downstream admission",
+  "negatives": {
+    "complex": "Error: \"only full M or internal M1DM accepted\"",
+    "truncated": "Error: Failure { code: 2, message: \"BAM index virtual offset lies outside BAM\" }",
+    "boundary": "Error: \"read outside request\"",
+    "missing-CSI": "Error: Os { code: 2, kind: NotFound, message: \"No such file or directory\" }",
+    "wrong-reference": "Error: \"absolute interval exceeds supported contig\""
+  },
+  "existing_output_unchanged": true,
+  "public_CLI_changed": false,
+  "runtime_PATH": "empty",
+  "Broad_is_runtime_input": false,
+  "Rust_sha256": "8b5c2142e0b53120d5c133f066b6dd71a9e6c8b9c3c0e7d5a09faf8dc8bb2411",
+  "regressions": {
+    "deletion_tests": 2,
+    "absolute_window_tests": 4,
+    "polyploid_reference_tests": 4,
+    "mixed_af_tests": 4,
+    "strict_Clippy": "passed",
+    "low_diploid_deletion_rows_byte_exact": 22,
+    "distinct_final_both_orders": "all fields match",
+    "old_high_compressed_final": "decoded whole file identical"
+  }
+}

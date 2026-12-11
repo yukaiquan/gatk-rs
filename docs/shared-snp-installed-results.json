@@ -1,0 +1,83 @@
+{
+  "development": false,
+  "cases": {
+    "cis": {
+      "rows": [
+        24,
+        24
+      ],
+      "equal": true,
+      "first_difference": null,
+      "BAM_sha256": "844ea1bd6e0d1e2521f68e5f5566b04a2817e93e898cad84b1f9b8d44f0a0d2a",
+      "no_clobber": true
+    },
+    "trans": {
+      "rows": [
+        24,
+        24
+      ],
+      "equal": true,
+      "first_difference": null,
+      "BAM_sha256": "842dfe0831297ff7f83b0bda38cd86316287aa3d4b3f741595db0340ab3994c7",
+      "no_clobber": true
+    },
+    "unlinked": {
+      "rows": [
+        24,
+        24
+      ],
+      "equal": true,
+      "first_difference": null,
+      "BAM_sha256": "092d2248c99624d55c5c9ce135ea3ccff0115de5a4ceb7da981352ff04f9f5fe",
+      "no_clobber": true
+    }
+  },
+  "negative": {
+    "third-snp": {
+      "status": 2,
+      "error": "ERROR: one isolated SNP required",
+      "output": false,
+      "BAM_sha256": "e1baecb91b60834b582c9ed3ed6f38d71ee5da6ba050031e9f4001a6e0698ef8"
+    },
+    "subset": {
+      "status": 2,
+      "error": "ERROR: proper subset phasing not verified in this probe",
+      "output": false,
+      "BAM_sha256": "5c587cc9fa0c29a9bac1b0dacad48bc49700478784735b64cd91d2c86becf1c2"
+    },
+    "mixed-cigar": {
+      "status": 2,
+      "error": "ERROR: unresolved boundary insertion: original EventMap omits it",
+      "output": false,
+      "BAM_sha256": "9b356793c5870b7056f8f88c0667a139662c73e667fb0192e30cd3e7d86d8b8e"
+    },
+    "partial-coverage": {
+      "status": 2,
+      "error": "ERROR: short or partial-site evidence unsupported",
+      "output": false,
+      "BAM_sha256": "ed03405f78ed53dec34c0b49e808373252aded01c0c8c36662b1f6f2167236e1"
+    },
+    "low-quality": {
+      "status": 2,
+      "error": "ERROR: unsupported primary evidence: require unpaired high-quality declared single-M or one internal short-gap reads",
+      "output": false,
+      "BAM_sha256": "fe31c92415f61a60818a557cdc842da8d729651a924cb3114a79658889f3c0c8"
+    },
+    "corrupt": {
+      "status": 2,
+      "error": "ERROR: invalid BAM/BGZF data: failed to fill whole buffer"
+    }
+  },
+  "default_rejected": true,
+  "default_error_code": 1,
+  "seconds": 6.552813841999523,
+  "installed_binary_sha256": "1a828e6fa209699950c5d71a044e35b6e61d54186141f0ecc57f802b578fc6ef",
+  "isolated_single_snp_full_file_equal_to_old": true,
+  "low_coverage": {
+    "equal": true,
+    "Rust_rows": 7,
+    "Broad_rows": 7
+  },
+  "strict_all_target_clippy": "passed",
+  "targeted_tests": 4
+}

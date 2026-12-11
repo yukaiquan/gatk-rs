@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "case": "AR",
+      "all_fields_exact": true,
+      "literal_row_equal": false,
+      "reference_audits": 1,
+      "external_HTSlib_CSI_queries": [
+        [
+          536871811,
+          0
+        ],
+        [
+          536871812,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "RA",
+      "all_fields_exact": true,
+      "literal_row_equal": false,
+      "reference_audits": 1,
+      "external_HTSlib_CSI_queries": [
+        [
+          536871811,
+          0
+        ],
+        [
+          536871812,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ]
+      ]
+    },
+    {
+      "case": "plain",
+      "all_fields_exact": true,
+      "literal_row_equal": false,
+      "reference_audits": 1,
+      "external_HTSlib_CSI_queries": [
+        [
+          536871811,
+          0
+        ],
+        [
+          536871812,
+          0
+        ],
+        [
+          536872080,
+          0
+        ],
+        [
+          536872081,
+          1
+        ],
+        [
+          536872082,
+          0
+        ],
+        [
+          536872312,
+          0
+        ],
+        [
+          536872313,
+          0
+        ]
+      ]
+    }
+  ],
+  "negatives": {
+    "changed-PL": "Error: \"persisted absolute merge/replay mismatch\"",
+    "wrong-window": "Error: \"absolute Caller product differs from input-bound replay\"",
+    "mismatched-CSI": "Error: \"CSI chunk does not end at scanned record boundaries\"",
+    "missing-EOF": "Error: Custom { kind: Other, error: \"streamed BGZF requires a complete EOF member\" }"
+  },
+  "INFO_difference": "key order only",
+  "native_output": "plain VCF only",
+  "compressed_input": "BGZF + explicit CSI association/full EOF checked",
+  "output_CSI": "external HTSlib 1.21, not native publisher",
+  "default_CLI_changed": false,
+  "scope": "one balanced six-ploid SNP plus covered diploid reference",
+  "oracle_Caller_Combine": "locked actual Broad raw-BAM runs from previous merge stage",
+  "strict_all_target_clippy": true,
+  "old_high_diploid_final_byte_identical": true,
+  "low_mixed_SNP_both_orders": true,
+  "low_diploid_deletion_both_orders": true,
+  "numerical_unit_tests": 3,
+  "final_fields": {
+    "POS": "536872081",
+    "REF": "T",
+    "ALT": "A",
+    "QUAL": "558.29",
+    "INFO": {
+      "AC": "3",
+      "AF": "0.375",
+      "AN": "8",
+      "DP": "60",
+      "MLEAC": "3",
+      "MLEAF": "0.375",
+      "MQ": "60.00",
+      "BaseQRankSum": "0.00",
+      "MQRankSum": "0.00",
+      "ReadPosRankSum": "-2.920e-01",
+      "FS": "0.000",
+      "SOR": "0.693",
+      "QD": "18.61",
+      "ExcessHet": "0.0000"
+    },
+    "FORMAT": "GT:AD:DP:GQ:PL",
+    "samples": [
+      "0/0/0/1/1/1:15,15:30:8:566,38,8,0,8,38,566",
+      "0/0:30,0:30:90:0,90,1313"
+    ]
+  }
+}

@@ -87,6 +87,13 @@ pub fn excess_het_artificial(pls: &[[u32; 3]]) -> Result<String, &'static str> {
     }
     excess_het_samples(pls)
 }
+/// Called diploid evidence from the bounded remote-reference profile.
+pub fn excess_het_remote(pls: &[[u32; 3]]) -> Result<String, &'static str> {
+    if !(2..=12).contains(&pls.len()) {
+        return Err("remote ExcessHet called-sample budget");
+    }
+    excess_het_samples(pls)
+}
 fn excess_het_samples(pls: &[[u32; 3]]) -> Result<String, &'static str> {
     let mut counts = [0_u32; 3];
     for pl in pls {
@@ -134,6 +141,30 @@ fn excess_het_samples(pls: &[[u32; 3]]) -> Result<String, &'static str> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn remote_frequency_decimal_ties_follow_vcf_format() {
+        assert_eq!(super::vcf_double(1.0 / 16.0).unwrap(), "0.063");
+        assert_eq!(super::vcf_double(5.0 / 16.0).unwrap(), "0.313");
+        assert_eq!(super::vcf_double(1.0 / 10.0).unwrap(), "0.100");
+        assert_eq!(super::vcf_double(0.0).unwrap(), "0.00");
+        assert_eq!(super::vcf_double(1.0).unwrap(), "1.00");
+    }
+
+    #[test]
+    fn remote_excess_het_reuses_exact_counts_and_bounds() {
+        let mut pls = vec![[0, 30, 300]; 9];
+        pls[0] = [100, 0, 100];
+        let result = super::excess_het_remote(&pls).unwrap();
+        pls.reverse();
+        assert_eq!(result, super::excess_het_remote(&pls).unwrap());
+        assert_eq!(
+            super::excess_het_remote(&pls[..5]).unwrap(),
+            super::excess_het_cohort(&pls[..5]).unwrap()
+        );
+        assert!(super::excess_het_remote(&[[0, 30, 300]; 13]).is_err());
+        assert!(super::excess_het_remote(&[[1, 30, 300]; 3]).is_err());
+    }
+
     use super::*;
     #[test]
     fn formatting_branches() {

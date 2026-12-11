@@ -6,6 +6,7 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument("--workdir",type=Path,required=True)
 p.add_argument("--jar",type=Path,required=True)
 p.add_argument("--rust",type=Path,required=True)
+p.add_argument("--anchor",type=int,default=536871168)
 a=p.parse_args()
 P,jar,rust=a.workdir.resolve(),a.jar.resolve(),a.rust.resolve()
 def sha(p):
@@ -16,9 +17,9 @@ def sha(p):
     return h.hexdigest()
 assert sha(jar)=="882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365"
 java=["java","-Xmx1100m","-jar",str(jar)]
-anchor=536871168
+anchor=a.anchor
 snp=anchor+1
-interval="artificialHigh:536871145-536871190"
+interval=f"artificialHigh:{anchor-23}-{anchor+22}"
 ref=P/"fixture/ref.fa"
 out=P/"audit"
 out.mkdir(exist_ok=False)

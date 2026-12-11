@@ -1,0 +1,236 @@
+{
+  "base": "fb5c71a98a245a8902d186b6da78930a8c956a78",
+  "cases": [
+    {
+      "name": "native-trio-csi-v1",
+      "seconds": 73.15424847100076,
+      "records": 2,
+      "decoded_bytes_equal": true,
+      "saved_Broad_fields_equal": true,
+      "queries": [
+        [
+          "artificialHigh",
+          536871611,
+          0
+        ],
+        [
+          "artificialHigh",
+          536871612,
+          1
+        ],
+        [
+          "artificialHigh",
+          536871613,
+          0
+        ],
+        [
+          "artificialHigh",
+          536872080,
+          0
+        ],
+        [
+          "artificialHigh",
+          536872081,
+          1
+        ],
+        [
+          "artificialHigh",
+          536872082,
+          0
+        ]
+      ],
+      "no_clobber": true,
+      "bad_input_unpublished": true,
+      "full_reference_audits_per_positive": 1
+    },
+    {
+      "name": "six-deletion-final-bundle-v1",
+      "seconds": 77.31169937699815,
+      "records": 1,
+      "decoded_bytes_equal": true,
+      "saved_Broad_fields_equal": true,
+      "queries": [
+        [
+          "artificialHigh",
+          536872080,
+          0
+        ],
+        [
+          "artificialHigh",
+          536872081,
+          1
+        ],
+        [
+          "artificialHigh",
+          536872082,
+          1
+        ],
+        [
+          "artificialHigh",
+          536872083,
+          0
+        ]
+      ],
+      "no_clobber": true,
+      "bad_input_unpublished": true,
+      "full_reference_audits_per_positive": 1
+    },
+    {
+      "name": "dosage-trio-final-v1",
+      "seconds": 39.7720419440011,
+      "records": 2,
+      "decoded_bytes_equal": true,
+      "saved_Broad_fields_equal": true,
+      "queries": [
+        [
+          "artificialHigh",
+          536871611,
+          0
+        ],
+        [
+          "artificialHigh",
+          536871612,
+          1
+        ],
+        [
+          "artificialHigh",
+          536871613,
+          0
+        ],
+        [
+          "artificialHigh",
+          536872080,
+          0
+        ],
+        [
+          "artificialHigh",
+          536872081,
+          1
+        ],
+        [
+          "artificialHigh",
+          536872082,
+          0
+        ]
+      ],
+      "no_clobber": true,
+      "bad_input_unpublished": true,
+      "full_reference_audits_per_positive": 1
+    },
+    {
+      "name": "six-overlap-final-bundle-v1",
+      "seconds": 79.59178513200095,
+      "records": 2,
+      "decoded_bytes_equal": true,
+      "saved_Broad_fields_equal": true,
+      "queries": [
+        [
+          "artificialHigh",
+          536872080,
+          0
+        ],
+        [
+          "artificialHigh",
+          536872081,
+          1
+        ],
+        [
+          "artificialHigh",
+          536872082,
+          2
+        ],
+        [
+          "artificialHigh",
+          536872083,
+          0
+        ]
+      ],
+      "no_clobber": true,
+      "bad_input_unpublished": true,
+      "full_reference_audits_per_positive": 1
+    },
+    {
+      "name": "insertion-SIXINS-INSREF",
+      "seconds": 84.55012543499834,
+      "records": 1,
+      "decoded_bytes_equal": true,
+      "saved_Broad_fields_equal": true,
+      "queries": [
+        [
+          "artificialHigh",
+          536872080,
+          0
+        ],
+        [
+          "artificialHigh",
+          536872081,
+          1
+        ],
+        [
+          "artificialHigh",
+          536872082,
+          0
+        ]
+      ],
+      "no_clobber": true,
+      "bad_input_unpublished": true,
+      "full_reference_audits_per_positive": 1
+    },
+    {
+      "name": "insertion-INSREF-SIXINS",
+      "seconds": 81.62319793799907,
+      "records": 1,
+      "decoded_bytes_equal": true,
+      "saved_Broad_fields_equal": true,
+      "queries": [
+        [
+          "artificialHigh",
+          536872080,
+          0
+        ],
+        [
+          "artificialHigh",
+          536872081,
+          1
+        ],
+        [
+          "artificialHigh",
+          536872082,
+          0
+        ]
+      ],
+      "no_clobber": true,
+      "bad_input_unpublished": true,
+      "full_reference_audits_per_positive": 1
+    }
+  ],
+  "seconds": 239.466957583998,
+  "preflight_seconds": 0.9296740239988139,
+  "locked_files": 62,
+  "Broad_regenerated_this_run": false,
+  "Rust": "actual original-input replay plus persisted products, final native bundle",
+  "HTSlib": "1.21",
+  "PATH": "empty",
+  "public_CLI_changed": false,
+  "missing_fixture_test": {
+    "returncode": 1,
+    "output_absent": true,
+    "explicit_missing_fixture_error": true,
+    "seconds": 0.153572343999258
+  },
+  "checks": {
+    "offline_build": "passed",
+    "strict_all_target_clippy": "passed",
+    "format": "passed",
+    "python_syntax": "passed"
+  },
+  "binary_sha256": {
+    "gatkrs": "e7a5ad8b2e17110148293407d140841c917a69d8254261707036a92c8c8a8a22",
+    "check_absolute_dosage_trio_genotype_dev": "265eab7b604b39f8507bdd869068e9d2724b26abc2b1c1433cd1fc3d7d3f9ac4",
+    "check_absolute_empty_trio_genotype_dev": "568878ba34a0e92a2258f6faef2c71bbbd7678d78e5014ecbaf2ee0f70a0881e",
+    "check_absolute_pair_genotype_dev": "a93952c7bc1c025200707ee8368db5a2c8789be9aa4d7aeadbf710a2c9b1b848",
+    "check_absolute_six_pair_genotype_dev": "b7a6a218c945f85c77da82c715e875e1ee49edf4cfef29edea4a45b0ba6c728f",
+    "check_absolute_six_reference_genotype_dev": "e3c9591a78d442e24ec971fe30a72ec97b5944b1248f3e56eeec714fbc0f412a",
+    "check_absolute_two_snp_genotype_dev": "a708c19babe46346df9484c6734f4fcb191cde64a1b23945ce3d7cdfd5f3d8f1"
+  }
+}

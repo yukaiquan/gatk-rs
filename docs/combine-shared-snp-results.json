@@ -1,0 +1,164 @@
+{
+  "runs": {
+    "A-Broad-Caller": {
+      "code": 0,
+      "error": null
+    },
+    "A-Rust-Caller": {
+      "code": 0,
+      "error": null
+    },
+    "R-Broad-Caller": {
+      "code": 0,
+      "error": null
+    },
+    "R-Rust-Caller": {
+      "code": 0,
+      "error": null
+    },
+    "A-R-Broad-Combine": {
+      "code": 0,
+      "error": null
+    },
+    "A-R-Rust-Combine": {
+      "code": 0,
+      "error": null
+    },
+    "A-R-existing": {
+      "code": 2,
+      "error": "ERROR: existing output or index sidecar"
+    },
+    "R-A-Broad-Combine": {
+      "code": 0,
+      "error": null
+    },
+    "R-A-Rust-Combine": {
+      "code": 0,
+      "error": null
+    },
+    "R-A-existing": {
+      "code": 2,
+      "error": "ERROR: existing output or index sidecar"
+    },
+    "missing-PGT": {
+      "code": 2,
+      "error": "ERROR: shared SNP phase FORMAT required"
+    },
+    "contradictory-PGT": {
+      "code": 2,
+      "error": "ERROR: verified cis GT/PGT required"
+    },
+    "wrong-anchor": {
+      "code": 2,
+      "error": "ERROR: inconsistent shared phase anchor or orientation"
+    },
+    "missing-phase-declaration": {
+      "code": 2,
+      "error": "ERROR: invalid sample or missing Rust declaration"
+    },
+    "unknown-source": {
+      "code": 2,
+      "error": "ERROR: experimental contributor count or heterozygous genotype contract"
+    },
+    "short-PL": {
+      "code": 2,
+      "error": "ERROR: field cardinality"
+    },
+    "trans-direction": {
+      "code": 2,
+      "error": "ERROR: experimental contributor count or heterozygous genotype contract"
+    }
+  },
+  "comparisons": {
+    "A-Caller": {
+      "rows": 24,
+      "byte_equal": true
+    },
+    "R-Caller": {
+      "rows": 20,
+      "byte_equal": true
+    },
+    "A-R-Combine": {
+      "rows": [
+        24,
+        24
+      ],
+      "byte_equal": true,
+      "first_difference": null
+    },
+    "R-A-Combine": {
+      "rows": [
+        24,
+        24
+      ],
+      "byte_equal": true,
+      "first_difference": null
+    }
+  },
+  "binary_sha256": "1995a563b0281ac2d740b3d925d783918ddec6e897f1145fa3ebf4b781544416",
+  "input_sha256": {
+    "shared.bam": "844ea1bd6e0d1e2521f68e5f5566b04a2817e93e898cad84b1f9b8d44f0a0d2a",
+    "FWD.bam": "6733d7aee95cd7c022b9152bcca1ed955986228c1cd2453cbc5b814bbe009238",
+    "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+  },
+  "seconds": 8.717448434999824,
+  "negative": {
+    "missing-PGT": "ERROR: shared SNP phase FORMAT required",
+    "contradictory-PGT": "ERROR: verified cis GT/PGT required",
+    "wrong-anchor": "ERROR: inconsistent shared phase anchor or orientation",
+    "missing-phase-declaration": "ERROR: invalid sample or missing Rust declaration",
+    "unknown-source": "ERROR: experimental contributor count or heterozygous genotype contract",
+    "short-PL": "ERROR: field cardinality",
+    "trans-direction": "ERROR: experimental contributor count or heterozygous genotype contract"
+  },
+  "scope": "Only cis shared two-SNP plus reference Combine; no Genotype change or run.",
+  "old_single_snp_regression": {
+    "complete": true,
+    "comparisons": {
+      "A-Caller": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "5d71587195b64679cc9b07581ca98d198aef6b727033c25cc7181b3662071672",
+        "Broad_sha256": "8a92ca8b301070e9e1353a94725717b3a129966365ed7d841d236b8e63dabde0"
+      },
+      "FWD-Caller": {
+        "rows": 20,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "e9c8ba49186e306f851ac31e5f5bb63d97c09b65671617c0dfebf1cd62dbe570",
+        "Broad_sha256": "4863c60aabf89303dec17ab3c04014b9dc0ff0c0003535feea221c5e6dee97e6"
+      },
+      "A-FWD-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fea17f61ad27677054bb6ed8f6e2b07d7089b61c3114ba2facbb0cc9503aaa39",
+        "Broad_sha256": "92d3e979fc010f8bb2226fc3503eb83d0fac9f855aafd6f3d04bbdcc694063c7"
+      },
+      "A-FWD-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "53b9f18dd14fbdfa4f8eb0aac17392049aa7f3788c30039179339b446a5d4d96",
+        "Broad_sha256": "437c66157624a1ee34d3e350f703d33c7ae70baeaa8e6a34e72db0b481f15e67"
+      },
+      "FWD-A-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fea17f61ad27677054bb6ed8f6e2b07d7089b61c3114ba2facbb0cc9503aaa39",
+        "Broad_sha256": "555e04edc8329eac2c508ee6dee0c0fb12f525b0455715687b2baca17db74c95"
+      },
+      "FWD-A-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "53b9f18dd14fbdfa4f8eb0aac17392049aa7f3788c30039179339b446a5d4d96",
+        "Broad_sha256": "7bfc2fc0cfe7f83b8da3285e104342fbf56fdeff557c2f21ce86d468503a0fea"
+      }
+    },
+    "negative": {
+      "A-Rust-Caller-existing": "rejected; bytes unchanged",
+      "A-FWD-Rust-Combine-existing": "rejected; bytes unchanged",
+      "A-FWD-Rust-Genotype-existing": "rejected; bytes unchanged",
+      "Combine-late-error": "ERROR: unsupported record layout/filter",
+      "Genotype-late-error": "ERROR: merged row layout/QUAL/FILTER"
+    }
+  },
+  "strict_clippy": "passed"
+}

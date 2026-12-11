@@ -1,0 +1,65 @@
+{
+  "data_rows_byte_exact": 22,
+  "variant_rows": 1,
+  "reference_blocks": 21,
+  "ploidy": 6,
+  "SNP_PL_width": 28,
+  "reference_PL_width": 7,
+  "full_reference_audits": 1,
+  "runtime_PATH": "empty",
+  "diploid_rows_byte_exact": 22,
+  "HTSlib": "1.21",
+  "CSI_created_by": "HTSlib, not Rust producer",
+  "queries": [
+    [
+      536871811,
+      536871811,
+      0
+    ],
+    [
+      536871812,
+      536871812,
+      1
+    ],
+    [
+      536872080,
+      536872080,
+      1
+    ],
+    [
+      536872081,
+      536872081,
+      1
+    ],
+    [
+      536872082,
+      536872082,
+      1
+    ],
+    [
+      536872312,
+      536872312,
+      1
+    ],
+    [
+      536872313,
+      536872313,
+      0
+    ]
+  ],
+  "negatives": [
+    "existing target",
+    "truncated BAM",
+    "missing CSI",
+    "outside window",
+    "wrong reference"
+  ],
+  "public_CLI_changed": false,
+  "downstream_hexaploid_supported": false,
+  "final_build_byte_identical": true,
+  "strict_all_target_clippy": true,
+  "unit_tests": 4,
+  "low_hexaploid_rows": 22,
+  "low_deletion_both_orders": true,
+  "low_mixed_SNP_both_orders": true
+}

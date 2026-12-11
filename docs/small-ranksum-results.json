@@ -1,0 +1,307 @@
+{
+  "small-rank-caller-v1": {
+    "input_sha256": {
+      "low.bam": "0479d99ff9daa79801b59a880def11730b1ef3f162a41348928e0e42c75a6d19",
+      "low.bam.bai": "c367e92d20701522a49bece456b9b6ded2fb23b737d281d35904819a15c1cb23"
+    },
+    "binary_sha256": "944cbb0cbce76865dfc23a1409fe5f72627168a50494cc1c0330b544738315db",
+    "support": {
+      "REF": 2,
+      "ALT": 2
+    },
+    "position": 1169,
+    "runs": {
+      "Broad": {
+        "status": 0,
+        "output_exists": true,
+        "error": null,
+        "rows": [
+          "artificialHigh\t900\t.\tC\t<NON_REF>\t.\t.\tEND=1100\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "artificialHigh\t1101\t.\tC\t<NON_REF>\t.\t.\tEND=1101\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,131",
+          "artificialHigh\t1102\t.\tA\t<NON_REF>\t.\t.\tEND=1168\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,175",
+          "artificialHigh\t1169\t.\tT\tA,<NON_REF>\t67.64\t.\tBaseQRankSum=0.000;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=-0.674\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:75:75,0,75,82,82,163:1,1,1,1",
+          "artificialHigh\t1170\t.\tG\t<NON_REF>\t.\t.\tEND=1199\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,175",
+          "artificialHigh\t1200\t.\tT\t<NON_REF>\t.\t.\tEND=1201\tGT:DP:GQ:MIN_DP:PL\t0/0:4:3:4:0,3,45",
+          "artificialHigh\t1202\t.\tG\t<NON_REF>\t.\t.\tEND=1400\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        "htslib_records": 7
+      },
+      "Rust": {
+        "status": 0,
+        "output_exists": true,
+        "error": null,
+        "rows": [
+          "artificialHigh\t900\t.\tC\t<NON_REF>\t.\t.\tEND=1100\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0",
+          "artificialHigh\t1101\t.\tC\t<NON_REF>\t.\t.\tEND=1101\tGT:DP:GQ:MIN_DP:PL\t0/0:3:9:3:0,9,131",
+          "artificialHigh\t1102\t.\tA\t<NON_REF>\t.\t.\tEND=1168\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,175",
+          "artificialHigh\t1169\t.\tT\tA,<NON_REF>\t67.64\t.\tBaseQRankSum=0.000;DP=4;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=14400,4;ReadPosRankSum=-0.674\tGT:AD:DP:GQ:PL:SB\t0/1:2,2,0:4:75:75,0,75,82,82,163:1,1,1,1",
+          "artificialHigh\t1170\t.\tG\t<NON_REF>\t.\t.\tEND=1199\tGT:DP:GQ:MIN_DP:PL\t0/0:4:12:4:0,12,175",
+          "artificialHigh\t1200\t.\tT\t<NON_REF>\t.\t.\tEND=1201\tGT:DP:GQ:MIN_DP:PL\t0/0:4:3:4:0,3,45",
+          "artificialHigh\t1202\t.\tG\t<NON_REF>\t.\t.\tEND=1400\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0"
+        ],
+        "htslib_records": 7
+      }
+    },
+    "equal": true,
+    "first_difference": null,
+    "seconds": 1.7338082410001334
+  },
+  "small-rank-downstream-boundary-v1": {
+    "stages": {
+      "A-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 2.020312614999966
+      },
+      "A-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.027337863000411744
+      },
+      "D2-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 1.6085452289999012
+      },
+      "D2-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.009092148000036104
+      },
+      "A-D2-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.4730400680000457
+      },
+      "A-D2-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.3695414880003227
+      },
+      "A-D2-Rust-Combine": {
+        "returncode": 2,
+        "seconds": 0.0023993270001483324
+      },
+      "D2-A-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.355198086999735
+      },
+      "D2-A-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.3115016770002512
+      },
+      "D2-A-Rust-Combine": {
+        "returncode": 2,
+        "seconds": 0.002557847999923979
+      }
+    },
+    "comparisons": {
+      "A-Caller": {
+        "rows": 7,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "d298bedb905f11c957b311e6e719ee622f32798c732e53a69b48328a59ce325c",
+        "Broad_sha256": "a263e26bd76f7ff97939d127b146f09e4ac076898e5f41015587e3f54ed2080b"
+      },
+      "D2-Caller": {
+        "rows": 20,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "ab820e616bd9629b8a8c89499a34fca35dc6ac8f1a651bedc4b794b45ea14af2",
+        "Broad_sha256": "ed93540db2e5b8030dfc167f52c927e8f5b8735716e293294e85ba5429a2e299"
+      }
+    },
+    "negative": {
+      "A-D2-low-depth": "ERROR: Rust SNP producer annotation/depth bounds",
+      "D2-A-low-depth": "ERROR: Rust SNP producer annotation/depth bounds"
+    },
+    "formal_CLI": true,
+    "binary_sha256": "944cbb0cbce76865dfc23a1409fe5f72627168a50494cc1c0330b544738315db",
+    "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "input_sha256": {
+      "A.bam": "0479d99ff9daa79801b59a880def11730b1ef3f162a41348928e0e42c75a6d19",
+      "D2.bam": "39679a5f3f65c34b4dfd6bfb4ffd4f443b4338194f128534d5d6cc06d88034a9",
+      "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+    },
+    "complete": false,
+    "seconds": 9.471883204999813,
+    "expected_boundary_verified": true
+  },
+  "small-rank-old-regression-v1": {
+    "stages": {
+      "A-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 1.5764828159999524
+      },
+      "A-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.055164527999750135
+      },
+      "D2-Broad-Caller": {
+        "returncode": 0,
+        "seconds": 1.4077863790002993
+      },
+      "D2-Rust-Caller": {
+        "returncode": 0,
+        "seconds": 0.007326938999995036
+      },
+      "A-D2-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.4327504719999524
+      },
+      "A-D2-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.4630776410003818
+      },
+      "A-D2-Rust-Combine": {
+        "returncode": 0,
+        "seconds": 0.005138330000136193
+      },
+      "A-D2-Rust-Genotype": {
+        "returncode": 0,
+        "seconds": 0.00428014399994936
+      },
+      "D2-A-Broad-Combine": {
+        "returncode": 0,
+        "seconds": 1.4560844080001516
+      },
+      "D2-A-Broad-Genotype": {
+        "returncode": 0,
+        "seconds": 1.4885411310001473
+      },
+      "D2-A-Rust-Combine": {
+        "returncode": 0,
+        "seconds": 0.006416391000129806
+      },
+      "D2-A-Rust-Genotype": {
+        "returncode": 0,
+        "seconds": 0.0049279170002591854
+      },
+      "A-Rust-Caller-existing": {
+        "returncode": 2,
+        "seconds": 0.0017584199999873817
+      },
+      "A-D2-Rust-Combine-existing": {
+        "returncode": 2,
+        "seconds": 0.0018308319999960077
+      },
+      "A-D2-Rust-Genotype-existing": {
+        "returncode": 2,
+        "seconds": 0.0014533309999933408
+      },
+      "Combine-late-error": {
+        "returncode": 2,
+        "seconds": 0.002053403999980219
+      },
+      "Genotype-late-error": {
+        "returncode": 2,
+        "seconds": 0.0019946049997088267
+      },
+      "late-flag-1": {
+        "returncode": 2,
+        "seconds": 0.0019015170000784565
+      },
+      "late-flag-256": {
+        "returncode": 2,
+        "seconds": 0.0019934839997404197
+      },
+      "late-flag-512": {
+        "returncode": 2,
+        "seconds": 0.003319194999676256
+      },
+      "late-flag-1024": {
+        "returncode": 2,
+        "seconds": 0.002122635999967315
+      },
+      "late-flag-2048": {
+        "returncode": 2,
+        "seconds": 0.0022697839999636926
+      },
+      "reverse-mismatch": {
+        "returncode": 2,
+        "seconds": 0.002010068999879877
+      },
+      "mapq59": {
+        "returncode": 2,
+        "seconds": 0.0021737219999522495
+      },
+      "quality19": {
+        "returncode": 2,
+        "seconds": 0.002233641000202624
+      }
+    },
+    "comparisons": {
+      "A-Caller": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "9562e63b047128eca2d132ca8111a022235e9efa160556ddb37a2b3ef8b1adf4",
+        "Broad_sha256": "129ad82748eaba15f631cb87b2a5e927adf4b186decb6fc337a2b8a4ff80b580"
+      },
+      "D2-Caller": {
+        "rows": 20,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "ab820e616bd9629b8a8c89499a34fca35dc6ac8f1a651bedc4b794b45ea14af2",
+        "Broad_sha256": "07d3cbd83784517bc170da161571ad08e6b26635671313df788f5f0613daab12"
+      },
+      "A-D2-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "10b707a181d31f3c84310ffb52f06019a3df2b9ec945c51aea97ee6f066be897",
+        "Broad_sha256": "9c39bf63add0ada470aabce8d84e1c0b9d2ba78d465b0a9482cbc34c02822b67"
+      },
+      "A-D2-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fc009b810a21a7ab2dfb28629210f38524aa10a640cfa9c9b8f8b2369b5beabc",
+        "Broad_sha256": "c83d27cd3edb2b3cea7371353d25faf7134e332701fc807ce985b4bdf8355fa5"
+      },
+      "D2-A-Combine": {
+        "rows": 22,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "10b707a181d31f3c84310ffb52f06019a3df2b9ec945c51aea97ee6f066be897",
+        "Broad_sha256": "98f05961f6a11f7aebd198db14dd42c7ff538278862e74ef0310104ef1d73b59"
+      },
+      "D2-A-Genotype": {
+        "rows": 1,
+        "scientific_fields_equal": true,
+        "Rust_sha256": "fc009b810a21a7ab2dfb28629210f38524aa10a640cfa9c9b8f8b2369b5beabc",
+        "Broad_sha256": "f133be6c3f36180e4c069053dab391e5fde4338d79d9fac7383be9fc2416345e"
+      }
+    },
+    "negative": {
+      "A-Rust-Caller-existing": "rejected; bytes unchanged",
+      "A-D2-Rust-Combine-existing": "rejected; bytes unchanged",
+      "A-D2-Rust-Genotype-existing": "rejected; bytes unchanged",
+      "Combine-late-error": "ERROR: unsupported record layout/filter",
+      "Genotype-late-error": "ERROR: merged row layout/QUAL/FILTER",
+      "late-flag-1": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "late-flag-256": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "late-flag-512": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "late-flag-1024": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "late-flag-2048": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "reverse-mismatch": "ERROR: only prepared exact-reference reads with BQ20..60 supported",
+      "mapq59": "ERROR: unsupported record: sorted unique forward/reverse unpaired MAPQ60 single-M declared reads required",
+      "quality19": "ERROR: only prepared exact-reference reads with BQ20..60 supported"
+    },
+    "formal_CLI": true,
+    "binary_sha256": "944cbb0cbce76865dfc23a1409fe5f72627168a50494cc1c0330b544738315db",
+    "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+    "input_sha256": {
+      "A.bam": "069cabbb461a565336974f221b038bd9ae7e297938d29928a9b1ea99308faead",
+      "D2.bam": "39679a5f3f65c34b4dfd6bfb4ffd4f443b4338194f128534d5d6cc06d88034a9",
+      "ref.fa": "865c71da18e6dac074436fb1119d44edae110775297474ffe62c0b4d5f9d5503"
+    },
+    "complete": true,
+    "seconds": 9.240238256999874
+  },
+  "numeric_oracle": [
+    "[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];0.0;1.0283833813245577E-5;-4.258637516143461",
+    "[1.0, 2.0];[3.0, 4.0];0.0;0.08333333333333333;-1.3829941271006383",
+    "[1.0, 3.0];[2.0, 4.0];1.0;0.25;-0.6744897501960816",
+    "[1.0, 1.0];[1.0, 2.0];1.0;0.25;-0.6744897501960816",
+    "[40.0, 40.0];[40.0, 40.0];2.0;0.5;0.0",
+    "[3.0, 4.0];[1.0, 2.0];4.0;0.9166666666666666;1.382994127100638",
+    "[];[1.0, 2.0];NaN;NaN;NaN",
+    "[1.0];[1.0];0.5;0.5;0.0",
+    "[1.0];[2.0, 3.0, 4.0];0.0;0.125;-1.150349380376008",
+    "[1.0, 2.0, 3.0];[2.0, 2.0];3.0;0.5;0.0",
+    "[1.0, 1.0, 2.0, 3.0, 5.0, 8.0, 13.0, 21.0, 34.0];[2.0, 3.0, 5.0, 7.0, 11.0, 13.0, 17.0, 19.0, 23.0];31.0;0.20494652406417113;-0.8240818572460437"
+  ],
+  "checks": {
+    "isolated_annotation_tests": 3,
+    "strict_all_targets_clippy": "passed",
+    "scope": "Caller fixed; low-depth Combine rejection retained"
+  }
+}

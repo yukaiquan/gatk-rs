@@ -1,0 +1,96 @@
+{
+  "seed": 87405,
+  "position": 1169,
+  "REF": "A",
+  "ALT": [
+    "C",
+    "G"
+  ],
+  "ploidy": 2,
+  "callers": [
+    {
+      "sample": "ALT1",
+      "rows": 20,
+      "variant": "artificialLow\t1169\t.\tA\tC,<NON_REF>\t573.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=-4.666\tGT:AD:DP:GQ:PL:SB\t0/1:15,15,0:30:99:581,0,581,626,626,1253:7,8,8,7",
+      "all_rows_byte_equal": true
+    },
+    {
+      "sample": "ALT2",
+      "rows": 20,
+      "variant": "artificialLow\t1169\t.\tA\tG,<NON_REF>\t573.64\t.\tBaseQRankSum=0.000;DP=30;ExcessHet=0.0000;MLEAC=1,0;MLEAF=0.500,0.00;MQRankSum=0.000;RAW_MQandDP=108000,30;ReadPosRankSum=-4.666\tGT:AD:DP:GQ:PL:SB\t0/1:15,15,0:30:99:581,0,581,626,626,1253:7,8,8,7",
+      "all_rows_byte_equal": true
+    }
+  ],
+  "Broad_only_downstream": [
+    {
+      "order": [
+        "ALT1",
+        "ALT2"
+      ],
+      "merged_variant": [
+        "artificialLow\t1169\t.\tA\tG,C,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=60;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=216000,60;ReadPosRankSum=-4.666e+00\tGT:AD:DP:GQ:PL:SB\t./.:15,0,15,0:30:99:581,626,1253,0,626,581,626,1253,626,1253:7,8,8,7\t./.:15,15,0,0:30:99:581,0,581,626,626,1253,626,626,1253,1253:7,8,8,7"
+      ],
+      "final": [
+        "artificialLow\t1169\t.\tA\tG,C\t1146.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=60;ExcessHet=1.7609;FS=0.988;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=19.11;ReadPosRankSum=-4.666e+00;SOR=0.724\tGT:AD:DP:GQ:PL\t0/2:15,0,15:30:99:581,626,1253,0,626,581\t0/1:15,15,0:30:99:581,0,581,626,626,1253"
+      ]
+    },
+    {
+      "order": [
+        "ALT2",
+        "ALT1"
+      ],
+      "merged_variant": [
+        "artificialLow\t1169\t.\tA\tC,G,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=60;ExcessHet=0.00;MQRankSum=0.00;RAW_MQandDP=216000,60;ReadPosRankSum=-4.666e+00\tGT:AD:DP:GQ:PL:SB\t./.:15,15,0,0:30:99:581,0,581,626,626,1253,626,626,1253,1253:7,8,8,7\t./.:15,0,15,0:30:99:581,626,1253,0,626,581,626,1253,626,1253:7,8,8,7"
+      ],
+      "final": [
+        "artificialLow\t1169\t.\tA\tC,G\t1146.52\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=60;ExcessHet=1.7609;FS=0.988;MLEAC=1,1;MLEAF=0.250,0.250;MQ=60.00;MQRankSum=0.00;QD=19.11;ReadPosRankSum=-4.666e+00;SOR=0.724\tGT:AD:DP:GQ:PL\t0/1:15,15,0:30:99:581,0,581,626,626,1253\t0/2:15,0,15:30:99:581,626,1253,0,626,581"
+      ]
+    }
+  ],
+  "Rust_merge_final_verified": false,
+  "negative": [
+    "no clobber both",
+    "read boundary both"
+  ],
+  "input_hashes": {
+    "ref.dict": "5fdc6a7bffd67136d97d1380c5f3ec9c7e60caa7bc652e23af904237cd0d963e",
+    "ALT1.bam.bai": "81dfafa706709b3e97a7b65aa6224396f643c3b267d67403156b96ade25a9f19",
+    "ref.fa.fai": "a7bca256caa04265f8c5421d1a2ecc235e29d9e8201b6e0527146cf2914a9765",
+    "ALT2.bam": "f658d0c7af09177be8eb909dbe0d3c2148aa78f4be8c62b6ff7b7c9ec87113b3",
+    "ref.fa": "6cc0688abdf1f6e3dba1a318b14e6dcca9ae213d4be5ebd4738f23cd9e4132cf",
+    "ALT1.bam": "4551812f27336e74c44d65d14016ecbdd310be78b00eb1b6561fe4ccbe1ed424",
+    "ALT2.bam.bai": "a986acbf75ee00b3d7ff733b33060dc0dee8bcdaa2324296f25a7eb63016596c"
+  },
+  "oracle_hashes": {
+    "ALT1.broad.g.vcf": "40f2214c4fe3e5dbf4f89f6fb43a07a7c12755f389b67a86c310c78d4ee07a9d",
+    "ALT1-ALT2.broad.g.vcf": "b0278b59130c16aadf1f188fb8183374fa287b555ca25dd6fd900698c369d611",
+    "ALT2.broad.g.vcf": "72c7b1510cd42ba4c541b1e7d9dc0526aac46716ca8ba92412d2183cae8445b3",
+    "ALT2-ALT1.broad.g.vcf": "0de01687db9f05c154a3e837a9de99249564a52535a1e8a41a73d1f468f5f9fe",
+    "ALT1-ALT2.broad.vcf": "75503ba2ce201520f3289badf89652a24e861094495eff9f0669b8df1881f34b",
+    "ALT2-ALT1.broad.vcf": "c2d147c0c6b1741c6e1196d8fe6453117497ed3ac1dddb2718e122eb7dda0c0c"
+  },
+  "merge_blockers": [
+    {
+      "order": [
+        "ALT1",
+        "ALT2"
+      ],
+      "returncode": 2,
+      "error": "native_distinct_merge_dev: unexpected or conflicting producer declaration: ##source=gatk-rust-isolated-snp-development"
+    },
+    {
+      "order": [
+        "ALT2",
+        "ALT1"
+      ],
+      "returncode": 2,
+      "error": "native_distinct_merge_dev: unexpected or conflicting producer declaration: ##source=gatk-rust-isolated-snp-development"
+    }
+  ],
+  "regressions": {
+    "number_g": "9 tests passed including actual distinct-ALT expansions",
+    "strict_clippy": "all targets -D warnings passed",
+    "low_SNP": "64 Caller rows; two orders 31 merged rows/one final fields; negative tests passed",
+    "high_dosage_final": "old decoded native final whole-file bytes identical"
+  }
+}

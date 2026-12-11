@@ -227,3 +227,42 @@ mod tests {
         assert!(prune_and_extract(3, b"AACGT", &[], 1000001).is_err());
     }
 }
+
+/// Diagnostic only: locate the first within-sequence repeat in the same traversal
+/// order as threading. No sequence bytes or read identities escape in the result.
+pub(crate) fn repeated_kmer_location(
+    k: usize,
+    reference: &[u8],
+    reads: &[Vec<u8>],
+) -> Option<(usize, usize, usize)> {
+    if k == 0 {
+        return None;
+    }
+    for (sequence, bases) in std::iter::once(reference)
+        .chain(reads.iter().map(Vec::as_slice))
+        .enumerate()
+    {
+        let mut seen = BTreeMap::new();
+        for (offset, word) in bases.windows(k).enumerate() {
+            if let Some(first) = seen.insert(word, offset) {
+                return Some((sequence, first, offset));
+            }
+        }
+    }
+    None
+}
+#[cfg(test)]
+mod repeat_location_tests {
+    use super::*;
+    #[test]
+    fn reference_first_then_read_offsets_without_changing_rejection() {
+        assert_eq!(repeated_kmer_location(3, b"ACGTACG", &[]), Some((0, 0, 4)));
+        assert_eq!(
+            repeated_kmer_location(3, b"AACGT", &[b"TTTT".to_vec()]),
+            Some((1, 0, 1))
+        );
+        assert_eq!(repeated_kmer_location(3, b"AACGT", &[]), None);
+        assert_eq!(repeated_kmer_location(0, b"AACGT", &[]), None);
+        assert!(prune_and_extract(3, b"ACGTACG", &[], 0).is_err());
+    }
+}

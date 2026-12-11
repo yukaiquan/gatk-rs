@@ -1,0 +1,86 @@
+{
+  "orders": [
+    {
+      "order": "SIXINS-INSREF",
+      "decoded_equal": true,
+      "EOF": true,
+      "query_counts": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "sha256": "74474f3b600e70d83f3e829f4331c0c8b3b4afd69bc44a994401067b041fc574",
+      "csi_sha256": "c9a5bde4fb2836e04445bde5ee1dea8eaea9001d77700ec0ff3f210429921df2"
+    },
+    {
+      "order": "INSREF-SIXINS",
+      "decoded_equal": true,
+      "EOF": true,
+      "query_counts": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "sha256": "74474f3b600e70d83f3e829f4331c0c8b3b4afd69bc44a994401067b041fc574",
+      "csi_sha256": "c9a5bde4fb2836e04445bde5ee1dea8eaea9001d77700ec0ff3f210429921df2"
+    }
+  ],
+  "race_successes": 1,
+  "negative": {
+    "truncated": "Error: \"persisted insertion merge/replay mismatch\"",
+    "PL": "Error: \"persisted insertion merge/replay mismatch\"",
+    "false-source": "Error: \"persisted insertion merge/replay mismatch\"",
+    "wrong-bam": "Error: \"unsupported absolute reference evidence\"",
+    "wrong-window": "Error: \"product/replay or selected source mismatch\"",
+    "index-failure": "full reference audits: 1\nError: \"native CSI index stage failed: Error: \\\"[--output-csi-bundle /absolute/gatkrs] REF CONTIG START END (insertion|reference BAM GVCF)x2 MERGED NEW_OUTPUT\\\"\\n\""
+  },
+  "empty_PATH": true,
+  "HTSlib": "1.21",
+  "staging_residue": false,
+  "public_CLI_changed": false,
+  "scientific_changes": false,
+  "base": "042be2e0c4d36422374f527cb0953db4cce3aaf9",
+  "query_order": [
+    "anchor",
+    "next reference base",
+    "wider contains anchor",
+    "previous reference base"
+  ],
+  "checks": {
+    "strict_all_target_clippy": "passed",
+    "format": "passed",
+    "bundle_fault_tests": 3,
+    "output_pair_tests": 9,
+    "low_deletion_both_orders": "passed",
+    "low_distinct_ALT_both_orders": "passed"
+  },
+  "Broad_comparison": "No new Java run: complete decoded files equal the locked previous Rust plain, whose fields matched independent Broad 4.7.0.0 except INFO key order.",
+  "high_regressions": [
+    {
+      "stage": "six-deletion-final-bundle-v1",
+      "whole_bytes_equal": true,
+      "CSI": true,
+      "no_clobber": true
+    },
+    {
+      "stage": "native-trio-csi-v1",
+      "whole_bytes_equal": true,
+      "CSI": true,
+      "no_clobber": true
+    },
+    {
+      "stage": "dosage-trio-final-v1",
+      "whole_bytes_equal": true,
+      "CSI": true,
+      "no_clobber": true
+    },
+    {
+      "stage": "six-overlap-final-bundle-v1",
+      "whole_bytes_equal": true,
+      "CSI": true,
+      "no_clobber": true
+    }
+  ]
+}

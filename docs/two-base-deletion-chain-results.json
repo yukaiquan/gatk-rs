@@ -1,0 +1,425 @@
+{
+  "orders": {
+    "DEL-REF": {
+      "all_fields_equal": true,
+      "merged_rows": 48,
+      "final_rows": 1,
+      "anchor": 536872648,
+      "next_reference_rows": [
+        "syntheticMigration\t536872651\t.\tG\t<NON_REF>\t.\t.\tEND=536872674\tGT:DP:GQ:MIN_DP:PL\t./././././.:30:24:30:0,24,53,90,143,233,1343\t./././././.:30:24:30:0,24,53,90,143,233,1343"
+      ],
+      "final_data_rows": [
+        "syntheticMigration\t536872648\t.\tCAT\tC\t574.36\t.\tAC=3;AF=0.250;AN=12;DP=60;MLEAC=3;MLEAF=0.250;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=-8.100e-01;FS=78.896;SOR=5.545;QD=19.15\tGT:AD:DP:GQ:PL\t0/0/0/1/1/1:15,15:30:8:585,38,8,0,8,38,585\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343"
+      ],
+      "no_final_star": true,
+      "merged_deleted_base_rows": {
+        "536872649": [
+          "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t.\t.\tBaseQRankSum=0;DP=60;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=-0.81\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:.",
+          "syntheticMigration\t536872649\t.\tA\t*,<NON_REF>\t.\t.\tDP=60\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:."
+        ],
+        "536872650": [
+          "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t.\t.\tBaseQRankSum=0;DP=60;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=-0.81\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:.",
+          "syntheticMigration\t536872650\t.\tT\t*,<NON_REF>\t.\t.\tDP=60\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:."
+        ]
+      },
+      "no_clobber": true
+    },
+    "REF-DEL": {
+      "all_fields_equal": true,
+      "merged_rows": 48,
+      "final_rows": 1,
+      "anchor": 536872648,
+      "next_reference_rows": [
+        "syntheticMigration\t536872651\t.\tG\t<NON_REF>\t.\t.\tEND=536872674\tGT:DP:GQ:MIN_DP:PL\t./././././.:30:24:30:0,24,53,90,143,233,1343\t./././././.:30:24:30:0,24,53,90,143,233,1343"
+      ],
+      "final_data_rows": [
+        "syntheticMigration\t536872648\t.\tCAT\tC\t574.36\t.\tAC=3;AF=0.250;AN=12;DP=60;MLEAC=3;MLEAF=0.250;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=-8.100e-01;FS=78.896;SOR=5.545;QD=19.15\tGT:AD:DP:GQ:PL\t0/0/0/1/1/1:15,15:30:8:585,38,8,0,8,38,585\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343"
+      ],
+      "no_final_star": true,
+      "merged_deleted_base_rows": {
+        "536872649": [
+          "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t.\t.\tBaseQRankSum=0;DP=60;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=-0.81\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:.",
+          "syntheticMigration\t536872649\t.\tA\t*,<NON_REF>\t.\t.\tDP=60\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:."
+        ],
+        "536872650": [
+          "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t.\t.\tBaseQRankSum=0;DP=60;MQRankSum=0;RAW_MQandDP=108000,30;ReadPosRankSum=-0.81\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:.",
+          "syntheticMigration\t536872650\t.\tT\t*,<NON_REF>\t.\t.\tDP=60\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343:."
+        ]
+      },
+      "no_clobber": true
+    }
+  },
+  "stages": {
+    "DEL-Broad-Caller": {
+      "returncode": 0,
+      "seconds": 3.5414573369998834
+    },
+    "REF-Broad-Caller": {
+      "returncode": 0,
+      "seconds": 2.411982726000133
+    },
+    "DEL-REF-Broad-merge": {
+      "returncode": 0,
+      "seconds": 3.0018266580009367
+    },
+    "DEL-REF-Broad-final": {
+      "returncode": 0,
+      "seconds": 2.8607680380009697
+    },
+    "DEL-REF-Rust-merge": {
+      "returncode": 0,
+      "seconds": 43.14740991799772
+    },
+    "DEL-REF-Rust-final": {
+      "returncode": 0,
+      "seconds": 41.34167458199954
+    },
+    "DEL-REF-merge-existing": {
+      "returncode": 1,
+      "seconds": 0.00380025999766076
+    },
+    "DEL-REF-final-existing": {
+      "returncode": 1,
+      "seconds": 0.0028095460002077743
+    },
+    "REF-DEL-Broad-merge": {
+      "returncode": 0,
+      "seconds": 3.709844344000885
+    },
+    "REF-DEL-Broad-final": {
+      "returncode": 0,
+      "seconds": 2.7299965750025876
+    },
+    "REF-DEL-Rust-merge": {
+      "returncode": 0,
+      "seconds": 43.83681419899949
+    },
+    "REF-DEL-Rust-final": {
+      "returncode": 0,
+      "seconds": 43.01764937600092
+    },
+    "REF-DEL-merge-existing": {
+      "returncode": 1,
+      "seconds": 0.008906178998586256
+    },
+    "REF-DEL-final-existing": {
+      "returncode": 1,
+      "seconds": 0.007721179998043226
+    },
+    "bad-merge": {
+      "returncode": 1,
+      "seconds": 42.716503158000705
+    },
+    "bad-source": {
+      "returncode": 1,
+      "seconds": 41.7662881690012
+    },
+    "bad-3I": {
+      "returncode": 1,
+      "seconds": 40.125187818000995
+    }
+  },
+  "public_CLI_changed": false,
+  "transport": "plain only",
+  "seconds": 315.4539265639978,
+  "DEL_Caller_rows": 36,
+  "REF_Caller_rows": 28,
+  "negative": {
+    "truncated-merge": "Error: \"persisted deletion merge/replay mismatch\"",
+    "false-source": "Error: \"product/replay or selected source mismatch\"",
+    "3D": "Error: \"only full M or internal M(1\u20132)DM accepted\""
+  },
+  "complete": true,
+  "hashes": {
+    "REF-DEL.rust.g.vcf": "3ab9f6cb82380126e3ac6d73b233cc1923a6f8d8a5dc467b90fd5ee023217b60",
+    "REF-DEL.broad.vcf": "d9084fe42c39c56f49e9c1e41b19ece1fb1bd0f4b52ed1eac262905063b56134",
+    "DEL-REF.broad.g.vcf": "a8210350bee84533341ef4dbb470c5150ed0db06a3aef7b2cb2c8af5afb811b5",
+    "false-source.g.vcf": "fc36efbe660b8a4e3a8d389d4dbec6f70e5cab06ddc1f34794dd2d8286687254",
+    "DEL-REF.rust.g.vcf": "3ab9f6cb82380126e3ac6d73b233cc1923a6f8d8a5dc467b90fd5ee023217b60",
+    "REF.broad.g.vcf": "859d67d912c34369b0387c7788fc3681d475fa157c6feff4946c9d2e5fbc9966",
+    "DEL-REF.broad.vcf": "78c0a792584da497510a282fd50845623d2e8ddef4eb0f70a0dc7656e0ec3cb1",
+    "REF-DEL.broad.g.vcf": "fc998374bbbbab6b046a884f982d08f2650537130117c2b7c22daaa339df8b83",
+    "DEL-REF.rust.vcf": "257336094357f74bdb69255b41e0e5496ffec1907a859f6538ca98e29a81a993",
+    "truncated-merge.g.vcf": "4e32208a59355c026342e73f6013a8740fd9c0da11e42b3db03dd4315e6842ca",
+    "DEL.broad.g.vcf": "3552dbd2c2436ed9ae4629a93c75e41985547928a6c99dd023b0e3e46dc4d99e",
+    "REF-DEL.rust.vcf": "257336094357f74bdb69255b41e0e5496ffec1907a859f6538ca98e29a81a993"
+  },
+  "negative_log_note": "The first run retained the legacy log label bad-3I but its actual input was unsupported-3D.bam; the reusable driver now labels it bad-3D.",
+  "base": "3dbc12643fe92bff8972cc141538a628a8e0ae99",
+  "before": {
+    "orders": {
+      "DEL-REF": {
+        "blocked": "merge",
+        "error": "Error: \"one six-ploid single deletion plus reference required\"",
+        "no_output": true
+      },
+      "REF-DEL": {
+        "blocked": "merge",
+        "error": "Error: \"one six-ploid single deletion plus reference required\"",
+        "no_output": true
+      }
+    },
+    "seconds": 102.15627391599992
+  },
+  "old_2I_regression": {
+    "orders": {
+      "INS-REF": {
+        "all_fields_equal": true,
+        "merged_rows": 39,
+        "final_rows": 1,
+        "anchor": 536872645,
+        "next_reference_rows": [
+          "syntheticMigration\t536872646\t.\tA\t<NON_REF>\t.\t.\tEND=536872674\tGT:DP:GQ:MIN_DP:PL\t./././././.:30:24:30:0,24,53,90,143,233,1343\t./././././.:30:24:30:0,24,53,90,143,233,1343"
+        ],
+        "final_data_rows": [
+          "syntheticMigration\t536872645\t.\tG\tGCA\t574.36\t.\tAC=3;AF=0.250;AN=12;DP=60;MLEAC=3;MLEAF=0.250;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=1.04;FS=78.896;SOR=5.545;QD=19.15\tGT:AD:DP:GQ:PL\t0/0/0/1/1/1:15,15:30:8:585,38,8,0,8,38,585\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343"
+        ],
+        "no_star": true,
+        "no_clobber": true
+      },
+      "REF-INS": {
+        "all_fields_equal": true,
+        "merged_rows": 39,
+        "final_rows": 1,
+        "anchor": 536872645,
+        "next_reference_rows": [
+          "syntheticMigration\t536872646\t.\tA\t<NON_REF>\t.\t.\tEND=536872674\tGT:DP:GQ:MIN_DP:PL\t./././././.:30:24:30:0,24,53,90,143,233,1343\t./././././.:30:24:30:0,24,53,90,143,233,1343"
+        ],
+        "final_data_rows": [
+          "syntheticMigration\t536872645\t.\tG\tGCA\t574.36\t.\tAC=3;AF=0.250;AN=12;DP=60;MLEAC=3;MLEAF=0.250;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=1.04;FS=78.896;SOR=5.545;QD=19.15\tGT:AD:DP:GQ:PL\t0/0/0/1/1/1:15,15:30:8:585,38,8,0,8,38,585\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343"
+        ],
+        "no_star": true,
+        "no_clobber": true
+      }
+    },
+    "negative": {
+      "truncated-merge": "Error: \"persisted insertion merge/replay mismatch\"",
+      "false-source": "Error: \"product/replay or selected source mismatch\"",
+      "3I": "Error: \"only full M or internal M(1\u20132)IM accepted\""
+    },
+    "seconds": 320.82024685800206,
+    "complete": true,
+    "Broad_regenerated": true
+  },
+  "old_aggregate": {
+    "cases": [
+      {
+        "name": "six-deletion-final-bundle-v1",
+        "seconds": 82.14322581200031,
+        "records": 1,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872083,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "native-trio-csi-v1",
+        "seconds": 83.48864135500116,
+        "records": 2,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536871611,
+            0
+          ],
+          [
+            "artificialHigh",
+            536871612,
+            1
+          ],
+          [
+            "artificialHigh",
+            536871613,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "dosage-trio-final-v1",
+        "seconds": 43.704852785002004,
+        "records": 2,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536871611,
+            0
+          ],
+          [
+            "artificialHigh",
+            536871612,
+            1
+          ],
+          [
+            "artificialHigh",
+            536871613,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "six-overlap-final-bundle-v1",
+        "seconds": 84.57293686599951,
+        "records": 2,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            2
+          ],
+          [
+            "artificialHigh",
+            536872083,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "insertion-SIXINS-INSREF",
+        "seconds": 86.7052533850001,
+        "records": 1,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      },
+      {
+        "name": "insertion-INSREF-SIXINS",
+        "seconds": 85.01430036300007,
+        "records": 1,
+        "decoded_bytes_equal": true,
+        "saved_Broad_fields_equal": true,
+        "queries": [
+          [
+            "artificialHigh",
+            536872080,
+            0
+          ],
+          [
+            "artificialHigh",
+            536872081,
+            1
+          ],
+          [
+            "artificialHigh",
+            536872082,
+            0
+          ]
+        ],
+        "no_clobber": true,
+        "bad_input_unpublished": true,
+        "full_reference_audits_per_positive": 1
+      }
+    ],
+    "seconds": 254.18118992299787,
+    "Broad_regenerated": false
+  },
+  "checks": {
+    "strict_all_target_clippy": true,
+    "format": true,
+    "deletion_tests": 3,
+    "absolute_window_tests": 4,
+    "reference_audits_per_successful_command": 1
+  },
+  "raw_merged_event_rows": [
+    "syntheticMigration\t536872648\t.\tCAT\tC,<NON_REF>\t.\t.\tBaseQRankSum=0.00;DP=60;MQRankSum=0.00;RAW_MQandDP=108000,30;ReadPosRankSum=-8.100e-01\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343",
+    "syntheticMigration\t536872649\t.\tA\t*,<NON_REF>\t.\t.\tDP=60\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343",
+    "syntheticMigration\t536872650\t.\tT\t*,<NON_REF>\t.\t.\tDP=60\tGT:AD:DP:GQ:MIN_DP:PL:SB\t./././././.:15,15,0:30:8:.:585,38,8,0,8,38,585,597,53,26,26,53,597,611,72,53,72,611,630,98,98,630,656,143,656,701,701,1260:0,15,15,0\t./././././.:.:30:24:30:0,24,53,90,143,233,1343,24,53,90,143,233,1343,53,90,143,233,1343,90,143,233,1343,143,233,1343,233,1343,1343"
+  ],
+  "merged_deleted_base_rows_representation": "HTSlib sequentially decoded REF-span overlaps; raw rows are separately recorded"
+}

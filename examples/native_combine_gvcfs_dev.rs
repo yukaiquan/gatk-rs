@@ -24,11 +24,22 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 #[derive(Clone, Copy, PartialEq)]
 enum Shape {
     Snp,
+    PairedSnp,
+    OverlappingSnp,
+    SharedSnp,
+    SeparatedSnp,
+    RemoteReferenceSnp,
     Insertion,
     Deletion,
     DeletionSnp,
 }
+struct Phase {
+    pgt: String,
+    pid: String,
+    ps: u32,
+}
 struct Snp {
+    phase: Option<Phase>,
     pos: u32,
     alt: String,
     reference: String,
@@ -163,12 +174,38 @@ fn decode(
             if !qual.is_finite() || qual < 0.0 {
                 return Err("invalid SNP QUAL".into());
             }
-            if f[8] != "GT:AD:DP:GQ:PL:SB" {
-                return Err("native SNP FORMAT must include exactly GT/AD/DP/GQ/PL/SB".into());
-            }
+            let shared = shape == Shape::SharedSnp;
             let v: Vec<_> = f[9].split(':').collect();
-            let ["0/1", ad, dp, gq, pl, sb] = v.as_slice() else {
-                return Err("only unphased diploid heterozygous SNP".into());
+            let (phase, ad, dp, gq, pl, sb) = if shared && f[8] != "GT:AD:DP:GQ:PL:SB" {
+                if !rust_schema::is_shared(h) || f[8] != "GT:AD:DP:GQ:PGT:PID:PL:PS:SB" {
+                    return Err("shared SNP phase FORMAT required".into());
+                }
+                let [gt, ad, dp, gq, pgt, pid, pl, ps, sb] = v.as_slice() else {
+                    return Err("verified phased GT/PGT required".into());
+                };
+                if gt != pgt || !matches!(*gt, "0|1" | "1|0") {
+                    return Err("consistent heterozygous GT/PGT required".into());
+                }
+                (
+                    Some(Phase {
+                        pgt: (*pgt).into(),
+                        pid: (*pid).into(),
+                        ps: num(ps)?,
+                    }),
+                    *ad,
+                    *dp,
+                    *gq,
+                    *pl,
+                    *sb,
+                )
+            } else {
+                if f[8] != "GT:AD:DP:GQ:PL:SB" {
+                    return Err("native SNP FORMAT must include exactly GT/AD/DP/GQ/PL/SB".into());
+                }
+                let ["0/1", ad, dp, gq, pl, sb] = v.as_slice() else {
+                    return Err("only unphased diploid heterozygous SNP".into());
+                };
+                (None, *ad, *dp, *gq, *pl, *sb)
             };
             let (dp, gq) = (num(dp)?, num(gq)?);
             let ads = vector(ad, 3)?;
@@ -239,11 +276,35 @@ fn decode(
                 }
             }
             if rust {
+                let small = ads[0].max(ads[1]) < 10;
+                // The SNP Caller now supports the exact small-group branch. Its
+                // most extreme mid-p is bounded by fully separated rank groups.
+                // This checks the serialized values, not the unrecorded read ranks.
+                if small {
+                    if !matches!(shape, Shape::Snp | Shape::OverlappingSnp) {
+                        return Err("small-group indel annotation contract unsupported".into());
+                    }
+                    let bound = gatk_rust::isolated_snp_annotations::rank_sum(
+                        &vec![0; ads[1] as usize],
+                        &vec![1; ads[0] as usize],
+                    )?
+                    .abs();
+                    for key in optional {
+                        let value: f64 = info
+                            .get(key)
+                            .ok_or("small-group rank annotation missing")?
+                            .parse()?;
+                        if !value.is_finite() || value.abs() > bound + 0.0005 {
+                            return Err(
+                                "small-group rank annotation outside count-derived bound".into()
+                            );
+                        }
+                    }
+                }
                 if dp > 128
-                    || ads[0].max(ads[1]) < 10
                     || optional.iter().any(|k| !info.contains_key(*k))
                     // Finite values were checked above. With <=128 reads and the bounded
-                    // normal-approximation rank-sum branch, |Z| remains below12.
+                    // normal/exact rank-sum branches, |Z| remains below12.
                     || info["BaseQRankSum"].parse::<f64>()?.abs() > 12.0
                     || info["ExcessHet"].parse::<f64>()? != 0.0
                     || mq[0] < 1600 * dp
@@ -265,14 +326,15 @@ fn decode(
             info.remove("MLEAC");
             info.remove("MLEAF");
             Record::Snp(Snp {
+                phase,
                 pos,
                 alt: alt.into(),
                 reference: f[3].into(),
                 dp,
                 gq,
-                ad: (*ad).into(),
-                pl: (*pl).into(),
-                sb: (*sb).into(),
+                ad: ad.into(),
+                pl: pl.into(),
+                sb: sb.into(),
                 info,
             })
         };
@@ -307,6 +369,18 @@ fn merge_mode(
     shape: Shape,
 ) -> Result<String> {
     merge_inputs(reference, &[a, b], distinct, many, shape)
+}
+/// Two separated SNP sites with independently validated single-event producers.
+/// Multiple same-ALT producers are restricted to six/twelve-source plain cohorts.
+pub fn merge_remote_reference_cohort(reference: &str, sources: &[&str]) -> Result<String> {
+    merge_inputs_profile(
+        reference,
+        sources,
+        false,
+        false,
+        Shape::RemoteReferenceSnp,
+        true,
+    )
 }
 /// Three samples, one shared biallelic SNP, at least one entirely reference-only track.
 pub fn merge_three(reference: &str, sources: [&str; 3]) -> Result<String> {
@@ -410,9 +484,129 @@ pub fn validate_rust_producer(reference: &str, text: &str) -> Result<()> {
     }
     Ok(())
 }
-pub fn merge_rust_pair(reference: &str, a: &str, b: &str) -> Result<String> {
+pub fn merge_separated_pair(reference: &str, a: &str, b: &str) -> Result<String> {
     let sources = [a, b];
-    let snp_source = "##source=gatk-rust-isolated-snp-development";
+    if sources
+        .iter()
+        .filter(|s| {
+            s.lines()
+                .any(|l| l == "##source=gatk-rust-separated-snps-development")
+        })
+        .count()
+        != 1
+        || sources
+            .iter()
+            .filter(|s| {
+                s.lines()
+                    .any(|l| l == "##source=gatk-rust-reference-only-development")
+            })
+            .count()
+            != 1
+    {
+        return Err("one separated producer and one reference producer required".into());
+    }
+    let (defline, seq) = reference.split_once('\n').ok_or("FASTA header")?;
+    let name = defline
+        .strip_prefix('>')
+        .and_then(|s| s.split_whitespace().next())
+        .ok_or("FASTA name")?;
+    merge_inputs_profile(
+        &format!(">{name}\n{seq}"),
+        &sources,
+        false,
+        false,
+        Shape::SeparatedSnp,
+        true,
+    )
+}
+pub fn merge_shared_pair(reference: &str, a: &str, b: &str) -> Result<String> {
+    let sources = [a, b];
+    if sources
+        .iter()
+        .filter(|s| {
+            s.lines()
+                .any(|l| l == "##source=gatk-rust-joint-snps-diagnostic-v1")
+        })
+        .count()
+        != 1
+        || sources
+            .iter()
+            .filter(|s| {
+                s.lines()
+                    .any(|l| l == "##source=gatk-rust-reference-only-development")
+            })
+            .count()
+            != 1
+    {
+        return Err("one shared producer and one reference producer required".into());
+    }
+    let (defline, seq) = reference.split_once('\n').ok_or("FASTA header")?;
+    let name = defline
+        .strip_prefix('>')
+        .and_then(|s| s.split_whitespace().next())
+        .ok_or("FASTA name")?;
+    merge_inputs_profile(
+        &format!(">{name}\n{seq}"),
+        &sources,
+        false,
+        false,
+        Shape::SharedSnp,
+        true,
+    )
+}
+pub fn merge_rust_pair(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_rust_pair_profile(reference, a, b, Shape::Snp)
+}
+pub fn merge_paired_snp_pair(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_rust_pair_profile(reference, a, b, Shape::PairedSnp)
+}
+pub fn merge_overlapping_snp_pair(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_rust_pair_profile(reference, a, b, Shape::OverlappingSnp)
+}
+pub fn merge_overlapping_snp_three(reference: &str, sources: [&str; 3]) -> Result<String> {
+    merge_overlapping_snp_cohort(reference, &sources)
+}
+pub fn merge_overlapping_snp_cohort(reference: &str, sources: &[&str]) -> Result<String> {
+    if !matches!(sources.len(), 3 | 5) {
+        return Err("bounded overlap cohort size".into());
+    }
+    let has = |text: &&str, source: &str| text.lines().any(|l| l == source);
+    if sources
+        .iter()
+        .filter(|s| {
+            has(
+                s,
+                "##source=gatk-rust-overlapping-paired-snp-development-v1",
+            )
+        })
+        .count()
+        != 1
+        || sources
+            .iter()
+            .filter(|s| has(s, "##source=gatk-rust-reference-only-development"))
+            .count()
+            != sources.len() - 1
+    {
+        return Err("one overlapping SNP and two reference producers required".into());
+    }
+    merge_inputs_profile(
+        reference,
+        sources,
+        false,
+        false,
+        Shape::OverlappingSnp,
+        true,
+    )
+}
+fn merge_rust_pair_profile(reference: &str, a: &str, b: &str, shape: Shape) -> Result<String> {
+    let sources = [a, b];
+    let snp_source = if shape == Shape::OverlappingSnp {
+        "##source=gatk-rust-overlapping-paired-snp-development-v1"
+    } else if shape == Shape::PairedSnp {
+        "##source=gatk-rust-nonoverlapping-paired-snp-development-v1"
+    } else {
+        "##source=gatk-rust-isolated-snp-development"
+    };
     let reference_source = "##source=gatk-rust-reference-only-development";
     if sources
         .iter()
@@ -451,7 +645,7 @@ pub fn merge_rust_pair(reference: &str, a: &str, b: &str) -> Result<String> {
         .next()
         .ok_or("FASTA name")?;
     let parsed_reference = format!(">{name}\n{sequence}");
-    merge_inputs_profile(&parsed_reference, &sources, false, false, Shape::Snp, true)
+    merge_inputs_profile(&parsed_reference, &sources, false, false, shape, true)
 }
 fn merge_inputs_profile(
     reference: &str,
@@ -574,8 +768,16 @@ fn merge_access(
     rust: bool,
     region: bool,
 ) -> Result<String> {
+    let remote = shape == Shape::RemoteReferenceSnp;
+    let shared = shape == Shape::SharedSnp;
+    let separated = shape == Shape::SeparatedSnp;
+    let paired = matches!(shape, Shape::PairedSnp | Shape::OverlappingSnp);
     let cohort = (3..=5).contains(&sources.len());
-    if !(sources.len() == 2 || (cohort && shape == Shape::Snp)) {
+    if !(sources.len() == 2
+        || (cohort && shape == Shape::Snp)
+        || ((3..=12).contains(&sources.len()) && rust && remote)
+        || (matches!(sources.len(), 3 | 5) && rust && shape == Shape::OverlappingSnp))
+    {
         return Err("unsupported source count/profile".into());
     }
     let insertion = shape == Shape::Insertion;
@@ -593,7 +795,19 @@ fn merge_access(
         .iter()
         .map(|s| {
             if rust {
-                rust_schema::validate(s, contig, length)
+                if remote {
+                    rust_schema::validate_remote_reference(s, contig, length)
+                } else if shape == Shape::OverlappingSnp {
+                    rust_schema::validate_overlapping(s, contig, length)
+                } else if paired {
+                    rust_schema::validate_paired(s, contig, length)
+                } else if separated {
+                    rust_schema::validate_separated(s, contig, length)
+                } else if shared {
+                    rust_schema::validate_shared(s, contig, length)
+                } else {
+                    rust_schema::validate(s, contig, length)
+                }
             } else if region {
                 schema::validate_region(s, contig, length)
             } else {
@@ -601,7 +815,14 @@ fn merge_access(
             }
         })
         .collect::<std::result::Result<Vec<_>, _>>()?;
-    if rust && !(1..=2).contains(&headers.iter().filter(|h| rust_schema::is_snp(h)).count()) {
+    let max_producers = if remote && matches!(sources.len(), 6 | 12) {
+        sources.len() - 1
+    } else {
+        2
+    };
+    if rust
+        && !(1..=max_producers).contains(&headers.iter().filter(|h| rust_schema::is_snp(h)).count())
+    {
         return Err(
             "Rust profile requires one or two SNP producers and remaining reference producers"
                 .into(),
@@ -642,7 +863,11 @@ fn merge_access(
     if rust {
         for (h, t) in headers.iter().zip(&tracks) {
             let n = t.iter().filter(|r| matches!(r, Record::Snp(_))).count();
-            if n != usize::from(rust_schema::is_snp(h)) {
+            if n != if rust_schema::is_shared(h) || rust_schema::is_separated(h) {
+                2
+            } else {
+                usize::from(rust_schema::is_snp(h))
+            } {
                 return Err("Rust producer kind disagrees with records".into());
             }
         }
@@ -707,6 +932,50 @@ fn merge_access(
             _ => None,
         })
         .collect();
+    if separated
+        && (snps.len() != 2
+            || headers
+                .iter()
+                .filter(|h| rust_schema::is_separated(h))
+                .count()
+                != 1
+            || snps.iter().any(|s| s.phase.is_some())
+            || snps[0].pos.abs_diff(snps[1].pos) < 250)
+    {
+        return Err("exactly two separated unphased SNPs on one producer required".into());
+    }
+    if separated || paired {
+        if snps.iter().any(|s| !tracks.iter().any(|t| {
+            t.iter().all(|r| matches!(r, Record::Ref(_))) && t.iter().any(|r| {
+                matches!(r, Record::Ref(b) if b.start <= s.pos && s.pos <= b.end && b.min_dp > 0 && b.gq > 0)
+            })
+        })) {
+            return Err("separated profile requires covered reference at both SNPs".into());
+        }
+        if matches!(sources.len(), 3 | 5) && snps.len() != 1 {
+            return Err("three-sample overlapping profile requires one SNP".into());
+        }
+    }
+    let shared_phased = shared && snps.iter().any(|s| s.phase.is_some());
+    if shared {
+        if snps.len() != 2 || headers.iter().filter(|h| rust_schema::is_shared(h)).count() != 1 {
+            return Err("exactly two SNPs on one shared track required".into());
+        }
+        let first = snps[0];
+        let pid = format!("{}_{}_{}", first.pos, first.reference, first.alt);
+        for s in &snps {
+            if !shared_phased {
+                continue;
+            }
+            let p = s
+                .phase
+                .as_ref()
+                .ok_or("mixed phased/unphased shared sites")?;
+            if p.ps != first.pos || p.pid != pid || (s.pos == first.pos && p.pgt != "0|1") {
+                return Err("inconsistent shared phase anchor or orientation".into());
+            }
+        }
+    }
     if overlap {
         if tracks
             .iter()
@@ -732,7 +1001,7 @@ fn merge_access(
     let positions: Vec<_> = sites.keys().copied().collect();
     if positions.is_empty()
         || positions.len() > if many { 5 } else { 2 }
-        || (!overlap && positions.windows(2).any(|p| p[1] - p[0] < 250))
+        || (!overlap && !shared && positions.windows(2).any(|p| p[1] - p[0] < 250))
     {
         return Err(if many {
             "one to five separated SNP sites required (minimum distance 250)"
@@ -748,6 +1017,7 @@ fn merge_access(
         return Err("exactly one isolated deletion required".into());
     }
     if cohort
+        && !remote
         && !many
         && (positions.len() != 1
             || tracks
@@ -779,6 +1049,87 @@ fn merge_access(
             if !(1..=2).contains(&contributors) {
                 return Err("each cohort site requires one or two contributors".into());
             }
+        }
+    }
+    let remote_multi = remote
+        && tracks
+            .iter()
+            .flatten()
+            .filter(|r| matches!(r, Record::Snp(_)))
+            .count()
+            > 2;
+    if remote {
+        let producers = headers
+            .iter()
+            .filter(|h| rust_schema::is_remote_reference(h))
+            .count();
+        if positions.len() != 2
+            || producers < 2
+            || (remote_multi && !matches!(sources.len(), 6 | 12))
+            || tracks
+                .iter()
+                .filter(|t| t.iter().all(|r| matches!(r, Record::Ref(_))))
+                .count()
+                != sources.len() - producers
+            || producers == sources.len()
+            || tracks.iter().zip(&headers).any(|(t, h)| {
+                t.iter().filter(|r| matches!(r, Record::Snp(_))).count()
+                    != usize::from(rust_schema::is_remote_reference(h))
+            })
+        {
+            return Err(
+                "remote cohort requires checked single-SNP producers and reference tracks".into(),
+            );
+        }
+        let mut uncovered_tracks = BTreeSet::new();
+        for pos in &positions {
+            let mut contributing = 0;
+            let mut covered_reference = 0;
+            for (track_index, track) in tracks.iter().enumerate() {
+                match track
+                    .iter()
+                    .find(|r| r.start() <= *pos && r.end() >= *pos)
+                    .ok_or("site coverage missing")?
+                {
+                    Record::Snp(s) => {
+                        if s.phase.is_some() {
+                            return Err("remote SNP phase unsupported".into());
+                        }
+                        contributing += 1;
+                    }
+                    Record::Ref(b) => {
+                        if b.min_dp == 0 {
+                            if b.dp != 0 {
+                                return Err("canonical zero-depth site required".into());
+                            }
+                            if track.iter().any(|r| matches!(r, Record::Snp(_))) {
+                                return Err(
+                                    "SNP producer must cover other SNP with reference evidence"
+                                        .into(),
+                                );
+                            }
+                            if !uncovered_tracks.insert(track_index) {
+                                return Err(
+                                    "reference track uncovered at both SNPs unsupported".into()
+                                );
+                            }
+                        } else {
+                            if b.gq == 0 {
+                                return Err("positive-depth flat reference unsupported".into());
+                            }
+                            covered_reference += 1;
+                        }
+                    }
+                }
+            }
+            if contributing == 0 || (!remote_multi && contributing != 1) || covered_reference == 0 {
+                return Err(
+                    "remote SNP requires supported contributors and covered reference".into(),
+                );
+            }
+        }
+        if uncovered_tracks.is_empty() {
+            return Err("remote cohort requires canonical uncovered reference evidence".into());
         }
     }
     let mut distinct_orders = BTreeMap::new();
@@ -881,7 +1232,21 @@ fn merge_access(
         ));
         output.push('\n');
     }
-    output.push_str("##source=gatk-rust-native-combine-dev\n");
+    output.push_str(if remote_multi {
+        "##source=gatk-rust-native-combine-remote-multicontributor-dev-v1\n"
+    } else if remote {
+        "##source=gatk-rust-native-combine-remote-reference-dev-v1\n"
+    } else if shape == Shape::OverlappingSnp {
+        "##source=gatk-rust-native-combine-overlapping-snp-dev-v1\n"
+    } else if paired {
+        "##source=gatk-rust-native-combine-paired-snp-dev-v1\n"
+    } else if separated {
+        "##source=gatk-rust-native-combine-separated-dev\n"
+    } else if shared {
+        "##source=gatk-rust-native-combine-shared-dev\n"
+    } else {
+        "##source=gatk-rust-native-combine-dev\n"
+    });
     output.push_str(&format!(
         "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{}\n",
         headers
@@ -962,6 +1327,11 @@ fn merge_access(
                             p[2],
                             p[2]
                         )
+                    } else if shared_phased && snp.is_some() {
+                        format!(
+                            "./.:.:{}:{}:{}:.:.:{},{},{},{},{},{}",
+                            b.dp, b.gq, b.min_dp, p[0], p[1], p[2], p[1], p[2], p[2]
+                        )
                     } else if snp.is_some() {
                         format!(
                             "./.:.:{}:{}:{}:{},{},{},{},{},{}",
@@ -999,7 +1369,12 @@ fn merge_access(
                     } else {
                         (s.ad.clone(), s.pl.clone())
                     };
-                    if all_snp {
+                    if let Some(phase) = &s.phase {
+                        format!(
+                            ".|.:{}:{}:{}:.:{}:{}:{}:{}:{}",
+                            ad, s.dp, s.gq, phase.pgt, phase.pid, pl, phase.ps, s.sb
+                        )
+                    } else if all_snp {
                         format!("./.:{}:{}:{}:{}:{}", ad, s.dp, s.gq, pl, s.sb)
                     } else {
                         format!("./.:{}:{}:{}:.:{}:{}", ad, s.dp, s.gq, pl, s.sb)
@@ -1060,7 +1435,9 @@ fn merge_access(
                     .map(|(k, v)| format!("{k}={v}"))
                     .collect::<Vec<_>>()
                     .join(";"),
-                if all_snp {
+                if shared_phased {
+                    "GT:AD:DP:GQ:MIN_DP:PGT:PID:PL:PS:SB"
+                } else if all_snp {
                     "GT:AD:DP:GQ:PL:SB"
                 } else {
                     "GT:AD:DP:GQ:MIN_DP:PL:SB"

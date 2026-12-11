@@ -1,0 +1,81 @@
+{
+  "results": [
+    {
+      "order": [
+        "TWO",
+        "REF",
+        "DOSE2"
+      ],
+      "fields_equal": true,
+      "queries": 10,
+      "rows": [
+        "artificialHigh\t536871612\t.\tC\tA\t938.27\t.\tAC=5;AF=0.278;AN=18;DP=90;MLEAC=5;MLEAF=0.278;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=-4.353e+00;FS=0.000;SOR=0.721;QD=15.64\tGT:AD:DP:GQ:PL\t0/0/0/0/1/1:20,10:30:7:365,11,0,7,30,81,812\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343\t0/0/0/1/1/1:15,15:30:8:581,38,8,0,8,38,581",
+        "artificialHigh\t536872081\t.\tA\tC\t938.27\t.\tAC=5;AF=0.278;AN=18;DP=90;MLEAC=5;MLEAF=0.278;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=-4.353e+00;FS=0.000;SOR=0.721;QD=15.64\tGT:AD:DP:GQ:PL\t0/0/0/0/1/1:20,10:30:7:365,11,0,7,30,81,812\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343\t0/0/0/1/1/1:15,15:30:8:581,38,8,0,8,38,581"
+      ],
+      "hashes": {
+        "final.vcf.gz": "6439d028d6eb7fb44020de0d4d5822c90d8ce82b5988f0c7fc74999a287c31c6",
+        "final.vcf.gz.csi": "54e12ee78c6e97db8a1bb30c648a873ec6544ade72dcaeeff8eaa28ed5d8875d"
+      }
+    },
+    {
+      "order": [
+        "DOSE2",
+        "TWO",
+        "REF"
+      ],
+      "fields_equal": true,
+      "queries": 10,
+      "rows": [
+        "artificialHigh\t536871612\t.\tC\tA\t938.27\t.\tAC=5;AF=0.278;AN=18;DP=90;MLEAC=5;MLEAF=0.278;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=-4.353e+00;FS=0.000;SOR=0.721;QD=15.64\tGT:AD:DP:GQ:PL\t0/0/0/0/1/1:20,10:30:7:365,11,0,7,30,81,812\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343\t0/0/0/1/1/1:15,15:30:8:581,38,8,0,8,38,581",
+        "artificialHigh\t536872081\t.\tA\tC\t938.27\t.\tAC=5;AF=0.278;AN=18;DP=90;MLEAC=5;MLEAF=0.278;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=-4.353e+00;FS=0.000;SOR=0.721;QD=15.64\tGT:AD:DP:GQ:PL\t0/0/0/0/1/1:20,10:30:7:365,11,0,7,30,81,812\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343\t0/0/0/1/1/1:15,15:30:8:581,38,8,0,8,38,581"
+      ],
+      "hashes": {
+        "final.vcf.gz": "6439d028d6eb7fb44020de0d4d5822c90d8ce82b5988f0c7fc74999a287c31c6",
+        "final.vcf.gz.csi": "54e12ee78c6e97db8a1bb30c648a873ec6544ade72dcaeeff8eaa28ed5d8875d"
+      }
+    },
+    {
+      "order": [
+        "REF",
+        "DOSE2",
+        "TWO"
+      ],
+      "fields_equal": true,
+      "queries": 10,
+      "rows": [
+        "artificialHigh\t536871612\t.\tC\tA\t938.27\t.\tAC=5;AF=0.278;AN=18;DP=90;MLEAC=5;MLEAF=0.278;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=-4.353e+00;FS=0.000;SOR=0.721;QD=15.64\tGT:AD:DP:GQ:PL\t0/0/0/0/1/1:20,10:30:7:365,11,0,7,30,81,812\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343\t0/0/0/1/1/1:15,15:30:8:581,38,8,0,8,38,581",
+        "artificialHigh\t536872081\t.\tA\tC\t938.27\t.\tAC=5;AF=0.278;AN=18;DP=90;MLEAC=5;MLEAF=0.278;MQ=60.00;BaseQRankSum=0.00;MQRankSum=0.00;ReadPosRankSum=-4.353e+00;FS=0.000;SOR=0.721;QD=15.64\tGT:AD:DP:GQ:PL\t0/0/0/0/1/1:20,10:30:7:365,11,0,7,30,81,812\t0/0/0/0/0/0:30,0:30:24:0,24,53,90,143,233,1343\t0/0/0/1/1/1:15,15:30:8:581,38,8,0,8,38,581"
+      ],
+      "hashes": {
+        "final.vcf.gz": "6439d028d6eb7fb44020de0d4d5822c90d8ce82b5988f0c7fc74999a287c31c6",
+        "final.vcf.gz.csi": "54e12ee78c6e97db8a1bb30c648a873ec6544ade72dcaeeff8eaa28ed5d8875d"
+      }
+    }
+  ],
+  "negatives": {
+    "CRC": "Error: Custom { kind: InvalidInput, error: \"corrupt gzip stream does not have a matching checksum\" }",
+    "truncated": "Error: Custom { kind: Other, error: \"streamed BGZF requires a complete EOF member\" }",
+    "wrong-csi": "Error: \"CSI chunk does not end at scanned record boundaries\"",
+    "wrong-receipt": "Error: \"persisted compressed trio merge/replay mismatch\"",
+    "wrong-window": "Error: \"compressed Caller product differs from input-bound replay\"",
+    "duplicate": "Error: \"three distinct roles and one bounded complete window required\"",
+    "index-failure": "full reference audits: 1\nError: \"native CSI index stage failed: \"",
+    "wrong-reference": "Error: \"absolute interval exceeds supported contig\""
+  },
+  "reference_audits_per_success": 1,
+  "public_CLI_changed": false,
+  "numerical_formula_changed": false,
+  "HTSlib": "read-only queries",
+  "input": "persisted Rust BGZF/CSI; independent BAM replay before inference",
+  "regressions": {
+    "old_empty_trio_final": "decoded whole-file bytes identical",
+    "low_mixed_SNP": "64 Caller rows; both orders 31 merged rows and one final; all fields and negatives pass",
+    "unit_tests": "2 trio contracts, 4 mixed AF, 3 publisher fault tests passed",
+    "strict_clippy": "all targets -D warnings passed"
+  },
+  "Broad_output_sha256": {
+    "REF-DOSE2-TWO.broad.vcf": "5a3434012b9c3a8687843983f737a74b63c90902d37a331aaae872a2a5a7068e",
+    "TWO-REF-DOSE2.broad.vcf": "ebb1d23d71bb0b6db6e829f24b443806e4478dbc4691e7d8f6cd19e02c87e6b7",
+    "DOSE2-TWO-REF.broad.vcf": "21022ce34a431e662b00a65fa3febba5735ae9b138a32f5d0d222a1cc1aaf218"
+  }
+}
