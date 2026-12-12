@@ -162,6 +162,9 @@ pub fn native_insertion_joint(merged: &str) -> Result<String> {
 pub fn native_indel_anchor_joint(merged: &str) -> Result<String> {
     joint_kind(merged, true, None, true)
 }
+pub fn native_indel_anchor_three(merged: &str) -> Result<String> {
+    joint_count(merged, true, None, true, 3, false)
+}
 /// Only canonical output of merge_deletion: one anchor and its one interior star.
 pub fn native_deletion_joint(merged: &str) -> Result<String> {
     let rows: Vec<Vec<&str>> = merged
@@ -476,6 +479,8 @@ fn joint_count_profile(
         }
     } else if sample_count >= 4 {
         quality::calculate_cohort(&evidence)?
+    } else if sample_count == 3 && insertion {
+        quality::calculate_indel_three(evidence.as_slice().try_into()?)?
     } else if sample_count == 3 {
         quality::calculate_three(evidence.as_slice().try_into()?)?
     } else if insertion {

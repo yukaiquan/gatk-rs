@@ -1,6 +1,8 @@
-# Three-sample overlap: checked Combine, Genotype still guarded
+# Three-sample overlap: Combine milestone history
 
-The current increment admits only the checked plain three-sample Combine shape: one diploid nonrepeat 1bp deletion producer, a separate SNP at its deleted base, and a reference-only sample covered at both positions. Installed ABC and CBA each match all 56 Broad records and the sample header. Genotype remains rejected; **the three-step trio chain is not complete**. Caller, numerical kernels, default modes and compression scope are unchanged.
+**Superseded by the complete bounded plain trio acceptance in [DIPLOID-OVERLAP-TRIO-JOINT.md](DIPLOID-OVERLAP-TRIO-JOINT.md).** The remaining text describes the preceding Combine-only checkpoint and its then-active Genotype rejection.
+
+That increment admits only the checked plain three-sample Combine shape: one diploid nonrepeat 1bp deletion producer, a separate SNP at its deleted base, and a reference-only sample covered at both positions. Installed ABC and CBA each match all 56 Broad records and the sample header. Genotype remains rejected; **the three-step trio chain is not complete**. Caller, numerical kernels, default modes and compression scope are unchanged.
 
 The original diagnostic below is retained as history. Current evidence is `diploid-overlap-trio-combine-results.json`. The latest cold run regenerates the artificial BAMs and both engines' own Callers, retains the pair's 22/21 Caller, 41 Combine and 2 final rows and 36 rejection checks, and adds ten trio Combine rejections (duplicate sample/source, flat reference, PL, MIN_DP, late record, incomplete interval, missing input, existing output and sidecar). All pass without new output; preserved targets remain unchanged. Locked offline tests: 459 passed, 10 ignored. Strict all-target Clippy passes.
 

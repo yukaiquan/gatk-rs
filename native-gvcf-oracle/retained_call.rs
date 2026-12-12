@@ -17,9 +17,15 @@ pub fn call(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'sta
 pub fn call_star(pl: [[u32; 10]; 2], ad: [[u32; 4]; 2]) -> Result<Option<Call>, &'static str> {
     call_mode(pl, ad, true, 30.0)
 }
-fn call_mode(
-    pl: [[u32; 10]; 2],
-    ad: [[u32; 4]; 2],
+pub fn call_star_three(
+    pl: [[u32; 10]; 3],
+    ad: [[u32; 4]; 3],
+) -> Result<Option<Call>, &'static str> {
+    call_mode(pl, ad, true, 30.0)
+}
+fn call_mode<const N: usize>(
+    pl: [[u32; 10]; N],
+    ad: [[u32; 4]; N],
     star: bool,
     threshold: f64,
 ) -> Result<Option<Call>, &'static str> {
@@ -30,14 +36,21 @@ fn call_mode(
     {
         return Err("retention AD contract");
     }
-    let evidence = std::array::from_fn(|i| af::Evidence::Present {
+    let evidence: [af::Evidence; N] = std::array::from_fn(|i| af::Evidence::Present {
         depth: ad[i].iter().sum(),
         pl: pl[i],
     });
-    let p = if star {
-        af::calculate_star(&evidence)?
+    let p = if star && N == 3 {
+        af::calculate_star_three(
+            evidence
+                .as_slice()
+                .try_into()
+                .map_err(|_| "three samples")?,
+        )?
+    } else if star {
+        af::calculate_star(evidence.as_slice().try_into().map_err(|_| "two samples")?)?
     } else {
-        af::calculate(&evidence)?
+        af::calculate(evidence.as_slice().try_into().map_err(|_| "two samples")?)?
     };
     let mut keep = vec![0];
     for (i, log10_absent) in p.allele_log10_absent.iter().enumerate() {
@@ -48,7 +61,7 @@ fn call_mode(
     if !confidence.emits(p.qual, keep.len() > 1) {
         return Ok(None);
     }
-    let samples = (0..2)
+    let samples = (0..N)
         .map(|i| projection::project(pl[i], ad[i], &keep))
         .collect::<Result<Vec<_>, _>>()?;
     let mle = keep[1..].iter().map(|&i| p.mle_snp_counts[i - 1]).collect();

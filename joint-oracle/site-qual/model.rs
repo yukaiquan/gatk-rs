@@ -45,6 +45,10 @@ pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
 pub fn calculate_indel(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
     calculate_mode(samples, 0.00125)
 }
+#[allow(dead_code)]
+pub fn calculate_indel_three(samples: &[Evidence; 3]) -> Result<Posterior, &'static str> {
+    calculate_mode(samples, 0.00125)
+}
 /// Explicit three-diploid SNP component; does not widen the two-sample API.
 #[allow(dead_code)]
 pub fn calculate_three(samples: &[Evidence; 3]) -> Result<Posterior, &'static str> {

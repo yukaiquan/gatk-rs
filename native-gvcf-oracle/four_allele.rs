@@ -52,6 +52,10 @@ pub fn calculate(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
 pub fn calculate_star(samples: &[Evidence; 2]) -> Result<Posterior, &'static str> {
     calculate_mode(samples, true, false)
 }
+#[allow(dead_code)]
+pub fn calculate_star_three(samples: &[Evidence; 3]) -> Result<Posterior, &'static str> {
+    calculate_mode(samples, true, false)
+}
 /// Bounded cohort interface; existing two-sample/star interfaces retain their contracts.
 pub fn calculate_cohort(samples: &[Evidence]) -> Result<Posterior, &'static str> {
     if !(3..=5).contains(&samples.len()) {
@@ -160,4 +164,37 @@ fn calculate_mode(
         }
     }
     Err("AF iteration did not converge within resource budget")
+}
+
+#[cfg(test)]
+mod trio_star_tests {
+    use super::*;
+    #[test]
+    fn covered_reference_and_star_semantics_are_order_independent() {
+        let a = Evidence::Present {
+            depth: 20,
+            pl: [100, 120, 240, 0, 120, 100, 140, 260, 140, 280],
+        };
+        let b = Evidence::Present {
+            depth: 18,
+            pl: [90, 0, 90, 120, 120, 240, 140, 140, 260, 280],
+        };
+        let r = Evidence::Present {
+            depth: 12,
+            pl: [0, 36, 540, 36, 540, 540, 36, 540, 540, 540],
+        };
+        let trio = [a.clone(), b.clone(), r.clone()];
+        let star = calculate_star_three(&trio).unwrap();
+        let ordinary = calculate_cohort(&trio).unwrap();
+        assert!(ordinary.qual > star.qual + 10.0);
+        for order in [
+            [r.clone(), a.clone(), b.clone()],
+            [b.clone(), r.clone(), a.clone()],
+        ] {
+            let p = calculate_star_three(&order).unwrap();
+            assert!((p.qual - star.qual).abs() < 1e-10);
+            assert_eq!(p.mle_snp_counts, star.mle_snp_counts);
+        }
+        assert!(calculate_star_three(&[a, b, Evidence::Missing]).is_err());
+    }
 }

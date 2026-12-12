@@ -82,5 +82,37 @@ if all(r['comparisons'].get(o+'-Combine',{}).get('exact',False) for o in ['ABC',
   if kind=='sidecar':assert Path(str(target)+'.csi').read_text()=='preserve'
   r['combine_negative'][kind]=q.stderr.strip();save()
 
+if all(r['comparisons'].get(o+'-Genotype',{}).get('exact',False) for o in ['ABC','CBA']):
+ r['genotype_negative']={}
+ for kind in ['source','duplicate-sample','reference-PL','reference-MIN_DP','zero-reference','star-PL','star-AD','missing-star','wrong-span','late-record','wrong-reference','old-mode','bundle','existing-output','sidecar']:
+  cmd=r['commands']['ABC-Rust-Genotype']['argv'].copy();target=out/('negative-joint-'+kind+'.vcf');cmd[cmd.index('-O')+1]=str(target)
+  if kind=='existing-output':target.write_text('preserve')
+  elif kind=='sidecar':Path(str(target)+'.csi').write_text('preserve')
+  elif kind=='wrong-reference':cmd[cmd.index('-R')+1]=str(pair/'wrong.fa')
+  elif kind=='old-mode':i=cmd.index('--rust-single-deletion');del cmd[i:i+2]
+  elif kind=='bundle':i=cmd.index('--create-output-variant-index');del cmd[i:i+2];cmd+=['--rust-output-bundle','CSI']
+  else:
+   lines=(out/'ABC.Rust.merged.g.vcf').read_text().splitlines()
+   if kind=='source':lines=[l.replace('gatk-rust-native-combine-deletion-overlap-dev-v1','unknown') for l in lines]
+   elif kind=='duplicate-sample':lines=[l.replace('FORMAT\tA\tB\tC','FORMAT\tA\tB\tA') if l.startswith('#CHROM') else l for l in lines]
+   elif kind=='late-record':lines[-1]=lines[-1].rsplit(':',1)[0]
+   else:
+    events=[i for i,l in enumerate(lines) if not l.startswith('#') and l.split('\t')[4]!='<NON_REF>'];i=events[-1];f=lines[i].split('\t');keys=f[8].split(':')
+    if kind=='missing-star':f[4]=f[4].replace(',*','')
+    elif kind=='wrong-span':f[1]=str(int(f[1])+1)
+    else:
+     j=11 if kind.startswith('reference') or kind=='zero-reference' else 9;v=f[j].split(':')
+     if kind=='reference-MIN_DP':v[keys.index('MIN_DP')]=str(int(v[keys.index('DP')])+1)
+     elif kind=='zero-reference':v=['./.','.','0','0','0',','.join(['0']*10)]
+     else:
+      k=keys.index('AD' if kind=='star-AD' else 'PL');values=v[k].split(',');values[-1]=str(int(values[-1])+1);v[k]=','.join(values)
+     f[j]=':'.join(v)
+    lines[i]='\t'.join(f)
+   bad=out/('bad-joint-'+kind+'.g.vcf');bad.write_text('\n'.join(lines)+'\n');cmd[cmd.index('-V')+1]=str(bad)
+  q=run('negative-joint-'+kind,cmd);assert q.returncode!=0,kind
+  assert target.read_text()=='preserve' if kind=='existing-output' else not target.exists()
+  if kind=='sidecar':assert Path(str(target)+'.csi').read_text()=='preserve'
+  r['genotype_negative'][kind]=q.stderr.strip();save()
+
 assert all(sha(out/name)==digest for name,digest in r['source_hashes'].items())
 r['full_chain_exact']=all(r['comparisons'].get(o+'-Genotype',{}).get('exact',False)for o in ['ABC','CBA']);r['complete']=True;r['record_blocker']=a.record_blocker;save();assert r['full_chain_exact'] or a.record_blocker, 'Rust trio not accepted; rerun with --record-blocker only to retain diagnostic evidence';print(json.dumps({'comparisons':r['comparisons'],'orders':r['orders'],'full_chain_exact':r['full_chain_exact']}))

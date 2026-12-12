@@ -20,20 +20,24 @@ fn csv<T: ToString>(v: &[T]) -> String {
         .join(",")
 }
 pub fn joint(merged: &str) -> Result<String> {
-    joint_mode(merged, None, false)
+    joint_mode::<2>(merged, None, false)
 }
 /// Explicit multi-site entry only; all retained ALT sites share the invocation's QD state.
 pub fn joint_with_qd_stream(
     merged: &str,
     state: &mut super::joint::qd_rng::QdStream,
 ) -> Result<String> {
-    joint_mode(merged, Some(state), false)
+    joint_mode::<2>(merged, Some(state), false)
 }
 /// Only a validated deletion/SNP pair may supply this interior row.
 pub fn joint_star(merged: &str) -> Result<String> {
-    joint_mode(merged, None, true)
+    joint_mode::<2>(merged, None, true)
 }
-fn joint_mode(
+/// Full independent overlap-trio validation must precede this interior-row calculation.
+pub fn joint_star_three(merged: &str) -> Result<String> {
+    joint_mode::<3>(merged, None, true)
+}
+fn joint_mode<const N: usize>(
     merged: &str,
     state: Option<&mut super::joint::qd_rng::QdStream>,
     star: bool,
@@ -42,15 +46,15 @@ fn joint_mode(
         .lines()
         .find(|l| l.starts_with("#CHROM\t"))
         .ok_or("missing samples")?;
-    if header.split('\t').count() != 11 {
-        return Err("two samples required".into());
+    if header.split('\t').count() != 9 + N {
+        return Err("sample count outside selected joint contract".into());
     }
     let rows: Vec<_> = merged
         .lines()
         .filter(|l| !l.starts_with('#'))
         .map(|l| l.split('\t').collect::<Vec<_>>())
         .collect();
-    if rows.iter().any(|r| r.len() != 11) {
+    if rows.iter().any(|r| r.len() != 9 + N) {
         return Err("invalid merged row".into());
     }
     let sites: Vec<_> = rows.iter().filter(|r| r[4] != "<NON_REF>").collect();
@@ -65,16 +69,38 @@ fn joint_mode(
         || alt[..2].iter().enumerate().any(|(i, a)| {
             a.len() != 1 || !(b"ACGT".contains(&a.as_bytes()[0]) || (star && i == 1 && *a == "*"))
         })
-        || f[8] != "GT:AD:DP:GQ:PL:SB"
+        || f[8]
+            != if N == 3 {
+                "GT:AD:DP:GQ:MIN_DP:PL:SB"
+            } else {
+                "GT:AD:DP:GQ:PL:SB"
+            }
     {
         return Err("distinct SNP layout".into());
     }
-    let mut pls = [[0; 10]; 2];
-    let mut ads = [[0; 4]; 2];
-    let mut dps = [0; 2];
+    let mut pls = [[0; 10]; N];
+    let mut ads = [[0; 4]; N];
+    let mut dps = [0; N];
     let mut sb = Vec::new();
-    for i in 0..2 {
-        let s: Vec<_> = f[9 + i].split(':').collect();
+    for i in 0..N {
+        let mut s: Vec<_> = f[9 + i].split(':').collect();
+        if N == 3 && s.len() == 6 && s[1] == "." {
+            dps[i] = s[2].parse()?;
+            if dps[i] == 0 || s[2] != s[4] {
+                return Err("covered reference MIN_DP".into());
+            }
+            // Broad hom-ref missing-AD completion: only the validated covered reference
+            // track reaches here. No strand counts or ALT observations are invented.
+            ads[i] = [dps[i], 0, 0, 0];
+            pls[i] = vector(s[5])?;
+            continue;
+        }
+        if N == 3 {
+            if s.len() != 7 || s[4] != "." {
+                return Err("variant MIN_DP".into());
+            }
+            s.remove(4);
+        }
         if s.len() != 6 {
             return Err("sample layout".into());
         }
@@ -111,10 +137,12 @@ fn joint_mode(
     if star && alt[1] != "*" {
         return Err("star layout required".into());
     }
-    let call = if star {
-        retained::call_star(pls, ads)?
+    let call = if star && N == 3 {
+        retained::call_star_three(pls.as_slice().try_into()?, ads.as_slice().try_into()?)?
+    } else if star {
+        retained::call_star(pls.as_slice().try_into()?, ads.as_slice().try_into()?)?
     } else {
-        retained::call(pls, ads)?
+        retained::call(pls.as_slice().try_into()?, ads.as_slice().try_into()?)?
     };
     if star && call.as_ref().is_none_or(|c| c.keep != [0, 1, 2]) {
         return Err("star requires confident full retention".into());
@@ -130,8 +158,8 @@ fn joint_mode(
     let trimmed = call.keep.len() == 2;
     let mut ac = vec![0_u32; call.keep.len() - 1];
     let mut genotypes = Vec::new();
-    let mut best_pl = [[0; 3]; 2];
-    let mut qd_ad = [[0; 2]; 2];
+    let mut best_pl = [[0; 3]; N];
+    let mut qd_ad = [[0; 2]; N];
     for (i, p) in call.samples.iter().enumerate() {
         if trimmed {
             if !matches!(p.gt, [0, 0] | [0, 1]) {
@@ -146,13 +174,18 @@ fn joint_mode(
                     .map_err(|_| "trimmed likelihood count")?;
             qd_ad[i] = p.ad.clone().try_into().map_err(|_| "trimmed depth count")?;
         } else {
-            if p.gt[0] != 0 || !(1..=2).contains(&p.gt[1]) || p.ad[3 - p.gt[1]] != 0 {
+            if p.gt[0] != 0
+                || (!(1..=2).contains(&p.gt[1]) && !(N == 3 && star && p.gt == [0, 0]))
+                || (p.gt[1] > 0 && p.ad[3 - p.gt[1]] != 0)
+            {
                 return Err("only ref/unique-ALT heterozygotes verified".into());
             }
-            ac[p.gt[1] - 1] += 1;
+            if p.gt[1] > 0 {
+                ac[p.gt[1] - 1] += 1;
+            }
             // GenotypeUtils best-ALT normalization for reference-containing genotypes.
             let best = if p.pl[3] < p.pl[1] { 2 } else { 1 };
-            if best != p.gt[1] {
+            if p.gt[1] > 0 && best != p.gt[1] {
                 return Err("ambiguous best ALT".into());
             }
             best_pl[i] = [
@@ -176,28 +209,35 @@ fn joint_mode(
     }
     let mut info = BTreeMap::<String, String>::new();
     info.insert("AC".into(), csv(&ac));
-    info.insert("AN".into(), "4".into());
+    info.insert("AN".into(), (2 * N).to_string());
     info.insert(
         "AF".into(),
         ac.iter()
-            .map(|x| vcf_double(f64::from(*x) / 4.0))
+            .map(|x| vcf_double(f64::from(*x) / (2 * N) as f64))
             .collect::<std::result::Result<Vec<_>, _>>()?
             .join(","),
     );
-    info.insert("DP".into(), (dps[0] + dps[1]).to_string());
+    info.insert("DP".into(), dps.iter().sum::<u32>().to_string());
     info.insert("MLEAC".into(), csv(&call.mle));
     info.insert(
         "MLEAF".into(),
         call.mle
             .iter()
-            .map(|x| vcf_double((f64::from(*x) / 4.0).min(1.0)))
+            .map(|x| vcf_double((f64::from(*x) / (2 * N) as f64).min(1.0)))
             .collect::<std::result::Result<Vec<_>, _>>()?
             .join(","),
     );
     info.insert("FS".into(), fs);
     info.insert("SOR".into(), sor);
-    info.insert("ExcessHet".into(), excess_het(&best_pl)?);
-    let samples = std::array::from_fn(|i| depth::Sample {
+    info.insert(
+        "ExcessHet".into(),
+        if N == 3 {
+            gatk_rust::bounded_annotations::excess_het_three(best_pl.as_slice().try_into()?)?
+        } else {
+            excess_het(best_pl.as_slice().try_into()?)?
+        },
+    );
+    let samples: [depth::Sample; N] = std::array::from_fn(|i| depth::Sample {
         gt: if call.samples[i].gt == [0, 0] {
             "0/0"
         } else {
@@ -206,17 +246,21 @@ fn joint_mode(
         ad: qd_ad[i],
     });
     let qd = if let Some(state) = state {
-        let raw = depth::raw_qd(call.qual, &samples)?;
+        let raw = depth::raw_qd(call.qual, samples.as_slice().try_into()?)?;
         depth::decimal_two(state.adjust(raw)?)?
     } else {
-        depth::qd(call.qual, &samples)?
+        if N == 3 {
+            depth::qd_three(call.qual, samples.as_slice().try_into()?)?
+        } else {
+            depth::qd(call.qual, samples.as_slice().try_into()?)?
+        }
     };
     info.insert("QD".into(), qd);
     info.insert("MQ".into(), mq);
     info.extend(ranks);
     let mut output = output_header(merged, header)?;
     output.push_str(&format!(
-        "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{}\tGT:AD:DP:GQ:PL\t{}\t{}\n",
+        "{}\t{}\t.\t{}\t{}\t{:.2}\t.\t{}\tGT:AD:DP:GQ:PL\t{}\n",
         f[0],
         f[1],
         f[3],
@@ -230,8 +274,7 @@ fn joint_mode(
             .map(|(k, v)| format!("{k}={v}"))
             .collect::<Vec<_>>()
             .join(";"),
-        genotypes[0],
-        genotypes[1]
+        genotypes.join("\t")
     ));
     Ok(output)
 }

@@ -1,0 +1,172 @@
+{
+  "complete": true,
+  "full_chain_exact": true,
+  "binary_sha256": "2973d87b276e328ed9fba65e2fcd1879cd955c59e38b466d038f11e79245510c",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "comparisons": {
+    "C-Caller": {
+      "counts": [
+        16,
+        16
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "ABC-Combine": {
+      "counts": [
+        56,
+        56
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "ABC-Genotype": {
+      "counts": [
+        2,
+        2
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "CBA-Combine": {
+      "counts": [
+        56,
+        56
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "CBA-Genotype": {
+      "counts": [
+        2,
+        2
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    }
+  },
+  "orders": {
+    "ABC": {
+      "Broad": {
+        "merge_rows": 56,
+        "final_rows": [
+          "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+          "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+        ]
+      },
+      "Rust": {
+        "merge_rows": 56,
+        "final_rows": [
+          "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+          "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+        ]
+      }
+    },
+    "CBA": {
+      "Broad": {
+        "merge_rows": 56,
+        "final_rows": [
+          "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+          "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+        ]
+      },
+      "Rust": {
+        "merge_rows": 56,
+        "final_rows": [
+          "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+          "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+        ]
+      }
+    }
+  },
+  "combine_negative": {
+    "duplicate-sample": "ERROR: duplicate samples",
+    "source": "ERROR: exactly one known Rust producer source required; original/unknown/mixed provenance rejected",
+    "flat-reference": "ERROR: overlap trio requires a reference track covered at both events",
+    "reference-PL": "ERROR: unverified zero-minimum evidence",
+    "reference-MIN_DP": "ERROR: reference-block bounds or normalization",
+    "late-record": "ERROR: reference-block cardinality",
+    "coverage-end": "ERROR: equal producer interval required",
+    "missing-input": "ERROR: Explicit plain --rust-single-deletion true with --rust-input-mode rust-pair and --rust-three-sample true additionally accepts one checked deletion producer, one SNP at its deleted base, and one reference-only track covered at both events. All three must share the complete interval and audited reference. Independent plain Genotype supports this checked trio under the same explicit selectors. See docs/DIPLOID-OVERLAP-TRIO.md.\nExplicit plain --rust-single-deletion true together with --rust-input-mode rust-pair selects exactly two checked diploid Rust producers: one nonrepeat anchored 1bp deletion and an independent SNP at its deleted base. Genotype independently checks the complete overlap merge and star evidence; no compressed transport or other profiles. See docs/DIPLOID-OVERLAP-JOINT.md.\nExplicit six/twelve remote-multicontributor transport: --rust-input-mode rust-pair --rust-index-format CSI --rust-check-csi-association true accepts complete BGZF gVCF inputs after full decode and CSI layout validation. Output remains plain unless --rust-output-bundle CSI selects a new atomic directory. This does not enable indexed interval execution, TBI inputs for this profile, or content identity; same-layout CSI substitutions may pass. Plain-to-bundle remains closed. See docs/COHORT-CSI-TRANSPORT.md.\nRemote-reference Combine now uses actual per-site evidence for bounded 3\u201312 sample plain cohorts, with the existing explicit sample count required (three-sample flag or cohort-size). Normally two single-SNP producers and one contributor per site are required. Explicit six/twelve-sample remote cohorts additionally accept checked same-ALT contributors per site, with reference/no-coverage tracks; their distinct merged source is accepted by the separately validated experimental Genotype path. See docs/MULTI-CONTRIBUTOR-COMBINE.md. The old single-contributor Genotype contract is unchanged (docs/BOUNDED-REMOTE-GENOTYPE.md). See docs/BOUNDED-REMOTE-COMBINE.md. Previously verified layouts:\nExplicit --rust-cohort-size 8 --rust-input-mode rust-pair supports only the checked remote-reference two-SNP plain merge: two distinct contributors and six reference tracks, with two different uncovered reference tracks per SNP. Independent Genotype accepts this verified plain profile; see docs/EIGHT-REMOTE-REFERENCE-GENOTYPE.md. See docs/EIGHT-REMOTE-REFERENCE-COMBINE.md.\nExplicit --rust-cohort-size 5 --rust-input-mode rust-pair also supports the validated remote-reference two-SNP plain cohort: two distinct single-SNP contributors, both covering the other site, and three reference-only tracks; exactly one different reference track is uncovered at each SNP. No compressed or general multi-site cohort support. See docs/FIVE-REMOTE-REFERENCE.md.\nExplicit three-sample rust-pair also accepts two checked remote-reference SNP producers at distinct separated sites and one reference-only track, covered at one site and canonical uncovered at the other. Plain merge only; Genotype accepts this source only under its explicit three-sample remote-reference profile. See docs/COMBINE-REMOTE-REFERENCE.md.\nExplicit --rust-cohort-size 5 with --rust-input-mode rust-pair: one checked overlapping SNP contributor, covered reference samples and one or two canonical uncovered tracks, plain only. Original-input five-sample mode also accepts this bounded shape. See docs/FIVE-UNCOVERED-JOINT.md.\nExplicit --rust-three-sample true with --rust-input-mode rust-pair accepts one checked overlapping SNP producer and two checked reference tracks (one covered, one canonical uncovered at the SNP), plain only. See docs/THREE-UNCOVERED-JOINT.md.\nEXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: two original plain gVCFs, one or two heterozygous contributors, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. A separate plain-only profile accepts the checked nonoverlapping-paired single-SNP producer plus a covered reference producer; its distinct merged source is admitted by the separately validated plain Genotype profile. See docs/COMBINE-PAIRED-SNP.md. A distinct plain-only overlapping paired SNP producer plus covered reference is accepted under rust-pair; Plain Genotype supports the checked source; compressed output remains unsupported. See docs/COMBINE-OVERLAPPING-SNP.md. The rust-pair plain-only path also accepts a strictly validated cis/trans shared two-SNP Rust producer with coherent phase metadata; plain independent Genotype supports the same narrow profile. See docs/COMBINE-SHARED-SNP.md. The rust-pair path separately accepts exactly two separated unphased SNPs on the gatk-rust-separated-snps-development track plus one covered reference track, with equal contiguous coverage and minimum site distance 250; its distinct merged source is validated by the separated Genotype profile. Explicit --rust-check-csi-association true with --rust-index-format CSI accepts two BGZF inputs only for this separated pair, with complete decoding and CSI layout association; output defaults to plain, or explicit --rust-output-bundle CSI publishes a new atomic directory containing merged.g.vcf.gz and its CSI. Same-layout index substitutions may pass; this is not content identity or indexed interval merging. See docs/COMBINE-SEPARATED-BGZF.md. See docs/COMBINE-SEPARATED-SNP.md. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and other rust-pair bundles remain unsupported; the separated two-SNP pair supports the same atomic directory layout with plain or explicitly associated CSI inputs. See docs/COMBINE-SEPARATED-BUNDLE.md. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.",
+    "existing-output": "ERROR: existing output or index sidecar",
+    "sidecar": "ERROR: existing output or index sidecar"
+  },
+  "genotype_negative": {
+    "source": "ERROR: unexpected/conflicting merged declaration",
+    "duplicate-sample": "ERROR: requested distinct sorted cohort sample columns required",
+    "reference-PL": "ERROR: covered overlap reference projection",
+    "reference-MIN_DP": "ERROR: overlap reference role/MIN_DP",
+    "zero-reference": "ERROR: covered overlap reference projection",
+    "star-PL": "ERROR: star evidence not bound to deletion anchor",
+    "star-AD": "ERROR: star evidence not bound to deletion anchor",
+    "missing-star": "ERROR: interior SNP/star allele order",
+    "wrong-span": "ERROR: overlap anchor/interior geometry",
+    "late-record": "ERROR: reference-block cardinality",
+    "wrong-reference": "ERROR: reference dictionary M5 mismatch",
+    "old-mode": "ERROR: three-sample Rust profile requires checked overlapping SNP producer",
+    "bundle": "ERROR: selected isolated-variant profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile",
+    "existing-output": "ERROR: existing output (including same-file aliases)",
+    "sidecar": "ERROR: existing output index sidecar"
+  },
+  "source_hashes": {
+    "pair/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "pair/ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+    "pair/ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+    "pair/A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+    "pair/A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+    "pair/B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808",
+    "pair/B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+    "C.bam": "e34b0570030562691c3c75865fde38cacf11c26ffe5997870380148142c02ae3",
+    "C.bam.bai": "40820894b9d3c1a3bb857f91bce5ceabb41f943a1cc65abd967485d853912fe4"
+  },
+  "seconds": 20.020472550000022,
+  "regressions": {
+    "6": {
+      "complete": true,
+      "seconds": 26.249405138000157,
+      "binary": "742be24b1dd9c591b4424973069d2f830bdb74cee58b1980e5921ebb41eec986",
+      "report_sha256": "f84de7b5068019f70724ba6c622e3024328d8d2903442d4555f39ede5be6a822",
+      "negative_checks": 13,
+      "queries": null,
+      "acceptance_complete": true
+    },
+    "6-native": {
+      "complete": true,
+      "seconds": 29.39401205000013,
+      "binary": "742be24b1dd9c591b4424973069d2f830bdb74cee58b1980e5921ebb41eec986",
+      "report_sha256": "1765b853bc2ca709e8d7123d227e4340c09de0814e9bc7b6c9b48d2c29c6ed3b",
+      "negative_checks": 27,
+      "queries": 1071,
+      "acceptance_complete": null
+    },
+    "12": {
+      "complete": true,
+      "seconds": 44.07823952300009,
+      "binary": "742be24b1dd9c591b4424973069d2f830bdb74cee58b1980e5921ebb41eec986",
+      "report_sha256": "1156cbeee65f5c893f0a9b896029fc285091adf7a454160ebf1742da6c0ba677",
+      "negative_checks": 18,
+      "queries": null,
+      "acceptance_complete": true
+    },
+    "12-native": {
+      "complete": true,
+      "seconds": 57.04161888700014,
+      "binary": "742be24b1dd9c591b4424973069d2f830bdb74cee58b1980e5921ebb41eec986",
+      "report_sha256": "cfe482ce41f38a43a28877d0ba840b514eb8ca696654f5e2183f45c70d11aa27",
+      "negative_checks": 27,
+      "queries": 1711,
+      "acceptance_complete": null
+    }
+  },
+  "checks": {
+    "rust_tests_passed": 460,
+    "ignored": 10,
+    "strict_clippy": true,
+    "patch_scope": "bounded experimental plain diploid overlap trio"
+  }
+}

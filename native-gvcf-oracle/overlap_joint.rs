@@ -2,6 +2,12 @@
 use super::distinct;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 pub fn joint(merged: &str) -> Result<String> {
+    joint_count(merged, 2)
+}
+pub fn joint_three(merged: &str) -> Result<String> {
+    joint_count(merged, 3)
+}
+fn joint_count(merged: &str, count: usize) -> Result<String> {
     let events: Vec<_> = merged
         .lines()
         .filter(|l| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
@@ -11,8 +17,8 @@ pub fn joint(merged: &str) -> Result<String> {
     }
     let a: Vec<_> = events[0].split('\t').collect();
     let b: Vec<_> = events[1].split('\t').collect();
-    if a.len() != 11
-        || b.len() != 11
+    if a.len() != 9 + count
+        || b.len() != 9 + count
         || a[3].len() != 2
         || !a[3].bytes().all(|v| b"ACGT".contains(&v))
         || a[4] != format!("{},<NON_REF>", &a[3][..1])
@@ -31,8 +37,16 @@ pub fn joint(merged: &str) -> Result<String> {
             .map(|l| format!("{l}\n"))
             .collect()
     };
-    let anchor = super::joint::native_indel_anchor_joint(&input(events[0]))?;
-    let interior = distinct::joint_star(&input(events[1]))?;
+    let anchor = if count == 3 {
+        super::joint::native_indel_anchor_three(&input(events[0]))?
+    } else {
+        super::joint::native_indel_anchor_joint(&input(events[0]))?
+    };
+    let interior = if count == 3 {
+        distinct::joint_star_three(&input(events[1]))?
+    } else {
+        distinct::joint_star(&input(events[1]))?
+    };
     if anchor.lines().filter(|l| !l.starts_with('#')).count() != 1
         || interior.lines().filter(|l| !l.starts_with('#')).count() != 1
     {
