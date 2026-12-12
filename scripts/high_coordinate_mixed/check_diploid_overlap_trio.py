@@ -5,6 +5,7 @@ import pysam
 p=argparse.ArgumentParser(description=__doc__)
 for k in ('binary','jar','output'):p.add_argument('--'+k,type=Path,required=True)
 p.add_argument('--record-blocker',action='store_true',help='record a Rust stage rejection; full_chain_exact remains false')
+p.add_argument('--reference-coverage',choices=['both','anchor-only','snp-only'],default='both',help='synthetic third BAM coverage, without editing any gVCF')
 a=p.parse_args();out=a.output.resolve();out.mkdir(exist_ok=False);binary=a.binary.resolve();jar=a.jar.resolve();start=time.monotonic()
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 # Reuse the existing independent BAM-to-Caller driver and retain its two-sample regression.
@@ -16,9 +17,10 @@ header={'HD':{'VN':'1.6','SO':'coordinate'},'SQ':[{'SN':'chr1','LN':len(genome)}
 with pysam.AlignmentFile(str(out/'C.bam'),'wb',header=header) as dst:
  for i in range(8):
   for replicate in range(2):
-   read=pysam.AlignedSegment();read.query_name=f'ref{i}_{replicate}';read.flag=0;read.reference_id=0;read.reference_start=330+i;read.mapping_quality=60;read.cigartuples=[(0,185)];read.query_sequence=genome[330+i:515+i];read.query_qualities=[40]*185;read.set_tag('RG','ref');dst.write(read)
+   begin=(451 if a.reference_coverage=='snp-only' else 330)+i;end=451 if a.reference_coverage=='anchor-only' else begin+185
+   read=pysam.AlignedSegment();read.query_name=f'ref{i}_{replicate}';read.flag=0;read.reference_id=0;read.reference_start=begin;read.mapping_quality=60;read.cigartuples=[(0,end-begin)];read.query_sequence=genome[begin:end];read.query_qualities=[40]*(end-begin);read.set_tag('RG','ref');dst.write(read)
 pysam.index(str(out/'C.bam'))
-r={'complete':False,'full_chain_exact':False,'pair_regression_exact':True,'binary_sha256':sha(binary),'jar_sha256':sha(jar),'inputs':{'C.bam':sha(out/'C.bam'),'C.bam.bai':sha(out/'C.bam.bai'),'pair_results':sha(pair/'results.json')},'commands':{},'comparisons':{},'orders':{},'source_hashes':{str(f.relative_to(out)):sha(f) for f in [ref,pair/'ref.fa.fai',pair/'ref.dict',pair/'A.bam',pair/'A.bam.bai',pair/'B.bam',pair/'B.bam.bai',out/'C.bam',out/'C.bam.bai']}}
+r={'complete':False,'full_chain_exact':False,'pair_regression_exact':True,'reference_coverage':a.reference_coverage,'binary_sha256':sha(binary),'jar_sha256':sha(jar),'inputs':{'C.bam':sha(out/'C.bam'),'C.bam.bai':sha(out/'C.bam.bai'),'pair_results':sha(pair/'results.json')},'commands':{},'comparisons':{},'orders':{},'source_hashes':{str(f.relative_to(out)):sha(f) for f in [ref,pair/'ref.fa.fai',pair/'ref.dict',pair/'A.bam',pair/'A.bam.bai',pair/'B.bam',pair/'B.bam.bai',out/'C.bam',out/'C.bam.bai']}}
 def save():r['seconds']=time.monotonic()-start;(out/'results.json').write_text(json.dumps(r,indent=2)+'\n')
 def run(label,cmd):
  q=subprocess.run(cmd,capture_output=True,text=True,env=os.environ|({'PATH':''} if cmd[0]==str(binary) else {}));(out/(label+'.log')).write_text(q.stdout+q.stderr);r['commands'][label]={'argv':cmd,'exit':q.returncode,'stderr':q.stderr if q.returncode else None};save();return q
@@ -29,6 +31,10 @@ def compare(label,rust,broad):
  first=next(({'line':i+1,'Rust':u,'Broad':v}for i,(u,v)in enumerate(zip(x,y))if u!=v),None)
  if first is None and len(x)!=len(y):first={'count_difference':[len(x),len(y)]}
  r['comparisons'][label]={'counts':[len(x),len(y)],'exact':x==y and head(rust)==head(broad),'first_difference':first,'sample_header_equal':head(rust)==head(broad)};save();return r['comparisons'][label]['exact']
+with pysam.AlignmentFile(str(out/'C.bam')) as reads:
+ covered=[sum(read.reference_start<=pos<read.reference_end for read in reads.fetch('chr1',pos,pos+1)) for pos in (450,451)]
+assert covered=={'both':[16,16],'anchor-only':[16,0],'snp-only':[0,2]}[a.reference_coverage]
+r['raw_reference_depth_at_events']=covered;save()
 java=['java','-Xmx512m','-jar',str(jar)]
 for engine,prefix in [('Broad',java),('Rust',[str(binary)])]:
  target=out/(engine+'.C.g.vcf');cmd=prefix+['HaplotypeCaller','-R',str(ref),'-I',str(out/'C.bam'),'-L','chr1:300-610','-ERC','GVCF','-O',str(target),'--create-output-variant-index','false']
@@ -113,6 +119,24 @@ if all(r['comparisons'].get(o+'-Genotype',{}).get('exact',False) for o in ['ABC'
   assert target.read_text()=='preserve' if kind=='existing-output' else not target.exists()
   if kind=='sidecar':assert Path(str(target)+'.csi').read_text()=='preserve'
   r['genotype_negative'][kind]=q.stderr.strip();save()
+
+# Preserve observed per-stage evidence; raw BAM coverage is not gVCF block confidence.
+r['third_sample_evidence']={}
+for engine in ['Broad','Rust']:
+ for order in ['ABC','CBA']:
+  for stage,path in [('Caller',out/(engine+'.C.g.vcf')),('Combine',out/(order+'.'+engine+'.merged.g.vcf')),('Genotype',out/(order+'.'+engine+'.final.vcf'))]:
+   if not path.exists():continue
+   lines=path.read_text().splitlines();names=next(l for l in lines if l.startswith('#CHROM')).split('\t')[9:];sample=9+names.index('C');found=[]
+   for line in lines:
+    if line.startswith('#'):continue
+    f=line.split('\t');info=dict(x.split('=',1) for x in f[7].split(';') if '=' in x);pos=int(f[1]);end=int(info.get('END',pos+len(f[3])-1))
+    if pos<=452 and end>=451:
+     fields=dict(zip(f[8].split(':'),f[sample].split(':')));found.append({'POS':pos,'END':end,'REF':f[3],'ALT':f[4],'QUAL':f[5],'INFO':info,'sample':fields})
+     if stage=='Genotype':
+      called=sum(len(gt.split('/')) for v in f[9:] if '.' not in (gt:=v.split(':')[0]))
+      assert int(info['AN'])==called
+   r['third_sample_evidence'][engine+'-'+order+'-'+stage]=found
+save()
 
 assert all(sha(out/name)==digest for name,digest in r['source_hashes'].items())
 r['full_chain_exact']=all(r['comparisons'].get(o+'-Genotype',{}).get('exact',False)for o in ['ABC','CBA']);r['complete']=True;r['record_blocker']=a.record_blocker;save();assert r['full_chain_exact'] or a.record_blocker, 'Rust trio not accepted; rerun with --record-blocker only to retain diagnostic evidence';print(json.dumps({'comparisons':r['comparisons'],'orders':r['orders'],'full_chain_exact':r['full_chain_exact']}))

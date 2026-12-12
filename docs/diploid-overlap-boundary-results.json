@@ -1,0 +1,816 @@
+{
+  "runtime_changed": false,
+  "full_new_chain_exact": false,
+  "cases": {
+    "anchor-only": {
+      "complete": true,
+      "full_chain_exact": false,
+      "reference_coverage": "anchor-only",
+      "raw_reference_depth_at_events": [
+        16,
+        0
+      ],
+      "comparisons": {
+        "C-Caller": {
+          "counts": [
+            10,
+            10
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        }
+      },
+      "orders": {
+        "ABC": {
+          "Broad": {
+            "merge_rows": 50,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t457.92\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.54;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t./."
+            ]
+          },
+          "first_blocker": "ERROR: overlap trio requires a reference track covered at both events"
+        },
+        "CBA": {
+          "Broad": {
+            "merge_rows": 50,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t457.92\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.54;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t./."
+            ]
+          },
+          "first_blocker": "ERROR: overlap trio requires a reference track covered at both events"
+        }
+      },
+      "third_sample_evidence": {
+        "Broad-ABC-Caller": [
+          {
+            "POS": 442,
+            "END": 610,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "610"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          }
+        ],
+        "Broad-ABC-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0,0,0,0,0"
+            }
+          }
+        ],
+        "Broad-ABC-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "457.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.250,0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "1.7609",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.250,0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.54",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          }
+        ],
+        "Broad-CBA-Caller": [
+          {
+            "POS": 442,
+            "END": 610,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "610"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          }
+        ],
+        "Broad-CBA-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0,0,0,0,0"
+            }
+          }
+        ],
+        "Broad-CBA-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "457.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.250,0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "1.7609",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.250,0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.54",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          }
+        ],
+        "Rust-ABC-Caller": [
+          {
+            "POS": 442,
+            "END": 610,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "610"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          }
+        ],
+        "Rust-CBA-Caller": [
+          {
+            "POS": 442,
+            "END": 610,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "610"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          }
+        ]
+      },
+      "source_hashes": {
+        "pair/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "pair/ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+        "pair/ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+        "pair/A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+        "pair/A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+        "pair/B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808",
+        "pair/B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+        "C.bam": "aa43137358b55fac758df58a9590b1c7108083661c7c6e33f8c131f63f3ecf49",
+        "C.bam.bai": "8e8c7b28f9bd6cd8b1b61ec605f17078b85ef316dc73932496f3c9308835cf07"
+      },
+      "binary_sha256": "2973d87b276e328ed9fba65e2fcd1879cd955c59e38b466d038f11e79245510c",
+      "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+      "seconds": 20.062207254999976
+    },
+    "snp-only": {
+      "complete": true,
+      "full_chain_exact": false,
+      "reference_coverage": "snp-only",
+      "raw_reference_depth_at_events": [
+        0,
+        2
+      ],
+      "comparisons": {
+        "C-Caller": {
+          "counts": [
+            9,
+            9
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        }
+      },
+      "orders": {
+        "ABC": {
+          "Broad": {
+            "merge_rows": 47,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t456.92\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=50;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.52;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:2,0,0:2:6:0,6,90,6,90,90"
+            ]
+          },
+          "first_blocker": "ERROR: overlap trio requires a reference track covered at both events"
+        },
+        "CBA": {
+          "Broad": {
+            "merge_rows": 47,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t456.92\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=50;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.52;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:2,0,0:2:6:0,6,90,6,90,90"
+            ]
+          },
+          "first_blocker": "ERROR: overlap trio requires a reference track covered at both events"
+        }
+      },
+      "third_sample_evidence": {
+        "Broad-ABC-Caller": [
+          {
+            "POS": 300,
+            "END": 451,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "451"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "452"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90"
+            }
+          }
+        ],
+        "Broad-ABC-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90,6,90,90,6,90,90,90"
+            }
+          }
+        ],
+        "Broad-ABC-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.52",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "2,0,0",
+              "DP": "2",
+              "GQ": "6",
+              "PL": "0,6,90,6,90,90"
+            }
+          }
+        ],
+        "Broad-CBA-Caller": [
+          {
+            "POS": 300,
+            "END": 451,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "451"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "452"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90"
+            }
+          }
+        ],
+        "Broad-CBA-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90,6,90,90,6,90,90,90"
+            }
+          }
+        ],
+        "Broad-CBA-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.52",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "2,0,0",
+              "DP": "2",
+              "GQ": "6",
+              "PL": "0,6,90,6,90,90"
+            }
+          }
+        ],
+        "Rust-ABC-Caller": [
+          {
+            "POS": 300,
+            "END": 451,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "451"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "452"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90"
+            }
+          }
+        ],
+        "Rust-CBA-Caller": [
+          {
+            "POS": 300,
+            "END": 451,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "451"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "452"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90"
+            }
+          }
+        ]
+      },
+      "source_hashes": {
+        "pair/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "pair/ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+        "pair/ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+        "pair/A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+        "pair/A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+        "pair/B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808",
+        "pair/B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+        "C.bam": "f12e91f3cf5757e388938acbb566a226eeed5159558090b4d15aeda7a2a1e201",
+        "C.bam.bai": "5795a7725f6ace9e0c38d18d685f5ea821cd6a2b75ee5545cb52fecba319e7fa"
+      },
+      "binary_sha256": "2973d87b276e328ed9fba65e2fcd1879cd955c59e38b466d038f11e79245510c",
+      "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+      "seconds": 18.494234600000254
+    }
+  },
+  "covered_regression": {
+    "full_chain_exact": true,
+    "comparisons": {
+      "C-Caller": {
+        "counts": [
+          16,
+          16
+        ],
+        "exact": true,
+        "first_difference": null,
+        "sample_header_equal": true
+      },
+      "ABC-Combine": {
+        "counts": [
+          56,
+          56
+        ],
+        "exact": true,
+        "first_difference": null,
+        "sample_header_equal": true
+      },
+      "ABC-Genotype": {
+        "counts": [
+          2,
+          2
+        ],
+        "exact": true,
+        "first_difference": null,
+        "sample_header_equal": true
+      },
+      "CBA-Combine": {
+        "counts": [
+          56,
+          56
+        ],
+        "exact": true,
+        "first_difference": null,
+        "sample_header_equal": true
+      },
+      "CBA-Genotype": {
+        "counts": [
+          2,
+          2
+        ],
+        "exact": true,
+        "first_difference": null,
+        "sample_header_equal": true
+      }
+    },
+    "report_sha256": "dd1cd40db1d40f5d66f55b313b9bfc5fd4952b0726a55020b70af993c0037e45",
+    "combine_negatives": 10,
+    "genotype_negatives": 15
+  },
+  "checks": {
+    "rust_passed": 460,
+    "ignored": 10,
+    "strict_clippy": true
+  }
+}
