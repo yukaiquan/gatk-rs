@@ -1,0 +1,115 @@
+{
+  "complete": true,
+  "full_chain_exact": false,
+  "record_blocker": true,
+  "pair_regression_exact": true,
+  "binary_sha256": "2a26d9695811ac0daa8ef3c81a142c120b39253ef0d83681cf3713139c6471cb",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "source_hashes": {
+    "pair/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "pair/ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+    "pair/ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+    "pair/A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+    "pair/A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+    "pair/B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808",
+    "pair/B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+    "C.bam": "e34b0570030562691c3c75865fde38cacf11c26ffe5997870380148142c02ae3",
+    "C.bam.bai": "40820894b9d3c1a3bb857f91bce5ceabb41f943a1cc65abd967485d853912fe4"
+  },
+  "comparisons": {
+    "C-Caller": {
+      "counts": [
+        16,
+        16
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    }
+  },
+  "orders": {
+    "ABC": {
+      "Broad": {
+        "merge_rows": 56,
+        "final_rows": [
+          "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+          "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+        ]
+      },
+      "first_blocker": "ERROR: selected isolated-variant profile requires exactly two original plain gVCFs and plain merged output; no other profile or index option"
+    },
+    "CBA": {
+      "Broad": {
+        "merge_rows": 56,
+        "final_rows": [
+          "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+          "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+        ]
+      },
+      "first_blocker": "ERROR: selected isolated-variant profile requires exactly two original plain gVCFs and plain merged output; no other profile or index option"
+    }
+  },
+  "seconds": 18.93447567200002,
+  "pair_comparisons": {
+    "A-Caller": {
+      "counts": [
+        22,
+        22
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "B-Caller": {
+      "counts": [
+        21,
+        21
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "AB-Combine": {
+      "counts": [
+        41,
+        41
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "AB-Genotype": {
+      "counts": [
+        2,
+        2
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "BA-Combine": {
+      "counts": [
+        41,
+        41
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "BA-Genotype": {
+      "counts": [
+        2,
+        2
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    }
+  },
+  "negative_pair_count": 36,
+  "checks": {
+    "cargo_test_passed": 459,
+    "cargo_test_ignored": 10,
+    "strict_all_targets_clippy": "passed"
+  }
+}
