@@ -385,6 +385,10 @@ pub fn merge_overlap(reference: &str, a: &str, b: &str) -> Result<String> {
 pub fn merge_rust_deletion_overlap(reference: &str, a: &str, b: &str) -> Result<String> {
     merge_inputs_profile(reference, &[a, b], false, false, Shape::DeletionSnp, true)
 }
+/// Exactly one covered reference track in addition to the checked overlap pair.
+pub fn merge_rust_deletion_overlap_three(reference: &str, sources: [&str; 3]) -> Result<String> {
+    merge_inputs_profile(reference, &sources, false, false, Shape::DeletionSnp, true)
+}
 fn merge_mode(
     reference: &str,
     a: &str,
@@ -799,6 +803,7 @@ fn merge_access(
     let paired = matches!(shape, Shape::PairedSnp | Shape::OverlappingSnp);
     let cohort = (3..=5).contains(&sources.len());
     if !(sources.len() == 2
+        || (sources.len() == 3 && rust && shape == Shape::DeletionSnp)
         || (cohort && shape == Shape::Snp)
         || ((3..=12).contains(&sources.len()) && rust && remote)
         || (matches!(sources.len(), 3 | 5) && rust && shape == Shape::OverlappingSnp))
@@ -1019,16 +1024,25 @@ fn merge_access(
         }
     }
     if overlap {
-        if tracks
-            .iter()
-            .any(|t| t.iter().filter(|r| matches!(r, Record::Snp(_))).count() != 1)
-        {
+        if tracks.iter().any(|t| {
+            let count = t.iter().filter(|r| matches!(r, Record::Snp(_))).count();
+            count != 1 && !(rust && sources.len() == 3 && count == 0)
+        }) {
             return Err("one event per sample required for overlap".into());
         }
         let dels: Vec<_> = snps.iter().filter(|s| s.reference.len() == 2).collect();
         let subs: Vec<_> = snps.iter().filter(|s| s.reference.len() == 1).collect();
         if dels.len() != 1 || subs.len() != 1 || subs[0].pos != dels[0].pos + 1 {
             return Err("one deletion covering the other sample SNP required".into());
+        }
+        if rust && sources.len() == 3 {
+            let refs: Vec<_> = tracks
+                .iter()
+                .filter(|t| t.iter().all(|r| matches!(r, Record::Ref(_))))
+                .collect();
+            if refs.len()!=1 || [dels[0].pos,subs[0].pos].iter().any(|p| !refs[0].iter().any(|r| matches!(r,Record::Ref(b) if b.start<=*p && *p<=b.end && b.min_dp>0 && b.gq>0))) {
+                return Err("overlap trio requires a reference track covered at both events".into());
+            }
         }
     }
     let mut sites = BTreeMap::new();
@@ -1059,6 +1073,7 @@ fn merge_access(
         return Err("exactly one isolated deletion required".into());
     }
     if cohort
+        && !overlap
         && !remote
         && !many
         && (positions.len() != 1

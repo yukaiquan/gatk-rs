@@ -1,6 +1,14 @@
-# Three-sample overlap differential: retained guard, not acceptance
+# Three-sample overlap: checked Combine, Genotype still guarded
 
-This is a test-only increment over the accepted two-sample deletion/interior-SNP plain chain. No Caller, Combine, Genotype, numerical kernel, default or admission guard changed. The three-sample chain is **not supported by this checkpoint**.
+The current increment admits only the checked plain three-sample Combine shape: one diploid nonrepeat 1bp deletion producer, a separate SNP at its deleted base, and a reference-only sample covered at both positions. Installed ABC and CBA each match all 56 Broad records and the sample header. Genotype remains rejected; **the three-step trio chain is not complete**. Caller, numerical kernels, default modes and compression scope are unchanged.
+
+The original diagnostic below is retained as history. Current evidence is `diploid-overlap-trio-combine-results.json`. The latest cold run regenerates the artificial BAMs and both engines' own Callers, retains the pair's 22/21 Caller, 41 Combine and 2 final rows and 36 rejection checks, and adds ten trio Combine rejections (duplicate sample/source, flat reference, PL, MIN_DP, late record, incomplete interval, missing input, existing output and sidecar). All pass without new output; preserved targets remain unchanged. Locked offline tests: 459 passed, 10 ignored. Strict all-target Clippy passes.
+
+The independent output validator checks the third sample's reference role, positive depth/GQ, MIN_DP and Number=G projection into REF/SNP/star/NON_REF, in addition to the existing complete reference, header, coverage, deletion-anchor and interior-event checks. The SNP-only cohort validator is not used for this distinct event shape. No fixture name, coordinate or expected scientific value dispatch is introduced.
+
+Current first downstream error (both orders): `selected isolated-variant profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile`. The next numerical work remains sample-list-aware indel-anchor and star inference; an ordinary three-sample SNP AF call is not a substitute.
+
+For the current checkpoint use `--binary ../install-overlap-trio/bin/gatkrs` with the reproduction command below. `--record-blocker` is still required because final trio inference has not passed.
 
 ## New independent evidence
 

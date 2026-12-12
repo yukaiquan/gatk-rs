@@ -52,5 +52,35 @@ for order in ['ABC','CBA']:
    assert engine=='Rust' and not final.exists();r['orders'][order]['first_blocker']=q.stderr.strip();continue
   if engine=='Rust':assert compare(order+'-Genotype',final,out/(order+'.Broad.final.vcf'))
   r['orders'][order][engine]={'merge_rows':len(rows(target)),'final_rows':rows(final)};save()
+# Exercise the admitted third track through the installed Combine entry point.
+if all(r['comparisons'].get(o+'-Combine',{}).get('exact',False) for o in ['ABC','CBA']):
+ r['combine_negative']={}
+ for kind in ['duplicate-sample','source','flat-reference','reference-PL','reference-MIN_DP','late-record','coverage-end','missing-input','existing-output','sidecar']:
+  cmd=r['commands']['ABC-Rust-Combine']['argv'].copy();target=out/('negative-trio-'+kind+'.g.vcf');cmd[cmd.index('-O')+1]=str(target)
+  if kind=='existing-output':target.write_text('preserve')
+  elif kind=='sidecar':Path(str(target)+'.csi').write_text('preserve')
+  elif kind=='missing-input':i=cmd.index(str(out/'Rust.C.g.vcf'));del cmd[i-1:i+1]
+  else:
+   lines=(out/'Rust.C.g.vcf').read_text().splitlines()
+   if kind=='duplicate-sample':lines=[l.replace('FORMAT\tC','FORMAT\tA') if l.startswith('#CHROM') else l for l in lines]
+   elif kind=='source':lines=[l.replace('gatk-rust-reference-only-development','unknown') for l in lines]
+   elif kind=='late-record':lines[-1]=lines[-1].rsplit(':',1)[0]
+   else:
+    for i,line in enumerate(lines):
+     if line.startswith('#'):continue
+     f=line.split('\t');v=f[9].split(':')
+     if kind=='flat-reference':v=['0/0','0','0','0','0,0,0']
+     elif kind=='reference-PL':v[-1]='0,1,2'
+     elif kind=='reference-MIN_DP':v[-2]=str(int(v[-2])+1)
+     elif kind=='coverage-end':
+      if i!=len(lines)-1:continue
+      f[7]='END='+str(int(f[7].split('=')[1])-1)
+     f[9]=':'.join(v);lines[i]='\t'.join(f)
+   bad=out/('negative-'+kind+'.g.vcf');bad.write_text('\n'.join(lines)+'\n');cmd[cmd.index(str(out/'Rust.C.g.vcf'))]=str(bad)
+  q=run('negative-trio-'+kind,cmd);assert q.returncode!=0,kind
+  assert target.read_text()=='preserve' if kind=='existing-output' else not target.exists()
+  if kind=='sidecar':assert Path(str(target)+'.csi').read_text()=='preserve'
+  r['combine_negative'][kind]=q.stderr.strip();save()
+
 assert all(sha(out/name)==digest for name,digest in r['source_hashes'].items())
 r['full_chain_exact']=all(r['comparisons'].get(o+'-Genotype',{}).get('exact',False)for o in ['ABC','CBA']);r['complete']=True;r['record_blocker']=a.record_blocker;save();assert r['full_chain_exact'] or a.record_blocker, 'Rust trio not accepted; rerun with --record-blocker only to retain diagnostic evidence';print(json.dumps({'comparisons':r['comparisons'],'orders':r['orders'],'full_chain_exact':r['full_chain_exact']}))

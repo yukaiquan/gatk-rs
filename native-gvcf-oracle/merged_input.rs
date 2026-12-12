@@ -1000,6 +1000,13 @@ fn distinct_sample(value: &str) -> Result<(u32, usize)> {
 /// The normalized view is only for the existing block/deletion validator, never inference.
 #[allow(dead_code)]
 pub fn validate_rust_deletion_overlap(reference: &str, text: &str) -> Result<Validated> {
+    validate_rust_overlap_count(reference, text, 2)
+}
+#[allow(dead_code)]
+pub fn validate_rust_deletion_overlap_three(reference: &str, text: &str) -> Result<Validated> {
+    validate_rust_overlap_count(reference, text, 3)
+}
+fn validate_rust_overlap_count(reference: &str, text: &str, count: usize) -> Result<Validated> {
     if text.len() > 1 << 20 {
         return Err("overlap input budget".into());
     }
@@ -1016,8 +1023,8 @@ pub fn validate_rust_deletion_overlap(reference: &str, text: &str) -> Result<Val
     let (bi, bl) = events[1];
     let a: Vec<_> = al.split('\t').collect();
     let b: Vec<_> = bl.split('\t').collect();
-    if a.len() != 11
-        || b.len() != 11
+    if a.len() != 9 + count
+        || b.len() != 9 + count
         || bi != ai + 1
         || a[3].len() != 2
         || !a[3].bytes().all(|c| b"ACGT".contains(&c))
@@ -1027,7 +1034,12 @@ pub fn validate_rust_deletion_overlap(reference: &str, text: &str) -> Result<Val
         || b[6] != "."
         || b[3] != &a[3][1..]
         || number(a[1])?.checked_add(1) != Some(number(b[1])?)
-        || b[8] != "GT:AD:DP:GQ:PL:SB"
+        || b[8]
+            != if count == 3 {
+                "GT:AD:DP:GQ:MIN_DP:PL:SB"
+            } else {
+                "GT:AD:DP:GQ:PL:SB"
+            }
     {
         return Err("overlap anchor/interior geometry".into());
     }
@@ -1052,8 +1064,39 @@ pub fn validate_rust_deletion_overlap(reference: &str, text: &str) -> Result<Val
     let di = del[0].0;
     let mut depth = 0u32;
     let mut snp_depth = 0;
+    let mut reference_samples = 0;
     for (i, value) in b[9..].iter().enumerate() {
-        let v: Vec<_> = value.split(':').collect();
+        let mut v: Vec<_> = value.split(':').collect();
+        if count == 3 && v.len() == 6 && v[0] == "./." && v[1] == "." {
+            if i == di || av[i].len() != 6 || av[i][1] != "." || v[2] != v[4] {
+                return Err("overlap reference role/MIN_DP".into());
+            }
+            let dp = number(v[2])?;
+            let gq = number(v[3])?;
+            let pl = vector::<10>(v[5])?;
+            let original = [pl[0], pl[1], pl[2]];
+            let expected = gatk_rust::number_g::project(Some(&original), 2, &[0, 1, 1, 1])?
+                .ok_or("reference PL")?;
+            if dp == 0
+                || dp > 128
+                || gq == 0
+                || gq != pl[1].min(pl[2]).min(99)
+                || pl[0] != 0
+                || pl.as_slice() != expected
+            {
+                return Err("covered overlap reference projection".into());
+            }
+            // The anchor is independently checked by the whole-record validator below.
+            reference_samples += 1;
+            depth += dp;
+            continue;
+        }
+        if count == 3 {
+            if v.len() != 7 || v[4] != "." {
+                return Err("overlap variant MIN_DP".into());
+            }
+            v.remove(4);
+        }
         if v.len() != 6 || v[0] != "./." {
             return Err("interior sample FORMAT".into());
         }
@@ -1118,6 +1161,9 @@ pub fn validate_rust_deletion_overlap(reference: &str, text: &str) -> Result<Val
             snp_depth = dp;
         }
     }
+    if reference_samples != count - 2 {
+        return Err("overlap reference sample count".into());
+    }
     let info = fields(b[7])?;
     let keys = [
         "BaseQRankSum",
@@ -1162,7 +1208,7 @@ pub fn validate_rust_deletion_overlap(reference: &str, text: &str) -> Result<Val
         reference,
         &view,
         Producer::RustDeletionOverlap,
-        2,
+        count,
         Shape::Deletion,
     )
 }
