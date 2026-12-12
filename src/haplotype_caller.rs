@@ -4,7 +4,7 @@ use gatk_rust::bounded_caller::{
     Clipping, Config, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess,
 };
 use std::{collections::BTreeMap, fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general HaplotypeCaller.\nUsage: gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf --create-output-variant-index false\nOpt-in: bounded unpaired single-sample isolated heterozygous SNP, or exactly two heterozygous biallelic SNPs in one joint assembly window with every retained read spanning both events, or two nonoverlapping active/padded windows with disjoint complete SNP evidence and per-read uniform Q39/Q40. Separated output uses its own development source. An unpaired single SNP with one disjoint exact-reference read cluster outside its active padding is also admitted under a distinct checked source, uniform Q39/Q40 and MAPQ60; see docs/CALLER-REMOTE-REFERENCE.md. Its downstream contract is limited to the separately validated three-sample remote-reference profile; see docs/GENOTYPE-REMOTE-REFERENCE.md. For separated-SNP, checked remote-reference SNP or explicit reference-only output only, replace --create-output-variant-index false with --rust-output-bundle CSI and use -O NEWDIR to atomically publish sample.g.vcf.gz and sample.g.vcf.gz.csi. Other Caller shapes remain plain-only. See docs/CALLER-SEPARATED-BUNDLE.md and docs/COHORT-NATIVE-CALLER-CHAIN.md for tested three-stage chains. See docs/SEPARATED-SNP-INSTALLED.md. Optional --rust-reference-only true selects the separate MAPQ60 forward/reverse exact-reference single-M block profile. The same experimental switch also admits a separately validated proper-FR, complete nonoverlapping single-M diploid single-SNP paired profile, with distinct source and plain output only; see docs/PAIRED-CALLER-INSTALLED.md. The same switch admits a separately validated homogeneous overlapping FR single-M diploid single-SNP profile (BQ20..40, complete mates, all evidence spanning the SNP), plain only with a distinct source; see docs/OVERLAP-CALLER-INSTALLED.md. No reference-only fallback, orphan/arbitrary or mixed-overlap paired reads, arbitrary multiple sites, indels, ordinary VCF or other ploidies. See docs/SHARED-SNP-INSTALLED.md for tested shapes and limits.";
+const HELP: &str = "Explicit --rust-single-deletion true under --rust-experimental true selects the existing bounded diploid heterozygous, nonrepeat anchored 1bp deletion kernel; plain gVCF only, no reference-only or bundle combination. All evidence must span the event, be unpaired full M or internal 1D, and pass the kernel checks. No downstream overlap admission is implied. See docs/DIPLOID-OVERLAP-CALLER.md.\nEXPERIMENTAL, not general HaplotypeCaller.\nUsage: gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf --create-output-variant-index false\nOpt-in: bounded unpaired single-sample isolated heterozygous SNP, or exactly two heterozygous biallelic SNPs in one joint assembly window with every retained read spanning both events, or two nonoverlapping active/padded windows with disjoint complete SNP evidence and per-read uniform Q39/Q40. Separated output uses its own development source. An unpaired single SNP with one disjoint exact-reference read cluster outside its active padding is also admitted under a distinct checked source, uniform Q39/Q40 and MAPQ60; see docs/CALLER-REMOTE-REFERENCE.md. Its downstream contract is limited to the separately validated three-sample remote-reference profile; see docs/GENOTYPE-REMOTE-REFERENCE.md. For separated-SNP, checked remote-reference SNP or explicit reference-only output only, replace --create-output-variant-index false with --rust-output-bundle CSI and use -O NEWDIR to atomically publish sample.g.vcf.gz and sample.g.vcf.gz.csi. Other Caller shapes remain plain-only. See docs/CALLER-SEPARATED-BUNDLE.md and docs/COHORT-NATIVE-CALLER-CHAIN.md for tested three-stage chains. See docs/SEPARATED-SNP-INSTALLED.md. Optional --rust-reference-only true selects the separate MAPQ60 forward/reverse exact-reference single-M block profile. The same experimental switch also admits a separately validated proper-FR, complete nonoverlapping single-M diploid single-SNP paired profile, with distinct source and plain output only; see docs/PAIRED-CALLER-INSTALLED.md. The same switch admits a separately validated homogeneous overlapping FR single-M diploid single-SNP profile (BQ20..40, complete mates, all evidence spanning the SNP), plain only with a distinct source; see docs/OVERLAP-CALLER-INSTALLED.md. No reference-only fallback, orphan/arbitrary or mixed-overlap paired reads, arbitrary multiple sites, indels without the separate single-deletion opt-in, ordinary VCF or other ploidies. See docs/SHARED-SNP-INSTALLED.md for tested shapes and limits.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         println!("{HELP}");
@@ -23,6 +23,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 | "-O"
                 | "--create-output-variant-index"
                 | "--rust-reference-only"
+                | "--rust-single-deletion"
                 | "--rust-output-bundle"
         ) {
             return Err(Failure::cli(format!(
@@ -42,6 +43,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         || options
             .get("--rust-reference-only")
             .is_some_and(|v| *v != "true")
+        || options
+            .get("--rust-single-deletion")
+            .is_some_and(|v| *v != "true")
+        || (options.contains_key("--rust-single-deletion")
+            && (options.contains_key("--rust-reference-only")
+                || options.contains_key("--rust-output-bundle")))
         || options.get("--rust-experimental") != Some(&"true")
         || options.get("-ERC") != Some(&"GVCF")
         || match options.get("--rust-output-bundle") {
@@ -111,7 +118,11 @@ fn execute(o: &BTreeMap<&str, &str>) -> Result<(), Box<dyn std::error::Error>> {
         clipping: Clipping::DisjointIndel,
         inactive: InactivePolicy::CoveredReference,
     };
-    let output = gatk_rust::isolated_snp_annotations::experimental_call(&config)?;
+    let output = if o.get("--rust-single-deletion") == Some(&"true") {
+        gatk_rust::deletion_annotations_dev::call(&config)?
+    } else {
+        gatk_rust::isolated_snp_annotations::experimental_call(&config)?
+    };
     publish(dest, &output, bundle)?;
     Ok(())
 }

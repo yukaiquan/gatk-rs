@@ -1,0 +1,75 @@
+{
+  "scope": "isolated installed diploid deletion Caller, downstream still rejected",
+  "complete_callers": true,
+  "inputs": {
+    "ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+    "ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+    "B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+    "A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+    "A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+    "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808"
+  },
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "binary_sha256": "cc2815841bfa51ff4978d44cd910c115f987a98ff9dcfa11fda14f4c110c2c19",
+  "comparisons": {
+    "A-Caller": {
+      "counts": [
+        22,
+        22
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "B-Caller": {
+      "counts": [
+        21,
+        21
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    }
+  },
+  "downstream": {
+    "AB": {
+      "Broad_merged_records": 41,
+      "Broad_final_records": 2,
+      "Rust_Combine_exit": 2,
+      "first_blocker": "ERROR: experimental contributor count or heterozygous genotype contract",
+      "Rust_Genotype_executed": false
+    },
+    "BA": {
+      "Broad_merged_records": 41,
+      "Broad_final_records": 2,
+      "Rust_Combine_exit": 2,
+      "first_blocker": "ERROR: experimental contributor count or heterozygous genotype contract",
+      "Rust_Genotype_executed": false
+    }
+  },
+  "negative_exit_codes": {
+    "negative-default": 1,
+    "negative-old-snp-only": 2,
+    "negative-reference-only-conflict": 1,
+    "negative-bundle-conflict": 1,
+    "negative-broken-BAM": 2,
+    "negative-two-base-deletion": 2,
+    "negative-insertion": 2,
+    "negative-wrong-reference": 2,
+    "negative-existing-output": 2,
+    "negative-sidecar": 2
+  },
+  "regression": {
+    "old_native_complete": true,
+    "negative_count": 15,
+    "query_entries": 6,
+    "race_exit_codes": [
+      0,
+      2
+    ],
+    "cargo_test_passed": 459,
+    "cargo_test_ignored": 10,
+    "strict_all_targets_clippy": "passed"
+  }
+}
