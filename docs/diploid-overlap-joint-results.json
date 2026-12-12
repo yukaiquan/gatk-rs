@@ -1,0 +1,144 @@
+{
+  "scope": "two artificial diploid samples, nonrepeat 1bp deletion covering independent SNP, plain only",
+  "inputs": {
+    "ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+    "ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+    "B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+    "A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+    "A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+    "ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+    "B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808"
+  },
+  "binary_sha256": "2a26d9695811ac0daa8ef3c81a142c120b39253ef0d83681cf3713139c6471cb",
+  "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+  "full_plain_chain_exact": true,
+  "comparisons": {
+    "A-Caller": {
+      "counts": [
+        22,
+        22
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "B-Caller": {
+      "counts": [
+        21,
+        21
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "AB-Combine": {
+      "counts": [
+        41,
+        41
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "AB-Genotype": {
+      "counts": [
+        2,
+        2
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "BA-Combine": {
+      "counts": [
+        41,
+        41
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    },
+    "BA-Genotype": {
+      "counts": [
+        2,
+        2
+      ],
+      "exact": true,
+      "first_difference": null,
+      "sample_header_equal": true
+    }
+  },
+  "negative_exit_codes": {
+    "negative-default": 1,
+    "negative-old-snp-only": 2,
+    "negative-reference-only-conflict": 1,
+    "negative-bundle-conflict": 1,
+    "negative-broken-BAM": 2,
+    "negative-two-base-deletion": 2,
+    "negative-insertion": 2,
+    "negative-wrong-reference": 2,
+    "negative-existing-output": 2,
+    "negative-sidecar": 2,
+    "Combine-negative-source": 2,
+    "Combine-negative-duplicate-source": 2,
+    "Combine-negative-bad-PL": 2,
+    "Combine-negative-bad-AD": 2,
+    "Combine-negative-late-record": 2,
+    "Combine-negative-wrong-reference": 2,
+    "Combine-negative-existing-output": 2,
+    "Combine-negative-sidecar": 2,
+    "Combine-negative-old-mode": 2,
+    "Combine-negative-duplicate-sample": 2,
+    "Combine-negative-event-kind": 2,
+    "Genotype-negative-source": 2,
+    "Genotype-negative-duplicate-source": 2,
+    "Genotype-negative-bad-PL": 2,
+    "Genotype-negative-bad-AD": 2,
+    "Genotype-negative-late-record": 2,
+    "Genotype-negative-wrong-reference": 2,
+    "Genotype-negative-existing-output": 2,
+    "Genotype-negative-sidecar": 2,
+    "Genotype-negative-old-mode": 2,
+    "Genotype-negative-star-PL": 2,
+    "Genotype-negative-star-AD": 2,
+    "Genotype-negative-missing-star": 2,
+    "Genotype-negative-wrong-span": 2,
+    "Genotype-negative-wrong-contig": 2,
+    "Genotype-negative-missing-value": 2
+  },
+  "downstream_final_rows": {
+    "AB": [
+      "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074",
+      "chr1\t452\t.\tC\tA,*\t457.26\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.53;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002"
+    ],
+    "BA": [
+      "chr1\t451\t.\tTC\tT\t405.88\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.91;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074",
+      "chr1\t452\t.\tC\tA,*\t457.26\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.53;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002"
+    ]
+  },
+  "regression": {
+    "6": {
+      "cold_plain_complete": true,
+      "native_chain_complete": true,
+      "plain_seconds": 28.854344611999977,
+      "native_seconds": 34.232966175,
+      "plain_negative_count": 13,
+      "native_negative_count": 27,
+      "native_index_queries": 1071
+    },
+    "12": {
+      "cold_plain_complete": true,
+      "native_chain_complete": true,
+      "plain_seconds": 48.64694134299998,
+      "native_seconds": 54.22542942999985,
+      "plain_negative_count": 18,
+      "native_negative_count": 27,
+      "native_index_queries": 1711
+    }
+  },
+  "checks": {
+    "cargo_test_passed": 459,
+    "cargo_test_ignored": 10,
+    "strict_all_targets_clippy": "passed"
+  }
+}

@@ -1,5 +1,5 @@
 //! Only canonical strict merge_overlap output; both events must survive independently.
-use crate::distinct;
+use super::distinct;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 pub fn joint(merged: &str) -> Result<String> {
     let events: Vec<_> = merged
@@ -31,7 +31,7 @@ pub fn joint(merged: &str) -> Result<String> {
             .map(|l| format!("{l}\n"))
             .collect()
     };
-    let anchor = crate::joint::native_indel_anchor_joint(&input(events[0]))?;
+    let anchor = super::joint::native_indel_anchor_joint(&input(events[0]))?;
     let interior = distinct::joint_star(&input(events[1]))?;
     if anchor.lines().filter(|l| !l.starts_with('#')).count() != 1
         || interior.lines().filter(|l| !l.starts_with('#')).count() != 1

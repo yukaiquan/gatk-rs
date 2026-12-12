@@ -10,6 +10,17 @@ pub fn is_snp(h: &Header<'_>) -> bool {
         || is_overlapping(h)
         || is_remote_reference(h)
 }
+pub fn is_deletion(h: &Header<'_>) -> bool {
+    h.raw
+        .contains(&"##source=gatk-rust-single-deletion-development")
+}
+pub fn validate_deletion_overlap<'a>(
+    text: &'a str,
+    contig: &str,
+    length: usize,
+) -> Result<Header<'a>, String> {
+    validate_profile(text, contig, length, false, false, 4)
+}
 pub fn is_remote_reference(h: &Header<'_>) -> bool {
     h.raw
         .contains(&"##source=gatk-rust-snp-remote-reference-development-v1")
@@ -82,6 +93,7 @@ fn validate_profile<'a>(
         .collect();
     let template=match source.as_slice() {
         ["##source=gatk-rust-isolated-snp-development"]=>include_str!("rust-snp-schema.txt"),
+        ["##source=gatk-rust-single-deletion-development"] if paired==4=>include_str!("rust-deletion-schema.txt"),
         ["##source=gatk-rust-reference-only-development"]=>include_str!("rust-reference-schema.txt"),
         ["##source=gatk-rust-joint-snps-diagnostic-v1"] if shared=>include_str!("rust-shared-schema.txt"),
         ["##source=gatk-rust-separated-snps-development"] if separated=>include_str!("rust-separated-schema.txt"),

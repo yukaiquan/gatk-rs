@@ -6,7 +6,8 @@ p=argparse.ArgumentParser(description=__doc__)
 for name in ('binary','jar','output'):p.add_argument('--'+name,type=Path,required=True)
 p.add_argument('--deletion-example',type=Path)
 p.add_argument('--enable-deletion',action='store_true')
-a=p.parse_args();out=a.output.resolve();out.mkdir(exist_ok=False);binary=a.binary.resolve();jar=a.jar.resolve()
+p.add_argument('--enable-joint',action='store_true')
+a=p.parse_args();assert not a.enable_joint or a.enable_deletion, '--enable-joint requires --enable-deletion';out=a.output.resolve();out.mkdir(exist_ok=False);binary=a.binary.resolve();jar=a.jar.resolve()
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 assert sha(jar)=='882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365'
 rng=random.Random(128019);genome=''.join(rng.choice('ACGT') for _ in range(2000));ref=out/'ref.fa';ref.write_text('>chr1\n'+'\n'.join(genome[i:i+60] for i in range(0,len(genome),60))+'\n');pysam.faidx(str(ref));(out/'ref.dict').write_text('@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:chr1\tLN:2000\tM5:'+hashlib.md5(genome.encode()).hexdigest()+'\n')
@@ -51,12 +52,19 @@ if a.enable_deletion:
   java=['java','-Xmx512m','-jar',str(jar)]
   q=run(order+'-Broad-Combine',java+['CombineGVCFs','-R',str(ref)]+sum([['-V',str(out/(sample+'.Broad.g.vcf'))] for sample in order],[])+['-O',str(broad),'--create-output-variant-index','false']);assert q.returncode==0
   q=run(order+'-Broad-Genotype',java+['GenotypeGVCFs','-R',str(ref),'-V',str(broad),'-O',str(final),'--create-output-variant-index','false']);assert q.returncode==0
-  q=run(order+'-Rust-Combine',[str(binary),'CombineGVCFs','-R',str(ref)]+sum([['-V',str(out/(sample+'.Rust.g.vcf'))] for sample in order],[])+['-O',str(rust),'--create-output-variant-index','false','--rust-experimental','true','--rust-input-mode','rust-pair'])
+  q=run(order+'-Rust-Combine',[str(binary),'CombineGVCFs','-R',str(ref)]+sum([['-V',str(out/(sample+'.Rust.g.vcf'))] for sample in order],[])+['-O',str(rust),'--create-output-variant-index','false','--rust-experimental','true','--rust-input-mode','rust-pair']+(['--rust-single-deletion','true'] if a.enable_joint else []))
   r['downstream'][order]={'Broad_merged_rows':rows(broad),'Broad_final_rows':rows(final),'Rust_combine_code':q.returncode,'Rust_combine_error':q.stderr.strip(),'Rust_final_executed':False}
   if q.returncode:assert not rust.exists()
   else:compare(order+'-Combine',rust,broad)
- # The native deletion source is not admitted downstream; this is a recorded
- # next-stage boundary, not evidence of a complete Rust joint chain.
+  if a.enable_joint:
+   assert q.returncode==0 and r['comparisons'][order+'-Combine']['exact']
+   rust_final=out/(order+'.Rust.final.vcf')
+   q=run(order+'-Rust-Genotype',[str(binary),'GenotypeGVCFs','-R',str(ref),'-V',str(rust),'-O',str(rust_final),'--create-output-variant-index','false','--rust-experimental','true','--rust-input-mode','rust-pair','--rust-single-deletion','true'])
+   assert q.returncode==0
+   compare(order+'-Genotype',rust_final,final);assert r['comparisons'][order+'-Genotype']['exact']
+   r['downstream'][order]['Rust_final_executed']=True
+
+ # Without the new explicit joint selector, retain the previously recorded rejection.
  r['negative']={};original=r['commands']['A-Rust']['argv']
  for kind in ('default','old-snp-only','reference-only-conflict','bundle-conflict','broken-BAM','two-base-deletion','insertion','wrong-reference','existing-output','sidecar'):
   cmd=original.copy();target=out/('negative-'+kind+'.g.vcf');cmd[cmd.index('-O')+1]=str(target)
@@ -86,6 +94,43 @@ if a.enable_deletion:
   else:assert not target.exists()
   if kind=='sidecar':assert Path(str(target)+'.csi').read_text()=='preserve'
   r['negative'][kind]=q.stderr.strip();save()
+
+if a.enable_joint:
+ r['joint_negative']={}
+ for stage in ('Combine','Genotype'):
+  original=r['commands']['AB-Rust-'+stage]['argv']
+  cases=['source','duplicate-source','bad-PL','bad-AD','late-record','wrong-reference','existing-output','sidecar','old-mode']
+  cases+=['duplicate-sample','event-kind'] if stage=='Combine' else ['star-PL','star-AD','missing-star','wrong-span','wrong-contig','missing-value']
+  for kind in cases:
+   cmd=original.copy();target=out/(stage+'-negative-'+kind+('.g.vcf' if stage=='Combine' else '.vcf'));cmd[cmd.index('-O')+1]=str(target)
+   if kind=='existing-output':target.write_text('preserve')
+   elif kind=='sidecar':Path(str(target)+'.csi').write_text('preserve')
+   elif kind=='wrong-reference':cmd[cmd.index('-R')+1]=str(out/'wrong.fa')
+   elif kind=='old-mode':i=cmd.index('--rust-single-deletion');del cmd[i:i+2]
+   else:
+    source=Path(cmd[cmd.index('-V')+1]);lines=source.read_text().splitlines()
+    if kind=='source':lines=[l.replace('gatk-rust-single-deletion-development','unknown').replace('gatk-rust-native-combine-deletion-overlap-dev-v1','unknown') for l in lines]
+    elif kind=='duplicate-source':lines.insert(1,next(l for l in lines if l.startswith('##source=')))
+    elif kind=='duplicate-sample':lines=[l.replace('FORMAT\tA','FORMAT\tB') if l.startswith('#CHROM') else l for l in lines]
+    elif kind=='event-kind':lines=[l.replace('gatk-rust-single-deletion-development','gatk-rust-isolated-snp-development') for l in lines]
+    elif kind=='late-record':lines[-1]=lines[-1].rsplit(':',1)[0]
+    else:
+     events=[i for i,l in enumerate(lines) if not l.startswith('#') and l.split('\t')[4]!='<NON_REF>']
+     ei=events[-1] if kind in ('star-PL','star-AD','missing-star','wrong-span','wrong-contig','missing-value') else events[0]
+     f=lines[ei].split('\t');fmt=f[8].split(':');v=f[9].split(':')
+     if kind=='missing-star':f[4]=f[4].replace(',*','')
+     elif kind=='wrong-span':f[1]=str(int(f[1])+1)
+     elif kind=='wrong-contig':f[0]='other'
+     elif kind=='missing-value':f[5]='0'
+     else:
+      key='PL' if 'PL' in kind else 'AD';j=fmt.index(key);values=v[j].split(',');values[0]=str(int(values[0])+1);v[j]=','.join(values);f[9]=':'.join(v)
+     lines[ei]='\t'.join(f)
+    bad=out/(stage+'-'+kind+'.g.vcf');bad.write_text('\n'.join(lines)+'\n');cmd[cmd.index('-V')+1]=str(bad)
+   q=run(stage+'-negative-'+kind,cmd);assert q.returncode!=0, (stage,kind)
+   assert target.read_text()=='preserve' if kind=='existing-output' else not target.exists()
+   if kind=='sidecar':assert Path(str(target)+'.csi').read_text()=='preserve'
+   r['joint_negative'][stage+'-'+kind]=q.stderr.strip();save()
+ r['full_plain_chain_exact']=True
 
 assert all(sha(out/name)==digest for name,digest in r['inputs'].items())
 r['complete']=True;r['CLI_callers_exact']=all(r['comparisons'].get(s+'-Caller',{}).get('exact',False) for s in ('A','B'));save();print(json.dumps({'commands':{k:v['code'] for k,v in r['commands'].items()},'comparisons':{k:{x:y for x,y in v.items() if x not in ('Rust','Broad')} for k,v in r['comparisons'].items()},'CLI_callers_exact':r['CLI_callers_exact']}))

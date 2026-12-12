@@ -1,6 +1,7 @@
 //! Strict whole merged-gVCF validation, not reconstruction of producer files.
 use super::block;
 use super::joint::projection;
+use super::overlap_remap;
 use super::schema;
 use std::collections::{BTreeMap, BTreeSet};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -21,6 +22,8 @@ pub enum Producer {
     RustOverlapping,
     #[allow(dead_code)]
     RustRemoteReference,
+    #[allow(dead_code)]
+    RustDeletionOverlap,
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Shape {
@@ -324,6 +327,7 @@ fn validate_profile(
         Producer::Rust => include_str!("merged-rust-schema.txt"),
         Producer::RustPaired => include_str!("rust-paired-schema.txt"),
         Producer::RustOverlapping => include_str!("rust-overlapping-schema.txt"),
+        Producer::RustDeletionOverlap => include_str!("rust-snp-schema.txt"),
         Producer::RustPair => include_str!("rust-snp-schema.txt"),
         Producer::RustShared => include_str!("rust-shared-schema.txt"),
         Producer::RustSeparated => include_str!("rust-separated-schema.txt"),
@@ -366,6 +370,9 @@ fn validate_profile(
     } else if shared {
         required.remove("##source=gatk-rust-joint-snps-diagnostic-v1");
         required.insert("##source=gatk-rust-native-combine-shared-dev".into());
+    } else if producer == Producer::RustDeletionOverlap {
+        required.remove("##source=gatk-rust-isolated-snp-development");
+        required.insert("##source=gatk-rust-native-combine-deletion-overlap-dev-v1".into());
     } else if matches!(producer, Producer::RustPair) {
         required.remove("##source=gatk-rust-isolated-snp-development");
         required.insert("##source=gatk-rust-native-combine-dev".to_string());
@@ -454,7 +461,8 @@ fn validate_profile(
         | Producer::RustSeparated
         | Producer::RustPaired
         | Producer::RustOverlapping
-        | Producer::RustRemoteReference => Vec::new(),
+        | Producer::RustRemoteReference
+        | Producer::RustDeletionOverlap => Vec::new(),
     };
     if provenance.len() != expected.len() {
         return Err("provenance declaration count does not match selected producer".into());
@@ -986,4 +994,175 @@ fn distinct_sample(value: &str) -> Result<(u32, usize)> {
         return Err("distinct source heterozygote required".into());
     }
     Ok((dp, allele))
+}
+
+/// Complete Rust overlap validation, including a checked star projection from the anchor.
+/// The normalized view is only for the existing block/deletion validator, never inference.
+#[allow(dead_code)]
+pub fn validate_rust_deletion_overlap(reference: &str, text: &str) -> Result<Validated> {
+    if text.len() > 1 << 20 {
+        return Err("overlap input budget".into());
+    }
+    let lines: Vec<_> = text.lines().collect();
+    let events: Vec<_> = lines
+        .iter()
+        .enumerate()
+        .filter(|(_, l)| !l.starts_with('#') && l.split('\t').nth(4) != Some("<NON_REF>"))
+        .collect();
+    if events.len() != 2 {
+        return Err("one deletion plus one interior SNP required".into());
+    }
+    let (ai, al) = events[0];
+    let (bi, bl) = events[1];
+    let a: Vec<_> = al.split('\t').collect();
+    let b: Vec<_> = bl.split('\t').collect();
+    if a.len() != 11
+        || b.len() != 11
+        || bi != ai + 1
+        || a[3].len() != 2
+        || !a[3].bytes().all(|c| b"ACGT".contains(&c))
+        || b[0] != a[0]
+        || b[2] != "."
+        || b[5] != "."
+        || b[6] != "."
+        || b[3] != &a[3][1..]
+        || number(a[1])?.checked_add(1) != Some(number(b[1])?)
+        || b[8] != "GT:AD:DP:GQ:PL:SB"
+    {
+        return Err("overlap anchor/interior geometry".into());
+    }
+    let alt: Vec<_> = b[4].split(',').collect();
+    if alt.len() != 3
+        || alt[0].len() != 1
+        || !b"ACGT".contains(&alt[0].as_bytes()[0])
+        || alt[0] == b[3]
+        || alt[1..] != ["*", "<NON_REF>"]
+    {
+        return Err("interior SNP/star allele order".into());
+    }
+    let av: Vec<Vec<_>> = a[9..].iter().map(|v| v.split(':').collect()).collect();
+    let del: Vec<_> = av
+        .iter()
+        .enumerate()
+        .filter(|(_, v)| v.get(1) != Some(&"."))
+        .collect();
+    if del.len() != 1 || del[0].1.len() != 7 {
+        return Err("one deletion contributor required".into());
+    }
+    let di = del[0].0;
+    let mut depth = 0u32;
+    let mut snp_depth = 0;
+    for (i, value) in b[9..].iter().enumerate() {
+        let v: Vec<_> = value.split(':').collect();
+        if v.len() != 6 || v[0] != "./." {
+            return Err("interior sample FORMAT".into());
+        }
+        let dp = number(v[2])?;
+        let gq = number(v[3])?;
+        if dp == 0 || dp > 128 {
+            return Err("interior depth budget".into());
+        }
+        depth += dp;
+        let ad = vector::<4>(v[1])?;
+        let pl = vector::<10>(v[4])?;
+        let sb = vector::<4>(v[5])?;
+        if i == di {
+            let (expected_ad, expected_pl) = overlap_remap::remap_with_star(
+                b'*',
+                [alt[0].as_bytes()[0], b'*'],
+                vector::<3>(av[i][1])?,
+                vector::<6>(av[i][5])?,
+            )?;
+            if ad != expected_ad
+                || pl != expected_pl
+                || v[2] != av[i][2]
+                || v[3] != av[i][3]
+                || v[5] != av[i][6]
+            {
+                return Err("star evidence not bound to deletion anchor".into());
+            }
+        } else {
+            let original_ad = [ad[0], ad[1], ad[3]];
+            let original_pl = [pl[0], pl[1], pl[2], pl[6], pl[7], pl[9]];
+            let (expected_ad, expected_pl) = overlap_remap::remap_with_star(
+                alt[0].as_bytes()[0],
+                [alt[0].as_bytes()[0], b'*'],
+                original_ad,
+                original_pl,
+            )?;
+            if ad != expected_ad
+                || pl != expected_pl
+                || ad[0] == 0
+                || ad[1] == 0
+                || ad[3] != 0
+                || ad.iter().try_fold(0u32, |x, y| x.checked_add(*y)) != Some(dp)
+                || sb[0].checked_add(sb[1]) != Some(ad[0])
+                || sb[2].checked_add(sb[3]) != Some(ad[1])
+                || original_pl[1] != 0
+                || original_pl
+                    .iter()
+                    .enumerate()
+                    .any(|(j, p)| j != 1 && *p == 0)
+                || gq
+                    != original_pl
+                        .iter()
+                        .enumerate()
+                        .filter(|(j, _)| *j != 1)
+                        .map(|(_, p)| *p)
+                        .min()
+                        .unwrap()
+                        .min(99)
+            {
+                return Err("interior SNP evidence/remapping".into());
+            }
+            snp_depth = dp;
+        }
+    }
+    let info = fields(b[7])?;
+    let keys = [
+        "BaseQRankSum",
+        "DP",
+        "ExcessHet",
+        "MQRankSum",
+        "RAW_MQandDP",
+        "ReadPosRankSum",
+    ];
+    if info.len() != keys.len()
+        || keys.iter().any(|k| !info.contains_key(k))
+        || number(info["DP"])? != depth
+    {
+        return Err("interior INFO/depth".into());
+    }
+    let mq = vector::<2>(info["RAW_MQandDP"])?;
+    if mq[1] != snp_depth || mq[0] < 1600 * snp_depth || mq[0] > 3600 * snp_depth {
+        return Err("interior raw MQ".into());
+    }
+    for key in ["BaseQRankSum", "MQRankSum", "ReadPosRankSum", "ExcessHet"] {
+        let v: f64 = info[key].parse()?;
+        if !v.is_finite() || v.abs() > 12.0 || (key == "ExcessHet" && v != 0.0) {
+            return Err("interior annotation bounds".into());
+        }
+    }
+    let anchor_info = fields(a[7])?;
+    let mut star = a.clone();
+    star[1] = b[1];
+    star[3] = b[3];
+    star[4] = "*,<NON_REF>";
+    let dp = format!("DP={}", anchor_info.get("DP").ok_or("anchor DP")?);
+    star[7] = &dp;
+    let replacement = star.join("\t");
+    let view = lines
+        .iter()
+        .enumerate()
+        .map(|(i, l)| if i == bi { replacement.as_str() } else { l })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    validate_plain(
+        reference,
+        &view,
+        Producer::RustDeletionOverlap,
+        2,
+        Shape::Deletion,
+    )
 }

@@ -1,5 +1,7 @@
 # Diploid deletion overlapping another sample's SNP: Caller checkpoint
 
+Historical Caller checkpoint. The subsequent checked plain downstream integration is documented in [DIPLOID-OVERLAP-JOINT.md](DIPLOID-OVERLAP-JOINT.md); the refusal below records the pre-integration command, without the new explicit downstream selector.
+
 This is a narrow experimental Caller integration, not a completed overlapping-event joint chain. It changes no numerical kernel, default admission, Combine or Genotype code.
 
 `HaplotypeCaller --rust-experimental true --rust-single-deletion true` explicitly selects the existing checked `deletion_annotations_dev::call` implementation. It emits its real `gatk-rust-single-deletion-development` source, never a Broad source. Output is plain gVCF only; reference-only and bundle options cannot be combined with it. Existing reference/dictionary, bounded-input, interval and output/sidecar checks remain. The underlying kernel requires one assembled, heterozygous diploid nonrepeat anchored 1 bp deletion, all retained evidence spanning the event, checked unpaired full-M/internal-1D reads, and bounded qualities/read count. It does not admit arbitrary indels, paired reads, mixed events, large references or other ploidies. The ordinary experimental SNP route still rejects this deletion.

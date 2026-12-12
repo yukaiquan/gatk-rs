@@ -19,7 +19,7 @@ use std::{
     path::Path,
 };
 #[path = "../native-gvcf-oracle/allele_remap.rs"]
-mod allele_remap;
+pub(crate) mod allele_remap;
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 #[derive(Clone, Copy, PartialEq)]
 enum Shape {
@@ -170,6 +170,14 @@ fn decode(
             if !supported {
                 return Err("non-SNP allele unsupported".into());
             }
+            if rust
+                && overlap
+                && f[3].len() == 2
+                && (u64::from(pos) + 2 > length as u64
+                    || base(u64::from(pos) + 2)? == f[3].as_bytes()[1])
+            {
+                return Err("repeat or edge deletion context unsupported".into());
+            }
             let qual: f64 = f[5].parse()?;
             if !qual.is_finite() || qual < 0.0 {
                 return Err("invalid SNP QUAL".into());
@@ -317,7 +325,20 @@ fn decode(
                     pl: pls.clone().try_into().map_err(|_| "PL cardinality")?,
                 };
                 let posterior = gatk_rust::allele_frequency::calculate_single(&evidence)?;
-                if f[5] != format!("{:.2}", posterior.qual) {
+                let qual = if overlap && f[3].len() == 2 {
+                    gatk_rust::mixed_af::calculate(
+                        &[gatk_rust::mixed_af::Input {
+                            ploidy: 2,
+                            pl: Some(&pls),
+                        }],
+                        &[10.0, 0.00125, 0.00125],
+                        None,
+                    )?
+                    .qual
+                } else {
+                    posterior.qual
+                };
+                if f[5] != format!("{qual:.2}") {
                     return Err("Rust SNP QUAL inconsistent with PL".into());
                 }
             }
@@ -359,6 +380,10 @@ pub fn merge_deletion(reference: &str, a: &str, b: &str) -> Result<String> {
 }
 pub fn merge_overlap(reference: &str, a: &str, b: &str) -> Result<String> {
     merge_mode(reference, a, b, false, false, Shape::DeletionSnp)
+}
+/// Explicit checked Rust deletion and independent interior-SNP producers.
+pub fn merge_rust_deletion_overlap(reference: &str, a: &str, b: &str) -> Result<String> {
+    merge_inputs_profile(reference, &[a, b], false, false, Shape::DeletionSnp, true)
 }
 fn merge_mode(
     reference: &str,
@@ -795,7 +820,9 @@ fn merge_access(
         .iter()
         .map(|s| {
             if rust {
-                if remote {
+                if overlap {
+                    rust_schema::validate_deletion_overlap(s, contig, length)
+                } else if remote {
                     rust_schema::validate_remote_reference(s, contig, length)
                 } else if shape == Shape::OverlappingSnp {
                     rust_schema::validate_overlapping(s, contig, length)
@@ -815,6 +842,17 @@ fn merge_access(
             }
         })
         .collect::<std::result::Result<Vec<_>, _>>()?;
+    if rust
+        && overlap
+        && (headers
+            .iter()
+            .filter(|h| rust_schema::is_deletion(h))
+            .count()
+            != 1
+            || headers.iter().filter(|h| rust_schema::is_snp(h)).count() != 1)
+    {
+        return Err("one Rust deletion and one isolated SNP producer required".into());
+    }
     let max_producers = if remote && matches!(sources.len(), 6 | 12) {
         sources.len() - 1
     } else {
@@ -843,7 +881,11 @@ fn merge_access(
                 && h.records
                     .iter()
                     .all(|line| line.split('\t').nth(4) == Some("<NON_REF>"));
-            decode(h, contig, length, base, shape, rust, native_reference_tail)
+            let decoded = decode(h, contig, length, base, shape, rust, native_reference_tail)?;
+            if rust && overlap && decoded.iter().any(|r| matches!(r, Record::Snp(s) if (s.reference.len()==2) != rust_schema::is_deletion(h))) {
+                return Err("Rust overlap producer disagrees with event kind".into());
+            }
+            Ok(decoded)
         })
         .collect::<Result<Vec<_>>>()?;
     if !rust {
@@ -866,7 +908,7 @@ fn merge_access(
             if n != if rust_schema::is_shared(h) || rust_schema::is_separated(h) {
                 2
             } else {
-                usize::from(rust_schema::is_snp(h))
+                usize::from(rust_schema::is_snp(h) || (overlap && rust_schema::is_deletion(h)))
             } {
                 return Err("Rust producer kind disagrees with records".into());
             }
@@ -1232,7 +1274,9 @@ fn merge_access(
         ));
         output.push('\n');
     }
-    output.push_str(if remote_multi {
+    output.push_str(if rust && overlap {
+        "##source=gatk-rust-native-combine-deletion-overlap-dev-v1\n"
+    } else if remote_multi {
         "##source=gatk-rust-native-combine-remote-multicontributor-dev-v1\n"
     } else if remote {
         "##source=gatk-rust-native-combine-remote-reference-dev-v1\n"
