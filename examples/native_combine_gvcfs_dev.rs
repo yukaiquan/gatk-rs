@@ -1040,8 +1040,19 @@ fn merge_access(
                 .iter()
                 .filter(|t| t.iter().all(|r| matches!(r, Record::Ref(_))))
                 .collect();
-            if refs.len()!=1 || [dels[0].pos,subs[0].pos].iter().any(|p| !refs[0].iter().any(|r| matches!(r,Record::Ref(b) if b.start<=*p && *p<=b.end && b.min_dp>0 && b.gq>0))) {
-                return Err("overlap trio requires a reference track covered at both events".into());
+            if refs.len() != 1 {
+                return Err("one overlap reference track required".into());
+            }
+            for (site, pos) in [dels[0].pos, subs[0].pos].iter().enumerate() {
+                let valid = refs[0].iter().any(|r| {
+                    matches!(r, Record::Ref(b)
+                    if b.start <= *pos && *pos <= b.end &&
+                    ((b.min_dp > 0 && b.gq > 0) ||
+                     (site == 0 && b.dp == 0 && b.min_dp == 0 && b.gq == 0 && b.pl == [0;3])))
+                });
+                if !valid {
+                    return Err("overlap reference requires covered interior and covered or canonical zero anchor".into());
+                }
             }
         }
     }

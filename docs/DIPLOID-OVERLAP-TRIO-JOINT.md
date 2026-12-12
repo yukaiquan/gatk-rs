@@ -39,7 +39,7 @@ The driver logs exact argv for all three installed commands. Combine and Genotyp
 
 ## Limits
 
-Only this bounded diploid, nonrepeat one-base deletion covering a separate single SNP plus a covered reference track is accepted. No uncovered third track, arbitrary extra contributors, extra events, complex/repeat indels, new ploidy, trio BGZF/CSI transport or default-mode expansion is claimed. This is artificial, nonpathogen, species-independent testing; it is not general GATK compatibility. The existing unrelated compressed SNP cohort regressions are separately rerun, not evidence of compression support for this overlap trio.
+Only this bounded diploid, nonrepeat one-base deletion covering a separate single SNP plus a covered reference track is accepted. The separately verified canonical-zero anchor with covered interior is described in [DIPLOID-OVERLAP-ASYMMETRIC.md](DIPLOID-OVERLAP-ASYMMETRIC.md). No wholly uncovered third track, arbitrary extra contributors, extra events, complex/repeat indels, new ploidy, trio BGZF/CSI transport or default-mode expansion is claimed. This is artificial, nonpathogen, species-independent testing; it is not general GATK compatibility. The existing unrelated compressed SNP cohort regressions are separately rerun, not evidence of compression support for this overlap trio.
 
 ## Retained regression evidence
 

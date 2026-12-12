@@ -90,7 +90,7 @@ if all(r['comparisons'].get(o+'-Combine',{}).get('exact',False) for o in ['ABC',
 
 if all(r['comparisons'].get(o+'-Genotype',{}).get('exact',False) for o in ['ABC','CBA']):
  r['genotype_negative']={}
- for kind in ['source','duplicate-sample','reference-PL','reference-MIN_DP','zero-reference','star-PL','star-AD','missing-star','wrong-span','late-record','wrong-reference','old-mode','bundle','existing-output','sidecar']:
+ for kind in ['source','duplicate-sample','reference-PL','reference-MIN_DP','zero-reference','anchor-PL','anchor-GQ','anchor-AD','star-PL','star-AD','missing-star','wrong-span','late-record','wrong-reference','old-mode','bundle','existing-output','sidecar']:
   cmd=r['commands']['ABC-Rust-Genotype']['argv'].copy();target=out/('negative-joint-'+kind+'.vcf');cmd[cmd.index('-O')+1]=str(target)
   if kind=='existing-output':target.write_text('preserve')
   elif kind=='sidecar':Path(str(target)+'.csi').write_text('preserve')
@@ -103,12 +103,14 @@ if all(r['comparisons'].get(o+'-Genotype',{}).get('exact',False) for o in ['ABC'
    elif kind=='duplicate-sample':lines=[l.replace('FORMAT\tA\tB\tC','FORMAT\tA\tB\tA') if l.startswith('#CHROM') else l for l in lines]
    elif kind=='late-record':lines[-1]=lines[-1].rsplit(':',1)[0]
    else:
-    events=[i for i,l in enumerate(lines) if not l.startswith('#') and l.split('\t')[4]!='<NON_REF>'];i=events[-1];f=lines[i].split('\t');keys=f[8].split(':')
+    events=[i for i,l in enumerate(lines) if not l.startswith('#') and l.split('\t')[4]!='<NON_REF>'];i=events[0] if kind.startswith('anchor-') else events[-1];f=lines[i].split('\t');keys=f[8].split(':')
     if kind=='missing-star':f[4]=f[4].replace(',*','')
     elif kind=='wrong-span':f[1]=str(int(f[1])+1)
     else:
-     j=11 if kind.startswith('reference') or kind=='zero-reference' else 9;v=f[j].split(':')
-     if kind=='reference-MIN_DP':v[keys.index('MIN_DP')]=str(int(v[keys.index('DP')])+1)
+     j=11 if kind.startswith(('reference','anchor-')) or kind=='zero-reference' else 9;v=f[j].split(':')
+     if kind=='anchor-GQ':v[keys.index('GQ')]=str(int(v[keys.index('GQ')])+1)
+     elif kind=='anchor-AD':v[keys.index('AD')]='0,0,0'
+     elif kind=='reference-MIN_DP':v[keys.index('MIN_DP')]=str(int(v[keys.index('DP')])+1)
      elif kind=='zero-reference':v=['./.','.','0','0','0',','.join(['0']*10)]
      else:
       k=keys.index('AD' if kind=='star-AD' else 'PL');values=v[k].split(',');values[-1]=str(int(values[-1])+1);v[k]=','.join(values)

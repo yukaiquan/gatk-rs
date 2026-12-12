@@ -1,4 +1,6 @@
-# Asymmetric third-sample reference evidence
+# Asymmetric third-sample reference evidence (diagnostic history)
+
+The SNP-only case is subsequently accepted by the bounded implementation in [DIPLOID-OVERLAP-ASYMMETRIC.md](DIPLOID-OVERLAP-ASYMMETRIC.md). The anchor-only case remains rejected. The following records the original unmodified-runtime differential.
 
 Test-only increment over the accepted fully covered overlap trio. No runtime, admission, numerical formula, default or compression changes. Both new artificial BAM geometries are independently run through pinned Broad GATK4.7.0.0 and Rust; each engine consumes only its own Caller files.
 

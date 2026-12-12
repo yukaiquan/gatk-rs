@@ -163,7 +163,11 @@ pub fn native_indel_anchor_joint(merged: &str) -> Result<String> {
     joint_kind(merged, true, None, true)
 }
 pub fn native_indel_anchor_three(merged: &str) -> Result<String> {
-    joint_count(merged, true, None, true, 3, false)
+    let zero = merged.lines().filter(|l| !l.starts_with('#')).any(|l| {
+        let f: Vec<_> = l.split('\t').collect();
+        f.iter().skip(9).any(|v| v.split(':').nth(2) == Some("0"))
+    });
+    joint_count(merged, true, None, true, 3, zero)
 }
 /// Only canonical output of merge_deletion: one anchor and its one interior star.
 pub fn native_deletion_joint(merged: &str) -> Result<String> {
@@ -351,12 +355,21 @@ fn joint_count_profile(
         .iter()
         .map(|s| keys.iter().copied().zip(s.split(':')).collect())
         .collect();
+    let overlap_zero = zero_depth_profile
+        && insertion
+        && sample_count == 3
+        && merged
+            .lines()
+            .any(|l| l == "##source=gatk-rust-native-combine-deletion-overlap-dev-v1")
+        && f[3].len() == 2
+        && alt.len() == 1
+        && f[3].starts_with(alt);
     if zero_depth_profile {
         if !native
-            || insertion
+            || (insertion && !overlap_zero)
             || !(matches!(sample_count, 2 | 3 | 5 | 8)
                 || (remote && (3..=12).contains(&sample_count)))
-            || f[3].len() != 1
+            || (f[3].len() != 1 && !overlap_zero)
             || alt.len() != 1
         {
             return Err("zero-depth profile requires one bounded diploid biallelic SNP".into());
@@ -461,7 +474,11 @@ fn joint_count_profile(
                 },
             })
             .collect();
-        let p = if remote {
+        let p = if overlap_zero {
+            // Broad callRegion removes NON_REF before AF, retaining the flat sample.
+            // This is a concrete indel: retain its established indel pseudocount.
+            gatk_rust::mixed_af::calculate(&inputs, &[10.0, 0.00125], None)?
+        } else if remote {
             gatk_rust::mixed_af::calculate_remote_diploid_snp(&inputs)?
         } else if sample_count == 8 {
             gatk_rust::mixed_af::calculate_diploid_snp_cohort(&inputs)?

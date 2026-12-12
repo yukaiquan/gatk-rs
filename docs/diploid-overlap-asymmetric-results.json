@@ -1,0 +1,1749 @@
+{
+  "scope": "plain diploid deletion/interior-SNP trio; canonical zero anchor on reference-only track",
+  "first_difference": {
+    "counts": [
+      2,
+      2
+    ],
+    "exact": false,
+    "first_difference": {
+      "line": 1,
+      "Rust": "chr1\t451\t.\tTC\tT\t406.53\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+      "Broad": "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./."
+    },
+    "sample_header_equal": true
+  },
+  "acceptance": {
+    "snp-only": {
+      "complete": true,
+      "full_chain_exact": true,
+      "comparisons": {
+        "C-Caller": {
+          "counts": [
+            9,
+            9
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        },
+        "ABC-Combine": {
+          "counts": [
+            47,
+            47
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        },
+        "ABC-Genotype": {
+          "counts": [
+            2,
+            2
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        },
+        "CBA-Combine": {
+          "counts": [
+            47,
+            47
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        },
+        "CBA-Genotype": {
+          "counts": [
+            2,
+            2
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        }
+      },
+      "orders": {
+        "ABC": {
+          "Broad": {
+            "merge_rows": 47,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t456.92\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=50;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.52;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:2,0,0:2:6:0,6,90,6,90,90"
+            ]
+          },
+          "Rust": {
+            "merge_rows": 47,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t456.92\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=50;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.52;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:2,0,0:2:6:0,6,90,6,90,90"
+            ]
+          }
+        },
+        "CBA": {
+          "Broad": {
+            "merge_rows": 47,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t456.92\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=50;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.52;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:2,0,0:2:6:0,6,90,6,90,90"
+            ]
+          },
+          "Rust": {
+            "merge_rows": 47,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t456.92\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=50;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.52;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:2,0,0:2:6:0,6,90,6,90,90"
+            ]
+          }
+        }
+      },
+      "third_sample_evidence": {
+        "Broad-ABC-Caller": [
+          {
+            "POS": 300,
+            "END": 451,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "451"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "452"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90"
+            }
+          }
+        ],
+        "Broad-ABC-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90,6,90,90,6,90,90,90"
+            }
+          }
+        ],
+        "Broad-ABC-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.52",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "2,0,0",
+              "DP": "2",
+              "GQ": "6",
+              "PL": "0,6,90,6,90,90"
+            }
+          }
+        ],
+        "Broad-CBA-Caller": [
+          {
+            "POS": 300,
+            "END": 451,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "451"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "452"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90"
+            }
+          }
+        ],
+        "Broad-CBA-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90,6,90,90,6,90,90,90"
+            }
+          }
+        ],
+        "Broad-CBA-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.52",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "2,0,0",
+              "DP": "2",
+              "GQ": "6",
+              "PL": "0,6,90,6,90,90"
+            }
+          }
+        ],
+        "Rust-ABC-Caller": [
+          {
+            "POS": 300,
+            "END": 451,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "451"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "452"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90"
+            }
+          }
+        ],
+        "Rust-ABC-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90,6,90,90,6,90,90,90"
+            }
+          }
+        ],
+        "Rust-ABC-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.52",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "2,0,0",
+              "DP": "2",
+              "GQ": "6",
+              "PL": "0,6,90,6,90,90"
+            }
+          }
+        ],
+        "Rust-CBA-Caller": [
+          {
+            "POS": 300,
+            "END": 451,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "451"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "452"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90"
+            }
+          }
+        ],
+        "Rust-CBA-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "2",
+              "GQ": "6",
+              "MIN_DP": "2",
+              "PL": "0,6,90,6,90,90,6,90,90,90"
+            }
+          }
+        ],
+        "Rust-CBA-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "50",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.52",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "2,0,0",
+              "DP": "2",
+              "GQ": "6",
+              "PL": "0,6,90,6,90,90"
+            }
+          }
+        ]
+      },
+      "binary_sha256": "1b5f384a0d788998bf24e8c1cd97df79bc2bdb0c55de20f5aa00be30594885b2",
+      "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+      "source_hashes": {
+        "pair/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "pair/ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+        "pair/ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+        "pair/A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+        "pair/A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+        "pair/B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808",
+        "pair/B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+        "C.bam": "f12e91f3cf5757e388938acbb566a226eeed5159558090b4d15aeda7a2a1e201",
+        "C.bam.bai": "5795a7725f6ace9e0c38d18d685f5ea821cd6a2b75ee5545cb52fecba319e7fa"
+      },
+      "seconds": 19.162446047999765,
+      "combine_negative": {
+        "duplicate-sample": "ERROR: duplicate samples",
+        "source": "ERROR: exactly one known Rust producer source required; original/unknown/mixed provenance rejected",
+        "flat-reference": "ERROR: overlap reference requires covered interior and covered or canonical zero anchor",
+        "reference-PL": "ERROR: unverified zero-minimum evidence",
+        "reference-MIN_DP": "ERROR: reference-block bounds or normalization",
+        "late-record": "ERROR: reference-block cardinality",
+        "coverage-end": "ERROR: equal producer interval required",
+        "missing-input": "ERROR: Explicit plain --rust-single-deletion true with --rust-input-mode rust-pair and --rust-three-sample true additionally accepts one checked deletion producer, one SNP at its deleted base, and one reference-only track covered at the interior SNP; its deletion anchor may be covered or canonical zero-information. All three must share the complete interval and audited reference. Independent plain Genotype supports this checked trio under the same explicit selectors. See docs/DIPLOID-OVERLAP-TRIO.md.\nExplicit plain --rust-single-deletion true together with --rust-input-mode rust-pair selects exactly two checked diploid Rust producers: one nonrepeat anchored 1bp deletion and an independent SNP at its deleted base. Genotype independently checks the complete overlap merge and star evidence; no compressed transport or other profiles. See docs/DIPLOID-OVERLAP-JOINT.md.\nExplicit six/twelve remote-multicontributor transport: --rust-input-mode rust-pair --rust-index-format CSI --rust-check-csi-association true accepts complete BGZF gVCF inputs after full decode and CSI layout validation. Output remains plain unless --rust-output-bundle CSI selects a new atomic directory. This does not enable indexed interval execution, TBI inputs for this profile, or content identity; same-layout CSI substitutions may pass. Plain-to-bundle remains closed. See docs/COHORT-CSI-TRANSPORT.md.\nRemote-reference Combine now uses actual per-site evidence for bounded 3\u201312 sample plain cohorts, with the existing explicit sample count required (three-sample flag or cohort-size). Normally two single-SNP producers and one contributor per site are required. Explicit six/twelve-sample remote cohorts additionally accept checked same-ALT contributors per site, with reference/no-coverage tracks; their distinct merged source is accepted by the separately validated experimental Genotype path. See docs/MULTI-CONTRIBUTOR-COMBINE.md. The old single-contributor Genotype contract is unchanged (docs/BOUNDED-REMOTE-GENOTYPE.md). See docs/BOUNDED-REMOTE-COMBINE.md. Previously verified layouts:\nExplicit --rust-cohort-size 8 --rust-input-mode rust-pair supports only the checked remote-reference two-SNP plain merge: two distinct contributors and six reference tracks, with two different uncovered reference tracks per SNP. Independent Genotype accepts this verified plain profile; see docs/EIGHT-REMOTE-REFERENCE-GENOTYPE.md. See docs/EIGHT-REMOTE-REFERENCE-COMBINE.md.\nExplicit --rust-cohort-size 5 --rust-input-mode rust-pair also supports the validated remote-reference two-SNP plain cohort: two distinct single-SNP contributors, both covering the other site, and three reference-only tracks; exactly one different reference track is uncovered at each SNP. No compressed or general multi-site cohort support. See docs/FIVE-REMOTE-REFERENCE.md.\nExplicit three-sample rust-pair also accepts two checked remote-reference SNP producers at distinct separated sites and one reference-only track, covered at one site and canonical uncovered at the other. Plain merge only; Genotype accepts this source only under its explicit three-sample remote-reference profile. See docs/COMBINE-REMOTE-REFERENCE.md.\nExplicit --rust-cohort-size 5 with --rust-input-mode rust-pair: one checked overlapping SNP contributor, covered reference samples and one or two canonical uncovered tracks, plain only. Original-input five-sample mode also accepts this bounded shape. See docs/FIVE-UNCOVERED-JOINT.md.\nExplicit --rust-three-sample true with --rust-input-mode rust-pair accepts one checked overlapping SNP producer and two checked reference tracks (one covered, one canonical uncovered at the SNP), plain only. See docs/THREE-UNCOVERED-JOINT.md.\nEXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: two original plain gVCFs, one or two heterozygous contributors, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. A separate plain-only profile accepts the checked nonoverlapping-paired single-SNP producer plus a covered reference producer; its distinct merged source is admitted by the separately validated plain Genotype profile. See docs/COMBINE-PAIRED-SNP.md. A distinct plain-only overlapping paired SNP producer plus covered reference is accepted under rust-pair; Plain Genotype supports the checked source; compressed output remains unsupported. See docs/COMBINE-OVERLAPPING-SNP.md. The rust-pair plain-only path also accepts a strictly validated cis/trans shared two-SNP Rust producer with coherent phase metadata; plain independent Genotype supports the same narrow profile. See docs/COMBINE-SHARED-SNP.md. The rust-pair path separately accepts exactly two separated unphased SNPs on the gatk-rust-separated-snps-development track plus one covered reference track, with equal contiguous coverage and minimum site distance 250; its distinct merged source is validated by the separated Genotype profile. Explicit --rust-check-csi-association true with --rust-index-format CSI accepts two BGZF inputs only for this separated pair, with complete decoding and CSI layout association; output defaults to plain, or explicit --rust-output-bundle CSI publishes a new atomic directory containing merged.g.vcf.gz and its CSI. Same-layout index substitutions may pass; this is not content identity or indexed interval merging. See docs/COMBINE-SEPARATED-BGZF.md. See docs/COMBINE-SEPARATED-SNP.md. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and other rust-pair bundles remain unsupported; the separated two-SNP pair supports the same atomic directory layout with plain or explicitly associated CSI inputs. See docs/COMBINE-SEPARATED-BUNDLE.md. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.",
+        "existing-output": "ERROR: existing output or index sidecar",
+        "sidecar": "ERROR: existing output or index sidecar"
+      },
+      "genotype_negative": {
+        "source": "ERROR: unexpected/conflicting merged declaration",
+        "duplicate-sample": "ERROR: requested distinct sorted cohort sample columns required",
+        "reference-PL": "ERROR: covered overlap reference projection",
+        "reference-MIN_DP": "ERROR: overlap reference role/MIN_DP",
+        "zero-reference": "ERROR: covered overlap reference projection",
+        "anchor-PL": "ERROR: canonical zero overlap anchor required",
+        "anchor-GQ": "ERROR: canonical zero overlap anchor required",
+        "anchor-AD": "ERROR: one deletion contributor required",
+        "star-PL": "ERROR: star evidence not bound to deletion anchor",
+        "star-AD": "ERROR: star evidence not bound to deletion anchor",
+        "missing-star": "ERROR: interior SNP/star allele order",
+        "wrong-span": "ERROR: overlap anchor/interior geometry",
+        "late-record": "ERROR: reference-block cardinality",
+        "wrong-reference": "ERROR: reference dictionary M5 mismatch",
+        "old-mode": "ERROR: three-sample Rust profile requires checked overlapping SNP producer",
+        "bundle": "ERROR: selected isolated-variant profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile",
+        "existing-output": "ERROR: existing output (including same-file aliases)",
+        "sidecar": "ERROR: existing output index sidecar"
+      },
+      "report_sha256": "b1aa7d6d07a67b801ae3da43de868dcb8d6346749aaa8131cef20fffa858a819"
+    },
+    "both": {
+      "complete": true,
+      "full_chain_exact": true,
+      "comparisons": {
+        "C-Caller": {
+          "counts": [
+            16,
+            16
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        },
+        "ABC-Combine": {
+          "counts": [
+            56,
+            56
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        },
+        "ABC-Genotype": {
+          "counts": [
+            2,
+            2
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        },
+        "CBA-Combine": {
+          "counts": [
+            56,
+            56
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        },
+        "CBA-Genotype": {
+          "counts": [
+            2,
+            2
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        }
+      },
+      "orders": {
+        "ABC": {
+          "Broad": {
+            "merge_rows": 56,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+              "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+            ]
+          },
+          "Rust": {
+            "merge_rows": 56,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+              "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+            ]
+          }
+        },
+        "CBA": {
+          "Broad": {
+            "merge_rows": 56,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+              "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+            ]
+          },
+          "Rust": {
+            "merge_rows": 56,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t405.25\t.\tAC=1;AF=0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.167;MQ=40.00;MQRankSum=0.00;QD=16.89;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t0/0:16,0:16:48:0,48,716",
+              "chr1\t452\t.\tC\tA,*\t456.59\t.\tAC=1,1;AF=0.167,0.167;AN=6;BaseQRankSum=0.00;DP=64;ExcessHet=0.9691;FS=0.000;MLEAC=1,1;MLEAF=0.167,0.167;MQ=40.00;MQRankSum=0.00;QD=9.51;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t0/0:16,0,0:16:48:0,48,716,48,716,716"
+            ]
+          }
+        }
+      },
+      "third_sample_evidence": {
+        "Broad-ABC-Caller": [
+          {
+            "POS": 338,
+            "END": 505,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "505"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716"
+            }
+          }
+        ],
+        "Broad-ABC-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716,48,716,716"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716,48,716,716,48,716,716,716"
+            }
+          }
+        ],
+        "Broad-ABC-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "405.25",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.89",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "16,0",
+              "DP": "16",
+              "GQ": "48",
+              "PL": "0,48,716"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.59",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.51",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "16,0,0",
+              "DP": "16",
+              "GQ": "48",
+              "PL": "0,48,716,48,716,716"
+            }
+          }
+        ],
+        "Broad-CBA-Caller": [
+          {
+            "POS": 338,
+            "END": 505,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "505"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716"
+            }
+          }
+        ],
+        "Broad-CBA-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716,48,716,716"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716,48,716,716,48,716,716,716"
+            }
+          }
+        ],
+        "Broad-CBA-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "405.25",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.89",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "16,0",
+              "DP": "16",
+              "GQ": "48",
+              "PL": "0,48,716"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.59",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.51",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "16,0,0",
+              "DP": "16",
+              "GQ": "48",
+              "PL": "0,48,716,48,716,716"
+            }
+          }
+        ],
+        "Rust-ABC-Caller": [
+          {
+            "POS": 338,
+            "END": 505,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "505"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716"
+            }
+          }
+        ],
+        "Rust-ABC-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716,48,716,716"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716,48,716,716,48,716,716,716"
+            }
+          }
+        ],
+        "Rust-ABC-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "405.25",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.89",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "16,0",
+              "DP": "16",
+              "GQ": "48",
+              "PL": "0,48,716"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.59",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.51",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "16,0,0",
+              "DP": "16",
+              "GQ": "48",
+              "PL": "0,48,716,48,716,716"
+            }
+          }
+        ],
+        "Rust-CBA-Caller": [
+          {
+            "POS": 338,
+            "END": 505,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "505"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716"
+            }
+          }
+        ],
+        "Rust-CBA-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716,48,716,716"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "16",
+              "GQ": "48",
+              "MIN_DP": "16",
+              "PL": "0,48,716,48,716,716,48,716,716,716"
+            }
+          }
+        ],
+        "Rust-CBA-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "405.25",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.89",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "16,0",
+              "DP": "16",
+              "GQ": "48",
+              "PL": "0,48,716"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "456.59",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.167,0.167",
+              "AN": "6",
+              "BaseQRankSum": "0.00",
+              "DP": "64",
+              "ExcessHet": "0.9691",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.167,0.167",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.51",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "0/0",
+              "AD": "16,0,0",
+              "DP": "16",
+              "GQ": "48",
+              "PL": "0,48,716,48,716,716"
+            }
+          }
+        ]
+      },
+      "binary_sha256": "1b5f384a0d788998bf24e8c1cd97df79bc2bdb0c55de20f5aa00be30594885b2",
+      "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+      "source_hashes": {
+        "pair/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "pair/ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+        "pair/ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+        "pair/A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+        "pair/A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+        "pair/B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808",
+        "pair/B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+        "C.bam": "e34b0570030562691c3c75865fde38cacf11c26ffe5997870380148142c02ae3",
+        "C.bam.bai": "40820894b9d3c1a3bb857f91bce5ceabb41f943a1cc65abd967485d853912fe4"
+      },
+      "seconds": 19.3504294559998,
+      "combine_negative": {
+        "duplicate-sample": "ERROR: duplicate samples",
+        "source": "ERROR: exactly one known Rust producer source required; original/unknown/mixed provenance rejected",
+        "flat-reference": "ERROR: overlap reference requires covered interior and covered or canonical zero anchor",
+        "reference-PL": "ERROR: unverified zero-minimum evidence",
+        "reference-MIN_DP": "ERROR: reference-block bounds or normalization",
+        "late-record": "ERROR: reference-block cardinality",
+        "coverage-end": "ERROR: equal producer interval required",
+        "missing-input": "ERROR: Explicit plain --rust-single-deletion true with --rust-input-mode rust-pair and --rust-three-sample true additionally accepts one checked deletion producer, one SNP at its deleted base, and one reference-only track covered at the interior SNP; its deletion anchor may be covered or canonical zero-information. All three must share the complete interval and audited reference. Independent plain Genotype supports this checked trio under the same explicit selectors. See docs/DIPLOID-OVERLAP-TRIO.md.\nExplicit plain --rust-single-deletion true together with --rust-input-mode rust-pair selects exactly two checked diploid Rust producers: one nonrepeat anchored 1bp deletion and an independent SNP at its deleted base. Genotype independently checks the complete overlap merge and star evidence; no compressed transport or other profiles. See docs/DIPLOID-OVERLAP-JOINT.md.\nExplicit six/twelve remote-multicontributor transport: --rust-input-mode rust-pair --rust-index-format CSI --rust-check-csi-association true accepts complete BGZF gVCF inputs after full decode and CSI layout validation. Output remains plain unless --rust-output-bundle CSI selects a new atomic directory. This does not enable indexed interval execution, TBI inputs for this profile, or content identity; same-layout CSI substitutions may pass. Plain-to-bundle remains closed. See docs/COHORT-CSI-TRANSPORT.md.\nRemote-reference Combine now uses actual per-site evidence for bounded 3\u201312 sample plain cohorts, with the existing explicit sample count required (three-sample flag or cohort-size). Normally two single-SNP producers and one contributor per site are required. Explicit six/twelve-sample remote cohorts additionally accept checked same-ALT contributors per site, with reference/no-coverage tracks; their distinct merged source is accepted by the separately validated experimental Genotype path. See docs/MULTI-CONTRIBUTOR-COMBINE.md. The old single-contributor Genotype contract is unchanged (docs/BOUNDED-REMOTE-GENOTYPE.md). See docs/BOUNDED-REMOTE-COMBINE.md. Previously verified layouts:\nExplicit --rust-cohort-size 8 --rust-input-mode rust-pair supports only the checked remote-reference two-SNP plain merge: two distinct contributors and six reference tracks, with two different uncovered reference tracks per SNP. Independent Genotype accepts this verified plain profile; see docs/EIGHT-REMOTE-REFERENCE-GENOTYPE.md. See docs/EIGHT-REMOTE-REFERENCE-COMBINE.md.\nExplicit --rust-cohort-size 5 --rust-input-mode rust-pair also supports the validated remote-reference two-SNP plain cohort: two distinct single-SNP contributors, both covering the other site, and three reference-only tracks; exactly one different reference track is uncovered at each SNP. No compressed or general multi-site cohort support. See docs/FIVE-REMOTE-REFERENCE.md.\nExplicit three-sample rust-pair also accepts two checked remote-reference SNP producers at distinct separated sites and one reference-only track, covered at one site and canonical uncovered at the other. Plain merge only; Genotype accepts this source only under its explicit three-sample remote-reference profile. See docs/COMBINE-REMOTE-REFERENCE.md.\nExplicit --rust-cohort-size 5 with --rust-input-mode rust-pair: one checked overlapping SNP contributor, covered reference samples and one or two canonical uncovered tracks, plain only. Original-input five-sample mode also accepts this bounded shape. See docs/FIVE-UNCOVERED-JOINT.md.\nExplicit --rust-three-sample true with --rust-input-mode rust-pair accepts one checked overlapping SNP producer and two checked reference tracks (one covered, one canonical uncovered at the SNP), plain only. See docs/THREE-UNCOVERED-JOINT.md.\nEXPERIMENTAL: not general GATK CombineGVCFs compatibility.\nUsage: gatkrs CombineGVCFs --rust-experimental true -R REF.fa -V A.g.vcf -V B.g.vcf -O NEW.g.vcf --create-output-variant-index false\nExplicit --rust-distinct-snp true: two samples with different ALT alleles at one SNP, full/one-ALT retention or validated empty final VCF; plain input only, separate profile. See docs/CORE-DISTINCT-SNP.md. Explicit --rust-single-deletion true: separate two-sample single-contributor single-base deletion with a validated adjacent interior star; plain input only, no other profiles. See docs/CORE-DELETION.md. Explicit --rust-single-insertion true: two original plain gVCFs, one or two heterozygous contributors, one isolated nonrepeat-anchor single-base insertion, plain merged output only; no other profiles or compression. See docs/COMBINE-INSERTION.md. Default: pinned original single-sample producer schema; --rust-input-mode rust-pair selects the separately validated Rust SNP/reference pair. Requires two samples, one heterozygous SNP contributor and one reference track. A separate plain-only profile accepts the checked nonoverlapping-paired single-SNP producer plus a covered reference producer; its distinct merged source is admitted by the separately validated plain Genotype profile. See docs/COMBINE-PAIRED-SNP.md. A distinct plain-only overlapping paired SNP producer plus covered reference is accepted under rust-pair; Plain Genotype supports the checked source; compressed output remains unsupported. See docs/COMBINE-OVERLAPPING-SNP.md. The rust-pair plain-only path also accepts a strictly validated cis/trans shared two-SNP Rust producer with coherent phase metadata; plain independent Genotype supports the same narrow profile. See docs/COMBINE-SHARED-SNP.md. The rust-pair path separately accepts exactly two separated unphased SNPs on the gatk-rust-separated-snps-development track plus one covered reference track, with equal contiguous coverage and minimum site distance 250; its distinct merged source is validated by the separated Genotype profile. Explicit --rust-check-csi-association true with --rust-index-format CSI accepts two BGZF inputs only for this separated pair, with complete decoding and CSI layout association; output defaults to plain, or explicit --rust-output-bundle CSI publishes a new atomic directory containing merged.g.vcf.gz and its CSI. Same-layout index substitutions may pass; this is not content identity or indexed interval merging. See docs/COMBINE-SEPARATED-BGZF.md. See docs/COMBINE-SEPARATED-SNP.md. Input: plain .g.vcf/.gvcf or standard BGZF .g.vcf.gz with TBI by default or explicit --rust-index-format CSI (CSI-only inputs); output plain or standard BGZF .g.vcf.gz, bounded inputs, no overwrite, no indexes. Explicit --rust-region-input true: pinned original bcftools single-window plain inputs, indexed reference <=4096 bases, bounded five-row merge. Explicit --rust-three-sample true: three original plain inputs, one shared biallelic SNP, one or two heterozygous contributors, reference-only remaining sample(s); merge only. Explicit --rust-cohort-size 4 or 5 uses the same bounded single-SNP original input axis with BGZF/TBI or explicit CSI input and optional BGZF output; see docs/CORE-FOUR-FIVE-SAMPLES.md. Explicit --rust-output-bundle CSI with --rust-region-input true or --rust-cohort-size 4/5 publishes merged.g.vcf.gz and its CSI in a NEW Linux directory given by -O; omit --create-output-variant-index. Region input remains plain original files; four/five input keeps its existing plain/BGZF TBI or explicit CSI contract. Three-sample and other rust-pair bundles remain unsupported; the separated two-SNP pair supports the same atomic directory layout with plain or explicitly associated CSI inputs. See docs/COMBINE-SEPARATED-BUNDLE.md. See docs/COMBINE-COHORT-CSI-BUNDLE.md and docs/COMBINE-REGION-CSI-BUNDLE.md. See docs/COMBINE-THREE-SAMPLE.md and docs/COMBINE-REGION-INPUT.md and docs/COMBINE-EXPERIMENTAL.md.",
+        "existing-output": "ERROR: existing output or index sidecar",
+        "sidecar": "ERROR: existing output or index sidecar"
+      },
+      "genotype_negative": {
+        "source": "ERROR: unexpected/conflicting merged declaration",
+        "duplicate-sample": "ERROR: requested distinct sorted cohort sample columns required",
+        "reference-PL": "ERROR: covered overlap reference projection",
+        "reference-MIN_DP": "ERROR: overlap reference role/MIN_DP",
+        "zero-reference": "ERROR: covered overlap reference projection",
+        "anchor-PL": "ERROR: unsupported AD evidence",
+        "anchor-GQ": "ERROR: GQ inconsistent with bounded retained likelihoods",
+        "anchor-AD": "ERROR: one deletion contributor required",
+        "star-PL": "ERROR: star evidence not bound to deletion anchor",
+        "star-AD": "ERROR: star evidence not bound to deletion anchor",
+        "missing-star": "ERROR: interior SNP/star allele order",
+        "wrong-span": "ERROR: overlap anchor/interior geometry",
+        "late-record": "ERROR: reference-block cardinality",
+        "wrong-reference": "ERROR: reference dictionary M5 mismatch",
+        "old-mode": "ERROR: three-sample Rust profile requires checked overlapping SNP producer",
+        "bundle": "ERROR: selected isolated-variant profile requires plain two-sample merged gVCF and ordinary VCF or CSI bundle output; no other input profile",
+        "existing-output": "ERROR: existing output (including same-file aliases)",
+        "sidecar": "ERROR: existing output index sidecar"
+      },
+      "report_sha256": "51b9d15461d21844db273ec0af548d1b0484abb7c6b01445020594b287b5f76c"
+    },
+    "rejected-interior-zero": {
+      "complete": true,
+      "full_chain_exact": false,
+      "comparisons": {
+        "C-Caller": {
+          "counts": [
+            10,
+            10
+          ],
+          "exact": true,
+          "first_difference": null,
+          "sample_header_equal": true
+        }
+      },
+      "orders": {
+        "ABC": {
+          "Broad": {
+            "merge_rows": 50,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t457.92\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.54;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t./."
+            ]
+          },
+          "first_blocker": "ERROR: overlap reference requires covered interior and covered or canonical zero anchor"
+        },
+        "CBA": {
+          "Broad": {
+            "merge_rows": 50,
+            "final_rows": [
+              "chr1\t451\t.\tTC\tT\t406.58\t.\tAC=1;AF=0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=0.0000;FS=0.000;MLEAC=1;MLEAF=0.250;MQ=40.00;MQRankSum=0.00;QD=16.94;ReadPosRankSum=-6.370e-01;SOR=0.693\tGT:AD:DP:GQ:PL\t0/1:12,12:24:99:414,0,413\t0/0:24,0:24:72:0,72,1074\t./.",
+              "chr1\t452\t.\tC\tA,*\t457.92\t.\tAC=1,1;AF=0.250,0.250;AN=4;BaseQRankSum=0.00;DP=48;ExcessHet=1.7609;FS=0.000;MLEAC=1,1;MLEAF=0.250,0.250;MQ=40.00;MQRankSum=0.00;QD=9.54;ReadPosRankSum=0.029;SOR=0.693\tGT:AD:DP:GQ:PL\t0/2:12,0,12:24:99:414,450,899,0,449,413\t0/1:12,12,0:24:99:465,0,465,501,501,1002\t./."
+            ]
+          },
+          "first_blocker": "ERROR: overlap reference requires covered interior and covered or canonical zero anchor"
+        }
+      },
+      "third_sample_evidence": {
+        "Broad-ABC-Caller": [
+          {
+            "POS": 442,
+            "END": 610,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "610"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          }
+        ],
+        "Broad-ABC-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0,0,0,0,0"
+            }
+          }
+        ],
+        "Broad-ABC-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "457.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.250,0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "1.7609",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.250,0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.54",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          }
+        ],
+        "Broad-CBA-Caller": [
+          {
+            "POS": 442,
+            "END": 610,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "610"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          }
+        ],
+        "Broad-CBA-Combine": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "-6.370e-01"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0"
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*,<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.00",
+              "MQRankSum": "0.00",
+              "RAW_MQandDP": "38400,24",
+              "ReadPosRankSum": "0.029"
+            },
+            "sample": {
+              "GT": "./.",
+              "AD": ".",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0,0,0,0,0,0,0,0"
+            }
+          }
+        ],
+        "Broad-CBA-Genotype": [
+          {
+            "POS": 451,
+            "END": 452,
+            "REF": "TC",
+            "ALT": "T",
+            "QUAL": "406.58",
+            "INFO": {
+              "AC": "1",
+              "AF": "0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "0.0000",
+              "FS": "0.000",
+              "MLEAC": "1",
+              "MLEAF": "0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "16.94",
+              "ReadPosRankSum": "-6.370e-01",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          },
+          {
+            "POS": 452,
+            "END": 452,
+            "REF": "C",
+            "ALT": "A,*",
+            "QUAL": "457.92",
+            "INFO": {
+              "AC": "1,1",
+              "AF": "0.250,0.250",
+              "AN": "4",
+              "BaseQRankSum": "0.00",
+              "DP": "48",
+              "ExcessHet": "1.7609",
+              "FS": "0.000",
+              "MLEAC": "1,1",
+              "MLEAF": "0.250,0.250",
+              "MQ": "40.00",
+              "MQRankSum": "0.00",
+              "QD": "9.54",
+              "ReadPosRankSum": "0.029",
+              "SOR": "0.693"
+            },
+            "sample": {
+              "GT": "./."
+            }
+          }
+        ],
+        "Rust-ABC-Caller": [
+          {
+            "POS": 442,
+            "END": 610,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "610"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          }
+        ],
+        "Rust-CBA-Caller": [
+          {
+            "POS": 442,
+            "END": 610,
+            "REF": "G",
+            "ALT": "<NON_REF>",
+            "QUAL": ".",
+            "INFO": {
+              "END": "610"
+            },
+            "sample": {
+              "GT": "0/0",
+              "DP": "0",
+              "GQ": "0",
+              "MIN_DP": "0",
+              "PL": "0,0,0"
+            }
+          }
+        ]
+      },
+      "binary_sha256": "1b5f384a0d788998bf24e8c1cd97df79bc2bdb0c55de20f5aa00be30594885b2",
+      "jar_sha256": "882e180707e0e6887885853fc486fa54098620fe9a80bdcdaaa655c7e3861365",
+      "source_hashes": {
+        "pair/ref.fa": "7cbfd065d2563c30c13353e62d41fd81be4c0b726d406de86a856968c2cee020",
+        "pair/ref.fa.fai": "06a644438ef455a98f5f6973e5a76cb5c8b52d87fc4bb60b70840166792a0e39",
+        "pair/ref.dict": "83394a5a8768e5f88e9c216d11eede8e0f19ceb9f3e883d3fe39596949a97285",
+        "pair/A.bam": "06ca9d168c24325f7b1bb7913bcd4f3a6839a03cc73dac903911b454afb864c6",
+        "pair/A.bam.bai": "a822a50f9f8253d2b0a0d985743a01fa0fb13a284ecb71b8dcaf164117d5c1bb",
+        "pair/B.bam": "6732c13e61f9002dd24ab0f89aa1f3124ff950510837eed725ebe18defa69808",
+        "pair/B.bam.bai": "eb86fb7341137371c546a747caf11e0bd360c5d1fcdbb922e88f47b4ee58b9bc",
+        "C.bam": "aa43137358b55fac758df58a9590b1c7108083661c7c6e33f8c131f63f3ecf49",
+        "C.bam.bai": "8e8c7b28f9bd6cd8b1b61ec605f17078b85ef316dc73932496f3c9308835cf07"
+      },
+      "seconds": 21.79516577100003,
+      "combine_negative": {},
+      "genotype_negative": {},
+      "report_sha256": "5b6b896654bed22c3342a1cbcf8671088a76237d5c6f00fccc2c37f4f18af6b4"
+    }
+  },
+  "checks": {
+    "rust_passed": 460,
+    "ignored": 10,
+    "strict_clippy": true
+  },
+  "old_cohort_regressions": {
+    "6": {
+      "complete": true,
+      "acceptance_complete": true,
+      "queries": null,
+      "negatives": 13,
+      "seconds": 28.032712375999836,
+      "binary": "1b5f384a0d788998bf24e8c1cd97df79bc2bdb0c55de20f5aa00be30594885b2",
+      "report_sha256": "b5f127f8e23ab77ab17c3bee5545d3c302abf7923b25dc24a18797350833da19"
+    },
+    "6-native": {
+      "complete": true,
+      "acceptance_complete": null,
+      "queries": 1071,
+      "negatives": 27,
+      "seconds": 35.87182732700012,
+      "binary": "1b5f384a0d788998bf24e8c1cd97df79bc2bdb0c55de20f5aa00be30594885b2",
+      "report_sha256": "e0f30a553376230241622fa9fb21034b24a74625b36f92f2b5f97701fc86188c"
+    },
+    "12": {
+      "complete": true,
+      "acceptance_complete": true,
+      "queries": null,
+      "negatives": 18,
+      "seconds": 48.84808394300035,
+      "binary": "1b5f384a0d788998bf24e8c1cd97df79bc2bdb0c55de20f5aa00be30594885b2",
+      "report_sha256": "657abced34a4696f1d4c52a3d052b79aadd3c158f76599561e1b032f00eb51e8"
+    },
+    "12-native": {
+      "complete": true,
+      "acceptance_complete": null,
+      "queries": 1711,
+      "negatives": 27,
+      "seconds": 56.600818455999615,
+      "binary": "1b5f384a0d788998bf24e8c1cd97df79bc2bdb0c55de20f5aa00be30594885b2",
+      "report_sha256": "187ad478e169eaffc8e0e80e891cb2e10b6d5a9de81d90422e66730146125fb4"
+    }
+  }
+}

@@ -727,7 +727,9 @@ fn validate_profile(
                 }
                 let dp = number(v[2])?;
                 if dp > 200
-                    || (((sample_count == 4 && !remote) || insertion || deletion) && dp == 0)
+                    || (((sample_count == 4 && !remote) || insertion || deletion)
+                        && dp == 0
+                        && !(producer == Producer::RustDeletionOverlap && sample_count == 3))
                 {
                     return Err("site depth budget".into());
                 }
@@ -1065,6 +1067,7 @@ fn validate_rust_overlap_count(reference: &str, text: &str, count: usize) -> Res
     let mut depth = 0u32;
     let mut snp_depth = 0;
     let mut reference_samples = 0;
+    let mut reference_index = None;
     for (i, value) in b[9..].iter().enumerate() {
         let mut v: Vec<_> = value.split(':').collect();
         if count == 3 && v.len() == 6 && v[0] == "./." && v[1] == "." {
@@ -1086,6 +1089,10 @@ fn validate_rust_overlap_count(reference: &str, text: &str, count: usize) -> Res
             {
                 return Err("covered overlap reference projection".into());
             }
+            if av[i][2] == "0" && av[i] != ["./.", ".", "0", "0", "0", "0,0,0,0,0,0"] {
+                return Err("canonical zero overlap anchor required".into());
+            }
+            reference_index = Some(i);
             // The anchor is independently checked by the whole-record validator below.
             reference_samples += 1;
             depth += dp;
@@ -1160,6 +1167,13 @@ fn validate_rust_overlap_count(reference: &str, text: &str, count: usize) -> Res
             }
             snp_depth = dp;
         }
+    }
+    if av
+        .iter()
+        .enumerate()
+        .any(|(i, v)| v.get(2) == Some(&"0") && reference_index != Some(i))
+    {
+        return Err("only the reference track may be zero at the anchor".into());
     }
     if reference_samples != count - 2 {
         return Err("overlap reference sample count".into());
