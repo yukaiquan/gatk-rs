@@ -1,0 +1,18 @@
+//! General (non-profile) BAM/CRAM -> GVCF -> joint VCF pipeline.
+//!
+//! Unlike the bounded profiles elsewhere in this crate, this module aims to
+//! run on arbitrary real data. It follows the published GATK 4.7 algorithms
+//! closely and is validated by concordance against original GATK output,
+//! not byte identity. See docs/GENERAL-PIPELINE.md.
+
+pub mod align;
+pub mod assembly;
+pub mod caller;
+pub mod genotype;
+pub mod hc;
+pub mod io;
+pub mod pairhmm;
+pub mod pileup;
+pub mod read;
+pub mod realign;
+pub mod vcfout;

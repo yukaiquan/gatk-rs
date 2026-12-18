@@ -1,0 +1,80 @@
+# General pipeline (`--rust-mode general`)
+
+The strict bounded profiles elsewhere in this repository only admit shapes that
+were proven byte-identical to GATK. The general mode sits beside them and aims
+at ordinary short-read data instead: any number of sites, SNPs and indels,
+multi-allelic sites, any ploidy from 1 to 20. It is judged by concordance with
+GATK 4.7.0.0 rather than byte identity.
+
+The planned chain is:
+
+1. `HaplotypeCaller --rust-mode general` : BAM (and later CRAM) to per-sample GVCF. **This document covers this step.**
+2. CRAM input through noodles-cram.
+3. `CombineGVCFs --rust-mode general`.
+4. `GenotypeGVCFs --rust-mode general`.
+5. End-to-end test and concordance report, diploid and hexaploid.
+
+The strict profiles and their commands are unchanged. General mode only runs
+when `--rust-mode general` is given.
+
+## HaplotypeCaller
+
+```
+gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam -O sample.g.vcf.gz -ERC GVCF \
+  [-L contig[:start-end]]... [-ploidy N] [--threads N]
+```
+
+`-ERC BP_RESOLUTION` writes one reference record per position, which is the
+easiest way to compare the reference model with GATK position by position.
+
+Input is a coordinate-sorted, indexed BAM with one sample and an indexed FASTA.
+Output is a bgzipped GVCF with a tabix index (CSI for very long contigs), or
+plain text when `-O` does not end in `.gz`.
+
+### What it follows from GATK 4.7
+
+- Read filters and downsampling defaults, activity profile, active regions and padding.
+- Local de novo assembly (read-threading graph, kmer 10 and 25 with GATK's fallbacks, chain pruning), haplotype events, PairHMM read likelihoods.
+- Poorly modeled read filter: a read is dropped when its best haplotype log10 likelihood is below `-4 * min(2, ceil(0.02 * length))`.
+- Realignment of each read to its best haplotype (Smith-Waterman 10/-15/-30/-5, SOFTCLIP, left-aligned); leading and trailing insertions become soft clips, as in GATK.
+- Genotyping with Dirichlet allele frequency priors (`--heterozygosity`, `--indel-heterozygosity`), any ploidy, QUAL from the AF calculator, `MLEAC`/`MLEAF`, `ExcessHet`.
+- Annotations: `BaseQRankSum`, `MQRankSum`, `ReadPosRankSum` (with GATK's soft-clip-aware read position), `RAW_MQandDP`, `DP`, `AD`, `SB`.
+- Multi-allelic ALT order by haplotype length then bases.
+- Java `%.Nf` number formatting (half-up on the shortest decimal form).
+- Reference confidence model: `<NON_REF>` likelihoods, GQ bands, per-position DP and AD with GATK's base-quality cutoff, the indel-informative read test, and the difference between assembled and pre-assembly reads around variants.
+
+### Concordance with GATK 4.7.0.0
+
+Simulated diploid cohort (`scripts/general/simulate_cohort.py --ploidy 2 --samples 4`,
+two contigs, about 65 kb, about 30x paired-end). GATK GVCFs were made with
+`gatk HaplotypeCaller -R ref.fa -I S*.bam -O S*.g.vcf.gz -ERC GVCF`, then
+compared with `scripts/general/compare_gvcf.py`.
+
+| Sample | Variant records (both) | Same alleles | Same GT | Same PL | Same AD | Whole line same | Reference positions with same GQ band |
+|---|---|---|---|---|---|---|---|
+| S0 | 156 | 156 | 154 | 156 | 156 | 152 | 64747 / 64748 |
+| S1 | 158 | 158 | 156 | 156 | 158 | 151 | 64737 / 64743 |
+| S2 | 150 | 150 | 150 | 148 | 150 | 145 | 64734 / 64754 |
+| S3 | 157 | 157 | 157 | 157 | 157 | 153 | 64745 / 64749 |
+
+No sample has a variant or reference position that only one tool emits.
+
+The remaining differences are:
+
+- **Phasing.** GATK writes `PGT`/`PID`/`PS` and phased genotypes (`0|1`) for nearby variants on the same haplotype. General mode writes unphased genotypes; the alleles, PL and AD agree. This accounts for the "Same GT" gaps.
+- **Rank sums at a few sites** (for example S0 chr1:3095, chr2:5201): `BaseQRankSum` or `ReadPosRankSum` differ in the second or third decimal, because one read's rank differs.
+- **PL off by one or a few** at three sites (S1 chr1:3792 and chr1:30321, S2 chr1:17407), and one indel (S2 chr1:8737) with PL about 9 higher.
+- **Reference model near two homopolymer indels** (for example S0 chr1:17408): GQ and AD differ by one read at one or two positions.
+
+Hexaploid (`-ploidy 6`) runs and genotypes all six-copy states; its concordance
+is measured in step 5.
+
+Runtime on the simulated samples is about 1.3 to 1.6 seconds per sample with
+`--threads 4`.
+
+### Not yet supported in general mode
+
+- CRAM input (step 2).
+- Physical phasing (`PGT`/`PID`/`PS`).
+- Dangling-end recovery in assembly, so a variant very close to the end of most reads can be missed.
+- Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, non-default assembly or PairHMM options.

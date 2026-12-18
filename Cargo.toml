@@ -13,3 +13,4 @@ path = "src/main.rs"
 [dependencies]
 flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
 md5 = "=0.8.0"
+noodles = { version = "=0.122.0", features = ["bam", "cram", "sam", "fasta", "bgzf", "csi", "tabix", "core"] }
