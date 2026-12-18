@@ -8,8 +8,8 @@ GATK 4.7.0.0 rather than byte identity.
 
 The planned chain is:
 
-1. `HaplotypeCaller --rust-mode general` : BAM (and later CRAM) to per-sample GVCF. **This document covers this step.**
-2. CRAM input through noodles-cram.
+1. `HaplotypeCaller --rust-mode general` : BAM or CRAM to per-sample GVCF. **This document covers this step.**
+2. CRAM input through noodles-cram (done, see below).
 3. `CombineGVCFs --rust-mode general`.
 4. `GenotypeGVCFs --rust-mode general`.
 5. End-to-end test and concordance report, diploid and hexaploid.
@@ -27,7 +27,19 @@ gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam -O sample.g.v
 `-ERC BP_RESOLUTION` writes one reference record per position, which is the
 easiest way to compare the reference model with GATK position by position.
 
-Input is a coordinate-sorted, indexed BAM with one sample and an indexed FASTA.
+Input is a coordinate-sorted, indexed BAM (`.bai` or `.csi`) or CRAM (`.crai`)
+with one sample, and an indexed FASTA.
+
+### CRAM
+
+CRAM 3.0 and 3.1 are read with noodles-cram, using the `-R` FASTA to rebuild
+read bases. The reference must be the one the CRAM was written against; if its
+MD5 does not match the CRAM header, the run stops with an error that says so.
+CRAM 2.x is rejected with a message asking for conversion.
+
+On the simulated cohort, converted to CRAM 3.0 and 3.1 with htslib, the GVCF
+from each CRAM is identical (apart from the command line in the header) to the
+GVCF from the BAM, for all four samples and for `-L` intervals, at the same speed.
 Output is a bgzipped GVCF with a tabix index (CSI for very long contigs), or
 plain text when `-O` does not end in `.gz`.
 
@@ -74,7 +86,6 @@ Runtime on the simulated samples is about 1.3 to 1.6 seconds per sample with
 
 ### Not yet supported in general mode
 
-- CRAM input (step 2).
 - Physical phasing (`PGT`/`PID`/`PS`).
 - Dangling-end recovery in assembly, so a variant very close to the end of most reads can be missed.
 - Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, non-default assembly or PairHMM options.

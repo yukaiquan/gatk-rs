@@ -2,8 +2,8 @@
 """Simulate a small synthetic cohort for the general-mode pipeline tests.
 
 Writes reference FASTA (+.fai/.dict), one coordinate-sorted, indexed BAM per
-sample (minimap2/mappy short-read alignments of simulated paired-end reads)
-and a truth VCF.  Everything is synthetic and deterministic for a given seed.
+sample (minimap2/mappy short-read alignments of simulated paired-end reads),
+with --cram also an indexed CRAM per sample, and a truth VCF.  Everything is synthetic and deterministic for a given seed.
 
 Requires: pysam, mappy.  Example:
     python3 scripts/general/simulate_cohort.py --out tests/work/sim2 --ploidy 2 --samples 4
@@ -239,6 +239,8 @@ def main():
     ap.add_argument("--density", type=float, default=1 / 300)
     ap.add_argument("--multi-frac", type=float, default=0.1)
     ap.add_argument("--read-length", type=int, default=150)
+    ap.add_argument("--cram", action="store_true",
+                    help="also write S*.cram (+.crai) against ref.fa")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     os.makedirs(a.out, exist_ok=True)
@@ -264,6 +266,11 @@ def main():
                   "RG": [{"ID": f"rg{s}", "SM": f"S{s}", "PL": "ILLUMINA", "LB": f"lib{s}"}]}
         simulate_sample(rng, aligner, contigs, pool, s, a.ploidy, a.depth, a.read_length,
                         os.path.join(a.out, f"S{s}.bam"), header)
+        if a.cram:
+            bam = os.path.join(a.out, f"S{s}.bam")
+            cram = os.path.join(a.out, f"S{s}.cram")
+            pysam.view("-C", "-T", fa, "-o", cram, bam, catch_stdout=False)
+            pysam.index(cram)
         print(f"sample S{s} done", file=sys.stderr)
 
 
