@@ -1,5 +1,6 @@
 //! Command-line front end for the general (`--rust-mode general`) pipeline.
 use crate::Failure;
+use gatk_rust::general::combine::{self, CombineConfig};
 use gatk_rust::general::hc::{self, HcConfig};
 use gatk_rust::general::io::Reference;
 use std::path::PathBuf;
@@ -124,4 +125,78 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     }
     let command = format!("HaplotypeCaller {}", args.join(" "));
     hc::run(&r, &i, &o, &cfg, &command).map_err(|e| Failure::cli(e.to_string()))
+}
+
+const COMBINE_HELP: &str = "gatkrs CombineGVCFs --rust-mode general: merge GVCFs into one multi-sample GVCF.\n\
+Usage: gatkrs CombineGVCFs --rust-mode general -R ref.fa -V a.g.vcf.gz -V b.g.vcf.gz ... -O cohort.g.vcf.gz\n\
+\x20 [-V inputs.list] [-L contig[:start-end]]...\n\
+Inputs: GVCFs from HaplotypeCaller -ERC GVCF (or earlier CombineGVCFs output), plain or bgzipped,\n\
+\x20 sorted in reference order; a -V ending in .list or .args is a file with one path per line.\n\
+Output: .g.vcf.gz with .tbi (or .csi), or plain .g.vcf. Samples are written in name order.\n\
+Follows GATK 4.7 CombineGVCFs; records matched GATK on the simulated diploid and hexaploid cohorts.";
+
+pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{COMBINE_HELP}");
+        return Ok(());
+    }
+    let (mut r, mut o) = (None, None);
+    let mut inputs: Vec<PathBuf> = Vec::new();
+    let mut intervals: Vec<String> = Vec::new();
+    let mut k = 0;
+    while k < args.len() {
+        let key = args[k].as_str();
+        let val = args
+            .get(k + 1)
+            .ok_or_else(|| Failure::cli(format!("{key}: missing value")))?
+            .as_str();
+        match key {
+            "--rust-mode" => {}
+            "-R" | "--reference" => r = Some(PathBuf::from(val)),
+            "-V" | "--variant" => {
+                let lower = val.to_ascii_lowercase();
+                if lower.ends_with(".list") || lower.ends_with(".args") {
+                    inputs.extend(
+                        combine::input_list(std::path::Path::new(val))
+                            .map_err(|e| Failure::cli(e.to_string()))?,
+                    );
+                } else {
+                    inputs.push(PathBuf::from(val));
+                }
+            }
+            "-O" | "--output" => o = Some(PathBuf::from(val)),
+            "-L" | "--intervals" => intervals.push(val.to_string()),
+            "--create-output-variant-index" => {}
+            _ => {
+                return Err(Failure::cli(format!(
+                    "unsupported argument in general mode: {key}"
+                )));
+            }
+        }
+        k += 2;
+    }
+    let r = r.ok_or_else(|| Failure::cli("missing -R"))?;
+    let o = o.ok_or_else(|| Failure::cli("missing -O"))?;
+    if inputs.is_empty() {
+        return Err(Failure::cli("missing -V"));
+    }
+    let intervals = if intervals.is_empty() {
+        None
+    } else {
+        let reference = Reference::open(&r).map_err(|e| Failure::cli(e.to_string()))?;
+        let mut v = Vec::new();
+        for s in &intervals {
+            v.push(parse_interval(&reference, s)?);
+        }
+        v.sort();
+        Some(v)
+    };
+    let cfg = CombineConfig {
+        reference: r,
+        inputs,
+        output: o,
+        intervals,
+    };
+    let command = format!("CombineGVCFs {}", args.join(" "));
+    combine::run(&cfg, &command).map_err(|e| Failure::cli(e.to_string()))
 }
