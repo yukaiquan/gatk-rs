@@ -2,6 +2,11 @@
 
 const INITIAL_CONDITION: f64 = 1.123_558_209_288_947_4e307; // 2^1020, as in GATK
 const SCALE_LOG10: f64 = 307.050_595_577_260_8; // log10(2^1020)
+/// First-row seed: GATK's initial condition times 2^-10 (exact), so the
+/// haplotype-length factor can be applied at the end without overflow for
+/// haplotypes up to about 1000 bases.
+const SEED: f64 = INITIAL_CONDITION / 1024.0;
+const SEED_SHIFT_LOG10: f64 = 3.010_299_956_639_812; // log10(1024)
 
 fn q_prob(q: u8) -> f64 {
     1.0 - 10f64.powf(-(q as f64) / 10.0)
@@ -19,16 +24,41 @@ pub struct HmmRead<'a> {
     pub gcp: &'a [u8],
 }
 
+/// PairHMM for one read against many haplotypes. The matrices are filled one
+/// haplotype column at a time and kept, so a haplotype that shares a prefix
+/// with the previous one (call in sorted order) only recomputes the columns
+/// after the shared prefix. The first row is seeded with GATK's initial
+/// condition (scaled by an exact power of two) and the `1/len` factor is
+/// applied at the end; the recurrence is
+/// linear in that row, so the result is the same.
+/// PairHMM for one read against many haplotypes. The matrices are filled one
+/// haplotype column at a time and kept, so a haplotype that shares a prefix
+/// with the previous one (call in sorted order) only recomputes the columns
+/// after the shared prefix. Within a column the match and deletion states
+/// depend only on the previous column and are computed as straight vector
+/// loops; only the insertion state runs down the column. The arithmetic per
+/// cell is the same as GATK's recurrence. The first row is seeded with GATK's
+/// initial condition (scaled by an exact power of two) and the `1/len` factor
+/// is applied at the end; the recurrence is linear in that row, so the result
+/// is the same.
 pub struct PairHmm {
-    m_prev: Vec<f64>,
-    i_prev: Vec<f64>,
-    d_prev: Vec<f64>,
-    m_cur: Vec<f64>,
-    i_cur: Vec<f64>,
-    d_cur: Vec<f64>,
-    trans: Vec<[f64; 6]>,
+    m: Vec<f64>,
+    i: Vec<f64>,
+    d: Vec<f64>,
+    mm: Vec<f64>,
+    gm: Vec<f64>,
+    mi: Vec<f64>,
+    ii: Vec<f64>,
+    md: Vec<f64>,
+    dd: Vec<f64>,
     match_p: Vec<f64>,
     mismatch_p: Vec<f64>,
+    /// Emission prior per read position for each haplotype base, built on use.
+    priors: Vec<Option<Vec<f64>>>,
+    bases: Vec<u8>,
+    prev_hap: Vec<u8>,
+    /// Columns 0..=valid of the matrices hold `prev_hap[..valid]`.
+    valid: usize,
 }
 
 impl Default for PairHmm {
@@ -40,35 +70,79 @@ impl Default for PairHmm {
 impl PairHmm {
     pub fn new() -> Self {
         Self {
-            m_prev: Vec::new(),
-            i_prev: Vec::new(),
-            d_prev: Vec::new(),
-            m_cur: Vec::new(),
-            i_cur: Vec::new(),
-            d_cur: Vec::new(),
-            trans: Vec::new(),
+            m: Vec::new(),
+            i: Vec::new(),
+            d: Vec::new(),
+            mm: Vec::new(),
+            gm: Vec::new(),
+            mi: Vec::new(),
+            ii: Vec::new(),
+            md: Vec::new(),
+            dd: Vec::new(),
             match_p: Vec::new(),
             mismatch_p: Vec::new(),
+            priors: vec![None; 256],
+            bases: Vec::new(),
+            prev_hap: Vec::new(),
+            valid: 0,
         }
     }
 
     /// Precompute per-read transition and emission tables.
     pub fn load_read(&mut self, read: &HmmRead) {
         let m = read.bases.len();
-        self.trans.clear();
-        self.match_p.clear();
-        self.mismatch_p.clear();
+        for v in [
+            &mut self.mm,
+            &mut self.gm,
+            &mut self.mi,
+            &mut self.ii,
+            &mut self.md,
+            &mut self.dd,
+            &mut self.match_p,
+            &mut self.mismatch_p,
+        ] {
+            v.clear();
+        }
         for i in 0..m {
             let ins = q_err(read.ins_gop[i]);
             let del = q_err(read.del_gop[i]);
-            let mm = 1.0 - (ins + del).min(1.0);
             let gcp_err = q_err(read.gcp[i]);
-            self.trans
-                .push([mm, 1.0 - gcp_err, ins, gcp_err, del, gcp_err]);
+            self.mm.push(1.0 - (ins + del).min(1.0));
+            self.gm.push(1.0 - gcp_err);
+            self.mi.push(ins);
+            self.ii.push(gcp_err);
+            self.md.push(del);
+            self.dd.push(gcp_err);
             let q = read.base_quals[i];
             self.match_p.push(q_prob(q));
             self.mismatch_p.push(q_err(q) / 3.0);
         }
+        for p in &mut self.priors {
+            *p = None;
+        }
+        self.bases.clear();
+        self.bases.extend_from_slice(read.bases);
+        self.prev_hap.clear();
+        self.valid = 0;
+    }
+
+    fn prior_for(&mut self, y: u8) {
+        if self.priors[y as usize].is_some() {
+            return;
+        }
+        let v: Vec<f64> = self
+            .bases
+            .iter()
+            .enumerate()
+            .map(|(r, &x)| {
+                if x == y || x == b'N' || y == b'N' {
+                    self.match_p[r]
+                } else {
+                    self.mismatch_p[r]
+                }
+            })
+            .collect();
+        self.priors[y as usize] = Some(v);
     }
 
     /// log10 P(read | haplotype); `load_read` must have been called for `read`.
@@ -78,55 +152,65 @@ impl PairHmm {
         if n == 0 || m == 0 {
             return f64::NEG_INFINITY;
         }
-        for v in [
-            &mut self.m_prev,
-            &mut self.i_prev,
-            &mut self.d_prev,
-            &mut self.m_cur,
-            &mut self.i_cur,
-            &mut self.d_cur,
-        ] {
-            v.clear();
-            v.resize(n + 1, 0.0);
+        debug_assert_eq!(self.bases, read.bases);
+        let stride = m + 1;
+        let need = (n + 1) * stride;
+        if self.m.len() < need {
+            self.m.resize(need, 0.0);
+            self.i.resize(need, 0.0);
+            self.d.resize(need, 0.0);
         }
-        let init = INITIAL_CONDITION / n as f64;
-        for j in 0..=n {
-            self.d_prev[j] = init;
+        if self.valid == 0 {
+            // Column 0: only the first row (deletion) carries the initial condition.
+            self.m[..stride].fill(0.0);
+            self.i[..stride].fill(0.0);
+            self.d[..stride].fill(0.0);
+            self.d[0] = SEED;
         }
-        for i in 0..m {
-            let t = self.trans[i];
-            let (mm, gm, mi, ii, md, dd) = (t[0], t[1], t[2], t[3], t[4], t[5]);
-            let x = read.bases[i];
-            let pm = self.match_p[i];
-            let px = self.mismatch_p[i];
-            self.m_cur[0] = 0.0;
-            self.i_cur[0] = 0.0;
-            self.d_cur[0] = 0.0;
-            for j in 1..=n {
-                let y = hap[j - 1];
-                let prior = if x == y || x == b'N' || y == b'N' {
-                    pm
-                } else {
-                    px
-                };
-                self.m_cur[j] = prior
-                    * (self.m_prev[j - 1] * mm + self.i_prev[j - 1] * gm + self.d_prev[j - 1] * gm);
-                self.i_cur[j] = self.m_prev[j] * mi + self.i_prev[j] * ii;
-                self.d_cur[j] = self.m_cur[j - 1] * md + self.d_cur[j - 1] * dd;
+        let shared = self
+            .prev_hap
+            .iter()
+            .zip(hap)
+            .take(self.valid)
+            .take_while(|(a, b)| a == b)
+            .count();
+        for j in shared + 1..=n {
+            let y = hap[j - 1];
+            self.prior_for(y);
+            let prior = self.priors[y as usize].as_deref().unwrap();
+            let (pm, cm) = self.m[(j - 1) * stride..(j + 1) * stride].split_at_mut(stride);
+            let (pi, ci) = self.i[(j - 1) * stride..(j + 1) * stride].split_at_mut(stride);
+            let (pd, cd) = self.d[(j - 1) * stride..(j + 1) * stride].split_at_mut(stride);
+            cm[0] = 0.0;
+            ci[0] = 0.0;
+            cd[0] = SEED;
+            let (mm, gm, md, dd) = (&self.mm[..m], &self.gm[..m], &self.md[..m], &self.dd[..m]);
+            let (cm1, cd1) = (&mut cm[1..=m], &mut cd[1..=m]);
+            let (pm0, pi0, pd0) = (&pm[..m], &pi[..m], &pd[..m]);
+            let (pm1, pd1) = (&pm[1..=m], &pd[1..=m]);
+            let prior = &prior[..m];
+            for r in 0..m {
+                cm1[r] = prior[r] * (pm0[r] * mm[r] + pi0[r] * gm[r] + pd0[r] * gm[r]);
+                cd1[r] = pm1[r] * md[r] + pd1[r] * dd[r];
             }
-            std::mem::swap(&mut self.m_prev, &mut self.m_cur);
-            std::mem::swap(&mut self.i_prev, &mut self.i_cur);
-            std::mem::swap(&mut self.d_prev, &mut self.d_cur);
-            // after the first row the deletion row no longer carries the initial condition
+            let (mi, ii) = (&self.mi[..m], &self.ii[..m]);
+            let mut iv = 0.0;
+            for r in 0..m {
+                iv = cm[r] * mi[r] + iv * ii[r];
+                ci[r + 1] = iv;
+            }
         }
+        self.prev_hap.clear();
+        self.prev_hap.extend_from_slice(hap);
+        self.valid = n;
         let mut sum = 0.0;
         for j in 1..=n {
-            sum += self.m_prev[j] + self.i_prev[j];
+            sum += self.m[j * stride + m] + self.i[j * stride + m];
         }
         if sum <= 0.0 || !sum.is_finite() {
             return log_space(read, hap);
         }
-        sum.log10() - SCALE_LOG10
+        sum.log10() - SCALE_LOG10 + SEED_SHIFT_LOG10 - (n as f64).log10()
     }
 }
 
@@ -195,5 +279,38 @@ mod tests {
         let mism = h.log10_likelihood(&r, b"ACGTTCGTAC");
         assert!(l > -2.0 && mism < l - 2.0, "{l} {mism}");
         assert!((l - log_space(&r, b"ACGTACGTAC")).abs() < 1e-6);
+    }
+
+    #[test]
+    fn prefix_reuse_matches_fresh_matrices() {
+        let bases = b"ACGTTGCAAGCTTACGGATCCA";
+        let q: Vec<u8> = (0..bases.len()).map(|i| 20 + (i % 15) as u8).collect();
+        let g = vec![45u8; bases.len()];
+        let c = vec![10u8; bases.len()];
+        let r = HmmRead {
+            bases,
+            base_quals: &q,
+            ins_gop: &g,
+            del_gop: &g,
+            gcp: &c,
+        };
+        let mut haps: Vec<&[u8]> = vec![
+            b"TTACGTTGCAAGCTTACGGATCCAGG",
+            b"TTACGTTGCAAGCTTACGGTTCCAGG",
+            b"TTACGTTGCATGCTTACGGATCCAGG",
+            b"TTACGTTGCAAGCTTACGG",
+            b"TTACGTTGCAAGCTTACGGATCCAGGATTC",
+            b"TTACGTAGCAAGCTTACCGATCCA",
+        ];
+        haps.sort();
+        let mut reuse = PairHmm::new();
+        reuse.load_read(&r);
+        for h in &haps {
+            let mut fresh = PairHmm::new();
+            fresh.load_read(&r);
+            let a = reuse.log10_likelihood(&r, h);
+            assert_eq!(a, fresh.log10_likelihood(&r, h));
+            assert!((a - log_space(&r, h)).abs() < 1e-9);
+        }
     }
 }

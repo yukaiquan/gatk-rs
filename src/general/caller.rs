@@ -290,6 +290,19 @@ fn median(v: &mut [f64]) -> f64 {
     }
 }
 
+/// CIGARs of `haps` against `refs`, computed in sorted order so shared
+/// prefixes are aligned once; returned in the input order.
+fn align_sorted(refs: &[u8], haps: &[Vec<u8>]) -> Vec<Option<align::Cigar>> {
+    let mut order: Vec<usize> = (0..haps.len()).collect();
+    order.sort_by(|&a, &b| haps[a].cmp(&haps[b]));
+    let mut aligner = align::HapAligner::new(refs);
+    let mut out = vec![None; haps.len()];
+    for k in order {
+        out[k] = aligner.cigar(&haps[k]);
+    }
+    out
+}
+
 /// Result of calling one active region.
 #[derive(Default)]
 pub struct CallResult {
@@ -339,12 +352,14 @@ pub fn call_region(
         return none();
     }
     // Events in the active span decide the trimmed genotyping window.
+    // Each haplotype is aligned to the padded reference once.
+    let hap_cigars = align_sorted(wref, &haps);
     let mut span_events: Vec<Event> = Vec::new();
-    for h in &haps[1..] {
-        let Some(c) = align::haplotype_cigar(wref, h) else {
+    for (h, c) in haps.iter().zip(&hap_cigars).skip(1) {
+        let Some(c) = c else {
             continue;
         };
-        for e in align::events(&c, wref, h) {
+        for e in align::events(c, wref, h) {
             let p = ps + e.pos as i64;
             if p >= region.start && p < region.end {
                 span_events.push(e);
@@ -366,16 +381,16 @@ pub fn call_region(
     let tref = &refs[(tw0 - ref_lo) as usize..(tw1 - ref_lo) as usize];
     // Trim haplotypes to the genotyping window.
     let mut seen = std::collections::HashSet::new();
-    let mut thaps: Vec<Hap> = Vec::new();
-    for (k, h) in haps.iter().enumerate() {
-        let Some(c) = align::haplotype_cigar(wref, h) else {
+    let mut trimmed: Vec<(usize, Vec<u8>)> = Vec::new();
+    for (k, (h, c)) in haps.iter().zip(&hap_cigars).enumerate() {
+        let Some(c) = c else {
             continue;
         };
-        let hs = align::ref_to_hap(&c, (tw0 - ps) as usize);
+        let hs = align::ref_to_hap(c, (tw0 - ps) as usize);
         let he = if tw1 == pe {
             h.len()
         } else {
-            align::ref_to_hap(&c, (tw1 - ps) as usize)
+            align::ref_to_hap(c, (tw1 - ps) as usize)
         };
         if hs > he {
             continue;
@@ -384,7 +399,13 @@ pub fn call_region(
         if !seen.insert(t.clone()) {
             continue;
         }
-        let Some(tc) = align::haplotype_cigar(tref, &t) else {
+        trimmed.push((k, t));
+    }
+    let tseqs: Vec<Vec<u8>> = trimmed.iter().map(|(_, t)| t.clone()).collect();
+    let tcigars = align_sorted(tref, &tseqs);
+    let mut thaps: Vec<Hap> = Vec::new();
+    for ((k, t), tc) in trimmed.into_iter().zip(tcigars) {
+        let Some(tc) = tc else {
             if k == 0 {
                 return none();
             }
@@ -412,7 +433,10 @@ pub fn call_region(
             greads.push((c, src));
         }
     }
-    // Likelihoods.
+    // Likelihoods. Haplotypes are visited in sorted order so the PairHMM can
+    // reuse the columns of a shared prefix.
+    let mut hap_order: Vec<usize> = (0..thaps.len()).collect();
+    hap_order.sort_by(|&a, &b| thaps[a].seq.cmp(&thaps[b].seq));
     let mut hmm = PairHmm::new();
     let mut lk: Vec<Vec<f64>> = Vec::with_capacity(greads.len());
     let mut keep: Vec<bool> = Vec::with_capacity(greads.len());
@@ -427,10 +451,10 @@ pub fn call_region(
             gcp: &gcp,
         };
         hmm.load_read(&hr);
-        let mut row: Vec<f64> = thaps
-            .iter()
-            .map(|h| hmm.log10_likelihood(&hr, &h.seq))
-            .collect();
+        let mut row = vec![0.0; thaps.len()];
+        for &h in &hap_order {
+            row[h] = hmm.log10_likelihood(&hr, &thaps[h].seq);
+        }
         let best = row.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         // GATK filterPoorlyModeledEvidence: at most 2 expected errors (capped).
         let min_true = (r.seq.len() as f64 * 0.02).ceil().min(2.0) * -4.0;
