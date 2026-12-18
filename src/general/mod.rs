@@ -8,7 +8,9 @@
 pub mod align;
 pub mod assembly;
 pub mod caller;
+pub mod combine;
 pub mod genotype;
+pub mod gvcf;
 pub mod hc;
 pub mod io;
 pub mod pairhmm;

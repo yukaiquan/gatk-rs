@@ -8,9 +8,9 @@ GATK 4.7.0.0 rather than byte identity.
 
 The planned chain is:
 
-1. `HaplotypeCaller --rust-mode general` : BAM or CRAM to per-sample GVCF. **This document covers this step.**
+1. `HaplotypeCaller --rust-mode general` : BAM or CRAM to per-sample GVCF (done).
 2. CRAM input through noodles-cram (done, see below).
-3. `CombineGVCFs --rust-mode general`.
+3. `CombineGVCFs --rust-mode general` : GVCFs to one multi-sample GVCF (done, see below).
 4. `GenotypeGVCFs --rust-mode general`.
 5. End-to-end test and concordance report, diploid and hexaploid.
 
@@ -89,3 +89,56 @@ Runtime on the simulated samples is about 1.3 to 1.6 seconds per sample with
 - Physical phasing (`PGT`/`PID`/`PS`).
 - Dangling-end recovery in assembly, so a variant very close to the end of most reads can be missed.
 - Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, non-default assembly or PairHMM options.
+
+## CombineGVCFs
+
+```
+gatkrs CombineGVCFs --rust-mode general -R ref.fa \
+    -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -V S3.g.vcf.gz \
+    -O cohort.g.vcf.gz
+```
+
+`-V` can be repeated, or point at a `.list`/`.args` file with one path per
+line. Inputs are GVCFs from `HaplotypeCaller -ERC GVCF` (GATK's or general
+mode's) or earlier CombineGVCFs output, plain or bgzipped and sorted in
+reference order. Any ploidy works. `-L` limits the output to intervals.
+
+### What it follows from GATK 4.7
+
+- A new record starts at every input record start and after every input record
+  end. Every position covered by a variant gets its own record, including the
+  positions inside a deletion, where the deletion shows as `*`.
+- REF is the longest REF starting at the position; shorter REFs and their ALTs
+  are extended with the reference bases. ALTs are merged in GATK's order, which
+  comes from its merging iterator (a Java priority queue keyed on start only,
+  read back to front). `<NON_REF>` is last.
+- `PL` and `AD` are remapped to the merged alleles; an allele a sample did not
+  have takes its `<NON_REF>` value. Reference-block samples keep `DP`, `GQ`,
+  `MIN_DP` and a remapped `PL`.
+- Genotypes become no-calls with the sample's ploidy; a phased genotype stays
+  phased (`.|.`). QUAL and FILTER are `.`.
+- INFO `DP` adds the variant records' `DP` and the blocks' `MIN_DP`;
+  `RAW_MQandDP` is summed; other numeric annotations take the median; `AC`,
+  `AF`, `AN`, `MLEAC` and `MLEAF` are dropped.
+- Samples are written in name order. A sample name in two inputs is an error.
+
+### Concordance with GATK 4.7.0.0
+
+On the simulated cohort (two contigs, four samples, from
+`scripts/general/simulate_cohort.py`), each output was compared with GATK
+4.7.0.0 CombineGVCFs on the same inputs. Records, without the header lines that
+name the command:
+
+| Inputs | Records | Different |
+|---|---|---|
+| GATK HaplotypeCaller GVCFs, diploid | 32,112 | 0 |
+| Same, inputs given in reverse order | 32,112 | 0 |
+| General-mode HaplotypeCaller GVCFs, diploid | same as GATK's output | 0 |
+| General-mode HaplotypeCaller GVCFs, `-ploidy 6` | 47,073 | 0 |
+| A combined two-sample GVCF plus two single-sample GVCFs | same as GATK's output | 0 |
+
+It takes about 0.2 seconds for the four samples.
+
+With `-L`, records inside the intervals are the same as GATK's. At the edges,
+general mode cuts reference blocks at the interval, while GATK can start a block
+before the interval.

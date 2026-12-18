@@ -1,5 +1,4 @@
 mod bam;
-mod general_cli;
 mod bam_index;
 mod bgzf_output;
 mod combine_gvcfs;
@@ -11,6 +10,7 @@ mod directory_publish;
 mod fasta_maker;
 mod filter_order;
 mod gather_vcfs;
+mod general_cli;
 mod genotype;
 mod genotype_filter;
 mod genotype_gvcfs;
@@ -324,6 +324,9 @@ fn run(args: Vec<String>) -> Result<(), Failure> {
         return genotype_gvcfs::run(&args[1..]);
     }
     if args[0] == "CombineGVCFs" {
+        if general_cli::wants_general(&args[1..]) {
+            return general_cli::combine_gvcfs(&args[1..]);
+        }
         return combine_gvcfs::run(&args[1..]);
     }
     if args[0] == "RustRegionBatch" {

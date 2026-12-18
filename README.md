@@ -2,7 +2,7 @@
 
 The executable is now **`gatkrs`**. The private repository remains `yukaiquan/gatk-rs`; the Cargo package identity remains `gatk-rust`, with a single explicitly named binary. See [installation and migration](docs/GATKRS-RENAME.md). Historical evidence and VCF producer identifiers retain their original spelling.
 
-General mode, separate from the strict profiles: [`HaplotypeCaller --rust-mode general`](docs/GENERAL-PIPELINE.md) calls SNPs and indels at any ploidy from an indexed BAM or CRAM to a GVCF, judged by concordance with GATK 4.7.0.0 on simulated data. CombineGVCFs and GenotypeGVCFs in general mode follow.
+General mode, separate from the strict profiles: [`HaplotypeCaller --rust-mode general`](docs/GENERAL-PIPELINE.md) calls SNPs and indels at any ploidy from an indexed BAM or CRAM to a GVCF, judged by concordance with GATK 4.7.0.0 on simulated data. `CombineGVCFs --rust-mode general` merges those GVCFs into one multi-sample GVCF. GenotypeGVCFs in general mode follows.
 
 Installed artificial high-coordinate acceptance: [separate Rust example, CSI generation and atomic result bundle](docs/ARTIFICIAL-HIGH-ACCEPTANCE.md). This is not production GenotypeGVCFs support.
 
