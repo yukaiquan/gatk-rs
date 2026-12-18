@@ -7,7 +7,9 @@
 //! kmers or a low-complexity graph) the size grows by 10, up to six times.
 //! Chains whose edges all have multiplicity below the prune factor and carry
 //! no reference edge are removed. Haplotypes are the best-scoring paths from
-//! the reference source to the reference sink.
+//! the reference source to the reference sink, up to 128 for each kmer size
+//! that succeeds; as in GATK the union over kmer sizes is not cut back, so a
+//! dense region can carry more than 128 haplotypes.
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
 #[derive(Clone, Copy)]
@@ -403,7 +405,6 @@ pub fn assemble(reference: &[u8], reads: &[(&[u8], &[u8])], p: &Params) -> Vec<V
             }
         }
     }
-    haps.truncate(p.max_haplotypes.max(1));
     haps
 }
 
