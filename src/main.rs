@@ -321,6 +321,9 @@ fn run(args: Vec<String>) -> Result<(), Failure> {
         return haplotype_caller::run(&args[1..]);
     }
     if args[0] == "GenotypeGVCFs" {
+        if general_cli::wants_general(&args[1..]) {
+            return general_cli::genotype_gvcfs(&args[1..]);
+        }
         return genotype_gvcfs::run(&args[1..]);
     }
     if args[0] == "CombineGVCFs" {

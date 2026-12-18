@@ -13,6 +13,7 @@ pub mod genotype;
 pub mod gvcf;
 pub mod hc;
 pub mod io;
+pub mod joint;
 pub mod pairhmm;
 pub mod pileup;
 pub mod read;

@@ -11,7 +11,7 @@ The planned chain is:
 1. `HaplotypeCaller --rust-mode general` : BAM or CRAM to per-sample GVCF (done).
 2. CRAM input through noodles-cram (done, see below).
 3. `CombineGVCFs --rust-mode general` : GVCFs to one multi-sample GVCF (done, see below).
-4. `GenotypeGVCFs --rust-mode general`.
+4. `GenotypeGVCFs --rust-mode general` : the combined GVCF to a multi-sample VCF (done, see below).
 5. End-to-end test and concordance report, diploid and hexaploid.
 
 The strict profiles and their commands are unchanged. General mode only runs
@@ -142,3 +142,60 @@ It takes about 0.2 seconds for the four samples.
 With `-L`, records inside the intervals are the same as GATK's. At the edges,
 general mode cuts reference blocks at the interval, while GATK can start a block
 before the interval.
+
+## GenotypeGVCFs
+
+```
+gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz \
+    [-L contig[:start-end]]... [-stand-call-conf 30] [--max-alternate-alleles 6]
+```
+
+The input is one GVCF: CombineGVCFs output, or a single-sample HaplotypeCaller
+GVCF. Any ploidy works, and samples of different ploidy can be mixed. The
+priors can be changed with `--heterozygosity`, `--indel-heterozygosity` and
+`--heterozygosity-stdev` (GATK's defaults are 0.001, 1.25e-4 and 0.01).
+`-L` genotypes the records whose REF overlaps an interval, as GATK does.
+
+### What it follows from GATK 4.7
+
+- QUAL comes from GATK's allele-frequency calculator over all samples, with
+  `<NON_REF>` removed. A site is written when QUAL is at least
+  `-stand-call-conf`. An alt allele is kept only when its own posterior also
+  passes `-stand-call-conf`; a `*` allele only where a deletion written
+  upstream covers the position. With more than `--max-alternate-alleles` alts,
+  the most likely ones are genotyped.
+- PLs are subset to the kept alleles. GT is the most likely genotype, except
+  that a hom-ref call with GQ 0 becomes a no-call. GQ is capped at 99.
+  Reference-block samples get `AD` = (MIN_DP, 0, ...) and `DP` = MIN_DP.
+  A phased input genotype keeps its phase, following its `PGT`.
+- `AC`, `AF`, `AN` come from the calls and `MLEAC`, `MLEAF` from the calculator.
+  `MQ` comes from `RAW_MQandDP`. `FS` adds the strand tables of samples with
+  more than two reads, and `SOR` those with any reads. `QD` divides QUAL by the
+  depth of the samples called non-ref; above 35 it is replaced by GATK's
+  random value around 30, drawn from the same Java random seed in site order.
+- `ExcessHet` (any diploid site) and `InbreedingCoeff` (10 or more samples)
+  follow GATK's diploid genotype counts, so a site of polyploid samples gets
+  neither. `DP` and the rank-sum annotations are carried over.
+- `SB`, `MIN_DP` and the GVCF block header lines are dropped.
+
+### Concordance with GATK 4.7.0.0
+
+Each cohort was simulated with `scripts/general/simulate_cohort.py`, combined,
+and then genotyped by GATK 4.7.0.0 GenotypeGVCFs and by general mode from the
+same combined GVCF. Records, without the header lines that name the command:
+
+| Cohort | Sites | Multi-allelic | Different |
+|---|---|---|---|
+| 4 diploid samples, GATK HaplotypeCaller and CombineGVCFs | 200 | 16 | 0 |
+| Same samples, general-mode HaplotypeCaller and CombineGVCFs | 200 | 16 | 0 |
+| 4 hexaploid samples, general mode | 204 | 16 | 0 |
+| 12 diploid samples, general mode | 218 | 16 | 0 |
+| 10 diploid samples, dense variants (1 per 25 bp), general mode | 1,381 | 305 | 0 |
+| 12 hexaploid samples, dense variants (1 per 100 bp), general mode | 641 | 143 | 0 |
+
+On the dense diploid cohort, `-L` with interval edges inside a deletion gave
+the same records as GATK. The 12 hexaploid samples take about 0.4 seconds, and
+GATK about 4 seconds.
+
+None of these cohorts made GATK write a `*` allele, so that path has been
+checked only against GATK's code, not its output.
