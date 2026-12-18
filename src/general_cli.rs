@@ -10,11 +10,12 @@ pub fn wants_general(args: &[String]) -> bool {
 }
 
 const HC_HELP: &str = "gatkrs HaplotypeCaller --rust-mode general: general single-sample GVCF calling.\n\
-Usage: gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam -O sample.g.vcf.gz -ERC GVCF|BP_RESOLUTION\n\
-  [-L contig[:start-end]]... [-ploidy N] [--threads N]\n\
-  [--minimum-mapping-quality 20] [--max-reads-per-alignment-start 50]\n\
-  [--heterozygosity 0.001] [--indel-heterozygosity 1.25e-4]\n\
-Input: indexed BAM (.bai/.csi) with one sample in its read groups; indexed FASTA (.fai).\n\
+Usage: gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam|sample.cram -O sample.g.vcf.gz -ERC GVCF|BP_RESOLUTION\n\
+\x20 [-L contig[:start-end]]... [-ploidy N] [--threads N]\n\
+\x20 [--minimum-mapping-quality 20] [--max-reads-per-alignment-start 50]\n\
+\x20 [--heterozygosity 0.001] [--indel-heterozygosity 1.25e-4]\n\
+Input: indexed BAM (.bai/.csi) or CRAM 3.0/3.1 (.crai) with one sample in its read groups;\n\
+\x20 indexed FASTA (.fai), which must be the reference a CRAM was written against.\n\
 Output: .g.vcf.gz with .tbi (or .csi for contigs >= 2^29), or plain .g.vcf.\n\
 Follows GATK 4.7 HaplotypeCaller defaults; validated by concordance with GATK, not byte identity.";
 

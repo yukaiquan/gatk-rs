@@ -3,7 +3,7 @@
 use super::read::{Op, Read};
 use noodles::core::{Position, Region};
 use noodles::sam::alignment::record::cigar::op::Kind;
-use noodles::{bam, fasta, sam};
+use noodles::{bam, cram, fasta, sam};
 use std::fs::File;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -92,23 +92,43 @@ pub struct Alignments {
 
 enum Inner {
     Bam(bam::io::IndexedReader<noodles::bgzf::io::Reader<File>>),
+    Cram(Box<cram::io::IndexedReader<File>>),
 }
 
 impl Alignments {
     pub fn open(path: &Path, reference: &Reference) -> Result<Self, Error> {
         let name = path.to_string_lossy().to_ascii_lowercase();
-        if name.ends_with(".cram") {
-            return Err("CRAM input is not supported yet in this build".into());
-        }
-        let mut reader = bam::io::indexed_reader::Builder::default()
-            .build_from_path(path)
-            .map_err(|e| {
-                format!(
-                    "{}: cannot open indexed BAM (needs .bai or .csi): {e}",
-                    path.display()
-                )
-            })?;
-        let header = reader.read_header()?;
+        let (header, inner) = if name.ends_with(".cram") {
+            check_cram_version(path)?;
+            // CRAM decoding needs the reference sequences; reuse the indexed FASTA given with -R.
+            let fasta = fasta::io::indexed_reader::Builder::default()
+                .build_from_path(reference.path())
+                .map_err(|e| format!("{}: {e}", reference.path().display()))?;
+            let repo =
+                fasta::Repository::new(fasta::repository::adapters::IndexedReader::new(fasta));
+            let mut reader = cram::io::indexed_reader::Builder::default()
+                .set_reference_sequence_repository(repo)
+                .build_from_path(path)
+                .map_err(|e| {
+                    format!(
+                        "{}: cannot open indexed CRAM (needs .crai): {e}",
+                        path.display()
+                    )
+                })?;
+            let header = reader.read_header()?;
+            (header, Inner::Cram(Box::new(reader)))
+        } else {
+            let mut reader = bam::io::indexed_reader::Builder::default()
+                .build_from_path(path)
+                .map_err(|e| {
+                    format!(
+                        "{}: cannot open indexed BAM (needs .bai or .csi): {e}",
+                        path.display()
+                    )
+                })?;
+            let header = reader.read_header()?;
+            (header, Inner::Bam(reader))
+        };
         let tid_map = header
             .reference_sequences()
             .iter()
@@ -118,7 +138,7 @@ impl Alignments {
         Ok(Self {
             header,
             tid_map,
-            inner: Inner::Bam(reader),
+            inner,
             sample,
         })
     }
@@ -132,10 +152,9 @@ impl Alignments {
         end: i64,
     ) -> Result<Vec<Read>, Error> {
         let name = &reference.contigs[tid].name;
-        let Some(bam_tid) = self.tid_map.iter().position(|t| *t == Some(tid)) else {
+        if !self.tid_map.contains(&Some(tid)) {
             return Ok(Vec::new());
-        };
-        let _ = bam_tid;
+        }
         let s = start.max(0) + 1;
         let e = end.min(reference.contigs[tid].len).max(s);
         let region = Region::new(
@@ -148,7 +167,21 @@ impl Alignments {
                 let mut q = r.query(&self.header, &region)?;
                 let mut rec = bam::Record::default();
                 while q.read_record(&mut rec)? != 0 {
-                    if let Some(read) = convert_bam(&rec, &self.tid_map)? {
+                    if let Some(read) = convert(&rec, &self.header, &self.tid_map)? {
+                        if read.end() > start && read.start < end {
+                            out.push(read);
+                        }
+                    }
+                }
+            }
+            Inner::Cram(r) => {
+                let hint = |e: io::Error| -> Error {
+                    format!("CRAM decoding failed ({e}); check that -R is the reference the CRAM was written against").into()
+                };
+                let mut q = r.query(&self.header, &region).map_err(hint)?;
+                let mut rec = sam::alignment::RecordBuf::default();
+                while q.read_record_buf(&mut rec).map_err(hint)? != 0 {
+                    if let Some(read) = convert(&rec, &self.header, &self.tid_map)? {
                         if read.end() > start && read.start < end {
                             out.push(read);
                         }
@@ -159,6 +192,28 @@ impl Alignments {
         out.sort_by_key(|r| r.start);
         Ok(out)
     }
+}
+
+/// noodles reads CRAM 3.0 and 3.1; older files fail later with an unclear checksum error.
+fn check_cram_version(path: &Path) -> Result<(), Error> {
+    use std::io::Read as _;
+    let mut magic = [0u8; 6];
+    File::open(path)
+        .and_then(|mut f| f.read_exact(&mut magic))
+        .map_err(|e| format!("{}: {e}", path.display()))?;
+    if &magic[..4] != b"CRAM" {
+        return Err(format!("{}: not a CRAM file", path.display()).into());
+    }
+    if magic[4] != 3 {
+        return Err(format!(
+            "{}: CRAM version {}.{} is not supported; convert it to CRAM 3.0/3.1 or BAM",
+            path.display(),
+            magic[4],
+            magic[5]
+        )
+        .into());
+    }
+    Ok(())
 }
 
 fn sample_name(header: &sam::Header, path: &Path) -> Result<String, Error> {
@@ -183,9 +238,13 @@ fn sample_name(header: &sam::Header, path: &Path) -> Result<String, Error> {
     }
 }
 
-fn convert_bam(rec: &bam::Record, tid_map: &[Option<usize>]) -> io::Result<Option<Read>> {
-    let flags = u16::from(rec.flags());
-    let Some(rid) = rec.reference_sequence_id().transpose()? else {
+fn convert<R: sam::alignment::Record>(
+    rec: &R,
+    header: &sam::Header,
+    tid_map: &[Option<usize>],
+) -> io::Result<Option<Read>> {
+    let flags = u16::from(rec.flags()?);
+    let Some(rid) = rec.reference_sequence_id(header).transpose()? else {
         return Ok(None);
     };
     let Some(tid) = tid_map.get(rid).copied().flatten() else {
@@ -231,12 +290,16 @@ fn convert_bam(rec: &bam::Record, tid_map: &[Option<usize>]) -> io::Result<Optio
             _ => b'N',
         })
         .collect();
-    let mut qual: Vec<u8> = rec.quality_scores().as_ref().to_vec();
+    let mut qual: Vec<u8> = rec.quality_scores().iter().collect::<io::Result<_>>()?;
     if qual.len() != seq.len() || qual.iter().all(|&q| q == 0xff) {
         qual = vec![20; seq.len()];
     }
-    let mapq = rec.mapping_quality().map(u8::from).unwrap_or(255);
-    let mate_tid = match rec.mate_reference_sequence_id().transpose()? {
+    let mapq = rec
+        .mapping_quality()
+        .transpose()?
+        .map(u8::from)
+        .unwrap_or(255);
+    let mate_tid = match rec.mate_reference_sequence_id(header).transpose()? {
         Some(m) => tid_map.get(m).copied().flatten(),
         None => None,
     };
@@ -256,8 +319,33 @@ fn convert_bam(rec: &bam::Record, tid_map: &[Option<usize>]) -> io::Result<Optio
         qual,
         mate_tid,
         mate_start,
-        tlen: rec.template_length() as i64,
+        tlen: rec.template_length()? as i64,
         hard_left,
         hard_right,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::check_cram_version;
+
+    fn with_magic(name: &str, magic: &[u8]) -> std::path::PathBuf {
+        let p = std::env::temp_dir().join(format!("gatkrs-{}-{name}", std::process::id()));
+        std::fs::write(&p, magic).unwrap();
+        p
+    }
+
+    #[test]
+    fn cram_version_gate() {
+        for (name, magic, ok) in [
+            ("v30.cram", &b"CRAM\x03\x00"[..], true),
+            ("v31.cram", &b"CRAM\x03\x01"[..], true),
+            ("v21.cram", &b"CRAM\x02\x01"[..], false),
+            ("bam.cram", &b"BAM\x01\x00\x00"[..], false),
+        ] {
+            let p = with_magic(name, magic);
+            assert_eq!(check_cram_version(&p).is_ok(), ok, "{name}");
+            std::fs::remove_file(p).unwrap();
+        }
+    }
 }
