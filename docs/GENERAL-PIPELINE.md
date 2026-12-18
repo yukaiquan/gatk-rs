@@ -12,7 +12,7 @@ The planned chain is:
 2. CRAM input through noodles-cram (done, see below).
 3. `CombineGVCFs --rust-mode general` : GVCFs to one multi-sample GVCF (done, see below).
 4. `GenotypeGVCFs --rust-mode general` : the combined GVCF to a multi-sample VCF (done, see below).
-5. End-to-end test and concordance report, diploid and hexaploid.
+5. End-to-end test and concordance report, diploid and hexaploid (done, see below).
 
 The strict profiles and their commands are unchanged. General mode only runs
 when `--rust-mode general` is given.
@@ -46,7 +46,7 @@ plain text when `-O` does not end in `.gz`.
 ### What it follows from GATK 4.7
 
 - Read filters and downsampling defaults, activity profile, active regions and padding.
-- Local de novo assembly (read-threading graph, kmer 10 and 25 with GATK's fallbacks, chain pruning), haplotype events, PairHMM read likelihoods.
+- Local de novo assembly (read-threading graph, kmer 10 and 25 with GATK's fallbacks, chain pruning, up to 128 haplotypes from each kmer size, as GATK keeps them per graph), haplotype events, PairHMM read likelihoods.
 - Poorly modeled read filter: a read is dropped when its best haplotype log10 likelihood is below `-4 * min(2, ceil(0.02 * length))`.
 - Realignment of each read to its best haplotype (Smith-Waterman 10/-15/-30/-5, SOFTCLIP, left-aligned); leading and trailing insertions become soft clips, as in GATK.
 - Genotyping with Dirichlet allele frequency priors (`--heterozygosity`, `--indel-heterozygosity`), any ploidy, QUAL from the AF calculator, `MLEAC`/`MLEAF`, `ExcessHet`.
@@ -82,7 +82,11 @@ Hexaploid (`-ploidy 6`) runs and genotypes all six-copy states; its concordance
 is measured in step 5.
 
 Runtime on the simulated samples is about 1.3 to 1.6 seconds per sample with
-`--threads 4`.
+`--threads 4`. Haplotypes are aligned to the reference and scored with the
+PairHMM in sorted order, and each step reuses the work for the prefix a
+haplotype shares with the one before it. The results are exactly those of
+aligning and scoring each haplotype on its own, which matters in dense regions
+where a window can hold a few hundred haplotypes.
 
 ### Not yet supported in general mode
 
@@ -199,3 +203,64 @@ GATK about 4 seconds.
 
 None of these cohorts made GATK write a `*` allele, so that path has been
 checked only against GATK's code, not its output.
+
+## End-to-end concordance
+
+`scripts/general/e2e.py` runs the whole chain on a simulated cohort twice,
+general mode and GATK 4.7.0.0, and compares the two multi-sample VCFs with each
+other and with the simulation truth:
+
+```
+python3 scripts/general/simulate_cohort.py --out work/sim --samples 12 --ploidy 6 ...
+python3 scripts/general/e2e.py --dir work/sim --gatk path/to/gatk --ploidy 6 [--input cram] [--json report.json]
+```
+
+Alleles are left-normalized against the reference before they are compared, so
+an indel written at a different position in a repeat still matches. Genotypes
+are compared by their alleles, so `0|1` and `0/1` count as the same. The truth
+columns count genotypes at true sites that were called (no-calls are left out
+and counted separately).
+
+| Cohort | Sites, general / GATK | Same genotype as GATK | True alleles found, general / GATK | True genotypes right, general | True genotypes right, GATK |
+|---|---|---|---|---|---|
+| 4 diploid, BAM | 200 / 200 | 800 / 800 | 216 / 216 of 218 | 792 / 792 | 792 / 792 |
+| 4 diploid, CRAM | 200 / 200 | 800 / 800 | 216 / 216 of 218 | 792 / 792 | 792 / 792 |
+| 12 diploid | 218 / 218 | 2,615 / 2,615 | 234 / 234 of 234 | 2,615 / 2,615 (1 no-call) | 2,616 / 2,616 |
+| 10 diploid, dense (1 variant per 25 bp) | 1,381 / 1,381 | 13,762 / 13,795 | 1,686 / 1,686 of 1,688 | 13,727 / 13,778 (12 no-calls) | 13,731 / 13,783 (7 no-calls) |
+| 12 hexaploid (1 variant per 100 bp, 30x) | 641 / 641 | 7,600 / 7,643 | 784 / 784 of 784 | 5,702 / 7,643 (49 no-calls) | 5,706 / 7,662 (30 no-calls) |
+
+Neither tool wrote a site that is not in the truth. Both miss the same two SNPs
+in the 4-sample cohort. In the hexaploid cohort both tools get about three in
+four genotypes exactly right, because 30x is not enough to tell neighbouring
+dosages apart (for example 2 or 3 copies of six); the alleles are all found.
+
+Wall time on 4 cores, samples run 4 at a time, one process per sample:
+
+| Cohort | HaplotypeCaller, general / GATK | CombineGVCFs | GenotypeGVCFs |
+|---|---|---|---|
+| 4 diploid, BAM | 1.6 s / 20.1 s | 0.1 s / 3.1 s | 0.1 s / 2.8 s |
+| 4 diploid, CRAM | 1.2 s / 19.4 s | 0.2 s / 2.8 s | 0.1 s / 3.1 s |
+| 12 diploid | 2.5 s / 57.5 s | 0.5 s / 4.1 s | 0.2 s / 3.2 s |
+| 10 diploid, dense | 108.8 s / 90.0 s | 0.4 s / 3.3 s | 0.2 s / 3.3 s |
+| 12 hexaploid | 22.6 s / 102.6 s | 0.8 s / 5.0 s | 0.4 s / 3.8 s |
+
+GATK uses its native vectorized PairHMM; general mode's PairHMM is plain Rust,
+which is why the dense cohort, with a few hundred haplotypes per window, is the
+one place GATK is faster.
+
+Where the final records differ, the difference comes from HaplotypeCaller:
+
+- GATK writes physical phasing (`PGT`, `PID`, `PS`) and phased genotypes; general mode does not.
+- Rank-sum annotations, `QD` and `QUAL` differ slightly at some sites, and in
+  dense regions a sample's `DP` can differ by one to three reads.
+- In the 12-sample cohort, GATK's HaplotypeCaller found a one-read allele in one
+  sample at chr1:24789 that general mode did not, so that sample is a no-call
+  in general mode's VCF.
+
+The dense cohort first showed a real gap (genotypes right 96.9% against GATK's
+99.6%, and HaplotypeCaller 4 times slower). The cause was the assembly cutting
+the haplotypes of both kmer sizes back to 128 in total, while GATK keeps up to
+128 from each kmer size; in dense windows the true haplotype could come only
+from kmer 25 and was dropped. With that fixed and the shared-prefix reuse
+above, general mode matches GATK on this cohort.
+
