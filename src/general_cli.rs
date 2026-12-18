@@ -1,8 +1,10 @@
 //! Command-line front end for the general (`--rust-mode general`) pipeline.
 use crate::Failure;
 use gatk_rust::general::combine::{self, CombineConfig};
+use gatk_rust::general::genotype::AfPriors;
 use gatk_rust::general::hc::{self, HcConfig};
 use gatk_rust::general::io::Reference;
+use gatk_rust::general::joint::{self, JointConfig};
 use std::path::PathBuf;
 
 pub fn wants_general(args: &[String]) -> bool {
@@ -199,4 +201,88 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
     };
     let command = format!("CombineGVCFs {}", args.join(" "));
     combine::run(&cfg, &command).map_err(|e| Failure::cli(e.to_string()))
+}
+
+const GENOTYPE_HELP: &str = "gatkrs GenotypeGVCFs --rust-mode general: joint-genotype a multi-sample GVCF into a VCF.\n\
+Usage: gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz\n\
+\x20 [-L contig[:start-end]]... [-stand-call-conf 30] [--max-alternate-alleles 6]\n\
+\x20 [--heterozygosity 0.001] [--indel-heterozygosity 1.25e-4] [--heterozygosity-stdev 0.01]\n\
+Input: one GVCF from CombineGVCFs (or a single-sample HaplotypeCaller GVCF), any ploidy.\n\
+Output: .vcf.gz with .tbi (or .csi), or plain .vcf. Sites below -stand-call-conf are dropped.\n\
+Follows GATK 4.7 GenotypeGVCFs; validated by concordance with GATK, not byte identity.";
+
+pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{GENOTYPE_HELP}");
+        return Ok(());
+    }
+    let (mut r, mut v, mut o) = (None, None, None);
+    let mut intervals: Vec<String> = Vec::new();
+    let mut call_conf = 30.0;
+    let mut max_alt = 6usize;
+    let mut priors = AfPriors::default();
+    let mut k = 0;
+    while k < args.len() {
+        let key = args[k].as_str();
+        let val = args
+            .get(k + 1)
+            .ok_or_else(|| Failure::cli(format!("{key}: missing value")))?
+            .as_str();
+        match key {
+            "--rust-mode" => {}
+            "-R" | "--reference" => r = Some(PathBuf::from(val)),
+            "-V" | "--variant" => {
+                if v.is_some() {
+                    return Err(Failure::cli(
+                        "GenotypeGVCFs takes one -V; combine inputs with CombineGVCFs first",
+                    ));
+                }
+                v = Some(PathBuf::from(val));
+            }
+            "-O" | "--output" => o = Some(PathBuf::from(val)),
+            "-L" | "--intervals" => intervals.push(val.to_string()),
+            "-stand-call-conf" | "--standard-min-confidence-threshold-for-calling" => {
+                call_conf = parse_num(key, val)?
+            }
+            "--max-alternate-alleles" => max_alt = parse_num(key, val)?,
+            "--heterozygosity" => priors.snp_heterozygosity = parse_num(key, val)?,
+            "--indel-heterozygosity" => priors.indel_heterozygosity = parse_num(key, val)?,
+            "--heterozygosity-stdev" => priors.heterozygosity_sd = parse_num(key, val)?,
+            "--create-output-variant-index" => {}
+            _ => {
+                return Err(Failure::cli(format!(
+                    "unsupported argument in general mode: {key}"
+                )));
+            }
+        }
+        k += 2;
+    }
+    let r = r.ok_or_else(|| Failure::cli("missing -R"))?;
+    let v = v.ok_or_else(|| Failure::cli("missing -V"))?;
+    let o = o.ok_or_else(|| Failure::cli("missing -O"))?;
+    if max_alt == 0 {
+        return Err(Failure::cli("--max-alternate-alleles must be at least 1"));
+    }
+    let intervals = if intervals.is_empty() {
+        None
+    } else {
+        let reference = Reference::open(&r).map_err(|e| Failure::cli(e.to_string()))?;
+        let mut iv = Vec::new();
+        for s in &intervals {
+            iv.push(parse_interval(&reference, s)?);
+        }
+        iv.sort();
+        Some(iv)
+    };
+    let cfg = JointConfig {
+        reference: r,
+        input: v,
+        output: o,
+        intervals,
+        call_conf,
+        max_alt_alleles: max_alt,
+        priors,
+    };
+    let command = format!("GenotypeGVCFs {}", args.join(" "));
+    joint::run(&cfg, &command).map_err(|e| Failure::cli(e.to_string()))
 }
