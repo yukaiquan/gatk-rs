@@ -1,4 +1,5 @@
 mod bam;
+mod general_cli;
 mod bam_index;
 mod bgzf_output;
 mod combine_gvcfs;
@@ -314,6 +315,9 @@ fn run(args: Vec<String>) -> Result<(), Failure> {
         return sample_map::run(&args[1..]);
     }
     if args[0] == "HaplotypeCaller" {
+        if general_cli::wants_general(&args[1..]) {
+            return general_cli::haplotype_caller(&args[1..]);
+        }
         return haplotype_caller::run(&args[1..]);
     }
     if args[0] == "GenotypeGVCFs" {

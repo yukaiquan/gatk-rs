@@ -107,3 +107,4 @@ pub mod absolute_pair_genotype;
 pub mod development_csi_bundle;
 
 pub mod absolute_empty_trio;
+pub mod general;

@@ -1,0 +1,126 @@
+//! Command-line front end for the general (`--rust-mode general`) pipeline.
+use crate::Failure;
+use gatk_rust::general::hc::{self, HcConfig};
+use gatk_rust::general::io::Reference;
+use std::path::PathBuf;
+
+pub fn wants_general(args: &[String]) -> bool {
+    args.windows(2)
+        .any(|w| w[0] == "--rust-mode" && w[1] == "general")
+}
+
+const HC_HELP: &str = "gatkrs HaplotypeCaller --rust-mode general: general single-sample GVCF calling.\n\
+Usage: gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam -O sample.g.vcf.gz -ERC GVCF|BP_RESOLUTION\n\
+  [-L contig[:start-end]]... [-ploidy N] [--threads N]\n\
+  [--minimum-mapping-quality 20] [--max-reads-per-alignment-start 50]\n\
+  [--heterozygosity 0.001] [--indel-heterozygosity 1.25e-4]\n\
+Input: indexed BAM (.bai/.csi) with one sample in its read groups; indexed FASTA (.fai).\n\
+Output: .g.vcf.gz with .tbi (or .csi for contigs >= 2^29), or plain .g.vcf.\n\
+Follows GATK 4.7 HaplotypeCaller defaults; validated by concordance with GATK, not byte identity.";
+
+fn parse_num<T: std::str::FromStr>(key: &str, v: &str) -> Result<T, Failure> {
+    v.parse()
+        .map_err(|_| Failure::cli(format!("{key}: invalid value {v}")))
+}
+
+/// Parse `contig`, `contig:start-end` or `contig:start` (1-based, inclusive).
+fn parse_interval(reference: &Reference, s: &str) -> Result<(usize, i64, i64), Failure> {
+    if let Some(t) = reference.tid(s) {
+        return Ok((t, 0, reference.contigs[t].len));
+    }
+    let (name, range) = s
+        .rsplit_once(':')
+        .ok_or_else(|| Failure::cli(format!("-L {s}: unknown contig")))?;
+    let tid = reference
+        .tid(name)
+        .ok_or_else(|| Failure::cli(format!("-L {s}: unknown contig {name}")))?;
+    let len = reference.contigs[tid].len;
+    let range = range.replace(',', "");
+    let (a, b) = match range.split_once('-') {
+        Some((a, b)) => (parse_num::<i64>("-L", a)?, parse_num::<i64>("-L", b)?),
+        None => {
+            let a = parse_num::<i64>("-L", &range)?;
+            (a, a)
+        }
+    };
+    if a < 1 || b < a || b > len {
+        return Err(Failure::cli(format!(
+            "-L {s}: interval outside contig (length {len})"
+        )));
+    }
+    Ok((tid, a - 1, b))
+}
+
+pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{HC_HELP}");
+        return Ok(());
+    }
+    let mut cfg = HcConfig::default();
+    let (mut r, mut i, mut o, mut erc) = (None, None, None, None);
+    let mut intervals: Vec<String> = Vec::new();
+    let mut k = 0;
+    while k < args.len() {
+        let key = args[k].as_str();
+        let val = args
+            .get(k + 1)
+            .ok_or_else(|| Failure::cli(format!("{key}: missing value")))?
+            .as_str();
+        match key {
+            "--rust-mode" => {}
+            "-R" | "--reference" => r = Some(PathBuf::from(val)),
+            "-I" | "--input" => {
+                if i.is_some() {
+                    return Err(Failure::cli("general mode takes one -I per sample"));
+                }
+                i = Some(PathBuf::from(val))
+            }
+            "-O" | "--output" => o = Some(PathBuf::from(val)),
+            "-L" | "--intervals" => intervals.push(val.to_string()),
+            "-ERC" | "--emit-ref-confidence" => erc = Some(val.to_string()),
+            "-ploidy" | "--sample-ploidy" => cfg.ploidy = parse_num(key, val)?,
+            "--threads" | "--rust-threads" | "--native-pair-hmm-threads" => {
+                cfg.threads = parse_num(key, val)?
+            }
+            "--minimum-mapping-quality" | "-mmq" => cfg.min_mapq = parse_num(key, val)?,
+            "--max-reads-per-alignment-start" => cfg.max_reads_per_start = parse_num(key, val)?,
+            "--heterozygosity" => cfg.call.priors.snp_heterozygosity = parse_num(key, val)?,
+            "--indel-heterozygosity" => cfg.call.priors.indel_heterozygosity = parse_num(key, val)?,
+            "--max-alternate-alleles" => cfg.call.max_alt_alleles = parse_num(key, val)?,
+            "--create-output-variant-index" => {}
+            _ => {
+                return Err(Failure::cli(format!(
+                    "unsupported argument in general mode: {key}"
+                )));
+            }
+        }
+        k += 2;
+    }
+    match erc.as_deref() {
+        Some("GVCF") => {}
+        Some("BP_RESOLUTION") => cfg.bp_resolution = true,
+        _ => {
+            return Err(Failure::cli(
+                "general mode requires -ERC GVCF or -ERC BP_RESOLUTION",
+            ));
+        }
+    }
+    if !(1..=20).contains(&cfg.ploidy) {
+        return Err(Failure::cli("-ploidy must be between 1 and 20"));
+    }
+    cfg.call.ploidy = cfg.ploidy;
+    let r = r.ok_or_else(|| Failure::cli("missing -R"))?;
+    let i = i.ok_or_else(|| Failure::cli("missing -I"))?;
+    let o = o.ok_or_else(|| Failure::cli("missing -O"))?;
+    if !intervals.is_empty() {
+        let reference = Reference::open(&r).map_err(|e| Failure::cli(e.to_string()))?;
+        let mut v = Vec::new();
+        for s in &intervals {
+            v.push(parse_interval(&reference, s)?);
+        }
+        v.sort();
+        cfg.intervals = Some(v);
+    }
+    let command = format!("HaplotypeCaller {}", args.join(" "));
+    hc::run(&r, &i, &o, &cfg, &command).map_err(|e| Failure::cli(e.to_string()))
+}
