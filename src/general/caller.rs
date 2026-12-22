@@ -7,6 +7,7 @@ use super::gkl::GklPairHmm;
 use super::pileup::Region;
 use super::read::{Op, Read, flag};
 use super::realign;
+use super::{cmath, jmath};
 use super::{gsw, rta};
 
 #[derive(Clone)]
@@ -174,7 +175,7 @@ fn mann_whitney_z(alt: &[f64], refs: &[f64]) -> Option<f64> {
     let nties: f64 = ties
         .iter()
         .filter(|&&c| c != n)
-        .map(|&c| (c as f64).powi(3) - c as f64)
+        .map(|&c| jmath::pow(c as f64, 3.0) - c as f64)
         .sum();
     let mut r1: f32 = 0.0;
     for (r, &sr) in rank.iter().zip(&series) {
@@ -192,7 +193,7 @@ fn mann_whitney_z(alt: &[f64], refs: &[f64]) -> Option<f64> {
         (u - m - correction) / sigma
     } else {
         let p = permutation_p(&rank, n1, u);
-        std::f64::consts::SQRT_2 * erf_inv(2.0 * p - 1.0)
+        cmath::norm_inv(p)
     };
     if z.is_nan() { None } else { Some(z) }
 }
@@ -237,93 +238,6 @@ fn permutation_p(rank: &[f32], n1: usize, u: f64) -> f64 {
     smaller / total as f64
 }
 
-/// commons-math 3.5 `Erf.erfInv` (Giles' approximation).
-fn erf_inv(x: f64) -> f64 {
-    let mut w = -((1.0 - x) * (1.0 + x)).ln();
-    let mut p;
-    if w < 6.25 {
-        w -= 3.125;
-        p = -3.64441206401782E-21;
-        for c in [
-            -1.6850591381820166E-19,
-            1.28584807152564E-18,
-            1.1157877678025181E-17,
-            -1.333171662854621E-16,
-            2.0972767875968562E-17,
-            6.637638134358324E-15,
-            -4.054566272975207E-14,
-            -8.151934197605472E-14,
-            2.6335093153082323E-12,
-            -1.2975133253453532E-11,
-            -5.415412054294628E-11,
-            1.0512122733215323E-9,
-            -4.112633980346984E-9,
-            -2.9070369957882005E-8,
-            4.2347877827932404E-7,
-            -1.3654692000834679E-6,
-            -1.3882523362786469E-5,
-            1.8673420803405714E-4,
-            -7.40702534166267E-4,
-            -0.006033670871430149,
-            0.24015818242558962,
-            1.6536545626831027,
-        ] {
-            p = c + p * w;
-        }
-    } else if w < 16.0 {
-        w = w.sqrt() - 3.25;
-        p = 2.2137376921775787E-9;
-        for c in [
-            9.075656193888539E-8,
-            -2.7517406297064545E-7,
-            1.8239629214389228E-8,
-            1.5027403968909828E-6,
-            -4.013867526981546E-6,
-            2.9234449089955446E-6,
-            1.2475304481671779E-5,
-            -4.7318229009055734E-5,
-            6.828485145957318E-5,
-            2.4031110387097894E-5,
-            -3.550375203628475E-4,
-            9.532893797373805E-4,
-            -0.0016882755560235047,
-            0.002491442096107851,
-            -0.003751208507569241,
-            0.005370914553590064,
-            1.0052589676941592,
-            3.0838856104922208,
-        ] {
-            p = c + p * w;
-        }
-    } else if w.is_finite() {
-        w = w.sqrt() - 5.0;
-        p = -2.7109920616438573E-11;
-        for c in [
-            -2.555641816996525E-10,
-            1.5076572693500548E-9,
-            -3.789465440126737E-9,
-            7.61570120807834E-9,
-            -1.496002662714924E-8,
-            2.914795345090108E-8,
-            -6.771199775845234E-8,
-            2.2900482228026655E-7,
-            -9.9298272942317E-7,
-            4.526062597223154E-6,
-            -1.968177810553167E-5,
-            7.599527703001776E-5,
-            -2.1503011930044477E-4,
-            -1.3871931833623122E-4,
-            1.0103004648645344,
-            4.849906401408584,
-        ] {
-            p = c + p * w;
-        }
-    } else {
-        p = f64::INFINITY;
-    }
-    p * x
-}
-
 pub fn read_index_at(r: &Read, pos: i64) -> Option<usize> {
     let mut rp = r.start;
     let mut q = 0usize;
@@ -358,13 +272,13 @@ fn fmt_rank(z: f64) -> String {
             "-Infinity".into()
         };
     }
-    let v = java_fixed(z, 3);
-    if v == "-0.000" { "0.000".into() } else { v }
+    // Java's %.3f keeps the sign of a value that rounds to zero.
+    java_fixed(z, 3)
 }
 
 /// Java's `%.Nf`: rounds the shortest decimal form of the double half-up.
 pub fn java_fixed(d: f64, prec: usize) -> String {
-    let neg = d < 0.0;
+    let neg = d.is_sign_negative();
     let s = format!("{}", d.abs());
     let (ip, fp) = s.split_once('.').unwrap_or((s.as_str(), ""));
     if s.contains('e') {
@@ -401,23 +315,25 @@ pub fn java_fixed(d: f64, prec: usize) -> String {
             std::str::from_utf8(&digits[n - prec..]).unwrap()
         )
     };
-    let neg = neg && body.bytes().any(|c| c != b'0' && c != b'.');
+    // Java's %.Nf keeps the sign even when the digits round to zero.
     if neg { format!("-{body}") } else { body }
 }
 
+/// htsjdk `VCFEncoder.formatVCFDouble`.
 pub fn format_vcf_double(d: f64) -> String {
+    if d.is_nan() {
+        return "NaN".to_string();
+    }
+    if d.is_infinite() {
+        return if d > 0.0 { "Infinity" } else { "-Infinity" }.to_string();
+    }
     if d < 1.0 {
         if d < 0.01 {
             if d.abs() >= 1e-20 {
-                let s = format!("{d:.3e}");
-                // Java style exponent: 1.234e-05 -> 1.234e-05
-                if let Some((m, e)) = s.split_once('e') {
-                    let ev: i32 = e.parse().unwrap_or(0);
-                    return format!("{m}e{}{:02}", if ev < 0 { "-" } else { "+" }, ev.abs());
-                }
-                s
+                java_sci(d, 3)
             } else {
-                java_fixed(d, 2)
+                // htsjdk prints values this close to zero, -0.0 included, as 0.00.
+                "0.00".to_string()
             }
         } else {
             java_fixed(d, 3)
@@ -425,6 +341,56 @@ pub fn format_vcf_double(d: f64) -> String {
     } else {
         java_fixed(d, 2)
     }
+}
+
+/// Java's `%.Ne`: rounds the shortest decimal form of the double half-up,
+/// with at least two exponent digits.
+pub fn java_sci(d: f64, prec: usize) -> String {
+    let sign = if d.is_sign_negative() { "-" } else { "" };
+    if d == 0.0 {
+        return format!("{sign}0.{}e+00", "0".repeat(prec));
+    }
+    let s = format!("{:e}", d.abs());
+    let (m, e) = s.split_once('e').unwrap();
+    let mut exp: i32 = e.parse().unwrap();
+    let mut digits: Vec<u8> = m.bytes().filter(|c| c.is_ascii_digit()).collect();
+    if digits.len() > prec + 1 {
+        let up = digits[prec + 1] >= b'5';
+        digits.truncate(prec + 1);
+        if up {
+            let mut i = digits.len();
+            loop {
+                if i == 0 {
+                    digits.insert(0, b'1');
+                    digits.pop();
+                    exp += 1;
+                    break;
+                }
+                i -= 1;
+                if digits[i] == b'9' {
+                    digits[i] = b'0';
+                } else {
+                    digits[i] += 1;
+                    break;
+                }
+            }
+        }
+    }
+    while digits.len() < prec + 1 {
+        digits.push(b'0');
+    }
+    let head = digits[0] as char;
+    let tail = std::str::from_utf8(&digits[1..]).unwrap();
+    let body = if prec == 0 {
+        format!("{head}")
+    } else {
+        format!("{head}.{tail}")
+    };
+    format!(
+        "{sign}{body}e{}{:02}",
+        if exp < 0 { "-" } else { "+" },
+        exp.abs()
+    )
 }
 
 fn hmm_inputs(r: &Read) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
@@ -477,19 +443,6 @@ fn median(v: &mut [f64]) -> f64 {
     let i = fpos as usize;
     let (lower, upper) = (v[i - 1], v[i]);
     lower + dif * (upper - lower)
-}
-
-/// CIGARs of `haps` against `refs`, computed in sorted order so shared
-/// prefixes are aligned once; returned in the input order.
-fn align_sorted(refs: &[u8], haps: &[Vec<u8>]) -> Vec<Option<align::Cigar>> {
-    let mut order: Vec<usize> = (0..haps.len()).collect();
-    order.sort_by(|&a, &b| haps[a].cmp(&haps[b]));
-    let mut aligner = align::HapAligner::new(refs);
-    let mut out = vec![None; haps.len()];
-    for k in order {
-        out[k] = aligner.cigar(&haps[k]);
-    }
-    out
 }
 
 /// Result of calling one active region.
@@ -546,9 +499,7 @@ pub fn call_region(
             (&r.seq[a..b], &r.qual[a..b])
         })
         .collect();
-    let t_asm = std::time::Instant::now();
     let haps = rta::assemble(wref, &asm_in, cfg.assembly.min_base_quality);
-    prof(0, t_asm);
     if haps.len() < 2 {
         return none();
     }
@@ -593,17 +544,6 @@ pub fn call_region(
             cigar,
         })
         .collect();
-    if std::env::var_os("GRS_DEBUG").is_some() {
-        for h in &thaps {
-            eprintln!(
-                "HAP\t{}\t{}\t{}\t{}",
-                region.start,
-                tw0,
-                tw1,
-                String::from_utf8_lossy(&h.seq)
-            );
-        }
-    }
     if thaps.len() < 2 {
         return none();
     }
@@ -629,7 +569,6 @@ pub fn call_region(
     hap_order.sort_by(|&a, &b| {
         (thaps[a].seq.len(), &thaps[a].seq).cmp(&(thaps[b].seq.len(), &thaps[b].seq))
     });
-    let t_hmm = std::time::Instant::now();
     let mut hmm = GklPairHmm::new();
     let mut lk: Vec<Vec<f64>> = Vec::with_capacity(greads.len());
     let mut keep: Vec<bool> = Vec::with_capacity(greads.len());
@@ -652,7 +591,6 @@ pub fn call_region(
         }
         lk.push(row);
     }
-    prof(1, t_hmm);
     // Realign reads to the reference through their best haplotype, breaking
     // near-ties by GATK's HAPLOTYPE_ALIGNMENT_TIEBREAKING_PRIORITY.
     for (ri, (r, _)) in greads.iter_mut().enumerate() {
@@ -703,22 +641,6 @@ pub fn call_region(
         .collect();
     // GATK re-sorts the realigned reads before building pileups.
     rc_reads.sort_by(read_coordinate_cmp);
-    if std::env::var_os("GRS_DEBUG").is_some() {
-        for r in &rc_reads {
-            eprintln!(
-                "RREAD\t{}\t{}\t{}\t{}\t{}\t{}",
-                String::from_utf8_lossy(&r.qual.iter().map(|q| q + 33).collect::<Vec<u8>>()),
-                region.start,
-                String::from_utf8_lossy(&r.name),
-                r.start,
-                r.cigar
-                    .iter()
-                    .map(|(o, n)| format!("{n}{}", o.char()))
-                    .collect::<String>(),
-                r.hard_left
-            );
-        }
-    }
     CallResult {
         records: out,
         span: Some((vs0, vs1)),
@@ -1034,20 +956,6 @@ fn genotype_site(
         k.push(AlleleKind::NonRef);
         k
     };
-    if std::env::var_os("GRS_DEBUG").is_some() {
-        for (k, v) in rl.iter().enumerate() {
-            let r = &greads[rsrc[k]].0;
-            eprintln!(
-                "RAL\t{}\t{}\t{}",
-                pos + 1,
-                String::from_utf8_lossy(&r.name),
-                v.iter()
-                    .map(|x| format!("{x:?}"))
-                    .collect::<Vec<_>>()
-                    .join(" ")
-            );
-        }
-    }
     // Limit the number of alternate alleles by total likelihood support.
     if na - 1 > cfg.max_alt_alleles {
         let mut score: Vec<(f64, usize)> = (1..na)
@@ -1094,7 +1002,7 @@ fn genotype_site(
     // GATK GenotypeLikelihoodCalculator.computeLog10GenotypeLikelihoods.
     let gls = |rl: &[Vec<f64>], nall: usize| -> Vec<f64> {
         let gts = genotype::genotypes(ploidy, nall);
-        let lp = (ploidy as f64).log10();
+        let lp = jmath::log10(ploidy as f64);
         let nreads = rl.len() as f64;
         let multi = nall > 2 && ploidy > 2;
         // Rescaled non-log likelihoods for genotypes with three or more alleles.
@@ -1110,7 +1018,7 @@ fn genotype_site(
             let sc: Vec<Vec<f64>> = rl
                 .iter()
                 .zip(&maxima)
-                .map(|(v, &m)| v[..nall].iter().map(|&x| 10f64.powf(x - m)).collect())
+                .map(|(v, &m)| v[..nall].iter().map(|&x| jmath::pow(10.0, x - m)).collect())
                 .collect();
             (sc, sf)
         } else {
@@ -1131,8 +1039,8 @@ fn genotype_site(
                     2 => {
                         let (a1, c1) = counts[0];
                         let (a2, _) = counts[1];
-                        let l1 = (c1 as f64).log10();
-                        let l2 = ((ploidy - c1) as f64).log10();
+                        let l1 = jmath::log10(c1 as f64);
+                        let l2 = jmath::log10((ploidy - c1) as f64);
                         let mut s = 0.0;
                         for v in rl {
                             s += genotype::approx_log10_sum_log10(v[a1] + l1, v[a2] + l2);
@@ -1146,7 +1054,7 @@ fn genotype_site(
                             for &(a, c) in &counts {
                                 b += c as f64 * sc[a];
                             }
-                            s += b.log10();
+                            s += jmath::log10(b);
                         }
                         s - nreads * lp + rescale
                     }
@@ -1212,14 +1120,24 @@ fn genotype_site(
             gl_full[idx]
         })
         .collect();
-    let pl = genotype::to_pls(&gl_out);
-    let all_zero = pl.iter().all(|&x| x == 0);
-    let gt = if all_zero {
+    // AlleleSubsettingUtils.subsetAlleles scales the likelihoods, then
+    // GATKVariantContextUtils.makeGenotypeCall (USE_PLS_TO_ASSIGN) calls GT.
+    let mx = gl_out.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let scaled: Vec<f64> = gl_out.iter().map(|&g| g - mx).collect();
+    let mut pl = genotype::to_pls(&scaled);
+    let best = (1..scaled.len()).fold(0, |b, i| if scaled[i] > scaled[b] { i } else { b });
+    let gq_log10 = genotype::gq_log10_from_likelihoods(best, &scaled);
+    let best_gt = &gts_out[best];
+    let gt = if best_gt.contains(&(n_out - 1)) {
+        // A call that includes <NON_REF> becomes hom-ref with zero PLs.
+        pl = vec![0; pl.len()];
+        vec![0; ploidy]
+    } else if best == 0 && gq_log10 > -0.1 {
         Vec::new()
     } else {
-        gts_out[genotype::argmin(&pl)].clone()
+        best_gt.clone()
     };
-    let gq = genotype::gq_from_pls(&pl);
+    let gq = genotype::gq_from_log10(gq_log10).min(99);
     // Informative reads among the output concrete alleles.
     let conc: Vec<usize> = kept[..kept.len() - 1].to_vec();
     let mut ad = vec![0u32; n_out];
@@ -1290,7 +1208,8 @@ fn genotype_site(
             format!("{:.4}", genotype::excess_het(het, hom_ref, hom_var)),
         ));
     }
-    let an = ploidy as f64;
+    // MLEAF divides by the called chromosome count, 0 for a no-call.
+    let an_called = if gt.is_empty() { 0.0 } else { ploidy as f64 };
     let mleac: Vec<usize> = kept[1..]
         .iter()
         .map(|&a| if a == na { 0 } else { af.mle_counts[a - 1] })
@@ -1307,7 +1226,7 @@ fn genotype_site(
         "MLEAF".into(),
         mleac
             .iter()
-            .map(|&x| format_vcf_double(x as f64 / an))
+            .map(|&x| format_vcf_double(x as f64 / an_called))
             .collect::<Vec<_>>()
             .join(","),
     ));
@@ -1453,7 +1372,7 @@ fn phase_calls(calls: &mut [VarRecord], ph: &[PhaseHaps]) {
 
 #[cfg(test)]
 mod tests {
-    use super::java_fixed;
+    use super::{format_vcf_double, java_fixed, java_sci};
 
     #[test]
     fn java_fixed_rounds_half_up_on_shortest_form() {
@@ -1461,7 +1380,12 @@ mod tests {
         assert_eq!(java_fixed(0.125, 2), "0.13");
         // 2.675 is stored as 2.67499999...; Java rounds the shortest repr "2.675" up.
         assert_eq!(java_fixed(2.675, 2), "2.68");
-        assert_eq!(java_fixed(-0.0004, 3), "0.000");
+        assert_eq!(java_fixed(-0.0004, 3), "-0.000");
+        assert_eq!(format_vcf_double(-0.0), "0.00");
+        assert_eq!(format_vcf_double(-1e-25), "0.00");
+        assert_eq!(format_vcf_double(-0.0004), "-4.000e-04");
+        assert_eq!(format_vcf_double(0.005), "5.000e-03");
+        assert_eq!(java_sci(9.9995e-5, 3), "1.000e-04");
         assert_eq!(java_fixed(-1.9995, 3), "-2.000");
         assert_eq!(java_fixed(99.996, 2), "100.00");
         assert_eq!(java_fixed(3.0, 0), "3");
@@ -1507,22 +1431,4 @@ fn search_best_allele(row: &[f64], prio: &[f64]) -> usize {
     }
     let _ = second;
     best
-}
-
-static PROF: [std::sync::atomic::AtomicU64; 4] =
-    [const { std::sync::atomic::AtomicU64::new(0) }; 4];
-fn prof(i: usize, t: std::time::Instant) {
-    let v = PROF[i].fetch_add(
-        t.elapsed().as_micros() as u64,
-        std::sync::atomic::Ordering::Relaxed,
-    );
-    if std::env::var_os("GRS_PROF").is_some()
-        && v / 1_000_000 != (v + t.elapsed().as_micros() as u64) / 1_000_000
-    {
-        eprintln!(
-            "PROF asm {} ms hmm {} ms",
-            PROF[0].load(std::sync::atomic::Ordering::Relaxed) / 1000,
-            PROF[1].load(std::sync::atomic::Ordering::Relaxed) / 1000
-        );
-    }
 }

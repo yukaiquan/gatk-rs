@@ -1,6 +1,6 @@
 //! Realignment of reads to the reference through their best haplotype
 //! (GATK `AlignmentUtils.createReadAlignedToRef`).
-use super::align::{self, Cigar};
+use super::align::Cigar;
 use super::read::{Op, Read};
 
 /// Read-to-haplotype Smith-Waterman parameters (GATK
@@ -149,33 +149,6 @@ fn consolidate(c: Vec<(Op, u32)>) -> Cigar {
     out
 }
 
-/// Reference offset of the haplotype base at `hap_off` (the next reference
-/// base when it lies inside an insertion); bases past the end extend as M.
-fn hap_to_ref(hap_cigar: &Cigar, hap_off: usize) -> usize {
-    let (mut rp, mut hp) = (0usize, 0usize);
-    for &(o, n) in hap_cigar {
-        let n = n as usize;
-        match o {
-            Op::M | Op::Eq | Op::X => {
-                if hap_off < hp + n {
-                    return rp + hap_off - hp;
-                }
-                rp += n;
-                hp += n;
-            }
-            Op::I => {
-                if hap_off < hp + n {
-                    return rp;
-                }
-                hp += n;
-            }
-            Op::D => rp += n,
-            _ => {}
-        }
-    }
-    rp + (hap_off - hp)
-}
-
 /// GATK `AlignmentUtils.applyCigarToCigar`.
 fn apply_cigar_to_cigar(c12: &Cigar, c23: &Cigar) -> Cigar {
     use super::gsw::CigarBuilder;
@@ -310,7 +283,7 @@ mod tests {
         // Haplotype has a 2-base deletion relative to the reference.
         let tref = b"ACGTACGTTTGCATGCAAAAACCCCGGGG";
         let hap = b"ACGTACGTGCATGCAAAAACCCCGGGG";
-        let hc = align::haplotype_cigar(tref, hap).unwrap();
+        let hc = super::super::align::haplotype_cigar(tref, hap).unwrap();
         let read = Read {
             name: b"r".to_vec(),
             flags: 0,

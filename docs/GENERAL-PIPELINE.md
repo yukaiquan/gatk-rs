@@ -3,8 +3,9 @@
 The strict bounded profiles elsewhere in this repository only admit shapes that
 were proven byte-identical to GATK. The general mode sits beside them and aims
 at ordinary short-read data instead: any number of sites, SNPs and indels,
-multi-allelic sites, any ploidy from 1 to 20. It is judged by concordance with
-GATK 4.7.0.0 rather than byte identity.
+multi-allelic sites, any ploidy from 1 to 20. Its target is the same records
+as GATK 4.7.0.0 on the same machine, field for field; on the test cohorts below
+every per-sample GVCF, combined GVCF and joint VCF record is identical.
 
 The planned chain is:
 
@@ -45,53 +46,53 @@ plain text when `-O` does not end in `.gz`.
 
 ### What it follows from GATK 4.7
 
-- Read filters and downsampling defaults, activity profile, active regions and padding.
-- Local de novo assembly (read-threading graph, kmer 10 and 25 with GATK's fallbacks, chain pruning, up to 128 haplotypes from each kmer size, as GATK keeps them per graph), haplotype events, PairHMM read likelihoods.
-- Poorly modeled read filter: a read is dropped when its best haplotype log10 likelihood is below `-4 * min(2, ceil(0.02 * length))`.
-- Realignment of each read to its best haplotype (Smith-Waterman 10/-15/-30/-5, SOFTCLIP, left-aligned); leading and trailing insertions become soft clips, as in GATK.
-- Genotyping with Dirichlet allele frequency priors (`--heterozygosity`, `--indel-heterozygosity`), any ploidy, QUAL from the AF calculator, `MLEAC`/`MLEAF`, `ExcessHet`.
-- Annotations: `BaseQRankSum`, `MQRankSum`, `ReadPosRankSum` (with GATK's soft-clip-aware read position), `RAW_MQandDP`, `DP`, `AD`, `SB`.
-- Multi-allelic ALT order by haplotype length then bases.
-- Java `%.Nf` number formatting (half-up on the shortest decimal form).
-- Reference confidence model: `<NON_REF>` likelihoods, GQ bands, per-position DP and AD with GATK's base-quality cutoff, the indel-informative read test, and the difference between assembled and pre-assembly reads around variants.
+- Read filters and downsampling defaults, the activity profile (with GATK's
+  high-quality soft-clip weighting), the streaming band-pass region partition,
+  and padding.
+- The read-threading assembler (kmer 10 and 25 with GATK's fallbacks, dangling
+  end recovery, chain pruning, k-best paths up to 128 per kmer size) and GATK's
+  region trimming.
+- GKL's AVX-512 float PairHMM, including its double-precision fallback, so read
+  likelihoods match GATK on AVX-512 machines bit for bit.
+- The `<NON_REF>` read likelihood (median of the worse alleles), genotype
+  likelihoods, the allele frequency calculator, QUAL, `MLEAC`/`MLEAF`,
+  `ExcessHet`, and GATK's genotype call rules (a hom-ref call with GQ log10
+  above -0.1 is a no-call, and an uncalled sample gets only `GT:GQ:PL`).
+- Read realignment to the best haplotype and the rank-sum tests
+  (`BaseQRankSum`, `MQRankSum`, `ReadPosRankSum`), `RAW_MQandDP`, `DP`, `AD`,
+  `SB`, and physical phasing (`PGT`/`PID`/`PS`) for diploid calls.
+- The reference confidence model: `<NON_REF>` likelihoods, overlapping mate
+  correction, the indel-informative read test, flank trimming, GQ bands.
 
-### Concordance with GATK 4.7.0.0
+### Matching GATK bit for bit
 
-Simulated diploid cohort (`scripts/general/simulate_cohort.py --ploidy 2 --samples 4`,
-two contigs, about 65 kb, about 30x paired-end). GATK GVCFs were made with
-`gatk HaplotypeCaller -R ref.fa -I S*.bam -O S*.g.vcf.gz -ERC GVCF`, then
-compared with `scripts/general/compare_gvcf.py`.
+Getting from close to identical needed GATK's numbers, not only its
+algorithms:
 
-| Sample | Variant records (both) | Same alleles | Same GT | Same PL | Same AD | Whole line same | Reference positions with same GQ band |
-|---|---|---|---|---|---|---|---|
-| S0 | 156 | 156 | 154 | 156 | 156 | 152 | 64747 / 64748 |
-| S1 | 158 | 158 | 156 | 156 | 158 | 151 | 64737 / 64743 |
-| S2 | 150 | 150 | 150 | 148 | 150 | 145 | 64734 / 64754 |
-| S3 | 157 | 157 | 157 | 157 | 157 | 153 | 64745 / 64749 |
+- **Java's math library.** HotSpot computes `Math.log`, `Math.log10`,
+  `Math.exp` and `Math.pow` with Intel LIBM stubs that differ from Rust's
+  functions in the last bit for up to 2% of inputs. That was enough to reorder
+  tied assembly paths at the 128-path cap. `src/general/jstub.rs` is a
+  mechanical translation of those stubs (`tools/stub2rs.py` generates it from
+  the OpenJDK 21 sources), and `src/general/jmath.rs` wraps it, with
+  `StrictMath.log` for `java.util.Random`. They were checked against Java 21 on
+  2 to 3 million inputs each, special values included, with no difference.
+- **commons-math 3.5.** Rank-sum z-scores and `FS` go through commons-math's own
+  `FastMath.log`, `Erf.erfInv` and hypergeometric distribution, ported in
+  `src/general/cmath.rs` and checked the same way. `FS` is GATK's
+  `FisherExactTest`, not a textbook Fisher test.
+- **Summation order and constants**, for example `log10SumLog10` starting from
+  the maximum, `pow(10, q / -10.0)` for base qualities, and `-log10(3)`.
+- **Number formatting.** Java's `%.Nf` and `%.Ne` round the shortest decimal
+  form half-up and keep the sign of a value that rounds to zero (`-0.000`);
+  htsjdk writes near-zero values as `0.00`.
 
-No sample has a variant or reference position that only one tool emits.
-
-The remaining differences are:
-
-- **Phasing.** GATK writes `PGT`/`PID`/`PS` and phased genotypes (`0|1`) for nearby variants on the same haplotype. General mode writes unphased genotypes; the alleles, PL and AD agree. This accounts for the "Same GT" gaps.
-- **Rank sums at a few sites** (for example S0 chr1:3095, chr2:5201): `BaseQRankSum` or `ReadPosRankSum` differ in the second or third decimal, because one read's rank differs.
-- **PL off by one or a few** at three sites (S1 chr1:3792 and chr1:30321, S2 chr1:17407), and one indel (S2 chr1:8737) with PL about 9 higher.
-- **Reference model near two homopolymer indels** (for example S0 chr1:17408): GQ and AD differ by one read at one or two positions.
-
-Hexaploid (`-ploidy 6`) runs and genotypes all six-copy states; its concordance
-is measured in step 5.
-
-Runtime on the simulated samples is about 1.3 to 1.6 seconds per sample with
-`--threads 4`. Haplotypes are aligned to the reference and scored with the
-PairHMM in sorted order, and each step reuses the work for the prefix a
-haplotype shares with the one before it. The results are exactly those of
-aligning and scoring each haplotype on its own, which matters in dense regions
-where a window can hold a few hundred haplotypes.
+The stubs use `rcpps` and GKL picks its PairHMM by CPU, so identity holds
+against GATK run on the same kind of CPU (x86-64 with AVX-512 here). On other
+architectures general mode falls back to Rust's own functions.
 
 ### Not yet supported in general mode
 
-- Physical phasing (`PGT`/`PID`/`PS`).
-- Dangling-end recovery in assembly, so a variant very close to the end of most reads can be missed.
 - Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, non-default assembly or PairHMM options.
 
 ## CombineGVCFs
@@ -248,14 +249,18 @@ GATK uses its native vectorized PairHMM; general mode's PairHMM is plain Rust,
 which is why the dense cohort, with a few hundred haplotypes per window, is the
 one place GATK is faster.
 
-Where the final records differ, the difference comes from HaplotypeCaller:
+### Record-for-record comparison
 
-- GATK writes physical phasing (`PGT`, `PID`, `PS`) and phased genotypes; general mode does not.
-- Rank-sum annotations, `QD` and `QUAL` differ slightly at some sites, and in
-  dense regions a sample's `DP` can differ by one to three reads.
-- In the 12-sample cohort, GATK's HaplotypeCaller found a one-read allele in one
-  sample at chr1:24789 that general mode did not, so that sample is a no-call
-  in general mode's VCF.
+After the bit-exact work above, every output was compared with GATK 4.7.0.0
+record by record (all fields, header lines naming the command left out), run on
+the same x86-64 AVX-512 machine:
+
+| Cohort | Per-sample GVCF records | Combined GVCF | Joint VCF | Different |
+|---|---|---|---|---|
+| 4 diploid | 41,976 | 32,112 | 200 | 0 |
+| 12 diploid | 149,057 | 58,085 | 218 | 0 |
+| 10 diploid, dense (1 variant per 25 bp) | 78,318 | 29,920 | 1,381 | 0 |
+| 12 hexaploid (1 variant per 100 bp) | 230,931 | 62,948 | 641 | 0 |
 
 The dense cohort first showed a real gap (genotypes right 96.9% against GATK's
 99.6%, and HaplotypeCaller 4 times slower). The cause was the assembly cutting
