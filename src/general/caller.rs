@@ -7,6 +7,7 @@ use super::pairhmm::{HmmRead, PairHmm};
 use super::pileup::Region;
 use super::read::{Op, Read, flag};
 use super::realign;
+use super::{gsw, rta};
 
 #[derive(Clone)]
 pub struct CallConfig {
@@ -346,7 +347,8 @@ pub fn call_region(
     let none = CallResult::default;
     let (ps, pe) = (region.padded_start, region.padded_end);
     let wref = &refs[(ps - ref_lo) as usize..(pe - ref_lo) as usize];
-    // Region reads clipped to the padded span; remember their source index.
+    // Region reads clipped to the padded span, in GATK's coordinate order;
+    // remember their source index.
     let mut rreads: Vec<(Read, usize)> = Vec::new();
     for (i, r) in reads.iter().enumerate() {
         if r.start >= pe {
@@ -363,80 +365,71 @@ pub fn call_region(
     if rreads.is_empty() {
         return none();
     }
+    rreads.sort_by(|a, b| read_coordinate_cmp(&a.0, &b.0));
+    // Assembly sees the reads with soft clips removed.
     let asm_in: Vec<(&[u8], &[u8])> = rreads
         .iter()
-        .map(|(r, _)| (&r.seq[..], &r.qual[..]))
+        .map(|(r, _)| {
+            let a = r.leading_soft_clip();
+            let b = r.seq.len() - r.trailing_soft_clip();
+            (&r.seq[a..b], &r.qual[a..b])
+        })
         .collect();
-    let haps = assembly::assemble(wref, &asm_in, &cfg.assembly);
+    let haps = rta::assemble(wref, &asm_in, cfg.assembly.min_base_quality);
     if haps.len() < 2 {
         return none();
     }
-    // Events in the active span decide the trimmed genotyping window.
-    // Each haplotype is aligned to the padded reference once.
-    let hap_cigars = align_sorted(wref, &haps);
-    let mut span_events: Vec<Event> = Vec::new();
-    for (h, c) in haps.iter().zip(&hap_cigars).skip(1) {
-        let Some(c) = c else {
-            continue;
-        };
-        for e in align::events(c, wref, h) {
-            let p = ps + e.pos as i64;
-            if p >= region.start && p < region.end {
-                span_events.push(e);
-            }
-        }
-    }
-    if span_events.is_empty() {
+    // AssemblyRegionTrimmer.trim over the events of all haplotypes.
+    let Some((min_p, max_e, tw0, tw1)) = trim_span(region, wref, ps, pe, &haps) else {
         return none();
-    }
-    let min_p = span_events.iter().map(|e| e.pos).min().unwrap() as i64 + ps;
-    let max_e = span_events.iter().map(|e| e.ref_end()).max().unwrap() as i64 + ps;
-    let pad = if span_events.iter().any(|e| !e.is_snp()) {
-        75
-    } else {
-        20
     };
-    let tw0 = (min_p - pad).max(ps);
-    let tw1 = (max_e + pad).min(pe);
     let tref = &refs[(tw0 - ref_lo) as usize..(tw1 - ref_lo) as usize];
-    // Trim haplotypes to the genotyping window.
-    let mut seen = std::collections::HashSet::new();
-    let mut trimmed: Vec<(usize, Vec<u8>)> = Vec::new();
-    for (k, (h, c)) in haps.iter().zip(&hap_cigars).enumerate() {
-        let Some(c) = c else {
-            continue;
-        };
-        let hs = align::ref_to_hap(c, (tw0 - ps) as usize);
-        let he = if tw1 == pe {
-            h.len()
-        } else {
-            align::ref_to_hap(c, (tw1 - ps) as usize)
-        };
-        if hs > he {
-            continue;
-        }
-        let t = h[hs..he].to_vec();
-        if !seen.insert(t.clone()) {
-            continue;
-        }
-        trimmed.push((k, t));
-    }
-    let tseqs: Vec<Vec<u8>> = trimmed.iter().map(|(_, t)| t.clone()).collect();
-    let tcigars = align_sorted(tref, &tseqs);
-    let mut thaps: Vec<Hap> = Vec::new();
-    for ((k, t), tc) in trimmed.into_iter().zip(tcigars) {
-        let Some(tc) = tc else {
-            if k == 0 {
+    // AssemblyResultSet.trimTo: trim each haplotype (bases and CIGAR) to the
+    // padded variant span, merge equal ones, sort by length then bases.
+    let ref_k = haps.len() - 1;
+    let mut trimmed: Vec<(Vec<u8>, align::Cigar, bool)> = Vec::new();
+    for (k, h) in haps.iter().enumerate() {
+        let Some((tb, tc)) = trim_haplotype(
+            &h.seq,
+            &h.cigar,
+            (tw0 - ps) as usize,
+            (tw1 - ps) as usize - 1,
+        ) else {
+            if k == ref_k {
                 return none();
             }
             continue;
         };
-        let events = align::events(&tc, tref, &t);
-        thaps.push(Hap {
-            seq: t,
-            events,
-            cigar: tc,
-        });
+        match trimmed.iter_mut().find(|t| t.0 == tb) {
+            Some(t) => {
+                if k == ref_k {
+                    t.1 = tc;
+                    t.2 = true;
+                }
+            }
+            None => trimmed.push((tb, tc, k == ref_k)),
+        }
+    }
+    trimmed.sort_by(|a, b| a.0.len().cmp(&b.0.len()).then_with(|| a.0.cmp(&b.0)));
+    let ref_idx = trimmed.iter().position(|t| t.2).unwrap();
+    let thaps: Vec<Hap> = trimmed
+        .into_iter()
+        .map(|(seq, cigar, _)| Hap {
+            events: align::events(&cigar, tref, &seq),
+            seq,
+            cigar,
+        })
+        .collect();
+    if std::env::var_os("GRS_DEBUG").is_some() {
+        for h in &thaps {
+            eprintln!(
+                "HAP\t{}\t{}\t{}\t{}",
+                region.start,
+                tw0,
+                tw1,
+                String::from_utf8_lossy(&h.seq)
+            );
+        }
     }
     if thaps.len() < 2 {
         return none();
@@ -493,7 +486,8 @@ pub fn call_region(
             continue;
         }
         let row = &lk[ri];
-        let prio = |h: usize| f64::from(u8::from(h == 0)) + (1.0 - thaps[h].cigar.len() as f64);
+        let prio =
+            |h: usize| f64::from(u8::from(h == ref_idx)) + (1.0 - thaps[h].cigar.len() as f64);
         let mut best = 0usize;
         for h in 1..thaps.len() {
             if row[h] > row[best] || (row[h] == row[best] && prio(h) > prio(best)) {
@@ -540,6 +534,206 @@ pub fn call_region(
         span: Some((vs0, vs1)),
         reads: rc_reads,
     }
+}
+
+/// GATK ReadCoordinateComparator (single contig).
+fn read_coordinate_cmp(a: &Read, b: &Read) -> std::cmp::Ordering {
+    a.start
+        .cmp(&b.start)
+        .then_with(|| a.is_reverse().cmp(&b.is_reverse()))
+        .then_with(|| a.name.cmp(&b.name))
+        .then_with(|| a.flags.cmp(&b.flags))
+        .then_with(|| a.mapq.cmp(&b.mapq))
+        .then_with(|| {
+            let paired = a.flags & flag::PAIRED != 0 && b.flags & flag::PAIRED != 0;
+            if !paired {
+                return std::cmp::Ordering::Equal;
+            }
+            let mt = |r: &Read| r.mate_tid.map_or(-1, |t| t as i64);
+            mt(a)
+                .cmp(&mt(b))
+                .then_with(|| a.mate_start.cmp(&b.mate_start))
+        })
+        .then_with(|| a.tlen.cmp(&b.tlen))
+}
+
+/// GATK `AssemblyRegionTrimmer.trim`: returns the variant span start and
+/// end (0-based, half-open on the end) and the padded variant span.
+fn trim_span(
+    region: &Region,
+    wref: &[u8],
+    ps: i64,
+    pe: i64,
+    haps: &[rta::AsmHap],
+) -> Option<(i64, i64, i64, i64)> {
+    let mut evs: Vec<(i64, i64, Vec<u8>, Vec<u8>)> = Vec::new();
+    for h in haps {
+        for e in align::events(&h.cigar, wref, &h.seq) {
+            let s = ps + e.pos as i64;
+            let end = s + e.ref_allele.len() as i64 - 1;
+            if s < region.end && end >= region.start {
+                evs.push((s, end, e.ref_allele, e.alt_allele));
+            }
+        }
+    }
+    if evs.is_empty() {
+        return None;
+    }
+    let mut min_start = evs.iter().map(|e| e.0).min().unwrap();
+    let mut max_end = evs.iter().map(|e| e.1).max().unwrap();
+    let vs0 = min_start.max(region.start);
+    let vs1 = max_end.min(region.end - 1) + 1;
+    for (s, end, r, a) in &evs {
+        let mut pad: i64 = 20;
+        if r.len() != a.len() {
+            pad = 75;
+            let start_index = (s - ps + 1) as usize;
+            if start_index <= wref.len()
+                && let Some((counts, unit)) = tandem_repeat_units(r, a, &wref[start_index..])
+            {
+                pad = 75 + counts.iter().copied().max().unwrap_or(0) * unit as i64;
+            }
+        }
+        min_start = min_start.min((s - pad).max(0));
+        max_end = max_end.max(end + pad);
+    }
+    let tw0 = min_start.max(ps);
+    let tw1 = (max_end + 1).min(pe);
+    Some((vs0, vs1, tw0, tw1))
+}
+
+/// GATK `GATKVariantContextUtils.findRepeatedSubstring`.
+fn find_repeated_substring(b: &[u8]) -> usize {
+    let mut rep = 1;
+    while rep <= b.len() {
+        let unit = &b[..rep];
+        let mut all = true;
+        let mut start = rep;
+        while start < b.len() {
+            // Arrays.copyOfRange pads past the end with zero bytes.
+            if start + rep > b.len() || b[start..start + rep] != *unit {
+                all = false;
+                break;
+            }
+            start += rep;
+        }
+        if all {
+            return rep;
+        }
+        rep += 1;
+    }
+    rep
+}
+
+/// GATK `findNumberOfRepetitions` with leading repeats.
+fn leading_repeats(unit: &[u8], test: &[u8]) -> i64 {
+    if test.is_empty() || test.len() < unit.len() {
+        return 0;
+    }
+    let mut n = 0;
+    let mut start = 0;
+    while start + unit.len() <= test.len() {
+        if test[start..start + unit.len()] == *unit {
+            n += 1;
+        } else {
+            return n;
+        }
+        start += unit.len();
+    }
+    n
+}
+
+/// GATK `getNumTandemRepeatUnits` for one indel event: the repeat counts
+/// (reference, alternate) and the unit length, or `None`.
+fn tandem_repeat_units(r: &[u8], a: &[u8], remaining: &[u8]) -> Option<(Vec<i64>, usize)> {
+    if r.len() == a.len() {
+        return None;
+    }
+    let rb = &r[1..];
+    let ab = &a[1..];
+    let long_b = if ab.len() > rb.len() { ab } else { rb };
+    let ul = find_repeated_substring(long_b);
+    let unit: Vec<u8> = (0..ul)
+        .map(|i| long_b.get(i).copied().unwrap_or(0))
+        .collect();
+    let in_ref = leading_repeats(&unit, rb);
+    let cat = |x: &[u8]| {
+        let mut v = x.to_vec();
+        v.extend_from_slice(remaining);
+        v
+    };
+    let c0 = leading_repeats(&unit, &cat(rb)) - in_ref;
+    let c1 = leading_repeats(&unit, &cat(ab)) - in_ref;
+    if c0 == 0 || c1 == 0 {
+        return None;
+    }
+    Some((vec![c0, c1], unit.len()))
+}
+
+/// GATK `Haplotype.trim`: bases and CIGAR covering reference offsets
+/// `new_start..=new_stop` (relative to the haplotype's reference window).
+fn trim_haplotype(
+    bases: &[u8],
+    cigar: &align::Cigar,
+    new_start: usize,
+    new_stop: usize,
+) -> Option<(Vec<u8>, align::Cigar)> {
+    // AlignmentUtils.getBasesCoveringRefInterval
+    let (mut rp, mut bp) = (0usize, 0usize);
+    let (mut bs, mut be): (Option<usize>, Option<usize>) = (None, None);
+    'outer: for &(op, n) in cigar {
+        match op {
+            Op::I => bp += n as usize,
+            Op::M | Op::X | Op::Eq => {
+                for _ in 0..n {
+                    if rp == new_start {
+                        bs = Some(bp);
+                    }
+                    if rp == new_stop {
+                        be = Some(bp);
+                        break 'outer;
+                    }
+                    rp += 1;
+                    bp += 1;
+                }
+            }
+            Op::D => {
+                for _ in 0..n {
+                    if rp == new_stop || rp == new_start {
+                        return None;
+                    }
+                    rp += 1;
+                }
+            }
+            _ => return None,
+        }
+    }
+    let (bs, be) = (bs?, be?);
+    let nb = bases[bs..=be].to_vec();
+    if nb.is_empty() {
+        return None;
+    }
+    let (nc, _, _) = gsw::trim_cigar_by_reference(cigar, new_start, new_stop);
+    if nc.is_empty() {
+        return None;
+    }
+    let lead_ins = !nc[0].0.consumes_ref();
+    let trail_ins = !nc[nc.len() - 1].0.consumes_ref();
+    let first = usize::from(lead_ins);
+    let last = nc.len() - usize::from(trail_ins);
+    if last <= first {
+        return None;
+    }
+    let out = if lead_ins || trail_ins {
+        let mut b = gsw::CigarBuilder::keep_end_deletions();
+        for &(o, n) in &nc[first..last] {
+            b.add(o, n);
+        }
+        b.make().0
+    } else {
+        nc
+    };
+    Some((nb, out))
 }
 
 #[allow(clippy::too_many_arguments)]
