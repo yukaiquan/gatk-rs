@@ -5,6 +5,7 @@
 //! k-best path search. Graph containers keep JGraphT's insertion order
 //! (vertices, edges, and each vertex's incoming and outgoing edge lists), so
 //! traversals and tie-breaks visit elements in the same order as GATK.
+use super::jmath;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
 use super::align::Cigar;
@@ -195,12 +196,6 @@ impl Graph {
         self.vertices()
             .into_iter()
             .filter(|&v| self.in_deg(v) == 0)
-            .collect()
-    }
-    fn sinks(&self) -> Vec<usize> {
-        self.vertices()
-            .into_iter()
-            .filter(|&v| self.out_deg(v) == 0)
             .collect()
     }
     fn next_reference_vertex(
@@ -1362,7 +1357,8 @@ fn k_best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<Vec<u8
             let t = g.e[e].tgt;
             let mut b = p.bases.clone();
             b.extend_from_slice(&g.v[t].seq);
-            let score = p.score + ((g.e[e].mult as f64).log10() - (total as f64).log10());
+            // KBestHaplotype.computeLogPenaltyScore, with Java's Math.log10.
+            let score = p.score + (jmath::log10(g.e[e].mult as f64) - jmath::log10(total as f64));
             heap.push(PathState {
                 score,
                 bases: b,

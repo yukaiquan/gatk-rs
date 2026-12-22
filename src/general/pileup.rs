@@ -1,5 +1,6 @@
 //! Pileups, activity profile, assembly-region partition and the reference
 //! confidence model.
+use super::jmath;
 use super::read::{Op, Read};
 
 pub const DEL: u8 = 1;
@@ -132,7 +133,7 @@ pub fn approx_sum(a: f64, b: f64) -> f64 {
 /// Reference-vs-any genotype likelihoods (alt copy count 0..=ploidy).
 /// Returns (log10 GLs, counted depth).
 pub fn ref_vs_any(obs: &[(bool, u8, bool)], ploidy: usize, min_q: u8) -> (Vec<f64>, usize) {
-    let lp = (ploidy as f64).log10();
+    let lp = jmath::log10(ploidy as f64);
     let mut gl = vec![0.0; ploidy + 1];
     let mut n = 0usize;
     for &(is_alt, q, del) in obs {
@@ -141,8 +142,9 @@ pub fn ref_vs_any(obs: &[(bool, u8, bool)], ploidy: usize, min_q: u8) -> (Vec<f6
         }
         n += 1;
         let qf = f64::from(q);
-        let correct = (1.0 - 10f64.powf(-0.1 * qf)).log10();
-        let wrong = -0.1 * qf + (1.0f64 / 3.0).log10();
+        // QualityUtils.qualToProbLog10 and qualToErrorProbLog10 + LOG10_ONE_THIRD.
+        let correct = jmath::log10(1.0 - jmath::pow(10.0, qf / -10.0));
+        let wrong = qf * -0.1 + -jmath::log10(3.0);
         let (r, a) = if is_alt {
             (wrong, correct)
         } else {
@@ -151,7 +153,10 @@ pub fn ref_vs_any(obs: &[(bool, u8, bool)], ploidy: usize, min_q: u8) -> (Vec<f6
         gl[0] += r + lp;
         gl[ploidy] += a + lp;
         for (i, v) in gl.iter_mut().enumerate().take(ploidy).skip(1) {
-            *v += approx_sum(r + ((ploidy - i) as f64).log10(), a + (i as f64).log10());
+            *v += approx_sum(
+                r + jmath::log10((ploidy - i) as f64),
+                a + jmath::log10(i as f64),
+            );
         }
     }
     let den = n as f64 * lp;
@@ -229,7 +234,7 @@ fn kernel(radius: usize, sigma: f64) -> Vec<f64> {
     let k: Vec<f64> = (0..=2 * radius)
         .map(|i| {
             let x = i as f64 - radius as f64;
-            (-x * x / (2.0 * sigma * sigma)).exp() / (sigma * root_two_pi)
+            jmath::exp(-x * x / (2.0 * sigma * sigma)) / (sigma * root_two_pi)
         })
         .collect();
     let mut s = 0.0;
@@ -237,35 +242,6 @@ fn kernel(radius: usize, sigma: f64) -> Vec<f64> {
         s += x;
     }
     k.into_iter().map(|x| x / s).collect()
-}
-
-/// GATK band-pass smoothing (max radius 50, sigma 17, adaptive kernel), in
-/// GATK's summation order: each position adds its kernel `mult[i]` times.
-/// `p` covers contig positions [start, start+len); the result covers the same.
-pub fn smooth(p: &[f64], mult: &[u32]) -> Vec<f64> {
-    let (max_r, sigma) = (50usize, 17.0);
-    let full = kernel(max_r, sigma);
-    let mut end = max_r;
-    while end > 0 && full[end - 1] >= 1e-5 {
-        end -= 1;
-    }
-    let r = max_r - end;
-    let k = kernel(r, sigma);
-    let n = p.len();
-    let mut out = vec![0.0; n];
-    for (i, &v) in p.iter().enumerate() {
-        if v <= 0.0 {
-            continue;
-        }
-        let lo = i.saturating_sub(r);
-        let hi = (i + r).min(n - 1);
-        for _ in 0..mult[i].max(1) {
-            for j in lo..=hi {
-                out[j] += v * k[j + r - i];
-            }
-        }
-    }
-    out
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -569,23 +545,6 @@ pub fn ref_confidence(
             (alt, if del { 30 } else { e.qual }, del)
         })
         .collect();
-    if std::env::var("GRS_POS")
-        .ok()
-        .and_then(|v| v.parse::<i64>().ok())
-        == Some(pos)
-    {
-        for e in elems {
-            let r = &reads[e.read as usize];
-            eprintln!(
-                "ELEM\t{}\t{}\t{}\t{}\t{}",
-                String::from_utf8_lossy(&r.name),
-                r.start,
-                e.base as char,
-                e.qual,
-                e.flags
-            );
-        }
-    }
     let (mut snp, used) = ref_vs_any(&obs, ploidy, 6);
     for i in 1..snp.len() {
         snp[i] = snp[i].min(snp[0]);
@@ -610,17 +569,17 @@ pub fn ref_confidence(
         }
     }
     let n = ni.min(40) as f64;
-    let no_indel = (1.0 - 10f64.powf(-4.5)).log10();
-    let lp = (ploidy as f64).log10();
+    let no_indel = jmath::log10(1.0 - jmath::pow(10.0, -4.5));
+    let lp = jmath::log10(ploidy as f64);
     let mut indel = vec![0.0; ploidy + 1];
     indel[0] = n * no_indel;
     for k in 1..=ploidy {
         let r = if k == ploidy {
             f64::NEG_INFINITY
         } else {
-            no_indel + ((ploidy - k) as f64).log10()
+            no_indel + jmath::log10((ploidy - k) as f64)
         };
-        indel[k] = n * (approx_sum(r, -4.5 + (k as f64).log10()) - lp);
+        indel[k] = n * (approx_sum(r, -4.5 + jmath::log10(k as f64)) - lp);
     }
     let gap = |g: &[f64]| g[0] - g[1..].iter().copied().fold(f64::NEG_INFINITY, f64::max);
     let gl = if gap(&indel) < gap(&snp) {
@@ -628,11 +587,8 @@ pub fn ref_confidence(
     } else {
         &snp
     };
-    let pl: Vec<i32> = gl
-        .iter()
-        .map(|g| (-10.0 * (g - gl[0])).round() as i32)
-        .collect();
-    let gq = pl[1..].iter().copied().min().unwrap_or(0);
+    let pl = super::genotype::to_pls(gl);
+    let gq = super::genotype::calculate_gq_from_pls(&pl);
     RefSite {
         pos,
         // Bases at or below the minimum quality are left out of DP and AD.

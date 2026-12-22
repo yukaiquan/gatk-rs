@@ -15,11 +15,13 @@
 //!   InbreedingCoeff from 10 samples on.
 
 use super::caller::{format_vcf_double, java_fixed};
+use super::cmath;
 use super::genotype::{
     self, AfPriors, AlleleKind, allele_counts, excess_het, genotype_index, genotypes,
 };
 use super::gvcf::{GvcfReader, NON_REF, Rec, gt_ploidy};
 use super::io::{Error, Reference};
+use super::jmath;
 use super::vcfout::{VcfWriter, format_qual};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -569,7 +571,7 @@ fn het_classes(pl: &[i64], n: usize) -> Option<[f64; 3]> {
     let m = *pl.iter().min()?;
     let w: Vec<f64> = pl
         .iter()
-        .map(|&x| 10f64.powf(-((x - m) as f64) / 10.0))
+        .map(|&x| jmath::pow(10.0, -((x - m) as f64) / 10.0))
         .collect();
     let s: f64 = w.iter().sum();
     let lik: Vec<f64> = w.iter().map(|x| x / s).collect();
@@ -627,6 +629,7 @@ const TARGET_TABLE_SIZE: f64 = 200.0;
 
 /// GATK FisherStrand on a (ref fwd, ref rev, alt fwd, alt rev) table.
 pub fn fisher_strand(t: [i64; 4]) -> f64 {
+    // FisherStrand.normalizeContingencyTable
     let sum: i64 = t.iter().sum();
     let t = if sum as f64 > 2.0 * TARGET_TABLE_SIZE {
         let f = sum as f64 / TARGET_TABLE_SIZE;
@@ -634,35 +637,36 @@ pub fn fisher_strand(t: [i64; 4]) -> f64 {
     } else {
         t
     };
-    let p = fisher_two_sided(t).max(MIN_PVALUE);
-    let q = -10.0 * p.log10();
-    if q <= 0.0 { 0.0 } else { q }
+    // QualityUtils.phredScaleErrorRate(max(p, MIN_PVALUE))
+    let p = fisher_two_sided(t.map(|x| x as i32)).max(MIN_PVALUE);
+    let min_log10 = jmath::log10(f64::from_bits(1));
+    (-10.0 * jmath::log10(p).max(min_log10)).abs()
 }
 
-fn ln_fact(n: i64) -> f64 {
-    (1..=n).map(|k| (k as f64).ln()).sum()
-}
-
-fn fisher_two_sided(t: [i64; 4]) -> f64 {
-    let [a, b, c, d] = t;
-    let (r1, c1, n) = (a + b, a + c, a + b + c + d);
-    if n == 0 {
+/// GATK `FisherExactTest.twoSidedPValue` (the R algorithm on commons-math's
+/// hypergeometric log probabilities).
+fn fisher_two_sided(t: [i32; 4]) -> f64 {
+    let [x00, x01, x10, x11] = t;
+    let m = x00 + x01;
+    let n = x10 + x11;
+    let k = x00 + x10;
+    let lo = 0.max(k - n);
+    let hi = k.min(m);
+    if hi + 1 - lo <= 1 {
         return 1.0;
     }
-    let base = ln_fact(r1) + ln_fact(n - r1) + ln_fact(c1) + ln_fact(n - c1) - ln_fact(n);
-    let hyper = |x: i64| {
-        (base - ln_fact(x) - ln_fact(r1 - x) - ln_fact(c1 - x) - ln_fact(n - r1 - c1 + x)).exp()
-    };
-    let p0 = hyper(a);
-    let lo = (r1 + c1 - n).max(0);
-    let hi = r1.min(c1);
-    let mut p = 0.0;
-    for x in lo..=hi {
-        let px = hyper(x);
-        if px <= p0 * (1.0 + 1e-7) {
-            p += px;
-        }
-    }
+    let logds: Vec<f64> = (lo..=hi)
+        .map(|x| cmath::hypergeometric_log_probability(m + n, m, k, x))
+        .collect();
+    // REL_ERR = 1 - 10e-7
+    let threshold = logds[(x00 - lo) as usize] * (1.0 - 10e-7);
+    let log10_e = jmath::log10(std::f64::consts::E);
+    let log10ds: Vec<f64> = logds
+        .iter()
+        .filter(|&&d| d <= threshold)
+        .map(|&d| d * log10_e)
+        .collect();
+    let p = jmath::pow(10.0, genotype::log10_sum_log10(&log10ds));
     p.min(1.0)
 }
 
@@ -673,7 +677,7 @@ pub fn strand_odds_ratio(t: [i64; 4]) -> f64 {
     let sym = ratio + 1.0 / ratio;
     let ref_ratio = a.min(b) / a.max(b);
     let alt_ratio = c.min(d) / c.max(d);
-    sym.ln() + ref_ratio.ln() - alt_ratio.ln()
+    jmath::ln(sym) + jmath::ln(ref_ratio) - jmath::ln(alt_ratio)
 }
 
 // ---------------------------------------------------------------------------
@@ -722,7 +726,7 @@ impl JavaRandom {
             let v2 = 2.0 * self.next_double() - 1.0;
             let s = v1 * v1 + v2 * v2;
             if s < 1.0 && s != 0.0 {
-                let m = (-2.0 * s.ln() / s).sqrt();
+                let m = (-2.0 * jmath::strict_log(s) / s).sqrt();
                 self.next_next = Some(v2 * m);
                 return v1 * m;
             }

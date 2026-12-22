@@ -463,6 +463,10 @@ impl GvcfWriter {
         };
         let info: Vec<String> = r.info.iter().map(|(k, v)| format!("{k}={v}")).collect();
         let (keys, sample) = match &r.phase {
+            // GATK's genotype annotations (AD, DP, SB) skip uncalled samples.
+            None if r.gt.is_empty() => {
+                ("GT:GQ:PL", format!("{}:{}:{}", gt, r.gq, join(&r.pl, ",")))
+            }
             None => (
                 "GT:AD:DP:GQ:PL:SB",
                 format!(

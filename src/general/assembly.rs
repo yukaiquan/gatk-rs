@@ -10,6 +10,7 @@
 //! the reference source to the reference sink, up to 128 for each kmer size
 //! that succeeds; as in GATK the union over kmer sizes is not cut back, so a
 //! dense region can carry more than 128 haplotypes.
+use super::jmath;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
 #[derive(Clone, Copy)]
@@ -326,7 +327,7 @@ fn best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<Vec<u8>>
             .filter(|&x| reach[g.edges[x].to])
             .map(|x| g.edges[x].mult)
             .sum();
-        (f64::from(g.edges[e].mult.max(1)) / f64::from(total.max(1))).log10()
+        jmath::log10(f64::from(g.edges[e].mult.max(1)) / f64::from(total.max(1)))
     };
     // Arena of partial paths: (vertex, parent).
     let mut arena: Vec<(usize, usize)> = vec![(source, usize::MAX)];

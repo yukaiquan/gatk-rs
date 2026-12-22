@@ -8,6 +8,7 @@
 pub mod align;
 pub mod assembly;
 pub mod caller;
+pub mod cmath;
 pub mod combine;
 pub mod genotype;
 pub mod gkl;
@@ -15,8 +16,10 @@ pub mod gsw;
 pub mod gvcf;
 pub mod hc;
 pub mod io;
+pub mod jmath;
 pub mod joint;
-pub mod pairhmm;
+#[cfg(target_arch = "x86_64")]
+mod jstub;
 pub mod pileup;
 pub mod read;
 pub mod realign;

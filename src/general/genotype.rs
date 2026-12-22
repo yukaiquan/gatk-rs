@@ -1,6 +1,7 @@
 //! Genotype enumeration in VCF order, genotype likelihood helpers and the
 //! GATK-style Dirichlet allele-frequency calculator used for QUAL.
 
+use super::jmath;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
@@ -73,13 +74,30 @@ pub fn allele_counts(g: &[usize]) -> Vec<(usize, usize)> {
     out
 }
 
+/// GATK `MathUtils.log10SumLog10(double[])`: starts from 1.0 for the first
+/// maximum and adds the others in order, so the rounding matches Java.
 pub fn log10_sum_log10(values: &[f64]) -> f64 {
-    let max = values.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+    if values.is_empty() {
+        return f64::NEG_INFINITY;
+    }
+    let mut mi = 0;
+    for (i, &v) in values.iter().enumerate() {
+        if v > values[mi] {
+            mi = i;
+        }
+    }
+    let max = values[mi];
     if max == f64::NEG_INFINITY {
         return max;
     }
-    let s: f64 = values.iter().map(|v| 10f64.powf(v - max)).sum();
-    max + s.log10()
+    let mut sum = 1.0;
+    for (i, &v) in values.iter().enumerate() {
+        if i == mi || v == f64::NEG_INFINITY {
+            continue;
+        }
+        sum += jmath::pow(10.0, v - max);
+    }
+    max + if sum != 1.0 { jmath::log10(sum) } else { 0.0 }
 }
 
 /// GATK `MathUtils.approximateLog10SumLog10` (JacobianLogTable, 1e-4 steps).
@@ -93,7 +111,7 @@ pub fn approx_log10_sum_log10(a: f64, b: f64) -> f64 {
     if diff < 8.0 {
         let t = TABLE.get_or_init(|| {
             (0..=(8.0f64 / 0.0001) as usize)
-                .map(|k| (1.0 + 10f64.powf(-(k as f64) * 0.0001)).log10())
+                .map(|k| jmath::log10(1.0 + jmath::pow(10.0, -(k as f64) * 0.0001)))
                 .collect()
         });
         let d = diff * (1.0 / 0.0001);
@@ -116,7 +134,7 @@ pub fn log10_sum2(a: f64, b: f64) -> f64 {
         return a;
     }
     let (hi, lo) = if a > b { (a, b) } else { (b, a) };
-    hi + (1.0 + 10f64.powf(lo - hi)).log10()
+    hi + jmath::log10(1.0 + jmath::pow(10.0, lo - hi))
 }
 
 pub fn normalize_log10(v: &mut [f64]) {
@@ -139,6 +157,63 @@ pub fn to_pls(gl: &[f64]) -> Vec<i32> {
             }
         })
         .collect()
+}
+
+/// htsjdk `GenotypeLikelihoods.getGQLog10FromLikelihoods`.
+pub fn gq_log10_from_likelihoods(chosen: usize, gl: &[f64]) -> f64 {
+    let mut qual = f64::NEG_INFINITY;
+    for (i, &l) in gl.iter().enumerate() {
+        if i != chosen && l >= qual {
+            qual = l;
+        }
+    }
+    qual = gl[chosen] - qual;
+    if qual < 0.0 {
+        // htsjdk GeneralUtils.normalizeFromLog10 (linear space)
+        let m = gl.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let lin: Vec<f64> = gl.iter().map(|&x| jmath::pow(10.0, x - m)).collect();
+        let sum: f64 = lin.iter().sum();
+        jmath::log10(1.0 - lin[chosen] / sum)
+    } else {
+        -qual
+    }
+}
+
+/// htsjdk `GenotypeBuilder.log10PError`: GQ = round(-10 * log10 error).
+pub fn gq_from_log10(p_log10_error: f64) -> i32 {
+    java_round(p_log10_error * -10.0) as i32
+}
+
+/// Java `Math.round(double)`: floor(x + 0.5) computed exactly.
+pub fn java_round(x: f64) -> i64 {
+    if x.is_nan() {
+        return 0;
+    }
+    let f = x.floor();
+    if x - f >= 0.5 { f as i64 + 1 } else { f as i64 }
+}
+
+/// `GATKVariantContextUtils.calculateGQFromPLs`: second smallest PL minus
+/// the smallest, uncapped.
+pub fn calculate_gq_from_pls(pls: &[i32]) -> i32 {
+    let mut first = pls[0];
+    let mut second = pls[1];
+    if first > second {
+        second = first;
+        first = pls[1];
+    }
+    for &c in &pls[2..] {
+        if c >= second {
+            continue;
+        }
+        if c <= first {
+            second = first;
+            first = c;
+        } else {
+            second = c;
+        }
+    }
+    second - first
 }
 
 /// GQ: second smallest PL capped at 99.
@@ -167,7 +242,7 @@ pub fn argmin(pls: &[i32]) -> usize {
 }
 
 fn log10_factorial(n: usize) -> f64 {
-    (1..=n).map(|i| (i as f64).log10()).sum()
+    (1..=n).map(|i| jmath::log10(i as f64)).sum()
 }
 
 /// log10 of the multinomial coefficient of a genotype.
@@ -248,7 +323,7 @@ pub fn allele_frequency(
             _ => indel_pc,
         })
         .collect();
-    let mut log10_af = vec![-(n as f64).log10(); n];
+    let mut log10_af = vec![-jmath::log10(n as f64); n];
     let mut counts = vec![0.0; n];
     let posteriors = |log10_af: &[f64], ploidy: usize, gl: &[f64]| -> Vec<f64> {
         let gts = genotypes(ploidy, n);
@@ -276,11 +351,11 @@ pub fn allele_frequency(
             let post = posteriors(&log10_af, ploidy, gl);
             for (i, g) in gts.iter().enumerate() {
                 for (a, c) in allele_counts(g) {
-                    log10_res[a] = log10_sum2(log10_res[a], post[i] + (c as f64).log10());
+                    log10_res[a] = log10_sum2(log10_res[a], post[i] + jmath::log10(c as f64));
                 }
             }
         }
-        let new_counts: Vec<f64> = log10_res.iter().map(|x| 10f64.powf(*x)).collect();
+        let new_counts: Vec<f64> = log10_res.iter().map(|x| jmath::pow(10.0, *x)).collect();
         let diff = counts
             .iter()
             .zip(&new_counts)
@@ -290,7 +365,7 @@ pub fn allele_frequency(
         let alpha: Vec<f64> = prior.iter().zip(&counts).map(|(p, c)| p + c).collect();
         let sum: f64 = alpha.iter().sum();
         // GATK uses the Dirichlet mean weights (not the effective digamma weights).
-        log10_af = alpha.iter().map(|a| (a / sum).log10()).collect();
+        log10_af = alpha.iter().map(|a| jmath::log10(a / sum)).collect();
         if diff <= 0.1 || iterations > 1000 {
             break;
         }
@@ -343,7 +418,7 @@ pub fn excess_het(het: usize, hom_ref: usize, hom_var: usize) -> f64 {
         return 0.0;
     }
     let p = excess_het_p(het, hom_ref, hom_var);
-    let phred = -10.0 * p.log10();
+    let phred = -10.0 * jmath::log10(p);
     if phred.is_finite() && phred > 0.0 {
         phred.min(3000.0)
     } else {

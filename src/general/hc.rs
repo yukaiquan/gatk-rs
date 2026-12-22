@@ -376,12 +376,6 @@ fn call_job(
     let mut out = Vec::new();
     let mut upstream: Vec<(i64, i64)> = Vec::new();
     for r in regions {
-        if std::env::var_os("GRS_DEBUG").is_some() && r.active {
-            eprintln!(
-                "REGION\t{}\t{}\t{}\t{}\t{}",
-                tid, r.start, r.end, r.padded_start, r.padded_end
-            );
-        }
         let rr = region_reads(&reads, r);
         let whole = (r.padded_start, r.padded_end);
         if !r.active {
