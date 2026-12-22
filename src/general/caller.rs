@@ -489,6 +489,8 @@ pub struct CallResult {
     /// Reads used for genotyping (clipped to the genotyping window); used for
     /// the reference model inside `span`.
     pub reads: Vec<Read>,
+    /// Trimmed padded window [start, end): the reference haplotype span.
+    pub window: (i64, i64),
 }
 
 /// Call variants in an active region. `reads` are finalized reads (sorted by
@@ -598,7 +600,11 @@ pub fn call_region(
         let mate_elsewhere = c.flags & flag::PAIRED != 0
             && c.flags & flag::MATE_UNMAPPED == 0
             && c.mate_tid != Some(c.tid);
-        if c.clip_to(tw0, tw1) && c.seq.len() >= 10 && !mate_elsewhere {
+        if c.clip_to(tw0, tw1)
+            && c.seq.len() - c.leading_soft_clip() - c.trailing_soft_clip() >= 10
+            && c.mapq >= 20
+            && !mate_elsewhere
+        {
             greads.push((c, src));
         }
     }
@@ -675,21 +681,40 @@ pub fn call_region(
     if cfg.ploidy == 2 {
         phase_calls(&mut out, &phase_haps);
     }
-    let rc_reads: Vec<Read> = greads
+    let mut rc_reads: Vec<Read> = greads
         .into_iter()
         .zip(keep)
         .filter(|(_, k)| *k)
         .map(|((r, _), _)| r)
         .collect();
+    // GATK re-sorts the realigned reads before building pileups.
+    rc_reads.sort_by(read_coordinate_cmp);
+    if std::env::var_os("GRS_DEBUG").is_some() {
+        for r in &rc_reads {
+            eprintln!(
+                "RREAD\t{}\t{}\t{}\t{}\t{}\t{}",
+                String::from_utf8_lossy(&r.qual.iter().map(|q| q + 33).collect::<Vec<u8>>()),
+                region.start,
+                String::from_utf8_lossy(&r.name),
+                r.start,
+                r.cigar
+                    .iter()
+                    .map(|(o, n)| format!("{n}{}", o.char()))
+                    .collect::<String>(),
+                r.hard_left
+            );
+        }
+    }
     CallResult {
         records: out,
         span: Some((vs0, vs1)),
         reads: rc_reads,
+        window: (tw0, tw1),
     }
 }
 
 /// GATK ReadCoordinateComparator (single contig).
-fn read_coordinate_cmp(a: &Read, b: &Read) -> std::cmp::Ordering {
+pub fn read_coordinate_cmp(a: &Read, b: &Read) -> std::cmp::Ordering {
     a.start
         .cmp(&b.start)
         .then_with(|| a.is_reverse().cmp(&b.is_reverse()))
