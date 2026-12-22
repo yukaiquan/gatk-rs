@@ -281,33 +281,73 @@ impl<T: Num> Matrices<T> {
             &p.my[..rows],
             &p.yy[..rows],
         );
-        for j in shared + 1..=n {
-            let prior = &self.prior[code(hap[j - 1]) as usize][..rows];
-            let (pm, cm) = self.m[(j - 1) * stride..(j + 1) * stride].split_at_mut(stride);
-            let (px, cx) = self.x[(j - 1) * stride..(j + 1) * stride].split_at_mut(stride);
-            let (py, cy) = self.y[(j - 1) * stride..(j + 1) * stride].split_at_mut(stride);
-            cm[0] = zero;
-            cx[0] = zero;
-            cy[0] = init_y;
-            // Match and deletion states depend only on the previous column.
-            {
-                let (pm0, px0, py0) = (&pm[..rows], &px[..rows], &py[..rows]);
-                let (pm1, py1) = (&pm[1..=rows], &py[1..=rows]);
-                let (cm1, cy1) = (&mut cm[1..=rows], &mut cy[1..=rows]);
-                for k in 0..rows {
-                    let t = pm0[k].mul(mm[k]);
-                    let t = px0[k].fma(gapm[k], t);
-                    let t = py0[k].fma(gapm[k], t);
-                    cm1[k] = t.mul(prior[k]);
-                    cy1[k] = py1[k].fma(yy[k], pm1[k].mul(my[k]));
+        // Blocks of up to LANES columns are filled as a skewed wavefront:
+        // at step t, lane l computes row t-l of column j0+l. The lanes are
+        // independent at each step, so the insertion chains of several
+        // columns run side by side; every cell sees the same operands as in
+        // a plain column walk.
+        const LANES: usize = 8;
+        let mut j0 = shared + 1;
+        while j0 <= n {
+            let w = LANES.min(n + 1 - j0);
+            for l in 0..w {
+                let c = (j0 + l) * stride;
+                self.m[c] = zero;
+                self.x[c] = zero;
+                self.y[c] = init_y;
+            }
+            let mut pri: [&[T]; LANES] = [&[]; LANES];
+            for (l, slot) in pri.iter_mut().enumerate().take(w) {
+                *slot = &self.prior[code(hap[j0 + l - 1]) as usize][..rows];
+            }
+            // Values of each lane at steps t-1 and t-2 (row 0 to start).
+            let mut m1 = [zero; LANES];
+            let mut x1 = [zero; LANES];
+            let mut y1 = [init_y; LANES];
+            let mut m2 = [zero; LANES];
+            let mut x2 = [zero; LANES];
+            let mut y2 = [init_y; LANES];
+            let pc = (j0 - 1) * stride;
+            for t in 1..rows + w {
+                let lo = t.saturating_sub(rows);
+                let hi = w.min(t);
+                let (mut nm, mut nx, mut ny) = (m1, x1, y1);
+                for l in lo..hi {
+                    let r = t - l;
+                    let k = r - 1;
+                    let (lm2, lx2, ly2, lm1, ly1) = if l == 0 {
+                        (
+                            self.m[pc + r - 1],
+                            self.x[pc + r - 1],
+                            self.y[pc + r - 1],
+                            self.m[pc + r],
+                            self.y[pc + r],
+                        )
+                    } else {
+                        (m2[l - 1], x2[l - 1], y2[l - 1], m1[l - 1], y1[l - 1])
+                    };
+                    let a = lm2.mul(mm[k]);
+                    let a = lx2.fma(gapm[k], a);
+                    let a = ly2.fma(gapm[k], a);
+                    let mv = a.mul(pri[l][k]);
+                    let xv = x1[l].fma(xx[k], m1[l].mul(mx[k]));
+                    let yv = ly1.fma(yy[k], lm1.mul(my[k]));
+                    let c = (j0 + l) * stride + r;
+                    self.m[c] = mv;
+                    self.x[c] = xv;
+                    self.y[c] = yv;
+                    nm[l] = mv;
+                    nx[l] = xv;
+                    ny[l] = yv;
                 }
+                m2 = m1;
+                x2 = x1;
+                y2 = y1;
+                m1 = nm;
+                x1 = nx;
+                y1 = ny;
             }
-            // The insertion state runs down the column.
-            let mut xv = zero;
-            for k in 0..rows {
-                xv = xv.fma(xx[k], cm[k].mul(mx[k]));
-                cx[k + 1] = xv;
-            }
+            j0 += w;
         }
         self.hap.clear();
         self.hap.extend_from_slice(hap);

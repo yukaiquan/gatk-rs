@@ -513,6 +513,7 @@ pub fn call_region(
     refs: &[u8],
     ref_lo: i64,
     cfg: &CallConfig,
+    upstream: &mut Vec<(i64, i64)>,
 ) -> CallResult {
     let none = CallResult::default;
     let (ps, pe) = (region.padded_start, region.padded_end);
@@ -681,7 +682,9 @@ pub fn call_region(
     let vs0 = min_p;
     let vs1 = max_e;
     for p in starts {
-        if let Some((rec, ph)) = genotype_site(p, tw0, tref, &thaps, &greads, &lk, &keep, cfg) {
+        if let Some((rec, ph)) =
+            genotype_site(p, tw0, tref, &thaps, &greads, &lk, &keep, cfg, upstream)
+        {
             out.push(rec);
             phase_haps.push(ph);
         }
@@ -934,6 +937,7 @@ fn genotype_site(
     lk: &[Vec<f64>],
     keep: &[bool],
     cfg: &CallConfig,
+    upstream: &mut Vec<(i64, i64)>,
 ) -> Option<(VarRecord, PhaseHaps)> {
     // Merge alleles starting at p.
     let at: Vec<Option<&Event>> = haps
@@ -1159,16 +1163,37 @@ fn genotype_site(
         .collect();
     let kinds = kinds_of(&alleles);
     let af = genotype::allele_frequency(&kinds, ref_len, &[(ploidy, &gl_full)], cfg.priors);
-    // Allele plausibility (GVCF mode: confidence threshold 0).
+    // GATK calculateOutputAlleleSubset in GVCF mode: every allele is kept
+    // (forceKeepAllele) except a spanning deletion that no emitted upstream
+    // deletion covers; the site is dropped when no kept allele is plausible.
+    let start1 = pos + 1;
+    let covered = upstream.iter().any(|&(s, e)| s < start1 && start1 <= e);
     let mut kept: Vec<usize> = vec![0];
+    let mut monomorphic = true;
     for a in 1..na {
-        if af.log10_p_ref_by_allele[a] + 1e-10 < 0.0 {
+        let spurious = alleles[a] == b"*" && !covered;
+        let plausible = af.log10_p_ref_by_allele[a] + 1e-10 < 0.0;
+        if plausible && !spurious {
+            monomorphic = false;
+        }
+        if !spurious {
             kept.push(a);
         }
     }
-    if !kept.iter().skip(1).any(|&a| alleles[a] != b"*") {
+    if monomorphic || (kept.len() == 2 && alleles[kept[1]] == b"*") {
         return None;
     }
+    // GATK recordDeletions: the queue drops spans ending before this site,
+    // then records a span for each emitted allele shorter than the
+    // reference, <NON_REF> (length 0) included.
+    upstream.retain(|&(_, e)| e >= start1);
+    for &a in kept.iter().skip(1) {
+        let d = ref_len as i64 - alleles[a].len() as i64;
+        if d > 0 {
+            upstream.push((start1, start1 + d));
+        }
+    }
+    upstream.push((start1, start1 + ref_len as i64));
     kept.push(na); // NON_REF
     let out_alleles: Vec<Vec<u8>> = kept[..kept.len() - 1]
         .iter()
