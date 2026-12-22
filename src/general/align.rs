@@ -333,16 +333,25 @@ impl Event {
 /// Events of `alt` relative to `refs`, as GATK's EventMap: SNPs per mismatching
 /// M base, indels anchored on the preceding reference base; indels at the very
 /// start of the window are not represented.
+fn regular(b: u8) -> bool {
+    matches!(b, b'A' | b'C' | b'G' | b'T')
+}
+
+/// Haplotype events as GATK's `EventMap` builds them (maxMnpDistance 0):
+/// SNPs, insertions and deletions with their VCF padding base, and two
+/// events at one start merged into a compound event. Events that would
+/// start before the window (an indel right at its first base) are dropped.
 pub fn events(cigar: &Cigar, refs: &[u8], alt: &[u8]) -> Vec<Event> {
     let (mut rp, mut ap) = (0usize, 0usize);
-    let mut out = Vec::new();
-    for &(op, n) in cigar {
+    let mut out: Vec<Event> = Vec::new();
+    let last = cigar.len().saturating_sub(1);
+    for (ci, &(op, n)) in cigar.iter().enumerate() {
         let n = n as usize;
         match op {
             Op::M | Op::Eq | Op::X => {
                 for i in 0..n {
                     let (r, a) = (refs[rp + i], alt[ap + i]);
-                    if r != a && r != b'N' && a != b'N' {
+                    if r != a && regular(r) && regular(a) {
                         out.push(Event {
                             pos: rp + i,
                             ref_allele: vec![r],
@@ -354,10 +363,10 @@ pub fn events(cigar: &Cigar, refs: &[u8], alt: &[u8]) -> Vec<Event> {
                 ap += n;
             }
             Op::I => {
-                if rp > 0 && rp < refs.len() {
+                if rp > 0 && ci > 0 && ci < last {
                     let mut a = vec![refs[rp - 1]];
                     a.extend_from_slice(&alt[ap..ap + n]);
-                    if !a.contains(&b'N') {
+                    if a.iter().all(|&b| regular(b)) {
                         out.push(Event {
                             pos: rp - 1,
                             ref_allele: vec![refs[rp - 1]],
@@ -367,38 +376,66 @@ pub fn events(cigar: &Cigar, refs: &[u8], alt: &[u8]) -> Vec<Event> {
                 }
                 ap += n;
             }
+            Op::S => ap += n,
             Op::D => {
-                if rp > 0 && rp + n < refs.len() {
-                    out.push(Event {
-                        pos: rp - 1,
-                        ref_allele: refs[rp - 1..rp + n].to_vec(),
-                        alt_allele: vec![refs[rp - 1]],
-                    });
+                if rp > 0 {
+                    let d = refs[rp - 1..rp + n].to_vec();
+                    if d.iter().all(|&b| regular(b)) {
+                        out.push(Event {
+                            pos: rp - 1,
+                            ref_allele: d,
+                            alt_allele: vec![refs[rp - 1]],
+                        });
+                    }
                 }
                 rp += n;
             }
             _ => {}
         }
     }
-    // An insertion and a SNP at the same anchor: GATK merges them into one
-    // complex allele. Keep the first event per position, merging when possible.
+    // EventMap.addEvent: events sharing a start become one compound event.
+    out.sort_by_key(|e| e.pos);
     let mut merged: Vec<Event> = Vec::new();
     for e in out {
-        if let Some(last) = merged.last_mut()
-            && last.pos == e.pos
+        if let Some(prev) = merged.last_mut()
+            && prev.pos == e.pos
         {
-            // SNP followed by insertion at the same anchor base.
-            if last.is_snp() && e.alt_allele.len() > 1 && e.ref_allele.len() == 1 {
-                let mut a = last.alt_allele.clone();
-                a.extend_from_slice(&e.alt_allele[1..]);
-                last.alt_allele = a;
-                continue;
-            }
+            *prev = compound(prev, &e);
             continue;
         }
         merged.push(e);
     }
     merged
+}
+
+/// GATK `EventMap.makeCompoundEvents`.
+fn compound(e1: &Event, e2: &Event) -> Event {
+    if e1.is_snp() || e2.is_snp() {
+        let (snp, indel) = if e1.is_snp() { (e1, e2) } else { (e2, e1) };
+        if snp.ref_allele == indel.ref_allele {
+            let mut a = snp.alt_allele.clone();
+            a.extend_from_slice(&indel.alt_allele[1..]);
+            Event {
+                pos: snp.pos,
+                ref_allele: snp.ref_allele.clone(),
+                alt_allele: a,
+            }
+        } else {
+            Event {
+                pos: snp.pos,
+                ref_allele: indel.ref_allele.clone(),
+                alt_allele: snp.alt_allele.clone(),
+            }
+        }
+    } else {
+        let ins = |e: &Event| e.ref_allele.len() == 1 && e.alt_allele.len() > 1;
+        let (insertion, deletion) = if ins(e1) { (e1, e2) } else { (e2, e1) };
+        Event {
+            pos: e1.pos,
+            ref_allele: deletion.ref_allele.clone(),
+            alt_allele: insertion.alt_allele.clone(),
+        }
+    }
 }
 
 /// Map a reference window offset to the haplotype offset through `cigar`.
