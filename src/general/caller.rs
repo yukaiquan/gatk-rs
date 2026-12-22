@@ -3,7 +3,7 @@
 use super::align::{self, Event};
 use super::assembly;
 use super::genotype::{self, AfPriors, AlleleKind};
-use super::pairhmm::{HmmRead, PairHmm};
+use super::gkl::GklPairHmm;
 use super::pileup::Region;
 use super::read::{Op, Read, flag};
 use super::realign;
@@ -455,16 +455,28 @@ fn hmm_inputs(r: &Read) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
     (bases, quals, ins, del)
 }
 
+/// commons-math `Median` (Percentile 50, LEGACY estimation).
 fn median(v: &mut [f64]) -> f64 {
     v.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let n = v.len();
     if n == 0 {
-        f64::NAN
-    } else if n % 2 == 1 {
-        v[n / 2]
-    } else {
-        (v[n / 2 - 1] + v[n / 2]) / 2.0
+        return f64::NAN;
     }
+    if n == 1 {
+        return v[0];
+    }
+    let pos = 50.0 * (n as f64 + 1.0) / 100.0;
+    let fpos = pos.floor();
+    let dif = pos - fpos;
+    if pos < 1.0 {
+        return v[0];
+    }
+    if pos >= n as f64 {
+        return v[n - 1];
+    }
+    let i = fpos as usize;
+    let (lower, upper) = (v[i - 1], v[i]);
+    lower + dif * (upper - lower)
 }
 
 /// CIGARs of `haps` against `refs`, computed in sorted order so shared
@@ -533,7 +545,9 @@ pub fn call_region(
             (&r.seq[a..b], &r.qual[a..b])
         })
         .collect();
+    let t_asm = std::time::Instant::now();
     let haps = rta::assemble(wref, &asm_in, cfg.assembly.min_base_quality);
+    prof(0, t_asm);
     if haps.len() < 2 {
         return none();
     }
@@ -611,24 +625,20 @@ pub fn call_region(
     // Likelihoods. Haplotypes are visited in sorted order so the PairHMM can
     // reuse the columns of a shared prefix.
     let mut hap_order: Vec<usize> = (0..thaps.len()).collect();
-    hap_order.sort_by(|&a, &b| thaps[a].seq.cmp(&thaps[b].seq));
-    let mut hmm = PairHmm::new();
+    hap_order.sort_by(|&a, &b| {
+        (thaps[a].seq.len(), &thaps[a].seq).cmp(&(thaps[b].seq.len(), &thaps[b].seq))
+    });
+    let t_hmm = std::time::Instant::now();
+    let mut hmm = GklPairHmm::new();
     let mut lk: Vec<Vec<f64>> = Vec::with_capacity(greads.len());
     let mut keep: Vec<bool> = Vec::with_capacity(greads.len());
     for (r, _) in &greads {
         let (b, q, ins, del) = hmm_inputs(r);
         let gcp = vec![10u8; b.len()];
-        let hr = HmmRead {
-            bases: &b,
-            base_quals: &q,
-            ins_gop: &ins,
-            del_gop: &del,
-            gcp: &gcp,
-        };
-        hmm.load_read(&hr);
+        hmm.load_read(&b, &q, &ins, &del, &gcp);
         let mut row = vec![0.0; thaps.len()];
         for &h in &hap_order {
-            row[h] = hmm.log10_likelihood(&hr, &thaps[h].seq);
+            row[h] = hmm.log10_likelihood(&thaps[h].seq);
         }
         let best = row.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         // GATK filterPoorlyModeledEvidence: at most 2 expected errors (capped).
@@ -641,6 +651,7 @@ pub fn call_region(
         }
         lk.push(row);
     }
+    prof(1, t_hmm);
     // Realign reads to the reference through their best haplotype, breaking
     // near-ties by GATK's HAPLOTYPE_ALIGNMENT_TIEBREAKING_PRIORITY.
     for (ri, (r, _)) in greads.iter_mut().enumerate() {
@@ -1019,6 +1030,20 @@ fn genotype_site(
         k.push(AlleleKind::NonRef);
         k
     };
+    if std::env::var_os("GRS_DEBUG").is_some() {
+        for (k, v) in rl.iter().enumerate() {
+            let r = &greads[rsrc[k]].0;
+            eprintln!(
+                "RAL\t{}\t{}\t{}",
+                pos + 1,
+                String::from_utf8_lossy(&r.name),
+                v.iter()
+                    .map(|x| format!("{x:?}"))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            );
+        }
+    }
     // Limit the number of alternate alleles by total likelihood support.
     if na - 1 > cfg.max_alt_alleles {
         let mut score: Vec<(f64, usize)> = (1..na)
@@ -1042,38 +1067,86 @@ fn genotype_site(
         }
     }
     let na = alleles.len();
-    // NON_REF likelihood per read.
+    // NON_REF likelihood per read (GATK updateNonRefAlleleLikelihoods): the
+    // median of the concrete likelihoods strictly below the best; the best
+    // itself when there are none (with two or more concrete alleles).
     for v in &mut rl {
-        let best = (0..na)
-            .max_by(|&a, &b| v[a].partial_cmp(&v[b]).unwrap())
-            .unwrap();
-        let mut rest: Vec<f64> = (0..na).filter(|&a| a != best).map(|a| v[a]).collect();
+        let best = v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let mut rest: Vec<f64> = v
+            .iter()
+            .copied()
+            .filter(|&x| x < best && !x.is_nan())
+            .collect();
         let nr = median(&mut rest);
-        v.push(nr);
+        v.push(if !nr.is_nan() {
+            nr
+        } else if na <= 1 {
+            f64::NAN
+        } else {
+            best
+        });
     }
     let ploidy = cfg.ploidy;
+    // GATK GenotypeLikelihoodCalculator.computeLog10GenotypeLikelihoods.
     let gls = |rl: &[Vec<f64>], nall: usize| -> Vec<f64> {
         let gts = genotype::genotypes(ploidy, nall);
         let lp = (ploidy as f64).log10();
+        let nreads = rl.len() as f64;
+        let multi = nall > 2 && ploidy > 2;
+        // Rescaled non-log likelihoods for genotypes with three or more alleles.
+        let (scaled, rescale) = if multi {
+            let maxima: Vec<f64> = rl
+                .iter()
+                .map(|v| v[..nall].iter().copied().fold(f64::NEG_INFINITY, f64::max))
+                .collect();
+            let mut sf = 0.0;
+            for &m in &maxima {
+                sf += m;
+            }
+            let sc: Vec<Vec<f64>> = rl
+                .iter()
+                .zip(&maxima)
+                .map(|(v, &m)| v[..nall].iter().map(|&x| 10f64.powf(x - m)).collect())
+                .collect();
+            (sc, sf)
+        } else {
+            (Vec::new(), 0.0)
+        };
         gts.iter()
             .map(|g| {
                 let counts = genotype::allele_counts(g);
-                rl.iter()
-                    .map(|v| {
-                        let m = counts
-                            .iter()
-                            .map(|&(a, _)| v[a])
-                            .fold(f64::NEG_INFINITY, f64::max);
-                        if m == f64::NEG_INFINITY || m.is_nan() {
-                            return f64::NEG_INFINITY;
+                match counts.len() {
+                    1 => {
+                        let a = counts[0].0;
+                        let mut s = 0.0;
+                        for v in rl {
+                            s += v[a];
                         }
-                        let s: f64 = counts
-                            .iter()
-                            .map(|&(a, c)| c as f64 * 10f64.powf(v[a] - m))
-                            .sum();
-                        m + s.log10() - lp
-                    })
-                    .sum::<f64>()
+                        s
+                    }
+                    2 => {
+                        let (a1, c1) = counts[0];
+                        let (a2, _) = counts[1];
+                        let l1 = (c1 as f64).log10();
+                        let l2 = ((ploidy - c1) as f64).log10();
+                        let mut s = 0.0;
+                        for v in rl {
+                            s += genotype::approx_log10_sum_log10(v[a1] + l1, v[a2] + l2);
+                        }
+                        s - nreads * lp
+                    }
+                    _ => {
+                        let mut s = 0.0;
+                        for sc in &scaled {
+                            let mut b = 0.0;
+                            for &(a, c) in &counts {
+                                b += c as f64 * sc[a];
+                            }
+                            s += b.log10();
+                        }
+                        s - nreads * lp + rescale
+                    }
+                }
             })
             .collect()
     };
@@ -1409,4 +1482,22 @@ fn search_best_allele(row: &[f64], prio: &[f64]) -> usize {
     }
     let _ = second;
     best
+}
+
+static PROF: [std::sync::atomic::AtomicU64; 4] =
+    [const { std::sync::atomic::AtomicU64::new(0) }; 4];
+fn prof(i: usize, t: std::time::Instant) {
+    let v = PROF[i].fetch_add(
+        t.elapsed().as_micros() as u64,
+        std::sync::atomic::Ordering::Relaxed,
+    );
+    if std::env::var_os("GRS_PROF").is_some()
+        && v / 1_000_000 != (v + t.elapsed().as_micros() as u64) / 1_000_000
+    {
+        eprintln!(
+            "PROF asm {} ms hmm {} ms",
+            PROF[0].load(std::sync::atomic::Ordering::Relaxed) / 1000,
+            PROF[1].load(std::sync::atomic::Ordering::Relaxed) / 1000
+        );
+    }
 }

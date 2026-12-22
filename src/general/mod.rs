@@ -10,6 +10,7 @@ pub mod assembly;
 pub mod caller;
 pub mod combine;
 pub mod genotype;
+pub mod gkl;
 pub mod gsw;
 pub mod gvcf;
 pub mod hc;

@@ -82,6 +82,32 @@ pub fn log10_sum_log10(values: &[f64]) -> f64 {
     max + s.log10()
 }
 
+/// GATK `MathUtils.approximateLog10SumLog10` (JacobianLogTable, 1e-4 steps).
+pub fn approx_log10_sum_log10(a: f64, b: f64) -> f64 {
+    static TABLE: OnceLock<Vec<f64>> = OnceLock::new();
+    let (a, b) = if a > b { (b, a) } else { (a, b) };
+    if a == f64::NEG_INFINITY {
+        return b;
+    }
+    let diff = b - a;
+    if diff < 8.0 {
+        let t = TABLE.get_or_init(|| {
+            (0..=(8.0f64 / 0.0001) as usize)
+                .map(|k| (1.0 + 10f64.powf(-(k as f64) * 0.0001)).log10())
+                .collect()
+        });
+        let d = diff * (1.0 / 0.0001);
+        let idx = if d > 0.0 {
+            (d + 0.5) as i64
+        } else {
+            (d - 0.5) as i64
+        };
+        b + t[idx as usize]
+    } else {
+        b
+    }
+}
+
 pub fn log10_sum2(a: f64, b: f64) -> f64 {
     if a == f64::NEG_INFINITY {
         return b;

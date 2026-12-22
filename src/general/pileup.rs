@@ -126,18 +126,7 @@ pub fn clear_after_indel(p: &mut Pileup, pos: i64) {
 
 /// GATK approximateLog10SumLog10 (1e-4 grid).
 pub fn approx_sum(a: f64, b: f64) -> f64 {
-    let low = a.min(b);
-    let high = a.max(b);
-    if low == f64::NEG_INFINITY {
-        return high;
-    }
-    let d = high - low;
-    high + if d < 8.0 {
-        let grid = (d * 10000.0).round() * 0.0001;
-        (1.0 + 10f64.powf(-grid)).log10()
-    } else {
-        0.0
-    }
+    super::genotype::approx_log10_sum_log10(a, b)
 }
 
 /// Reference-vs-any genotype likelihoods (alt copy count 0..=ploidy).
@@ -174,60 +163,106 @@ pub fn ref_vs_any(obs: &[(bool, u8, bool)], ploidy: usize, min_q: u8) -> (Vec<f6
 
 const PRE_ASSEMBLY_ALT: u8 = DEL | BEFORE_DEL | AFTER_DEL | BEFORE_INS | AFTER_INS | NEXT_SOFT;
 
-/// Raw activity probability at one position.
-pub fn activity_at(elems: &[Elem], ref_base: u8, ploidy: usize, min_bq: u8) -> f64 {
+/// Raw activity probability at one position (GATK `isActive`). When the
+/// alt bases next to soft clips average more than 6 high-quality (>28)
+/// soft-clipped bases per read, GATK spreads the probability over that many
+/// positions on each side, but its band-pass filter centres every copy on
+/// this position; the second value is that number of copies (2n+1).
+pub fn activity_at(
+    elems: &[Elem],
+    reads: &[Read],
+    ref_base: u8,
+    ploidy: usize,
+    min_bq: u8,
+) -> (f64, u32) {
     if elems.is_empty() {
-        return 0.0;
+        return (0.0, 1);
     }
+    let mut hq_sum = 0f64;
+    let mut hq_n = 0usize;
     let obs: Vec<(bool, u8, bool)> = elems
         .iter()
         .map(|e| {
             let del = e.flags & DEL != 0;
             let alt = del || e.base != ref_base || e.flags & PRE_ASSEMBLY_ALT != 0;
-            (alt, if del { 30 } else { e.qual }, del)
+            let q = if del { 30 } else { e.qual };
+            if alt && e.flags & NEXT_SOFT != 0 && (del || q > min_bq) {
+                hq_sum += count_hq_soft_clips(&reads[e.read as usize], 28) as f64;
+                hq_n += 1;
+            }
+            (alt, q, del)
         })
         .collect();
     let (gl, _) = ref_vs_any(&obs, ploidy.max(2), min_bq);
-    match crate::activity_posterior::from_snp_likelihoods(&gl) {
+    let p = match crate::activity_posterior::from_snp_likelihoods(&gl) {
         Ok(p) => p.probability,
         Err(_) => 0.0,
+    };
+    let mean = if hq_n == 0 { 0.0 } else { hq_sum / hq_n as f64 };
+    if mean > 6.0 {
+        let n = (mean as usize).min(1000);
+        (p, (2 * n + 1) as u32)
+    } else {
+        (p, 1)
     }
 }
 
+/// GATK `AlignmentUtils.countHighQualitySoftClips`.
+fn count_hq_soft_clips(r: &Read, thr: u8) -> usize {
+    let mut n = 0;
+    let mut pos = 0usize;
+    for &(o, l) in &r.cigar {
+        let l = l as usize;
+        if o == Op::S {
+            n += r.qual[pos..pos + l].iter().filter(|&&q| q > thr).count();
+            pos += l;
+        } else if o.consumes_read() {
+            pos += l;
+        }
+    }
+    n
+}
+
+/// GATK `BandPassActivityProfile.makeKernel`.
 fn kernel(radius: usize, sigma: f64) -> Vec<f64> {
-    let mut k: Vec<f64> = (0..=2 * radius)
+    let root_two_pi = (2.0 * std::f64::consts::PI).sqrt();
+    let k: Vec<f64> = (0..=2 * radius)
         .map(|i| {
             let x = i as f64 - radius as f64;
-            (-x * x / (2.0 * sigma * sigma)).exp()
+            (-x * x / (2.0 * sigma * sigma)).exp() / (sigma * root_two_pi)
         })
         .collect();
-    let s: f64 = k.iter().sum();
-    for x in &mut k {
-        *x /= s;
+    let mut s = 0.0;
+    for &x in &k {
+        s += x;
     }
-    k
+    k.into_iter().map(|x| x / s).collect()
 }
 
-/// GATK band-pass smoothing (max radius 50, sigma 17, adaptive kernel).
+/// GATK band-pass smoothing (max radius 50, sigma 17, adaptive kernel), in
+/// GATK's summation order: each position adds its kernel `mult[i]` times.
 /// `p` covers contig positions [start, start+len); the result covers the same.
-pub fn smooth(p: &[f64]) -> Vec<f64> {
+pub fn smooth(p: &[f64], mult: &[u32]) -> Vec<f64> {
     let (max_r, sigma) = (50usize, 17.0);
     let full = kernel(max_r, sigma);
-    let mut r = 0;
-    while r < max_r && full[max_r - r - 1] >= 1e-5 {
-        r += 1;
+    let mut end = max_r;
+    while end > 0 && full[end - 1] >= 1e-5 {
+        end -= 1;
     }
+    let r = max_r - end;
     let k = kernel(r, sigma);
     let n = p.len();
     let mut out = vec![0.0; n];
     for (i, &v) in p.iter().enumerate() {
-        if v == 0.0 {
+        if v <= 0.0 {
             continue;
         }
         let lo = i.saturating_sub(r);
         let hi = (i + r).min(n - 1);
-        for j in lo..=hi {
-            out[j] += v * k[j + r - i];
+        for _ in 0..mult[i].max(1) {
+            for j in lo..=hi {
+                out[j] += v * k[j + r - i];
+            }
         }
     }
     out
@@ -242,39 +277,120 @@ pub struct Region {
     pub active: bool,
 }
 
-/// Partition smoothed probabilities `p` (positions start..) into assembly
-/// regions, GATK style: threshold 0.002, sizes 50..300, padding 100.
-pub fn partition(p: &[f64], start: i64, contig_len: i64) -> Vec<Region> {
-    let (threshold, min_size, max_size, padding) = (0.002, 50usize, 300usize, 100i64);
+/// GATK `AssemblyRegionIterator` with a `BandPassActivityProfile`
+/// (threshold 0.002, region sizes 50..300, padding 100, propagation 50 plus
+/// the filter size). Loci `s0..s0+p.len()` are added one at a time and
+/// regions are popped before each locus is added, exactly when GATK pops
+/// them, so a cut can see probability that later loci would still change.
+pub fn partition(p: &[f64], mult: &[u32], s0: i64, contig_len: i64) -> Vec<Region> {
+    const THRESHOLD: f64 = 0.002;
+    const MIN_SIZE: usize = 50;
+    const MAX_SIZE: usize = 300;
+    const PADDING: i64 = 100;
+    let (max_r, sigma) = (50usize, 17.0);
+    let full = kernel(max_r, sigma);
+    let mut fe = max_r;
+    while fe > 0 && full[fe - 1] >= 1e-5 {
+        fe -= 1;
+    }
+    let r = max_r - fe;
+    let k = kernel(r, sigma);
+    let propagation = 50 + r;
     let mut out = Vec::new();
-    let mut off = 0usize;
-    while off < p.len() {
-        let active = p[off] > threshold;
-        let available = (p.len() - off).min(max_size);
-        let boundary = (0..available)
-            .find(|&i| (p[off + i] > threshold) != active)
-            .unwrap_or(available);
-        let mut len = boundary;
-        if active && boundary == max_size {
-            let mut best = f64::INFINITY;
-            for i in (min_size - 1..boundary).rev() {
-                let j = off + i;
-                if i > 0 && j + 1 < p.len() && p[j] < p[j - 1] && p[j] <= p[j + 1] && p[j] < best {
-                    best = p[j];
-                    len = i + 1;
+    let mut list: std::collections::VecDeque<f64> = std::collections::VecDeque::new();
+    let mut start: i64 = 0;
+    let mut stop: i64 = 0;
+    let pop = |list: &mut std::collections::VecDeque<f64>,
+               start: &mut i64,
+               stop: i64,
+               force: bool,
+               out: &mut Vec<Region>| {
+        loop {
+            if list.is_empty() {
+                return;
+            }
+            if force {
+                list.truncate((stop - *start + 1) as usize);
+            }
+            let active = list[0] > THRESHOLD;
+            if !force && list.len() < MAX_SIZE + propagation {
+                return;
+            }
+            let mut e = 0usize;
+            while e < list.len() && e < MAX_SIZE && (list[e] > THRESHOLD) == active {
+                e += 1;
+            }
+            if active && e == MAX_SIZE {
+                let mut min_i = e - 1;
+                let mut min_p = f64::MAX;
+                for i in (MIN_SIZE - 1..e).rev() {
+                    let cur = list[i];
+                    let is_min =
+                        i != list.len() - 1 && i >= 1 && cur <= list[i + 1] && cur < list[i - 1];
+                    if cur < min_p && is_min {
+                        min_p = cur;
+                        min_i = i;
+                    }
+                }
+                e = min_i + 1;
+            }
+            let s = *start;
+            let en = s + e as i64;
+            out.push(Region {
+                start: s,
+                end: en,
+                padded_start: (s - PADDING).max(0),
+                padded_end: (en + PADDING).min(contig_len),
+                active,
+            });
+            list.drain(..e);
+            *start = en;
+        }
+    };
+    for (idx, &v) in p.iter().enumerate() {
+        let x = s0 + idx as i64;
+        if !list.is_empty() {
+            pop(&mut list, &mut start, stop, x != stop + 1, &mut out);
+        }
+        if list.is_empty() {
+            start = x;
+        }
+        stop = x;
+        let copies = if mult[idx] > 1 {
+            let n = ((mult[idx] as i64 - 1) / 2).min(propagation as i64);
+            (-n..=n)
+                .filter(|&i| x + i >= 0 && x + i < contig_len)
+                .count()
+        } else {
+            1
+        };
+        let mut add = |loc: i64, val: f64| {
+            let pos = loc - start;
+            if pos >= 0 {
+                let pos = pos as usize;
+                if pos < list.len() {
+                    list[pos] += val;
+                } else {
+                    debug_assert_eq!(pos, list.len());
+                    list.push_back(val);
                 }
             }
+        };
+        for _ in 0..copies {
+            if v > 0.0 {
+                for i in -(r as i64)..=(r as i64) {
+                    let loc = x + i;
+                    if loc >= 0 && loc < contig_len {
+                        add(loc, v * k[(i + r as i64) as usize]);
+                    }
+                }
+            } else {
+                add(x, v);
+            }
         }
-        let s = start + off as i64;
-        let e = s + len as i64;
-        out.push(Region {
-            start: s,
-            end: e,
-            padded_start: (s - padding).max(0),
-            padded_end: (e + padding).min(contig_len),
-            active,
-        });
-        off += len;
+    }
+    if !list.is_empty() {
+        pop(&mut list, &mut start, stop, true, &mut out);
     }
     out
 }
