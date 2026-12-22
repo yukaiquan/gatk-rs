@@ -225,7 +225,7 @@ enum Job {
 }
 
 enum Out {
-    Activity(Vec<(i64, f64)>),
+    Activity(Vec<(i64, f64, u32)>),
     Call(Vec<Item>),
 }
 
@@ -240,7 +240,7 @@ fn activity_job(
     tid: usize,
     lo: i64,
     hi: i64,
-) -> Result<Vec<(i64, f64)>, Error> {
+) -> Result<Vec<(i64, f64, u32)>, Error> {
     let reads = load_reads(ctx, cfg, tid, lo, hi)?;
     let refs = ctx.reference.fetch(tid, lo, hi)?;
     let pile = Pileup::build(&reads, lo, hi);
@@ -252,12 +252,13 @@ fn activity_job(
         }
         let p = pileup::activity_at(
             e,
+            &reads,
             refs[(pos - lo) as usize],
             cfg.ploidy,
             cfg.min_activity_bq,
         );
-        if p > 1e-12 {
-            out.push((pos, p));
+        if p.0 > 0.0 || p.1 > 1 {
+            out.push((pos, p.0, p.1));
         }
     }
     Ok(out)
@@ -569,9 +570,9 @@ pub fn run(
     let result = (|| -> Result<(), Error> {
         for &(tid, s0, s1) in &spans {
             let clen = contigs[tid].1;
-            // Pass 1: raw activity with smoothing context on both sides.
-            let a0 = (s0 - 60).max(0);
-            let a1 = (s1 + 400).min(clen);
+            // Pass 1: raw activity of every locus in the interval.
+            let a0 = s0;
+            let a1 = s1;
             let mut jobs = Vec::new();
             let mut w = a0;
             while w < a1 {
@@ -580,28 +581,18 @@ pub fn run(
                 w = e;
             }
             let mut raw = vec![0.0f64; (a1 - a0) as usize];
+            let mut mult = vec![1u32; (a1 - a0) as usize];
             run_ordered(&pool, jobs, |o| {
                 if let Out::Activity(v) = o {
-                    for (p, x) in v {
+                    for (p, x, m) in v {
                         raw[(p - a0) as usize] = x;
+                        mult[(p - a0) as usize] = m;
                     }
                 }
                 Ok(())
             })?;
-            let smooth = pileup::smooth(&raw);
+            let regions: Vec<Region> = pileup::partition(&raw, &mult, s0, clen);
             drop(raw);
-            let off = (s0 - a0) as usize;
-            let regions: Vec<Region> = pileup::partition(&smooth[off..], s0, clen)
-                .into_iter()
-                .filter(|r| r.start < s1)
-                .map(|mut r| {
-                    if r.end > s1 {
-                        r.end = s1;
-                    }
-                    r
-                })
-                .collect();
-            drop(smooth);
             // Pass 2: chunks of consecutive regions.
             let mut jobs = Vec::new();
             let mut cur: Vec<Region> = Vec::new();
