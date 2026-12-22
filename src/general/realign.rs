@@ -176,130 +176,121 @@ fn hap_to_ref(hap_cigar: &Cigar, hap_off: usize) -> usize {
     rp + (hap_off - hp)
 }
 
-/// Realign `read` (clipped to the genotyping window) to the reference through
-/// `hap`, whose alignment to `tref` (window starting at `tw0`) is `hap_cigar`.
-pub fn realign(read: &Read, hap: &[u8], hap_cigar: &Cigar, tref: &[u8], tw0: i64) -> Read {
-    let (sw, off) = sw_softclip(hap, &read.seq, READ_TO_HAP);
-    if sw.is_empty() {
-        return read.clone();
-    }
-    // Hap -> ref operations, one per hap base or reference-only base,
-    // extended by M past the haplotype end (GATK pads with 1000M).
-    let mut hap_ops: Vec<Op> = Vec::new();
-    for &(o, n) in hap_cigar {
-        for _ in 0..n {
-            hap_ops.push(o);
-        }
-    }
-    // Skip to the hap base at `off` (deletions before it are not used).
-    let mut k = 0usize;
-    let mut hp = 0usize;
-    while k < hap_ops.len() && (hp < off || hap_ops[k] == Op::D) {
-        if hap_ops[k] != Op::D {
-            hp += 1;
-        }
-        k += 1;
-    }
-    let next_hap = |k: &mut usize, out: &mut Vec<Op>, emit_m: Op, emit_i: Option<Op>| {
-        while *k < hap_ops.len() && hap_ops[*k] == Op::D {
-            out.push(Op::D);
-            *k += 1;
-        }
-        let o = if *k < hap_ops.len() {
-            hap_ops[*k]
-        } else {
-            Op::M
+/// GATK `AlignmentUtils.applyCigarToCigar`.
+fn apply_cigar_to_cigar(c12: &Cigar, c23: &Cigar) -> Cigar {
+    use super::gsw::CigarBuilder;
+    let cls = |o: Op| match o {
+        Op::M | Op::Eq | Op::X => 0u8,
+        Op::I | Op::S => 1,
+        Op::D => 2,
+        _ => 3,
+    };
+    let mut b = CigarBuilder::new();
+    let (mut i12, mut i23, mut e12, mut e23) = (0usize, 0usize, 0u32, 0u32);
+    while i12 < c12.len() && i23 < c23.len() {
+        let (o12, l12) = c12[i12];
+        let (o23, l23) = c23[i23];
+        let (op13, a12, a23) = match (cls(o12), cls(o23)) {
+            (0, 0) => (Some(Op::M), 1, 1),
+            (0, 1) => (Some(Op::I), 1, 1),
+            (0, 2) => (Some(Op::D), 0, 1),
+            (2, 0) => (Some(Op::D), 1, 1),
+            (2, 2) => (Some(Op::D), 0, 1),
+            (2, 1) => (None, 1, 1),
+            (1, 0) | (1, 2) | (1, 1) => (Some(Op::I), 1, 0),
+            _ => panic!("no transformer for {o12:?} {o23:?}"),
         };
-        *k += 1;
-        match o {
-            Op::I => {
-                if let Some(x) = emit_i {
-                    out.push(x);
-                }
-            }
-            _ => out.push(emit_m),
+        if let Some(o) = op13 {
+            b.add(o, 1);
         }
+        e12 += a12;
+        e23 += a23;
+        if e12 == l12 {
+            i12 += 1;
+            e12 = 0;
+        }
+        if e23 == l23 {
+            i23 += 1;
+            e23 = 0;
+        }
+    }
+    b.make().0
+}
+
+/// GATK `AlignmentUtils.readStartOnReferenceHaplotype`.
+fn read_start_on_ref_hap(hap_vs_ref: &Cigar, read_start_on_hap: usize) -> usize {
+    if read_start_on_hap == 0 {
+        return 0;
+    }
+    let (mut r, mut h) = (0usize, 0usize);
+    for &(o, n) in hap_vs_ref {
+        if o.consumes_ref() {
+            r += n as usize;
+        }
+        if o.consumes_read() {
+            h += n as usize;
+        }
+        if h >= read_start_on_hap {
+            let excess = if o.consumes_ref() {
+                h - read_start_on_hap
+            } else {
+                0
+            };
+            return r - excess;
+        }
+    }
+    panic!("cigar does not reach the read start");
+}
+
+/// GATK `AlignmentUtils.createReadAlignedToRef`: realign `read` to the
+/// reference through `hap`, whose CIGAR against `tref` (the trimmed
+/// reference haplotype starting at `tw0`) is `hap_cigar`.
+pub fn realign(read: &Read, hap: &[u8], hap_cigar: &Cigar, tref: &[u8], tw0: i64) -> Read {
+    use super::gsw::{self, CigarBuilder, Overhang};
+    let lead_s = match read.cigar.first() {
+        Some(&(Op::S, n)) => n as usize,
+        _ => 0,
     };
-    let mut ops: Vec<Op> = Vec::new();
-    for &(o, n) in &sw {
-        for _ in 0..n {
-            match o {
-                Op::S => ops.push(Op::S),
-                Op::I => ops.push(Op::I),
-                Op::M => next_hap(&mut k, &mut ops, Op::M, Some(Op::I)),
-                Op::D => next_hap(&mut k, &mut ops, Op::D, None),
-                _ => {}
-            }
-        }
-    }
-    let mut start = tw0 + hap_to_ref(hap_cigar, off) as i64;
-    // Clean up: leading/trailing deletions are dropped (leading ones move the start).
-    let mut c = align::compress(&ops);
-    let lead_s = c.first().filter(|x| x.0 == Op::S).map(|x| x.1).unwrap_or(0);
-    let lead_idx = usize::from(lead_s > 0);
-    while c.len() > lead_idx && c[lead_idx].0 == Op::D {
-        start += c[lead_idx].1 as i64;
-        c.remove(lead_idx);
-    }
-    while let Some(i) = c.iter().rposition(|x| x.0 != Op::S) {
-        if c[i].0 == Op::D {
-            c.remove(i);
-        } else {
-            break;
-        }
-    }
-    // Left-align indels within the aligned core.
-    let lead = c.first().filter(|x| x.0 == Op::S).map(|x| x.1).unwrap_or(0) as usize;
-    let trail = if c.len() > 1 {
-        c.last().filter(|x| x.0 == Op::S).map(|x| x.1).unwrap_or(0) as usize
-    } else {
-        0
+    let trail_s = match read.cigar.last() {
+        Some(&(Op::S, n)) if read.cigar.len() > 1 => n as usize,
+        _ => 0,
     };
-    let core: Cigar = c.iter().copied().filter(|x| x.0 != Op::S).collect();
-    if core.is_empty() {
+    let bases = &read.seq[lead_s..read.seq.len() - trail_s];
+    if bases.is_empty() {
         return read.clone();
     }
-    let core_ref_len: usize = core
+    let (sw, off) = gsw::sw_align(hap, bases, gsw::READ_TO_HAP, Overhang::SoftClip);
+    let mut b = CigarBuilder::new();
+    for &(o, n) in &sw {
+        b.add(o, n);
+    }
+    let sw = b.make().0;
+    let mut b = CigarBuilder::new();
+    for &(o, n) in hap_cigar {
+        b.add(o, n);
+    }
+    b.add(Op::M, 1000);
+    let padded = b.make().0;
+    let rs = read_start_on_ref_hap(&padded, off);
+    let padded_read_len: usize = padded
         .iter()
-        .filter(|x| x.0.consumes_ref())
+        .filter(|x| x.0.consumes_read())
         .map(|x| x.1 as usize)
         .sum();
-    let r0 = start - tw0;
-    let core = if r0 >= 0 && (r0 as usize + core_ref_len) <= tref.len() {
-        let refs = &tref[r0 as usize..r0 as usize + core_ref_len];
-        let bases = &read.seq[lead..read.seq.len() - trail];
-        align::left_align(&core, refs, bases)
-    } else {
-        core
-    };
-    let mut core = core;
-    // Insertions at either end of the aligned core become soft clips
-    // (GATK's CigarBuilder does the same).
-    let mut lead = lead;
-    let mut trail = trail;
-    while core.first().is_some_and(|x| x.0 == Op::I) {
-        lead += core.remove(0).1 as usize;
-    }
-    while core.last().is_some_and(|x| x.0 == Op::I) {
-        trail += core.pop().unwrap().1 as usize;
-    }
-    let mut cigar: Cigar = Vec::new();
-    if lead > 0 {
-        cigar.push((Op::S, lead as u32));
-    }
-    cigar.extend(core);
-    if trail > 0 {
-        cigar.push((Op::S, trail as u32));
-    }
-    // A leading deletion produced by left alignment moves the start.
-    let li = usize::from(lead > 0);
-    while cigar.len() > li && cigar[li].0 == Op::D {
-        start += cigar[li].1 as i64;
-        cigar.remove(li);
-    }
+    let hap_to_ref = gsw::trim_cigar_by_bases(&padded, off, padded_read_len - 1).0;
+    let read_to_ref = apply_cigar_to_cigar(&sw, &hap_to_ref);
+    let (la, lead_del, _) = gsw::left_align_indels(&read_to_ref, tref, bases, rs);
     let mut r = read.clone();
-    r.start = start;
-    r.cigar = consolidate(cigar);
+    r.start = tw0 + rs as i64 + i64::from(lead_del);
+    let mut cigar: Cigar = Vec::new();
+    if lead_s > 0 {
+        cigar.push((Op::S, lead_s as u32));
+    }
+    cigar.extend(la);
+    if trail_s > 0 {
+        cigar.push((Op::S, trail_s as u32));
+    }
+    r.cigar = cigar;
     r
 }
 

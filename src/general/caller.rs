@@ -71,108 +71,257 @@ struct Hap {
     cigar: align::Cigar,
 }
 
-/// GATK ReadPosRankSum position (`getReadPosition` with
-/// `calcAlignmentByteArrayOffset`): hard clips plus aligned bases and deleted
-/// reference bases before the base; inserted and soft-clipped bases before it
-/// are not counted. Positions past the middle of the original read length are
-/// measured from the read end.
-fn read_position(r: &Read, pos: i64) -> Option<f64> {
-    // GATK locates the base from the soft-clipped start, so a site inside a
-    // soft clip still has a position.
-    let lead_s = match r.cigar.first() {
-        Some(&(Op::S, l)) => l as i64,
-        _ => 0,
-    };
-    let trail_s = match r.cigar.last() {
-        Some(&(Op::S, l)) if r.cigar.len() > 1 => l as i64,
-        _ => 0,
-    };
-    let off = if pos >= r.start && pos < r.end() {
-        read_index_at(r, pos)?
-    } else if pos < r.start && pos >= r.start - lead_s {
-        (pos - (r.start - lead_s)) as usize
-    } else if pos >= r.end() && pos < r.end() + trail_s {
-        r.seq.len() - trail_s as usize + (pos - r.end()) as usize
-    } else {
+/// GATK 4.7 `ReadPosRankSumTest`: `isUsableRead` (soft-clipped span
+/// overlaps `[vc_start, vc_end + 1]`) and `getReadPosition`, which locates
+/// the site from the soft-clipped start (soft clips consume reference) and
+/// counts the hard-clipped bases on both sides.
+fn read_position(r: &Read, vc_start: i64, vc_end: i64) -> Option<f64> {
+    let lead_s = r.leading_soft_clip() as i64;
+    let trail_s = r.trailing_soft_clip() as i64;
+    let soft_start = r.start - lead_s;
+    let soft_end = r.end() - 1 + trail_s;
+    if soft_start > vc_end + 1 || soft_end < vc_start {
         return None;
-    };
-    let (mut q, mut ap) = (0usize, 0usize);
-    let mut found = None;
+    }
+    if r.start == vc_end + 1 && r.cigar.iter().find(|c| c.0 != Op::S).map(|c| c.0) == Some(Op::I) {
+        return Some(0.0);
+    }
+    if vc_start < soft_start {
+        return None;
+    }
+    let (mut rd, mut rf) = (0usize, soft_start);
+    let mut off = None;
     for &(o, l) in &r.cigar {
-        let l = l as usize;
-        match o {
-            Op::I | Op::S => {
-                q += l;
-                if q >= off {
-                    found = Some(ap);
-                    break;
-                }
-            }
-            Op::D => ap += l,
-            Op::M | Op::Eq | Op::X => {
-                if q + l > off {
-                    found = Some(ap + off - q);
-                    break;
-                }
-                q += l;
-                ap += l;
-            }
-            _ => {}
+        let (frd, frf) = (rd, rf);
+        if o.consumes_read() {
+            rd += l as usize;
+        }
+        if o.consumes_ref() || o == Op::S {
+            rf += i64::from(l);
+        }
+        if frf <= vc_start && vc_start < rf {
+            off = Some(
+                frd + if o.consumes_read() {
+                    (vc_start - frf) as usize
+                } else {
+                    0
+                },
+            );
+            break;
         }
     }
-    let p = r.hard_left as usize + found.unwrap_or(ap);
-    // All read bases of the original read (inserted bases included).
-    let total = r.seq.len() + r.hard_left as usize + r.hard_right as usize;
-    let p = if p > total / 2 { total - (p + 1) } else { p };
-    Some(p as f64)
+    let off = off? as i64;
+    let left = i64::from(r.hard_left) + off;
+    let right = r.seq.len() as i64 - 1 - off + i64::from(r.hard_right);
+    Some(left.min(right) as f64)
 }
 
+/// GATK `MannWhitneyU.test(alt, ref, FIRST_DOMINATES).getZ()`: ranks are
+/// Java floats; with fewer than 10 values on both sides the exact
+/// permutation p-value is turned into a z-score through the inverse normal
+/// CDF (commons-math `Erf.erfInv`).
 fn mann_whitney_z(alt: &[f64], refs: &[f64]) -> Option<f64> {
     let (n1, n2) = (alt.len(), refs.len());
     if n1 == 0 || n2 == 0 {
         return None;
     }
-    let mut all: Vec<(f64, bool)> = alt
-        .iter()
-        .map(|&x| (x, true))
-        .chain(refs.iter().map(|&x| (x, false)))
-        .collect();
-    all.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-    let n = all.len();
-    let mut ranks = vec![0.0; n];
-    let mut ties = Vec::new();
-    let mut i = 0;
-    while i < n {
-        let mut j = i;
-        while j + 1 < n && all[j + 1].0 == all[i].0 {
+    let mut s1 = alt.to_vec();
+    let mut s2 = refs.to_vec();
+    s1.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    s2.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let n = n1 + n2;
+    let mut vals = Vec::with_capacity(n);
+    let mut series = Vec::with_capacity(n);
+    let mut rank: Vec<f32> = Vec::with_capacity(n);
+    let (mut i, mut j) = (0, 0);
+    while vals.len() < n {
+        let r = (vals.len() + 1) as f32;
+        if i >= n1 {
+            vals.push(s2[j]);
+            series.push(2u8);
+            j += 1;
+        } else if j >= n2 || s1[i] <= s2[j] {
+            vals.push(s1[i]);
+            series.push(1);
+            i += 1;
+        } else {
+            vals.push(s2[j]);
+            series.push(2);
             j += 1;
         }
-        let r = (i + j) as f64 / 2.0 + 1.0;
-        for k in i..=j {
-            ranks[k] = r;
+        rank.push(r);
+    }
+    let mut ties: Vec<usize> = Vec::new();
+    let mut k = 0;
+    while k < n {
+        let mut r = rank[k];
+        let mut count = 1;
+        let mut m = k + 1;
+        while m < n && vals[m] == vals[k] {
+            r += rank[m];
+            count += 1;
+            m += 1;
         }
-        ties.push((j - i + 1) as f64);
-        i = j + 1;
+        if count > 1 {
+            r /= count as f32;
+            for x in &mut rank[k..k + count] {
+                *x = r;
+            }
+            ties.push(count);
+        }
+        k += count;
     }
-    if ties.len() == 1 {
-        return Some(0.0);
-    }
-    let r1: f64 = all
+    let nties: f64 = ties
         .iter()
-        .zip(&ranks)
-        .filter(|(a, _)| a.1)
-        .map(|(_, r)| r)
+        .filter(|&&c| c != n)
+        .map(|&c| (c as f64).powi(3) - c as f64)
         .sum();
-    let (f1, f2) = (n1 as f64, n2 as f64);
-    let u = r1 - f1 * (f1 + 1.0) / 2.0;
-    let m = f1 * f2 / 2.0;
-    let nn = f1 + f2;
-    let tie: f64 = ties.iter().map(|t| t * t * t - t).sum::<f64>() / (nn * (nn - 1.0));
-    let s = (f1 * f2 / 12.0 * ((nn + 1.0) - tie)).sqrt();
-    if s == 0.0 {
-        return Some(0.0);
+    let mut r1: f32 = 0.0;
+    for (r, &sr) in rank.iter().zip(&series) {
+        if sr == 1 {
+            r1 += *r;
+        }
     }
-    Some((u - m + 0.5) / s)
+    let u = f64::from(r1) - ((n1 * (n1 + 1)) as f64 / 2.0);
+    let z = if n1 >= 10 || n2 >= 10 {
+        let m = (n1 * n2) as f64 / 2.0;
+        let correction = if nties == 0.0 { 0.0 } else { -0.5 };
+        let sigma = (((n1 * n2) as f64 / 12.0)
+            * ((n1 + n2 + 1) as f64 - nties / ((n1 + n2) * (n1 + n2 - 1)) as f64))
+            .sqrt();
+        (u - m - correction) / sigma
+    } else {
+        let p = permutation_p(&rank, n1, u);
+        std::f64::consts::SQRT_2 * erf_inv(2.0 * p - 1.0)
+    };
+    if z.is_nan() { None } else { Some(z) }
+}
+
+/// GATK `MannWhitneyU.permutationTest`: over every assignment of n1 of the
+/// ranks to the first series, the share with a smaller U, ties counted half.
+fn permutation_p(rank: &[f32], n1: usize, u: f64) -> f64 {
+    let n = rank.len();
+    let base = (n1 * (n1 + 1)) as f64 / 2.0;
+    let mut hist: std::collections::BTreeMap<i64, u64> = std::collections::BTreeMap::new();
+    let mut pick: Vec<usize> = (0..n1).collect();
+    let mut total = 0u64;
+    loop {
+        let mut sum = 0.0f64;
+        for &p in &pick {
+            sum += f64::from(rank[p]);
+        }
+        let key = (2.0 * (sum - base) + 0.5).floor() as i64;
+        *hist.entry(key).or_insert(0) += 1;
+        total += 1;
+        // Next combination in lexicographic order.
+        let mut i = n1 as isize - 1;
+        while i >= 0 && pick[i as usize] == n - n1 + i as usize {
+            i -= 1;
+        }
+        if i < 0 {
+            break;
+        }
+        let i = i as usize;
+        pick[i] += 1;
+        for k in i + 1..n1 {
+            pick[k] = pick[k - 1] + 1;
+        }
+    }
+    let tkey = (2.0 * u + 0.5).floor() as i64;
+    let mut smaller = *hist.get(&tkey).unwrap_or(&0) as f64 / 2.0;
+    for (&k, &c) in &hist {
+        if k < tkey {
+            smaller += c as f64;
+        }
+    }
+    smaller / total as f64
+}
+
+/// commons-math 3.5 `Erf.erfInv` (Giles' approximation).
+fn erf_inv(x: f64) -> f64 {
+    let mut w = -((1.0 - x) * (1.0 + x)).ln();
+    let mut p;
+    if w < 6.25 {
+        w -= 3.125;
+        p = -3.64441206401782E-21;
+        for c in [
+            -1.6850591381820166E-19,
+            1.28584807152564E-18,
+            1.1157877678025181E-17,
+            -1.333171662854621E-16,
+            2.0972767875968562E-17,
+            6.637638134358324E-15,
+            -4.054566272975207E-14,
+            -8.151934197605472E-14,
+            2.6335093153082323E-12,
+            -1.2975133253453532E-11,
+            -5.415412054294628E-11,
+            1.0512122733215323E-9,
+            -4.112633980346984E-9,
+            -2.9070369957882005E-8,
+            4.2347877827932404E-7,
+            -1.3654692000834679E-6,
+            -1.3882523362786469E-5,
+            1.8673420803405714E-4,
+            -7.40702534166267E-4,
+            -0.006033670871430149,
+            0.24015818242558962,
+            1.6536545626831027,
+        ] {
+            p = c + p * w;
+        }
+    } else if w < 16.0 {
+        w = w.sqrt() - 3.25;
+        p = 2.2137376921775787E-9;
+        for c in [
+            9.075656193888539E-8,
+            -2.7517406297064545E-7,
+            1.8239629214389228E-8,
+            1.5027403968909828E-6,
+            -4.013867526981546E-6,
+            2.9234449089955446E-6,
+            1.2475304481671779E-5,
+            -4.7318229009055734E-5,
+            6.828485145957318E-5,
+            2.4031110387097894E-5,
+            -3.550375203628475E-4,
+            9.532893797373805E-4,
+            -0.0016882755560235047,
+            0.002491442096107851,
+            -0.003751208507569241,
+            0.005370914553590064,
+            1.0052589676941592,
+            3.0838856104922208,
+        ] {
+            p = c + p * w;
+        }
+    } else if w.is_finite() {
+        w = w.sqrt() - 5.0;
+        p = -2.7109920616438573E-11;
+        for c in [
+            -2.555641816996525E-10,
+            1.5076572693500548E-9,
+            -3.789465440126737E-9,
+            7.61570120807834E-9,
+            -1.496002662714924E-8,
+            2.914795345090108E-8,
+            -6.771199775845234E-8,
+            2.2900482228026655E-7,
+            -9.9298272942317E-7,
+            4.526062597223154E-6,
+            -1.968177810553167E-5,
+            7.599527703001776E-5,
+            -2.1503011930044477E-4,
+            -1.3871931833623122E-4,
+            1.0103004648645344,
+            4.849906401408584,
+        ] {
+            p = c + p * w;
+        }
+    } else {
+        p = f64::INFINITY;
+    }
+    p * x
 }
 
 pub fn read_index_at(r: &Read, pos: i64) -> Option<usize> {
@@ -202,6 +351,13 @@ pub fn read_index_at(r: &Read, pos: i64) -> Option<usize> {
 }
 
 fn fmt_rank(z: f64) -> String {
+    if z.is_infinite() {
+        return if z > 0.0 {
+            "Infinity".into()
+        } else {
+            "-Infinity".into()
+        };
+    }
     let v = java_fixed(z, 3);
     if v == "-0.000" { "0.000".into() } else { v }
 }
@@ -479,21 +635,17 @@ pub fn call_region(
         }
         lk.push(row);
     }
-    // Realign reads to the reference through their best haplotype; ties go
-    // to the reference haplotype, then to fewer CIGAR elements (GATK).
+    // Realign reads to the reference through their best haplotype, breaking
+    // near-ties by GATK's HAPLOTYPE_ALIGNMENT_TIEBREAKING_PRIORITY.
     for (ri, (r, _)) in greads.iter_mut().enumerate() {
         if !keep[ri] {
             continue;
         }
         let row = &lk[ri];
-        let prio =
-            |h: usize| f64::from(u8::from(h == ref_idx)) + (1.0 - thaps[h].cigar.len() as f64);
-        let mut best = 0usize;
-        for h in 1..thaps.len() {
-            if row[h] > row[best] || (row[h] == row[best] && prio(h) > prio(best)) {
-                best = h;
-            }
-        }
+        let prio: Vec<f64> = (0..thaps.len())
+            .map(|h| f64::from(u8::from(h == ref_idx)) + (1.0 - thaps[h].cigar.len() as f64))
+            .collect();
+        let best = search_best_allele(row, &prio);
         *r = realign::realign(r, &thaps[best].seq, &thaps[best].cigar, tref, tw0);
     }
     // Sites.
@@ -982,7 +1134,7 @@ fn genotype_site(
         sb[if is_ref { 0 } else { 2 } + strand] += 1;
         let mq = f64::from(r.mapq);
         let bq = read_index_at(r, pos).map(|i| f64::from(r.qual[i]));
-        let rpos = read_position(r, pos);
+        let rpos = read_position(r, pos, pos + out_alleles[0].len() as i64 - 1);
         if is_ref {
             mq_ref.push(mq);
             bq_ref.extend(bq);
@@ -1191,4 +1343,45 @@ mod tests {
         assert_eq!(java_fixed(99.996, 2), "100.00");
         assert_eq!(java_fixed(3.0, 0), "3");
     }
+}
+
+/// GATK `AlleleLikelihoods.searchBestAllele` with tie-breaking priorities
+/// (canBeReference = true).
+fn search_best_allele(row: &[f64], prio: &[f64]) -> usize {
+    const THRESH: f64 = 0.2;
+    let mut best = 0usize;
+    let mut second = 0usize;
+    let mut best_lk = row[0];
+    let mut second_lk = f64::NEG_INFINITY;
+    for (a, &lk) in row.iter().enumerate().skip(1) {
+        if lk > best_lk {
+            second = best;
+            best = a;
+            second_lk = best_lk;
+            best_lk = lk;
+        } else if lk > second_lk {
+            second = a;
+            second_lk = lk;
+        }
+    }
+    if best_lk - second_lk < THRESH {
+        let mut best_p = prio[best];
+        let mut second_p = prio[second];
+        for (a, &lk) in row.iter().enumerate() {
+            if a == best || best_lk - lk > THRESH {
+                continue;
+            }
+            if prio[a] > best_p {
+                second = best;
+                best = a;
+                second_p = best_p;
+                best_p = prio[a];
+            } else if prio[a] > second_p {
+                second = a;
+                second_p = prio[a];
+            }
+        }
+    }
+    let _ = second;
+    best
 }
