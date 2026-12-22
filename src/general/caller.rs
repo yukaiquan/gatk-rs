@@ -42,6 +42,26 @@ pub struct VarRecord {
     pub gq: i32,
     pub pl: Vec<i32>,
     pub sb: [u32; 4],
+    /// Physical phasing (GATK `phaseCalls`): when set, `gt` is in phased
+    /// order and the record carries PGT/PID/PS.
+    pub phase: Option<Phase>,
+}
+
+/// Physical phasing fields of one record.
+#[derive(Clone, Debug)]
+pub struct Phase {
+    pub pgt: &'static str,
+    pub pid: String,
+    pub ps: i64,
+}
+
+/// Haplotype sets of one call, for physical phasing.
+struct PhaseHaps {
+    /// Haplotypes mapped to any output allele of the call.
+    called: Vec<usize>,
+    /// Haplotypes carrying the call's one site-specific alternate allele
+    /// (empty when the call has none or several).
+    with_alt: Vec<usize>,
 }
 
 struct Hap {
@@ -494,15 +514,20 @@ pub fn call_region(
     starts.sort_unstable();
     starts.dedup();
     let mut out = Vec::new();
+    let mut phase_haps = Vec::new();
     let vs0 = min_p;
     let vs1 = max_e;
     for p in starts {
-        if let Some(rec) = genotype_site(p, tw0, tref, &thaps, &greads, &lk, &keep, cfg) {
+        if let Some((rec, ph)) = genotype_site(p, tw0, tref, &thaps, &greads, &lk, &keep, cfg) {
             out.push(rec);
+            phase_haps.push(ph);
         }
     }
     if out.is_empty() {
         return none();
+    }
+    if cfg.ploidy == 2 {
+        phase_calls(&mut out, &phase_haps);
     }
     let rc_reads: Vec<Read> = greads
         .into_iter()
@@ -527,7 +552,7 @@ fn genotype_site(
     lk: &[Vec<f64>],
     keep: &[bool],
     cfg: &CallConfig,
-) -> Option<VarRecord> {
+) -> Option<(VarRecord, PhaseHaps)> {
     // Merge alleles starting at p.
     let at: Vec<Option<&Event>> = haps
         .iter()
@@ -584,6 +609,7 @@ fn genotype_site(
     if alleles.len() < 2 || (alleles.len() == 2 && span_idx.is_some()) {
         return None;
     }
+    let pre_alleles = alleles.clone();
     let pos = tw0 + p as i64;
     let lo = pos - 2;
     let hi = pos + ref_len as i64 + 2;
@@ -823,7 +849,26 @@ fn genotype_site(
     if let Some(z) = mann_whitney_z(&rp_alt, &rp_ref) {
         info.push(("ReadPosRankSum".into(), fmt_rank(z)));
     }
-    Some(VarRecord {
+    // Haplotype sets for physical phasing.
+    let called: Vec<usize> = (0..haps.len())
+        .filter(|&h| out_alleles.contains(&pre_alleles[hap_allele[h].unwrap()]))
+        .collect();
+    let site_alts: Vec<&Vec<u8>> = out_alleles[1..].iter().filter(|a| *a != b"*").collect();
+    let with_alt: Vec<usize> = if site_alts.len() == 1 {
+        called
+            .iter()
+            .copied()
+            .filter(|&h| {
+                haps[h]
+                    .events
+                    .iter()
+                    .any(|e| e.pos == p && e.alt_allele == *site_alts[0])
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let rec = VarRecord {
         pos,
         ref_allele,
         alts: out_alleles[1..].to_vec(),
@@ -835,7 +880,106 @@ fn genotype_site(
         gq,
         pl,
         sb,
-    })
+        phase: None,
+    };
+    Some((rec, PhaseHaps { called, with_alt }))
+}
+
+/// GATK `AssemblyBasedCallerUtils.phaseCalls`: connect calls whose alternate
+/// alleles are always together, or always apart, on the called haplotypes.
+fn phase_calls(calls: &mut [VarRecord], ph: &[PhaseHaps]) {
+    use std::collections::BTreeSet;
+    let called: BTreeSet<usize> = ph.iter().flat_map(|x| x.called.iter().copied()).collect();
+    let with: Vec<BTreeSet<usize>> = ph
+        .iter()
+        .map(|x| {
+            x.with_alt
+                .iter()
+                .copied()
+                .filter(|h| called.contains(h))
+                .collect()
+        })
+        .collect();
+    let total = with.iter().flatten().collect::<BTreeSet<_>>().len();
+    // Phase group per call: (group id, alt on second haplotype).
+    let mut map: Vec<Option<(usize, bool)>> = vec![None; calls.len()];
+    let mut counter = 0usize;
+    let n = calls.len();
+    'outer: for i in 0..n.saturating_sub(1) {
+        let hc = &with[i];
+        if hc.is_empty() {
+            continue;
+        }
+        let call_all = hc.len() == total;
+        let mut avail = hc.clone();
+        for j in i + 1..n {
+            let hp = &with[j];
+            if hp.is_empty() {
+                continue;
+            }
+            let comp_all = hp.len() == total;
+            if hc == hp || (call_all && avail.is_superset(hp)) || comp_all {
+                if map[i].is_none() {
+                    if map[j].is_some() {
+                        map.iter_mut().for_each(|m| *m = None);
+                        counter = 0;
+                        break 'outer;
+                    }
+                    map[i] = Some((counter, true));
+                    map[j] = Some((counter, true));
+                    avail.retain(|h| hp.contains(h));
+                    counter += 1;
+                } else if map[j].is_none() {
+                    map[j] = map[i];
+                }
+            } else if hc.len() + hp.len() == total && hc.is_disjoint(hp) {
+                if map[i].is_none() {
+                    if map[j].is_some() {
+                        map.iter_mut().for_each(|m| *m = None);
+                        counter = 0;
+                        break 'outer;
+                    }
+                    map[i] = Some((counter, true));
+                    map[j] = Some((counter, false));
+                    counter += 1;
+                } else if map[j].is_none() {
+                    let (g, second) = map[i].unwrap();
+                    map[j] = Some((g, !second));
+                }
+            }
+        }
+    }
+    for g in 0..counter {
+        let idx: Vec<usize> = (0..n)
+            .filter(|&k| map[k].is_some_and(|m| m.0 == g))
+            .collect();
+        let first = &calls[idx[0]];
+        let pid = format!(
+            "{}_{}_{}",
+            first.pos + 1,
+            String::from_utf8_lossy(&first.ref_allele),
+            String::from_utf8_lossy(&first.alts[0])
+        );
+        let ps = first.pos + 1;
+        for &k in &idx {
+            let second = map[k].unwrap().1;
+            let c = &mut calls[k];
+            // The phased alt sits at genotype index 1 for 0|1, 0 for 1|0;
+            // a het genotype is reversed when that slot is not a
+            // site-specific alternate allele.
+            let alt_slot = usize::from(second);
+            let is_site_alt = |a: usize| a != 0 && a <= c.alts.len() && c.alts[a - 1] != b"*";
+            let het = c.gt.iter().any(|&a| a != c.gt[0]);
+            if het && !is_site_alt(c.gt[alt_slot]) {
+                c.gt.reverse();
+            }
+            c.phase = Some(Phase {
+                pgt: if second { "0|1" } else { "1|0" },
+                pid: pid.clone(),
+                ps,
+            });
+        }
+    }
 }
 
 #[cfg(test)]

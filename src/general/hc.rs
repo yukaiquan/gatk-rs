@@ -416,7 +416,7 @@ pub fn run(
         .iter()
         .map(|c| (c.name.clone(), c.len))
         .collect();
-    let header = vcfout::gvcf_header(&contigs, &sample, command);
+    let header = vcfout::gvcf_header(&contigs, &sample, command, cfg.ploidy == 2);
     let writer = VcfWriter::create(output, &header, &contigs)?;
     let mut gw = GvcfWriter::new(
         writer,

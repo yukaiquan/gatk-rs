@@ -455,26 +455,52 @@ impl GvcfWriter {
             .map(|a| String::from_utf8_lossy(a).into_owned())
             .chain(std::iter::once("<NON_REF>".to_string()))
             .collect();
+        let sep = if r.phase.is_some() { "|" } else { "/" };
         let gt = if r.gt.is_empty() {
-            vec!["."; self.ploidy].join("/")
+            vec!["."; self.ploidy].join(sep)
         } else {
-            join(&r.gt, "/")
+            join(&r.gt, sep)
         };
         let info: Vec<String> = r.info.iter().map(|(k, v)| format!("{k}={v}")).collect();
+        let (keys, sample) = match &r.phase {
+            None => (
+                "GT:AD:DP:GQ:PL:SB",
+                format!(
+                    "{}:{}:{}:{}:{}:{}",
+                    gt,
+                    join(&r.ad, ","),
+                    r.dp,
+                    r.gq,
+                    join(&r.pl, ","),
+                    join(&r.sb, ",")
+                ),
+            ),
+            Some(ph) => (
+                "GT:AD:DP:GQ:PGT:PID:PL:PS:SB",
+                format!(
+                    "{}:{}:{}:{}:{}:{}:{}:{}:{}",
+                    gt,
+                    join(&r.ad, ","),
+                    r.dp,
+                    r.gq,
+                    ph.pgt,
+                    ph.pid,
+                    join(&r.pl, ","),
+                    ph.ps,
+                    join(&r.sb, ",")
+                ),
+            ),
+        };
         let line = format!(
-            "{}\t{}\t.\t{}\t{}\t{}\t.\t{}\tGT:AD:DP:GQ:PL:SB\t{}:{}:{}:{}:{}:{}\n",
+            "{}\t{}\t.\t{}\t{}\t{}\t.\t{}\t{}\t{}\n",
             self.names[tid],
             r.pos + 1,
             String::from_utf8_lossy(&r.ref_allele),
             alts.join(","),
             format_qual(r.qual),
             info.join(";"),
-            gt,
-            join(&r.ad, ","),
-            r.dp,
-            r.gq,
-            join(&r.pl, ","),
-            join(&r.sb, ",")
+            keys,
+            sample
         );
         self.out
             .record(tid, r.pos, r.pos + r.ref_allele.len() as i64, &line)
@@ -486,7 +512,12 @@ impl GvcfWriter {
 }
 
 /// GVCF header in the layout GATK HaplotypeCaller writes.
-pub fn gvcf_header(contigs: &[(String, i64)], sample: &str, command: &str) -> String {
+pub fn gvcf_header(
+    contigs: &[(String, i64)],
+    sample: &str,
+    command: &str,
+    phasing: bool,
+) -> String {
     let mut h = String::new();
     h.push_str("##fileformat=VCFv4.2\n");
     h.push_str("##ALT=<ID=NON_REF,Description=\"Represents any possible alternative allele not already represented at this location by REF and ALT\">\n");
@@ -496,7 +527,14 @@ pub fn gvcf_header(contigs: &[(String, i64)], sample: &str, command: &str) -> St
     h.push_str("##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">\n");
     h.push_str("##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n");
     h.push_str("##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"Minimum DP observed within the GVCF block\">\n");
+    if phasing {
+        h.push_str("##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">\n");
+        h.push_str("##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">\n");
+    }
     h.push_str("##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">\n");
+    if phasing {
+        h.push_str("##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">\n");
+    }
     h.push_str("##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"Per-sample component statistics which comprise the Fisher's Exact Test to detect strand bias.\">\n");
     let mut bands: Vec<(i32, i32)> = (0..60).map(|i| (i, i + 1)).collect();
     bands.extend([(60, 70), (70, 80), (80, 90), (90, 99), (99, 100)]);
