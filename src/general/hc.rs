@@ -374,6 +374,7 @@ fn call_job(
     let ref_hi = (hi + READ_MARGIN).min(clen);
     let refs = ctx.reference.fetch(tid, ref_lo, ref_hi)?;
     let mut out = Vec::new();
+    let mut upstream: Vec<(i64, i64)> = Vec::new();
     for r in regions {
         if std::env::var_os("GRS_DEBUG").is_some() && r.active {
             eprintln!(
@@ -397,7 +398,7 @@ fn call_job(
             );
             continue;
         }
-        let res = caller::call_region(r, &rr, &refs, ref_lo, &cfg.call);
+        let res = caller::call_region(r, &rr, &refs, ref_lo, &cfg.call, &mut upstream);
         let Some((vs0, vs1)) = res.span else {
             let v = passing(rr);
             ref_model(

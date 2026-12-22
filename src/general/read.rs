@@ -168,85 +168,118 @@ impl Read {
         self.cigar = ops;
     }
 
-    /// Hard clip read to the reference interval [lo, hi) (bases outside are removed).
-    /// Returns false if nothing remains.
+    /// GATK `ReadClipper.hardClipToRegion` to the reference interval
+    /// [lo, hi) (0-based, half-open). Returns false if nothing remains.
     pub fn clip_to(&mut self, lo: i64, hi: i64) -> bool {
-        if self.end() <= lo || self.start >= hi {
+        if self.seq.is_empty() {
             return false;
         }
-        // Build per-read-base reference coordinate (or None for insertions/clips)
-        let mut keep_from = None;
-        let mut keep_to = 0usize; // exclusive read index
-        let mut new_cigar: Vec<(Op, u32)> = Vec::new();
-        let mut new_start = None;
-        let mut rpos = self.start;
-        let mut qi = 0usize;
-        let push = |c: &mut Vec<(Op, u32)>, o: Op| match c.last_mut() {
-            Some((p, l)) if *p == o => *l += 1,
-            _ => c.push((o, 1)),
-        };
-        for &(o, l) in &self.cigar {
-            for _ in 0..l {
-                match o {
-                    Op::S | Op::H | Op::P => {
-                        if o == Op::S {
-                            qi += 1;
-                        }
-                    }
-                    Op::I => {
-                        let inside = rpos > lo && rpos < hi && new_start.is_some();
-                        if inside {
-                            if keep_from.is_none() {
-                                keep_from = Some(qi);
-                            }
-                            push(&mut new_cigar, Op::I);
-                            keep_to = qi + 1;
-                        }
-                        qi += 1;
-                    }
-                    Op::D | Op::N => {
-                        if rpos >= lo && rpos < hi && new_start.is_some() {
-                            push(&mut new_cigar, o);
-                        }
-                        rpos += 1;
-                    }
-                    _ => {
-                        if rpos >= lo && rpos < hi {
-                            if new_start.is_none() {
-                                new_start = Some(rpos);
-                                keep_from = Some(qi);
-                            }
-                            push(&mut new_cigar, o);
-                            keep_to = qi + 1;
-                        }
-                        rpos += 1;
-                        qi += 1;
-                    }
-                }
+        let a0 = self.start;
+        let a1 = self.end() - 1;
+        if !(a0 <= hi - 1 && a1 >= lo) {
+            return false;
+        }
+        if a0 < lo && a1 > hi - 1 {
+            let (left, right) = (lo - 1, hi);
+            if left == right {
+                return false;
             }
-        }
-        let (Some(s), Some(from)) = (new_start, keep_from) else {
-            return false;
-        };
-        // drop trailing deletions/insertions
-        while matches!(new_cigar.last(), Some((Op::D | Op::N | Op::I, _))) {
-            let (o, l) = new_cigar.pop().unwrap();
-            if o == Op::I {
-                keep_to -= l as usize;
+            if !self.clip_right_tail(right) {
+                return false;
             }
+            if left > self.end() - 1 {
+                return false;
+            }
+            self.clip_left_tail(left)
+        } else if a0 < lo {
+            self.clip_left_tail(lo - 1)
+        } else if a1 > hi - 1 {
+            self.clip_right_tail(hi)
+        } else {
+            true
         }
-        if new_cigar.is_empty() || keep_to <= from {
-            return false;
-        }
-        self.hard_left += from as u32;
-        self.hard_right += (self.seq.len() - keep_to) as u32;
-        self.seq = self.seq[from..keep_to].to_vec();
-        self.qual = self.qual[from..keep_to].to_vec();
-        self.cigar = new_cigar;
-        self.start = s;
-        true
     }
 
+    /// GATK `ReadUtils.getReadIndexForReferenceCoordinate` (from the soft
+    /// start; soft clips consume reference positions).
+    pub fn index_for_ref(&self, coord: i64) -> Option<(usize, Op)> {
+        let mut rf = self.start - self.leading_soft_clip() as i64;
+        if coord < rf {
+            return None;
+        }
+        let mut rd = 0usize;
+        for &(o, l) in &self.cigar {
+            let (frd, frf) = (rd, rf);
+            if o.consumes_read() {
+                rd += l as usize;
+            }
+            if o.consumes_ref() || o == Op::S {
+                rf += i64::from(l);
+            }
+            if frf <= coord && coord < rf {
+                return Some((
+                    frd + if o.consumes_read() {
+                        (coord - frf) as usize
+                    } else {
+                        0
+                    },
+                    o,
+                ));
+            }
+        }
+        None
+    }
+
+    /// Hard clip from reference coordinate `coord` (0-based) to the read end.
+    fn clip_right_tail(&mut self, coord: i64) -> bool {
+        let Some((start, _)) = self.index_for_ref(coord) else {
+            return true;
+        };
+        let stop = self.seq.len() - 1;
+        self.hard_clip(start, stop)
+    }
+
+    /// Hard clip from the read start through reference coordinate `coord`.
+    fn clip_left_tail(&mut self, coord: i64) -> bool {
+        let Some((idx, op)) = self.index_for_ref(coord) else {
+            return true;
+        };
+        let stop = idx as i64 - if op.consumes_read() { 0 } else { 1 };
+        if stop < 0 {
+            return true;
+        }
+        self.hard_clip(0, stop as usize)
+    }
+
+    /// GATK `ClippingOp.applyHardClipBases` on read indices [start, stop].
+    fn hard_clip(&mut self, start: usize, stop: usize) -> bool {
+        let len = self.seq.len();
+        let stop = stop.min(len - 1);
+        if start > stop {
+            return true;
+        }
+        let new_len = len - (stop - start + 1);
+        if new_len == 0 {
+            self.seq.clear();
+            self.qual.clear();
+            return false;
+        }
+        let clip_left = start == 0;
+        let (cigar, lead_h, trail_h) = clip_cigar(&self.cigar, start, stop + 1, clip_left);
+        if clip_left {
+            self.start += alignment_start_shift(&self.cigar, stop + 1);
+            self.hard_left += (stop + 1) as u32;
+            self.seq.drain(..=stop);
+            self.qual.drain(..=stop);
+        } else {
+            self.hard_right += (stop - start + 1) as u32;
+            self.seq.truncate(start);
+            self.qual.truncate(start);
+        }
+        let _ = (lead_h, trail_h);
+        self.cigar = cigar;
+        !self.seq.is_empty() && !self.cigar.is_empty()
+    }
     /// Hard clip low-quality bases (<= min_q) from both read ends.
     pub fn clip_low_qual_ends(&mut self, min_q: u8) -> bool {
         let n = self.seq.len();
@@ -420,4 +453,130 @@ fn hash(name: &[u8], flags: u16) -> u64 {
     }
     h ^= flags as u64;
     h.wrapping_mul(0x100000001b3)
+}
+
+/// GATK `CigarUtils.clipCigar` with a hard-clipping operator on a cigar
+/// without hard clips, followed by `CigarBuilder` clean-up (deletions next
+/// to the clip are dropped). Returns the cigar without its hard clips.
+fn clip_cigar(
+    cigar: &[(Op, u32)],
+    start: usize,
+    stop: usize,
+    clip_left: bool,
+) -> (Vec<(Op, u32)>, u32, u32) {
+    // Elements as GATK would emit them, with H for the clipped part.
+    let mut out: Vec<(Op, u32)> = Vec::new();
+    let mut es = 0usize;
+    for &(op, l) in cigar {
+        if op == Op::H {
+            continue;
+        }
+        let l = l as usize;
+        let ee = es + if op.consumes_read() { l } else { 0 };
+        if ee <= start || es >= stop {
+            if op.consumes_read() || (es != start && es != stop) {
+                out.push((op, l as u32));
+            }
+        } else {
+            let unclipped = if clip_left {
+                ee as i64 - stop as i64
+            } else {
+                start as i64 - es as i64
+            };
+            let clipped = l as i64 - unclipped;
+            if unclipped <= 0 {
+                if op.consumes_read() {
+                    out.push((Op::H, l as u32));
+                }
+            } else if clip_left {
+                out.push((Op::H, clipped as u32));
+                out.push((op, unclipped as u32));
+            } else {
+                out.push((op, unclipped as u32));
+                out.push((Op::H, clipped as u32));
+            }
+        }
+        es = ee;
+    }
+    // CigarBuilder: merge runs; drop deletions right after a leading clip
+    // (or after a leading insertion) and right before a trailing clip.
+    let mut b: Vec<(Op, u32)> = Vec::new();
+    for (op, l) in out {
+        if l == 0 {
+            continue;
+        }
+        let last = b.last().map(|x| x.0);
+        if op == Op::D {
+            let lead_ins =
+                last == Some(Op::I) && (b.len() == 1 || matches!(b[b.len() - 2].0, Op::H | Op::S));
+            if last.is_none() || matches!(last, Some(Op::H | Op::S)) || lead_ins {
+                continue;
+            }
+        }
+        if Some(op) == last {
+            b.last_mut().unwrap().1 += l;
+            continue;
+        }
+        if matches!(op, Op::H | Op::S) && last.is_some() {
+            let lo = last.unwrap();
+            if !lo.consumes_read() && !matches!(lo, Op::H | Op::S) {
+                b.pop();
+                if b.last().map(|x| x.0) == Some(op) {
+                    b.last_mut().unwrap().1 += l;
+                } else {
+                    b.push((op, l));
+                }
+                continue;
+            }
+            let n = b.len();
+            if n >= 2 && b[n - 2].0 == Op::D && b[n - 1].0 == Op::I {
+                b.remove(n - 2);
+                b.push((op, l));
+                continue;
+            }
+        }
+        if op == Op::D && last == Some(Op::I) {
+            let n = b.len();
+            if n > 1 && b[n - 2].0 == Op::D {
+                b[n - 2].1 += l;
+            } else {
+                b.insert(n - 1, (op, l));
+            }
+            continue;
+        }
+        b.push((op, l));
+    }
+    let lead: u32 = b.iter().take_while(|x| x.0 == Op::H).map(|x| x.1).sum();
+    let trail: u32 = b
+        .iter()
+        .rev()
+        .take_while(|x| x.0 == Op::H)
+        .map(|x| x.1)
+        .sum();
+    let cig: Vec<(Op, u32)> = b.into_iter().filter(|x| x.0 != Op::H).collect();
+    (cig, lead, trail)
+}
+
+/// GATK `CigarUtils.alignmentStartShift`.
+fn alignment_start_shift(cigar: &[(Op, u32)], clipped: usize) -> i64 {
+    let mut shift = 0i64;
+    let mut es = 0usize;
+    for &(op, l) in cigar {
+        if op == Op::H {
+            continue;
+        }
+        let ee = es + if op.consumes_read() { l as usize } else { 0 };
+        if ee <= clipped {
+            if op.consumes_ref() {
+                shift += i64::from(l);
+            }
+        } else if es < clipped {
+            if op.consumes_ref() {
+                shift += (clipped - es) as i64;
+            }
+            break;
+        }
+        es = ee;
+    }
+    shift
 }

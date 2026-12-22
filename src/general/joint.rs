@@ -598,34 +598,25 @@ fn het_classes(pl: &[i64], n: usize) -> Option<[f64; 3]> {
     Some([lik[0] / t, lik[het] / t, lik[hom] / t])
 }
 
-/// Input GT phasing carried to the new call: a homozygous call stays phased
-/// and its PGT becomes the call; a REF/ALT het follows the input PGT order.
+/// GATK GenotypeGVCFs: the new genotype keeps the input's phased flag
+/// (GenotypeBuilder copies it) with its alleles in ascending order; PGT,
+/// PID and PS pass through unchanged, except that a hom-var call gets PGT
+/// "1|1" (cleanupGenotypeAnnotations).
 fn format_gt(gt: Option<&[usize]>, s: &SampleIn) -> (String, Option<String>) {
+    let sep = if s.phased { "|" } else { "/" };
     let Some(g) = gt else {
-        let sep = if s.phased { "|" } else { "/" };
         return (vec!["."; s.ploidy].join(sep), s.pgt.clone());
     };
-    let plain = |sep: &str| g.iter().map(usize::to_string).collect::<Vec<_>>().join(sep);
-    if !s.phased || s.pgt.is_none() {
-        return (plain("/"), s.pgt.clone());
-    }
-    if g.iter().all(|&a| a == g[0]) {
-        let p = plain("|");
-        return (p.clone(), Some(p));
-    }
-    if g.len() == 2 && g[0] == 0 {
-        let pgt = s.pgt.as_deref().unwrap_or("");
-        let alt = g[1];
-        let ph = match pgt {
-            "0|1" => Some(format!("0|{alt}")),
-            "1|0" => Some(format!("{alt}|0")),
-            _ => None,
-        };
-        if let Some(p) = ph {
-            return (p, s.pgt.clone());
-        }
-    }
-    (plain("/"), s.pgt.clone())
+    let mut g = g.to_vec();
+    g.sort_unstable();
+    let call = g.iter().map(usize::to_string).collect::<Vec<_>>().join(sep);
+    let hom_var = g[0] != 0 && g.iter().all(|&a| a == g[0]);
+    let pgt = if hom_var && s.pgt.is_some() {
+        Some("1|1".to_string())
+    } else {
+        s.pgt.clone()
+    };
+    (call, pgt)
 }
 
 // ---------------------------------------------------------------------------
