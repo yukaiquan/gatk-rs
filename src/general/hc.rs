@@ -9,7 +9,7 @@
 use super::caller::{self, CallConfig, VarRecord};
 use super::io::{Alignments, Error, Reference};
 use super::pileup::{self, Pileup, RefSite, Region};
-use super::read::{self, Read, flag};
+use super::read::{self, Op, Read, flag};
 use super::vcfout::{self, GvcfWriter, VcfWriter};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -130,40 +130,53 @@ fn finalize(reads: Vec<Read>, cfg: &HcConfig) -> Vec<Read> {
         out.push(r);
     }
     out.sort_by_key(|r| r.start);
-    correct_overlaps(&mut out);
     out
 }
 
-/// FragmentUtils.adjustQualsOfOverlappingPairedFragments with half the PCR
-/// SNV quality (20): agreeing overlap bases are capped at 20, disagreeing
-/// bases are set to 0 in both mates.
+/// GATK `cleanOverlappingReadPairs`: `FragmentCollection.create` pairs
+/// reads by name in coordinate order (a read whose mate starts past its end
+/// is a singleton), then `FragmentUtils.adjustQualsOfOverlappingPairedFragments`
+/// with half the PCR SNV quality (20): agreeing overlap bases are capped at
+/// 20, disagreeing bases are set to 0 in both mates.
 fn correct_overlaps(reads: &mut [Read]) {
-    let mut by_name: HashMap<&[u8], Vec<usize>> = HashMap::new();
+    let mut open: HashMap<Vec<u8>, usize> = HashMap::new();
+    let mut pairs: Vec<(usize, usize)> = Vec::new();
     for (i, r) in reads.iter().enumerate() {
-        if r.flags & flag::PAIRED != 0 && !r.name.is_empty() {
-            by_name.entry(&r.name[..]).or_default().push(i);
+        if r.flags & flag::PAIRED == 0
+            || r.flags & flag::MATE_UNMAPPED != 0
+            || r.mate_start < 0
+            || r.mate_start >= r.end()
+        {
+            continue;
+        }
+        match open.remove(&r.name) {
+            Some(j) => pairs.push((j, i)),
+            None => {
+                open.insert(r.name.clone(), i);
+            }
         }
     }
-    let pairs: Vec<(usize, usize)> = by_name
-        .values()
-        .filter(|v| v.len() == 2)
-        .map(|v| (v[0], v[1]))
-        .collect();
     for (a, b) in pairs {
-        let (f, s) = if reads[a].start <= reads[b].start {
+        let soft = |r: &Read| r.start - r.leading_soft_clip() as i64;
+        let (f, s) = if soft(&reads[a]) < soft(&reads[b]) {
             (a, b)
         } else {
             (b, a)
         };
-        if reads[s].start >= reads[f].end() {
+        if reads[f].end() <= reads[s].start || reads[f].tid != reads[s].tid {
             continue;
         }
-        let Some(fi) = caller::read_index_at(&reads[f], reads[s].start) else {
+        let Some((fi, op)) = index_for_ref(&reads[f], reads[s].start) else {
             continue;
         };
-        let si = reads[s].leading_soft_clip();
-        let n = (reads[f].seq.len() - fi).min(reads[s].seq.len() - si);
-        for k in 0..n {
+        if op == Op::S {
+            continue;
+        }
+        let fe = index_for_ref(&reads[f], reads[f].end() - 1).map_or(0, |x| x.0);
+        let se = index_for_ref(&reads[s], reads[s].end() - 1).map_or(0, |x| x.0);
+        let si = index_for_ref(&reads[s], reads[s].start).map_or(0, |x| x.0);
+        let n = (fe as i64 - fi as i64).min(se as i64 - si as i64) + 1;
+        for k in 0..n.max(0) as usize {
             let (x, y) = (reads[f].seq[fi + k], reads[s].seq[si + k]);
             if x == y {
                 reads[f].qual[fi + k] = reads[f].qual[fi + k].min(20);
@@ -174,6 +187,36 @@ fn correct_overlaps(reads: &mut [Read]) {
             }
         }
     }
+}
+
+/// GATK `ReadUtils.getReadIndexForReferenceCoordinate` (from the soft start;
+/// soft clips consume reference positions).
+fn index_for_ref(r: &Read, coord: i64) -> Option<(usize, Op)> {
+    let mut rf = r.start - r.leading_soft_clip() as i64;
+    if coord < rf {
+        return None;
+    }
+    let mut rd = 0usize;
+    for &(o, l) in &r.cigar {
+        let (frd, frf) = (rd, rf);
+        if o.consumes_read() {
+            rd += l as usize;
+        }
+        if o.consumes_ref() || o == Op::S {
+            rf += i64::from(l);
+        }
+        if frf <= coord && coord < rf {
+            return Some((
+                frd + if o.consumes_read() {
+                    (coord - frf) as usize
+                } else {
+                    0
+                },
+                o,
+            ));
+        }
+    }
+    None
 }
 
 enum Job {
@@ -220,49 +263,80 @@ fn activity_job(
     Ok(out)
 }
 
+/// GATK `ReferenceConfidenceModel.calculateRefConfidence` over [from, to)
+/// with the reference haplotype spanning [h0, h1); the indel
+/// informativeness cache lives for one call, as in GATK.
+#[allow(clippy::too_many_arguments)]
 fn ref_model(
     out: &mut Vec<Item>,
     reads: &[Read],
     refs: &[u8],
     ref_lo: i64,
-    from: i64,
-    to: i64,
+    (from, to): (i64, i64),
+    (h0, h1): (i64, i64),
     skip: &[i64],
     ploidy: usize,
-    realigned: bool,
 ) {
     if from >= to {
         return;
     }
+    let hap = &refs[(h0 - ref_lo) as usize..(h1 - ref_lo) as usize];
     let pile = Pileup::build(reads, from, to);
+    let mut cache: Vec<Option<Vec<bool>>> = vec![None; reads.len()];
     for pos in from..to {
         if skip.contains(&pos) {
             continue;
         }
-        let site =
-            pileup::ref_confidence(pile.at(pos), reads, refs, ref_lo, pos, ploidy, realigned);
+        let site = pileup::ref_confidence(pile.at(pos), reads, hap, h0, pos, ploidy, &mut cache);
         out.push(Item::Ref(site, refs[(pos - ref_lo) as usize]));
     }
 }
 
-fn ref_model_from(
+/// GATK `filterNonPassingReads`: drop reads shorter than 10 bases without
+/// soft clips, below mapping quality 20, or whose mate maps to another contig.
+fn passing(reads: Vec<Read>) -> Vec<Read> {
+    reads
+        .into_iter()
+        .filter(|c| {
+            let mate_elsewhere = c.flags & flag::PAIRED != 0
+                && c.flags & flag::MATE_UNMAPPED == 0
+                && c.mate_tid != Some(c.tid);
+            c.seq.len() - c.leading_soft_clip() - c.trailing_soft_clip() >= 10
+                && c.mapq >= 20
+                && !mate_elsewhere
+        })
+        .collect()
+}
+
+/// GATK `referenceModelForNoVariation` on a flank [s, e) of region `r`
+/// (`AssemblyRegion.trim(span, 100)`: reads clipped to the flank padded by
+/// 100 within the region's padded span).
+#[allow(clippy::too_many_arguments)]
+fn flank_model(
     out: &mut Vec<Item>,
-    reads: &[Read],
+    rr: &[Read],
     refs: &[u8],
     ref_lo: i64,
-    from: i64,
-    to: i64,
+    r: &Region,
+    (s, e): (i64, i64),
+    clen: i64,
     ploidy: usize,
 ) {
-    if from >= to {
+    if s >= e {
         return;
     }
-    let mut pile = Pileup::build(reads, from, to);
-    pileup::clear_after_indel(&mut pile, from);
-    for pos in from..to {
-        let site = pileup::ref_confidence(pile.at(pos), reads, refs, ref_lo, pos, ploidy, false);
-        out.push(Item::Ref(site, refs[(pos - ref_lo) as usize]));
+    let p0 = (s - 100).max(0).max(r.padded_start);
+    let p1 = (e + 100).min(clen).min(r.padded_end);
+    let mut v = Vec::new();
+    for x in rr {
+        let mut c = x.clone();
+        if c.clip_to(p0, p1) && !c.seq.is_empty() {
+            v.push(c);
+        }
     }
+    v.sort_by(caller::read_coordinate_cmp);
+    let v = passing(v);
+    ref_model(out, &v, refs, ref_lo, (s, e), (p0, p1), &[], ploidy);
 }
 
 fn region_reads(reads: &[Read], r: &Region) -> Vec<Read> {
@@ -279,6 +353,9 @@ fn region_reads(reads: &[Read], r: &Region) -> Vec<Read> {
             v.push(c);
         }
     }
+    // GATK corrects overlapping mates after clipping them to the region.
+    v.sort_by(caller::read_coordinate_cmp);
+    correct_overlaps(&mut v);
     v
 }
 
@@ -297,52 +374,65 @@ fn call_job(
     let refs = ctx.reference.fetch(tid, ref_lo, ref_hi)?;
     let mut out = Vec::new();
     for r in regions {
+        if std::env::var_os("GRS_DEBUG").is_some() && r.active {
+            eprintln!(
+                "REGION\t{}\t{}\t{}\t{}\t{}",
+                tid, r.start, r.end, r.padded_start, r.padded_end
+            );
+        }
         let rr = region_reads(&reads, r);
+        let whole = (r.padded_start, r.padded_end);
         if !r.active {
+            let v = passing(rr);
             ref_model(
                 &mut out,
-                &rr,
+                &v,
                 &refs,
                 ref_lo,
-                r.start,
-                r.end,
+                (r.start, r.end),
+                whole,
                 &[],
                 cfg.ploidy,
-                false,
             );
             continue;
         }
         let res = caller::call_region(r, &rr, &refs, ref_lo, &cfg.call);
         let Some((vs0, vs1)) = res.span else {
+            let v = passing(rr);
             ref_model(
                 &mut out,
-                &rr,
+                &v,
                 &refs,
                 ref_lo,
-                r.start,
-                r.end,
+                (r.start, r.end),
+                whole,
                 &[],
                 cfg.ploidy,
-                false,
             );
             continue;
         };
-        ref_model(
+        flank_model(
             &mut out,
             &rr,
             &refs,
             ref_lo,
-            r.start,
-            vs0,
-            &[],
+            r,
+            (r.start, vs0),
+            clen,
             cfg.ploidy,
-            false,
         );
         // Callable span: records replace the reference model at their starts.
         let starts: Vec<i64> = res.records.iter().map(|v| v.pos).collect();
         let mut rc = Vec::new();
         ref_model(
-            &mut rc, &res.reads, &refs, ref_lo, vs0, vs1, &starts, cfg.ploidy, true,
+            &mut rc,
+            &res.reads,
+            &refs,
+            ref_lo,
+            (vs0, vs1),
+            res.window,
+            &starts,
+            cfg.ploidy,
         );
         let mut recs = res.records.into_iter().peekable();
         for item in rc {
@@ -355,9 +445,16 @@ fn call_job(
             out.push(item);
         }
         out.extend(recs.map(Item::Var));
-        // GATK clips the right flank's reads at its start, so the first base
-        // there is not treated as next to the variant's indel.
-        ref_model_from(&mut out, &rr, &refs, ref_lo, vs1, r.end, cfg.ploidy);
+        flank_model(
+            &mut out,
+            &rr,
+            &refs,
+            ref_lo,
+            r,
+            (vs1, r.end),
+            clen,
+            cfg.ploidy,
+        );
     }
     Ok(out)
 }
