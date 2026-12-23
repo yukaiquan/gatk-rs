@@ -96,6 +96,12 @@ algorithms:
   gives `<NON_REF>` length 0, so it always gets the indel pseudocount (this
   showed only at a 9-base reference allele). The multinomial coefficient is
   computed as GATK does, from commons-math `factorialLog`.
+- **Vectorized PairHMM.** The float PairHMM runs 16 columns at a time with
+  AVX-512, or 8 with AVX2, along anti-diagonals as GKL does. Each lane does
+  the same multiplies and FMAs in the same order as the scalar kernel, so
+  every cell has the same bits; a randomized test compares the three kernels
+  on 40,000 read and haplotype pairs. The double-precision fallback stays
+  scalar.
 - **Haplotype CIGARs, faster.** Each assembled haplotype is aligned to the
   reference with GATK's Java Smith-Waterman. General mode fills the matrices
   one haplotype column at a time instead of one reference row at a time (each
@@ -110,6 +116,19 @@ algorithms:
 The stubs use `rcpps` and GKL picks its PairHMM by CPU, so identity holds
 against GATK run on the same kind of CPU (x86-64 with AVX-512 here). On other
 architectures general mode falls back to Rust's own functions.
+
+### Speed
+
+Per-sample HaplotypeCaller wall time on a 4-core AVX-512 machine, general
+mode one thread per sample with 4 samples at a time, GATK one sample at a time
+with its default 4 PairHMM threads. Outputs are identical to GATK's at every
+step.
+
+| Cohort | Before the speed-up | Flush-to-zero | + shared-prefix Smith-Waterman | + vectorized PairHMM | GATK 4.7 |
+|---|---|---|---|---|---|
+| 10 diploid, dense | 287 s | 105 s | 66 s | 18 s | 20 s |
+| 12 hexaploid | 19.9 s | 9.0 s | 7.1 s | 3.7 s | 8.2 s |
+| 12 diploid | 1.8 s | 1.4 s | 1.4 s | 1.1 s | 5.7 s |
 
 ### Not yet supported in general mode
 
@@ -272,9 +291,8 @@ Wall time on 4 cores, samples run 4 at a time, one process per sample:
 | 10 diploid, dense | 108.8 s / 90.0 s | 0.4 s / 3.3 s | 0.2 s / 3.3 s |
 | 12 hexaploid | 22.6 s / 102.6 s | 0.8 s / 5.0 s | 0.4 s / 3.8 s |
 
-GATK uses its native vectorized PairHMM; general mode's PairHMM is plain Rust,
-which is why the dense cohort, with a few hundred haplotypes per window, is the
-one place GATK is faster.
+These times are from before the bit-exact work; see "Speed" below for the
+current ones.
 
 ### Record-for-record comparison
 
