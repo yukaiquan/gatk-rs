@@ -870,8 +870,10 @@ fn genotype_site(
     let ref_allele = tref[p..p + ref_len].to_vec();
     let mut alleles: Vec<Vec<u8>> = vec![ref_allele.clone()];
     let mut hap_allele: Vec<Option<usize>> = vec![None; haps.len()];
-    // GATK visits haplotypes sorted by length, then bases, so alt alleles
-    // come in that order.
+    // GATK `getVariantsFromActiveHaplotypes` visits haplotypes sorted by
+    // length, then bases, and adds each event overlapping p the first time
+    // it is seen; an upstream deletion spanning p becomes "*" in that same
+    // pass, so "*" takes its place among the alt alleles in haplotype order.
     let mut order: Vec<usize> = (0..haps.len()).collect();
     order.sort_by(|&a, &b| {
         haps[a]
@@ -880,6 +882,7 @@ fn genotype_site(
             .cmp(&haps[b].seq.len())
             .then_with(|| haps[a].seq.cmp(&haps[b].seq))
     });
+    let mut span_idx = None;
     for &h in &order {
         if let Some(e) = at[h] {
             let mut a = e.alt_allele.clone();
@@ -892,19 +895,11 @@ fn genotype_site(
                 }
             };
             hap_allele[h] = Some(idx);
-        }
-    }
-    // Spanning deletions from upstream events.
-    let mut span_idx = None;
-    for (h, hap) in haps.iter().enumerate() {
-        if hap_allele[h].is_some() {
-            continue;
-        }
-        let spans = hap
+        } else if haps[h]
             .events
             .iter()
-            .any(|e| e.is_deletion() && e.pos < p && e.ref_end() > p);
-        if spans {
+            .any(|e| e.is_deletion() && e.pos < p && e.ref_end() > p)
+        {
             let i = *span_idx.get_or_insert_with(|| {
                 alleles.push(b"*".to_vec());
                 alleles.len() - 1

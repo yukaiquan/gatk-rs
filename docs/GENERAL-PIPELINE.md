@@ -86,6 +86,19 @@ algorithms:
 - **Number formatting.** Java's `%.Nf` and `%.Ne` round the shortest decimal
   form half-up and keep the sign of a value that rounds to zero (`-0.000`);
   htsjdk writes near-zero values as `0.00`.
+- **Flush-to-zero in the PairHMM.** GATK runs GKL's PairHMM with
+  flush-to-zero on, so values too small for a normal float become 0. General
+  mode does the same. Without it the scalar kernel spent most of its time on
+  subnormal floats: on the dense cohort a sample took about 290 seconds, with
+  it about 100.
+- **htsjdk allele lengths.** The allele frequency calculator gives an allele
+  the SNP pseudocount when its length equals the reference allele's. htsjdk
+  gives `<NON_REF>` length 0, so it always gets the indel pseudocount (this
+  showed only at a 9-base reference allele). The multinomial coefficient is
+  computed as GATK does, from commons-math `factorialLog`.
+- **Spanning deletions in allele order.** GATK collects the events at a site
+  haplotype by haplotype and turns an upstream deletion into `*` in the same
+  pass, so `*` can come before other alt alleles.
 
 The stubs use `rcpps` and GKL picks its PairHMM by CPU, so identity holds
 against GATK run on the same kind of CPU (x86-64 with AVX-512 here). On other
@@ -119,7 +132,12 @@ reference order. Any ploidy works. `-L` limits the output to intervals.
   read back to front). `<NON_REF>` is last.
 - `PL` and `AD` are remapped to the merged alleles; an allele a sample did not
   have takes its `<NON_REF>` value. Reference-block samples keep `DP`, `GQ`,
-  `MIN_DP` and a remapped `PL`.
+  `MIN_DP` and a remapped `PL`. When a sample's deletion turns into `*` beside
+  a `*` it already had, the merged `*` takes the one with the lower hom-alt
+  `PL` (GATK `indexOfBestDel`).
+- When a sample's record starts, its earlier records leave the merge, even if
+  they reach past that position (GATK `endPreviousStates`), so inside two
+  overlapping records of one sample the later one is used.
 - Genotypes become no-calls with the sample's ploidy; a phased genotype stays
   phased (`.|.`). QUAL and FILTER are `.`.
 - INFO `DP` adds the variant records' `DP` and the blocks' `MIN_DP`;
@@ -178,6 +196,8 @@ priors can be changed with `--heterozygosity`, `--indel-heterozygosity` and
   more than two reads, and `SOR` those with any reads. `QD` divides QUAL by the
   depth of the samples called non-ref; above 35 it is replaced by GATK's
   random value around 30, drawn from the same Java random seed in site order.
+  It is written with two decimals even below 1 (`0.95`), as GATK formats it
+  itself rather than as a VCF double.
 - `ExcessHet` (any diploid site) and `InbreedingCoeff` (10 or more samples)
   follow GATK's diploid genotype counts, so a site of polyploid samples gets
   neither. `DP` and the rank-sum annotations are carried over.
@@ -261,6 +281,18 @@ the same x86-64 AVX-512 machine:
 | 12 diploid | 149,057 | 58,085 | 218 | 0 |
 | 10 diploid, dense (1 variant per 25 bp) | 78,318 | 29,920 | 1,381 | 0 |
 | 12 hexaploid (1 variant per 100 bp) | 230,931 | 62,948 | 641 | 0 |
+
+Simulating the cohorts again on another machine (same script and seed, newer
+pysam and mappy, so slightly different reads) turned up four more rules,
+all fixed and listed under "Matching GATK bit for bit" and "CombineGVCFs".
+With them, on the new cohorts:
+
+| Cohort | Per-sample GVCF records | Combined GVCF | Joint VCF | Different |
+|---|---|---|---|---|
+| 4 diploid | 41,976 | 32,112 | 200 | 0 |
+| 12 diploid | 126,366 | 55,850 | 208 | 0 |
+| 10 diploid, dense (1 variant per 25 bp) | 139,484 | 54,834 | 2,597 | 0 |
+| 12 hexaploid (1 variant per 100 bp) | 230,936 | 62,933 | 642 | 0 |
 
 The dense cohort first showed a real gap (genotypes right 96.9% against GATK's
 99.6%, and HaplotypeCaller 4 times slower). The cause was the assembly cutting

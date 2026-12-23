@@ -241,17 +241,24 @@ pub fn argmin(pls: &[i32]) -> usize {
     best
 }
 
-fn log10_factorial(n: usize) -> f64 {
-    (1..=n).map(|i| jmath::log10(i as f64)).sum()
+/// commons-math 3.5 `CombinatoricsUtils.factorialLog` (natural log).
+fn factorial_log(n: usize) -> f64 {
+    if n < 21 {
+        let f: u64 = (2..=n as u64).product();
+        return super::cmath::fast_log(f as f64);
+    }
+    (2..=n).map(|i| super::cmath::fast_log(i as f64)).sum()
 }
 
-/// log10 of the multinomial coefficient of a genotype.
+/// GATK `GenotypeAlleleCounts.log10CombinationCount`: log10 of the
+/// multinomial coefficient, computed as
+/// `logToLog10(factorialLog(ploidy) - sum(factorialLog(count)))`.
 pub fn log10_combination_count(g: &[usize]) -> f64 {
-    let mut r = log10_factorial(g.len());
+    let mut sum = 0.0;
     for (_, c) in allele_counts(g) {
-        r -= log10_factorial(c);
+        sum += factorial_log(c);
     }
-    r
+    (factorial_log(g.len()) - sum) * jmath::log10(std::f64::consts::E)
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -302,7 +309,8 @@ impl AfResult {
 /// `samples` holds (ploidy, log10 genotype likelihoods).
 ///
 /// `ref_len` is the reference allele length: like GATK, an allele gets the SNP
-/// pseudocount when its length equals it ("*" has length 1, "<NON_REF>" 9).
+/// pseudocount when its length equals it. htsjdk gives "*" length 1 and the
+/// symbolic "<NON_REF>" length 0, so "<NON_REF>" always gets the indel one.
 pub fn allele_frequency(
     kinds: &[AlleleKind],
     ref_len: usize,
@@ -319,7 +327,6 @@ pub fn allele_frequency(
             AlleleKind::Ref => ref_pc,
             AlleleKind::Snp => snp_pc,
             AlleleKind::SpanDel if ref_len == 1 => snp_pc,
-            AlleleKind::NonRef if ref_len == 9 => snp_pc,
             _ => indel_pc,
         })
         .collect();
