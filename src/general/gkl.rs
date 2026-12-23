@@ -409,6 +409,439 @@ impl<T: Num> Matrices<T> {
     }
 }
 
+/// AVX-512 float kernel: the same cells as `Matrices::fill`, 16 columns at
+/// a time. At step t, lane l holds row t-l of column j0+l; each lane does
+/// the same multiplies and FMAs, in the same order, as the scalar kernel,
+/// so every cell has the same bits (GKL's own kernel is also a vectorized
+/// anti-diagonal walk). Cells are kept in a diagonal layout, cell (j, r) at
+/// `(j + r) * c + j`, so the 16 cells of one step are one contiguous store,
+/// and the columns of a prefix shared with the previous haplotype of the
+/// same length are reused.
+#[cfg(target_arch = "x86_64")]
+#[derive(Default)]
+struct Avx512Matrices {
+    /// Per-read arrays reversed along the read and padded by `W` zeros on
+    /// both sides: row k sits at `rows - 1 - k + W`.
+    mm: Vec<f32>,
+    gapm: Vec<f32>,
+    mx: Vec<f32>,
+    xx: Vec<f32>,
+    my: Vec<f32>,
+    yy: Vec<f32>,
+    hit: Vec<f32>,
+    miss: Vec<f32>,
+    codes: Vec<i32>,
+    ready: bool,
+    m: Vec<f32>,
+    x: Vec<f32>,
+    y: Vec<f32>,
+    c: usize,
+    hap: Vec<u8>,
+    valid: usize,
+}
+
+#[cfg(target_arch = "x86_64")]
+impl Avx512Matrices {
+    const W: usize = 16;
+
+    fn reset(&mut self) {
+        self.ready = false;
+        self.hap.clear();
+        self.valid = 0;
+    }
+
+    fn prepare(&mut self, p: &ReadProbs<f32>, codes: &[u8]) {
+        let rows = codes.len();
+        let w = Self::W;
+        let rev = |v: &[f32], out: &mut Vec<f32>| {
+            out.clear();
+            out.resize(rows + 2 * w, 0.0);
+            for k in 0..rows {
+                out[rows - 1 - k + w] = v[k];
+            }
+        };
+        rev(&p.mm[..rows], &mut self.mm);
+        rev(&p.gapm[..rows], &mut self.gapm);
+        rev(&p.mx[..rows], &mut self.mx);
+        rev(&p.xx[..rows], &mut self.xx);
+        rev(&p.my[..rows], &mut self.my);
+        rev(&p.yy[..rows], &mut self.yy);
+        rev(&p.hit[..rows], &mut self.hit);
+        rev(&p.miss[..rows], &mut self.miss);
+        self.codes.clear();
+        self.codes.resize(rows + 2 * w, 0);
+        for (k, &c) in codes.iter().enumerate() {
+            self.codes[rows - 1 - k + w] = i32::from(c);
+        }
+        self.ready = true;
+    }
+
+    #[inline(always)]
+    fn at(&self, j: usize, r: usize) -> usize {
+        (j + r) * self.c + j
+    }
+
+    /// Same result as `Matrices::<f32>::fill` for the same read and haplotype.
+    ///
+    /// # Safety
+    /// The CPU must support AVX-512F.
+    #[target_feature(enable = "avx512f")]
+    unsafe fn run(&mut self, p: &ReadProbs<f32>, codes: &[u8], hap: &[u8], init_y: f32) -> f32 {
+        use std::arch::x86_64::*;
+        const W: usize = Avx512Matrices::W;
+        let _ftz = FlushToZero::on();
+        if !self.ready {
+            self.prepare(p, codes);
+        }
+        let rows = codes.len();
+        let n = hap.len();
+        let c = n + W + 1;
+        let shared = if self.hap.len() == n && self.c == c {
+            self.hap
+                .iter()
+                .zip(hap)
+                .take(self.valid)
+                .take_while(|(a, b)| a == b)
+                .count()
+        } else {
+            0
+        };
+        self.c = c;
+        let need = (rows + n + W + 2) * c;
+        if self.m.len() < need {
+            self.m.resize(need, 0.0);
+            self.x.resize(need, 0.0);
+            self.y.resize(need, 0.0);
+        }
+        if shared == 0 {
+            for r in 0..=rows {
+                let a = self.at(0, r);
+                self.m[a] = 0.0;
+                self.x[a] = 0.0;
+                self.y[a] = 0.0;
+            }
+            let a = self.at(0, 0);
+            self.y[a] = init_y;
+        }
+        // Shift lanes up by one, lane 0 taking `s`.
+        #[inline]
+        #[target_feature(enable = "avx512f")]
+        fn shift(v: __m512, s: f32) -> __m512 {
+            _mm512_castsi512_ps(_mm512_alignr_epi32::<15>(
+                _mm512_castps_si512(v),
+                _mm512_castps_si512(_mm512_set1_ps(s)),
+            ))
+        }
+        let zero = _mm512_setzero_ps();
+        let four = _mm512_set1_epi32(4);
+        let mut j0 = shared + 1;
+        while j0 <= n {
+            let w = W.min(n + 1 - j0);
+            let mut hc = [0i32; W];
+            for l in 0..w {
+                let a = self.at(j0 + l, 0);
+                self.m[a] = 0.0;
+                self.x[a] = 0.0;
+                self.y[a] = init_y;
+                hc[l] = i32::from(code(hap[j0 + l - 1]));
+            }
+            // SAFETY: `hc` holds W i32 values.
+            let hv = unsafe { _mm512_loadu_si512(hc.as_ptr().cast()) };
+            let h_n = _mm512_cmpeq_epi32_mask(hv, four);
+            let (mut m1, mut x1, mut y1) = (zero, zero, _mm512_set1_ps(init_y));
+            let (mut m2, mut x2, mut y2) = (m1, x1, y1);
+            for t in 1..rows + w {
+                let b = rows + W - t;
+                // SAFETY: `b + W <= rows + 2W`, the padded array length.
+                let (mm, gapm, mx, xx, my, yy, hit, miss, rc) = unsafe {
+                    (
+                        _mm512_loadu_ps(self.mm.as_ptr().add(b)),
+                        _mm512_loadu_ps(self.gapm.as_ptr().add(b)),
+                        _mm512_loadu_ps(self.mx.as_ptr().add(b)),
+                        _mm512_loadu_ps(self.xx.as_ptr().add(b)),
+                        _mm512_loadu_ps(self.my.as_ptr().add(b)),
+                        _mm512_loadu_ps(self.yy.as_ptr().add(b)),
+                        _mm512_loadu_ps(self.hit.as_ptr().add(b)),
+                        _mm512_loadu_ps(self.miss.as_ptr().add(b)),
+                        _mm512_loadu_si512(self.codes.as_ptr().add(b).cast()),
+                    )
+                };
+                // Column j0 - 1 feeds lane 0 (rows t and t - 1).
+                let a1 = self.at(j0 - 1, t);
+                let a2 = self.at(j0 - 1, t - 1);
+                let lm1 = shift(m1, self.m[a1]);
+                let ly1 = shift(y1, self.y[a1]);
+                let lm2 = shift(m2, self.m[a2]);
+                let lx2 = shift(x2, self.x[a2]);
+                let ly2 = shift(y2, self.y[a2]);
+                let a = _mm512_mul_ps(lm2, mm);
+                let a = _mm512_fmadd_ps(lx2, gapm, a);
+                let a = _mm512_fmadd_ps(ly2, gapm, a);
+                let hits =
+                    _mm512_cmpeq_epi32_mask(rc, hv) | _mm512_cmpeq_epi32_mask(rc, four) | h_n;
+                let pri = _mm512_mask_blend_ps(hits, miss, hit);
+                let mv = _mm512_mul_ps(a, pri);
+                let xv = _mm512_fmadd_ps(x1, xx, _mm512_mul_ps(m1, mx));
+                let yv = _mm512_fmadd_ps(ly1, yy, _mm512_mul_ps(lm1, my));
+                let lo = t.saturating_sub(rows);
+                let hi = w.min(t);
+                let mask: __mmask16 = (((1u32 << hi) - 1) & !((1u32 << lo) - 1)) as u16;
+                let o = self.at(j0, t);
+                // SAFETY: lanes in `mask` are cells (j0 + l, t - l) with
+                // j0 + l <= n and t - l <= rows, inside `need`.
+                unsafe {
+                    _mm512_mask_storeu_ps(self.m.as_mut_ptr().add(o), mask, mv);
+                    _mm512_mask_storeu_ps(self.x.as_mut_ptr().add(o), mask, xv);
+                    _mm512_mask_storeu_ps(self.y.as_mut_ptr().add(o), mask, yv);
+                }
+                m2 = m1;
+                x2 = x1;
+                y2 = y1;
+                m1 = _mm512_mask_mov_ps(m1, mask, mv);
+                x1 = _mm512_mask_mov_ps(x1, mask, xv);
+                y1 = _mm512_mask_mov_ps(y1, mask, yv);
+            }
+            j0 += w;
+        }
+        self.hap.clear();
+        self.hap.extend_from_slice(hap);
+        self.valid = n;
+        let mut sm = 0f32;
+        let mut sx = 0f32;
+        for j in 1..=n {
+            let a = self.at(j, rows);
+            sm += self.m[a];
+            sx += self.x[a];
+        }
+        sm + sx
+    }
+}
+
+/// AVX2 float kernel: as `Avx2Matrices`, 8 columns at a time, for CPUs
+/// without AVX-512. At step t, lane l holds row t-l of column j0+l; each lane does
+/// the same multiplies and FMAs, in the same order, as the scalar kernel,
+/// so every cell has the same bits (GKL's own kernel is also a vectorized
+/// anti-diagonal walk). Cells are kept in a diagonal layout, cell (j, r) at
+/// `(j + r) * c + j`, so the 16 cells of one step are one contiguous store,
+/// and the columns of a prefix shared with the previous haplotype of the
+/// same length are reused.
+#[cfg(target_arch = "x86_64")]
+#[derive(Default)]
+struct Avx2Matrices {
+    /// Per-read arrays reversed along the read and padded by `W` zeros on
+    /// both sides: row k sits at `rows - 1 - k + W`.
+    mm: Vec<f32>,
+    gapm: Vec<f32>,
+    mx: Vec<f32>,
+    xx: Vec<f32>,
+    my: Vec<f32>,
+    yy: Vec<f32>,
+    hit: Vec<f32>,
+    miss: Vec<f32>,
+    codes: Vec<i32>,
+    ready: bool,
+    m: Vec<f32>,
+    x: Vec<f32>,
+    y: Vec<f32>,
+    c: usize,
+    hap: Vec<u8>,
+    valid: usize,
+}
+
+#[cfg(target_arch = "x86_64")]
+impl Avx2Matrices {
+    const W: usize = 8;
+
+    fn reset(&mut self) {
+        self.ready = false;
+        self.hap.clear();
+        self.valid = 0;
+    }
+
+    fn prepare(&mut self, p: &ReadProbs<f32>, codes: &[u8]) {
+        let rows = codes.len();
+        let w = Self::W;
+        let rev = |v: &[f32], out: &mut Vec<f32>| {
+            out.clear();
+            out.resize(rows + 2 * w, 0.0);
+            for k in 0..rows {
+                out[rows - 1 - k + w] = v[k];
+            }
+        };
+        rev(&p.mm[..rows], &mut self.mm);
+        rev(&p.gapm[..rows], &mut self.gapm);
+        rev(&p.mx[..rows], &mut self.mx);
+        rev(&p.xx[..rows], &mut self.xx);
+        rev(&p.my[..rows], &mut self.my);
+        rev(&p.yy[..rows], &mut self.yy);
+        rev(&p.hit[..rows], &mut self.hit);
+        rev(&p.miss[..rows], &mut self.miss);
+        self.codes.clear();
+        self.codes.resize(rows + 2 * w, 0);
+        for (k, &c) in codes.iter().enumerate() {
+            self.codes[rows - 1 - k + w] = i32::from(c);
+        }
+        self.ready = true;
+    }
+
+    #[inline(always)]
+    fn at(&self, j: usize, r: usize) -> usize {
+        (j + r) * self.c + j
+    }
+
+    /// Same result as `Matrices::<f32>::fill` for the same read and haplotype.
+    ///
+    /// # Safety
+    /// The CPU must support AVX2 and FMA.
+    #[target_feature(enable = "avx2,fma")]
+    unsafe fn run(&mut self, p: &ReadProbs<f32>, codes: &[u8], hap: &[u8], init_y: f32) -> f32 {
+        use std::arch::x86_64::*;
+        const W: usize = Avx2Matrices::W;
+        let _ftz = FlushToZero::on();
+        if !self.ready {
+            self.prepare(p, codes);
+        }
+        let rows = codes.len();
+        let n = hap.len();
+        let c = n + W + 1;
+        let shared = if self.hap.len() == n && self.c == c {
+            self.hap
+                .iter()
+                .zip(hap)
+                .take(self.valid)
+                .take_while(|(a, b)| a == b)
+                .count()
+        } else {
+            0
+        };
+        self.c = c;
+        let need = (rows + n + W + 2) * c;
+        if self.m.len() < need {
+            self.m.resize(need, 0.0);
+            self.x.resize(need, 0.0);
+            self.y.resize(need, 0.0);
+        }
+        if shared == 0 {
+            for r in 0..=rows {
+                let a = self.at(0, r);
+                self.m[a] = 0.0;
+                self.x[a] = 0.0;
+                self.y[a] = 0.0;
+            }
+            let a = self.at(0, 0);
+            self.y[a] = init_y;
+        }
+        // Shift lanes up by one, lane 0 taking `s`.
+        #[inline]
+        #[target_feature(enable = "avx2")]
+        fn shift(v: __m256, s: f32) -> __m256 {
+            let up = _mm256_permutevar8x32_ps(v, _mm256_setr_epi32(7, 0, 1, 2, 3, 4, 5, 6));
+            _mm256_blend_ps::<1>(up, _mm256_set1_ps(s))
+        }
+        let zero = _mm256_setzero_ps();
+        let four = _mm256_set1_epi32(4);
+        let mut j0 = shared + 1;
+        while j0 <= n {
+            let w = W.min(n + 1 - j0);
+            let mut hc = [0i32; W];
+            for l in 0..w {
+                let a = self.at(j0 + l, 0);
+                self.m[a] = 0.0;
+                self.x[a] = 0.0;
+                self.y[a] = init_y;
+                hc[l] = i32::from(code(hap[j0 + l - 1]));
+            }
+            // SAFETY: `hc` holds W i32 values.
+            let hv = unsafe { _mm256_loadu_si256(hc.as_ptr().cast()) };
+            let h_n = _mm256_cmpeq_epi32(hv, four);
+            let (mut m1, mut x1, mut y1) = (zero, zero, _mm256_set1_ps(init_y));
+            let (mut m2, mut x2, mut y2) = (m1, x1, y1);
+            for t in 1..rows + w {
+                let b = rows + W - t;
+                // SAFETY: `b + W <= rows + 2W`, the padded array length.
+                let (mm, gapm, mx, xx, my, yy, hit, miss, rc) = unsafe {
+                    (
+                        _mm256_loadu_ps(self.mm.as_ptr().add(b)),
+                        _mm256_loadu_ps(self.gapm.as_ptr().add(b)),
+                        _mm256_loadu_ps(self.mx.as_ptr().add(b)),
+                        _mm256_loadu_ps(self.xx.as_ptr().add(b)),
+                        _mm256_loadu_ps(self.my.as_ptr().add(b)),
+                        _mm256_loadu_ps(self.yy.as_ptr().add(b)),
+                        _mm256_loadu_ps(self.hit.as_ptr().add(b)),
+                        _mm256_loadu_ps(self.miss.as_ptr().add(b)),
+                        _mm256_loadu_si256(self.codes.as_ptr().add(b).cast()),
+                    )
+                };
+                // Column j0 - 1 feeds lane 0 (rows t and t - 1).
+                let a1 = self.at(j0 - 1, t);
+                let a2 = self.at(j0 - 1, t - 1);
+                let lm1 = shift(m1, self.m[a1]);
+                let ly1 = shift(y1, self.y[a1]);
+                let lm2 = shift(m2, self.m[a2]);
+                let lx2 = shift(x2, self.x[a2]);
+                let ly2 = shift(y2, self.y[a2]);
+                let a = _mm256_mul_ps(lm2, mm);
+                let a = _mm256_fmadd_ps(lx2, gapm, a);
+                let a = _mm256_fmadd_ps(ly2, gapm, a);
+                let hits = _mm256_or_si256(
+                    _mm256_or_si256(_mm256_cmpeq_epi32(rc, hv), _mm256_cmpeq_epi32(rc, four)),
+                    h_n,
+                );
+                let pri = _mm256_blendv_ps(miss, hit, _mm256_castsi256_ps(hits));
+                let mv = _mm256_mul_ps(a, pri);
+                let xv = _mm256_fmadd_ps(x1, xx, _mm256_mul_ps(m1, mx));
+                let yv = _mm256_fmadd_ps(ly1, yy, _mm256_mul_ps(lm1, my));
+                let lo = t.saturating_sub(rows);
+                let hi = w.min(t);
+                // Lane l is active when lo <= l < hi.
+                let lanes = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
+                let mask = _mm256_and_si256(
+                    _mm256_cmpgt_epi32(_mm256_set1_epi32(hi as i32), lanes),
+                    _mm256_cmpgt_epi32(lanes, _mm256_set1_epi32(lo as i32 - 1)),
+                );
+                let maskf = _mm256_castsi256_ps(mask);
+                let o = self.at(j0, t);
+                // SAFETY: lanes in `mask` are cells (j0 + l, t - l) with
+                // j0 + l <= n and t - l <= rows, inside `need`.
+                unsafe {
+                    _mm256_maskstore_ps(self.m.as_mut_ptr().add(o), mask, mv);
+                    _mm256_maskstore_ps(self.x.as_mut_ptr().add(o), mask, xv);
+                    _mm256_maskstore_ps(self.y.as_mut_ptr().add(o), mask, yv);
+                }
+                m2 = m1;
+                x2 = x1;
+                y2 = y1;
+                m1 = _mm256_blendv_ps(m1, mv, maskf);
+                x1 = _mm256_blendv_ps(x1, xv, maskf);
+                y1 = _mm256_blendv_ps(y1, yv, maskf);
+            }
+            j0 += w;
+        }
+        self.hap.clear();
+        self.hap.extend_from_slice(hap);
+        self.valid = n;
+        let mut sm = 0f32;
+        let mut sx = 0f32;
+        for j in 1..=n {
+            let a = self.at(j, rows);
+            sm += self.m[a];
+            sx += self.x[a];
+        }
+        sm + sx
+    }
+}
+
+/// Which float kernel to use: the best the CPU has, or a narrower one
+/// (for tests; all give the same bits).
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+enum Kernel {
+    #[default]
+    Auto,
+    #[cfg_attr(not(test), allow(dead_code))]
+    Avx2,
+    Scalar,
+}
+
 /// GKL PairHMM for one read against many haplotypes.
 #[derive(Default)]
 pub struct GklPairHmm {
@@ -417,6 +850,12 @@ pub struct GklPairHmm {
     pd: ReadProbs<f64>,
     mf: Matrices<f32>,
     md: Matrices<f64>,
+    #[cfg(target_arch = "x86_64")]
+    simd: Avx512Matrices,
+    #[cfg(target_arch = "x86_64")]
+    simd2: Avx2Matrices,
+    /// Kernel choice; `Auto` outside tests.
+    kernel: Kernel,
 }
 
 impl GklPairHmm {
@@ -483,6 +922,34 @@ impl GklPairHmm {
         self.mf.hap.clear();
         self.md.valid = 0;
         self.md.hap.clear();
+        #[cfg(target_arch = "x86_64")]
+        {
+            self.simd.reset();
+            self.simd2.reset();
+        }
+    }
+
+    /// The float kernel: AVX-512 where the CPU has it, else scalar; both
+    /// give the same bits.
+    fn float_run(&mut self, hap: &[u8], init_f: f32) -> f32 {
+        #[cfg(target_arch = "x86_64")]
+        {
+            if self.kernel == Kernel::Auto
+                && std::arch::is_x86_feature_detected!("avx512f")
+                && std::arch::is_x86_feature_detected!("fma")
+            {
+                // SAFETY: the CPU supports AVX-512F.
+                return unsafe { self.simd.run(&self.pf, &self.codes, hap, init_f) };
+            }
+            if self.kernel != Kernel::Scalar
+                && std::arch::is_x86_feature_detected!("avx2")
+                && std::arch::is_x86_feature_detected!("fma")
+            {
+                // SAFETY: the CPU supports AVX2 and FMA.
+                return unsafe { self.simd2.run(&self.pf, &self.codes, hap, init_f) };
+            }
+        }
+        self.mf.run(&self.pf, &self.codes, hap, init_f)
     }
 
     /// log10 P(read | haplotype) as GATK's native PairHMM reports it.
@@ -492,7 +959,7 @@ impl GklPairHmm {
         }
         let tf = float_tables();
         let init_f = tf.initial / hap.len() as f32;
-        let r = self.mf.run(&self.pf, &self.codes, hap, init_f);
+        let r = self.float_run(hap, init_f);
         if r < MIN_ACCEPTED {
             let td = double_tables();
             let init_d = td.initial / hap.len() as f64;
@@ -503,5 +970,90 @@ impl GklPairHmm {
             return rd.log10() - td.log10_initial;
         }
         f64::from(r.log10() - tf.log10_initial)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The AVX-512 and AVX2 kernels give the same bits as the scalar one, also when
+    /// it reuses the columns of a shared prefix.
+    #[test]
+    fn simd_matches_scalar() {
+        #[cfg(target_arch = "x86_64")]
+        if !(std::arch::is_x86_feature_detected!("avx512f")
+            && std::arch::is_x86_feature_detected!("fma"))
+        {
+            return;
+        }
+        let mut seed = 0x2545_f491_4f6c_dd1du64;
+        let mut rnd = |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        let mut fast = GklPairHmm::new();
+        let mut slow = GklPairHmm::new();
+        slow.kernel = Kernel::Scalar;
+        let mut mid = GklPairHmm::new();
+        mid.kernel = Kernel::Avx2;
+        let mut checked = 0;
+        for _ in 0..200 {
+            let hl = 20 + rnd(300) as usize;
+            let base: Vec<u8> = (0..hl)
+                .map(|_| {
+                    let k = if rnd(20) == 0 { 5 } else { 4 };
+                    b"ACGTN"[rnd(k) as usize]
+                })
+                .collect();
+            let rl = 1 + rnd(160) as usize;
+            let st = rnd(hl as u64) as usize;
+            let mut read: Vec<u8> = base[st..]
+                .iter()
+                .chain(base.iter())
+                .take(rl)
+                .copied()
+                .collect();
+            for _ in 0..rnd(6) {
+                let k = rnd(read.len() as u64) as usize;
+                read[k] = b"ACGTN"[rnd(5) as usize];
+            }
+            let q: Vec<u8> = (0..rl).map(|_| 2 + rnd(40) as u8).collect();
+            let ins: Vec<u8> = (0..rl).map(|_| 10 + rnd(40) as u8).collect();
+            let del: Vec<u8> = (0..rl).map(|_| 10 + rnd(40) as u8).collect();
+            let gcp = vec![10u8; rl];
+            fast.load_read(&read, &q, &ins, &del, &gcp);
+            slow.load_read(&read, &q, &ins, &del, &gcp);
+            mid.load_read(&read, &q, &ins, &del, &gcp);
+            let mut haps: Vec<Vec<u8>> = Vec::new();
+            for _ in 0..8 {
+                let mut h = base.clone();
+                for _ in 0..rnd(4) {
+                    let k = rnd(h.len() as u64) as usize;
+                    match rnd(3) {
+                        0 => h[k] = b"ACGT"[rnd(4) as usize],
+                        1 => h.insert(k, b"ACGT"[rnd(4) as usize]),
+                        _ => {
+                            if h.len() > 2 {
+                                h.remove(k);
+                            }
+                        }
+                    }
+                }
+                haps.push(h);
+            }
+            haps.sort_by(|a, b| (a.len(), a).cmp(&(b.len(), b)));
+            for h in &haps {
+                let a = fast.log10_likelihood(h);
+                let b = slow.log10_likelihood(h);
+                assert_eq!(a.to_bits(), b.to_bits(), "read {rl} hap {}", h.len());
+                let c = mid.log10_likelihood(h);
+                assert_eq!(c.to_bits(), b.to_bits(), "avx2 read {rl} hap {}", h.len());
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 1600);
     }
 }
