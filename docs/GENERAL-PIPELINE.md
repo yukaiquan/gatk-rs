@@ -101,7 +101,14 @@ algorithms:
   the same multiplies and FMAs in the same order as the scalar kernel, so
   every cell has the same bits; a randomized test compares the three kernels
   on 40,000 read and haplotype pairs. The double-precision fallback stays
-  scalar.
+  scalar. Only each 16-column block's last column and the last row are
+  kept, which is all the next block and the result read.
+- **Vectorized Smith-Waterman.** With AVX-512 the haplotype-to-reference
+  fill runs 16 haplotype columns at a time in the same anti-diagonal way;
+  the vertical gap state stays in its lane and the horizontal one passes to
+  the next lane. It is integer arithmetic, so the matrices are exactly the
+  scalar ones; a randomized test checks both against the row-by-row code.
+  Other CPUs keep the scalar fill.
 - **Haplotype CIGARs, faster.** Each assembled haplotype is aligned to the
   reference with GATK's Java Smith-Waterman. General mode fills the matrices
   one haplotype column at a time instead of one reference row at a time (each
@@ -124,11 +131,15 @@ mode one thread per sample with 4 samples at a time, GATK one sample at a time
 with its default 4 PairHMM threads. Outputs are identical to GATK's at every
 step.
 
-| Cohort | Before the speed-up | Flush-to-zero | + shared-prefix Smith-Waterman | + vectorized PairHMM | GATK 4.7 |
-|---|---|---|---|---|---|
-| 10 diploid, dense | 287 s | 105 s | 66 s | 18 s | 20 s |
-| 12 hexaploid | 19.9 s | 9.0 s | 7.1 s | 3.7 s | 8.2 s |
-| 12 diploid | 1.8 s | 1.4 s | 1.4 s | 1.1 s | 5.7 s |
+| Cohort | Before the speed-up | Flush-to-zero | + shared-prefix Smith-Waterman | + vectorized PairHMM | + vectorized Smith-Waterman, LTO | GATK 4.7 |
+|---|---|---|---|---|---|---|
+| 10 diploid, dense | 287 s | 105 s | 66 s | 18 s | 13.4 s | 20 s |
+| 12 hexaploid | 19.9 s | 9.0 s | 7.1 s | 3.7 s | 3.1 s | 8.2 s |
+| 12 diploid | 1.8 s | 1.4 s | 1.4 s | 1.1 s | 1.0 s | 5.7 s |
+
+Both vector kernels are now limited by the chain of dependent operations
+from one anti-diagonal to the next rather than by memory; running two
+blocks of columns side by side, a step apart, is the next thing to try.
 
 ### Not yet supported in general mode
 
