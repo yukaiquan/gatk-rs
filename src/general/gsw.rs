@@ -82,6 +82,13 @@ pub struct SwAligner {
     bt: Vec<i32>,
     gap_h: Vec<i32>,
     gap_size_h: Vec<i32>,
+    /// AVX-512 fill, used instead of the column-major matrices above when
+    /// the CPU has it (same cells).
+    #[cfg(target_arch = "x86_64")]
+    simd: Option<SwAvx512>,
+    /// Use the scalar fill even where AVX-512 is available (tests).
+    #[cfg(test)]
+    scalar_only: bool,
 }
 
 impl SwAligner {
@@ -98,6 +105,10 @@ impl SwAligner {
             bt: vec![0; nrow],
             gap_h: vec![LOW; nrow],
             gap_size_h: vec![0; nrow],
+            #[cfg(target_arch = "x86_64")]
+            simd: None,
+            #[cfg(test)]
+            scalar_only: false,
         };
         if matches!(ovh, Overhang::Indel | Overhang::LeadingIndel) && nrow > 1 {
             // Column 0 below row 0: open, open + extend, ...
@@ -108,7 +119,19 @@ impl SwAligner {
                 a.sw[i] = cur;
             }
         }
+        #[cfg(target_arch = "x86_64")]
+        if std::arch::is_x86_feature_detected!("avx512f") {
+            a.simd = Some(SwAvx512::new(&a.reference, &a.sw[..nrow]));
+        }
         a
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    fn scalar_only(&self) -> bool {
+        #[cfg(test)]
+        return self.scalar_only;
+        #[cfg(not(test))]
+        false
     }
 
     /// Row-0 score of column `j` (j >= 1).
@@ -209,10 +232,29 @@ impl SwAligner {
         {
             return (vec![(Op::M, alternate.len() as u32)], i);
         }
-        self.fill(alternate);
+        #[cfg(target_arch = "x86_64")]
+        let use_simd = self.simd.is_some() && !self.scalar_only();
+        #[cfg(not(target_arch = "x86_64"))]
+        let use_simd = false;
+        if use_simd {
+            #[cfg(target_arch = "x86_64")]
+            {
+                let (p, ovh) = (self.p, self.ovh);
+                let simd = self.simd.as_mut().unwrap();
+                // SAFETY: `simd` exists only where the CPU has AVX-512F.
+                unsafe { simd.fill(&self.reference, p, ovh, alternate) };
+            }
+        } else {
+            self.fill(alternate);
+        }
         let nrow = self.reference.len() + 1;
         let ncol = alternate.len() + 1;
         let sw = |i: usize, j: usize| -> i32 {
+            #[cfg(target_arch = "x86_64")]
+            if use_simd {
+                let s = self.simd.as_ref().unwrap();
+                return s.sw[s.at(j, i)];
+            }
             if j == 0 {
                 self.sw[i]
             } else if i == 0 {
@@ -220,6 +262,14 @@ impl SwAligner {
             } else {
                 self.sw[j * nrow + i]
             }
+        };
+        let bt = |i: usize, j: usize| -> i32 {
+            #[cfg(target_arch = "x86_64")]
+            if use_simd {
+                let s = self.simd.as_ref().unwrap();
+                return s.bt[s.at(j, i)];
+            }
+            self.bt[j * nrow + i]
         };
         // Traceback.
         let ref_len = nrow - 1;
@@ -260,7 +310,7 @@ impl SwAligner {
         }
         let mut state = Op::M;
         loop {
-            let btr = self.bt[p2 * nrow + p1];
+            let btr = bt(p1, p2);
             let (new_state, step) = if btr > 0 {
                 (Op::D, btr as usize)
             } else if btr < 0 {
@@ -314,6 +364,204 @@ impl SwAligner {
         }
         lce.reverse();
         (lce, offset)
+    }
+}
+
+/// AVX-512 fill for `SwAligner`: the same cells, 16 alternate columns at a
+/// time. At step t lane l holds row t-l of column j0+l; the vertical gap
+/// state stays in its lane, while the cell to the left, the diagonal cell
+/// and the horizontal gap state of a row come from the lane before (lane 0
+/// reads column j0-1 from memory). Integer operations, so the cells are
+/// exactly the scalar ones. Cells are kept in a diagonal layout, cell (j, r)
+/// at `(j + r) * c + j`, so each step is one masked store per matrix and the
+/// columns of a shared prefix are reused as in the scalar fill.
+#[cfg(target_arch = "x86_64")]
+struct SwAvx512 {
+    /// Reference bases reversed and padded: row r reads `nrow - 1 - r + W`.
+    refrev: Vec<i32>,
+    /// Column 0 (scores; its gap state is LOW/0).
+    col0: Vec<i32>,
+    c: usize,
+    alt: Vec<u8>,
+    valid: usize,
+    sw: Vec<i32>,
+    bt: Vec<i32>,
+    gap_h: Vec<i32>,
+    gap_size_h: Vec<i32>,
+}
+
+#[cfg(target_arch = "x86_64")]
+impl SwAvx512 {
+    const W: usize = 16;
+
+    fn new(reference: &[u8], col0: &[i32]) -> Self {
+        let nrow = reference.len() + 1;
+        let w = Self::W;
+        let mut refrev = vec![-1i32; nrow + 2 * w];
+        for r in 1..nrow {
+            refrev[nrow - 1 - r + w] = i32::from(reference[r - 1]);
+        }
+        Self {
+            refrev,
+            col0: col0.to_vec(),
+            c: 0,
+            alt: Vec::new(),
+            valid: 0,
+            sw: Vec::new(),
+            bt: Vec::new(),
+            gap_h: Vec::new(),
+            gap_size_h: Vec::new(),
+        }
+    }
+
+    #[inline(always)]
+    fn at(&self, j: usize, r: usize) -> usize {
+        (j + r) * self.c + j
+    }
+
+    /// # Safety
+    /// The CPU must support AVX-512F.
+    #[target_feature(enable = "avx512f")]
+    unsafe fn fill(&mut self, reference: &[u8], p: SwParams, ovh: Overhang, alternate: &[u8]) {
+        use std::arch::x86_64::*;
+        const W: usize = SwAvx512::W;
+        let nrow = reference.len() + 1;
+        let ncol = alternate.len() + 1;
+        let mut shared = self
+            .alt
+            .iter()
+            .zip(alternate)
+            .take(self.valid)
+            .take_while(|(a, b)| a == b)
+            .count();
+        if self.c < ncol + W {
+            // A wider layout: start over (column 0 included).
+            self.c = (ncol + W).max(self.c * 5 / 4);
+            let need = (nrow + self.c + 1) * self.c;
+            for v in [
+                &mut self.sw,
+                &mut self.bt,
+                &mut self.gap_h,
+                &mut self.gap_size_h,
+            ] {
+                v.clear();
+                v.resize(need, 0);
+            }
+            for r in 0..nrow {
+                let a = self.at(0, r);
+                self.sw[a] = self.col0[r];
+                self.gap_h[a] = LOW;
+            }
+            shared = 0;
+        }
+        let indel = matches!(ovh, Overhang::Indel | Overhang::LeadingIndel);
+        let top = |j: usize| -> i32 {
+            if indel {
+                p.open + (j as i32 - 1) * p.extend
+            } else {
+                0
+            }
+        };
+        #[inline]
+        #[target_feature(enable = "avx512f")]
+        fn shift(v: __m512i, s: i32) -> __m512i {
+            _mm512_alignr_epi32::<15>(v, _mm512_set1_epi32(s))
+        }
+        let vm = _mm512_set1_epi32(p.m);
+        let vx = _mm512_set1_epi32(p.x);
+        let vopen = _mm512_set1_epi32(p.open);
+        let vext = _mm512_set1_epi32(p.extend);
+        let one = _mm512_set1_epi32(1);
+        let cutoff = _mm512_set1_epi32(MATRIX_MIN_CUTOFF);
+        let zero = _mm512_setzero_si512();
+        let mut j0 = shared + 1;
+        while j0 < ncol {
+            let w = W.min(ncol - j0);
+            let mut alt = [-2i32; W];
+            let mut tops = [0i32; W];
+            for l in 0..w {
+                let j = j0 + l;
+                alt[l] = i32::from(alternate[j - 1]);
+                tops[l] = top(j);
+                let a = self.at(j, 0);
+                self.sw[a] = tops[l];
+                self.bt[a] = 0;
+            }
+            // SAFETY: both arrays hold W i32 values.
+            let (av, tv) = unsafe {
+                (
+                    _mm512_loadu_si512(alt.as_ptr().cast()),
+                    _mm512_loadu_si512(tops.as_ptr().cast()),
+                )
+            };
+            let (mut c1, mut c2) = (tv, tv);
+            let mut gv = _mm512_set1_epi32(LOW);
+            let mut sv = zero;
+            let mut h1 = _mm512_set1_epi32(LOW);
+            let mut hs1 = zero;
+            for t in 1..nrow - 1 + w {
+                let b = nrow - 1 - t + W;
+                // SAFETY: `b + W <= nrow + 2W`, the padded length.
+                let rv = unsafe { _mm512_loadu_si512(self.refrev.as_ptr().add(b).cast()) };
+                // Column j0 - 1 feeds lane 0: rows t - 1 and t.
+                let a1 = self.at(j0 - 1, t);
+                let a2 = self.at(j0 - 1, t - 1);
+                let diag_in = shift(c2, self.sw[a2]);
+                let left = shift(c1, self.sw[a1]);
+                let gh_in = shift(h1, self.gap_h[a1]);
+                let gs_in = shift(hs1, self.gap_size_h[a1]);
+                let eq = _mm512_cmpeq_epi32_mask(rv, av);
+                let diag = _mm512_add_epi32(diag_in, _mm512_mask_blend_epi32(eq, vx, vm));
+                // Vertical gap (this column).
+                let pg = _mm512_add_epi32(c1, vopen);
+                let gv1 = _mm512_add_epi32(gv, vext);
+                let open_v = _mm512_cmpgt_epi32_mask(pg, gv1);
+                let ngv = _mm512_mask_blend_epi32(open_v, gv1, pg);
+                let nsv = _mm512_mask_blend_epi32(open_v, _mm512_add_epi32(sv, one), one);
+                // Horizontal gap (this row, from the column before).
+                let pg2 = _mm512_add_epi32(left, vopen);
+                let gh1 = _mm512_add_epi32(gh_in, vext);
+                let open_h = _mm512_cmpgt_epi32_mask(pg2, gh1);
+                let ngh = _mm512_mask_blend_epi32(open_h, gh1, pg2);
+                let ngs = _mm512_mask_blend_epi32(open_h, _mm512_add_epi32(gs_in, one), one);
+                let take_diag =
+                    _mm512_cmpge_epi32_mask(diag, ngv) & _mm512_cmpge_epi32_mask(diag, ngh);
+                let take_right = !take_diag & _mm512_cmpge_epi32_mask(ngh, ngv);
+                let best = _mm512_mask_blend_epi32(
+                    take_diag,
+                    _mm512_mask_blend_epi32(take_right, ngv, ngh),
+                    diag,
+                );
+                let cur = _mm512_max_epi32(cutoff, best);
+                let btv = _mm512_mask_blend_epi32(
+                    take_diag,
+                    _mm512_mask_blend_epi32(take_right, nsv, _mm512_sub_epi32(zero, ngs)),
+                    zero,
+                );
+                let lo = t.saturating_sub(nrow - 1);
+                let hi = w.min(t);
+                let mask: __mmask16 = (((1u32 << hi) - 1) & !((1u32 << lo) - 1)) as u16;
+                let o = self.at(j0, t);
+                // SAFETY: lanes in `mask` are cells (j0 + l, t - l) with
+                // j0 + l < ncol and 1 <= t - l < nrow, inside the layout.
+                unsafe {
+                    _mm512_mask_storeu_epi32(self.sw.as_mut_ptr().add(o).cast(), mask, cur);
+                    _mm512_mask_storeu_epi32(self.bt.as_mut_ptr().add(o).cast(), mask, btv);
+                    _mm512_mask_storeu_epi32(self.gap_h.as_mut_ptr().add(o).cast(), mask, ngh);
+                    _mm512_mask_storeu_epi32(self.gap_size_h.as_mut_ptr().add(o).cast(), mask, ngs);
+                }
+                c2 = c1;
+                c1 = _mm512_mask_mov_epi32(c1, mask, cur);
+                gv = _mm512_mask_mov_epi32(gv, mask, ngv);
+                sv = _mm512_mask_mov_epi32(sv, mask, nsv);
+                h1 = _mm512_mask_mov_epi32(h1, mask, ngh);
+                hs1 = _mm512_mask_mov_epi32(hs1, mask, ngs);
+            }
+            j0 += w;
+        }
+        self.alt.clear();
+        self.alt.extend_from_slice(alternate);
+        self.valid = alternate.len();
     }
 }
 
@@ -843,8 +1091,9 @@ mod tests {
         (lce, offset)
     }
 
-    /// The column-by-column aligner, reused across sorted alternates with
-    /// shared prefixes, gives the same alignments as the row-by-row one.
+    /// The column-by-column aligner (AVX-512 where the CPU has it, and the
+    /// scalar fill), reused across sorted alternates with shared prefixes,
+    /// gives the same alignments as the row-by-row one.
     #[test]
     fn sw_aligner_matches_rowwise() {
         let mut seed = 0x9e37_79b9_7f4a_7c15u64;
@@ -886,8 +1135,12 @@ mod tests {
             }
             alts.sort();
             let mut al = SwAligner::new(&reference, p, ovh);
+            let mut scalar = SwAligner::new(&reference, p, ovh);
+            scalar.scalar_only = true;
             for a in &alts {
-                assert_eq!(al.align(a), sw_align_rowwise(&reference, a, p, ovh));
+                let want = sw_align_rowwise(&reference, a, p, ovh);
+                assert_eq!(al.align(a), want);
+                assert_eq!(scalar.align(a), want);
             }
         }
     }
