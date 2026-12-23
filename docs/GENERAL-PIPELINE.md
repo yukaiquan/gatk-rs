@@ -96,6 +96,13 @@ algorithms:
   gives `<NON_REF>` length 0, so it always gets the indel pseudocount (this
   showed only at a 9-base reference allele). The multinomial coefficient is
   computed as GATK does, from commons-math `factorialLog`.
+- **Haplotype CIGARs, faster.** Each assembled haplotype is aligned to the
+  reference with GATK's Java Smith-Waterman. General mode fills the matrices
+  one haplotype column at a time instead of one reference row at a time (each
+  cell gets the same operands) and aligns the haplotypes in sorted order, so
+  the columns of a prefix shared with the previous haplotype are reused. On
+  the dense cohort this skips most of the cells; a sample takes about 66
+  seconds instead of 105, with the same output.
 - **Spanning deletions in allele order.** GATK collects the events at a site
   haplotype by haplotype and turns an upstream deletion into `*` in the same
   pass, so `*` can come before other alt alleles.

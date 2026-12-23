@@ -1507,16 +1507,27 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
     let mut ret: Vec<AsmHap> = Vec::new();
     let mut seen: HashSet<Vec<u8>> = HashSet::new();
     let mut have_ref = false;
+    let mut calc = gsw::CigarCalculator::new(refh, gsw::HAP_TO_REF, Overhang::SoftClip);
     for g in &graphs {
         let (Some(src), Some(snk)) = (g.ref_source(), g.ref_sink()) else {
             continue;
         };
-        for bases in k_best_paths(g, src, snk, NUM_PATHS_PER_GRAPH) {
+        let paths = k_best_paths(g, src, snk, NUM_PATHS_PER_GRAPH);
+        // Each CIGAR depends only on its path, so they are computed in sorted
+        // order, where neighbours share long prefixes, and used in path order.
+        let mut order: Vec<usize> = (0..paths.len())
+            .filter(|&i| !seen.contains(&paths[i]))
+            .collect();
+        order.sort_by(|&a, &b| paths[a].cmp(&paths[b]));
+        let mut cigars: Vec<Option<Cigar>> = vec![None; paths.len()];
+        for &i in &order {
+            cigars[i] = calc.cigar(&paths[i]);
+        }
+        for (bases, c) in paths.into_iter().zip(cigars) {
             if seen.contains(&bases) {
                 continue;
             }
-            let Some(c) = gsw::calculate_cigar(refh, &bases, gsw::HAP_TO_REF, Overhang::SoftClip)
-            else {
+            let Some(c) = c else {
                 continue;
             };
             let rl: usize = c

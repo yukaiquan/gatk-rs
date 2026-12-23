@@ -57,167 +57,264 @@ fn last_index_of(reference: &[u8], query: &[u8]) -> Option<usize> {
 /// GATK `SmithWatermanJavaAligner.align`: returns the CIGAR of `alternate`
 /// against `reference` and the alignment offset on the reference.
 pub fn sw_align(reference: &[u8], alternate: &[u8], p: SwParams, ovh: Overhang) -> (Cigar, usize) {
-    assert!(!reference.is_empty() && !alternate.is_empty());
-    if matches!(ovh, Overhang::SoftClip | Overhang::Ignore)
-        && let Some(i) = last_index_of(reference, alternate)
-    {
-        return (vec![(Op::M, alternate.len() as u32)], i);
-    }
-    let nrow = reference.len() + 1;
-    let ncol = alternate.len() + 1;
-    let mut sw = vec![0i32; nrow * ncol];
-    let mut bt = vec![0i32; nrow * ncol];
-    const MATRIX_MIN_CUTOFF: i32 = -100_000_000;
-    let low = i32::MIN / 2;
-    let mut best_gap_v = vec![low; ncol + 1];
-    let mut gap_size_v = vec![0i32; ncol + 1];
-    let mut best_gap_h = vec![low; nrow + 1];
-    let mut gap_size_h = vec![0i32; nrow + 1];
-    if matches!(ovh, Overhang::Indel | Overhang::LeadingIndel) {
-        sw[1] = p.open;
-        let mut cur = p.open;
-        for i in 2..ncol {
-            cur += p.extend;
-            sw[i] = cur;
+    SwAligner::new(reference, p, ovh).align(alternate)
+}
+
+const MATRIX_MIN_CUTOFF: i32 = -100_000_000;
+const LOW: i32 = i32::MIN / 2;
+
+/// `SmithWatermanJavaAligner` against one fixed reference, for many
+/// alternates. The matrices are filled one alternate column at a time
+/// (GATK fills them reference row by row; every cell gets the same operands
+/// either way) and kept, so an alternate that shares a prefix with the
+/// previous one reuses those columns. Sorting the alternates makes the
+/// shared prefixes long.
+pub struct SwAligner {
+    reference: Vec<u8>,
+    p: SwParams,
+    ovh: Overhang,
+    /// Alternate whose first `valid` columns (after column 0) are filled.
+    alt: Vec<u8>,
+    valid: usize,
+    /// Column-major, `nrow` cells per column: score, traceback, and the
+    /// horizontal gap state after each column.
+    sw: Vec<i32>,
+    bt: Vec<i32>,
+    gap_h: Vec<i32>,
+    gap_size_h: Vec<i32>,
+}
+
+impl SwAligner {
+    pub fn new(reference: &[u8], p: SwParams, ovh: Overhang) -> Self {
+        assert!(!reference.is_empty());
+        let nrow = reference.len() + 1;
+        let mut a = Self {
+            reference: reference.to_vec(),
+            p,
+            ovh,
+            alt: Vec::new(),
+            valid: 0,
+            sw: vec![0; nrow],
+            bt: vec![0; nrow],
+            gap_h: vec![LOW; nrow],
+            gap_size_h: vec![0; nrow],
+        };
+        if matches!(ovh, Overhang::Indel | Overhang::LeadingIndel) && nrow > 1 {
+            // Column 0 below row 0: open, open + extend, ...
+            let mut cur = p.open;
+            a.sw[1] = cur;
+            for i in 2..nrow {
+                cur += p.extend;
+                a.sw[i] = cur;
+            }
         }
-        sw[ncol] = p.open;
-        cur = p.open;
-        for i in 2..nrow {
-            cur += p.extend;
-            sw[i * ncol] = cur;
+        a
+    }
+
+    /// Row-0 score of column `j` (j >= 1).
+    fn top(&self, j: usize) -> i32 {
+        if matches!(self.ovh, Overhang::Indel | Overhang::LeadingIndel) {
+            self.p.open + (j as i32 - 1) * self.p.extend
+        } else {
+            0
         }
     }
-    for i in 1..nrow {
-        let a = reference[i - 1];
-        for j in 1..ncol {
+
+    fn fill(&mut self, alternate: &[u8]) {
+        let nrow = self.reference.len() + 1;
+        let ncol = alternate.len() + 1;
+        let shared = self
+            .alt
+            .iter()
+            .zip(alternate)
+            .take(self.valid)
+            .take_while(|(a, b)| a == b)
+            .count();
+        let need = ncol * nrow;
+        if self.sw.len() < need {
+            self.sw.resize(need, 0);
+            self.bt.resize(need, 0);
+            self.gap_h.resize(need, 0);
+            self.gap_size_h.resize(need, 0);
+        }
+        let p = self.p;
+        for j in shared + 1..ncol {
             let b = alternate[j - 1];
-            let diag = sw[(i - 1) * ncol + j - 1] + if a == b { p.m } else { p.x };
-            let mut prev_gap = sw[(i - 1) * ncol + j] + p.open;
-            best_gap_v[j] += p.extend;
-            if prev_gap > best_gap_v[j] {
-                best_gap_v[j] = prev_gap;
-                gap_size_v[j] = 1;
+            let (before, cur) = self.sw.split_at_mut(j * nrow);
+            let prev = &before[(j - 1) * nrow..];
+            let cur = &mut cur[..nrow];
+            let (hb, hc) = self.gap_h.split_at_mut(j * nrow);
+            let gap_h = &mut hc[..nrow];
+            gap_h.copy_from_slice(&hb[(j - 1) * nrow..]);
+            let (sb, sc) = self.gap_size_h.split_at_mut(j * nrow);
+            let size_h = &mut sc[..nrow];
+            size_h.copy_from_slice(&sb[(j - 1) * nrow..]);
+            let bt = &mut self.bt[j * nrow..(j + 1) * nrow];
+            cur[0] = if matches!(self.ovh, Overhang::Indel | Overhang::LeadingIndel) {
+                p.open + (j as i32 - 1) * p.extend
             } else {
-                gap_size_v[j] += 1;
-            }
-            let down = best_gap_v[j];
-            let kd = gap_size_v[j];
-            prev_gap = sw[i * ncol + j - 1] + p.open;
-            best_gap_h[i] += p.extend;
-            if prev_gap > best_gap_h[i] {
-                best_gap_h[i] = prev_gap;
-                gap_size_h[i] = 1;
-            } else {
-                gap_size_h[i] += 1;
-            }
-            let right = best_gap_h[i];
-            let ki = gap_size_h[i];
-            let k = i * ncol + j;
-            if diag >= down && diag >= right {
-                sw[k] = MATRIX_MIN_CUTOFF.max(diag);
-                bt[k] = 0;
-            } else if right >= down {
-                sw[k] = MATRIX_MIN_CUTOFF.max(right);
-                bt[k] = -ki;
-            } else {
-                sw[k] = MATRIX_MIN_CUTOFF.max(down);
-                bt[k] = kd;
-            }
-        }
-    }
-    // Traceback.
-    let ref_len = nrow - 1;
-    let alt_len = ncol - 1;
-    let mut p1 = 0usize;
-    let p2_init = alt_len;
-    let mut p2 = p2_init;
-    let mut maxscore = i32::MIN;
-    let mut seg = 0usize;
-    if ovh == Overhang::Indel {
-        p1 = ref_len;
-        p2 = alt_len;
-    } else {
-        for i in 1..nrow {
-            let s = sw[i * ncol + alt_len];
-            if s >= maxscore {
-                p1 = i;
-                maxscore = s;
-            }
-        }
-        if ovh != Overhang::LeadingIndel {
-            for j in 1..ncol {
-                let s = sw[ref_len * ncol + j];
-                let closer = (ref_len as i64 - j as i64).abs() < (p1 as i64 - p2 as i64).abs();
-                if s > maxscore || (s == maxscore && closer) {
-                    p1 = ref_len;
-                    p2 = j;
-                    maxscore = s;
-                    seg = alt_len - j;
+                0
+            };
+            bt[0] = 0;
+            let mut gap_v = LOW;
+            let mut size_v = 0i32;
+            for i in 1..nrow {
+                let a = self.reference[i - 1];
+                let diag = prev[i - 1] + if a == b { p.m } else { p.x };
+                let mut prev_gap = cur[i - 1] + p.open;
+                gap_v += p.extend;
+                if prev_gap > gap_v {
+                    gap_v = prev_gap;
+                    size_v = 1;
+                } else {
+                    size_v += 1;
+                }
+                let down = gap_v;
+                let kd = size_v;
+                prev_gap = prev[i] + p.open;
+                gap_h[i] += p.extend;
+                if prev_gap > gap_h[i] {
+                    gap_h[i] = prev_gap;
+                    size_h[i] = 1;
+                } else {
+                    size_h[i] += 1;
+                }
+                let right = gap_h[i];
+                let ki = size_h[i];
+                if diag >= down && diag >= right {
+                    cur[i] = MATRIX_MIN_CUTOFF.max(diag);
+                    bt[i] = 0;
+                } else if right >= down {
+                    cur[i] = MATRIX_MIN_CUTOFF.max(right);
+                    bt[i] = -ki;
+                } else {
+                    cur[i] = MATRIX_MIN_CUTOFF.max(down);
+                    bt[i] = kd;
                 }
             }
         }
+        self.alt.clear();
+        self.alt.extend_from_slice(alternate);
+        self.valid = alternate.len();
     }
-    let mut lce: Vec<(Op, u32)> = Vec::new();
-    if seg > 0 && ovh == Overhang::SoftClip {
-        lce.push((Op::S, seg as u32));
-        seg = 0;
-    }
-    let mut state = Op::M;
-    loop {
-        let btr = bt[p1 * ncol + p2];
-        let (new_state, step) = if btr > 0 {
-            (Op::D, btr as usize)
-        } else if btr < 0 {
-            (Op::I, (-btr) as usize)
-        } else {
-            (Op::M, 1)
+
+    /// Align `alternate` to the reference: its CIGAR and the offset on the
+    /// reference, as `SmithWatermanJavaAligner.align` returns them.
+    pub fn align(&mut self, alternate: &[u8]) -> (Cigar, usize) {
+        assert!(!alternate.is_empty());
+        let reference = &self.reference;
+        let ovh = self.ovh;
+        if matches!(ovh, Overhang::SoftClip | Overhang::Ignore)
+            && let Some(i) = last_index_of(reference, alternate)
+        {
+            return (vec![(Op::M, alternate.len() as u32)], i);
+        }
+        self.fill(alternate);
+        let nrow = self.reference.len() + 1;
+        let ncol = alternate.len() + 1;
+        let sw = |i: usize, j: usize| -> i32 {
+            if j == 0 {
+                self.sw[i]
+            } else if i == 0 {
+                self.top(j)
+            } else {
+                self.sw[j * nrow + i]
+            }
         };
-        match new_state {
-            Op::M => {
-                p1 -= 1;
-                p2 -= 1;
-            }
-            Op::I => p2 -= step,
-            _ => p1 -= step,
-        }
-        if new_state == state {
-            seg += step;
+        // Traceback.
+        let ref_len = nrow - 1;
+        let alt_len = ncol - 1;
+        let mut p1 = 0usize;
+        let p2_init = alt_len;
+        let mut p2 = p2_init;
+        let mut maxscore = i32::MIN;
+        let mut seg = 0usize;
+        if ovh == Overhang::Indel {
+            p1 = ref_len;
+            p2 = alt_len;
         } else {
-            if seg > 0 {
+            for i in 1..nrow {
+                let s = sw(i, alt_len);
+                if s >= maxscore {
+                    p1 = i;
+                    maxscore = s;
+                }
+            }
+            if ovh != Overhang::LeadingIndel {
+                for j in 1..ncol {
+                    let s = sw(ref_len, j);
+                    let closer = (ref_len as i64 - j as i64).abs() < (p1 as i64 - p2 as i64).abs();
+                    if s > maxscore || (s == maxscore && closer) {
+                        p1 = ref_len;
+                        p2 = j;
+                        maxscore = s;
+                        seg = alt_len - j;
+                    }
+                }
+            }
+        }
+        let mut lce: Vec<(Op, u32)> = Vec::new();
+        if seg > 0 && ovh == Overhang::SoftClip {
+            lce.push((Op::S, seg as u32));
+            seg = 0;
+        }
+        let mut state = Op::M;
+        loop {
+            let btr = self.bt[p2 * nrow + p1];
+            let (new_state, step) = if btr > 0 {
+                (Op::D, btr as usize)
+            } else if btr < 0 {
+                (Op::I, (-btr) as usize)
+            } else {
+                (Op::M, 1)
+            };
+            match new_state {
+                Op::M => {
+                    p1 -= 1;
+                    p2 -= 1;
+                }
+                Op::I => p2 -= step,
+                _ => p1 -= step,
+            }
+            if new_state == state {
+                seg += step;
+            } else {
+                if seg > 0 {
+                    lce.push((state, seg as u32));
+                }
+                seg = step;
+                state = new_state;
+            }
+            if !(p1 > 0 && p2 > 0) {
+                break;
+            }
+        }
+        let offset;
+        match ovh {
+            Overhang::SoftClip => {
                 lce.push((state, seg as u32));
+                if p2 > 0 {
+                    lce.push((Op::S, p2 as u32));
+                }
+                offset = p1;
             }
-            seg = step;
-            state = new_state;
+            Overhang::Ignore => {
+                lce.push((state, (seg + p2) as u32));
+                offset = p1 - p2;
+            }
+            _ => {
+                lce.push((state, seg as u32));
+                if p1 > 0 {
+                    lce.push((Op::D, p1 as u32));
+                } else if p2 > 0 {
+                    lce.push((Op::I, p2 as u32));
+                }
+                offset = 0;
+            }
         }
-        if !(p1 > 0 && p2 > 0) {
-            break;
-        }
+        lce.reverse();
+        (lce, offset)
     }
-    let offset;
-    match ovh {
-        Overhang::SoftClip => {
-            lce.push((state, seg as u32));
-            if p2 > 0 {
-                lce.push((Op::S, p2 as u32));
-            }
-            offset = p1;
-        }
-        Overhang::Ignore => {
-            lce.push((state, (seg + p2) as u32));
-            offset = p1 - p2;
-        }
-        _ => {
-            lce.push((state, seg as u32));
-            if p1 > 0 {
-                lce.push((Op::D, p1 as u32));
-            } else if p2 > 0 {
-                lce.push((Op::I, p2 as u32));
-            }
-            offset = 0;
-        }
-    }
-    lce.reverse();
-    (lce, offset)
 }
 
 fn is_clipping(op: Op) -> bool {
@@ -497,22 +594,49 @@ pub fn left_align_indels(
     b.make()
 }
 
+const PAD: usize = 10;
+
+/// `CigarUtils.calculateCigar` against one reference for many haplotypes,
+/// reusing the Smith-Waterman columns of a shared prefix (see `SwAligner`).
+pub struct CigarCalculator {
+    refs: Vec<u8>,
+    aligner: SwAligner,
+}
+
+impl CigarCalculator {
+    pub fn new(refs: &[u8], p: SwParams, ovh: Overhang) -> Self {
+        let mut pref = vec![b'N'; PAD];
+        pref.extend_from_slice(refs);
+        pref.extend(std::iter::repeat_n(b'N', PAD));
+        Self {
+            refs: refs.to_vec(),
+            aligner: SwAligner::new(&pref, p, ovh),
+        }
+    }
+
+    /// GATK `CigarUtils.calculateCigar`; `None` is an alignment failure.
+    pub fn cigar(&mut self, alt: &[u8]) -> Option<Cigar> {
+        let refs = &self.refs;
+        if alt.is_empty() {
+            return Some(vec![(Op::D, refs.len() as u32)]);
+        }
+        if refs.as_slice() == alt {
+            return Some(vec![(Op::M, refs.len() as u32)]);
+        }
+        let mut palt = vec![b'N'; PAD];
+        palt.extend_from_slice(alt);
+        palt.extend(std::iter::repeat_n(b'N', PAD));
+        let (c, offset) = self.aligner.align(&palt);
+        finish_cigar(refs, alt, &palt, c, offset)
+    }
+}
+
 /// GATK `CigarUtils.calculateCigar`; `None` is an alignment failure.
 pub fn calculate_cigar(refs: &[u8], alt: &[u8], p: SwParams, ovh: Overhang) -> Option<Cigar> {
-    if alt.is_empty() {
-        return Some(vec![(Op::D, refs.len() as u32)]);
-    }
-    if refs == alt {
-        return Some(vec![(Op::M, refs.len() as u32)]);
-    }
-    const PAD: usize = 10;
-    let mut pref = vec![b'N'; PAD];
-    pref.extend_from_slice(refs);
-    pref.extend(std::iter::repeat_n(b'N', PAD));
-    let mut palt = vec![b'N'; PAD];
-    palt.extend_from_slice(alt);
-    palt.extend(std::iter::repeat_n(b'N', PAD));
-    let (c, offset) = sw_align(&pref, &palt, p, ovh);
+    CigarCalculator::new(refs, p, ovh).cigar(alt)
+}
+
+fn finish_cigar(refs: &[u8], alt: &[u8], palt: &[u8], c: Cigar, offset: usize) -> Option<Cigar> {
     if offset > 0 || c.iter().any(|&(o, _)| o == Op::S) {
         return None;
     }
@@ -548,6 +672,225 @@ pub fn remove_trailing_deletions(c: &Cigar) -> Cigar {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The row-by-row aligner that `SwAligner` replaced, kept to check it.
+    fn sw_align_rowwise(
+        reference: &[u8],
+        alternate: &[u8],
+        p: SwParams,
+        ovh: Overhang,
+    ) -> (Cigar, usize) {
+        assert!(!reference.is_empty() && !alternate.is_empty());
+        if matches!(ovh, Overhang::SoftClip | Overhang::Ignore)
+            && let Some(i) = last_index_of(reference, alternate)
+        {
+            return (vec![(Op::M, alternate.len() as u32)], i);
+        }
+        let nrow = reference.len() + 1;
+        let ncol = alternate.len() + 1;
+        let mut sw = vec![0i32; nrow * ncol];
+        let mut bt = vec![0i32; nrow * ncol];
+        const MATRIX_MIN_CUTOFF: i32 = -100_000_000;
+        let low = i32::MIN / 2;
+        let mut best_gap_v = vec![low; ncol + 1];
+        let mut gap_size_v = vec![0i32; ncol + 1];
+        let mut best_gap_h = vec![low; nrow + 1];
+        let mut gap_size_h = vec![0i32; nrow + 1];
+        if matches!(ovh, Overhang::Indel | Overhang::LeadingIndel) {
+            sw[1] = p.open;
+            let mut cur = p.open;
+            for i in 2..ncol {
+                cur += p.extend;
+                sw[i] = cur;
+            }
+            sw[ncol] = p.open;
+            cur = p.open;
+            for i in 2..nrow {
+                cur += p.extend;
+                sw[i * ncol] = cur;
+            }
+        }
+        for i in 1..nrow {
+            let a = reference[i - 1];
+            for j in 1..ncol {
+                let b = alternate[j - 1];
+                let diag = sw[(i - 1) * ncol + j - 1] + if a == b { p.m } else { p.x };
+                let mut prev_gap = sw[(i - 1) * ncol + j] + p.open;
+                best_gap_v[j] += p.extend;
+                if prev_gap > best_gap_v[j] {
+                    best_gap_v[j] = prev_gap;
+                    gap_size_v[j] = 1;
+                } else {
+                    gap_size_v[j] += 1;
+                }
+                let down = best_gap_v[j];
+                let kd = gap_size_v[j];
+                prev_gap = sw[i * ncol + j - 1] + p.open;
+                best_gap_h[i] += p.extend;
+                if prev_gap > best_gap_h[i] {
+                    best_gap_h[i] = prev_gap;
+                    gap_size_h[i] = 1;
+                } else {
+                    gap_size_h[i] += 1;
+                }
+                let right = best_gap_h[i];
+                let ki = gap_size_h[i];
+                let k = i * ncol + j;
+                if diag >= down && diag >= right {
+                    sw[k] = MATRIX_MIN_CUTOFF.max(diag);
+                    bt[k] = 0;
+                } else if right >= down {
+                    sw[k] = MATRIX_MIN_CUTOFF.max(right);
+                    bt[k] = -ki;
+                } else {
+                    sw[k] = MATRIX_MIN_CUTOFF.max(down);
+                    bt[k] = kd;
+                }
+            }
+        }
+        // Traceback.
+        let ref_len = nrow - 1;
+        let alt_len = ncol - 1;
+        let mut p1 = 0usize;
+        let p2_init = alt_len;
+        let mut p2 = p2_init;
+        let mut maxscore = i32::MIN;
+        let mut seg = 0usize;
+        if ovh == Overhang::Indel {
+            p1 = ref_len;
+            p2 = alt_len;
+        } else {
+            for i in 1..nrow {
+                let s = sw[i * ncol + alt_len];
+                if s >= maxscore {
+                    p1 = i;
+                    maxscore = s;
+                }
+            }
+            if ovh != Overhang::LeadingIndel {
+                for j in 1..ncol {
+                    let s = sw[ref_len * ncol + j];
+                    let closer = (ref_len as i64 - j as i64).abs() < (p1 as i64 - p2 as i64).abs();
+                    if s > maxscore || (s == maxscore && closer) {
+                        p1 = ref_len;
+                        p2 = j;
+                        maxscore = s;
+                        seg = alt_len - j;
+                    }
+                }
+            }
+        }
+        let mut lce: Vec<(Op, u32)> = Vec::new();
+        if seg > 0 && ovh == Overhang::SoftClip {
+            lce.push((Op::S, seg as u32));
+            seg = 0;
+        }
+        let mut state = Op::M;
+        loop {
+            let btr = bt[p1 * ncol + p2];
+            let (new_state, step) = if btr > 0 {
+                (Op::D, btr as usize)
+            } else if btr < 0 {
+                (Op::I, (-btr) as usize)
+            } else {
+                (Op::M, 1)
+            };
+            match new_state {
+                Op::M => {
+                    p1 -= 1;
+                    p2 -= 1;
+                }
+                Op::I => p2 -= step,
+                _ => p1 -= step,
+            }
+            if new_state == state {
+                seg += step;
+            } else {
+                if seg > 0 {
+                    lce.push((state, seg as u32));
+                }
+                seg = step;
+                state = new_state;
+            }
+            if !(p1 > 0 && p2 > 0) {
+                break;
+            }
+        }
+        let offset;
+        match ovh {
+            Overhang::SoftClip => {
+                lce.push((state, seg as u32));
+                if p2 > 0 {
+                    lce.push((Op::S, p2 as u32));
+                }
+                offset = p1;
+            }
+            Overhang::Ignore => {
+                lce.push((state, (seg + p2) as u32));
+                offset = p1 - p2;
+            }
+            _ => {
+                lce.push((state, seg as u32));
+                if p1 > 0 {
+                    lce.push((Op::D, p1 as u32));
+                } else if p2 > 0 {
+                    lce.push((Op::I, p2 as u32));
+                }
+                offset = 0;
+            }
+        }
+        lce.reverse();
+        (lce, offset)
+    }
+
+    /// The column-by-column aligner, reused across sorted alternates with
+    /// shared prefixes, gives the same alignments as the row-by-row one.
+    #[test]
+    fn sw_aligner_matches_rowwise() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rnd = |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        let params = [HAP_TO_REF, STANDARD_NGS, READ_TO_HAP];
+        let ovhs = [
+            Overhang::SoftClip,
+            Overhang::Indel,
+            Overhang::LeadingIndel,
+            Overhang::Ignore,
+        ];
+        for round in 0..300 {
+            let n = 20 + rnd(80) as usize;
+            let reference: Vec<u8> = (0..n).map(|_| b"ACGT"[rnd(4) as usize]).collect();
+            let p = params[round % 3];
+            let ovh = ovhs[(round / 3) % 4];
+            let mut alts: Vec<Vec<u8>> = Vec::new();
+            for _ in 0..12 {
+                let mut a = reference.clone();
+                for _ in 0..1 + rnd(4) {
+                    let k = rnd(a.len() as u64) as usize;
+                    match rnd(3) {
+                        0 => a[k] = b"ACGT"[rnd(4) as usize],
+                        1 => {
+                            a.insert(k, b"ACGT"[rnd(4) as usize]);
+                        }
+                        _ if a.len() > 5 => {
+                            a.remove(k);
+                        }
+                        _ => {}
+                    }
+                }
+                alts.push(a);
+            }
+            alts.sort();
+            let mut al = SwAligner::new(&reference, p, ovh);
+            for a in &alts {
+                assert_eq!(al.align(a), sw_align_rowwise(&reference, a, p, ovh));
+            }
+        }
+    }
 
     fn s(c: &Cigar) -> String {
         c.iter().map(|(o, n)| format!("{n}{}", o.char())).collect()
