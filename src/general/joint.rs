@@ -350,7 +350,8 @@ fn genotype_record(
         if qd > MAX_QD {
             qd = rng.next_gaussian() * QD_JITTER_SD + QD_JITTER_MEAN;
         }
-        push("QD", format_vcf_double(qd));
+        // GATK QualByDepth writes String.format("%.2f", QD), not a VCF double.
+        push("QD", java_fixed(qd, 2));
     }
     if n_diploid > 0 {
         let eh = excess_het(rounded[1], rounded[0], rounded[2]);

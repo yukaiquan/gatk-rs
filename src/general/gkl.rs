@@ -180,6 +180,51 @@ impl Num for f64 {
     }
 }
 
+/// Flush-to-zero for the lifetime of the guard. GATK runs the GKL PairHMM
+/// with FTZ on (`IntelPairHmm`: "Flush-to-zero (FTZ) is enabled"), so
+/// results that would be subnormal become zero, as in GKL. It also keeps
+/// the scalar kernel off the slow subnormal path, where it spent most of
+/// its time.
+struct FlushToZero {
+    #[cfg(target_arch = "x86_64")]
+    saved: u32,
+}
+
+impl FlushToZero {
+    const FTZ: u32 = 1 << 15;
+
+    #[inline(always)]
+    fn on() -> Self {
+        #[cfg(target_arch = "x86_64")]
+        {
+            let mut saved: u32 = 0;
+            // SAFETY: stmxcsr/ldmxcsr only read and write the SSE control
+            // register of this thread; the guard restores it on drop.
+            unsafe {
+                std::arch::asm!("stmxcsr [{}]", in(reg) &mut saved, options(nostack, preserves_flags));
+                let v = saved | Self::FTZ;
+                std::arch::asm!("ldmxcsr [{}]", in(reg) &v, options(nostack, preserves_flags));
+            }
+            Self { saved }
+        }
+        #[cfg(not(target_arch = "x86_64"))]
+        {
+            Self {}
+        }
+    }
+}
+
+impl Drop for FlushToZero {
+    #[inline(always)]
+    fn drop(&mut self) {
+        #[cfg(target_arch = "x86_64")]
+        // SAFETY: restores the value saved in `on`.
+        unsafe {
+            std::arch::asm!("ldmxcsr [{}]", in(reg) &self.saved, options(nostack, preserves_flags));
+        }
+    }
+}
+
 /// Per-read probabilities for one precision.
 #[derive(Default)]
 struct ReadProbs<T> {
@@ -207,7 +252,7 @@ struct Matrices<T> {
 
 impl<T: Num> Matrices<T> {
     /// `fill` with hardware FMA where the CPU has it (same results; the
-    /// software `fma` is only slower).
+    /// software `fma` is only slower), with flush-to-zero on as GKL runs it.
     fn run(&mut self, p: &ReadProbs<T>, codes: &[u8], hap: &[u8], init_y: T) -> T {
         #[cfg(target_arch = "x86_64")]
         {
@@ -216,12 +261,14 @@ impl<T: Num> Matrices<T> {
                 return unsafe { self.fill_fma(p, codes, hap, init_y) };
             }
         }
+        let _ftz = FlushToZero::on();
         self.fill(p, codes, hap, init_y)
     }
 
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "fma")]
     unsafe fn fill_fma(&mut self, p: &ReadProbs<T>, codes: &[u8], hap: &[u8], init_y: T) -> T {
+        let _ftz = FlushToZero::on();
         self.fill(p, codes, hap, init_y)
     }
 

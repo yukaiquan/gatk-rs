@@ -221,6 +221,12 @@ impl State {
             }
             let (i, x) = self.queue.pop(&mut self.readers)?.unwrap();
             if x.tid == tid && x.end >= p {
+                // GATK endPreviousStates: once a record of the same sample
+                // starts, the sample's earlier records leave the merge, even
+                // if they extend past this position.
+                if x.pos == p {
+                    self.active[i].retain(|r| r.pos == p);
+                }
                 self.active[i].push(x);
             }
         }
@@ -530,10 +536,6 @@ impl State {
             };
             let rem = remapped[c.input].as_ref().unwrap();
             let nr = r.non_ref_index().unwrap_or(0);
-            let map: Vec<usize> = merged
-                .iter()
-                .map(|a| rem.iter().position(|x| x == a).unwrap_or(nr))
-                .collect();
             let pl_old: Option<Vec<i64>> = r
                 .fmt(c.col, "PL")
                 .map(|v| v.split(',').filter_map(|x| x.parse().ok()).collect());
@@ -546,6 +548,7 @@ impl State {
                         .and_then(|pl| ploidy_from_pl(pl.len(), rem.len()))
                 })
                 .unwrap_or(2);
+            let map = relevant_alleles(&merged, rem, nr, pl_old.as_deref(), ploidy);
             let mut vals = vec![no_call(ploidy, is_phased(r.fmt(c.col, "GT")))];
             for k in &keys {
                 let v = match k.as_str() {
@@ -574,6 +577,48 @@ enum Kind {
     Start,
     Span,
     Block,
+}
+
+/// GATK `AlleleSubsettingUtils.getIndexesOfRelevantAllelesForGVCF`: the
+/// source allele behind each merged allele, `<NON_REF>` when there is none.
+/// When the sample's remapped alleles hold more than one `*` (a deletion
+/// turned into `*` beside an existing `*`), the merged `*` takes the one
+/// whose hom-alt PL is lowest (`indexOfBestDel`, first on ties).
+fn relevant_alleles(
+    merged: &[Vec<u8>],
+    rem: &[Vec<u8>],
+    nr: usize,
+    pl: Option<&[i64]>,
+    ploidy: usize,
+) -> Vec<usize> {
+    let spans = rem.iter().filter(|x| x.as_slice() == b"*").count();
+    merged
+        .iter()
+        .enumerate()
+        .map(|(i, a)| {
+            if i == 0 {
+                return 0;
+            }
+            if a.as_slice() == b"*"
+                && spans > 1
+                && let Some(pl) = pl
+            {
+                let mut best: Option<(usize, i64)> = None;
+                for (j, x) in rem.iter().enumerate() {
+                    if x.as_slice() != b"*" {
+                        continue;
+                    }
+                    let hom = super::genotype::genotype_count(ploidy, j + 1) - 1;
+                    let v = pl.get(hom).copied().unwrap_or(i64::MAX);
+                    if best.is_none_or(|(_, b)| v < b) {
+                        best = Some((j, v));
+                    }
+                }
+                return best.map_or(nr, |(j, _)| j);
+            }
+            rem.iter().position(|x| x == a).unwrap_or(nr)
+        })
+        .collect()
 }
 
 /// No-call genotype; phased (`.|.`) when the input genotype was phased.
@@ -749,6 +794,21 @@ pub fn input_list(path: &Path) -> Result<Vec<PathBuf>, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn merged_span_del_takes_the_best_of_two() {
+        // A deletion remapped to "*" beside an existing "*": GATK takes the
+        // one with the lower hom-alt PL (here the second, 461 < 470).
+        let v = |x: &str| x.as_bytes().to_vec();
+        let merged = vec![v("G"), v("*"), v("<NON_REF>")];
+        let rem = vec![v("G"), v("*"), v("*"), v("<NON_REF>")];
+        let pl = [1389, 547, 470, 553, 0, 461, 1280, 540, 543, 1231];
+        assert_eq!(
+            relevant_alleles(&merged, &rem, 3, Some(&pl), 2),
+            vec![0, 2, 3]
+        );
+        assert_eq!(relevant_alleles(&merged, &rem, 3, None, 2), vec![0, 1, 3]);
+    }
 
     #[test]
     fn remap_pl_moves_missing_alleles_to_non_ref() {
