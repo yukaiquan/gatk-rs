@@ -29,7 +29,24 @@ impl Pileup {
     /// Columns for reference positions [lo, hi).
     pub fn build(reads: &[Read], lo: i64, hi: i64) -> Self {
         let n = (hi - lo).max(0) as usize;
-        let mut cols: Vec<Vec<Elem>> = vec![Vec::new(); n];
+        // Size each column once: the reads whose span covers it bound its
+        // elements.
+        let mut depth = vec![0i32; n + 1];
+        for r in reads {
+            let (a, b) = (r.start.max(lo), r.end().min(hi));
+            if a < b {
+                depth[(a - lo) as usize] += 1;
+                depth[(b - lo) as usize] -= 1;
+            }
+        }
+        let mut d = 0i32;
+        let mut cols: Vec<Vec<Elem>> = depth[..n]
+            .iter()
+            .map(|&x| {
+                d += x;
+                Vec::with_capacity(d.max(0) as usize)
+            })
+            .collect();
         for (ri, r) in reads.iter().enumerate() {
             if r.end() <= lo || r.start >= hi {
                 continue;
@@ -133,37 +150,65 @@ pub fn approx_sum(a: f64, b: f64) -> f64 {
 /// Reference-vs-any genotype likelihoods (alt copy count 0..=ploidy).
 /// Returns (log10 GLs, counted depth).
 pub fn ref_vs_any(obs: &[(bool, u8, bool)], ploidy: usize, min_q: u8) -> (Vec<f64>, usize) {
-    let lp = jmath::log10(ploidy as f64);
-    let mut gl = vec![0.0; ploidy + 1];
-    let mut n = 0usize;
-    for &(is_alt, q, del) in obs {
-        if !del && q <= min_q {
-            continue;
+    thread_local! {
+        static TERMS: std::cell::RefCell<(usize, Vec<f64>)> =
+            const { std::cell::RefCell::new((0, Vec::new())) };
+    }
+    TERMS.with(|t| {
+        let mut t = t.borrow_mut();
+        if t.0 != ploidy || t.1.is_empty() {
+            *t = (ploidy, ref_vs_any_terms(ploidy));
         }
-        n += 1;
-        let qf = f64::from(q);
+        let terms = &t.1;
+        let lp = jmath::log10(ploidy as f64);
+        let mut gl = vec![0.0; ploidy + 1];
+        let mut n = 0usize;
+        for &(is_alt, q, del) in obs {
+            if !del && q <= min_q {
+                continue;
+            }
+            n += 1;
+            let row = (usize::from(q) * 2 + usize::from(is_alt)) * (ploidy + 1);
+            for (v, x) in gl.iter_mut().zip(&terms[row..row + ploidy + 1]) {
+                *v += x;
+            }
+        }
+        let den = n as f64 * lp;
+        for x in &mut gl {
+            *x -= den;
+        }
+        (gl, n)
+    })
+}
+
+/// What one observation adds to each likelihood of `ref_vs_any`, for every
+/// base quality and both kinds of observation (the same expressions, so the
+/// same bits as computing them per observation).
+fn ref_vs_any_terms(ploidy: usize) -> Vec<f64> {
+    let lp = jmath::log10(ploidy as f64);
+    let log_n: Vec<f64> = (0..=ploidy)
+        .map(|i| if i == 0 { 0.0 } else { jmath::log10(i as f64) })
+        .collect();
+    let mut out = Vec::with_capacity(512 * (ploidy + 1));
+    for q in 0..=255u8 {
         // QualityUtils.qualToProbLog10 and qualToErrorProbLog10 + LOG10_ONE_THIRD.
+        let qf = f64::from(q);
         let correct = jmath::log10(1.0 - jmath::pow(10.0, qf / -10.0));
         let wrong = qf * -0.1 + -jmath::log10(3.0);
-        let (r, a) = if is_alt {
-            (wrong, correct)
-        } else {
-            (correct, wrong)
-        };
-        gl[0] += r + lp;
-        gl[ploidy] += a + lp;
-        for (i, v) in gl.iter_mut().enumerate().take(ploidy).skip(1) {
-            *v += approx_sum(
-                r + jmath::log10((ploidy - i) as f64),
-                a + jmath::log10(i as f64),
-            );
+        for is_alt in [false, true] {
+            let (r, a) = if is_alt {
+                (wrong, correct)
+            } else {
+                (correct, wrong)
+            };
+            out.push(r + lp);
+            for i in 1..ploidy {
+                out.push(approx_sum(r + log_n[ploidy - i], a + log_n[i]));
+            }
+            out.push(a + lp);
         }
     }
-    let den = n as f64 * lp;
-    for x in &mut gl {
-        *x -= den;
-    }
-    (gl, n)
+    out
 }
 
 const PRE_ASSEMBLY_ALT: u8 = DEL | BEFORE_DEL | AFTER_DEL | BEFORE_INS | AFTER_INS | NEXT_SOFT;

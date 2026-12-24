@@ -131,11 +131,11 @@ mode one thread per sample with 4 samples at a time, GATK one sample at a time
 with its default 4 PairHMM threads. Outputs are identical to GATK's at every
 step.
 
-| Cohort | Before the speed-up | Flush-to-zero | + shared-prefix Smith-Waterman | + vectorized PairHMM | + vectorized Smith-Waterman, LTO | + leaner vector loops, reused buffers | GATK 4.7 |
-|---|---|---|---|---|---|---|---|
-| 10 diploid, dense | 287 s | 105 s | 66 s | 18 s | 13.4 s | 10.6 s | 20 s |
-| 12 hexaploid | 19.9 s | 9.0 s | 7.1 s | 3.7 s | 3.1 s | 2.8 s | 8.2 s |
-| 12 diploid | 1.8 s | 1.4 s | 1.4 s | 1.1 s | 1.0 s | 1.0 s | 5.7 s |
+| Cohort | Before the speed-up | Flush-to-zero | + shared-prefix Smith-Waterman | + vectorized PairHMM | + vectorized Smith-Waterman, LTO | + leaner vector loops, reused buffers | + fewer shifts, cached tables | GATK 4.7 |
+|---|---|---|---|---|---|---|---|---|
+| 10 diploid, dense | 287 s | 105 s | 66 s | 18 s | 13.4 s | 10.6 s | 8.8 s | 20 s |
+| 12 hexaploid | 19.9 s | 9.0 s | 7.1 s | 3.7 s | 3.1 s | 2.8 s | 1.5 s | 8.2 s |
+| 12 diploid | 1.8 s | 1.4 s | 1.4 s | 1.1 s | 1.0 s | 1.0 s | 0.4 s | 5.7 s |
 
 The vector loops keep their array pointers in registers and skip lane
 masks once every lane is live. Smith-Waterman keeps only the scores and
@@ -144,6 +144,24 @@ column (all the next block reads), and an aligner reuses the buffers of the
 previous one on the same thread. Running two blocks of columns side by side, a
 step apart, gave identical output but was about 8% slower: the kernels are
 limited by instruction throughput, not by waiting on the previous step.
+
+Each PairHMM step reuses the shifted M and Y of the step before (two shifts
+instead of five) and tests a read base against a haplotype base with one
+instruction (one bit per base, all bits for N); Smith-Waterman likewise reuses
+its shifted score. Outside the two kernels, values that depend only on a base
+quality or a repeat count (the reference-confidence terms, the PCR indel
+caps) are computed once, and the assembly graph keys k-mers by packed
+integers. Now about 80% of a dense sample's time is in the two kernels, whose
+multiplies and adds are fixed by GATK's arithmetic.
+
+With `--threads N`, a genome or interval list too small to give every thread
+work is cut into windows of at least 10 kb. GATK carries the deletions it has
+emitted from one region to the next, so each chunk first calls the active
+regions just before it to rebuild them; the writer checks that state against
+the previous chunk's and calls the chunk again from the exact state when they
+differ. The output is the same for any thread count or window (checked on all
+38 test samples with 10 kb and 2 kb windows, and with the rebuild switched
+off). On the dense sample, 4 threads take 3.6 s against 10.3 s for one.
 
 ### Not yet supported in general mode
 

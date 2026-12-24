@@ -48,6 +48,13 @@ pub fn tandem(read: &[u8], offset: usize) -> Result<(Vec<u8>, usize), &'static s
     {
         return Err("require 1..4096 ACGTN bases and valid offset");
     }
+    let (best, count) = tandem_unchecked(read, offset);
+    Ok((best.to_vec(), count))
+}
+
+/// `tandem` on a read that is already checked: the repeat unit as a slice
+/// of `read`, and its count capped at 20.
+fn tandem_unchecked(read: &[u8], offset: usize) -> (&[u8], usize) {
     let mut bw = 0;
     let mut back = &read[offset..offset + 1];
     for size in 1..=8.min(offset + 1) {
@@ -78,7 +85,7 @@ pub fn tandem(read: &[u8], offset: usize) -> Result<(Vec<u8>, usize), &'static s
             fw + repetitions(front, &read[..offset + 1], false)
         };
     }
-    Ok((best.to_vec(), count.min(20)))
+    (best, count.min(20))
 }
 /// Work on a copy; both opening-quality arrays are capped at offsets 0..len-2.
 /// The last base, substitution qualities and gap continuation are not modified.
@@ -101,15 +108,25 @@ pub fn adjust(
     let mut i = ins.to_vec();
     let mut d = del.to_vec();
     if model != Model::None {
-        let cache: Vec<u8> = (0..=20)
-            .map(|n| {
-                (41.0 - (n as f64 / (model.factor() * std::f64::consts::PI)).exp())
+        // The capped quality for each repeat count, computed once per model.
+        static CACHES: [std::sync::OnceLock<[u8; 21]>; 3] =
+            [const { std::sync::OnceLock::new() }; 3];
+        let slot = match model {
+            Model::Hostile => 0,
+            Model::Aggressive => 1,
+            _ => 2,
+        };
+        let cache = CACHES[slot].get_or_init(|| {
+            let mut c = [0u8; 21];
+            for (n, v) in c.iter_mut().enumerate() {
+                *v = (41.0 - (n as f64 / (model.factor() * std::f64::consts::PI)).exp())
                     .round()
-                    .max(10.) as u8
-            })
-            .collect();
+                    .max(10.) as u8;
+            }
+            c
+        });
         for pos in 0..read.len() - 1 {
-            let (_, count) = tandem(read, pos)?;
+            let (_, count) = tandem_unchecked(read, pos);
             i[pos] = i[pos].min(cache[count]);
             d[pos] = d[pos].min(cache[count]);
         }
