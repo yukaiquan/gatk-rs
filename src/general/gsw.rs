@@ -382,12 +382,44 @@ struct SwAvx512 {
     /// Column 0 (scores; its gap state is LOW/0).
     col0: Vec<i32>,
     c: usize,
+    /// Column 0 of this reference is in `sw` (the buffers may come from an
+    /// earlier aligner on this thread).
+    col0_ready: bool,
     alt: Vec<u8>,
     valid: usize,
+    /// Scores and traceback, cell (j, r) at `(j + r) * c + j`.
     sw: Vec<i32>,
     bt: Vec<i32>,
+    /// Horizontal gap state of the block edges, `nrow` cells each: edge 0 is
+    /// column 0, edge b + 1 the last column of block b.
     gap_h: Vec<i32>,
     gap_size_h: Vec<i32>,
+}
+
+/// Buffers of the last `SwAvx512` dropped on this thread, so the next
+/// aligner (one per assembly region) neither allocates nor clears them.
+/// Stale cells are never read: every cell is written before it is used.
+#[cfg(target_arch = "x86_64")]
+type SwBuffers = (usize, Vec<i32>, Vec<i32>, Vec<i32>, Vec<i32>);
+
+#[cfg(target_arch = "x86_64")]
+thread_local! {
+    static SW_BUFFERS: std::cell::RefCell<Option<SwBuffers>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(target_arch = "x86_64")]
+impl Drop for SwAvx512 {
+    fn drop(&mut self) {
+        let bufs = (
+            self.c,
+            std::mem::take(&mut self.sw),
+            std::mem::take(&mut self.bt),
+            std::mem::take(&mut self.gap_h),
+            std::mem::take(&mut self.gap_size_h),
+        );
+        SW_BUFFERS.with(|b| *b.borrow_mut() = Some(bufs));
+    }
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -401,16 +433,20 @@ impl SwAvx512 {
         for r in 1..nrow {
             refrev[nrow - 1 - r + w] = i32::from(reference[r - 1]);
         }
+        let (c, sw, bt, gap_h, gap_size_h) = SW_BUFFERS
+            .with(|b| b.borrow_mut().take())
+            .unwrap_or_default();
         Self {
             refrev,
             col0: col0.to_vec(),
-            c: 0,
+            c,
+            col0_ready: false,
             alt: Vec::new(),
             valid: 0,
-            sw: Vec::new(),
-            bt: Vec::new(),
-            gap_h: Vec::new(),
-            gap_size_h: Vec::new(),
+            sw,
+            bt,
+            gap_h,
+            gap_size_h,
         }
     }
 
@@ -427,32 +463,42 @@ impl SwAvx512 {
         const W: usize = SwAvx512::W;
         let nrow = reference.len() + 1;
         let ncol = alternate.len() + 1;
-        let mut shared = self
+        let shared = self
             .alt
             .iter()
             .zip(alternate)
             .take(self.valid)
             .take_while(|(a, b)| a == b)
             .count();
+        // Blocks start at columns 1, W + 1, 2W + 1, ...; reuse whole blocks.
+        let mut b_start = shared / W;
         if self.c < ncol + W {
             // A wider layout: start over (column 0 included).
             self.c = (ncol + W).max(self.c * 5 / 4);
-            let need = (nrow + self.c + 1) * self.c;
-            for v in [
-                &mut self.sw,
-                &mut self.bt,
-                &mut self.gap_h,
-                &mut self.gap_size_h,
-            ] {
-                v.clear();
-                v.resize(need, 0);
-            }
+            self.col0_ready = false;
+        }
+        let need = (nrow + self.c + 1) * self.c;
+        if self.sw.len() < need {
+            self.sw.resize(need, 0);
+            self.bt.resize(need, 0);
+        }
+        if !self.col0_ready {
             for r in 0..nrow {
                 let a = self.at(0, r);
                 self.sw[a] = self.col0[r];
-                self.gap_h[a] = LOW;
             }
-            shared = 0;
+            self.col0_ready = true;
+            b_start = 0;
+        }
+        let nb = (ncol - 1).div_ceil(W);
+        if self.gap_h.len() < (nb + 1) * nrow {
+            self.gap_h.resize((nb + 1) * nrow, 0);
+            self.gap_size_h.resize((nb + 1) * nrow, 0);
+        }
+        if b_start == 0 {
+            // Edge 0 is column 0: no horizontal gap yet.
+            self.gap_h[..nrow].fill(LOW);
+            self.gap_size_h[..nrow].fill(0);
         }
         let indel = matches!(ovh, Overhang::Indel | Overhang::LeadingIndel);
         let top = |j: usize| -> i32 {
@@ -474,8 +520,10 @@ impl SwAvx512 {
         let one = _mm512_set1_epi32(1);
         let cutoff = _mm512_set1_epi32(MATRIX_MIN_CUTOFF);
         let zero = _mm512_setzero_si512();
-        let mut j0 = shared + 1;
-        while j0 < ncol {
+        let c = self.c;
+        let at = |j: usize, r: usize| (j + r) * c + j;
+        for b in b_start..nb {
+            let j0 = b * W + 1;
             let w = W.min(ncol - j0);
             let mut alt = [-2i32; W];
             let mut tops = [0i32; W];
@@ -483,10 +531,16 @@ impl SwAvx512 {
                 let j = j0 + l;
                 alt[l] = i32::from(alternate[j - 1]);
                 tops[l] = top(j);
-                let a = self.at(j, 0);
+                let a = at(j, 0);
                 self.sw[a] = tops[l];
                 self.bt[a] = 0;
             }
+            // Raw pointers, so the loop keeps them in registers.
+            let (psw, pbt) = (self.sw.as_mut_ptr(), self.bt.as_mut_ptr());
+            let (pgh, pgs) = (self.gap_h.as_mut_ptr(), self.gap_size_h.as_mut_ptr());
+            let prefrev = self.refrev.as_ptr();
+            let ein = b * nrow;
+            let eout = (b + 1) * nrow;
             // SAFETY: both arrays hold W i32 values.
             let (av, tv) = unsafe {
                 (
@@ -500,16 +554,29 @@ impl SwAvx512 {
             let mut h1 = _mm512_set1_epi32(LOW);
             let mut hs1 = zero;
             for t in 1..nrow - 1 + w {
-                let b = nrow - 1 - t + W;
-                // SAFETY: `b + W <= nrow + 2W`, the padded length.
-                let rv = unsafe { _mm512_loadu_si512(self.refrev.as_ptr().add(b).cast()) };
+                let bb = nrow - 1 - t + W;
+                // SAFETY: `bb + W <= nrow + 2W`, the padded length; column
+                // j0 - 1 rows t - 1 and t lie inside the layout, and its gap
+                // state is edge b (read only while row t is a real row).
+                let (rv, s2, s1, g1, gs1) = unsafe {
+                    let (g1, gs1) = if t < nrow {
+                        (*pgh.add(ein + t), *pgs.add(ein + t))
+                    } else {
+                        (LOW, 0)
+                    };
+                    (
+                        _mm512_loadu_si512(prefrev.add(bb).cast()),
+                        *psw.add(at(j0 - 1, t - 1)),
+                        *psw.add(at(j0 - 1, t)),
+                        g1,
+                        gs1,
+                    )
+                };
                 // Column j0 - 1 feeds lane 0: rows t - 1 and t.
-                let a1 = self.at(j0 - 1, t);
-                let a2 = self.at(j0 - 1, t - 1);
-                let diag_in = shift(c2, self.sw[a2]);
-                let left = shift(c1, self.sw[a1]);
-                let gh_in = shift(h1, self.gap_h[a1]);
-                let gs_in = shift(hs1, self.gap_size_h[a1]);
+                let diag_in = shift(c2, s2);
+                let left = shift(c1, s1);
+                let gh_in = shift(h1, g1);
+                let gs_in = shift(hs1, gs1);
                 let eq = _mm512_cmpeq_epi32_mask(rv, av);
                 let diag = _mm512_add_epi32(diag_in, _mm512_mask_blend_epi32(eq, vx, vm));
                 // Vertical gap (this column).
@@ -541,14 +608,31 @@ impl SwAvx512 {
                 let lo = t.saturating_sub(nrow - 1);
                 let hi = w.min(t);
                 let mask: __mmask16 = (((1u32 << hi) - 1) & !((1u32 << lo) - 1)) as u16;
-                let o = self.at(j0, t);
+                let o = at(j0, t);
                 // SAFETY: lanes in `mask` are cells (j0 + l, t - l) with
                 // j0 + l < ncol and 1 <= t - l < nrow, inside the layout.
                 unsafe {
-                    _mm512_mask_storeu_epi32(self.sw.as_mut_ptr().add(o).cast(), mask, cur);
-                    _mm512_mask_storeu_epi32(self.bt.as_mut_ptr().add(o).cast(), mask, btv);
-                    _mm512_mask_storeu_epi32(self.gap_h.as_mut_ptr().add(o).cast(), mask, ngh);
-                    _mm512_mask_storeu_epi32(self.gap_size_h.as_mut_ptr().add(o).cast(), mask, ngs);
+                    _mm512_mask_storeu_epi32(psw.add(o).cast(), mask, cur);
+                    _mm512_mask_storeu_epi32(pbt.add(o).cast(), mask, btv);
+                }
+                // Lane W - 1 is the block's last column: keep its gap state
+                // as edge b + 1.
+                if w == W && t >= W && t - (W - 1) < nrow {
+                    let e = eout + t - (W - 1);
+                    // SAFETY: only lane W - 1 is written, at `e`, inside the edges.
+                    unsafe {
+                        let k: __mmask16 = 1 << (W - 1);
+                        _mm512_mask_storeu_epi32(
+                            pgh.wrapping_add(e).wrapping_sub(W - 1).cast(),
+                            k,
+                            ngh,
+                        );
+                        _mm512_mask_storeu_epi32(
+                            pgs.wrapping_add(e).wrapping_sub(W - 1).cast(),
+                            k,
+                            ngs,
+                        );
+                    }
                 }
                 c2 = c1;
                 c1 = _mm512_mask_mov_epi32(c1, mask, cur);
@@ -557,7 +641,6 @@ impl SwAvx512 {
                 h1 = _mm512_mask_mov_epi32(h1, mask, ngh);
                 hs1 = _mm512_mask_mov_epi32(hs1, mask, ngs);
             }
-            j0 += w;
         }
         self.alt.clear();
         self.alt.extend_from_slice(alternate);
