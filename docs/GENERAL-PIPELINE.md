@@ -163,6 +163,15 @@ differ. The output is the same for any thread count or window (checked on all
 38 test samples with 10 kb and 2 kb windows, and with the rebuild switched
 off). On the dense sample, 4 threads take 3.6 s against 10.3 s for one.
 
+Memory does not grow with chromosome length: activity is partitioned into
+regions one window at a time, and a reference block keeps counts per depth
+once it passes 4,096 sites (for its median and minimum DP). On a 600 Mb
+chromosome (BAM with a CSI index) a sample peaked at 0.27 GB with one thread
+and 0.81 GB with four, against 7.2 GB before; the GVCF gets a CSI index.
+GATK 4.7 reads the CSI-indexed BAM but cannot write a .tbi for such a
+chromosome, so run it with `--create-output-variant-index false`; it also ran
+out of a 13 GB heap on that chromosome's long uncovered stretch.
+
 ### Not yet supported in general mode
 
 - Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, non-default assembly or PairHMM options.

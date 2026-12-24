@@ -304,47 +304,73 @@ pub struct Region {
 /// regions are popped before each locus is added, exactly when GATK pops
 /// them, so a cut can see probability that later loci would still change.
 pub fn partition(p: &[f64], mult: &[u32], s0: i64, contig_len: i64) -> Vec<Region> {
+    let mut part = Partitioner::new(contig_len);
+    part.feed(p, mult, s0);
+    part.finish()
+}
+
+/// `partition` fed a piece at a time, in reference order: pieces that
+/// together cover the same loci give the same regions, so a contig's
+/// activity need not be held in memory at once.
+pub struct Partitioner {
+    contig_len: i64,
+    k: Vec<f64>,
+    r: usize,
+    propagation: usize,
+    out: Vec<Region>,
+    list: std::collections::VecDeque<f64>,
+    start: i64,
+    stop: i64,
+}
+
+impl Partitioner {
     const THRESHOLD: f64 = 0.002;
     const MIN_SIZE: usize = 50;
     const MAX_SIZE: usize = 300;
     const PADDING: i64 = 100;
-    let (max_r, sigma) = (50usize, 17.0);
-    let full = kernel(max_r, sigma);
-    let mut fe = max_r;
-    while fe > 0 && full[fe - 1] >= 1e-5 {
-        fe -= 1;
+
+    pub fn new(contig_len: i64) -> Self {
+        let (max_r, sigma) = (50usize, 17.0);
+        let full = kernel(max_r, sigma);
+        let mut fe = max_r;
+        while fe > 0 && full[fe - 1] >= 1e-5 {
+            fe -= 1;
+        }
+        let r = max_r - fe;
+        Self {
+            contig_len,
+            k: kernel(r, sigma),
+            r,
+            propagation: 50 + r,
+            out: Vec::new(),
+            list: std::collections::VecDeque::new(),
+            start: 0,
+            stop: 0,
+        }
     }
-    let r = max_r - fe;
-    let k = kernel(r, sigma);
-    let propagation = 50 + r;
-    let mut out = Vec::new();
-    let mut list: std::collections::VecDeque<f64> = std::collections::VecDeque::new();
-    let mut start: i64 = 0;
-    let mut stop: i64 = 0;
-    let pop = |list: &mut std::collections::VecDeque<f64>,
-               start: &mut i64,
-               stop: i64,
-               force: bool,
-               out: &mut Vec<Region>| {
+
+    fn pop(&mut self, force: bool) {
+        let (threshold, min_size, max_size) = (Self::THRESHOLD, Self::MIN_SIZE, Self::MAX_SIZE);
+        let list = &mut self.list;
         loop {
             if list.is_empty() {
                 return;
             }
             if force {
-                list.truncate((stop - *start + 1) as usize);
+                list.truncate((self.stop - self.start + 1) as usize);
             }
-            let active = list[0] > THRESHOLD;
-            if !force && list.len() < MAX_SIZE + propagation {
+            let active = list[0] > threshold;
+            if !force && list.len() < max_size + self.propagation {
                 return;
             }
             let mut e = 0usize;
-            while e < list.len() && e < MAX_SIZE && (list[e] > THRESHOLD) == active {
+            while e < list.len() && e < max_size && (list[e] > threshold) == active {
                 e += 1;
             }
-            if active && e == MAX_SIZE {
+            if active && e == max_size {
                 let mut min_i = e - 1;
                 let mut min_p = f64::MAX;
-                for i in (MIN_SIZE - 1..e).rev() {
+                for i in (min_size - 1..e).rev() {
                     let cur = list[i];
                     let is_min =
                         i != list.len() - 1 && i >= 1 && cur <= list[i + 1] && cur < list[i - 1];
@@ -355,65 +381,77 @@ pub fn partition(p: &[f64], mult: &[u32], s0: i64, contig_len: i64) -> Vec<Regio
                 }
                 e = min_i + 1;
             }
-            let s = *start;
+            let s = self.start;
             let en = s + e as i64;
-            out.push(Region {
+            self.out.push(Region {
                 start: s,
                 end: en,
-                padded_start: (s - PADDING).max(0),
-                padded_end: (en + PADDING).min(contig_len),
+                padded_start: (s - Self::PADDING).max(0),
+                padded_end: (en + Self::PADDING).min(self.contig_len),
                 active,
             });
             list.drain(..e);
-            *start = en;
+            self.start = en;
         }
-    };
-    for (idx, &v) in p.iter().enumerate() {
-        let x = s0 + idx as i64;
-        if !list.is_empty() {
-            pop(&mut list, &mut start, stop, x != stop + 1, &mut out);
-        }
-        if list.is_empty() {
-            start = x;
-        }
-        stop = x;
-        let copies = if mult[idx] > 1 {
-            let n = ((mult[idx] as i64 - 1) / 2).min(propagation as i64);
-            (-n..=n)
-                .filter(|&i| x + i >= 0 && x + i < contig_len)
-                .count()
-        } else {
-            1
-        };
-        let mut add = |loc: i64, val: f64| {
-            let pos = loc - start;
-            if pos >= 0 {
-                let pos = pos as usize;
-                if pos < list.len() {
-                    list[pos] += val;
-                } else {
-                    debug_assert_eq!(pos, list.len());
-                    list.push_back(val);
-                }
+    }
+
+    /// Activity `p` and read multiplicities `mult` of loci `s0..s0 + p.len()`.
+    pub fn feed(&mut self, p: &[f64], mult: &[u32], s0: i64) {
+        let contig_len = self.contig_len;
+        let r = self.r;
+        for (idx, &v) in p.iter().enumerate() {
+            let x = s0 + idx as i64;
+            if !self.list.is_empty() {
+                let force = x != self.stop + 1;
+                self.pop(force);
             }
-        };
-        for _ in 0..copies {
-            if v > 0.0 {
-                for i in -(r as i64)..=(r as i64) {
-                    let loc = x + i;
-                    if loc >= 0 && loc < contig_len {
-                        add(loc, v * k[(i + r as i64) as usize]);
+            if self.list.is_empty() {
+                self.start = x;
+            }
+            self.stop = x;
+            let copies = if mult[idx] > 1 {
+                let n = ((mult[idx] as i64 - 1) / 2).min(self.propagation as i64);
+                (-n..=n)
+                    .filter(|&i| x + i >= 0 && x + i < contig_len)
+                    .count()
+            } else {
+                1
+            };
+            let start = self.start;
+            let list = &mut self.list;
+            let mut add = |loc: i64, val: f64| {
+                let pos = loc - start;
+                if pos >= 0 {
+                    let pos = pos as usize;
+                    if pos < list.len() {
+                        list[pos] += val;
+                    } else {
+                        debug_assert_eq!(pos, list.len());
+                        list.push_back(val);
                     }
                 }
-            } else {
-                add(x, v);
+            };
+            for _ in 0..copies {
+                if v > 0.0 {
+                    for i in -(r as i64)..=(r as i64) {
+                        let loc = x + i;
+                        if loc >= 0 && loc < contig_len {
+                            add(loc, v * self.k[(i + r as i64) as usize]);
+                        }
+                    }
+                } else {
+                    add(x, v);
+                }
             }
         }
     }
-    if !list.is_empty() {
-        pop(&mut list, &mut start, stop, true, &mut out);
+
+    pub fn finish(mut self) -> Vec<Region> {
+        if !self.list.is_empty() {
+            self.pop(true);
+        }
+        self.out
     }
-    out
 }
 
 /// GATK `AlignmentUtils.getBasesAndBaseQualitiesAlignedOneToOne`: with an
