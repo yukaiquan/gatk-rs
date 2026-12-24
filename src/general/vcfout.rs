@@ -336,8 +336,90 @@ struct Block {
     end: i64,
     ref_base: u8,
     band: i32,
-    dps: Vec<u32>,
+    dps: Depths,
     pl: Vec<i32>,
+}
+
+/// The depths of a block's sites, for its median and minimum. A long block
+/// keeps counts per depth instead of every depth, so a block over a long
+/// uncovered stretch does not grow with its length.
+enum Depths {
+    List(Vec<u32>),
+    Counts { counts: Vec<u64>, n: u64 },
+}
+
+impl Depths {
+    const LIST_MAX: usize = 4096;
+
+    fn push(&mut self, dp: u32) {
+        match self {
+            Depths::List(v) if v.len() < Self::LIST_MAX => v.push(dp),
+            Depths::List(v) => {
+                let mut counts = Vec::new();
+                for &d in v.iter().chain(std::iter::once(&dp)) {
+                    let d = d as usize;
+                    if d >= counts.len() {
+                        counts.resize(d + 1, 0);
+                    }
+                    counts[d] += 1;
+                }
+                let n = v.len() as u64 + 1;
+                *self = Depths::Counts { counts, n };
+            }
+            Depths::Counts { counts, n } => {
+                let d = dp as usize;
+                if d >= counts.len() {
+                    counts.resize(d + 1, 0);
+                }
+                counts[d] += 1;
+                *n += 1;
+            }
+        }
+    }
+
+    /// The median depth, as GATK rounds it, and the smallest depth.
+    fn median_min(&self) -> (u32, u32) {
+        let n = self.len();
+        match self {
+            Depths::List(v) => {
+                let mut d = v.clone();
+                d.sort_unstable();
+                ((d[(n - 1) / 2] + d[n / 2]).div_ceil(2), d[0])
+            }
+            Depths::Counts { .. } => (
+                (self.kth((n - 1) / 2) + self.kth(n / 2)).div_ceil(2),
+                self.kth(0),
+            ),
+        }
+    }
+
+    /// The `k`-th smallest depth (from 0), from the counts.
+    fn kth(&self, k: usize) -> u32 {
+        match self {
+            Depths::List(v) => {
+                let mut d = v.clone();
+                d.sort_unstable();
+                d[k]
+            }
+            Depths::Counts { counts, .. } => {
+                let mut seen = 0u64;
+                for (d, &c) in counts.iter().enumerate() {
+                    seen += c;
+                    if seen > k as u64 {
+                        return d as u32;
+                    }
+                }
+                unreachable!("k is below the number of depths")
+            }
+        }
+    }
+
+    fn len(&self) -> usize {
+        match self {
+            Depths::List(v) => v.len(),
+            Depths::Counts { n, .. } => *n as usize,
+        }
+    }
 }
 
 /// Merges reference sites into GQ-banded blocks and writes GVCF lines.
@@ -378,10 +460,7 @@ impl GvcfWriter {
         let Some(b) = self.block.take() else {
             return Ok(());
         };
-        let mut d = b.dps.clone();
-        d.sort_unstable();
-        let n = d.len();
-        let dp = (d[(n - 1) / 2] + d[n / 2]).div_ceil(2);
+        let (dp, min_dp) = b.dps.median_min();
         let gq = b.pl[1..].iter().copied().min().unwrap_or(0).min(99);
         let gt = vec!["0"; self.ploidy].join("/");
         let line = format!(
@@ -393,7 +472,7 @@ impl GvcfWriter {
             gt,
             dp,
             gq,
-            d[0],
+            min_dp,
             join(&b.pl, ",")
         );
         self.out.record(b.tid, b.start, b.end + 1, &line)
@@ -438,7 +517,7 @@ impl GvcfWriter {
             end: site.pos,
             ref_base,
             band: bd,
-            dps: vec![site.dp],
+            dps: Depths::List(vec![site.dp]),
             pl: site.pl.clone(),
         });
         Ok(())

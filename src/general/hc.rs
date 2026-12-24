@@ -639,19 +639,26 @@ pub fn run(
                 jobs.push(Job::Activity { tid, lo: w, hi: e });
                 w = e;
             }
-            let mut raw = vec![0.0f64; (a1 - a0) as usize];
-            let mut mult = vec![1u32; (a1 - a0) as usize];
-            run_ordered(&pool, jobs, |o, _| {
-                if let Out::Activity(v) = o {
+            // Windows arrive in order and are partitioned as they come, so
+            // only one window of activity is held at a time.
+            let mut part = pileup::Partitioner::new(clen);
+            let (mut raw, mut mult) = (Vec::new(), Vec::new());
+            run_ordered(&pool, jobs, |o, job| {
+                if let (Out::Activity(v), Job::Activity { lo, hi, .. }) = (o, job) {
+                    let n = (hi - lo) as usize;
+                    raw.clear();
+                    raw.resize(n, 0.0f64);
+                    mult.clear();
+                    mult.resize(n, 1u32);
                     for (p, x, m) in v {
-                        raw[(p - a0) as usize] = x;
-                        mult[(p - a0) as usize] = m;
+                        raw[(p - lo) as usize] = x;
+                        mult[(p - lo) as usize] = m;
                     }
+                    part.feed(&raw, &mult, lo);
                 }
                 Ok(())
             })?;
-            let regions: Vec<Region> = pileup::partition(&raw, &mult, s0, clen);
-            drop(raw);
+            let regions: Vec<Region> = part.finish();
             // Pass 2: chunks of consecutive regions. A chunk starts with the
             // active regions of the previous one that end near it, so that it
             // rebuilds the upstream deletions; the writer checks that guess
