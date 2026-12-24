@@ -51,6 +51,13 @@ impl Default for HcConfig {
 
 const READ_MARGIN: i64 = 1000;
 
+/// Smallest window when a small input is cut finer for several threads.
+const MIN_WINDOW: i64 = 10_000;
+
+/// A chunk rebuilds the upstream deletions from the previous chunk's active
+/// regions that end within this distance of it.
+const WARM_UP: i64 = 500;
+
 struct Ctx {
     reference: Reference,
     alignments: Alignments,
@@ -219,14 +226,38 @@ fn index_for_ref(r: &Read, coord: i64) -> Option<(usize, Op)> {
     None
 }
 
+#[derive(Clone)]
 enum Job {
-    Activity { tid: usize, lo: i64, hi: i64 },
-    Call { tid: usize, regions: Vec<Region> },
+    Activity {
+        tid: usize,
+        lo: i64,
+        hi: i64,
+    },
+    /// Call `regions[warm..]`. The `warm` regions before them (the end of
+    /// the previous chunk) are called only to rebuild the upstream deletions;
+    /// `upstream` is the exact state to start from when it is known.
+    Call {
+        tid: usize,
+        regions: Vec<Region>,
+        warm: usize,
+        upstream: Vec<(i64, i64)>,
+    },
+}
+
+/// Upstream deletions (GATK keeps them from one region to the next).
+type Upstream = Vec<(i64, i64)>;
+
+/// What a chunk produced, with the upstream deletions it assumed at its
+/// first region and the ones it leaves behind.
+struct Called {
+    items: Vec<Item>,
+    assumed: Upstream,
+    after: Upstream,
 }
 
 enum Out {
     Activity(Vec<(i64, f64, u32)>),
-    Call(Vec<Item>),
+    Call(Called),
 }
 
 pub enum Item {
@@ -365,7 +396,9 @@ fn call_job(
     cfg: &HcConfig,
     tid: usize,
     regions: &[Region],
-) -> Result<Vec<Item>, Error> {
+    warm: usize,
+    upstream: Upstream,
+) -> Result<Called, Error> {
     let lo = regions.iter().map(|r| r.padded_start).min().unwrap();
     let hi = regions.iter().map(|r| r.padded_end).max().unwrap();
     let reads = finalize(load_reads(ctx, cfg, tid, lo, hi)?, cfg);
@@ -374,8 +407,20 @@ fn call_job(
     let ref_hi = (hi + READ_MARGIN).min(clen);
     let refs = ctx.reference.fetch(tid, ref_lo, ref_hi)?;
     let mut out = Vec::new();
-    let mut upstream: Vec<(i64, i64)> = Vec::new();
-    for r in regions {
+    let mut upstream = upstream;
+    let mut assumed = upstream.clone();
+    for (i, r) in regions.iter().enumerate() {
+        if i < warm {
+            // Warm-up: only the upstream deletions matter.
+            if r.active {
+                let rr = region_reads(&reads, r);
+                caller::call_region(r, &rr, &refs, ref_lo, &cfg.call, &mut upstream);
+            }
+            if i + 1 == warm {
+                assumed = upstream.clone();
+            }
+            continue;
+        }
         let rr = region_reads(&reads, r);
         let whole = (r.padded_start, r.padded_end);
         if !r.active {
@@ -452,16 +497,21 @@ fn call_job(
             cfg.ploidy,
         );
     }
-    Ok(out)
+    Ok(Called {
+        items: out,
+        assumed,
+        after: upstream,
+    })
 }
 
 /// Run `jobs` on the pool and hand results to `sink` in job order.
 fn run_ordered(
     pool: &Pool,
     jobs: Vec<Job>,
-    mut sink: impl FnMut(Out) -> Result<(), Error>,
+    mut sink: impl FnMut(Out, Job) -> Result<(), Error>,
 ) -> Result<(), Error> {
     let n = jobs.len();
+    let mut kept: Vec<Option<Job>> = jobs.iter().map(|j| Some(j.clone())).collect();
     let (rtx, rrx) = mpsc::channel::<(usize, Result<Out, Error>)>();
     let mut pending: BTreeMap<usize, Out> = BTreeMap::new();
     let mut next = 0usize;
@@ -479,7 +529,7 @@ fn run_ordered(
         let (i, r) = rrx.recv().map_err(|_| "worker pool stopped")?;
         pending.insert(i, r?);
         while let Some(o) = pending.remove(&next) {
-            sink(o)?;
+            sink(o, kept[next].take().unwrap())?;
             next += 1;
         }
     }
@@ -544,9 +594,12 @@ pub fn run(
                     Job::Activity { tid, lo, hi } => {
                         activity_job(&mut ctx, &cfg, tid, lo, hi).map(Out::Activity)
                     }
-                    Job::Call { tid, regions } => {
-                        call_job(&mut ctx, &cfg, tid, &regions).map(Out::Call)
-                    }
+                    Job::Call {
+                        tid,
+                        regions,
+                        warm,
+                        upstream,
+                    } => call_job(&mut ctx, &cfg, tid, &regions, warm, upstream).map(Out::Call),
                 };
                 let _ = back.send((i, r));
             }
@@ -562,6 +615,17 @@ pub fn run(
             .map(|(i, c)| (i, 0, c.1))
             .collect(),
     };
+    // One window per job. With several threads, a small genome or interval
+    // list is cut finer so that every thread gets work; the output does not
+    // depend on the window.
+    let total: i64 = spans.iter().map(|&(_, a, b)| b - a).sum();
+    let window = if threads > 1 {
+        (total / (threads as i64 * 16)).clamp(MIN_WINDOW.min(cfg.window), cfg.window)
+    } else {
+        cfg.window
+    };
+    // Opened when a chunk has to be called again from the exact state.
+    let mut serial: Option<Ctx> = None;
     let result = (|| -> Result<(), Error> {
         for &(tid, s0, s1) in &spans {
             let clen = contigs[tid].1;
@@ -571,13 +635,13 @@ pub fn run(
             let mut jobs = Vec::new();
             let mut w = a0;
             while w < a1 {
-                let e = (w + cfg.window).min(a1);
+                let e = (w + window).min(a1);
                 jobs.push(Job::Activity { tid, lo: w, hi: e });
                 w = e;
             }
             let mut raw = vec![0.0f64; (a1 - a0) as usize];
             let mut mult = vec![1u32; (a1 - a0) as usize];
-            run_ordered(&pool, jobs, |o| {
+            run_ordered(&pool, jobs, |o, _| {
                 if let Out::Activity(v) = o {
                     for (p, x, m) in v {
                         raw[(p - a0) as usize] = x;
@@ -588,30 +652,79 @@ pub fn run(
             })?;
             let regions: Vec<Region> = pileup::partition(&raw, &mult, s0, clen);
             drop(raw);
-            // Pass 2: chunks of consecutive regions.
+            // Pass 2: chunks of consecutive regions. A chunk starts with the
+            // active regions of the previous one that end near it, so that it
+            // rebuilds the upstream deletions; the writer checks that guess
+            // against the previous chunk and calls the chunk again from the
+            // exact state when they differ, so the output does not depend on
+            // the chunks.
             let mut jobs = Vec::new();
             let mut cur: Vec<Region> = Vec::new();
+            let mut warm = 0;
             for r in regions {
-                if let Some(f) = cur.first()
-                    && r.end - f.start > cfg.window
-                {
+                if cur.len() > warm && r.end - cur[warm].start > window {
+                    let done = std::mem::take(&mut cur);
+                    let lead: Vec<Region> = done[warm..]
+                        .iter()
+                        .filter(|p| p.active && p.padded_end + WARM_UP >= r.padded_start)
+                        .copied()
+                        .collect();
                     jobs.push(Job::Call {
                         tid,
-                        regions: std::mem::take(&mut cur),
+                        regions: done,
+                        warm,
+                        upstream: Vec::new(),
                     });
+                    warm = lead.len();
+                    cur = lead;
                 }
                 cur.push(r);
             }
-            if !cur.is_empty() {
-                jobs.push(Job::Call { tid, regions: cur });
+            if cur.len() > warm {
+                jobs.push(Job::Call {
+                    tid,
+                    regions: cur,
+                    warm,
+                    upstream: Vec::new(),
+                });
             }
-            run_ordered(&pool, jobs, |o| {
-                if let Out::Call(items) = o {
-                    for it in items {
-                        match it {
-                            Item::Ref(site, b) => gw.add_ref(tid, &site, b)?,
-                            Item::Var(v) => gw.add_var(tid, &v)?,
-                        }
+            let mut state: Upstream = Vec::new();
+            run_ordered(&pool, jobs, |o, job| {
+                let Out::Call(mut c) = o else {
+                    return Ok(());
+                };
+                let Job::Call { regions, warm, .. } = job else {
+                    return Ok(());
+                };
+                // Only deletions reaching the chunk's first region matter.
+                let from = regions[warm].padded_start;
+                let reach = |u: &Upstream| {
+                    let mut v: Upstream = u.iter().copied().filter(|&(_, e)| e > from).collect();
+                    v.sort_unstable();
+                    v
+                };
+                if reach(&c.assumed) != reach(&state) {
+                    let ctx = match &mut serial {
+                        Some(x) => x,
+                        None => serial.insert(Ctx {
+                            reference: Reference::open(reference)?,
+                            alignments: Alignments::open(input, &reference0)?,
+                        }),
+                    };
+                    c = call_job(
+                        ctx,
+                        cfg,
+                        tid,
+                        &regions[warm..],
+                        0,
+                        std::mem::take(&mut state),
+                    )?;
+                }
+                state = c.after;
+                for it in c.items {
+                    match it {
+                        Item::Ref(site, b) => gw.add_ref(tid, &site, b)?,
+                        Item::Var(v) => gw.add_var(tid, &v)?,
                     }
                 }
                 Ok(())

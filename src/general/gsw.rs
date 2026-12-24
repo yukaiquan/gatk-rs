@@ -548,7 +548,11 @@ impl SwAvx512 {
                     _mm512_loadu_si512(tops.as_ptr().cast()),
                 )
             };
-            let (mut c1, mut c2) = (tv, tv);
+            let mut c1 = tv;
+            // Step t's diagonal input is step t - 1's left input (the
+            // diagonal t - 2 shifted, with column j0 - 1 row t - 1).
+            // SAFETY: column j0 - 1 row 0 is inside the layout.
+            let mut prev_left = shift(c1, unsafe { *psw.add(at(j0 - 1, 0)) });
             let mut gv = _mm512_set1_epi32(LOW);
             let mut sv = zero;
             let mut h1 = _mm512_set1_epi32(LOW);
@@ -558,7 +562,7 @@ impl SwAvx512 {
                 // SAFETY: `bb + W <= nrow + 2W`, the padded length; column
                 // j0 - 1 rows t - 1 and t lie inside the layout, and its gap
                 // state is edge b (read only while row t is a real row).
-                let (rv, s2, s1, g1, gs1) = unsafe {
+                let (rv, s1, g1, gs1) = unsafe {
                     let (g1, gs1) = if t < nrow {
                         (*pgh.add(ein + t), *pgs.add(ein + t))
                     } else {
@@ -566,15 +570,15 @@ impl SwAvx512 {
                     };
                     (
                         _mm512_loadu_si512(prefrev.add(bb).cast()),
-                        *psw.add(at(j0 - 1, t - 1)),
                         *psw.add(at(j0 - 1, t)),
                         g1,
                         gs1,
                     )
                 };
                 // Column j0 - 1 feeds lane 0: rows t - 1 and t.
-                let diag_in = shift(c2, s2);
+                let diag_in = prev_left;
                 let left = shift(c1, s1);
+                prev_left = left;
                 let gh_in = shift(h1, g1);
                 let gs_in = shift(hs1, gs1);
                 let eq = _mm512_cmpeq_epi32_mask(rv, av);
@@ -634,12 +638,20 @@ impl SwAvx512 {
                         );
                     }
                 }
-                c2 = c1;
-                c1 = _mm512_mask_mov_epi32(c1, mask, cur);
-                gv = _mm512_mask_mov_epi32(gv, mask, ngv);
-                sv = _mm512_mask_mov_epi32(sv, mask, nsv);
-                h1 = _mm512_mask_mov_epi32(h1, mask, ngh);
-                hs1 = _mm512_mask_mov_epi32(hs1, mask, ngs);
+                if lo == 0 && hi == W {
+                    // Every lane is active (most steps).
+                    c1 = cur;
+                    gv = ngv;
+                    sv = nsv;
+                    h1 = ngh;
+                    hs1 = ngs;
+                } else {
+                    c1 = _mm512_mask_mov_epi32(c1, mask, cur);
+                    gv = _mm512_mask_mov_epi32(gv, mask, ngv);
+                    sv = _mm512_mask_mov_epi32(sv, mask, nsv);
+                    h1 = _mm512_mask_mov_epi32(h1, mask, ngh);
+                    hs1 = _mm512_mask_mov_epi32(hs1, mask, ngs);
+                }
             }
         }
         self.alt.clear();

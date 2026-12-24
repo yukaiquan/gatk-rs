@@ -7,6 +7,73 @@
 //! traversals and tie-breaks visit elements in the same order as GATK.
 use super::jmath;
 use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::hash::{BuildHasherDefault, Hasher};
+
+/// A fast hasher for k-mer keys (the multiply-rotate hash of rustc's
+/// FxHasher). These maps and sets are only looked up, never iterated, so
+/// the hash cannot change any result.
+#[derive(Default)]
+struct KmerHasher(u64);
+
+impl Hasher for KmerHasher {
+    fn write(&mut self, bytes: &[u8]) {
+        const K: u64 = 0x517c_c1b7_2722_0a95;
+        let mut add = |w: u64| self.0 = (self.0.rotate_left(5) ^ w).wrapping_mul(K);
+        let mut c = bytes.chunks_exact(8);
+        for w in &mut c {
+            add(u64::from_le_bytes(w.try_into().unwrap()));
+        }
+        let r = c.remainder();
+        if !r.is_empty() {
+            let mut b = [0u8; 8];
+            b[..r.len()].copy_from_slice(r);
+            add(u64::from_le_bytes(b) ^ ((r.len() as u64) << 59));
+        }
+    }
+    fn write_u128(&mut self, n: u128) {
+        const K: u64 = 0x517c_c1b7_2722_0a95;
+        self.0 = (self.0.rotate_left(5) ^ n as u64).wrapping_mul(K);
+        self.0 = (self.0.rotate_left(5) ^ (n >> 64) as u64).wrapping_mul(K);
+    }
+    fn write_usize(&mut self, n: usize) {
+        self.0 = (self.0.rotate_left(5) ^ n as u64).wrapping_mul(0x517c_c1b7_2722_0a95);
+    }
+    fn finish(&self) -> u64 {
+        self.0
+    }
+}
+
+type KmerBuild = BuildHasherDefault<KmerHasher>;
+
+/// A k-mer as a map key: up to 42 bases of A, C, G, T and N packed 3 bits a
+/// base, else the bytes. A k-mer always maps to the same key, and two keys
+/// are equal exactly when the k-mers are (all k-mers of one graph have the
+/// same length).
+#[derive(Clone, PartialEq, Eq, Hash)]
+enum Kmer {
+    Packed(u128),
+    Bytes(Box<[u8]>),
+}
+
+fn kmer_key(kmer: &[u8]) -> Kmer {
+    if kmer.len() <= 42 {
+        let mut x: u128 = 0;
+        for &b in kmer {
+            let c = match b {
+                b'A' => 1,
+                b'C' => 2,
+                b'G' => 3,
+                b'T' => 4,
+                b'N' => 5,
+                _ => return Kmer::Bytes(kmer.into()),
+            };
+            x = (x << 3) | c;
+        }
+        Kmer::Packed(x)
+    } else {
+        Kmer::Bytes(kmer.into())
+    }
+}
 
 use super::align::Cigar;
 use super::gsw::{self, Overhang};
@@ -315,19 +382,59 @@ struct SeqForKmers<'a> {
 struct RtGraph {
     g: Graph,
     k: usize,
-    kmer_to_vertex: HashMap<Vec<u8>, usize>,
-    non_unique: HashSet<Vec<u8>>,
-    ref_source: Option<Vec<u8>>,
+    kmer_to_vertex: HashMap<Kmer, usize, KmerBuild>,
+    non_unique: HashSet<Kmer, KmerBuild>,
+    ref_source: Option<Kmer>,
 }
 
 fn determine_non_unique_kmers(s: &SeqForKmers, k: usize) -> Vec<Vec<u8>> {
-    let mut all = HashSet::new();
+    non_unique_kmers_with(s, k, &mut HashSet::default())
+}
+
+/// `determine_non_unique_kmers` with a set to reuse between sequences.
+fn non_unique_kmers_with(
+    s: &SeqForKmers,
+    k: usize,
+    all: &mut HashSet<u128, KmerBuild>,
+) -> Vec<Vec<u8>> {
     let mut nu = Vec::new();
     if s.stop < k {
         return nu;
     }
-    for i in 0..=s.stop - k {
-        let km = &s.seq[i..i + k];
+    // Fast path: k-mers of A, C, G, T and N, 3 bits a base, rolled into one
+    // integer key (the same k-mers compare equal as with byte slices).
+    let code = |b: u8| -> Option<u128> {
+        match b {
+            b'A' => Some(1),
+            b'C' => Some(2),
+            b'G' => Some(3),
+            b'T' => Some(4),
+            b'N' => Some(5),
+            _ => None,
+        }
+    };
+    let span = &s.seq[..s.stop];
+    if k <= 42 && span.iter().all(|&b| code(b).is_some()) {
+        let mask: u128 = (1u128 << (3 * k)) - 1;
+        all.clear();
+        all.reserve(span.len());
+        let mut key: u128 = 0;
+        for (i, &b) in span.iter().enumerate() {
+            key = ((key << 3) | code(b).unwrap()) & mask;
+            if i + 1 >= k && !all.insert(key) {
+                nu.push(span[i + 1 - k..=i].to_vec());
+            }
+        }
+        return nu;
+    }
+    non_unique_slices(span, k)
+}
+
+/// Every repeat of a k-mer of `span`, compared as byte slices.
+fn non_unique_slices(span: &[u8], k: usize) -> Vec<Vec<u8>> {
+    let mut nu = Vec::new();
+    let mut all: HashSet<&[u8], KmerBuild> = HashSet::default();
+    for km in span.windows(k) {
         if !all.insert(km) {
             nu.push(km.to_vec());
         }
@@ -339,10 +446,10 @@ impl RtGraph {
     fn suffix(&self, v: usize) -> u8 {
         *self.g.v[v].seq.last().unwrap()
     }
-    fn create_vertex(&mut self, kmer: &[u8]) -> usize {
+    fn create_vertex(&mut self, kmer: &[u8], key: Kmer) -> usize {
         let v = self.g.add_vertex(kmer.to_vec());
-        if !self.non_unique.contains(kmer) && !self.kmer_to_vertex.contains_key(kmer) {
-            self.kmer_to_vertex.insert(kmer.to_vec(), v);
+        if !self.non_unique.contains(&key) {
+            self.kmer_to_vertex.entry(key).or_insert(v);
         }
         v
     }
@@ -351,15 +458,16 @@ impl RtGraph {
             return;
         }
         self.g.remove_vertex(v);
-        let kmer = self.g.v[v].seq.clone();
-        self.kmer_to_vertex.remove(&kmer);
+        let key = kmer_key(&self.g.v[v].seq);
+        self.kmer_to_vertex.remove(&key);
     }
     fn increase_counts_backwards(&mut self, v: usize, kmer: &[u8], offset: isize) {
         if offset == -1 {
             return;
         }
-        let inn = self.g.v[v].inn.clone();
-        for e in inn {
+        // The loop changes edge counts only, not the incoming lists.
+        for i in 0..self.g.v[v].inn.len() {
+            let e = self.g.v[v].inn[i];
             let prev = self.g.e[e].src;
             if self.suffix(prev) == kmer[offset as usize] && self.g.in_deg(v) == 1 {
                 self.g.e[e].inc(1);
@@ -375,7 +483,8 @@ impl RtGraph {
         is_ref: bool,
     ) -> usize {
         let next_pos = kstart + self.k - 1;
-        for &e in &self.g.v[prev].out.clone() {
+        for i in 0..self.g.v[prev].out.len() {
+            let e = self.g.v[prev].out[i];
             let t = self.g.e[e].tgt;
             if self.suffix(t) == seq[next_pos] {
                 self.g.e[e].inc(1);
@@ -383,14 +492,15 @@ impl RtGraph {
             }
         }
         let kmer = &seq[kstart..kstart + self.k];
-        let merge = if self.ref_source.as_deref() == Some(kmer) {
+        let key = kmer_key(kmer);
+        let merge = if self.ref_source.as_ref() == Some(&key) {
             None
         } else {
-            self.kmer_to_vertex.get(kmer).copied()
+            self.kmer_to_vertex.get(&key).copied()
         };
         let next = match merge {
             Some(v) => v,
-            None => self.create_vertex(kmer),
+            None => self.create_vertex(kmer, key),
         };
         self.g.add_edge(prev, next, is_ref, 1);
         next
@@ -401,20 +511,21 @@ impl RtGraph {
             Some(0)
         } else {
             (s.start..s.stop.saturating_sub(k))
-                .find(|&i| !self.non_unique.contains(&s.seq[i..i + k]))
+                .find(|&i| !self.non_unique.contains(&kmer_key(&s.seq[i..i + k])))
         };
         let Some(start) = start else {
             return;
         };
         let kmer = &s.seq[start..start + k];
-        let sv = match self.kmer_to_vertex.get(kmer) {
+        let key = kmer_key(kmer);
+        let sv = match self.kmer_to_vertex.get(&key) {
             Some(&v) => v,
-            None => self.create_vertex(kmer),
+            None => self.create_vertex(kmer, key),
         };
         let skmer = self.g.v[sv].seq.clone();
         self.increase_counts_backwards(sv, &skmer, k as isize - 2);
         if s.is_ref {
-            self.ref_source = Some(s.seq[s.start..s.start + k].to_vec());
+            self.ref_source = Some(kmer_key(&s.seq[s.start..s.start + k]));
         }
         let mut v = sv;
         let mut i = start + 1;
@@ -1423,12 +1534,17 @@ fn create_graph(
     let mut rt = RtGraph {
         g: Graph::default(),
         k,
-        kmer_to_vertex: HashMap::new(),
-        non_unique: HashSet::new(),
+        kmer_to_vertex: HashMap::default(),
+        non_unique: HashSet::default(),
         ref_source: None,
     };
+    let mut seen = HashSet::default();
     for s in std::iter::once(&ref_seq).chain(segs.iter()) {
-        rt.non_unique.extend(determine_non_unique_kmers(s, k));
+        rt.non_unique.extend(
+            non_unique_kmers_with(s, k, &mut seen)
+                .iter()
+                .map(|m| kmer_key(m)),
+        );
     }
     // Sample "XXX_UNNAMED_XXX" (the reference), then the read sample.
     rt.thread(&ref_seq);
@@ -1565,4 +1681,43 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
         });
     }
     ret
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The integer-key path finds the same repeated k-mers, in the same
+    /// order, as comparing byte slices.
+    #[test]
+    fn non_unique_kmers_fast_path() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rnd = |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        for _ in 0..2000 {
+            let len = 1 + rnd(300) as usize;
+            let alphabet: &[u8] = if rnd(4) == 0 { b"ACGTN" } else { b"AC" };
+            let seq: Vec<u8> = (0..len)
+                .map(|_| alphabet[rnd(alphabet.len() as u64) as usize])
+                .collect();
+            for k in [1usize, 2, 5, 10, 25, 42, 43] {
+                let s = SeqForKmers {
+                    seq: &seq,
+                    start: 0,
+                    stop: len,
+                    is_ref: false,
+                };
+                let want = if len < k {
+                    Vec::new()
+                } else {
+                    non_unique_slices(&seq, k)
+                };
+                assert_eq!(determine_non_unique_kmers(&s, k), want);
+            }
+        }
+    }
 }

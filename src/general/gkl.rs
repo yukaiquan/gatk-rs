@@ -146,6 +146,13 @@ fn code(b: u8) -> u8 {
     }
 }
 
+/// One bit per base code, all bits for N: two bases hit when their bits
+/// share one (the same base, or either is N).
+#[cfg(target_arch = "x86_64")]
+fn base_bits(c: u8) -> i32 {
+    if c == 4 { 0x1f } else { 1 << c }
+}
+
 trait Num: Copy + Default {
     fn mul(self, o: Self) -> Self;
     fn add(self, o: Self) -> Self;
@@ -476,7 +483,7 @@ impl Avx512Matrices {
         self.codes.clear();
         self.codes.resize(rows + 2 * w, 0);
         for (k, &c) in codes.iter().enumerate() {
-            self.codes[rows - 1 - k + w] = i32::from(c);
+            self.codes[rows - 1 - k + w] = base_bits(c);
         }
         self.ready = true;
     }
@@ -555,7 +562,6 @@ impl Avx512Matrices {
         );
         let (plm, plx) = (self.lm.as_mut_ptr(), self.lx.as_mut_ptr());
         let zero = _mm512_setzero_ps();
-        let four = _mm512_set1_epi32(4);
         for b in b_start..nb {
             let j0 = b * W + 1;
             let w = W.min(n + 1 - j0);
@@ -571,31 +577,31 @@ impl Avx512Matrices {
             }
             let mut hc = [0i32; W];
             for l in 0..w {
-                hc[l] = i32::from(code(hap[j0 + l - 1]));
+                hc[l] = base_bits(code(hap[j0 + l - 1]));
             }
             // SAFETY: `hc` holds W i32 values.
             let hv = unsafe { _mm512_loadu_si512(hc.as_ptr().cast()) };
-            let h_n = _mm512_cmpeq_epi32_mask(hv, four);
             let (mut m1, mut x1, mut y1) = (zero, zero, _mm512_set1_ps(init_y));
-            let (mut m2, mut x2, mut y2) = (m1, x1, y1);
+            let mut x2 = x1;
+            // M and Y of the step before, already shifted: the shifted
+            // diagonal t - 2 that step t needs is step t - 1's shifted t - 1.
+            // SAFETY: row 0 of edge b.
+            let (mut lm2, mut ly2) =
+                unsafe { (shift(m1, *pem.add(ein)), shift(y1, *pey.add(ein))) };
             for t in 1..rows + w {
                 let bb = rows + W - t;
                 // SAFETY: `bb + W <= rows + 2W`, the padded array length;
                 // edge reads stay inside edge b (rows 0..=rows).
-                let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, pm2, px2, py2) = unsafe {
+                let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, px2) = unsafe {
                     let (pm1, py1) = if t <= rows {
                         (*pem.add(ein + t), *pey.add(ein + t))
                     } else {
                         (0.0, 0.0)
                     };
-                    let (pm2, px2, py2) = if t - 1 <= rows {
-                        (
-                            *pem.add(ein + t - 1),
-                            *pex.add(ein + t - 1),
-                            *pey.add(ein + t - 1),
-                        )
+                    let px2 = if t - 1 <= rows {
+                        *pex.add(ein + t - 1)
                     } else {
-                        (0.0, 0.0, 0.0)
+                        0.0
                     };
                     (
                         _mm512_loadu_ps(pmm.add(bb)),
@@ -609,21 +615,17 @@ impl Avx512Matrices {
                         _mm512_loadu_si512(pcodes.add(bb).cast()),
                         pm1,
                         py1,
-                        pm2,
                         px2,
-                        py2,
                     )
                 };
                 let lm1 = shift(m1, pm1);
                 let ly1 = shift(y1, py1);
-                let lm2 = shift(m2, pm2);
                 let lx2 = shift(x2, px2);
-                let ly2 = shift(y2, py2);
                 let a = _mm512_mul_ps(lm2, mm);
                 let a = _mm512_fmadd_ps(lx2, gapm, a);
                 let a = _mm512_fmadd_ps(ly2, gapm, a);
-                let hits =
-                    _mm512_cmpeq_epi32_mask(rc, hv) | _mm512_cmpeq_epi32_mask(rc, four) | h_n;
+                // A hit when the bases match or either is N (`base_bits`).
+                let hits = _mm512_test_epi32_mask(rc, hv);
                 let pri = _mm512_mask_blend_ps(hits, miss, hit);
                 let mv = _mm512_mul_ps(a, pri);
                 let xv = _mm512_fmadd_ps(x1, xx, _mm512_mul_ps(m1, mx));
@@ -652,9 +654,9 @@ impl Avx512Matrices {
                         _mm512_mask_storeu_ps(plx.add(j0), k, xv);
                     }
                 }
-                m2 = m1;
+                lm2 = lm1;
+                ly2 = ly1;
                 x2 = x1;
-                y2 = y1;
                 if lo == 0 && hi == W {
                     // Every lane is active (most steps).
                     m1 = mv;
@@ -740,7 +742,7 @@ impl Avx2Matrices {
         self.codes.clear();
         self.codes.resize(rows + 2 * w, 0);
         for (k, &c) in codes.iter().enumerate() {
-            self.codes[rows - 1 - k + w] = i32::from(c);
+            self.codes[rows - 1 - k + w] = base_bits(c);
         }
         self.ready = true;
     }
@@ -818,7 +820,6 @@ impl Avx2Matrices {
         );
         let (plm, plx) = (self.lm.as_mut_ptr(), self.lx.as_mut_ptr());
         let zero = _mm256_setzero_ps();
-        let four = _mm256_set1_epi32(4);
         for b in b_start..nb {
             let j0 = b * W + 1;
             let w = W.min(n + 1 - j0);
@@ -834,31 +835,31 @@ impl Avx2Matrices {
             }
             let mut hc = [0i32; W];
             for l in 0..w {
-                hc[l] = i32::from(code(hap[j0 + l - 1]));
+                hc[l] = base_bits(code(hap[j0 + l - 1]));
             }
             // SAFETY: `hc` holds W i32 values.
             let hv = unsafe { _mm256_loadu_si256(hc.as_ptr().cast()) };
-            let h_n = _mm256_cmpeq_epi32(hv, four);
             let (mut m1, mut x1, mut y1) = (zero, zero, _mm256_set1_ps(init_y));
-            let (mut m2, mut x2, mut y2) = (m1, x1, y1);
+            let mut x2 = x1;
+            // M and Y of the step before, already shifted: the shifted
+            // diagonal t - 2 that step t needs is step t - 1's shifted t - 1.
+            // SAFETY: row 0 of edge b.
+            let (mut lm2, mut ly2) =
+                unsafe { (shift(m1, *pem.add(ein)), shift(y1, *pey.add(ein))) };
             for t in 1..rows + w {
                 let bb = rows + W - t;
                 // SAFETY: `bb + W <= rows + 2W`, the padded array length;
                 // edge reads stay inside edge b (rows 0..=rows).
-                let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, pm2, px2, py2) = unsafe {
+                let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, px2) = unsafe {
                     let (pm1, py1) = if t <= rows {
                         (*pem.add(ein + t), *pey.add(ein + t))
                     } else {
                         (0.0, 0.0)
                     };
-                    let (pm2, px2, py2) = if t - 1 <= rows {
-                        (
-                            *pem.add(ein + t - 1),
-                            *pex.add(ein + t - 1),
-                            *pey.add(ein + t - 1),
-                        )
+                    let px2 = if t - 1 <= rows {
+                        *pex.add(ein + t - 1)
                     } else {
-                        (0.0, 0.0, 0.0)
+                        0.0
                     };
                     (
                         _mm256_loadu_ps(pmm.add(bb)),
@@ -872,24 +873,18 @@ impl Avx2Matrices {
                         _mm256_loadu_si256(pcodes.add(bb).cast()),
                         pm1,
                         py1,
-                        pm2,
                         px2,
-                        py2,
                     )
                 };
                 let lm1 = shift(m1, pm1);
                 let ly1 = shift(y1, py1);
-                let lm2 = shift(m2, pm2);
                 let lx2 = shift(x2, px2);
-                let ly2 = shift(y2, py2);
                 let a = _mm256_mul_ps(lm2, mm);
                 let a = _mm256_fmadd_ps(lx2, gapm, a);
                 let a = _mm256_fmadd_ps(ly2, gapm, a);
-                let hits = _mm256_or_si256(
-                    _mm256_or_si256(_mm256_cmpeq_epi32(rc, hv), _mm256_cmpeq_epi32(rc, four)),
-                    h_n,
-                );
-                let pri = _mm256_blendv_ps(miss, hit, _mm256_castsi256_ps(hits));
+                // A hit when the bases match or either is N (`base_bits`).
+                let none = _mm256_cmpeq_epi32(_mm256_and_si256(rc, hv), _mm256_setzero_si256());
+                let pri = _mm256_blendv_ps(hit, miss, _mm256_castsi256_ps(none));
                 let mv = _mm256_mul_ps(a, pri);
                 let xv = _mm256_fmadd_ps(x1, xx, _mm256_mul_ps(m1, mx));
                 let yv = _mm256_fmadd_ps(ly1, yy, _mm256_mul_ps(lm1, my));
@@ -921,9 +916,9 @@ impl Avx2Matrices {
                         _mm256_maskstore_ps(plx.add(j0), k, xv);
                     }
                 }
-                m2 = m1;
+                lm2 = lm1;
+                ly2 = ly1;
                 x2 = x1;
-                y2 = y1;
                 if lo == 0 && hi == W {
                     // Every lane is active (most steps).
                     m1 = mv;
