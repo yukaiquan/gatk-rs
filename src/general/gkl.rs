@@ -533,6 +533,27 @@ impl Avx512Matrices {
                 _mm512_castps_si512(_mm512_set1_ps(s)),
             ))
         }
+        // Raw pointers, so the loop keeps them in registers (the masked
+        // stores below would otherwise make the compiler reload them).
+        let (pmm, pgapm, pmx, pxx) = (
+            self.mm.as_ptr(),
+            self.gapm.as_ptr(),
+            self.mx.as_ptr(),
+            self.xx.as_ptr(),
+        );
+        let (pmy, pyy, phit, pmiss) = (
+            self.my.as_ptr(),
+            self.yy.as_ptr(),
+            self.hit.as_ptr(),
+            self.miss.as_ptr(),
+        );
+        let pcodes = self.codes.as_ptr();
+        let (pem, pex, pey) = (
+            self.em.as_mut_ptr(),
+            self.ex.as_mut_ptr(),
+            self.ey.as_mut_ptr(),
+        );
+        let (plm, plx) = (self.lm.as_mut_ptr(), self.lx.as_mut_ptr());
         let zero = _mm512_setzero_ps();
         let four = _mm512_set1_epi32(4);
         for b in b_start..nb {
@@ -541,9 +562,12 @@ impl Avx512Matrices {
             let ein = b * stride;
             let eout = (b + 1) * stride;
             if w == W {
-                self.em[eout] = 0.0;
-                self.ex[eout] = 0.0;
-                self.ey[eout] = init_y;
+                // SAFETY: `eout < (nb + 1) * stride`, the edge length.
+                unsafe {
+                    *pem.add(eout) = 0.0;
+                    *pex.add(eout) = 0.0;
+                    *pey.add(eout) = init_y;
+                }
             }
             let mut hc = [0i32; W];
             for l in 0..w {
@@ -556,34 +580,39 @@ impl Avx512Matrices {
             let (mut m2, mut x2, mut y2) = (m1, x1, y1);
             for t in 1..rows + w {
                 let bb = rows + W - t;
-                // SAFETY: `bb + W <= rows + 2W`, the padded array length.
-                let (mm, gapm, mx, xx, my, yy, hit, miss, rc) = unsafe {
+                // SAFETY: `bb + W <= rows + 2W`, the padded array length;
+                // edge reads stay inside edge b (rows 0..=rows).
+                let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, pm2, px2, py2) = unsafe {
+                    let (pm1, py1) = if t <= rows {
+                        (*pem.add(ein + t), *pey.add(ein + t))
+                    } else {
+                        (0.0, 0.0)
+                    };
+                    let (pm2, px2, py2) = if t - 1 <= rows {
+                        (
+                            *pem.add(ein + t - 1),
+                            *pex.add(ein + t - 1),
+                            *pey.add(ein + t - 1),
+                        )
+                    } else {
+                        (0.0, 0.0, 0.0)
+                    };
                     (
-                        _mm512_loadu_ps(self.mm.as_ptr().add(bb)),
-                        _mm512_loadu_ps(self.gapm.as_ptr().add(bb)),
-                        _mm512_loadu_ps(self.mx.as_ptr().add(bb)),
-                        _mm512_loadu_ps(self.xx.as_ptr().add(bb)),
-                        _mm512_loadu_ps(self.my.as_ptr().add(bb)),
-                        _mm512_loadu_ps(self.yy.as_ptr().add(bb)),
-                        _mm512_loadu_ps(self.hit.as_ptr().add(bb)),
-                        _mm512_loadu_ps(self.miss.as_ptr().add(bb)),
-                        _mm512_loadu_si512(self.codes.as_ptr().add(bb).cast()),
+                        _mm512_loadu_ps(pmm.add(bb)),
+                        _mm512_loadu_ps(pgapm.add(bb)),
+                        _mm512_loadu_ps(pmx.add(bb)),
+                        _mm512_loadu_ps(pxx.add(bb)),
+                        _mm512_loadu_ps(pmy.add(bb)),
+                        _mm512_loadu_ps(pyy.add(bb)),
+                        _mm512_loadu_ps(phit.add(bb)),
+                        _mm512_loadu_ps(pmiss.add(bb)),
+                        _mm512_loadu_si512(pcodes.add(bb).cast()),
+                        pm1,
+                        py1,
+                        pm2,
+                        px2,
+                        py2,
                     )
-                };
-                // Column j0 - 1 (edge b) feeds lane 0: rows t and t - 1.
-                let (pm1, py1) = if t <= rows {
-                    (self.em[ein + t], self.ey[ein + t])
-                } else {
-                    (0.0, 0.0)
-                };
-                let (pm2, px2, py2) = if t - 1 <= rows {
-                    (
-                        self.em[ein + t - 1],
-                        self.ex[ein + t - 1],
-                        self.ey[ein + t - 1],
-                    )
-                } else {
-                    (0.0, 0.0, 0.0)
                 };
                 let lm1 = shift(m1, pm1);
                 let ly1 = shift(y1, py1);
@@ -608,21 +637,9 @@ impl Avx512Matrices {
                     // SAFETY: only lane W - 1 is written, at `at`, inside the edges.
                     unsafe {
                         let k: __mmask16 = 1 << (W - 1);
-                        _mm512_mask_storeu_ps(
-                            self.em.as_mut_ptr().wrapping_add(at).wrapping_sub(W - 1),
-                            k,
-                            mv,
-                        );
-                        _mm512_mask_storeu_ps(
-                            self.ex.as_mut_ptr().wrapping_add(at).wrapping_sub(W - 1),
-                            k,
-                            xv,
-                        );
-                        _mm512_mask_storeu_ps(
-                            self.ey.as_mut_ptr().wrapping_add(at).wrapping_sub(W - 1),
-                            k,
-                            yv,
-                        );
+                        _mm512_mask_storeu_ps(pem.wrapping_add(at).wrapping_sub(W - 1), k, mv);
+                        _mm512_mask_storeu_ps(pex.wrapping_add(at).wrapping_sub(W - 1), k, xv);
+                        _mm512_mask_storeu_ps(pey.wrapping_add(at).wrapping_sub(W - 1), k, yv);
                     }
                 }
                 // The lane at the last row: keep its M and X.
@@ -631,16 +648,23 @@ impl Avx512Matrices {
                     // SAFETY: only lane l is written, at `j0 + l <= n`.
                     unsafe {
                         let k: __mmask16 = 1 << l;
-                        _mm512_mask_storeu_ps(self.lm.as_mut_ptr().add(j0), k, mv);
-                        _mm512_mask_storeu_ps(self.lx.as_mut_ptr().add(j0), k, xv);
+                        _mm512_mask_storeu_ps(plm.add(j0), k, mv);
+                        _mm512_mask_storeu_ps(plx.add(j0), k, xv);
                     }
                 }
                 m2 = m1;
                 x2 = x1;
                 y2 = y1;
-                m1 = _mm512_mask_mov_ps(m1, mask, mv);
-                x1 = _mm512_mask_mov_ps(x1, mask, xv);
-                y1 = _mm512_mask_mov_ps(y1, mask, yv);
+                if lo == 0 && hi == W {
+                    // Every lane is active (most steps).
+                    m1 = mv;
+                    x1 = xv;
+                    y1 = yv;
+                } else {
+                    m1 = _mm512_mask_mov_ps(m1, mask, mv);
+                    x1 = _mm512_mask_mov_ps(x1, mask, xv);
+                    y1 = _mm512_mask_mov_ps(y1, mask, yv);
+                }
             }
         }
         self.hap.clear();
@@ -772,6 +796,27 @@ impl Avx2Matrices {
             _mm256_blend_ps::<1>(up, _mm256_set1_ps(s))
         }
         let lanes = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
+        // Raw pointers, so the loop keeps them in registers (the masked
+        // stores below would otherwise make the compiler reload them).
+        let (pmm, pgapm, pmx, pxx) = (
+            self.mm.as_ptr(),
+            self.gapm.as_ptr(),
+            self.mx.as_ptr(),
+            self.xx.as_ptr(),
+        );
+        let (pmy, pyy, phit, pmiss) = (
+            self.my.as_ptr(),
+            self.yy.as_ptr(),
+            self.hit.as_ptr(),
+            self.miss.as_ptr(),
+        );
+        let pcodes = self.codes.as_ptr();
+        let (pem, pex, pey) = (
+            self.em.as_mut_ptr(),
+            self.ex.as_mut_ptr(),
+            self.ey.as_mut_ptr(),
+        );
+        let (plm, plx) = (self.lm.as_mut_ptr(), self.lx.as_mut_ptr());
         let zero = _mm256_setzero_ps();
         let four = _mm256_set1_epi32(4);
         for b in b_start..nb {
@@ -780,9 +825,12 @@ impl Avx2Matrices {
             let ein = b * stride;
             let eout = (b + 1) * stride;
             if w == W {
-                self.em[eout] = 0.0;
-                self.ex[eout] = 0.0;
-                self.ey[eout] = init_y;
+                // SAFETY: `eout < (nb + 1) * stride`, the edge length.
+                unsafe {
+                    *pem.add(eout) = 0.0;
+                    *pex.add(eout) = 0.0;
+                    *pey.add(eout) = init_y;
+                }
             }
             let mut hc = [0i32; W];
             for l in 0..w {
@@ -795,34 +843,39 @@ impl Avx2Matrices {
             let (mut m2, mut x2, mut y2) = (m1, x1, y1);
             for t in 1..rows + w {
                 let bb = rows + W - t;
-                // SAFETY: `bb + W <= rows + 2W`, the padded array length.
-                let (mm, gapm, mx, xx, my, yy, hit, miss, rc) = unsafe {
+                // SAFETY: `bb + W <= rows + 2W`, the padded array length;
+                // edge reads stay inside edge b (rows 0..=rows).
+                let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, pm2, px2, py2) = unsafe {
+                    let (pm1, py1) = if t <= rows {
+                        (*pem.add(ein + t), *pey.add(ein + t))
+                    } else {
+                        (0.0, 0.0)
+                    };
+                    let (pm2, px2, py2) = if t - 1 <= rows {
+                        (
+                            *pem.add(ein + t - 1),
+                            *pex.add(ein + t - 1),
+                            *pey.add(ein + t - 1),
+                        )
+                    } else {
+                        (0.0, 0.0, 0.0)
+                    };
                     (
-                        _mm256_loadu_ps(self.mm.as_ptr().add(bb)),
-                        _mm256_loadu_ps(self.gapm.as_ptr().add(bb)),
-                        _mm256_loadu_ps(self.mx.as_ptr().add(bb)),
-                        _mm256_loadu_ps(self.xx.as_ptr().add(bb)),
-                        _mm256_loadu_ps(self.my.as_ptr().add(bb)),
-                        _mm256_loadu_ps(self.yy.as_ptr().add(bb)),
-                        _mm256_loadu_ps(self.hit.as_ptr().add(bb)),
-                        _mm256_loadu_ps(self.miss.as_ptr().add(bb)),
-                        _mm256_loadu_si256(self.codes.as_ptr().add(bb).cast()),
+                        _mm256_loadu_ps(pmm.add(bb)),
+                        _mm256_loadu_ps(pgapm.add(bb)),
+                        _mm256_loadu_ps(pmx.add(bb)),
+                        _mm256_loadu_ps(pxx.add(bb)),
+                        _mm256_loadu_ps(pmy.add(bb)),
+                        _mm256_loadu_ps(pyy.add(bb)),
+                        _mm256_loadu_ps(phit.add(bb)),
+                        _mm256_loadu_ps(pmiss.add(bb)),
+                        _mm256_loadu_si256(pcodes.add(bb).cast()),
+                        pm1,
+                        py1,
+                        pm2,
+                        px2,
+                        py2,
                     )
-                };
-                // Column j0 - 1 (edge b) feeds lane 0: rows t and t - 1.
-                let (pm1, py1) = if t <= rows {
-                    (self.em[ein + t], self.ey[ein + t])
-                } else {
-                    (0.0, 0.0)
-                };
-                let (pm2, px2, py2) = if t - 1 <= rows {
-                    (
-                        self.em[ein + t - 1],
-                        self.ex[ein + t - 1],
-                        self.ey[ein + t - 1],
-                    )
-                } else {
-                    (0.0, 0.0, 0.0)
                 };
                 let lm1 = shift(m1, pm1);
                 let ly1 = shift(y1, py1);
@@ -853,21 +906,9 @@ impl Avx2Matrices {
                     // SAFETY: only lane W - 1 is written, at `at`, inside the edges.
                     unsafe {
                         let k = _mm256_cmpeq_epi32(lanes, _mm256_set1_epi32(W as i32 - 1));
-                        _mm256_maskstore_ps(
-                            self.em.as_mut_ptr().wrapping_add(at).wrapping_sub(W - 1),
-                            k,
-                            mv,
-                        );
-                        _mm256_maskstore_ps(
-                            self.ex.as_mut_ptr().wrapping_add(at).wrapping_sub(W - 1),
-                            k,
-                            xv,
-                        );
-                        _mm256_maskstore_ps(
-                            self.ey.as_mut_ptr().wrapping_add(at).wrapping_sub(W - 1),
-                            k,
-                            yv,
-                        );
+                        _mm256_maskstore_ps(pem.wrapping_add(at).wrapping_sub(W - 1), k, mv);
+                        _mm256_maskstore_ps(pex.wrapping_add(at).wrapping_sub(W - 1), k, xv);
+                        _mm256_maskstore_ps(pey.wrapping_add(at).wrapping_sub(W - 1), k, yv);
                     }
                 }
                 // The lane at the last row: keep its M and X.
@@ -876,16 +917,23 @@ impl Avx2Matrices {
                     // SAFETY: only lane l is written, at `j0 + l <= n`.
                     unsafe {
                         let k = _mm256_cmpeq_epi32(lanes, _mm256_set1_epi32(l as i32));
-                        _mm256_maskstore_ps(self.lm.as_mut_ptr().add(j0), k, mv);
-                        _mm256_maskstore_ps(self.lx.as_mut_ptr().add(j0), k, xv);
+                        _mm256_maskstore_ps(plm.add(j0), k, mv);
+                        _mm256_maskstore_ps(plx.add(j0), k, xv);
                     }
                 }
                 m2 = m1;
                 x2 = x1;
                 y2 = y1;
-                m1 = _mm256_blendv_ps(m1, mv, mask);
-                x1 = _mm256_blendv_ps(x1, xv, mask);
-                y1 = _mm256_blendv_ps(y1, yv, mask);
+                if lo == 0 && hi == W {
+                    // Every lane is active (most steps).
+                    m1 = mv;
+                    x1 = xv;
+                    y1 = yv;
+                } else {
+                    m1 = _mm256_blendv_ps(m1, mv, mask);
+                    x1 = _mm256_blendv_ps(x1, xv, mask);
+                    y1 = _mm256_blendv_ps(y1, yv, mask);
+                }
             }
         }
         self.hap.clear();
