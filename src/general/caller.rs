@@ -70,6 +70,8 @@ struct Hap {
     seq: Vec<u8>,
     events: Vec<Event>,
     cigar: align::Cigar,
+    /// Path score in the assembly graph ([`rta::AsmHap::score`]).
+    score: f64,
 }
 
 /// GATK 4.7 `ReadPosRankSumTest`: `isUsableRead` (soft-clipped span
@@ -511,7 +513,7 @@ pub fn call_region(
     // AssemblyResultSet.trimTo: trim each haplotype (bases and CIGAR) to the
     // padded variant span, merge equal ones, sort by length then bases.
     let ref_k = haps.len() - 1;
-    let mut trimmed: Vec<(Vec<u8>, align::Cigar, bool)> = Vec::new();
+    let mut trimmed: Vec<(Vec<u8>, align::Cigar, bool, f64)> = Vec::new();
     for (k, h) in haps.iter().enumerate() {
         let Some((tb, tc)) = trim_haplotype(
             &h.seq,
@@ -529,19 +531,21 @@ pub fn call_region(
                 if k == ref_k {
                     t.1 = tc;
                     t.2 = true;
+                    t.3 = h.score;
                 }
             }
-            None => trimmed.push((tb, tc, k == ref_k)),
+            None => trimmed.push((tb, tc, k == ref_k, h.score)),
         }
     }
     trimmed.sort_by(|a, b| a.0.len().cmp(&b.0.len()).then_with(|| a.0.cmp(&b.0)));
     let ref_idx = trimmed.iter().position(|t| t.2).unwrap();
     let thaps: Vec<Hap> = trimmed
         .into_iter()
-        .map(|(seq, cigar, _)| Hap {
+        .map(|(seq, cigar, _, score)| Hap {
             events: align::events(&cigar, tref, &seq),
             seq,
             cigar,
+            score,
         })
         .collect();
     if thaps.len() < 2 {
@@ -549,18 +553,18 @@ pub fn call_region(
     }
     // Reads clipped to the window.
     let mut greads: Vec<(Read, usize)> = Vec::new();
+    let mut aside: Vec<Read> = Vec::new();
     for (r, src) in rreads {
         let mut c = r;
-        // GATK: drop stubs shorter than 10 bases and reads whose mate maps to another contig.
-        let mate_elsewhere = c.flags & flag::PAIRED != 0
-            && c.flags & flag::MATE_UNMAPPED == 0
-            && c.mate_tid != Some(c.tid);
-        if c.clip_to(tw0, tw1)
-            && c.seq.len() - c.leading_soft_clip() - c.trailing_soft_clip() >= 10
-            && c.mapq >= 20
-            && !mate_elsewhere
+        // GATK drops stubs shorter than 10 bases, and sets reads whose mate
+        // maps to another contig aside: they count in DP and RAW_MQandDP.
+        if c.clip_to(tw0, tw1) && c.seq.len() - c.leading_soft_clip() - c.trailing_soft_clip() >= 10
         {
-            greads.push((c, src));
+            if c.mapq >= 20 && !c.mate_elsewhere() {
+                greads.push((c, src));
+            } else {
+                aside.push(c);
+            }
         }
     }
     // Likelihoods. Haplotypes are visited in sorted order so the PairHMM can
@@ -620,9 +624,9 @@ pub fn call_region(
     let vs0 = min_p;
     let vs1 = max_e;
     for p in starts {
-        if let Some((rec, ph)) =
-            genotype_site(p, tw0, tref, &thaps, &greads, &lk, &keep, cfg, upstream)
-        {
+        if let Some((rec, ph)) = genotype_site(
+            p, tw0, tref, &thaps, &greads, &lk, &keep, &aside, cfg, upstream,
+        ) {
             out.push(rec);
             phase_haps.push(ph);
         }
@@ -860,6 +864,7 @@ fn genotype_site(
     greads: &[(Read, usize)],
     lk: &[Vec<f64>],
     keep: &[bool],
+    aside: &[Read],
     cfg: &CallConfig,
     upstream: &mut Vec<(i64, i64)>,
 ) -> Option<(VarRecord, PhaseHaps)> {
@@ -914,7 +919,8 @@ fn genotype_site(
     if alleles.len() < 2 || (alleles.len() == 2 && span_idx.is_some()) {
         return None;
     }
-    let pre_alleles = alleles.clone();
+    let merged_alleles = alleles.len();
+    prune_alleles(&mut alleles, &mut hap_allele, haps, cfg.ploidy);
     let pos = tw0 + p as i64;
     let lo = pos - 2;
     let hi = pos + ref_len as i64 + 2;
@@ -928,8 +934,9 @@ fn genotype_site(
         }
         let mut v = vec![f64::NEG_INFINITY; na];
         for (h, a) in hap_allele.iter().enumerate() {
-            let a = a.unwrap();
-            v[a] = v[a].max(lk[ri][h]);
+            if let Some(a) = *a {
+                v[a] = v[a].max(lk[ri][h]);
+            }
         }
         rl.push(v);
         rsrc.push(ri);
@@ -953,29 +960,6 @@ fn genotype_site(
         k.push(AlleleKind::NonRef);
         k
     };
-    // Limit the number of alternate alleles by total likelihood support.
-    if na - 1 > cfg.max_alt_alleles {
-        let mut score: Vec<(f64, usize)> = (1..na)
-            .map(|a| {
-                (
-                    rl.iter()
-                        .map(|v| v[a] - v[0])
-                        .filter(|d| *d > 0.0)
-                        .sum::<f64>(),
-                    a,
-                )
-            })
-            .collect();
-        score.sort_by(|x, y| y.0.partial_cmp(&x.0).unwrap());
-        let mut kept: Vec<usize> = score[..cfg.max_alt_alleles].iter().map(|x| x.1).collect();
-        kept.sort_unstable();
-        kept.insert(0, 0);
-        alleles = kept.iter().map(|&a| alleles[a].clone()).collect();
-        for v in &mut rl {
-            *v = kept.iter().map(|&a| v[a]).collect();
-        }
-    }
-    let na = alleles.len();
     // NON_REF likelihood per read (GATK updateNonRefAlleleLikelihoods): the
     // median of the concrete likelihoods strictly below the best; the best
     // itself when there are none (with two or more concrete alleles).
@@ -1066,8 +1050,29 @@ fn genotype_site(
         .iter()
         .map(|&p| f64::from(p) / -10.0)
         .collect();
-    let kinds = kinds_of(&alleles);
-    let af = genotype::allele_frequency(&kinds, ref_len, &[(ploidy, &gl_full)], cfg.priors);
+    // GATK `calculateGenotypes`: past the largest number of alternate alleles
+    // the frequencies are computed for the most likely ones only, which are
+    // also the only ones that can be written.
+    let considered = most_likely_alleles(&gl_full, na, ploidy, cfg.max_alt_alleles);
+    let af = if considered.len() == na {
+        genotype::allele_frequency(
+            &kinds_of(&alleles),
+            ref_len,
+            &[(ploidy, &gl_full)],
+            cfg.priors,
+        )
+    } else {
+        let some: Vec<Vec<u8>> = considered.iter().map(|&a| alleles[a].clone()).collect();
+        let with_non_ref: Vec<usize> = considered.iter().copied().chain([na]).collect();
+        let gl = subset_likelihoods(&gl_full, full_n, &with_non_ref, ploidy);
+        let mx = gl.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let scaled: Vec<f64> = gl.iter().map(|&g| g - mx).collect();
+        let gl: Vec<f64> = genotype::to_pls(&scaled)
+            .iter()
+            .map(|&p| f64::from(p) / -10.0)
+            .collect();
+        genotype::allele_frequency(&kinds_of(&some), ref_len, &[(ploidy, &gl)], cfg.priors)
+    };
     // GATK calculateOutputAlleleSubset in GVCF mode: every allele is kept
     // (forceKeepAllele) except a spanning deletion that no emitted upstream
     // deletion covers; the site is dropped when no kept allele is plausible.
@@ -1075,14 +1080,16 @@ fn genotype_site(
     let covered = upstream.iter().any(|&(s, e)| s < start1 && start1 <= e);
     let mut kept: Vec<usize> = vec![0];
     let mut monomorphic = true;
-    for a in 1..na {
+    let mut mle: Vec<usize> = Vec::new();
+    for (i, &a) in considered.iter().enumerate().skip(1) {
         let spurious = alleles[a] == b"*" && !covered;
-        let plausible = af.log10_p_ref_by_allele[a] + 1e-10 < 0.0;
+        let plausible = af.log10_p_ref_by_allele[i] + 1e-10 < 0.0;
         if plausible && !spurious {
             monomorphic = false;
         }
         if !spurious {
             kept.push(a);
+            mle.push(af.mle_counts[i - 1]);
         }
     }
     if monomorphic || (kept.len() == 2 && alleles[kept[1]] == b"*") {
@@ -1100,23 +1107,21 @@ fn genotype_site(
     }
     upstream.push((start1, start1 + ref_len as i64));
     kept.push(na); // NON_REF
-    let out_alleles: Vec<Vec<u8>> = kept[..kept.len() - 1]
+    let untrimmed: Vec<Vec<u8>> = kept[..kept.len() - 1]
         .iter()
         .map(|&a| alleles[a].clone())
         .collect();
+    // GATK `makeAnnotatedCall`: alleles that lost one of their number are
+    // trimmed to what the rest needs.
+    let out_alleles = if kept.len() == merged_alleles + 1 {
+        untrimmed.clone()
+    } else {
+        reverse_trim(&untrimmed)
+    };
     // Subset genotype likelihoods.
-    let gts_full = genotype::genotypes(ploidy, full_n);
     let n_out = kept.len();
     let gts_out = genotype::genotypes(ploidy, n_out);
-    let gl_out: Vec<f64> = gts_out
-        .iter()
-        .map(|g| {
-            let mut full: Vec<usize> = g.iter().map(|&i| kept[i]).collect();
-            full.sort_unstable();
-            let idx = gts_full.iter().position(|x| *x == full).unwrap();
-            gl_full[idx]
-        })
-        .collect();
+    let gl_out = subset_likelihoods(&gl_full, full_n, &kept, ploidy);
     // AlleleSubsettingUtils.subsetAlleles scales the likelihoods, then
     // GATKVariantContextUtils.makeGenotypeCall (USE_PLS_TO_ASSIGN) calls GT.
     let mx = gl_out.iter().copied().fold(f64::NEG_INFINITY, f64::max);
@@ -1151,28 +1156,34 @@ fn genotype_site(
     for (k, v) in rl.iter().enumerate() {
         let (r, _) = &greads[rsrc[k]];
         mq2 += u64::from(r.mapq) * u64::from(r.mapq);
-        let mut best = 0usize;
-        for (j, &a) in conc.iter().enumerate() {
-            if v[a] > v[conc[best]] {
-                best = j;
-            }
+        // GATK recomputes the <NON_REF> likelihood from the written alleles
+        // when some were left out (`updateNonRefAlleleLikelihoods`).
+        let top = v[..na].iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let non_ref = if kept.len() == na + 1 {
+            v[na]
+        } else {
+            let mut rest: Vec<f64> = conc.iter().map(|&a| v[a]).filter(|&x| x < top).collect();
+            let m = median(&mut rest);
+            if m.is_nan() { top } else { m }
+        };
+        // AD looks at the written alleles only.
+        if let Some(best) = informative_allele(conc.iter().map(|&a| v[a]), non_ref) {
+            ad[best] += 1;
         }
-        let second = conc
-            .iter()
-            .enumerate()
-            .filter(|(j, _)| *j != best)
-            .map(|(_, &a)| v[a])
-            .fold(f64::NEG_INFINITY, f64::max);
-        if v[conc[best]] - second <= 0.2 {
+        // The strand table and the rank sums look at every allele of the
+        // site, and pass over a read whose best one is not written.
+        let Some(best) = informative_allele(v[..na].iter().copied(), non_ref) else {
+            continue;
+        };
+        if !conc.contains(&best) {
             continue;
         }
-        ad[best] += 1;
         let is_ref = best == 0;
         let strand = usize::from(r.is_reverse());
         sb[if is_ref { 0 } else { 2 } + strand] += 1;
         let mq = f64::from(r.mapq);
         let bq = read_index_at(r, pos).map(|i| f64::from(r.qual[i]));
-        let rpos = read_position(r, pos, pos + out_alleles[0].len() as i64 - 1);
+        let rpos = read_position(r, pos, pos + untrimmed[0].len() as i64 - 1);
         if is_ref {
             mq_ref.push(mq);
             bq_ref.extend(bq);
@@ -1183,7 +1194,13 @@ fn genotype_site(
             rp_alt.extend(rpos);
         }
     }
-    let dp_info = rl.len() as u32;
+    // GATK `prepareReadAlleleLikelihoodsForAnnotation` adds the reads set
+    // aside, with equal likelihoods: depth and mapping quality only.
+    let mut dp_info = rl.len() as u32;
+    for r in aside.iter().filter(|r| r.end() > lo && r.start < hi) {
+        dp_info += 1;
+        mq2 += u64::from(r.mapq) * u64::from(r.mapq);
+    }
     let fmt_dp: u32 = ad.iter().sum();
     let mut info: Vec<(String, String)> = Vec::new();
     if let Some(z) = mann_whitney_z(&bq_alt, &bq_ref) {
@@ -1210,10 +1227,8 @@ fn genotype_site(
     }
     // MLEAF divides by the called chromosome count, 0 for a no-call.
     let an_called = if gt.is_empty() { 0.0 } else { ploidy as f64 };
-    let mleac: Vec<usize> = kept[1..]
-        .iter()
-        .map(|&a| if a == na { 0 } else { af.mle_counts[a - 1] })
-        .collect();
+    // <NON_REF> comes last.
+    let mleac: Vec<usize> = mle.into_iter().chain([0]).collect();
     info.push((
         "MLEAC".into(),
         mleac
@@ -1241,7 +1256,7 @@ fn genotype_site(
     }
     // Haplotype sets for physical phasing.
     let called: Vec<usize> = (0..haps.len())
-        .filter(|&h| out_alleles.contains(&pre_alleles[hap_allele[h].unwrap()]))
+        .filter(|&h| hap_allele[h].is_some_and(|a| kept.contains(&a)))
         .collect();
     let site_alts: Vec<&Vec<u8>> = out_alleles[1..].iter().filter(|a| *a != b"*").collect();
     let with_alt: Vec<usize> = if site_alts.len() == 1 {
@@ -1260,7 +1275,7 @@ fn genotype_site(
     };
     let rec = VarRecord {
         pos,
-        ref_allele,
+        ref_allele: out_alleles[0].clone(),
         alts: out_alleles[1..].to_vec(),
         qual: af.qual(),
         info,
@@ -1273,6 +1288,140 @@ fn genotype_site(
         phase: None,
     };
     Some((rec, PhaseHaps { called, with_alt }))
+}
+
+/// The index of the best likelihood when the read is informative: more than
+/// 0.2 (log10) above every other one, `non_ref` included.
+fn informative_allele(v: impl Iterator<Item = f64>, non_ref: f64) -> Option<usize> {
+    let (mut best, mut top, mut second) = (0, f64::NEG_INFINITY, non_ref);
+    for (i, x) in v.enumerate() {
+        if i == 0 || x > top {
+            second = second.max(top);
+            (best, top) = (i, x);
+        } else {
+            second = second.max(x);
+        }
+    }
+    (top - second > 0.2).then_some(best)
+}
+
+/// The likelihoods of the genotypes made of alleles `kept` (indices, in
+/// increasing order) out of those over `n` alleles.
+fn subset_likelihoods(gl: &[f64], n: usize, kept: &[usize], ploidy: usize) -> Vec<f64> {
+    let all = genotype::genotypes(ploidy, n);
+    genotype::genotypes(ploidy, kept.len())
+        .iter()
+        .map(|g| {
+            let mut full: Vec<usize> = g.iter().map(|&i| kept[i]).collect();
+            full.sort_unstable();
+            gl[all.iter().position(|x| *x == full).unwrap()]
+        })
+        .collect()
+}
+
+/// GATK `AlleleSubsettingUtils.calculateMostLikelyAlleles` for one sample:
+/// the reference and the `max` alternate alleles, out of `na` alleles without
+/// <NON_REF>, with the highest scores. An allele of the most likely genotype
+/// scores its distance from hom-ref, any other allele 0.
+fn most_likely_alleles(gl_full: &[f64], na: usize, ploidy: usize, max: usize) -> Vec<usize> {
+    if na - 1 <= max {
+        return (0..na).collect();
+    }
+    let best = (1..gl_full.len()).fold(0, |b, i| if gl_full[i] > gl_full[b] { i } else { b });
+    let score = (gl_full[best] - gl_full[0]).abs();
+    let called = &genotype::genotypes(ploidy, na + 1)[best];
+    let mut alts: Vec<usize> = (1..na).collect();
+    // Stable, so equal scores keep the allele order.
+    alts.sort_by_key(|a| score == 0.0 || !called.contains(a));
+    alts.truncate(max);
+    alts.push(0);
+    alts.sort_unstable();
+    alts
+}
+
+/// GATK `removeAltAllelesIfTooManyGenotypes`: with more than 1,024 genotypes
+/// the alleles of the haplotypes with the best assembly scores stay, and the
+/// haplotypes of the others no longer count at this site.
+fn prune_alleles(
+    alleles: &mut Vec<Vec<u8>>,
+    hap_allele: &mut [Option<usize>],
+    haps: &[Hap],
+    ploidy: usize,
+) {
+    const MAX_GENOTYPE_COUNT: u64 = 1024;
+    let genotypes = |n: usize| {
+        (1..n as u64).fold(1u64, |c, i| {
+            (c * (ploidy as u64 + i) / i).min(MAX_GENOTYPE_COUNT * 1024)
+        })
+    };
+    let mut most = alleles.len();
+    while genotypes(most) > MAX_GENOTYPE_COUNT {
+        most -= 1;
+    }
+    if most == alleles.len() {
+        return;
+    }
+    // Best and second best haplotype score of each allele, in Java's order of
+    // doubles (NaN last, so greatest).
+    let mut order: Vec<(usize, f64, f64)> = (0..alleles.len())
+        .map(|a| {
+            let mut scores: Vec<f64> = (0..haps.len())
+                .filter(|&h| hap_allele[h] == Some(a))
+                .map(|h| haps[h].score)
+                .collect();
+            scores.sort_by(f64::total_cmp);
+            let nth = |k: usize| {
+                scores
+                    .len()
+                    .checked_sub(k)
+                    .map_or(f64::NEG_INFINITY, |i| scores[i])
+            };
+            (a, nth(1), nth(2))
+        })
+        .collect();
+    order.sort_by(|x, y| {
+        (x.0 != 0)
+            .cmp(&(y.0 != 0))
+            .then_with(|| y.1.partial_cmp(&x.1).unwrap_or(std::cmp::Ordering::Equal))
+            .then_with(|| y.2.total_cmp(&x.2))
+            .then_with(|| alleles[x.0].cmp(&alleles[y.0]))
+    });
+    let mut keep: Vec<usize> = order[..most].iter().map(|x| x.0).collect();
+    keep.sort_unstable();
+    for a in hap_allele.iter_mut() {
+        *a = a.and_then(|a| keep.iter().position(|&k| k == a));
+    }
+    *alleles = keep
+        .iter()
+        .map(|&a| std::mem::take(&mut alleles[a]))
+        .collect();
+}
+
+/// GATK `GATKVariantContextUtils.reverseTrimAlleles` (`*` left as it is).
+fn reverse_trim(alleles: &[Vec<u8>]) -> Vec<Vec<u8>> {
+    let bases: Vec<&Vec<u8>> = alleles.iter().filter(|a| *a != b"*").collect();
+    let shortest = bases.iter().map(|a| a.len()).min().unwrap_or(0);
+    if shortest <= 1 {
+        return alleles.to_vec();
+    }
+    let common = (0..shortest)
+        .take_while(|&i| {
+            bases
+                .iter()
+                .all(|a| a[a.len() - 1 - i] == bases[0][bases[0].len() - 1 - i])
+        })
+        .count()
+        .min(shortest - 1);
+    alleles
+        .iter()
+        .map(|a| {
+            if a == b"*" {
+                a.clone()
+            } else {
+                a[..a.len() - common].to_vec()
+            }
+        })
+        .collect()
 }
 
 /// GATK `AssemblyBasedCallerUtils.phaseCalls`: connect calls whose alternate
@@ -1387,6 +1536,7 @@ mod tests {
             seq: seq.into(),
             events,
             cigar: align::Cigar::new(),
+            score: 0.0,
         });
         let config = CallConfig::default();
         let site = genotype_site(
@@ -1397,6 +1547,7 @@ mod tests {
             &[],
             &[],
             &[],
+            &[],
             &config,
             &mut vec![],
         );
@@ -1404,6 +1555,66 @@ mod tests {
         assert!(rec.gt.is_empty());
         let keys: Vec<&str> = rec.info.iter().map(|x| x.0.as_str()).collect();
         assert_eq!(keys, ["MLEAC", "MLEAF"]);
+    }
+
+    #[test]
+    fn informative_reads_stand_out_from_every_other_allele() {
+        let best = |v: &[f64], non_ref| informative_allele(v.iter().copied(), non_ref);
+        assert_eq!(best(&[-5.0, -1.0, -3.0], -3.0), Some(1));
+        assert_eq!(best(&[-1.0, -1.1], -4.0), None);
+        // <NON_REF> counts too.
+        assert_eq!(best(&[-5.0, -1.0], -1.1), None);
+    }
+
+    #[test]
+    fn alleles_of_the_best_genotype_stay() {
+        // Diploid, 4 alleles and <NON_REF>: genotypes 0/0, 0/1, 1/1, 0/2 ...
+        let mut gl = vec![-30.0; 15];
+        let of = |g: [usize; 2]| {
+            genotype::genotypes(2, 5)
+                .iter()
+                .position(|x| x[..] == g)
+                .unwrap()
+        };
+        gl[of([1, 3])] = 0.0;
+        assert_eq!(most_likely_alleles(&gl, 4, 2, 6), [0, 1, 2, 3]);
+        assert_eq!(most_likely_alleles(&gl, 4, 2, 2), [0, 1, 3]);
+        assert_eq!(subset_likelihoods(&gl, 5, &[1, 3], 2), [-30.0, 0.0, -30.0]);
+    }
+
+    #[test]
+    fn too_many_genotypes_drop_the_alleles_of_weak_haplotypes() {
+        let hap = |score| Hap {
+            seq: Vec::new(),
+            events: Vec::new(),
+            cigar: align::Cigar::new(),
+            score,
+        };
+        // 6 copies of 6 alleles make 462 genotypes, of 8 alleles 1,716.
+        let scores = [-9.0, -1.0, -8.0, -2.0, -3.0, -4.0, -5.0, -6.0];
+        let haps: Vec<Hap> = scores.iter().map(|&s| hap(s)).collect();
+        let names: Vec<Vec<u8>> = (1..=8).map(|n| vec![b'A'; n]).collect();
+        let mut alleles = names.clone();
+        let mut of: Vec<Option<usize>> = (0..8).map(Some).collect();
+        prune_alleles(&mut alleles, &mut of, &haps, 2);
+        assert_eq!(alleles, names);
+        prune_alleles(&mut alleles, &mut of, &haps, 6);
+        // The reference always stays, the weakest other one goes.
+        assert_eq!(alleles.len(), 7);
+        assert_eq!(alleles[0], names[0]);
+        assert!(!alleles.contains(&names[2]));
+        assert_eq!(of[..4], [Some(0), Some(1), None, Some(2)]);
+    }
+
+    #[test]
+    fn shared_last_bases_are_trimmed_but_for_one() {
+        let v = |a: &[&str]| -> Vec<Vec<u8>> { a.iter().map(|x| x.as_bytes().to_vec()).collect() };
+        assert_eq!(
+            reverse_trim(&v(&["CATAT", "CAT", "*"])),
+            v(&["CAT", "C", "*"])
+        );
+        assert_eq!(reverse_trim(&v(&["CAT", "GAT"])), v(&["C", "G"]));
+        assert_eq!(reverse_trim(&v(&["CAT", "C"])), v(&["CAT", "C"]));
     }
 
     #[test]

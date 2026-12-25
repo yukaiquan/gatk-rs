@@ -290,22 +290,22 @@ fn convert<R: sam::alignment::Record>(
             _ => b'N',
         })
         .collect();
+    // A read without base qualities ("*") fails GATK's WellformedReadFilter.
     let mut qual: Vec<u8> = rec.quality_scores().iter().collect::<io::Result<_>>()?;
-    if qual.len() != seq.len() || qual.iter().all(|&q| q == 0xff) {
-        qual = vec![20; seq.len()];
+    if qual.first() == Some(&0xff) {
+        qual.clear();
     }
     let mapq = rec
         .mapping_quality()
         .transpose()?
         .map(u8::from)
         .unwrap_or(255);
-    let mate_tid = match rec.mate_reference_sequence_id(header).transpose()? {
-        Some(m) => tid_map.get(m).copied().flatten(),
-        None => None,
-    };
+    let mate_rid = rec.mate_reference_sequence_id(header).transpose()?;
+    let mate_tid = mate_rid.and_then(|m| tid_map.get(m).copied().flatten());
     let mate_start = rec
         .mate_alignment_start()
         .transpose()?
+        .filter(|_| mate_rid.is_some())
         .map(|p| usize::from(p) as i64 - 1)
         .unwrap_or(-1);
     Ok(Some(Read {

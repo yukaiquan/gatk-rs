@@ -135,6 +135,73 @@ pub fn strict_log(x: f64) -> f64 {
     }
 }
 
+/// The seed of GATK's tool-wide random generator (`Utils.getRandomGenerator`).
+pub const GATK_SEED: i64 = 47382911;
+
+/// `java.util.Random`, enough for `nextInt(bound)` and `nextGaussian`.
+pub struct JavaRandom {
+    seed: u64,
+    next_next: Option<f64>,
+}
+
+impl JavaRandom {
+    const MULT: u64 = 0x5DEECE66D;
+    const MASK: u64 = (1 << 48) - 1;
+
+    pub fn new(seed: i64) -> Self {
+        Self {
+            seed: (seed as u64 ^ Self::MULT) & Self::MASK,
+            next_next: None,
+        }
+    }
+
+    fn next(&mut self, bits: u32) -> u64 {
+        self.seed = (self.seed.wrapping_mul(Self::MULT).wrapping_add(0xB)) & Self::MASK;
+        self.seed >> (48 - bits)
+    }
+
+    /// `nextInt(bound)` for a bound above 0.
+    pub fn next_int(&mut self, bound: u32) -> u32 {
+        let bound = u64::from(bound);
+        let r = self.next(31);
+        if bound.is_power_of_two() {
+            return ((bound * r) >> 31) as u32;
+        }
+        let mut u = r;
+        loop {
+            let r = u % bound;
+            // Java's test for a draw from the incomplete last range, where
+            // `u - r + (bound - 1)` overflows an int.
+            if u - r + (bound - 1) < 1 << 31 {
+                return r as u32;
+            }
+            u = self.next(31);
+        }
+    }
+
+    fn next_double(&mut self) -> f64 {
+        let hi = self.next(26);
+        let lo = self.next(27);
+        ((hi << 27) + lo) as f64 * (1.0 / (1u64 << 53) as f64)
+    }
+
+    pub fn next_gaussian(&mut self) -> f64 {
+        if let Some(v) = self.next_next.take() {
+            return v;
+        }
+        loop {
+            let v1 = 2.0 * self.next_double() - 1.0;
+            let v2 = 2.0 * self.next_double() - 1.0;
+            let s = v1 * v1 + v2 * v2;
+            if s < 1.0 && s != 0.0 {
+                let m = (-2.0 * strict_log(s) / s).sqrt();
+                self.next_next = Some(v2 * m);
+                return v1 * m;
+            }
+        }
+    }
+}
+
 #[cfg(all(test, target_arch = "x86_64"))]
 mod tests {
     use super::*;
