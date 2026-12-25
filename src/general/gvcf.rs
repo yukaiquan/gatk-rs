@@ -1,14 +1,23 @@
 //! Streaming reader for (multi-sample) GVCF/VCF text, plain or bgzipped.
 //!
-//! Records are parsed into a small owned structure that keeps INFO and
-//! FORMAT values as strings; callers interpret only the keys they need.
+//! A record keeps its line as read and the offsets of its columns; callers
+//! look up only the INFO and FORMAT values they need. With intervals, an
+//! indexed file is read only around them.
 
 use super::io::{Error, Reference};
+use noodles::bgzf;
+use noodles::bgzf::io::Seek as _;
+use noodles::csi::BinningIndex;
+use std::collections::HashMap;
 use std::fs::File;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::Path;
+use std::sync::Arc;
 
 pub const NON_REF: &[u8] = b"<NON_REF>";
+
+/// A column or value of a record: byte offsets into its line.
+type Span = (u32, u32);
 
 #[derive(Clone, Debug)]
 pub struct Rec {
@@ -18,90 +27,300 @@ pub struct Rec {
     pub pos: i64,
     /// 0-based inclusive end (END for blocks, else pos + len(REF) - 1).
     pub end: i64,
-    pub id: String,
-    pub ref_allele: Vec<u8>,
-    /// ALT alleles in file order (may include `<NON_REF>` and `*`).
-    pub alts: Vec<Vec<u8>>,
-    pub qual: String,
-    pub filter: String,
-    /// INFO in file order; flags have `None`.
-    pub info: Vec<(String, Option<String>)>,
-    pub format: Vec<String>,
-    /// One value list per sample, aligned with `format` (may be shorter).
-    pub samples: Vec<Vec<String>>,
     /// Order in which a multi-input merge handed this record out (0 when unused).
     pub seq: u64,
+    line: Vec<u8>,
+    id: Span,
+    ref_allele: Span,
+    alt: Span,
+    info: Span,
+    format: Span,
+    /// Start of every sample column; empty when there is only one.
+    samples: Vec<u32>,
+    block: bool,
 }
 
 impl Rec {
+    /// The buffer that held the line, for reuse.
+    pub fn into_line(self) -> Vec<u8> {
+        self.line
+    }
+    fn get(&self, s: Span) -> &[u8] {
+        &self.line[s.0 as usize..s.1 as usize]
+    }
     /// Reference block: only `<NON_REF>` as ALT.
     pub fn is_block(&self) -> bool {
-        self.alts.len() == 1 && self.alts[0] == NON_REF
+        self.block
     }
-    pub fn info(&self, key: &str) -> Option<&str> {
-        self.info
-            .iter()
-            .find(|(k, _)| k == key)
-            .and_then(|(_, v)| v.as_deref())
+    pub fn id(&self) -> &[u8] {
+        self.get(self.id)
     }
-    pub fn fmt_index(&self, key: &str) -> Option<usize> {
-        self.format.iter().position(|k| k == key)
+    pub fn ref_allele(&self) -> &[u8] {
+        self.get(self.ref_allele)
+    }
+    /// ALT alleles in file order (may include `<NON_REF>` and `*`).
+    pub fn alts(&self) -> impl Iterator<Item = &[u8]> {
+        let alt = self.get(self.alt);
+        alt.split(|&b| b == b',').filter(move |_| alt != b".")
+    }
+    /// INFO entries in file order; flags have `None`.
+    pub fn info_entries(&self) -> impl Iterator<Item = (&[u8], Option<&[u8]>)> {
+        let info = self.get(self.info);
+        info.split(|&b| b == b';')
+            .filter(move |_| info != b".")
+            .map(|kv| match kv.iter().position(|&b| b == b'=') {
+                Some(i) => (&kv[..i], Some(&kv[i + 1..])),
+                None => (kv, None),
+            })
+    }
+    pub fn info(&self, key: &[u8]) -> Option<&[u8]> {
+        self.info_entries()
+            .find(|(k, _)| *k == key)
+            .and_then(|(_, v)| v)
+    }
+    /// The FORMAT column (empty if the line has none).
+    pub fn format(&self) -> &[u8] {
+        self.get(self.format)
+    }
+    /// The column of sample `s`, if the line has it.
+    pub fn sample(&self, s: usize) -> Option<&[u8]> {
+        if self.samples.is_empty() {
+            let start = self.format.1 as usize + 1;
+            return (s == 0 && start <= self.line.len()).then(|| &self.line[start..]);
+        }
+        let start = *self.samples.get(s)? as usize;
+        let end = self
+            .samples
+            .get(s + 1)
+            .map_or(self.line.len(), |&e| e as usize - 1);
+        Some(&self.line[start..end])
+    }
+    /// How many sample columns the line has.
+    pub fn sample_count(&self) -> usize {
+        if self.samples.is_empty() {
+            usize::from(self.sample(0).is_some())
+        } else {
+            self.samples.len()
+        }
+    }
+    /// The sample columns, in order.
+    pub fn sample_texts(&self) -> impl Iterator<Item = &[u8]> {
+        (0..self.sample_count()).filter_map(|s| self.sample(s))
     }
     /// FORMAT value of `key` for sample `s` (`None` if absent or ".").
-    pub fn fmt(&self, s: usize, key: &str) -> Option<&str> {
-        let i = self.fmt_index(key)?;
-        let v = self.samples.get(s)?.get(i)?;
-        if v == "." { None } else { Some(v.as_str()) }
+    pub fn fmt(&self, s: usize, key: &[u8]) -> Option<&[u8]> {
+        let i = self.format().split(|&b| b == b':').position(|k| k == key)?;
+        let v = self.sample(s)?.split(|&b| b == b':').nth(i)?;
+        (v != b".").then_some(v)
     }
-    pub fn non_ref_index(&self) -> Option<usize> {
-        self.alts.iter().position(|a| a == NON_REF).map(|i| i + 1)
+}
+
+/// An integer as Rust's `parse::<i64>` reads it.
+pub fn parse_int(v: &[u8]) -> Option<i64> {
+    if (1..=18).contains(&v.len()) && v.iter().all(u8::is_ascii_digit) {
+        return Some(v.iter().fold(0, |a, &b| a * 10 + (b - b'0') as i64));
     }
-    /// All alleles, REF first.
-    pub fn alleles(&self) -> Vec<Vec<u8>> {
-        let mut v = vec![self.ref_allele.clone()];
-        v.extend(self.alts.iter().cloned());
-        v
+    std::str::from_utf8(v).ok()?.parse().ok()
+}
+
+/// A float as Rust's `parse::<f64>` reads it.
+pub fn parse_float(v: &[u8]) -> Option<f64> {
+    std::str::from_utf8(v).ok()?.parse().ok()
+}
+
+/// Append an integer in decimal.
+pub fn push_int(out: &mut Vec<u8>, v: i64) {
+    let mut buf = [0u8; 20];
+    let mut i = buf.len();
+    let mut u = v.unsigned_abs();
+    loop {
+        i -= 1;
+        buf[i] = b'0' + (u % 10) as u8;
+        u /= 10;
+        if u == 0 {
+            break;
+        }
     }
+    if v < 0 {
+        out.push(b'-');
+    }
+    out.extend_from_slice(&buf[i..]);
+}
+
+/// Contig names shared by the readers of one run.
+pub struct Contigs {
+    names: Vec<String>,
+    by_name: HashMap<Vec<u8>, usize>,
+}
+
+impl Contigs {
+    pub fn new(reference: &Reference) -> Arc<Self> {
+        let names: Vec<String> = reference.contigs.iter().map(|c| c.name.clone()).collect();
+        let mut by_name = HashMap::with_capacity(names.len());
+        for (i, n) in names.iter().enumerate() {
+            by_name.entry(n.as_bytes().to_vec()).or_insert(i);
+        }
+        Arc::new(Self { names, by_name })
+    }
+}
+
+enum Lines {
+    Bgzf(bgzf::io::Reader<BufReader<File>>),
+    Threaded(bgzf::io::MultithreadedReader<File>),
+    Other(Box<dyn BufRead + Send>),
+}
+
+impl Lines {
+    /// Reads one line, without its line end, into `buf`; false at the end of the file.
+    fn read(&mut self, buf: &mut Vec<u8>) -> std::io::Result<bool> {
+        buf.clear();
+        let n = match self {
+            Lines::Bgzf(r) => r.read_until(b'\n', buf)?,
+            Lines::Threaded(r) => r.read_until(b'\n', buf)?,
+            Lines::Other(r) => r.read_until(b'\n', buf)?,
+        };
+        while matches!(buf.last(), Some(b'\n' | b'\r')) {
+            buf.pop();
+        }
+        Ok(n > 0)
+    }
+
+    fn seek(&mut self, to: bgzf::VirtualPosition) -> std::io::Result<()> {
+        match self {
+            Lines::Bgzf(r) => r.seek_to_virtual_position(to)?,
+            Lines::Threaded(r) => r.seek_to_virtual_position(to)?,
+            Lines::Other(_) => unreachable!("only a BGZF file is indexed"),
+        };
+        Ok(())
+    }
+
+    fn position(&self) -> bgzf::VirtualPosition {
+        match self {
+            Lines::Bgzf(r) => r.virtual_position(),
+            Lines::Threaded(r) => r.virtual_position(),
+            Lines::Other(_) => unreachable!("only a BGZF file is indexed"),
+        }
+    }
+}
+
+fn open_lines(path: &Path, threads: usize) -> Result<Lines, Error> {
+    let err = |e: std::io::Error| -> Error { format!("{}: {e}", path.display()).into() };
+    let mut f = File::open(path).map_err(err)?;
+    if !path.to_string_lossy().to_ascii_lowercase().ends_with(".gz") {
+        return Ok(Lines::Other(Box::new(BufReader::with_capacity(1 << 16, f))));
+    }
+    // BGZF is gzip with a "BC" extra field in every member.
+    let mut head = [0u8; 18];
+    let n = f.by_ref().take(18).read(&mut head).map_err(err)?;
+    f.seek(SeekFrom::Start(0)).map_err(err)?;
+    let is_bgzf = n == 18 && head[..4] == [31, 139, 8, 4] && head[12..14] == *b"BC";
+    if !is_bgzf {
+        return Ok(Lines::Other(Box::new(BufReader::with_capacity(
+            1 << 16,
+            flate2::read::MultiGzDecoder::new(f),
+        ))));
+    }
+    Ok(match std::num::NonZero::new(threads.saturating_sub(1)) {
+        Some(workers) => {
+            Lines::Threaded(bgzf::io::MultithreadedReader::with_worker_count(workers, f))
+        }
+        None => Lines::Bgzf(bgzf::io::Reader::new(BufReader::with_capacity(1 << 16, f))),
+    })
+}
+
+/// Where the records of each interval start in an indexed file.
+struct Seeker {
+    starts: Vec<Option<bgzf::VirtualPosition>>,
+}
+
+/// Look up `intervals` in the `.tbi` or `.csi` beside `path`. `None` when
+/// there is no index to trust (absent, or older than the file).
+fn seeker(path: &Path, contigs: &Contigs, intervals: &[(usize, i64, i64)]) -> Option<Seeker> {
+    let with = |ext: &str| {
+        let mut s = path.as_os_str().to_owned();
+        s.push(ext);
+        std::path::PathBuf::from(s)
+    };
+    let changed = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+    let index: Box<dyn BinningIndex> = [".tbi", ".csi"].iter().find_map(|ext| {
+        let p = with(ext);
+        let t = changed(&p)?;
+        if t < changed(path)? {
+            eprintln!(
+                "warning: {} is older than its data file; reading the whole file instead",
+                p.display()
+            );
+            return None;
+        }
+        if *ext == ".tbi" {
+            noodles::tabix::fs::read(&p)
+                .ok()
+                .map(|i| Box::new(i) as Box<dyn BinningIndex>)
+        } else {
+            noodles::csi::fs::read(&p)
+                .ok()
+                .map(|i| Box::new(i) as Box<dyn BinningIndex>)
+        }
+    })?;
+    let names = index.header()?.reference_sequence_names();
+    let mut starts = Vec::with_capacity(intervals.len());
+    for &(tid, lo, hi) in intervals {
+        let Some(id) = names.get_index_of(contigs.names[tid].as_bytes()) else {
+            starts.push(None);
+            continue;
+        };
+        let s = noodles::core::Position::try_from(lo as usize + 1).ok()?;
+        let e = noodles::core::Position::try_from(hi.max(lo + 1) as usize).ok()?;
+        let chunks = index.query(id, (s..=e).into()).ok()?;
+        starts.push(chunks.first().map(|c| c.start()));
+    }
+    Some(Seeker { starts })
+}
+
+/// Sorted intervals with overlapping and adjacent ones joined, as GATK merges `-L`.
+pub fn merge_intervals(intervals: &[(usize, i64, i64)]) -> Vec<(usize, i64, i64)> {
+    let mut merged: Vec<(usize, i64, i64)> = Vec::new();
+    for &(t, s, e) in intervals {
+        match merged.last_mut() {
+            Some(l) if l.0 == t && s <= l.2 => l.2 = l.2.max(e),
+            _ => merged.push((t, s, e)),
+        }
+    }
+    merged
 }
 
 pub struct GvcfReader {
     path: String,
-    lines: Box<dyn BufRead + Send>,
+    lines: Lines,
     pub meta: Vec<String>,
     pub samples: Vec<String>,
-    /// Map from the file's contig names to reference tids, by name.
-    reference_names: Vec<String>,
+    contigs: Arc<Contigs>,
     peeked: Option<Rec>,
-    buf: String,
+    buf: Vec<u8>,
     last: (usize, i64),
-}
-
-fn open_text(path: &Path) -> Result<Box<dyn BufRead + Send>, Error> {
-    let f = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let gz = path.to_string_lossy().to_ascii_lowercase().ends_with(".gz");
-    Ok(if gz {
-        Box::new(BufReader::with_capacity(
-            1 << 20,
-            flate2::read::MultiGzDecoder::new(f),
-        ))
-    } else {
-        Box::new(BufReader::with_capacity(1 << 20, f))
-    })
+    /// Sorted, disjoint intervals to read, the one being read, and their places in the file.
+    intervals: Option<Vec<(usize, i64, i64)>>,
+    current: usize,
+    seeker: Option<Seeker>,
+    sites_only: bool,
+    /// A buffer for the next record's line.
+    spare: Vec<u8>,
 }
 
 impl GvcfReader {
-    pub fn open(path: &Path, reference: &Reference) -> Result<Self, Error> {
-        let mut lines = open_text(path)?;
+    /// Open a file and read its header. `threads` above 1 decompresses on other threads.
+    pub fn open(path: &Path, contigs: Arc<Contigs>, threads: usize) -> Result<Self, Error> {
+        let mut lines = open_lines(path, threads)?;
         let mut meta = Vec::new();
-        let mut buf = String::new();
+        let mut buf = Vec::new();
         let samples = loop {
-            buf.clear();
-            if lines.read_line(&mut buf)? == 0 {
+            if !lines.read(&mut buf)? {
                 return Err(format!("{}: no #CHROM header line", path.display()).into());
             }
-            let l = buf.trim_end_matches(['\n', '\r']);
-            if let Some(m) = l.strip_prefix("##") {
-                meta.push(format!("##{m}"));
+            let l = std::str::from_utf8(&buf)
+                .map_err(|_| format!("{}: header is not UTF-8", path.display()))?;
+            if l.starts_with("##") {
+                meta.push(l.to_string());
             } else if l.starts_with("#CHROM") {
                 break l
                     .split('\t')
@@ -117,82 +336,168 @@ impl GvcfReader {
             lines,
             meta,
             samples,
-            reference_names: reference.contigs.iter().map(|c| c.name.clone()).collect(),
+            contigs,
             peeked: None,
             buf,
             last: (0, -1),
+            intervals: None,
+            current: 0,
+            seeker: None,
+            sites_only: false,
+            spare: Vec::new(),
         })
     }
 
-    fn parse(&self, l: &str) -> Result<Rec, Error> {
-        let bad = |what: &str| -> Error { format!("{}: {what} in line: {l}", self.path).into() };
-        let mut it = l.split('\t');
-        let chrom = it.next().ok_or_else(|| bad("missing CHROM"))?;
-        let tid = self
-            .reference_names
-            .iter()
-            .position(|n| n == chrom)
-            .ok_or_else(|| bad("contig not in reference"))?;
-        let pos: i64 = it
-            .next()
-            .and_then(|p| p.parse().ok())
-            .ok_or_else(|| bad("bad POS"))?;
-        let id = it.next().ok_or_else(|| bad("missing ID"))?.to_string();
-        let ref_allele = it
-            .next()
-            .ok_or_else(|| bad("missing REF"))?
-            .as_bytes()
-            .to_ascii_uppercase();
-        let alt = it.next().ok_or_else(|| bad("missing ALT"))?;
-        let alts: Vec<Vec<u8>> = if alt == "." {
-            Vec::new()
-        } else {
-            alt.split(',').map(|a| a.as_bytes().to_vec()).collect()
+    /// Return only records with an ALT that can be genotyped (not `*` or `<NON_REF>`).
+    pub fn variant_sites_only(&mut self) {
+        self.sites_only = true;
+    }
+
+    /// Return only records that overlap `intervals` (sorted; 0-based, half-open).
+    pub fn restrict(&mut self, intervals: &[(usize, i64, i64)]) -> Result<(), Error> {
+        let merged = merge_intervals(intervals);
+        if !matches!(self.lines, Lines::Other(_)) {
+            self.seeker = seeker(Path::new(&self.path), &self.contigs, &merged);
+        }
+        self.intervals = Some(merged);
+        self.current = 0;
+        self.enter_interval()?;
+        Ok(())
+    }
+
+    /// Move to the first place in the file that can hold records of the
+    /// current interval, skipping intervals without any.
+    /// Returns whether it skipped anything.
+    fn enter_interval(&mut self) -> Result<bool, Error> {
+        let (Some(iv), Some(seeker)) = (&self.intervals, &self.seeker) else {
+            return Ok(false);
         };
-        let qual = it.next().ok_or_else(|| bad("missing QUAL"))?.to_string();
-        let filter = it.next().ok_or_else(|| bad("missing FILTER"))?.to_string();
-        let info_s = it.next().ok_or_else(|| bad("missing INFO"))?;
-        let info: Vec<(String, Option<String>)> = if info_s == "." {
-            Vec::new()
-        } else {
-            info_s
-                .split(';')
-                .map(|kv| match kv.split_once('=') {
-                    Some((k, v)) => (k.to_string(), Some(v.to_string())),
-                    None => (kv.to_string(), None),
-                })
-                .collect()
-        };
-        let format: Vec<String> = match it.next() {
-            Some(f) => f.split(':').map(str::to_string).collect(),
-            None => Vec::new(),
-        };
-        let samples: Vec<Vec<String>> = it
-            .map(|s| s.split(':').map(str::to_string).collect())
-            .collect();
-        let p0 = pos - 1;
-        let end = match info
-            .iter()
-            .find(|(k, _)| k == "END")
-            .and_then(|(_, v)| v.as_deref())
+        while self.current < iv.len() {
+            if let Some(to) = seeker.starts[self.current] {
+                let ahead = to > self.lines.position();
+                if ahead {
+                    self.lines.seek(to)?;
+                }
+                return Ok(ahead);
+            }
+            self.current += 1;
+        }
+        Ok(true)
+    }
+
+    /// Take a used line buffer for the next record.
+    pub fn recycle(&mut self, used: &mut Vec<Vec<u8>>) {
+        if self.spare.capacity() == 0
+            && let Some(b) = used.pop()
         {
-            Some(e) => e.parse::<i64>().map_err(|_| bad("bad END"))? - 1,
-            None => p0 + ref_allele.len().max(1) as i64 - 1,
+            self.spare = b;
+        }
+    }
+
+    fn bad(&self, what: &str) -> Error {
+        format!(
+            "{}: {what} in line: {}",
+            self.path,
+            String::from_utf8_lossy(&self.buf)
+        )
+        .into()
+    }
+
+    /// Contig, 0-based start and the end of the POS column of the line in `buf`.
+    fn locus(&self) -> Result<(usize, i64, usize), Error> {
+        let l = self.buf.as_slice();
+        let tab = l.iter().position(|&b| b == b'\t');
+        let chrom = &l[..tab.unwrap_or(l.len())];
+        // Neighbouring lines share their contig.
+        let tid = match self.contigs.names.get(self.last.0) {
+            Some(n) if n.as_bytes() == chrom => self.last.0,
+            _ => *self
+                .contigs
+                .by_name
+                .get(chrom)
+                .ok_or_else(|| self.bad("contig not in reference"))?,
         };
-        Ok(Rec {
+        let from = tab.ok_or_else(|| self.bad("bad POS"))? + 1;
+        let to = l[from..]
+            .iter()
+            .position(|&b| b == b'\t')
+            .map_or(l.len(), |i| from + i);
+        let pos = parse_int(&l[from..to]).ok_or_else(|| self.bad("bad POS"))?;
+        Ok((tid, pos - 1, to))
+    }
+
+    /// Parse the line in `buf`, whose first two columns end at `at`.
+    fn parse(&mut self, tid: usize, pos: i64, at: usize) -> Result<Rec, Error> {
+        let mut spare = std::mem::take(&mut self.spare);
+        spare.clear();
+        let l = self.buf.as_slice();
+        let mut from = at + 1;
+        let mut column = || -> Option<Span> {
+            if from > l.len() {
+                return None;
+            }
+            let to = l[from..]
+                .iter()
+                .position(|&b| b == b'\t')
+                .map_or(l.len(), |i| from + i);
+            let s = (from as u32, to as u32);
+            from = to + 1;
+            Some(s)
+        };
+        let id = column().ok_or_else(|| self.bad("missing ID"))?;
+        let ref_allele = column().ok_or_else(|| self.bad("missing REF"))?;
+        let alt = column().ok_or_else(|| self.bad("missing ALT"))?;
+        column().ok_or_else(|| self.bad("missing QUAL"))?;
+        column().ok_or_else(|| self.bad("missing FILTER"))?;
+        let info = column().ok_or_else(|| self.bad("missing INFO"))?;
+        let end_of_line = l.len() as u32;
+        let format = column().unwrap_or((end_of_line, end_of_line));
+        let samples = if self.samples.len() == 1 || from > l.len() {
+            Vec::new()
+        } else {
+            let mut v = Vec::with_capacity(self.samples.len());
+            v.push(from as u32);
+            v.extend(
+                l[from..]
+                    .iter()
+                    .enumerate()
+                    .filter(|&(_, &b)| b == b'\t')
+                    .map(|(i, _)| (from + i + 1) as u32),
+            );
+            v
+        };
+        let mut rec = Rec {
             tid,
-            pos: p0,
-            end,
+            pos,
+            end: 0,
+            seq: 0,
+            line: std::mem::take(&mut spare),
             id,
             ref_allele,
-            alts,
-            qual,
-            filter,
+            alt,
             info,
             format,
             samples,
-            seq: 0,
-        })
+            block: &l[alt.0 as usize..alt.1 as usize] == NON_REF,
+        };
+        rec.line.extend_from_slice(l);
+        rec.line[ref_allele.0 as usize..ref_allele.1 as usize].make_ascii_uppercase();
+        rec.end = match rec.info(b"END") {
+            Some(e) => parse_int(e).ok_or_else(|| self.bad("bad END"))? - 1,
+            None => pos + rec.ref_allele().len().max(1) as i64 - 1,
+        };
+        Ok(rec)
+    }
+
+    /// Whether the ALT column of the line in `buf` has an allele to genotype.
+    fn has_variant_alt(&self, at: usize) -> bool {
+        self.buf[at..]
+            .split(|&b| b == b'\t')
+            .nth(3)
+            // A line without ALT is an error that `parse` reports.
+            .is_none_or(|alt| {
+                alt != b"." && alt.split(|&b| b == b',').any(|a| a != b"*" && a != NON_REF)
+            })
     }
 
     /// Next record, or None at end of file. Checks coordinate order against reference order.
@@ -201,25 +506,53 @@ impl GvcfReader {
             return Ok(Some(r));
         }
         loop {
-            self.buf.clear();
-            if self.lines.read_line(&mut self.buf)? == 0 {
+            if let Some(iv) = &self.intervals
+                && self.current >= iv.len()
+            {
                 return Ok(None);
             }
-            let l = self.buf.trim_end_matches(['\n', '\r']);
-            if l.is_empty() {
+            if !self.lines.read(&mut self.buf)? {
+                return Ok(None);
+            }
+            if self.buf.is_empty() {
                 continue;
             }
-            let r = self.parse(l)?;
-            if (r.tid, r.pos) < self.last {
+            let (tid, pos, at) = self.locus()?;
+            if (tid, pos) < self.last {
                 return Err(format!(
                     "{}: records are not sorted in reference order at {}:{}",
                     self.path,
-                    self.reference_names[r.tid],
-                    r.pos + 1
+                    self.contigs.names[tid],
+                    pos + 1
                 )
                 .into());
             }
-            self.last = (r.tid, r.pos);
+            self.last = (tid, pos);
+            if let Some(iv) = &self.intervals {
+                // Records are sorted by start: leave the intervals that end before this one.
+                let mut k = self.current;
+                while k < iv.len() && (iv[k].0, iv[k].2) <= (tid, pos) {
+                    k += 1;
+                }
+                if k > self.current {
+                    self.current = k;
+                    if self.enter_interval()? {
+                        // This record lies before everything the next interval holds.
+                        continue;
+                    }
+                }
+            }
+            if self.sites_only && !self.has_variant_alt(at) {
+                continue;
+            }
+            let r = self.parse(tid, pos, at)?;
+            if let Some(iv) = &self.intervals
+                && iv
+                    .get(self.current)
+                    .is_none_or(|&(t, lo, _)| (r.tid, r.end) < (t, lo))
+            {
+                continue;
+            }
             return Ok(Some(r));
         }
     }
@@ -252,7 +585,7 @@ impl Default for RefCache {
 impl RefCache {
     pub fn base(&mut self, reference: &mut Reference, tid: usize, pos: i64) -> Result<u8, Error> {
         if tid != self.tid || pos < self.start || pos >= self.start + self.bases.len() as i64 {
-            const W: i64 = 1 << 20;
+            const W: i64 = 1 << 16;
             self.tid = tid;
             self.start = pos;
             self.bases = reference.fetch(tid, pos, pos + W)?;
@@ -270,12 +603,12 @@ impl RefCache {
 }
 
 /// Number of alleles in a GT string (ploidy), e.g. "0/1" -> 2, "./././." -> 4.
-pub fn gt_ploidy(gt: &str) -> usize {
-    gt.split(['/', '|']).count()
+pub fn gt_ploidy(gt: &[u8]) -> usize {
+    1 + gt.iter().filter(|&&b| b == b'/' || b == b'|').count()
 }
 
 /// GATK VCF median: the element at index n/2 of the sorted values.
-pub fn median(mut v: Vec<f64>) -> Option<f64> {
+pub fn median(v: &mut [f64]) -> Option<f64> {
     if v.is_empty() {
         return None;
     }

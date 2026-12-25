@@ -181,13 +181,16 @@ out of a 13 GB heap on that chromosome's long uncovered stretch.
 ```
 gatkrs CombineGVCFs --rust-mode general -R ref.fa \
     -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -V S3.g.vcf.gz \
-    -O cohort.g.vcf.gz
+    -O cohort.g.vcf.gz [-L contig[:start-end]]... [--threads N]
 ```
 
 `-V` can be repeated, or point at a `.list`/`.args` file with one path per
 line. Inputs are GVCFs from `HaplotypeCaller -ERC GVCF` (GATK's or general
 mode's) or earlier CombineGVCFs output, plain or bgzipped and sorted in
-reference order. Any ploidy works. `-L` limits the output to intervals.
+reference order. Any ploidy works. `-L` limits the output to intervals; a
+bgzipped input with a `.tbi` or `.csi` beside it is then read only around them.
+(An index older than its file is not trusted, and the whole file is read.)
+`--threads` does not change the output.
 
 ### What it follows from GATK 4.7
 
@@ -206,8 +209,12 @@ reference order. Any ploidy works. `-L` limits the output to intervals.
 - When a sample's record starts, its earlier records leave the merge, even if
   they reach past that position (GATK `endPreviousStates`), so inside two
   overlapping records of one sample the later one is used.
+- Past its first base, a record's deletions become `*` and its other ALTs drop
+  out, so an insertion written with a deletion does not count as spanning
+  (GATK `replaceWithNoCallsAndDels`).
 - Genotypes become no-calls with the sample's ploidy; a phased genotype stays
-  phased (`.|.`). QUAL and FILTER are `.`.
+  phased (`.|.`). A sample without a record gets a no-call of the highest
+  ploidy at the position. QUAL and FILTER are `.`.
 - INFO `DP` adds the variant records' `DP` and the blocks' `MIN_DP`;
   `RAW_MQandDP` is summed; other numeric annotations take the median; `AC`,
   `AF`, `AN`, `MLEAC` and `MLEAF` are dropped.
@@ -228,24 +235,29 @@ name the command:
 | General-mode HaplotypeCaller GVCFs, `-ploidy 6` | 47,073 | 0 |
 | A combined two-sample GVCF plus two single-sample GVCFs | same as GATK's output | 0 |
 
-It takes about 0.2 seconds for the four samples.
+Larger cohorts and the times are under "Joint steps on larger cohorts" below.
 
 With `-L`, records inside the intervals are the same as GATK's. At the edges,
 general mode cuts reference blocks at the interval, while GATK can start a block
-before the interval.
+before the interval. With intervals on more than one contig, GATK also carries
+the last records of one contig into the next (it writes a block whose END lies
+before its start, and gives samples the earlier contig's depths until their next
+record starts); general mode does not copy that.
 
 ## GenotypeGVCFs
 
 ```
 gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz \
     [-L contig[:start-end]]... [-stand-call-conf 30] [--max-alternate-alleles 6]
+    [--threads N]
 ```
 
 The input is one GVCF: CombineGVCFs output, or a single-sample HaplotypeCaller
 GVCF. Any ploidy works, and samples of different ploidy can be mixed. The
 priors can be changed with `--heterozygosity`, `--indel-heterozygosity` and
 `--heterozygosity-stdev` (GATK's defaults are 0.001, 1.25e-4 and 0.01).
-`-L` genotypes the records whose REF overlaps an interval, as GATK does.
+`-L` genotypes the records whose REF overlaps an interval, as GATK does, and
+reads only that part of an indexed file. `--threads` does not change the output.
 
 ### What it follows from GATK 4.7
 
@@ -254,10 +266,17 @@ priors can be changed with `--heterozygosity`, `--indel-heterozygosity` and
   `-stand-call-conf`. An alt allele is kept only when its own posterior also
   passes `-stand-call-conf`; a `*` allele only where a deletion written
   upstream covers the position. With more than `--max-alternate-alleles` alts,
-  the most likely ones are genotyped.
-- PLs are subset to the kept alleles. GT is the most likely genotype, except
-  that a hom-ref call with GQ 0 becomes a no-call. GQ is capped at 99.
-  Reference-block samples get `AD` = (MIN_DP, 0, ...) and `DP` = MIN_DP.
+  the most likely ones are genotyped. A site without INFO `DP`, or where no
+  sample ends up with an alt allele, is not written.
+- When alleles are dropped, last bases that all remaining alleles share are
+  trimmed (`TTGGCTA` to `TGTAGATCTGGCTA` becomes `T` to `TGTAGATC`).
+- PLs are subset to the kept alleles. GT is the most likely genotype. It
+  becomes a no-call when the call would be hom-ref with GQ 0, or when the
+  likelihoods say next to nothing (their log10 values add up to -0.1 or more,
+  like a haploid `1,0`). GQ is capped at 99.
+  Reference-block samples get `AD` = (MIN_DP, 0, ...) and `DP` = MIN_DP, but no
+  `AD` when MIN_DP is 0. A sample with DP 0 and GQ 0 keeps nothing but its
+  no-call (`./.`).
   A phased input genotype keeps its phase, following its `PGT`.
 - `AC`, `AF`, `AN` come from the calls and `MLEAC`, `MLEAF` from the calculator.
   `MQ` comes from `RAW_MQandDP`. `FS` adds the strand tables of samples with
@@ -266,9 +285,10 @@ priors can be changed with `--heterozygosity`, `--indel-heterozygosity` and
   random value around 30, drawn from the same Java random seed in site order.
   It is written with two decimals even below 1 (`0.95`), as GATK formats it
   itself rather than as a VCF double.
-- `ExcessHet` (any diploid site) and `InbreedingCoeff` (10 or more samples)
-  follow GATK's diploid genotype counts, so a site of polyploid samples gets
-  neither. `DP` and the rank-sum annotations are carried over.
+- `ExcessHet` (with a called diploid sample) and `InbreedingCoeff` (with 10 or
+  more diploid samples that have likelihoods) follow GATK's diploid genotype
+  counts, so a site of polyploid samples gets neither. `DP` is carried over, and
+  so are the rank-sum annotations, formatted anew.
 - `SB`, `MIN_DP` and the GVCF block header lines are dropped.
 
 ### Concordance with GATK 4.7.0.0
@@ -287,13 +307,83 @@ same combined GVCF. Records, without the header lines that name the command:
 | 12 hexaploid samples, dense variants (1 per 100 bp), general mode | 641 | 143 | 0 |
 
 On the dense diploid cohort, `-L` with interval edges inside a deletion gave
-the same records as GATK. The 12 hexaploid samples take about 0.4 seconds, and
-GATK about 4 seconds.
+the same records as GATK.
 
 None of these first cohorts made GATK write a `*` allele. The re-simulated
 cohorts below do: the dense cohort has `*` alleles in per-sample, combined and
 joint records, the hexaploid cohort in its combined GVCF, and all of them match
 GATK.
+
+## Joint steps on larger cohorts
+
+The cohorts above are small and deep (30x). Larger and shallower ones showed
+places where general mode still differed from GATK: samples without reads, sites
+where an allele is dropped, an insertion beside a deletion, and samples of
+different ploidy or coverage. On 20 diploid samples at 3x, 1,242 of 1,707 joint
+records differed, nearly all in the columns of samples without reads and in
+`InbreedingCoeff`. The rules are listed above. With them, every record of both
+steps is identical to GATK 4.7.0.0's at 1 and 4 threads:
+
+| Cohort | Genome | Depth | Combined records | Joint records | Different |
+|---|---|---|---|---|---|
+| 100 diploid | 150 kb | 10x | 149,879 | 1,503 | 0 |
+| 30 diploid | 600 kb | 10x | 584,380 | 3,671 | 0 |
+| 24 hexaploid | 200 kb | 18x | 197,109 | 1,610 | 0 |
+| 1,000 diploid (the 100, ten times each) | 15 kb | 10x | 15,020 | 157 | 0 |
+| 20 diploid | 90 kb | 3x | 54,070 | 1,707 | 0 |
+| 14 tetraploid | 60 kb | 5x | 38,836 | 1,159 | 0 |
+| 10 of ploidy 1, 2 and 4, two of them covering only a part | 90 kb | 3x | 42,693 | 1,366 | 0 |
+
+Also identical: `-L`, `-stand-call-conf` 0, 1, 5 and 10, `--max-alternate-alleles`
+1 and 2, other heterozygosities, a single-sample GVCF, and a combined GVCF
+combined again. Most variants in these cohorts are rare, as in a population
+(allele frequencies from a beta distribution). All data are simulated, with
+`scripts/general/simulate_population.py`: `--samples 100 --lengths 100000,50000
+--depth 10 --density 0.012 --seed 11`, `--samples 30 --lengths 400000,200000
+--depth 10 --density 0.008 --seed 12`, `--samples 24 --ploidy 6 --lengths
+150000,50000 --depth 18 --density 0.01 --seed 13`, `--samples 20 --lengths
+60000,30000 --depth 3 --density 0.03 --seed 21` and `--samples 14 --ploidy 4
+--lengths 40000,20000 --depth 5 --density 0.03 --seed 22`.
+
+Wall time and peak memory on a 4-core AVX-512 machine, GATK with `-Xmx8g`:
+
+| Cohort | Step | GATK 4.7 | Before | 1 thread | 4 threads |
+|---|---|---|---|---|---|
+| 100 diploid, 150 kb | CombineGVCFs | 32.7 s, 908 MB | 11.2 s, 118 MB | 2.5 s, 32 MB | 1.1 s, 38 MB |
+| | GenotypeGVCFs | 18.2 s, 854 MB | 6.9 s, 6 MB | 0.7 s, 6 MB | 0.3 s, 52 MB |
+| 30 diploid, 600 kb | CombineGVCFs | 36.6 s, 539 MB | 13.0 s, 39 MB | 3.0 s, 18 MB | 1.1 s, 26 MB |
+| | GenotypeGVCFs | 22.4 s, 886 MB | 5.4 s, 6 MB | 0.7 s, 6 MB | 0.3 s, 34 MB |
+| 24 hexaploid, 200 kb | CombineGVCFs | 17.1 s, 476 MB | 4.7 s, 32 MB | 1.3 s, 17 MB | 0.4 s, 35 MB |
+| | GenotypeGVCFs | 12.0 s, 629 MB | 2.9 s, 6 MB | 0.6 s, 6 MB | 0.2 s, 34 MB |
+| 1,000 diploid, 15 kb | CombineGVCFs | 47.8 s, 3,777 MB | 13.0 s, 1,130 MB | 2.3 s, 178 MB | 1.4 s, 188 MB |
+| | GenotypeGVCFs | 17.9 s, 940 MB | 7.1 s, 7 MB | 0.6 s, 6 MB | 0.2 s, 75 MB |
+
+Our times are typical of three runs (two for 1,000 samples) and vary by about
+10%; GATK's and "before" are single runs. About 3 s of each GATK time is JVM
+start-up. Genotyping one 10 kb interval of the 30-sample GVCF took 4.4 s before
+and 0.01 s now, because only that part of the file is read.
+
+"Before" is general mode without the changes below. What changed:
+
+- A record keeps its line as read, and values are looked up in it. Before, each
+  INFO and FORMAT value became a string of its own.
+- In CombineGVCFs a sample's column changes only when one of its records starts
+  or ends, so its text is kept from line to line. Which PL goes where is worked
+  out once per allele combination.
+- In GenotypeGVCFs, samples with the same PLs share their posteriors and calls.
+  The sums over samples still run in GATK's order, because their rounding
+  depends on it. Terms too small to change a sum are skipped.
+- CombineGVCFs writes at compression level 3 instead of 6, because compressing
+  had become most of the time. Its files grow by a fifth to a third. They are
+  still 12% to 24% smaller than GATK's up to 100 samples, and 6% larger with
+  1,000.
+- With `--threads`, CombineGVCFs reads the inputs on one thread, because the
+  order of records that start together decides the ALT order and depends on all
+  records before. It cuts the merge into pieces that the threads merge and
+  compress. GenotypeGVCFs evaluates sites in parallel, and settles in file order
+  the two things that depend on earlier sites: deletions that let a `*` stay,
+  and the random QD values.
+- Memory no longer includes a megabyte of buffers per input.
 
 ## End-to-end concordance
 

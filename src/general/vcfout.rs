@@ -54,6 +54,12 @@ impl<W: Write> Bgzf<W> {
             level: 6,
         }
     }
+    pub fn with_level(inner: W, level: u32) -> Self {
+        Self {
+            level,
+            ..Self::new(inner)
+        }
+    }
     pub fn virtual_offset(&self) -> u64 {
         (self.coffset << 16) | self.buf.len() as u64
     }
@@ -251,6 +257,44 @@ pub fn index_path(vcf: &Path, csi: bool) -> PathBuf {
     PathBuf::from(s)
 }
 
+/// Consecutive records, compressed apart from the file they will go to.
+pub struct Segment {
+    tid: usize,
+    /// Compressed text without an end-of-file block, or plain text.
+    bytes: Bgzf<Vec<u8>>,
+    plain: bool,
+    /// Per record: start, end, and virtual offsets from the start of the segment.
+    entries: Vec<(i64, i64, u64, u64)>,
+}
+
+impl Segment {
+    /// `level` is the compression level, or `None` for plain text.
+    pub fn new(tid: usize, level: Option<u32>) -> Self {
+        Self {
+            tid,
+            bytes: Bgzf::with_level(Vec::new(), level.unwrap_or(0)),
+            plain: level.is_none(),
+            entries: Vec::new(),
+        }
+    }
+    /// As [`VcfWriter::record`], on the segment's contig.
+    pub fn record(&mut self, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
+        if self.plain {
+            self.bytes.inner.extend_from_slice(line);
+            return Ok(());
+        }
+        let from = self.bytes.virtual_offset();
+        self.bytes.write_all(line)?;
+        self.entries
+            .push((beg, end, from, self.bytes.virtual_offset()));
+        Ok(())
+    }
+    /// Compress what is still pending. Call it on the thread that filled the segment.
+    pub fn close(&mut self) -> Result<(), Error> {
+        Ok(self.bytes.flush_block()?)
+    }
+}
+
 /// Indexed, BGZF-compressed VCF output (plain text when the path does not end in .gz).
 pub struct VcfWriter {
     path: PathBuf,
@@ -295,12 +339,32 @@ impl VcfWriter {
         }
     }
     /// Write one record line (with trailing newline). `beg`/`end` are 0-based half-open.
-    pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &str) -> Result<(), Error> {
+    pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
         let vs = self.bgzf.as_ref().map(|b| b.virtual_offset()).unwrap_or(0);
-        self.raw(line.as_bytes())?;
+        self.raw(line)?;
         if let (Some(b), Some(ix)) = (&self.bgzf, &mut self.indexer) {
             let ve = b.virtual_offset();
             ix.add(tid, beg, end, vs, ve);
+        }
+        Ok(())
+    }
+    /// Whether the output is compressed (and indexed).
+    pub fn compressed(&self) -> bool {
+        self.bgzf.is_some()
+    }
+    /// Write the records of a closed segment.
+    pub fn append(&mut self, segment: &Segment) -> Result<(), Error> {
+        let bytes = segment.bytes.inner.as_slice();
+        if let (Some(b), Some(ix)) = (&mut self.bgzf, &mut self.indexer) {
+            b.flush_block()?;
+            let base = b.coffset << 16;
+            for &(beg, end, from, to) in &segment.entries {
+                ix.add(segment.tid, beg, end, base + from, base + to);
+            }
+            b.inner.write_all(bytes)?;
+            b.coffset += bytes.len() as u64;
+        } else if let Some(p) = &mut self.plain {
+            p.write_all(bytes)?;
         }
         Ok(())
     }
@@ -475,7 +539,7 @@ impl GvcfWriter {
             min_dp,
             join(&b.pl, ",")
         );
-        self.out.record(b.tid, b.start, b.end + 1, &line)
+        self.out.record(b.tid, b.start, b.end + 1, line.as_bytes())
     }
     pub fn add_ref(&mut self, tid: usize, site: &RefSite, ref_base: u8) -> Result<(), Error> {
         if self.bp_resolution {
@@ -491,7 +555,9 @@ impl GvcfWriter {
                 site.gq.min(99),
                 join(&site.pl, ",")
             );
-            return self.out.record(tid, site.pos, site.pos + 1, &line);
+            return self
+                .out
+                .record(tid, site.pos, site.pos + 1, line.as_bytes());
         }
         // GATK leaves out reference blocks under a variant record (a deletion).
         if self.var_end.is_some_and(|(t, e)| t == tid && site.pos < e) {
@@ -585,8 +651,12 @@ impl GvcfWriter {
             keys,
             sample
         );
-        self.out
-            .record(tid, r.pos, r.pos + r.ref_allele.len() as i64, &line)
+        self.out.record(
+            tid,
+            r.pos,
+            r.pos + r.ref_allele.len() as i64,
+            line.as_bytes(),
+        )
     }
     pub fn finish(mut self) -> Result<(), Error> {
         self.flush()?;
