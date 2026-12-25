@@ -19,13 +19,13 @@ tar -xzf gatkrs-<version>-linux-x86_64.tar.gz
 
 ## Are the results the same as GATK's?
 
-**Use `linux-x86_64` when the records must equal GATK 4.7.0.0's.** The general mode (`--rust-mode general` of HaplotypeCaller, CombineGVCFs and GenotypeGVCFs) was compared with GATK on this platform only, on x86-64 Linux with AVX-512, where every record of the simulated cohorts was identical. No real sequencing sample has been compared yet. The README of the repository lists the cohorts and what is not covered.
+**Take `linux-x86_64` when the records must equal GATK 4.7.0.0's.** The general mode (`--rust-mode general` of HaplotypeCaller, CombineGVCFs and GenotypeGVCFs) had its full comparison there: every record of the simulated cohorts was identical on x86-64 Linux with AVX-512. No real sequencing sample has been compared yet. The README of the repository lists the cohorts and what is not covered.
 
-The other downloads run a smaller comparison before each release: about 18,000 GATK records, at 1 and at 4 threads. The table of a release gives its result for each platform. Even where that shows no difference, last digits can differ on other data, for these reasons:
+A release is published only when every download, run on its own platform, gives the same records as GATK on two small simulated cohorts (about 18,000 records from BAM and CRAM to the joint VCF, at 1 and at 4 threads). GATK itself ran on x86-64 Linux. For the downloads other than `linux-x86_64` that small check is all there is, and last digits could differ on other data:
 
-- **`linux-arm64`, `macos-arm64`:** Java's `log`, `log10`, `exp` and `pow` are reproduced bit for bit on x86-64 only. ARM builds use the platform's own functions, which can differ in the last bit. That can move a likelihood across a rounding boundary or reorder equally good assembly paths. They also have no vector code for the two slowest steps, so HaplotypeCaller is several times slower than on a recent x86-64 processor.
-- **`macos-x86_64`, `windows-x86_64`:** Java's functions are reproduced, but the PairHMM takes its final `log10` from the operating system, as GATK does, and GATK was not run on these systems for comparison.
-- **Processor model:** Java's functions use an instruction (`rcpps`) whose result depends on the processor, and so does GATK. Compare the two on the same machine.
+- **`linux-arm64`, `macos-arm64`:** Java's `log`, `log10`, `exp` and `pow` are reproduced bit for bit on x86-64 only. ARM builds use the platform's own functions, which can differ in the last bit. That can move a likelihood across a rounding boundary or reorder equally good assembly paths. They also have no vector code for the two slowest steps: the small check takes 60 seconds on ARM Linux and 40 on an Apple M1, against 6 on x86-64 Linux.
+- **`macos-x86_64`, `windows-x86_64`:** Java's functions are reproduced, but the PairHMM takes its final `log10` from the operating system. The Intel Mac build is checked under Rosetta on Apple silicon, not on an Intel Mac.
+- **Processor model:** Java's functions use an instruction (`rcpps`) whose result depends on the processor, and so do GATK's. When comparing the two, run them on the same machine.
 
 ## Commands that need Linux
 

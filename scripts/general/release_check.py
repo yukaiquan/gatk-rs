@@ -9,13 +9,11 @@ them. General mode runs from BAM (and one CRAM) to the joint VCF at 1 and 4
 threads, and every record line is compared byte for byte.
 
 Usage:
-    release_check.py [--allow-different] [--summary FILE --label NAME] -- PROGRAM [ARG...]
+    release_check.py [--summary FILE --label NAME] -- PROGRAM [ARG...]
     release_check.py --update --gatk path/to/gatk-4.7.0.0/gatk
 
 PROGRAM may carry a prefix, such as "docker run ... gatkrs". It runs in the
-current directory with paths relative to it. Exits 1 on a different record;
-with --allow-different (platforms where GATK's math functions are not
-reproduced) only failed runs and different sites (CHROM, POS, REF, ALT) count.
+current directory with paths relative to it. Exits 1 on a different record.
 --summary appends the result as a row of a Markdown table: label, processor,
 records, different records. --update rewrites the stored records from GATK.
 """
@@ -79,8 +77,8 @@ def update(gatk, fixture, work):
 
 
 def compare(program, fixture, work):
-    """Return the numbers of records, different records and different sites."""
-    total = different = moved = 0
+    """Return the numbers of records and of different records."""
+    total = different = 0
     for cohort, ploidy, bams, crams in COHORTS:
         data = f"{fixture}/{cohort}"
         for threads in ["1", "4"]:
@@ -91,20 +89,16 @@ def compare(program, fixture, work):
                 want, got = records(f"{data}/{name}.records.gz"), records(path)
                 bad = [(w, g) for w, g in zip(want, got) if w != g]
                 n = len(bad) + abs(len(want) - len(got))
-                w_sites, g_sites = ({(c[0], c[1], c[3], c[4]) for c in (r.split("\t") for r in rs)}
-                                    for rs in (want, got))
-                m = len(w_sites ^ g_sites)
-                total, different, moved = total + len(want), different + n, moved + m
+                total, different = total + len(want), different + n
                 print(f"{cohort} {os.path.basename(path)} threads={threads}: "
-                      f"{len(want)} records, {n} different, {m} other sites", flush=True)
+                      f"{len(want)} records, {n} different", flush=True)
                 for w, g in bad[:2]:
                     print(f"  GATK   {w.rstrip()}\n  gatkrs {g.rstrip()}")
-    return total, different, moved
+    return total, different
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--allow-different", action="store_true")
     ap.add_argument("--summary", help="append a table row with the result to this file")
     ap.add_argument("--label", default="", help="first column of that row")
     ap.add_argument("--update", action="store_true")
@@ -118,12 +112,14 @@ def main():
         work = os.path.basename(work)
         if a.update:
             return update(a.gatk, fixture, work)
-        total, different, moved = compare(a.program, fixture, work)
+        total, different = compare(a.program, fixture, work)
     print(f"{total} records compared with GATK 4.7.0.0, {different} different")
     if a.summary:
+        row = f"| {a.label} | {processor()} | {total:,} | {different:,} |"
+        print(row)
         with open(a.summary, "a", encoding="utf-8", newline="\n") as f:
-            f.write(f"| {a.label} | {processor()} | {total:,} | {different:,} |\n")
-    sys.exit(1 if moved or (different and not a.allow_different) else 0)
+            f.write(row + "\n")
+    sys.exit(1 if different else 0)
 
 
 if __name__ == "__main__":
