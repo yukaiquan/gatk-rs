@@ -2,7 +2,7 @@
 
 The executable is now **`gatkrs`**. The private repository remains `yukaiquan/gatk-rs`; the Cargo package identity remains `gatk-rust`, with a single explicitly named binary. See [installation and migration](docs/GATKRS-RENAME.md). Historical evidence and VCF producer identifiers retain their original spelling.
 
-General mode, separate from the strict profiles: [`HaplotypeCaller --rust-mode general`](docs/GENERAL-PIPELINE.md) calls SNPs and indels at any ploidy from an indexed BAM or CRAM to a GVCF. On the four simulated test cohorts its records are identical to GATK 4.7.0.0's at every step; see [General mode: comparison with GATK 4.7.0.0](#general-mode-comparison-with-gatk-4700) for what was compared, the results and what is not covered yet. `CombineGVCFs --rust-mode general` merges those GVCFs into one multi-sample GVCF, and `GenotypeGVCFs --rust-mode general` turns that into a multi-sample VCF. `scripts/general/e2e.py` runs the whole chain beside GATK and reports concordance, for diploid and hexaploid cohorts.
+General mode, separate from the strict profiles: [`HaplotypeCaller --rust-mode general`](docs/GENERAL-PIPELINE.md) calls SNPs and indels at any ploidy from an indexed BAM or CRAM to a GVCF. On the simulated cohorts compared so far, its records are identical to GATK 4.7.0.0's at every step; see [General mode: comparison with GATK 4.7.0.0](#general-mode-comparison-with-gatk-4700) for what was compared, the results and what is not covered yet. `CombineGVCFs --rust-mode general` merges those GVCFs into one multi-sample GVCF, and `GenotypeGVCFs --rust-mode general` turns that into a multi-sample VCF. All three take `--threads N`, and `-L` for a part of the genome. `scripts/general/e2e.py` runs the whole chain beside GATK and reports concordance, for diploid and hexaploid cohorts.
 
 Installed artificial high-coordinate acceptance: [separate Rust example, CSI generation and atomic result bundle](docs/ARTIFICIAL-HIGH-ACCEPTANCE.md). This is not production GenotypeGVCFs support.
 
@@ -280,18 +280,30 @@ Quality-controlled BAM workflows: both `CountReads` and `Pileup` accept additive
 
 ## General mode: comparison with GATK 4.7.0.0
 
+**The three steps with threads.** `--threads` never changes the output; without it each step uses one thread.
+
+```sh
+gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S0.bam -O S0.g.vcf.gz -ERC GVCF --threads 4
+gatkrs CombineGVCFs --rust-mode general -R ref.fa -V S0.g.vcf.gz -V S1.g.vcf.gz -O cohort.g.vcf.gz --threads 4
+gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
+```
+
+To split CombineGVCFs over jobs, give each job one whole contig (`-L chr1A`). Its records are GATK's for any intervals, but when one run has intervals that cut records on several contigs, GATK carries the cut records into the next contig, and GenotypeGVCFs may then refuse the file; gatkrs warns about it ([details](docs/GENERAL-PIPELINE.md#combinegvcfs)).
+
 **What is compared.** For each sample, `HaplotypeCaller --rust-mode general -ERC GVCF` and GATK's `HaplotypeCaller -ERC GVCF`; then `CombineGVCFs` over the cohort's GVCFs and `GenotypeGVCFs` on the combined GVCF, each tool on its own outputs. Every record line (every line not starting with `#`) is compared byte for byte, all columns and fields included. Header lines are not compared: they carry command lines, dates and the writing program.
 
-**Data.** Four simulated cohorts from `scripts/general/simulate_cohort.py` (two contigs of 40 kb and 25 kb, 30x, 150 bp paired reads):
+**Data.** Four simulated cohorts at 30x from `scripts/general/simulate_cohort.py` (two contigs of 40 kb and 25 kb, 150 bp paired reads), and two at low depth from `scripts/general/simulate_population.py`, where most variants are rare, as in a population, and some samples have no reads at a site:
 
-| Cohort | Simulator arguments | Samples | Ploidy | Variant density |
-|---|---|---|---|---|
-| sim2 | (defaults, seed 7) | 4 | 2 | 1 per 300 bp |
-| sim12 | `--samples 12` | 12 | 2 | 1 per 300 bp |
-| dense | `--samples 10 --density 0.04` | 10 | 2 | 1 per 25 bp |
-| hex12 | `--samples 12 --ploidy 6 --density 0.01` | 12 | 6 | 1 per 100 bp |
+| Cohort | Simulator arguments | Samples | Ploidy | Depth | Variant density |
+|---|---|---|---|---|---|
+| sim2 | (defaults, seed 7) | 4 | 2 | 30x | 1 per 300 bp |
+| sim12 | `--samples 12` | 12 | 2 | 30x | 1 per 300 bp |
+| dense | `--samples 10 --density 0.04` | 10 | 2 | 30x | 1 per 25 bp |
+| hex12 | `--samples 12 --ploidy 6 --density 0.01` | 12 | 6 | 30x | 1 per 100 bp |
+| low3x | `--samples 20 --lengths 60000,30000 --depth 3 --density 0.03 --seed 21` | 20 | 2 | 3x | 1 per 33 bp |
+| tetra5x | `--samples 14 --ploidy 4 --lengths 40000,20000 --depth 5 --density 0.03 --seed 22` | 14 | 4 | 5x | 1 per 33 bp |
 
-**Results** on main `a18f9d3`, with general mode at 1 and 4 threads, GATK 4.7.0.0 (Java 21) and freshly simulated data (pysam 0.24.1, mappy 2.31):
+**Results** with general mode at 1 and 4 threads, GATK 4.7.0.0 (Java 21) and freshly simulated data (pysam 0.24.1, mappy 2.31):
 
 | Cohort | Per-sample GVCF records | Combined GVCF records | Joint VCF records | Different (1 thread) | Different (4 threads) |
 |---|---|---|---|---|---|
@@ -299,12 +311,20 @@ Quality-controlled BAM workflows: both `CountReads` and `Pileup` accept additive
 | sim12 | 126,366 | 55,850 | 208 | 0 | 0 |
 | dense | 139,484 | 54,834 | 2,597 | 0 | 0 |
 | hex12 | 230,936 | 62,933 | 642 | 0 | 0 |
+| low3x | 103,942 | 54,069 | 1,707 | 0 | 0 |
+| tetra5x | 76,304 | 38,836 | 1,159 | 0 | 0 |
 
-All 38 samples are identical at both thread counts. The dense cohort includes spanning-deletion `*` alleles in its per-sample, combined and joint records, and the hexaploid cohort in its combined GVCF; they match too. The 4-thread run checks the per-sample GVCFs; CombineGVCFs and GenotypeGVCFs were run on the 1-thread GVCFs, which are the same files' records.
+All 72 samples are identical at both thread counts. The dense cohort includes spanning-deletion `*` alleles in its per-sample, combined and joint records, and the hexaploid cohort in its combined GVCF; they match too. Each thread count runs all three steps on its own outputs.
+
+Five more low-depth cohorts from the same simulator (60 kb, 80 samples) are identical at every step and both thread counts too: 16 diploid samples at 1.5x, 30 diploid at 2x, 12 tetraploid at 2x, 10 hexaploid at 4x and 12 diploid at 7x.
+
+Builds from before the low-depth cohorts were added (up to and including main `5d94942` for HaplotypeCaller, `70698c1` for the other two steps) match GATK on the 30x cohorts but not at low depth. On low3x, HaplotypeCaller differed at a few sites with almost no reads, in 4 of the 20 samples, and the joint steps in 1,242 of the 1,707 records, nearly all in the columns of samples without reads and in `InbreedingCoeff`. Rerun low-depth samples called with those builds. The rules are in the documentation of [each step](docs/GENERAL-PIPELINE.md).
+
+CombineGVCFs and GenotypeGVCFs were also compared on larger cohorts, both tools reading the same general-mode GVCFs. Every record was identical at 1 and 4 threads: 100 diploid samples (150 kb, 10x; 149,879 combined and 1,503 joint records), 30 diploid (600 kb, 10x; 584,380 and 3,671), 24 hexaploid (200 kb, 18x; 197,109 and 1,610) and 1,000 diploid (15 kb, 10x; 15,020 and 157).
 
 Other checks behind these results:
 
-- Threads cut the input into chunks, and GATK carries emitted deletions from one region to the next. Each chunk rebuilds that state from the regions before it, and the writer calls a chunk again from the exact state when its guess differs. All 38 samples were also identical with 2 kb and 10 kb chunks and with the rebuild switched off (every mismatch then called again).
+- Threads cut the input into chunks, and GATK carries emitted deletions from one region to the next. Each chunk rebuilds that state from the regions before it, and the writer calls a chunk again from the exact state when its guess differs. The 38 samples of the 30x cohorts were also identical with 2 kb and 10 kb chunks and with the rebuild switched off (every mismatch then called again).
 - A 600 Mb test chromosome (reads near 550 Mb, BAM with a CSI index): a 60 kb interval is identical to GATK at 1 and 4 threads.
 - The vector kernels against their scalar versions on random inputs: PairHMM (AVX-512 and AVX2) on 40,000 read and haplotype pairs, Smith-Waterman (AVX-512) on about 36,000 alignments, all bit-identical. The test suite runs smaller versions (`cargo test --release`).
 
@@ -318,6 +338,21 @@ Other checks behind these results:
 
 The times vary by about 10% from run to run on this VM; the dense row gives two runs. GATK's times are from the same machine with its default 4 PairHMM threads, one sample at a time ([details and history](docs/GENERAL-PIPELINE.md#speed)). On the 600 Mb test chromosome a sample peaks at 0.27 GB with one thread and 0.81 GB with four.
 
+**Speed and memory** of CombineGVCFs and GenotypeGVCFs on the same VM, GATK with `-Xmx8g`:
+
+| Cohort (simulated) | Step | 1 thread | 4 threads | GATK 4.7.0.0 |
+|---|---|---|---|---|
+| 100 diploid, 150 kb, 10x | CombineGVCFs | 2.5 s, 32 MB | 1.1 s, 38 MB | 32.7 s, 908 MB |
+| | GenotypeGVCFs | 0.7 s, 6 MB | 0.3 s, 52 MB | 18.2 s, 854 MB |
+| 30 diploid, 600 kb, 10x | CombineGVCFs | 3.0 s, 18 MB | 1.1 s, 26 MB | 36.6 s, 539 MB |
+| | GenotypeGVCFs | 0.7 s, 6 MB | 0.3 s, 34 MB | 22.4 s, 886 MB |
+| 24 hexaploid, 200 kb, 18x | CombineGVCFs | 1.3 s, 17 MB | 0.4 s, 35 MB | 17.1 s, 476 MB |
+| | GenotypeGVCFs | 0.6 s, 6 MB | 0.2 s, 34 MB | 12.0 s, 629 MB |
+| 1,000 diploid, 15 kb, 10x | CombineGVCFs | 2.3 s, 178 MB | 1.4 s, 188 MB | 47.8 s, 3,777 MB |
+| | GenotypeGVCFs | 0.6 s, 6 MB | 0.2 s, 75 MB | 17.9 s, 940 MB |
+
+GATK's times are single runs and include about 3 s of JVM start-up each, so on a whole genome the ratios will differ. The 1,000 samples are the 100 taken ten times under new names ([how the cohorts were made](docs/GENERAL-PIPELINE.md#joint-steps-on-larger-cohorts)). A combined GVCF is 12% to 24% smaller than GATK's up to 100 samples, and 6% larger with 1,000.
+
 **Reproduce:**
 
 ```
@@ -326,18 +361,21 @@ python3 scripts/general/simulate_cohort.py --out tests/work/sim2
 python3 scripts/general/simulate_cohort.py --out tests/work/sim12 --samples 12
 python3 scripts/general/simulate_cohort.py --out tests/work/dense --samples 10 --density 0.04
 python3 scripts/general/simulate_cohort.py --out tests/work/hex12 --samples 12 --ploidy 6 --density 0.01
-for c in sim2:2 sim12:2 dense:2 hex12:6; do
+python3 scripts/general/simulate_population.py --out tests/work/low3x --samples 20 --lengths 60000,30000 --depth 3 --density 0.03 --seed 21
+python3 scripts/general/simulate_population.py --out tests/work/tetra5x --samples 14 --ploidy 4 --lengths 40000,20000 --depth 5 --density 0.03 --seed 22
+for c in sim2:2 sim12:2 dense:2 hex12:6 low3x:2 tetra5x:4; do
   python3 scripts/general/identical.py --dir tests/work/${c%%:*} --gatk path/to/gatk-4.7.0.0/gatk --ploidy ${c##*:} --threads 1,4
 done
 ```
 
-`identical.py` prints the record counts and differences per stage, the mean wall time and peak memory of the gatkrs runs, and exits 1 if any record differs. GATK outputs are kept under `<cohort>/identical/gatk/` and reused on later runs. The simulator aligns reads with mappy, so other pysam or mappy versions can give slightly different reads. The comparison still holds, but the record counts change.
+`identical.py` prints the record counts and differences per stage, the wall times of the gatkrs runs and HaplotypeCaller's peak memory, and exits 1 if any record differs. GATK outputs are kept under `<cohort>/identical/gatk/` and reused on later runs. The simulator aligns reads with mappy, so other pysam or mappy versions can give slightly different reads. The comparison still holds, but the record counts change.
 
 **Not covered yet:**
 
 - No real sequencing sample has been compared; every result above is on simulated data.
 - The 600 Mb chromosome was compared with GATK only on a 60 kb interval: GATK 4.7.0.0 ran out of a 13 GB heap on the whole chromosome. GATK also fails to write a `.tbi` for chromosomes over 512 Mb, so run it with `--create-output-variant-index false` there.
-- Multi-threading is untested on a real-size genome. It was checked on the 65 kb test genomes and on intervals of the 600 Mb test chromosome.
+- Multi-threading is untested on a real-size genome. It was checked on test genomes of up to 600 kb and on intervals of the 600 Mb test chromosome.
+- CombineGVCFs and GenotypeGVCFs have not been run over a whole long chromosome, and no step with more than 4 threads.
 - GATK's output was taken on an AVX-512 machine. The AVX2 path was only checked against general mode's own scalar kernel with random inputs, not against GATK on an AVX2-only CPU.
 
 ## SelectVariants slice

@@ -627,7 +627,9 @@ pub fn call_region(
             phase_haps.push(ph);
         }
     }
-    if out.is_empty() {
+    // GATK containsCalls: without a called genotype the region is written as
+    // reference, whatever was found.
+    if out.iter().all(|r| r.gt.is_empty()) {
         return none();
     }
     if cfg.ploidy == 2 {
@@ -1187,7 +1189,10 @@ fn genotype_site(
     if let Some(z) = mann_whitney_z(&bq_alt, &bq_ref) {
         info.push(("BaseQRankSum".into(), fmt_rank(z)));
     }
-    info.push(("DP".into(), dp_info.to_string()));
+    // GATK leaves out DP and RAW_MQandDP without reads, and ExcessHet without a call.
+    if dp_info > 0 {
+        info.push(("DP".into(), dp_info.to_string()));
+    }
     let (het, hom_ref, hom_var) = if gt.is_empty() {
         (0, 0, 0)
     } else if gt.iter().all(|&a| a == 0) {
@@ -1197,7 +1202,7 @@ fn genotype_site(
     } else {
         (1, 0, 0)
     };
-    if ploidy == 2 {
+    if ploidy == 2 && !gt.is_empty() {
         info.push((
             "ExcessHet".into(),
             format!("{:.4}", genotype::excess_het(het, hom_ref, hom_var)),
@@ -1228,7 +1233,9 @@ fn genotype_site(
     if let Some(z) = mann_whitney_z(&mq_alt, &mq_ref) {
         info.push(("MQRankSum".into(), fmt_rank(z)));
     }
-    info.push(("RAW_MQandDP".into(), format!("{mq2},{dp_info}")));
+    if dp_info > 0 {
+        info.push(("RAW_MQandDP".into(), format!("{mq2},{dp_info}")));
+    }
     if let Some(z) = mann_whitney_z(&rp_alt, &rp_ref) {
         info.push(("ReadPosRankSum".into(), fmt_rank(z)));
     }
@@ -1367,7 +1374,37 @@ fn phase_calls(calls: &mut [VarRecord], ph: &[PhaseHaps]) {
 
 #[cfg(test)]
 mod tests {
-    use super::{format_vcf_double, java_fixed, java_sci};
+    use super::*;
+
+    #[test]
+    fn a_site_without_reads_has_neither_depth_nor_excess_het() {
+        let event = Event {
+            pos: 4,
+            ref_allele: b"A".to_vec(),
+            alt_allele: b"G".to_vec(),
+        };
+        let haps = [("ACGTACGTA", vec![]), ("ACGTGCGTA", vec![event])].map(|(seq, events)| Hap {
+            seq: seq.into(),
+            events,
+            cigar: align::Cigar::new(),
+        });
+        let config = CallConfig::default();
+        let site = genotype_site(
+            4,
+            0,
+            b"ACGTACGTA",
+            &haps,
+            &[],
+            &[],
+            &[],
+            &config,
+            &mut vec![],
+        );
+        let (rec, _) = site.unwrap();
+        assert!(rec.gt.is_empty());
+        let keys: Vec<&str> = rec.info.iter().map(|x| x.0.as_str()).collect();
+        assert_eq!(keys, ["MLEAC", "MLEAF"]);
+    }
 
     #[test]
     fn java_fixed_rounds_half_up_on_shortest_form() {

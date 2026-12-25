@@ -605,39 +605,7 @@ impl GvcfWriter {
             join(&r.gt, sep)
         };
         let info: Vec<String> = r.info.iter().map(|(k, v)| format!("{k}={v}")).collect();
-        let (keys, sample) = match &r.phase {
-            // GATK's genotype annotations (AD, DP, SB) skip uncalled samples.
-            None if r.gt.is_empty() => {
-                ("GT:GQ:PL", format!("{}:{}:{}", gt, r.gq, join(&r.pl, ",")))
-            }
-            None => (
-                "GT:AD:DP:GQ:PL:SB",
-                format!(
-                    "{}:{}:{}:{}:{}:{}",
-                    gt,
-                    join(&r.ad, ","),
-                    r.dp,
-                    r.gq,
-                    join(&r.pl, ","),
-                    join(&r.sb, ",")
-                ),
-            ),
-            Some(ph) => (
-                "GT:AD:DP:GQ:PGT:PID:PL:PS:SB",
-                format!(
-                    "{}:{}:{}:{}:{}:{}:{}:{}:{}",
-                    gt,
-                    join(&r.ad, ","),
-                    r.dp,
-                    r.gq,
-                    ph.pgt,
-                    ph.pid,
-                    join(&r.pl, ","),
-                    ph.ps,
-                    join(&r.sb, ",")
-                ),
-            ),
-        };
+        let (keys, sample) = sample_columns(r, gt);
         let line = format!(
             "{}\t{}\t.\t{}\t{}\t{}\t.\t{}\t{}\t{}\n",
             self.names[tid],
@@ -721,4 +689,70 @@ pub fn gvcf_header(
         "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{sample}\n"
     ));
     h
+}
+
+/// The FORMAT column of a record and its sample's.
+fn sample_columns(r: &VarRecord, gt: String) -> (String, String) {
+    let mut v = vec![("GT", gt)];
+    // GATK's genotype annotations (AD, DP, SB) skip uncalled samples, phased or not.
+    let called = !r.gt.is_empty();
+    if called {
+        v.extend([("AD", join(&r.ad, ",")), ("DP", r.dp.to_string())]);
+    }
+    v.push(("GQ", r.gq.to_string()));
+    if let Some(p) = &r.phase {
+        v.extend([("PGT", p.pgt.to_string()), ("PID", p.pid.clone())]);
+    }
+    v.push(("PL", join(&r.pl, ",")));
+    if let Some(p) = &r.phase {
+        v.push(("PS", p.ps.to_string()));
+    }
+    if called {
+        v.push(("SB", join(&r.sb, ",")));
+    }
+    let (keys, values): (Vec<_>, Vec<_>) = v.into_iter().unzip();
+    (keys.join(":"), values.join(":"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::general::caller::Phase;
+
+    #[test]
+    fn uncalled_samples_have_no_depths() {
+        let mut r = VarRecord {
+            pos: 9,
+            ref_allele: b"C".to_vec(),
+            alts: vec![b"T".to_vec()],
+            qual: 0.01,
+            info: Vec::new(),
+            gt: Vec::new(),
+            ad: vec![0, 0, 0],
+            dp: 0,
+            gq: 0,
+            pl: vec![0; 3],
+            sb: [0; 4],
+            phase: None,
+        };
+        let columns = |r: &VarRecord, gt: &str| {
+            let (keys, values) = sample_columns(r, gt.into());
+            format!("{keys} {values}")
+        };
+        assert_eq!(columns(&r, "./."), "GT:GQ:PL ./.:0:0,0,0");
+        r.phase = Some(Phase {
+            pgt: "0|1",
+            pid: "10_C_T".into(),
+            ps: 10,
+        });
+        assert_eq!(
+            columns(&r, ".|."),
+            "GT:GQ:PGT:PID:PL:PS .|.:0:0|1:10_C_T:0,0,0:10"
+        );
+        r.gt = vec![0, 1];
+        assert_eq!(
+            columns(&r, "0|1"),
+            "GT:AD:DP:GQ:PGT:PID:PL:PS:SB 0|1:0,0,0:0:0:0|1:10_C_T:0,0,0:10:0,0,0,0"
+        );
+    }
 }
