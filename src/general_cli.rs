@@ -20,7 +20,7 @@ Usage: gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam|sample
 Input: indexed BAM (.bai/.csi) or CRAM 3.0/3.1 (.crai) with one sample in its read groups;\n\
 \x20 indexed FASTA (.fai), which must be the reference a CRAM was written against.\n\
 Output: .g.vcf.gz with .tbi (or .csi for contigs >= 2^29), or plain .g.vcf.\n\
-Follows GATK 4.7 HaplotypeCaller defaults; validated by concordance with GATK, not byte identity.";
+Follows GATK 4.7 HaplotypeCaller defaults; records identical to GATK 4.7.0.0 on the simulated test cohorts (see README).";
 
 fn parse_num<T: std::str::FromStr>(key: &str, v: &str) -> Result<T, Failure> {
     v.parse()
@@ -209,7 +209,7 @@ Usage: gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O 
 \x20 [--heterozygosity 0.001] [--indel-heterozygosity 1.25e-4] [--heterozygosity-stdev 0.01]\n\
 Input: one GVCF from CombineGVCFs (or a single-sample HaplotypeCaller GVCF), any ploidy.\n\
 Output: .vcf.gz with .tbi (or .csi), or plain .vcf. Sites below -stand-call-conf are dropped.\n\
-Follows GATK 4.7 GenotypeGVCFs; validated by concordance with GATK, not byte identity.";
+Follows GATK 4.7 GenotypeGVCFs; records identical to GATK 4.7.0.0 on the simulated test cohorts (see README).";
 
 pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
     if args.iter().any(|a| a == "--help" || a == "-h") {
