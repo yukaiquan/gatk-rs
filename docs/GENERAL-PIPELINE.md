@@ -441,15 +441,16 @@ With all of them fixed:
 | Data | Samples | Per-sample GVCF records | Different before | Combined GVCF | Joint VCF | Different now |
 |---|---|---|---|---|---|---|
 | Oat, 4 stretches of chromosome 1A (0.7 Mb) | 1 | 27,937 | 229 | | | 0 |
-| real8, 8x | 6 | 763,550 | 797 | 358,955 | 16,563 | 0 |
-| real30, 30x, unbinned qualities | 3 | 217,097 | 16 | 148,483 | 4,607 | 0 |
-| realhex, hexaploid, 25x | 3 | 183,441 | 895 | 112,308 | 4,951 | 0 |
-| str60, tandem repeats and crowded starts, 60x, called as diploid | 3 | 8,282 | 28 | 8,195 | 1,395 | 0 |
-| The same, called as hexaploid | 3 | 21,761 | 136 | 17,150 | 1,606 | 0 |
-| str4, tandem repeats, tetraploid, 40x | 4 | 32,019 | 255 | 15,872 | 966 | 0 |
-| strlow, tandem repeats, 6x | 10 | 46,931 | 5 | 16,408 | 643 | 0 |
+| real8, 8x | 6 | 763,550 | 2,947 | 358,955 | 16,563 | 0 |
+| real30, 30x, unbinned qualities | 3 | 217,097 | 2,768 | 148,483 | 4,607 | 0 |
+| realhex, hexaploid, 25x | 3 | 183,441 | 2,511 | 112,308 | 4,951 | 0 |
+| str60, tandem repeats and crowded starts, 60x, called as diploid | 3 | 8,282 | 517 | 8,195 | 1,395 | 0 |
+| The same, called as hexaploid | 3 | 21,761 | 893 | 17,150 | 1,606 | 0 |
+| str4, tandem repeats, tetraploid, 40x | 4 | 32,019 | 848 | 15,872 | 966 | 0 |
+| strlow, tandem repeats, 6x | 10 | 46,931 | 120 | 16,408 | 643 | 0 |
 
-each at 1 and 4 threads ("before" counts per-sample GVCF records). The oat
+each at 1 and 4 threads ("before" counts
+per-sample GVCF records with main `b8454dc`). The oat
 stretches converted to CRAM 3.1 give the same records too. They were cut from
 the BAM, so some reads' mates are missing from them. The simulated reads come
 from `scripts/general/simulate_realistic.py`, which adds adapter, low-quality
