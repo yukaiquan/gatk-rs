@@ -21,7 +21,7 @@ use super::genotype::{
 };
 use super::gvcf::{Contigs, GvcfReader, NON_REF, Rec, gt_ploidy, parse_float, parse_int, push_int};
 use super::io::{Error, Reference};
-use super::jmath;
+use super::jmath::{self, GATK_SEED, JavaRandom};
 use super::vcfout::{VcfWriter, format_qual};
 use std::collections::{BTreeSet, HashMap};
 use std::hash::{BuildHasherDefault, Hasher};
@@ -82,7 +82,7 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
     } else {
         BATCH_PER_THREAD * threads
     };
-    let mut rng = JavaRandom::new(QD_SEED);
+    let mut rng = JavaRandom::new(GATK_SEED);
     let mut dels: Vec<(usize, i64, i64)> = Vec::new();
     let mut batch: Vec<Rec> = Vec::with_capacity(batch_len);
     loop {
@@ -865,12 +865,8 @@ fn most_likely_alleles(
     for &l in of {
         let Likelihoods { ploidy, pl } = &likelihoods[l];
         let gts = genotypes(*ploidy, n);
+        // The first of equally likely genotypes.
         let best = (0..pl.len()).min_by_key(|&i| pl[i]).unwrap_or(0);
-        let mut sorted = pl.clone();
-        sorted.sort_unstable();
-        if sorted.len() < 2 || sorted[1] == sorted[0] {
-            continue;
-        }
         let diff = (pl[best] as f64 / -10.0 - pl[0] as f64 / -10.0).abs();
         for (a, _) in allele_counts(&gts[best]) {
             if a != 0 {
@@ -1059,52 +1055,6 @@ pub fn strand_odds_ratio(t: [i64; 4]) -> f64 {
 const MAX_QD: f64 = 35.0;
 const QD_JITTER_MEAN: f64 = 30.0;
 const QD_JITTER_SD: f64 = 3.0;
-const QD_SEED: i64 = 47382911;
-
-/// `java.util.Random`, enough for `nextGaussian`.
-pub struct JavaRandom {
-    seed: u64,
-    next_next: Option<f64>,
-}
-
-impl JavaRandom {
-    const MULT: u64 = 0x5DEECE66D;
-    const MASK: u64 = (1 << 48) - 1;
-
-    pub fn new(seed: i64) -> Self {
-        Self {
-            seed: (seed as u64 ^ Self::MULT) & Self::MASK,
-            next_next: None,
-        }
-    }
-
-    fn next(&mut self, bits: u32) -> u64 {
-        self.seed = (self.seed.wrapping_mul(Self::MULT).wrapping_add(0xB)) & Self::MASK;
-        self.seed >> (48 - bits)
-    }
-
-    fn next_double(&mut self) -> f64 {
-        let hi = self.next(26);
-        let lo = self.next(27);
-        ((hi << 27) + lo) as f64 * (1.0 / (1u64 << 53) as f64)
-    }
-
-    pub fn next_gaussian(&mut self) -> f64 {
-        if let Some(v) = self.next_next.take() {
-            return v;
-        }
-        loop {
-            let v1 = 2.0 * self.next_double() - 1.0;
-            let v2 = 2.0 * self.next_double() - 1.0;
-            let s = v1 * v1 + v2 * v2;
-            if s < 1.0 && s != 0.0 {
-                let m = (-2.0 * jmath::strict_log(s) / s).sqrt();
-                self.next_next = Some(v2 * m);
-                return v1 * m;
-            }
-        }
-    }
-}
 
 // ---------------------------------------------------------------------------
 
@@ -1252,7 +1202,7 @@ mod tests {
     fn java_random_matches_gatk_qd_draws() {
         // The first two QD values GATK 4.7 wrote for high-QD sites in the
         // simulated cohort: 25.36 and 28.73.
-        let mut r = JavaRandom::new(QD_SEED);
+        let mut r = JavaRandom::new(GATK_SEED);
         let a = r.next_gaussian() * QD_JITTER_SD + QD_JITTER_MEAN;
         let b = r.next_gaussian() * QD_JITTER_SD + QD_JITTER_MEAN;
         assert_eq!(format_vcf_double(a), "25.36");
@@ -1278,6 +1228,19 @@ mod tests {
         assert_eq!(n(&["ACC", "CCC", "*"]), 2);
         assert_eq!(n(&["AC", "AG"]), 0);
         assert_eq!(n(&["A", "*"]), 0);
+    }
+
+    #[test]
+    fn a_tied_best_genotype_still_supports_its_alleles() {
+        // Diploid over 4 alleles; 0/3 and 1/3 are equally likely, and GATK
+        // takes the first. The other sample supports 0/2, but less.
+        let mut tied = vec![50; 10];
+        (tied[6], tied[7]) = (0, 0);
+        let mut other = vec![20; 10];
+        other[3] = 0;
+        let l = [tied, other].map(|pl| Likelihoods { ploidy: 2, pl });
+        assert_eq!(most_likely_alleles(&l, &[0, 1], 4, 1), [0, 3]);
+        assert_eq!(most_likely_alleles(&l, &[0, 1], 4, 2), [0, 2, 3]);
     }
 
     #[test]

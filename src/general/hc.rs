@@ -8,13 +8,14 @@
 
 use super::caller::{self, CallConfig, VarRecord};
 use super::io::{Alignments, Error, Reference};
+use super::jmath::{GATK_SEED, JavaRandom};
 use super::pileup::{self, Pileup, RefSite, Region};
 use super::read::{self, Op, Read, flag};
 use super::vcfout::{self, GvcfWriter, VcfWriter};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 
 #[derive(Clone)]
 pub struct HcConfig {
@@ -58,85 +59,175 @@ const MIN_WINDOW: i64 = 10_000;
 /// regions that end within this distance of it.
 const WARM_UP: i64 = 500;
 
+/// How far beyond its intervals GATK reads (`--assembly-region-padding`).
+const PADDING: i64 = 100;
+
+/// The reads that stay at each (contig, start) where more than
+/// `max_reads_per_start` reads start.
+type Kept = HashMap<(usize, i64), Vec<u32>>;
+
+/// Sorted, separate stretches [start, end) of each contig.
+type Shards = Vec<Vec<(i64, i64)>>;
+
+/// What every worker needs of the reads as a whole.
+#[derive(Clone)]
+struct Shared {
+    /// Filled position by position in reference order: GATK draws from one
+    /// random generator for the whole run.
+    kept: Arc<RwLock<Kept>>,
+    /// Padded intervals by contig, sorted and joined; `None` for all reads.
+    shards: Option<Arc<Shards>>,
+}
+
+impl Shared {
+    fn new(cfg: &HcConfig, contigs: usize) -> Self {
+        let shards = cfg.intervals.as_ref().map(|intervals| {
+            let mut by_contig: Shards = vec![Vec::new(); contigs];
+            for &(tid, s, e) in intervals {
+                let (s, e) = (s - PADDING, e + PADDING);
+                match by_contig[tid].last_mut() {
+                    Some(last) if s <= last.1 => last.1 = last.1.max(e),
+                    _ => by_contig[tid].push((s, e)),
+                }
+            }
+            Arc::new(by_contig)
+        });
+        Self {
+            kept: Arc::default(),
+            shards,
+        }
+    }
+
+    /// Whether GATK, reading only its padded intervals, sees the read.
+    fn sees(&self, r: &Read) -> bool {
+        let Some(shards) = &self.shards else {
+            return true;
+        };
+        let v = &shards[r.tid];
+        let i = v.partition_point(|&(_, e)| e <= r.start);
+        v.get(i).is_some_and(|&(s, _)| s < r.end())
+    }
+}
+
 struct Ctx {
     reference: Reference,
     alignments: Alignments,
+    shared: Shared,
 }
 
+impl Ctx {
+    /// Reads overlapping [lo, hi) that pass the filters, in file order.
+    fn fetch(&mut self, cfg: &HcConfig, tid: usize, lo: i64, hi: i64) -> Result<Vec<Read>, Error> {
+        let mut reads = self.alignments.fetch(&self.reference, tid, lo, hi)?;
+        reads.retain(|r| r.passes_default_filters(cfg.min_mapq) && self.shared.sees(r));
+        Ok(reads)
+    }
+}
+
+/// The reads for [lo, hi), and every start (with its number of reads) where
+/// more reads start than may stay. Those are thinned out as `Shared::kept`
+/// says; `undecided` is set when that does not hold one of them yet.
+struct Loaded {
+    reads: Vec<Read>,
+    crowded: Vec<(i64, u32)>,
+    undecided: bool,
+}
+
+/// `last` is the end of the starts to look at for `crowded`, `hi` or more.
 fn load_reads(
     ctx: &mut Ctx,
     cfg: &HcConfig,
     tid: usize,
-    lo: i64,
-    hi: i64,
-) -> Result<Vec<Read>, Error> {
-    let raw = ctx
-        .alignments
-        .fetch(&ctx.reference, tid, lo - READ_MARGIN, hi)?;
-    let raw: Vec<Read> = raw
-        .into_iter()
-        .filter(|r| r.passes_default_filters(cfg.min_mapq))
-        .collect();
-    let ds = read::downsample_per_start(raw, cfg.max_reads_per_start);
-    Ok(ds
-        .into_iter()
-        .filter(|r| r.end() > lo && r.start < hi)
-        .collect())
+    (lo, hi): (i64, i64),
+    last: i64,
+) -> Result<Loaded, Error> {
+    let from = lo - READ_MARGIN;
+    let mut raw = ctx.fetch(cfg, tid, from, last)?;
+    let max = cfg.max_reads_per_start;
+    let mut out = Loaded {
+        reads: Vec::new(),
+        crowded: Vec::new(),
+        undecided: false,
+    };
+    if max > 0 && raw.first().is_some_and(|r| r.start < from) {
+        // Of the reads that start before `from` only the long ones are here;
+        // counting the starts needs them all.
+        let mut starts: Vec<i64> = raw.iter().map(|r| r.start).collect();
+        starts.dedup();
+        starts.retain(|&s| s < from);
+        let rest = raw.split_off(raw.partition_point(|r| r.start < from));
+        raw = ctx.fetch(cfg, tid, starts[0], from)?;
+        raw.retain(|r| starts.binary_search(&r.start).is_ok());
+        raw.extend(rest);
+    }
+    let kept = ctx.shared.kept.read().unwrap();
+    let mut i = 0;
+    while i < raw.len() {
+        let start = raw[i].start;
+        let n = raw[i..].iter().take_while(|r| r.start == start).count();
+        let wanted = |r: &Read| r.end() > lo && r.start < hi;
+        if max == 0 || n <= max {
+            for r in &mut raw[i..i + n] {
+                if wanted(r) {
+                    out.reads.push(std::mem::take(r));
+                }
+            }
+        } else {
+            out.crowded.push((start, n as u32));
+            match kept.get(&(tid, start)) {
+                Some(slots) => {
+                    let group = &raw[i..i + n];
+                    out.reads.extend(
+                        slots
+                            .iter()
+                            .map(|&k| &group[k as usize])
+                            .filter(|r| wanted(r))
+                            .cloned(),
+                    );
+                }
+                None => out.undecided = true,
+            }
+        }
+        i += n;
+    }
+    Ok(out)
 }
 
-fn well_defined_fragment(r: &Read) -> bool {
-    if r.tlen == 0
-        || r.flags & flag::PAIRED == 0
-        || r.flags & (flag::UNMAPPED | flag::MATE_UNMAPPED) != 0
-    {
-        return false;
-    }
-    let mate_rev = r.flags & flag::MATE_REVERSE != 0;
-    if r.is_reverse() == mate_rev {
-        return false;
-    }
-    if r.is_reverse() {
-        r.end() > r.mate_start + 1
-    } else {
-        r.start <= r.start + r.tlen.abs()
-    }
+/// A read clipped as GATK's `finalizeRegion` does before it cuts reads to
+/// the region, with the alignment span it was read with: a region takes the
+/// reads whose original alignment overlaps its padded span, so bases that
+/// come back from a soft clip do not bring a read into a region.
+struct Finalized {
+    start: i64,
+    end: i64,
+    read: Read,
 }
 
-/// GATK finalizeRegion without the region clip: low-quality tails, soft
-/// clips, adaptor clipping, then overlapping-mate base quality correction.
-fn finalize(reads: Vec<Read>, cfg: &HcConfig) -> Vec<Read> {
+/// GATK `finalizeRegion` without the region clip, in GATK's order: soft
+/// clips (reverted when the fragment is well defined, else removed),
+/// low-quality ends, then adaptor sequence.
+fn finalize(reads: Vec<Read>, cfg: &HcConfig) -> Vec<Finalized> {
     let mut out = Vec::with_capacity(reads.len());
     for mut r in reads {
-        if !r.clip_low_qual_ends(cfg.min_tail_qual) {
-            continue;
-        }
-        let wd = well_defined_fragment(&r);
-        if wd {
-            r.revert_soft_clips();
+        let (start, end) = (r.start, r.end());
+        let ok = if r.well_defined_fragment() {
+            r.revert_soft_clips()
         } else {
-            let a = r.leading_soft_clip();
-            let b = r.seq.len() - r.trailing_soft_clip();
-            if a >= b || !r.clip_read_bases(a, b) {
-                continue;
-            }
+            r.hard_clip_soft_clips()
+        };
+        if ok
+            && r.clip_low_qual_ends(cfg.min_tail_qual)
+            && r.ref_len() > 0
+            && r.clip_adaptor()
+            && !r.seq.is_empty()
+        {
+            out.push(Finalized {
+                start,
+                end,
+                read: r,
+            });
         }
-        if wd {
-            let ok = if r.is_reverse() {
-                r.clip_to(r.mate_start, i64::MAX / 4)
-            } else {
-                let b = r.start + r.tlen.abs();
-                r.clip_to(i64::MIN / 4, b)
-            };
-            if !ok {
-                continue;
-            }
-        }
-        if r.seq.is_empty() {
-            continue;
-        }
-        out.push(r);
     }
-    out.sort_by_key(|r| r.start);
     out
 }
 
@@ -149,11 +240,7 @@ fn correct_overlaps(reads: &mut [Read]) {
     let mut open: HashMap<Vec<u8>, usize> = HashMap::new();
     let mut pairs: Vec<(usize, usize)> = Vec::new();
     for (i, r) in reads.iter().enumerate() {
-        if r.flags & flag::PAIRED == 0
-            || r.flags & flag::MATE_UNMAPPED != 0
-            || r.mate_start < 0
-            || r.mate_start >= r.end()
-        {
+        if r.flags & flag::PAIRED == 0 || r.mate_unmapped() || r.mate_start >= r.end() {
             continue;
         }
         match open.remove(&r.name) {
@@ -232,6 +319,9 @@ enum Job {
         tid: usize,
         lo: i64,
         hi: i64,
+        /// Look for crowded starts up to here (`hi`, or the end of the
+        /// padded interval for its last window).
+        last: i64,
     },
     /// Call `regions[warm..]`. The `warm` regions before them (the end of
     /// the previous chunk) are called only to rebuild the upstream deletions;
@@ -255,8 +345,16 @@ struct Called {
     after: Upstream,
 }
 
+/// One window of pass 1.
+struct Activity {
+    /// Position, probability and copies of the loci that are not all zero;
+    /// `None` when a crowded start in reach was not thinned out yet.
+    loci: Option<Vec<(i64, f64, u32)>>,
+    crowded: Vec<(i64, u32)>,
+}
+
 enum Out {
-    Activity(Vec<(i64, f64, u32)>),
+    Activity(Activity),
     Call(Called),
 }
 
@@ -269,10 +367,20 @@ fn activity_job(
     ctx: &mut Ctx,
     cfg: &HcConfig,
     tid: usize,
-    lo: i64,
-    hi: i64,
-) -> Result<Vec<(i64, f64, u32)>, Error> {
-    let reads = load_reads(ctx, cfg, tid, lo, hi)?;
+    (lo, hi): (i64, i64),
+    last: i64,
+) -> Result<Activity, Error> {
+    let Loaded {
+        reads,
+        crowded,
+        undecided,
+    } = load_reads(ctx, cfg, tid, (lo, hi), last)?;
+    if undecided {
+        return Ok(Activity {
+            loci: None,
+            crowded,
+        });
+    }
     let refs = ctx.reference.fetch(tid, lo, hi)?;
     let pile = Pileup::build(&reads, lo, hi);
     let mut out = Vec::new();
@@ -292,7 +400,10 @@ fn activity_job(
             out.push((pos, p.0, p.1));
         }
     }
-    Ok(out)
+    Ok(Activity {
+        loci: Some(out),
+        crowded,
+    })
 }
 
 /// GATK `ReferenceConfidenceModel.calculateRefConfidence` over [from, to)
@@ -330,12 +441,9 @@ fn passing(reads: Vec<Read>) -> Vec<Read> {
     reads
         .into_iter()
         .filter(|c| {
-            let mate_elsewhere = c.flags & flag::PAIRED != 0
-                && c.flags & flag::MATE_UNMAPPED == 0
-                && c.mate_tid != Some(c.tid);
             c.seq.len() - c.leading_soft_clip() - c.trailing_soft_clip() >= 10
                 && c.mapq >= 20
-                && !mate_elsewhere
+                && !c.mate_elsewhere()
         })
         .collect()
 }
@@ -371,17 +479,17 @@ fn flank_model(
     ref_model(out, &v, refs, ref_lo, (s, e), (p0, p1), &[], ploidy);
 }
 
-fn region_reads(reads: &[Read], r: &Region) -> Vec<Read> {
+fn region_reads(reads: &[Finalized], r: &Region) -> Vec<Read> {
     let mut v = Vec::new();
     for x in reads {
         if x.start >= r.padded_end {
             break;
         }
-        if x.end() <= r.padded_start {
+        if x.end <= r.padded_start {
             continue;
         }
-        let mut c = x.clone();
-        if c.clip_to(r.padded_start, r.padded_end) && !c.seq.is_empty() {
+        let mut c = x.read.clone();
+        if c.clip_to(r.padded_start, r.padded_end) && !c.seq.is_empty() && c.ref_len() > 0 {
             v.push(c);
         }
     }
@@ -401,7 +509,11 @@ fn call_job(
 ) -> Result<Called, Error> {
     let lo = regions.iter().map(|r| r.padded_start).min().unwrap();
     let hi = regions.iter().map(|r| r.padded_end).max().unwrap();
-    let reads = finalize(load_reads(ctx, cfg, tid, lo, hi)?, cfg);
+    let loaded = load_reads(ctx, cfg, tid, (lo, hi), hi)?;
+    if loaded.undecided {
+        return Err("reads were called before they were downsampled".into());
+    }
+    let reads = finalize(loaded.reads, cfg);
     let clen = ctx.reference.contigs[tid].len;
     let ref_lo = (lo - READ_MARGIN).max(0);
     let ref_hi = (hi + READ_MARGIN).min(clen);
@@ -568,6 +680,7 @@ pub fn run(
     );
     gw.bp_resolution = cfg.bp_resolution;
 
+    let shared = Shared::new(cfg, contigs.len());
     let threads = cfg.threads.max(1);
     let (tx, rx) = mpsc::channel::<Task>();
     let rx = Arc::new(Mutex::new(rx));
@@ -577,6 +690,7 @@ pub fn run(
     for _ in 0..threads {
         let rx = Arc::clone(&rx);
         let cfg = cfg.clone();
+        let shared = shared.clone();
         let (rp, ip) = (ref_path.clone(), in_path.clone());
         handles.push(std::thread::spawn(move || -> Result<(), Error> {
             let reference = Reference::open(&rp)?;
@@ -584,6 +698,7 @@ pub fn run(
             let mut ctx = Ctx {
                 reference,
                 alignments,
+                shared,
             };
             loop {
                 let task = rx.lock().unwrap().recv();
@@ -591,8 +706,8 @@ pub fn run(
                     return Ok(());
                 };
                 let r = match job {
-                    Job::Activity { tid, lo, hi } => {
-                        activity_job(&mut ctx, &cfg, tid, lo, hi).map(Out::Activity)
+                    Job::Activity { tid, lo, hi, last } => {
+                        activity_job(&mut ctx, &cfg, tid, (lo, hi), last).map(Out::Activity)
                     }
                     Job::Call {
                         tid,
@@ -626,8 +741,17 @@ pub fn run(
     };
     // Opened when a chunk has to be called again from the exact state.
     let mut serial: Option<Ctx> = None;
+    // GATK draws the reads that stay at a crowded start from one generator,
+    // start by start in the order it reads them.
+    let mut rng = JavaRandom::new(GATK_SEED);
+    let mut decided: Option<(usize, i64)> = None;
+    // The upstream deletions, and the contig they are on.
+    let mut state: (usize, Upstream) = (usize::MAX, Vec::new());
     let result = (|| -> Result<(), Error> {
         for &(tid, s0, s1) in &spans {
+            if state.0 != tid {
+                state = (tid, Vec::new());
+            }
             let clen = contigs[tid].1;
             // Pass 1: raw activity of every locus in the interval.
             let a0 = s0;
@@ -636,15 +760,49 @@ pub fn run(
             let mut w = a0;
             while w < a1 {
                 let e = (w + window).min(a1);
-                jobs.push(Job::Activity { tid, lo: w, hi: e });
+                jobs.push(Job::Activity {
+                    tid,
+                    lo: w,
+                    hi: e,
+                    last: if e == a1 { e + PADDING } else { e },
+                });
                 w = e;
             }
-            // Windows arrive in order and are partitioned as they come, so
-            // only one window of activity is held at a time.
+            // Windows are partitioned in order, a few at a time, so only
+            // those are held in memory. A window with crowded starts comes
+            // back empty; it is done again once the starts of its batch are
+            // decided, in reference order.
             let mut part = pileup::Partitioner::new(clen);
             let (mut raw, mut mult) = (Vec::new(), Vec::new());
-            run_ordered(&pool, jobs, |o, job| {
-                if let (Out::Activity(v), Job::Activity { lo, hi, .. }) = (o, job) {
+            for batch in jobs.chunks(threads * 4) {
+                let mut loci: Vec<Option<Vec<(i64, f64, u32)>>> = Vec::with_capacity(batch.len());
+                run_ordered(&pool, batch.to_vec(), |o, _| {
+                    if let Out::Activity(a) = o {
+                        for (start, n) in a.crowded {
+                            if decided.is_none_or(|d| d < (tid, start)) {
+                                decided = Some((tid, start));
+                                let slots =
+                                    read::reservoir(&mut rng, n, cfg.max_reads_per_start as u32);
+                                shared.kept.write().unwrap().insert((tid, start), slots);
+                            }
+                        }
+                        loci.push(a.loci);
+                    }
+                    Ok(())
+                })?;
+                let again: Vec<usize> = (0..loci.len()).filter(|&i| loci[i].is_none()).collect();
+                let mut next = again.iter();
+                let jobs = again.iter().map(|&i| batch[i].clone()).collect();
+                run_ordered(&pool, jobs, |o, _| {
+                    if let (Out::Activity(a), Some(&i)) = (o, next.next()) {
+                        loci[i] = a.loci;
+                    }
+                    Ok(())
+                })?;
+                for (v, job) in loci.into_iter().zip(batch) {
+                    let (Some(v), &Job::Activity { lo, hi, .. }) = (v, job) else {
+                        return Err("a window's reads were not downsampled".into());
+                    };
                     let n = (hi - lo) as usize;
                     raw.clear();
                     raw.resize(n, 0.0f64);
@@ -656,8 +814,7 @@ pub fn run(
                     }
                     part.feed(&raw, &mult, lo);
                 }
-                Ok(())
-            })?;
+            }
             let regions: Vec<Region> = part.finish();
             // Pass 2: chunks of consecutive regions. A chunk starts with the
             // active regions of the previous one that end near it, so that it
@@ -695,7 +852,6 @@ pub fn run(
                     upstream: Vec::new(),
                 });
             }
-            let mut state: Upstream = Vec::new();
             run_ordered(&pool, jobs, |o, job| {
                 let Out::Call(mut c) = o else {
                     return Ok(());
@@ -710,12 +866,13 @@ pub fn run(
                     v.sort_unstable();
                     v
                 };
-                if reach(&c.assumed) != reach(&state) {
+                if reach(&c.assumed) != reach(&state.1) {
                     let ctx = match &mut serial {
                         Some(x) => x,
                         None => serial.insert(Ctx {
                             reference: Reference::open(reference)?,
                             alignments: Alignments::open(input, &reference0)?,
+                            shared: shared.clone(),
                         }),
                     };
                     c = call_job(
@@ -724,10 +881,10 @@ pub fn run(
                         tid,
                         &regions[warm..],
                         0,
-                        std::mem::take(&mut state),
+                        std::mem::take(&mut state.1),
                     )?;
                 }
-                state = c.after;
+                state.1 = c.after;
                 for it in c.items {
                     match it {
                         Item::Ref(site, b) => gw.add_ref(tid, &site, b)?,

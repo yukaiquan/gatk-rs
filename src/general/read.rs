@@ -1,5 +1,8 @@
-//! Aligned read representation used by the general caller, plus GATK default
-//! HaplotypeCaller read filters and per-start downsampling.
+//! Aligned read representation used by the general caller, GATK's read
+//! clipping, its default HaplotypeCaller read filters and its reservoir for
+//! positions where many reads start.
+
+use super::jmath::JavaRandom;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op {
@@ -54,7 +57,7 @@ pub mod flag {
     pub const SUPPLEMENTARY: u16 = 0x800;
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Read {
     pub name: Vec<u8>,
     pub flags: u16,
@@ -77,6 +80,15 @@ pub struct Read {
 impl Read {
     pub fn is_reverse(&self) -> bool {
         self.flags & flag::REVERSE != 0
+    }
+    /// GATK `mateIsUnmapped`: flagged so, or without a mate position.
+    pub fn mate_unmapped(&self) -> bool {
+        self.flags & flag::MATE_UNMAPPED != 0 || self.mate_start < 0
+    }
+    /// The read's mate is mapped to another contig (GATK keeps such reads
+    /// for assembly but not for genotyping).
+    pub fn mate_elsewhere(&self) -> bool {
+        self.flags & flag::PAIRED != 0 && !self.mate_unmapped() && self.mate_tid != Some(self.tid)
     }
     pub fn ref_len(&self) -> i64 {
         self.cigar
@@ -128,7 +140,10 @@ impl Read {
         if self.mapq == 255 || self.mapq < min_mapq {
             return false;
         }
-        if self.cigar.is_empty() || self.ref_len() == 0 {
+        if self.cigar.is_empty()
+            || self.ref_len() == 0
+            || self.cigar.iter().any(|(o, _)| *o == Op::N)
+        {
             return false;
         }
         if self.seq.is_empty() || self.seq.len() != self.qual.len() {
@@ -146,12 +161,14 @@ impl Read {
         good_cigar(&self.cigar)
     }
 
-    /// Replace soft clips by aligned bases (GATK revertSoftClippedBases).
-    pub fn revert_soft_clips(&mut self) {
+    /// GATK `ReadClipper.revertSoftClippedBases`: soft clips become aligned
+    /// bases; what would lie before the contig's first base is hard clipped.
+    /// Returns false if nothing remains.
+    pub fn revert_soft_clips(&mut self) -> bool {
         let lead = self.leading_soft_clip();
         let trail = self.trailing_soft_clip();
         if lead == 0 && trail == 0 {
-            return;
+            return true;
         }
         let mut ops: Vec<(Op, u32)> = Vec::new();
         for &(o, l) in &self.cigar {
@@ -164,8 +181,92 @@ impl Read {
                 _ => ops.push((o, l)),
             }
         }
-        self.start -= lead as i64;
         self.cigar = ops;
+        let start = self.start - lead as i64;
+        if start < 0 {
+            self.start = 0;
+            if !self.hard_clip(0, (-start) as usize - 1) {
+                return false;
+            }
+            self.start = 0;
+        } else {
+            self.start = start;
+        }
+        true
+    }
+
+    /// GATK `ReadClipper.hardClipSoftClippedBases`: the right clip first.
+    pub fn hard_clip_soft_clips(&mut self) -> bool {
+        let lead = self.leading_soft_clip();
+        let trail = self.trailing_soft_clip();
+        let n = self.seq.len();
+        (trail == 0 || self.hard_clip(n - trail, n - 1))
+            && (lead == 0 || self.hard_clip(0, lead - 1))
+    }
+
+    /// GATK `ReadUtils.hasWellDefinedFragmentSize`.
+    pub fn well_defined_fragment(&self) -> bool {
+        if self.tlen == 0
+            || self.flags & flag::PAIRED == 0
+            || self.flags & flag::UNMAPPED != 0
+            || self.mate_unmapped()
+            || self.is_reverse() == (self.flags & flag::MATE_REVERSE != 0)
+        {
+            return false;
+        }
+        if self.is_reverse() {
+            self.end() > self.mate_start + 1
+        } else {
+            // The fragment length is signed: a forward read to the right of
+            // its mate has no well-defined fragment.
+            self.start <= self.mate_start + self.tlen
+        }
+    }
+
+    /// GATK `ReadUtils.getAdaptorBoundary`: the first position past the
+    /// other end of the fragment, judged from the read as it is now.
+    pub fn adaptor_boundary(&self) -> Option<i64> {
+        self.well_defined_fragment().then(|| {
+            if self.is_reverse() {
+                self.mate_start - 1
+            } else {
+                self.start + self.tlen.abs()
+            }
+        })
+    }
+
+    /// The reference positions [lo, hi) whose bases GATK's pileups show:
+    /// `LocusIteratorByState` leaves out bases inside the adaptor
+    /// (`ReadUtils.isBaseInsideAdaptor`; the fragment length is signed there,
+    /// so for a forward read only fragments up to 100 bases count).
+    pub fn pileup_span(&self) -> (i64, i64) {
+        const DEFAULT_ADAPTOR_SIZE: i64 = 100;
+        let (lo, hi) = (self.start, self.end());
+        match self.adaptor_boundary() {
+            Some(b) if self.tlen <= DEFAULT_ADAPTOR_SIZE => {
+                if self.is_reverse() {
+                    (lo.max(b + 1), hi)
+                } else {
+                    (lo, hi.min(b))
+                }
+            }
+            _ => (lo, hi),
+        }
+    }
+
+    /// GATK `ReadClipper.hardClipAdaptorSequence`.
+    pub fn clip_adaptor(&mut self) -> bool {
+        let Some(boundary) = self.adaptor_boundary() else {
+            return true;
+        };
+        if boundary < self.start || boundary >= self.end() {
+            return true;
+        }
+        if self.is_reverse() {
+            self.clip_left_tail(boundary)
+        } else {
+            self.clip_right_tail(boundary)
+        }
     }
 
     /// GATK `ReadClipper.hardClipToRegion` to the reference interval
@@ -280,88 +381,16 @@ impl Read {
         self.cigar = cigar;
         !self.seq.is_empty() && !self.cigar.is_empty()
     }
-    /// Hard clip low-quality bases (<= min_q) from both read ends.
+    /// GATK `ReadClipper.hardClipLowQualEnds`: bases of quality `min_q` or
+    /// less at both read ends, the right end first.
     pub fn clip_low_qual_ends(&mut self, min_q: u8) -> bool {
         let n = self.seq.len();
-        let mut a = 0;
-        while a < n && self.qual[a] <= min_q {
-            a += 1;
-        }
-        let mut b = n;
-        while b > a && self.qual[b - 1] <= min_q {
-            b -= 1;
-        }
-        if a == 0 && b == n {
-            return true;
-        }
-        if a >= b {
+        let Some(last) = self.qual.iter().rposition(|&q| q > min_q) else {
             return false;
-        }
-        self.clip_read_bases(a, b)
-    }
-
-    /// Keep read bases [a, b) adjusting cigar/start.
-    pub fn clip_read_bases(&mut self, a: usize, b: usize) -> bool {
-        let mut new_cigar: Vec<(Op, u32)> = Vec::new();
-        let mut qi = 0usize;
-        let mut rpos = self.start;
-        let mut new_start = None;
-        for &(o, l) in &self.cigar {
-            for _ in 0..l {
-                let reads = o.consumes_read();
-                let refs = o.consumes_ref();
-                let keep = if reads {
-                    qi >= a && qi < b
-                } else {
-                    qi > a && qi < b && new_start.is_some()
-                };
-                if keep {
-                    if new_start.is_none() && refs {
-                        new_start = Some(rpos);
-                    }
-                    if new_start.is_none() && o.consumes_read() && !refs {
-                        // leading insertion/softclip: convert to soft clip
-                        match new_cigar.last_mut() {
-                            Some((Op::S, l)) => *l += 1,
-                            _ => new_cigar.push((Op::S, 1)),
-                        }
-                    } else if o != Op::H {
-                        match new_cigar.last_mut() {
-                            Some((p, pl)) if *p == o => *pl += 1,
-                            _ => new_cigar.push((o, 1)),
-                        }
-                    }
-                }
-                if reads {
-                    qi += 1;
-                }
-                if refs {
-                    rpos += 1;
-                }
-            }
-        }
-        let Some(s) = new_start else { return false };
-        while let Some((o, l)) = new_cigar.last().copied() {
-            if matches!(o, Op::D | Op::N) {
-                new_cigar.pop();
-            } else if o == Op::I {
-                new_cigar.pop();
-                match new_cigar.last_mut() {
-                    Some((Op::S, x)) => *x += l,
-                    _ => new_cigar.push((Op::S, l)),
-                }
-                break;
-            } else {
-                break;
-            }
-        }
-        self.hard_left += a as u32;
-        self.hard_right += (self.seq.len() - b) as u32;
-        self.seq = self.seq[a..b].to_vec();
-        self.qual = self.qual[a..b].to_vec();
-        self.cigar = new_cigar;
-        self.start = s;
-        true
+        };
+        let first = self.qual.iter().position(|&q| q > min_q).unwrap();
+        (last + 1 == n || self.hard_clip(last + 1, n - 1))
+            && (first == 0 || self.hard_clip(0, first - 1))
     }
 
     /// Walk the alignment: callback(ref_pos, read_index) for aligned bases.
@@ -415,44 +444,18 @@ fn good_cigar(c: &[(Op, u32)]) -> bool {
     true
 }
 
-/// Deterministic per-alignment-start downsampling (GATK default: 50 reads/start).
-pub fn downsample_per_start(reads: Vec<Read>, max_per_start: usize) -> Vec<Read> {
-    if max_per_start == 0 {
-        return reads;
-    }
-    let mut out = Vec::with_capacity(reads.len());
-    let mut i = 0;
-    while i < reads.len() {
-        let mut j = i;
-        while j < reads.len() && reads[j].start == reads[i].start {
-            j += 1;
+/// GATK `ReservoirDownsampler`: which of `n` reads that start at one position
+/// stay, as indices in the order GATK keeps them. Every read past the first
+/// `max` draws a slot, and takes it over when it is one of the `max`.
+pub fn reservoir(rng: &mut JavaRandom, n: u32, max: u32) -> Vec<u32> {
+    let mut slots: Vec<u32> = (0..n.min(max)).collect();
+    for seen in max + 1..=n {
+        let slot = rng.next_int(seen);
+        if slot < max {
+            slots[slot as usize] = seen - 1;
         }
-        if j - i <= max_per_start {
-            out.extend_from_slice(&reads[i..j]);
-        } else {
-            let mut keyed: Vec<(u64, usize)> = (i..j)
-                .map(|k| (hash(&reads[k].name, reads[k].flags), k))
-                .collect();
-            keyed.sort();
-            let mut keep: Vec<usize> = keyed[..max_per_start].iter().map(|x| x.1).collect();
-            keep.sort();
-            for k in keep {
-                out.push(reads[k].clone());
-            }
-        }
-        i = j;
     }
-    out
-}
-
-fn hash(name: &[u8], flags: u16) -> u64 {
-    let mut h: u64 = 0xcbf29ce484222325;
-    for &b in name {
-        h ^= b as u64;
-        h = h.wrapping_mul(0x100000001b3);
-    }
-    h ^= flags as u64;
-    h.wrapping_mul(0x100000001b3)
+    slots
 }
 
 /// GATK `CigarUtils.clipCigar` with a hard-clipping operator on a cigar
@@ -579,4 +582,165 @@ fn alignment_start_shift(cigar: &[(Op, u32)], clipped: usize) -> i64 {
         es = ee;
     }
     shift
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A read of `cigar` at `start` with base quality 30 and a mate on the
+    /// same contig.
+    fn read(start: i64, cigar: &[(Op, u32)], flags: u16, mate_start: i64, tlen: i64) -> Read {
+        let n: u32 = cigar
+            .iter()
+            .filter(|x| x.0.consumes_read())
+            .map(|x| x.1)
+            .sum();
+        Read {
+            flags: flags | flag::PAIRED,
+            start,
+            mapq: 60,
+            cigar: cigar.to_vec(),
+            seq: vec![b'A'; n as usize],
+            qual: vec![30; n as usize],
+            mate_tid: Some(0),
+            mate_start,
+            tlen,
+            ..Read::default()
+        }
+    }
+
+    const FORWARD: u16 = flag::MATE_REVERSE;
+    const REVERSE: u16 = flag::REVERSE;
+
+    #[test]
+    fn fragment_size_needs_a_pair_that_faces_inwards() {
+        let c = [(Op::M, 100)];
+        assert!(read(1000, &c, FORWARD, 1100, 200).well_defined_fragment());
+        assert!(read(1100, &c, REVERSE, 1000, -200).well_defined_fragment());
+        // Same strand, no mate position, no fragment length.
+        assert!(!read(1000, &c, 0, 1100, 200).well_defined_fragment());
+        assert!(!read(1000, &c, FORWARD, -1, 200).well_defined_fragment());
+        assert!(!read(1000, &c, FORWARD, 1100, 0).well_defined_fragment());
+        // The fragment length counts with its sign: a forward read right of
+        // its mate by more than that has none.
+        assert!(!read(1000, &c, FORWARD, 1030, -130).well_defined_fragment());
+        assert!(read(1000, &c, FORWARD, 1130, -130).well_defined_fragment());
+        // A reverse read that ends before its mate starts.
+        assert!(!read(1000, &c, REVERSE, 1100, 200).well_defined_fragment());
+    }
+
+    #[test]
+    fn bases_past_the_fragment_end_are_clipped() {
+        let c = [(Op::M, 100)];
+        let mut f = read(1000, &c, FORWARD, 1000, 80);
+        assert_eq!(f.adaptor_boundary(), Some(1080));
+        assert!(f.clip_adaptor());
+        assert_eq!((f.start, f.end(), f.seq.len()), (1000, 1080, 80));
+        let mut r = read(980, &c, REVERSE, 1000, -80);
+        assert_eq!(r.adaptor_boundary(), Some(999));
+        assert!(r.clip_adaptor());
+        assert_eq!((r.start, r.end(), r.seq.len()), (1000, 1080, 80));
+        // A fragment longer than the read has nothing to clip.
+        let mut long = read(1000, &c, FORWARD, 1100, 200);
+        assert!(long.clip_adaptor());
+        assert_eq!(long.seq.len(), 100);
+    }
+
+    #[test]
+    fn pileups_leave_out_the_adaptor_of_short_fragments() {
+        let c = [(Op::M, 150)];
+        assert_eq!(
+            read(1000, &c, FORWARD, 1000, 100).pileup_span(),
+            (1000, 1100)
+        );
+        // GATK looks at forward reads only up to fragments of 100 bases ...
+        assert_eq!(
+            read(1000, &c, FORWARD, 1000, 120).pileup_span(),
+            (1000, 1150)
+        );
+        // ... but at reverse reads, whose length is negative, always.
+        assert_eq!(
+            read(970, &c, REVERSE, 1000, -120).pileup_span(),
+            (1000, 1120)
+        );
+    }
+
+    #[test]
+    fn soft_clips_become_aligned_bases_up_to_the_contig_start() {
+        let c = [(Op::S, 10), (Op::M, 80), (Op::S, 10)];
+        let mut r = read(1000, &c, FORWARD, 1000, 90);
+        assert!(r.revert_soft_clips());
+        assert_eq!((r.start, r.end()), (990, 1090));
+        assert_eq!(r.cigar, [(Op::M, 100)]);
+        let mut r = read(4, &c, FORWARD, 4, 90);
+        assert!(r.revert_soft_clips());
+        assert_eq!((r.start, r.end(), r.seq.len()), (0, 94, 94));
+        let mut r = read(1000, &c, FORWARD, 1000, 90);
+        assert!(r.hard_clip_soft_clips());
+        assert_eq!((r.start, r.end(), r.seq.len()), (1000, 1080, 80));
+    }
+
+    #[test]
+    fn low_quality_ends_go_and_low_quality_middles_stay() {
+        let mut r = read(1000, &[(Op::M, 20)], FORWARD, 1000, 20);
+        for i in [0, 1, 10, 19] {
+            r.qual[i] = 2;
+        }
+        assert!(r.clip_low_qual_ends(9));
+        assert_eq!((r.start, r.end(), r.seq.len()), (1002, 1019, 17));
+        r.qual.fill(2);
+        assert!(!r.clip_low_qual_ends(9));
+    }
+
+    #[test]
+    fn mates_on_another_contig() {
+        let mut r = read(1000, &[(Op::M, 20)], FORWARD, 1000, 0);
+        assert!(!r.mate_elsewhere());
+        r.mate_tid = Some(3);
+        assert!(r.mate_elsewhere());
+        r.flags |= flag::MATE_UNMAPPED;
+        assert!(!r.mate_elsewhere());
+    }
+
+    #[test]
+    fn default_filters_drop_spliced_reads_and_reads_without_qualities() {
+        let plain = read(1000, &[(Op::M, 20)], FORWARD, 1000, 20);
+        assert!(plain.passes_default_filters(20));
+        let spliced = read(
+            1000,
+            &[(Op::M, 10), (Op::N, 50), (Op::M, 10)],
+            FORWARD,
+            1000,
+            70,
+        );
+        assert!(!spliced.passes_default_filters(20));
+        let bare = Read {
+            qual: Vec::new(),
+            ..plain
+        };
+        assert!(!bare.passes_default_filters(20));
+    }
+
+    #[test]
+    fn reservoir_draws_as_java_does() {
+        // The same steps with `java.util.Random` (Java 21).
+        let mut want: Vec<u32> = (0..50).collect();
+        for (slot, read) in [
+            (36, 50),
+            (25, 51),
+            (46, 52),
+            (41, 53),
+            (45, 54),
+            (23, 55),
+            (24, 57),
+            (32, 58),
+            (2, 59),
+        ] {
+            want[slot] = read;
+        }
+        let mut rng = JavaRandom::new(super::super::jmath::GATK_SEED);
+        assert_eq!(reservoir(&mut rng, 60, 50), want);
+        assert_eq!(reservoir(&mut rng, 3, 50), [0, 1, 2]);
+    }
 }

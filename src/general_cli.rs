@@ -2,6 +2,7 @@
 use crate::Failure;
 use gatk_rust::general::combine::{self, CombineConfig};
 use gatk_rust::general::genotype::AfPriors;
+use gatk_rust::general::gvcf;
 use gatk_rust::general::hc::{self, HcConfig};
 use gatk_rust::general::io::Reference;
 use gatk_rust::general::joint::{self, JointConfig};
@@ -123,7 +124,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
             v.push(parse_interval(&reference, s)?);
         }
         v.sort();
-        cfg.intervals = Some(v);
+        cfg.intervals = Some(gvcf::merge_intervals(&v));
     }
     let command = format!("HaplotypeCaller {}", args.join(" "));
     hc::run(&r, &i, &o, &cfg, &command).map_err(|e| Failure::cli(e.to_string()))

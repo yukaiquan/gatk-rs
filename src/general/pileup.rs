@@ -32,8 +32,9 @@ impl Pileup {
         // Size each column once: the reads whose span covers it bound its
         // elements.
         let mut depth = vec![0i32; n + 1];
-        for r in reads {
-            let (a, b) = (r.start.max(lo), r.end().min(hi));
+        let spans: Vec<(i64, i64)> = reads.iter().map(Read::pileup_span).collect();
+        for &(a, b) in &spans {
+            let (a, b) = (a.max(lo), b.min(hi));
             if a < b {
                 depth[(a - lo) as usize] += 1;
                 depth[(b - lo) as usize] -= 1;
@@ -48,7 +49,8 @@ impl Pileup {
             })
             .collect();
         for (ri, r) in reads.iter().enumerate() {
-            if r.end() <= lo || r.start >= hi {
+            let (lo_r, hi_r) = (spans[ri].0.max(lo), spans[ri].1.min(hi));
+            if lo_r >= hi_r {
                 continue;
             }
             let ops: Vec<(Op, u32)> = r
@@ -68,7 +70,7 @@ impl Pileup {
                     Op::M | Op::Eq | Op::X => {
                         for i in 0..l {
                             let p = rp + i as i64;
-                            if p >= lo && p < hi {
+                            if p >= lo_r && p < hi_r {
                                 let mut f = 0u8;
                                 if i == 0 {
                                     match prev {
@@ -101,7 +103,7 @@ impl Pileup {
                     Op::D => {
                         for i in 0..l {
                             let p = rp + i as i64;
-                            if p >= lo && p < hi {
+                            if p >= lo_r && p < hi_r {
                                 cols[(p - lo) as usize].push(Elem {
                                     read: ri as u32,
                                     offset: q.saturating_sub(1) as u32,

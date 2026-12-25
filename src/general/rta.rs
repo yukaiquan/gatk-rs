@@ -1439,7 +1439,7 @@ impl Ord for PathState {
     }
 }
 
-fn k_best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<Vec<u8>> {
+fn k_best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<(Vec<u8>, f64)> {
     let mut result = Vec::new();
     let mut heap = BinaryHeap::new();
     heap.push(PathState {
@@ -1453,7 +1453,7 @@ fn k_best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<Vec<u8
             break;
         }
         if p.last == sink {
-            result.push(p.bases);
+            result.push((p.bases, p.score));
             continue;
         }
         let c = counts.entry(p.last).or_insert(0);
@@ -1487,6 +1487,9 @@ fn k_best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<Vec<u8
 pub struct AsmHap {
     pub seq: Vec<u8>,
     pub cigar: Cigar,
+    /// Log10 path score in the graph it was first found in; NaN for a
+    /// reference haplotype that is no path of the first usable graph.
+    pub score: f64,
 }
 
 /// Seq graph for one kmer size, or `None` when that size is rejected.
@@ -1623,6 +1626,7 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
     let mut ret: Vec<AsmHap> = Vec::new();
     let mut seen: HashSet<Vec<u8>> = HashSet::new();
     let mut have_ref = false;
+    let mut ref_score = f64::NAN;
     let mut calc = gsw::CigarCalculator::new(refh, gsw::HAP_TO_REF, Overhang::SoftClip);
     for g in &graphs {
         let (Some(src), Some(snk)) = (g.ref_source(), g.ref_sink()) else {
@@ -1632,14 +1636,14 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
         // Each CIGAR depends only on its path, so they are computed in sorted
         // order, where neighbours share long prefixes, and used in path order.
         let mut order: Vec<usize> = (0..paths.len())
-            .filter(|&i| !seen.contains(&paths[i]))
+            .filter(|&i| !seen.contains(&paths[i].0))
             .collect();
-        order.sort_by(|&a, &b| paths[a].cmp(&paths[b]));
+        order.sort_by(|&a, &b| paths[a].0.cmp(&paths[b].0));
         let mut cigars: Vec<Option<Cigar>> = vec![None; paths.len()];
         for &i in &order {
-            cigars[i] = calc.cigar(&paths[i]);
+            cigars[i] = calc.cigar(&paths[i].0);
         }
-        for (bases, c) in paths.into_iter().zip(cigars) {
+        for ((bases, score), c) in paths.into_iter().zip(cigars) {
             if seen.contains(&bases) {
                 continue;
             }
@@ -1656,10 +1660,14 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
             if rl != ref_cigar_len {
                 continue;
             }
+            if !have_ref && bases == refh {
+                ref_score = score;
+            }
             seen.insert(bases.clone());
             ret.push(AsmHap {
                 seq: bases,
                 cigar: c,
+                score,
             });
         }
         if !ret.is_empty() {
@@ -1669,6 +1677,7 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
             ret.push(AsmHap {
                 seq: refh.to_vec(),
                 cigar: vec![(Op::M, refh.len() as u32)],
+                score: ref_score,
             });
             have_ref = true;
         }
@@ -1678,6 +1687,7 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
         ret.push(AsmHap {
             seq: refh.to_vec(),
             cigar: vec![(Op::M, refh.len() as u32)],
+            score: ref_score,
         });
     }
     ret

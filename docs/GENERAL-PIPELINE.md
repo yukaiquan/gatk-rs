@@ -5,7 +5,9 @@ were proven byte-identical to GATK. The general mode sits beside them and aims
 at ordinary short-read data instead: any number of sites, SNPs and indels,
 multi-allelic sites, any ploidy from 1 to 20. Its target is the same records
 as GATK 4.7.0.0 on the same machine, field for field; on the test cohorts below
-every per-sample GVCF, combined GVCF and joint VCF record is identical.
+every per-sample GVCF, combined GVCF and joint VCF record is identical, and so
+is every per-sample GVCF record on four stretches (0.7 Mb) of a real oat
+sample ([real reads](#real-reads)).
 
 The planned chain is:
 
@@ -46,9 +48,15 @@ plain text when `-O` does not end in `.gz`.
 
 ### What it follows from GATK 4.7
 
-- Read filters and downsampling defaults, the activity profile (with GATK's
-  high-quality soft-clip weighting), the streaming band-pass region partition,
-  and padding.
+- Read filters, the activity profile (with GATK's high-quality soft-clip
+  weighting), the streaming band-pass region partition, and padding.
+- Downsampling to 50 reads per start position with GATK's reservoir and Java's
+  random numbers. GATK draws from one generator for the whole run, so the
+  crowded starts are decided in reference order, whatever the thread count.
+- Read clipping in GATK's order: soft clips are turned back into aligned bases
+  (or cut, where the fragment's size is not well defined), then low-quality
+  ends are cut, then bases past the fragment's other end (adapter). A region
+  takes the reads whose alignment, as read from the file, overlaps it.
 - The read-threading assembler (kmer 10 and 25 with GATK's fallbacks, dangling
   end recovery, chain pruning, k-best paths up to 128 per kmer size) and GATK's
   region trimming.
@@ -63,6 +71,11 @@ plain text when `-O` does not end in `.gz`.
 - Read realignment to the best haplotype and the rank-sum tests
   (`BaseQRankSum`, `MQRankSum`, `ReadPosRankSum`), `RAW_MQandDP`, `DP`, `AD`,
   `SB`, and physical phasing (`PGT`/`PID`/`PS`) for diploid calls.
+- Reads whose mate maps to another contig take part in the assembly but not in
+  the genotype; they still count in `DP` and `RAW_MQandDP`.
+- Sites with more than 6 alternate alleles, or more than 1,024 genotypes, lose
+  the least supported ones. `AD` then counts reads over the written alleles,
+  the strand table and the rank sums over all alleles of the site.
 - The reference confidence model: `<NON_REF>` likelihoods, overlapping mate
   correction, the indel-informative read test, flank trimming, GQ bands.
 
@@ -118,6 +131,8 @@ algorithms:
   the columns of a prefix shared with the previous haplotype are reused. On
   the dense cohort this skips most of the cells; a sample takes about 66
   seconds instead of 105, with the same output.
+- **Reference blocks after a deletion.** GATK resumes them right after the last
+  record it wrote, even where an earlier, longer deletion still reaches.
 - **Spanning deletions in allele order.** GATK collects the events at a site
   haplotype by haplotype and turns an upstream deletion into `*` in the same
   pass, so `*` can come before other alt alleles.
@@ -395,6 +410,66 @@ and 0.01 s now, because only that part of the file is read.
   the two things that depend on earlier sites: deletions that let a `*` stay,
   and the random QD values.
 - Memory no longer includes a megabyte of buffers per input.
+
+## Real reads
+
+The cohorts of `simulate_cohort.py` and `simulate_population.py` have clean
+reads: no adapter, no soft clips, every mate beside its read. The first
+comparison on a real sample (oat, chromosome 1A, 2x to 10x, called as diploid,
+on an AMD EPYC with AVX-512) therefore showed what they could not: 229 of 27,937
+records differed from GATK 4.7.0.0, 5 of them variants only general mode had,
+2 with another genotype, and most of the rest with another `DP` or
+`RAW_MQandDP`. The causes, all in what happens to a read before and after the
+assembly:
+
+| Cause | Shows with |
+|---|---|
+| Order of the clipping steps, and the test for a well-defined fragment | soft clips, adapter |
+| Regions took reads by their span with soft clips turned back | soft clips |
+| Reads with a mate on another contig missing from `DP` and `RAW_MQandDP` | repeats |
+| Bases past the fragment's end counted in the pileups | fragments shorter than the read |
+| Reference blocks left out under a longer, earlier deletion | overlapping deletions |
+
+Reading GATK's code for these turned up more that the sample did not reach:
+the random numbers of the downsampling, sites with many alleles, reads with
+`N` in the CIGAR or without base qualities (GATK filters both), overlapping
+`-L` intervals (GATK joins them) and, in GenotypeGVCFs, which 6 alternate
+alleles stay when a sample's two best genotypes are equally likely.
+
+With all of them fixed:
+
+| Data | Samples | Per-sample GVCF records | Different before | Combined GVCF | Joint VCF | Different now |
+|---|---|---|---|---|---|---|
+| Oat, 4 stretches of chromosome 1A (0.7 Mb) | 1 | 27,937 | 229 | | | 0 |
+| real8, 8x | 6 | 763,550 | 797 | 358,955 | 16,563 | 0 |
+| real30, 30x, unbinned qualities | 3 | 217,097 | 16 | 148,483 | 4,607 | 0 |
+| realhex, hexaploid, 25x | 3 | 183,441 | 895 | 112,308 | 4,951 | 0 |
+| str60, tandem repeats and crowded starts, 60x, called as diploid | 3 | 8,282 | 28 | 8,195 | 1,395 | 0 |
+| The same, called as hexaploid | 3 | 21,761 | 136 | 17,150 | 1,606 | 0 |
+| str4, tandem repeats, tetraploid, 40x | 4 | 32,019 | 255 | 15,872 | 966 | 0 |
+| strlow, tandem repeats, 6x | 10 | 46,931 | 5 | 16,408 | 643 | 0 |
+
+each at 1 and 4 threads ("before" counts per-sample GVCF records). The oat
+stretches converted to CRAM 3.1 give the same records too. They were cut from
+the BAM, so some reads' mates are missing from them. The simulated reads come
+from `scripts/general/simulate_realistic.py`, which adds adapter, low-quality
+ends, chimeras, duplicates, repeats and structural variants, and are compared
+with `identical.py`:
+
+```
+python3 scripts/general/simulate_realistic.py --out tests/work/real8 --samples 6 --length 300000 --seed 31
+python3 scripts/general/simulate_realistic.py --out tests/work/real30 --samples 3 --depth 30 --binned 0 --seed 32
+python3 scripts/general/simulate_realistic.py --out tests/work/realhex --samples 3 --length 100000 --depth 25 --haps 6 --seed 33
+python3 scripts/general/simulate_realistic.py --out tests/work/str60 --samples 3 --length 20000 --depth 60 --tandem --haps 6 --piles 6 --seed 34
+python3 scripts/general/simulate_realistic.py --out tests/work/str4 --samples 4 --length 12000 --depth 40 --tandem --haps 4 --piles 3 --seed 41
+python3 scripts/general/simulate_realistic.py --out tests/work/strlow --samples 10 --length 12000 --depth 6 --tandem --seed 42
+python3 scripts/general/identical.py --dir tests/work/real8 --gatk path/to/gatk --ploidy 2 --threads 1,4
+```
+
+GVCFs of real samples made with builds up to main `b8454dc` have these
+differences; make them again. Speed and memory did not change. Not compared
+yet: a whole chromosome of real reads, more than one real sample, and real
+reads on a CPU without AVX-512.
 
 ## End-to-end concordance
 

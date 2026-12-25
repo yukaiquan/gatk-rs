@@ -589,9 +589,9 @@ impl GvcfWriter {
     pub fn add_var(&mut self, tid: usize, r: &VarRecord) -> Result<(), Error> {
         self.flush()?;
         let end = r.pos + r.ref_allele.len() as i64;
-        if !self.var_end.is_some_and(|(t, e)| t == tid && e >= end) {
-            self.var_end = Some((tid, end));
-        }
+        // GATK remembers only the last record's end, even when an earlier
+        // deletion reaches further (`GVCFBlockCombiner.nextAvailableStart`).
+        self.var_end = Some((tid, end));
         let alts: Vec<String> = r
             .alts
             .iter()
@@ -754,5 +754,52 @@ mod tests {
             columns(&r, "0|1"),
             "GT:AD:DP:GQ:PGT:PID:PL:PS:SB 0|1:0,0,0:0:0:0|1:10_C_T:0,0,0:10:0,0,0,0"
         );
+    }
+
+    /// GATK writes reference blocks again right after the last record, also
+    /// where an earlier, longer deletion still reaches.
+    #[test]
+    fn reference_blocks_resume_after_a_record_inside_a_deletion() {
+        let path = std::env::temp_dir().join(format!("gatkrs-blocks-{}.g.vcf", std::process::id()));
+        let out = VcfWriter::create(&path, "", &[("c".into(), 100)]).unwrap();
+        let mut w = GvcfWriter::new(out, vec!["c".into()], 2);
+        let record = |pos: i64, r: &[u8], a: &[u8]| VarRecord {
+            pos,
+            ref_allele: r.to_vec(),
+            alts: vec![a.to_vec()],
+            qual: 50.0,
+            info: Vec::new(),
+            gt: vec![0, 1],
+            ad: vec![5, 5, 0],
+            dp: 10,
+            gq: 99,
+            pl: vec![100, 0, 100, 110, 110, 200],
+            sb: [3, 2, 3, 2],
+            phase: None,
+        };
+        let site = |pos: i64| RefSite {
+            pos,
+            dp: 10,
+            pl: vec![0, 30, 300],
+            gq: 30,
+            ad: (10, 0),
+        };
+        w.add_var(0, &record(10, b"ACGTACGTAC", b"A")).unwrap();
+        for pos in 11..13 {
+            w.add_ref(0, &site(pos), b'A').unwrap();
+        }
+        w.add_var(0, &record(13, b"T", b"G")).unwrap();
+        for pos in 14..25 {
+            w.add_ref(0, &site(pos), b'A').unwrap();
+        }
+        w.finish().unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let starts: Vec<&str> = text
+            .lines()
+            .map(|l| l.split('\t').nth(1).unwrap())
+            .collect();
+        assert_eq!(starts, ["11", "14", "15"]);
+        assert!(text.contains("END=25\t"));
     }
 }
