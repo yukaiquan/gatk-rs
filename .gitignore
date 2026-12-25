@@ -5,3 +5,5 @@
 /rustup-init.sh
 /tests/work/
 __pycache__/
+/dist/
+/release-check-*/

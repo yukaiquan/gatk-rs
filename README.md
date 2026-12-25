@@ -4,6 +4,8 @@ The executable is now **`gatkrs`**. The private repository remains `yukaiquan/ga
 
 General mode, separate from the strict profiles: [`HaplotypeCaller --rust-mode general`](docs/GENERAL-PIPELINE.md) calls SNPs and indels at any ploidy from an indexed BAM or CRAM to a GVCF. On the simulated cohorts compared so far, its records are identical to GATK 4.7.0.0's at every step; see [General mode: comparison with GATK 4.7.0.0](#general-mode-comparison-with-gatk-4700) for what was compared, the results and what is not covered yet. `CombineGVCFs --rust-mode general` merges those GVCFs into one multi-sample GVCF, and `GenotypeGVCFs --rust-mode general` turns that into a multi-sample VCF. All three take `--threads N`, and `-L` for a part of the genome. `scripts/general/e2e.py` runs the whole chain beside GATK and reports concordance, for diploid and hexaploid cohorts.
 
+**Ready-made programs** for Linux, macOS and Windows are on the repository's Releases page; see [which one to take and how each compares with GATK](docs/DOWNLOADS.md). The repository is private, so downloading needs a GitHub login, for example on a cluster `gh release download --repo yukaiquan/gatk-rs --pattern '*linux-x86_64*'`. Pushing a tag such as `v0.1.0` builds, checks and publishes them ([workflow](.github/workflows/release.yml)).
+
 Installed artificial high-coordinate acceptance: [separate Rust example, CSI generation and atomic result bundle](docs/ARTIFICIAL-HIGH-ACCEPTANCE.md). This is not production GenotypeGVCFs support.
 
 Experimental Linux [RustRegionBatch](docs/REGION-BATCH-CLI.md): 1–32 independent bounded region requests share one reference audit; each new output directory is published independently. Not a production GATK replacement.
