@@ -2,8 +2,8 @@
 //!
 //! Unlike the bounded profiles elsewhere in this crate, this module aims to
 //! run on arbitrary real data. It follows the published GATK 4.7 algorithms
-//! closely and is validated by concordance against original GATK output,
-//! not byte identity. See docs/GENERAL-PIPELINE.md.
+//! closely; on the simulated test cohorts its records are identical to
+//! GATK 4.7.0.0's (scripts/general/identical.py). See docs/GENERAL-PIPELINE.md.
 
 pub mod align;
 pub mod assembly;

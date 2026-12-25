@@ -290,8 +290,10 @@ On the dense diploid cohort, `-L` with interval edges inside a deletion gave
 the same records as GATK. The 12 hexaploid samples take about 0.4 seconds, and
 GATK about 4 seconds.
 
-None of these cohorts made GATK write a `*` allele, so that path has been
-checked only against GATK's code, not its output.
+None of these first cohorts made GATK write a `*` allele. The re-simulated
+cohorts below do: the dense cohort has `*` alleles in per-sample, combined and
+joint records, the hexaploid cohort in its combined GVCF, and all of them match
+GATK.
 
 ## End-to-end concordance
 
