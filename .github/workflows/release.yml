@@ -46,7 +46,7 @@ jobs:
       matrix:
         include:
           - { arch: x86_64, runner: ubuntu-24.04 }
-          - { arch: arm64, runner: ubuntu-24.04-arm, target: aarch64, allow: --allow-different }
+          - { arch: arm64, runner: ubuntu-24.04-arm, target: aarch64 }
     env:
       TARGET: ${{ matrix.target || matrix.arch }}-unknown-linux-gnu
     steps:
@@ -72,13 +72,13 @@ jobs:
       - name: Check here
         run: |
           check/gatkrs --version
-          time python3 scripts/general/release_check.py ${{ matrix.allow }} --summary dist/checks.md \
+          time python3 scripts/general/release_check.py --summary dist/checks.md \
             --label "Linux ${{ matrix.arch }}, Ubuntu 24.04" -- check/gatkrs
       - name: Check on CentOS 7 (glibc 2.17)
         run: |
           old=(docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w centos:7)
           "${old[@]}" getconf GNU_LIBC_VERSION
-          time python3 scripts/general/release_check.py ${{ matrix.allow }} --summary dist/checks.md \
+          time python3 scripts/general/release_check.py --summary dist/checks.md \
             --label "Linux ${{ matrix.arch }}, CentOS 7" -- "${old[@]}" check/gatkrs
       - name: Check a Linux-only command
         run: |
@@ -116,8 +116,11 @@ jobs:
             cargo build --release --locked --bin gatkrs --target $t-apple-darwin
           done
       # The Intel build runs under Rosetta here; an Intel Mac runner would be
-      # a second job at the same price.
+      # a second job at the same price. Rosetta hides AVX2 and FMA from
+      # programs unless told otherwise; every Intel Mac since 2013 has them.
       - name: Pack and check
+        env:
+          ROSETTA_ADVERTISE_AVX: "1"
         run: |
           for a in arm64:aarch64: "x86_64:x86_64: under Rosetta"; do
             IFS=: read -r arch cpu note <<< "$a"
@@ -126,7 +129,7 @@ jobs:
               --target $cpu-apple-darwin --name "$name"
             mkdir check-$arch && tar -xzf "dist/$name.tar.gz" -C check-$arch --strip-components=1
             check-$arch/gatkrs --version
-            time python3 scripts/general/release_check.py --allow-different --summary dist/checks.md \
+            time python3 scripts/general/release_check.py --summary dist/checks.md \
               --label "macOS $arch, macOS $(sw_vers -productVersion)$note" -- check-$arch/gatkrs
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -161,7 +164,7 @@ jobs:
       - name: Check
         run: |
           check/gatkrs.exe --version
-          time python scripts/general/release_check.py --allow-different --summary dist/checks.md \
+          time python scripts/general/release_check.py --summary dist/checks.md \
             --label "Windows x86_64, Windows Server 2025" -- check/gatkrs.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -175,6 +178,11 @@ jobs:
     name: Test suite
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      # The same tests without whole-program linking of each of the many test
+      # programs; the downloads themselves are checked in the jobs above.
+      CARGO_PROFILE_RELEASE_LTO: "off"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Version
