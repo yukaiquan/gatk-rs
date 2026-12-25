@@ -57,7 +57,9 @@ plain text when `-O` does not end in `.gz`.
 - The `<NON_REF>` read likelihood (median of the worse alleles), genotype
   likelihoods, the allele frequency calculator, QUAL, `MLEAC`/`MLEAF`,
   `ExcessHet`, and GATK's genotype call rules (a hom-ref call with GQ log10
-  above -0.1 is a no-call, and an uncalled sample gets only `GT:GQ:PL`).
+  above -0.1 is a no-call, and an uncalled sample gets only `GT:GQ:PL`). A
+  region without a called genotype is written as reference. A site without reads
+  gets no `DP` or `RAW_MQandDP`, and one without a call no `ExcessHet`.
 - Read realignment to the best haplotype and the rank-sum tests
   (`BaseQRankSum`, `MQRankSum`, `ReadPosRankSum`), `RAW_MQandDP`, `DP`, `AD`,
   `SB`, and physical phasing (`PGT`/`PID`/`PS`) for diploid calls.
@@ -339,7 +341,7 @@ steps is identical to GATK 4.7.0.0's at 1 and 4 threads:
 | 30 diploid | 600 kb | 10x | 584,380 | 3,671 | 0 |
 | 24 hexaploid | 200 kb | 18x | 197,109 | 1,610 | 0 |
 | 1,000 diploid (the 100, ten times each) | 15 kb | 10x | 15,020 | 157 | 0 |
-| 20 diploid | 90 kb | 3x | 54,070 | 1,707 | 0 |
+| 20 diploid | 90 kb | 3x | 54,069 | 1,707 | 0 |
 | 14 tetraploid | 60 kb | 5x | 38,836 | 1,159 | 0 |
 | 10 of ploidy 1, 2 and 4, two of them covering only a part | 90 kb | 3x | 42,693 | 1,366 | 0 |
 
