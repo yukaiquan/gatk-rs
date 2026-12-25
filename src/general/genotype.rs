@@ -324,6 +324,19 @@ impl Default for AfPriors {
     }
 }
 
+impl AfPriors {
+    /// Pseudocounts of the reference, a SNP and an indel allele (GATK
+    /// `AlleleFrequencyCalculator.makeCalculator`).
+    pub fn pseudocounts(&self) -> (f64, f64, f64) {
+        let ref_pc = self.snp_heterozygosity / self.heterozygosity_sd.powi(2);
+        (
+            ref_pc,
+            self.snp_heterozygosity * ref_pc,
+            self.indel_heterozygosity * ref_pc,
+        )
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum AlleleKind {
     Ref,
@@ -438,9 +451,7 @@ pub fn allele_frequency_grouped(
     priors: AfPriors,
 ) -> AfResult {
     let n = kinds.len();
-    let ref_pc = priors.snp_heterozygosity / priors.heterozygosity_sd.powi(2);
-    let snp_pc = priors.snp_heterozygosity * ref_pc;
-    let indel_pc = priors.indel_heterozygosity * ref_pc;
+    let (ref_pc, snp_pc, indel_pc) = priors.pseudocounts();
     let prior: Vec<f64> = kinds
         .iter()
         .map(|k| match k {

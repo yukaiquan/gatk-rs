@@ -49,7 +49,8 @@ plain text when `-O` does not end in `.gz`.
 ### What it follows from GATK 4.7
 
 - Read filters, the activity profile (with GATK's high-quality soft-clip
-  weighting), the streaming band-pass region partition, and padding.
+  weighting, the requested ploidy, at least 2, and the requested heterozygosity
+  in its prior), the streaming band-pass region partition, and padding.
 - Downsampling to 50 reads per start position with GATK's reservoir and Java's
   random numbers. GATK draws from one generator for the whole run, so the
   crowded starts are decided in reference order, whatever the thread count.
