@@ -131,7 +131,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
 
 const COMBINE_HELP: &str = "gatkrs CombineGVCFs --rust-mode general: merge GVCFs into one multi-sample GVCF.\n\
 Usage: gatkrs CombineGVCFs --rust-mode general -R ref.fa -V a.g.vcf.gz -V b.g.vcf.gz ... -O cohort.g.vcf.gz\n\
-\x20 [-V inputs.list] [-L contig[:start-end]]...\n\
+\x20 [-V inputs.list] [-L contig[:start-end]]... [--threads 1]\n\
 Inputs: GVCFs from HaplotypeCaller -ERC GVCF (or earlier CombineGVCFs output), plain or bgzipped,\n\
 \x20 sorted in reference order; a -V ending in .list or .args is a file with one path per line.\n\
 Output: .g.vcf.gz with .tbi (or .csi), or plain .g.vcf. Samples are written in name order.\n\
@@ -144,6 +144,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
     }
     let (mut r, mut o) = (None, None);
     let mut inputs: Vec<PathBuf> = Vec::new();
+    let mut threads = 1usize;
     let mut intervals: Vec<String> = Vec::new();
     let mut k = 0;
     while k < args.len() {
@@ -168,6 +169,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
             }
             "-O" | "--output" => o = Some(PathBuf::from(val)),
             "-L" | "--intervals" => intervals.push(val.to_string()),
+            "--threads" | "--rust-threads" => threads = parse_num(key, val)?,
             "--create-output-variant-index" => {}
             _ => {
                 return Err(Failure::cli(format!(
@@ -198,6 +200,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
         inputs,
         output: o,
         intervals,
+        threads,
     };
     let command = format!("CombineGVCFs {}", args.join(" "));
     combine::run(&cfg, &command).map_err(|e| Failure::cli(e.to_string()))
@@ -207,6 +210,7 @@ const GENOTYPE_HELP: &str = "gatkrs GenotypeGVCFs --rust-mode general: joint-gen
 Usage: gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz\n\
 \x20 [-L contig[:start-end]]... [-stand-call-conf 30] [--max-alternate-alleles 6]\n\
 \x20 [--heterozygosity 0.001] [--indel-heterozygosity 1.25e-4] [--heterozygosity-stdev 0.01]\n\
+\x20 [--threads 1]\n\
 Input: one GVCF from CombineGVCFs (or a single-sample HaplotypeCaller GVCF), any ploidy.\n\
 Output: .vcf.gz with .tbi (or .csi), or plain .vcf. Sites below -stand-call-conf are dropped.\n\
 Follows GATK 4.7 GenotypeGVCFs; records identical to GATK 4.7.0.0 on the simulated test cohorts (see README).";
@@ -221,6 +225,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
     let mut call_conf = 30.0;
     let mut max_alt = 6usize;
     let mut priors = AfPriors::default();
+    let mut threads = 1usize;
     let mut k = 0;
     while k < args.len() {
         let key = args[k].as_str();
@@ -248,6 +253,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
             "--heterozygosity" => priors.snp_heterozygosity = parse_num(key, val)?,
             "--indel-heterozygosity" => priors.indel_heterozygosity = parse_num(key, val)?,
             "--heterozygosity-stdev" => priors.heterozygosity_sd = parse_num(key, val)?,
+            "--threads" | "--rust-threads" => threads = parse_num(key, val)?,
             "--create-output-variant-index" => {}
             _ => {
                 return Err(Failure::cli(format!(
@@ -282,6 +288,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
         call_conf,
         max_alt_alleles: max_alt,
         priors,
+        threads,
     };
     let command = format!("GenotypeGVCFs {}", args.join(" "));
     joint::run(&cfg, &command).map_err(|e| Failure::cli(e.to_string()))
