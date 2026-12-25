@@ -1,0 +1,215 @@
+# Builds gatkrs for every supported platform, checks each download against
+# stored GATK 4.7.0.0 records, and publishes a Release for a version tag.
+#
+# To release: set `version` in Cargo.toml (and Cargo.lock) through a pull
+# request, then tag the merged commit, for example
+#     git tag v0.1.0 && git push origin v0.1.0
+# "Run workflow" on the Actions page builds and checks without releasing; the
+# downloads are then under the run's artifacts. So does a pull request that
+# touches the files listed below; others start nothing, to save minutes
+# (macOS minutes cost about ten times Linux ones).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/release/**
+      - scripts/general/release_check.py
+      - tests/fixtures/release-check/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # The compiler the general mode was compared with GATK on.
+  RUSTUP_TOOLCHAIN: "1.100.1"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm, target: aarch64, allow: --allow-different }
+    env:
+      TARGET: ${{ matrix.target || matrix.arch }}-unknown-linux-gnu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Version
+        run: python3 scripts/release/version.py
+      - name: Install Rust and Zig
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target "$TARGET"
+          python3 -m venv "$RUNNER_TEMP/zig"
+          "$RUNNER_TEMP/zig/bin/pip" install --quiet cargo-zigbuild==0.25.1 ziglang==0.17.1
+          echo "$RUNNER_TEMP/zig/bin" >> "$GITHUB_PATH"
+      # Zig links against glibc 2.17, so the program starts on CentOS 7 and
+      # later. It stays dynamic: GATK's native PairHMM also takes log10f and
+      # pow from the machine's own glibc, so both see the same functions.
+      - name: Build
+        run: cargo zigbuild --release --locked --bin gatkrs --target "$TARGET.2.17"
+      - name: Pack
+        run: |
+          python3 scripts/release/package.py --program "target/$TARGET/release/gatkrs" \
+            --target "$TARGET" --name "gatkrs-$VERSION-linux-${{ matrix.arch }}"
+          mkdir check && tar -xzf dist/*.tar.gz -C check --strip-components=1
+      - name: Check here
+        run: |
+          check/gatkrs --version
+          time python3 scripts/general/release_check.py ${{ matrix.allow }} --summary dist/checks.md \
+            --label "Linux ${{ matrix.arch }}, Ubuntu 24.04" -- check/gatkrs
+      - name: Check on CentOS 7 (glibc 2.17)
+        run: |
+          old=(docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w centos:7)
+          "${old[@]}" getconf GNU_LIBC_VERSION
+          time python3 scripts/general/release_check.py ${{ matrix.allow }} --summary dist/checks.md \
+            --label "Linux ${{ matrix.arch }}, CentOS 7" -- "${old[@]}" check/gatkrs
+      - name: Check a Linux-only command
+        run: |
+          cp tests/fixtures/workflow-demo/cohort.vcf check/in.vcf
+          cd check
+          ./gatkrs VariantFiltration -V in.vcf -O cohort.vcf.gz --filter-expression 'QUAL < 0.1' \
+            --filter-name BelowThreshold -OVI false --add-output-vcf-command-line false
+          ./gatkrs IndexFeatureFile -I cohort.vcf.gz
+          ./gatkrs RustVcfWorkflow -V cohort.vcf.gz -O result --sample z --sample a \
+            --interval chr2:8-12 --interval chr2:10-21 --interval chr1:9-11
+          cmp result/alleles.tsv ../tests/fixtures/workflow-demo/expected.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/checks.md
+          retention-days: 14
+
+  macos:
+    name: macOS arm64 and x86_64
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Version
+        run: python3 scripts/release/version.py
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
+      - name: Build
+        run: |
+          for t in aarch64 x86_64; do
+            cargo build --release --locked --bin gatkrs --target $t-apple-darwin
+          done
+      # The Intel build runs under Rosetta here; an Intel Mac runner would be
+      # a second job at the same price.
+      - name: Pack and check
+        run: |
+          for a in arm64:aarch64: "x86_64:x86_64: under Rosetta"; do
+            IFS=: read -r arch cpu note <<< "$a"
+            name="gatkrs-$VERSION-macos-$arch"
+            python3 scripts/release/package.py --program target/$cpu-apple-darwin/release/gatkrs \
+              --target $cpu-apple-darwin --name "$name"
+            mkdir check-$arch && tar -xzf "dist/$name.tar.gz" -C check-$arch --strip-components=1
+            check-$arch/gatkrs --version
+            time python3 scripts/general/release_check.py --allow-different --summary dist/checks.md \
+              --label "macOS $arch, macOS $(sw_vers -productVersion)$note" -- check-$arch/gatkrs
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos
+          path: |
+            dist/*.tar.gz
+            dist/checks.md
+          retention-days: 14
+
+  windows:
+    name: Windows x86_64
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      TARGET: x86_64-pc-windows-msvc
+      # No Visual C++ runtime needed on the user's machine.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Version
+        run: python scripts/release/version.py
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target "$TARGET"
+      - name: Build
+        run: cargo build --release --locked --bin gatkrs --target "$TARGET"
+      - name: Pack
+        run: |
+          python scripts/release/package.py --program "target/$TARGET/release/gatkrs.exe" \
+            --target "$TARGET" --name "gatkrs-$VERSION-windows-x86_64"
+          mkdir check && 7z x -ocheck dist/*.zip > /dev/null && mv check/gatkrs-*/* check/
+      - name: Check
+        run: |
+          check/gatkrs.exe --version
+          time python scripts/general/release_check.py --allow-different --summary dist/checks.md \
+            --label "Windows x86_64, Windows Server 2025" -- check/gatkrs.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x86_64
+          path: |
+            dist/*.zip
+            dist/checks.md
+          retention-days: 14
+
+  test:
+    name: Test suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Version
+        run: python3 scripts/release/version.py
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: cargo test --release --locked
+
+  release:
+    name: Publish the Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, macos, windows, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: built
+      - name: Publish
+        run: |
+          mkdir out && mv built/*/gatkrs-* out/
+          (cd out && sha256sum gatkrs-* | tee SHA256SUMS)
+          test "$(ls out/gatkrs-* | wc -l)" = 5
+          {
+            cat docs/DOWNLOADS.md
+            printf '\n## Checks of this release\n\n'
+            printf 'Each download ran on its platform before publishing; its records were compared with the stored GATK 4.7.0.0 records (small simulated cohorts, diploid and hexaploid, 1 and 4 threads).\n\n'
+            printf '| Download and system | Processor | Records compared | Different from GATK |\n|---|---|---|---|\n'
+            cat built/linux-x86_64/checks.md built/linux-arm64/checks.md built/macos/checks.md built/windows-x86_64/checks.md
+          } > notes.md
+          options=()
+          case "$GITHUB_REF_NAME" in *-*) options+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" out/* --verify-tag --title "gatkrs $GITHUB_REF_NAME" \
+            --notes-file notes.md "${options[@]}"
