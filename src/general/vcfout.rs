@@ -259,26 +259,24 @@ pub fn index_path(vcf: &Path, csi: bool) -> PathBuf {
 
 /// Consecutive records, compressed apart from the file they will go to.
 pub struct Segment {
-    tid: usize,
     /// Compressed text without an end-of-file block, or plain text.
     bytes: Bgzf<Vec<u8>>,
     plain: bool,
-    /// Per record: start, end, and virtual offsets from the start of the segment.
-    entries: Vec<(i64, i64, u64, u64)>,
+    /// Per record: contig, start, end, and virtual offsets from the start of the segment.
+    entries: Vec<(usize, i64, i64, u64, u64)>,
 }
 
 impl Segment {
     /// `level` is the compression level, or `None` for plain text.
-    pub fn new(tid: usize, level: Option<u32>) -> Self {
+    pub fn new(level: Option<u32>) -> Self {
         Self {
-            tid,
             bytes: Bgzf::with_level(Vec::new(), level.unwrap_or(0)),
             plain: level.is_none(),
             entries: Vec::new(),
         }
     }
-    /// As [`VcfWriter::record`], on the segment's contig.
-    pub fn record(&mut self, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
+    /// As [`VcfWriter::record`].
+    pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
         if self.plain {
             self.bytes.inner.extend_from_slice(line);
             return Ok(());
@@ -286,7 +284,7 @@ impl Segment {
         let from = self.bytes.virtual_offset();
         self.bytes.write_all(line)?;
         self.entries
-            .push((beg, end, from, self.bytes.virtual_offset()));
+            .push((tid, beg, end, from, self.bytes.virtual_offset()));
         Ok(())
     }
     /// Compress what is still pending. Call it on the thread that filled the segment.
@@ -358,8 +356,8 @@ impl VcfWriter {
         if let (Some(b), Some(ix)) = (&mut self.bgzf, &mut self.indexer) {
             b.flush_block()?;
             let base = b.coffset << 16;
-            for &(beg, end, from, to) in &segment.entries {
-                ix.add(segment.tid, beg, end, base + from, base + to);
+            for &(tid, beg, end, from, to) in &segment.entries {
+                ix.add(tid, beg, end, base + from, base + to);
             }
             b.inner.write_all(bytes)?;
             b.coffset += bytes.len() as u64;

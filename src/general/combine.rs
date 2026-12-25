@@ -117,11 +117,8 @@ pub fn run(cfg: &CombineConfig, command: &str) -> Result<(), Error> {
             refc: RefCache::default(),
             contigs: contigs.clone(),
             level: out.compressed().then_some(COMPRESSION),
-            feed: VecDeque::new(),
             active: inputs.iter().map(|_| Vec::new()).collect(),
-            next_end: vec![i64::MAX; inputs.len()],
             first_seq: vec![NO_TEXT.seq; inputs.len()],
-            variants: 0,
             by_format: Vec::new(),
             block_keys: None,
             samples: inputs.clone(),
@@ -133,22 +130,23 @@ pub fn run(cfg: &CombineConfig, command: &str) -> Result<(), Error> {
     }
     let mut cutter = Cutter {
         queue: MergeQueue::new(&mut readers)?,
-        live: inputs.iter().map(|_| Vec::new()).collect(),
         readers,
         spare: Vec::new(),
         records: (SEGMENT_COLUMNS / columns.len().max(1))
             .clamp(256, 8192)
             .max(4 * inputs.len()),
-        spans: VecDeque::new(),
-        entered: false,
+        walk: Walk::new(inputs.len(), intervals),
+        live: Vec::new(),
+        done: false,
     };
-    for (tid, (_, len)) in contigs.iter().enumerate() {
-        match &intervals {
-            None => cutter.spans.push_back((tid, 0, *len)),
-            Some(v) => cutter.spans.extend(v.iter().filter(|x| x.0 == tid)),
-        }
-    }
     run_pieces(&mut cutter, &mut mergers, &mut out)?;
+    if cutter.walk.crossed {
+        eprintln!(
+            "warning: -L cuts through records on one contig and goes on to the next. As in GATK, \
+             samples keep the cut records there until their next record starts, and GenotypeGVCFs \
+             may not accept the file. Combine one contig at a time to avoid this."
+        );
+    }
     out.finish()
 }
 
@@ -160,15 +158,198 @@ const COMPRESSION: u32 = 3;
 /// inputs it holds more, since each piece repeats a record of every input.
 const SEGMENT_COLUMNS: usize = 160_000;
 
-/// A stretch `[lo, hi)` of the merge that can be written on its own.
+/// A stretch of the merge that can be written on its own.
 struct Piece {
-    tid: usize,
-    lo: i64,
-    hi: i64,
-    /// Records from before that still take part, by input.
+    /// Records from before that still take part, in merge order.
     live: Vec<(usize, Rec)>,
     /// The records that start in it, in merge order.
     records: VecDeque<(usize, Rec)>,
+    steps: Vec<Step>,
+}
+
+/// A contig and a 0-based position on it.
+type Place = (usize, i64);
+
+/// What to do next in a piece.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Step {
+    /// The next record joins.
+    Join,
+    /// Record `seq` of an input leaves.
+    Leave { input: usize, seq: u64 },
+    /// Write a reference block up to and including `end`. `base` is where its
+    /// REF comes from.
+    Block { from: Place, end: i64, base: Place },
+    /// Write a record with ALT alleles.
+    Variant { at: Place, base: Place },
+}
+
+/// A record in the merge, as far as [`Walk`] needs it.
+#[derive(Clone, Copy)]
+struct Held {
+    input: usize,
+    seq: u64,
+    tid: usize,
+    pos: i64,
+    end: i64,
+    block: bool,
+}
+
+/// Decides which lines are written and which records are in each, step by step
+/// as GATK's CombineGVCFs does. Without intervals every record leaves where it
+/// ends. With `-L`, a record that ends outside the intervals stays until its
+/// samples have a new one, and lines can start before an interval or cover the
+/// gap between two.
+struct Walk {
+    /// Records taking part, in merge order.
+    held: Vec<Held>,
+    /// Whether an input's samples are taking part (GATK `samples`).
+    present: Vec<bool>,
+    /// The end of the last line, and where the REF of a block after it comes from.
+    last: Option<Place>,
+    after: Place,
+    /// Contig of the last records that joined.
+    tid: usize,
+    intervals: Option<Vec<(usize, i64, i64)>>,
+    /// Whether records of one contig were held on the next.
+    crossed: bool,
+    /// Where the last line starts, and whether one started before an earlier one.
+    latest: Place,
+    unsorted: bool,
+}
+
+impl Walk {
+    fn new(inputs: usize, intervals: Option<Vec<(usize, i64, i64)>>) -> Self {
+        Self {
+            held: Vec::new(),
+            present: vec![false; inputs],
+            last: None,
+            after: (0, 0),
+            tid: 0,
+            intervals,
+            crossed: false,
+            latest: (0, 0),
+            unsorted: false,
+        }
+    }
+
+    /// All records that start at one place join (GATK `apply`).
+    fn join(&mut self, (tid, pos): Place, new: &[Held], steps: &mut Vec<Step>) {
+        if let Some(first) = self.held.first() {
+            let from = match self.last {
+                Some(x) if x.0 == first.tid => x,
+                _ => (first.tid, first.pos),
+            };
+            let to = if from.0 == tid {
+                pos - 1
+            } else {
+                self.furthest()
+            };
+            self.stops(from, to, steps);
+        }
+        // Nothing to write or replace: the last line ends just before.
+        let skip =
+            self.last.is_some_and(|x| x.1 + 1 == pos) && new.iter().all(|x| !self.present[x.input]);
+        if !skip && pos > 0 {
+            self.line((tid, pos - 1), Some(new), (tid, pos), steps);
+        }
+        self.held.extend_from_slice(new);
+        steps.extend(new.iter().map(|_| Step::Join));
+        for x in &self.held {
+            self.present[x.input] = true;
+            self.crossed |= x.tid != tid;
+        }
+        self.tid = tid;
+    }
+
+    /// The inputs have ended (GATK `onTraversalSuccess`).
+    fn finish(&mut self, steps: &mut Vec<Step>) {
+        if let Some(x) = self.held.first() {
+            self.stops((x.tid, x.pos), self.furthest(), steps);
+        }
+    }
+
+    fn furthest(&self) -> i64 {
+        self.held.iter().map(|x| x.end).max().unwrap_or(-1)
+    }
+
+    /// The lines due before the next record starts: one up to each record's
+    /// end, and one for each position of a variant record, but only at
+    /// positions inside the intervals (GATK `createIntermediateVariants`).
+    fn stops(&mut self, (tid, from): Place, to: i64, steps: &mut Vec<Step>) {
+        let mut p = from;
+        loop {
+            let due = self.held.iter().filter(|x| x.end >= p);
+            let next = due.map(|x| if x.block { x.end } else { x.pos.max(p) });
+            let Some(stop) = next.min().filter(|&x| x <= to) else {
+                return;
+            };
+            let Some(inside) = self.inside(tid, stop) else {
+                return;
+            };
+            if inside > stop {
+                p = inside;
+                continue;
+            }
+            self.line((tid, stop), None, (self.tid, stop), steps);
+            p = stop + 1;
+        }
+    }
+
+    fn start(&mut self, at: Place) {
+        self.unsorted |= at < self.latest;
+        self.latest = at;
+    }
+
+    /// The first position from `p` on inside the intervals.
+    fn inside(&self, tid: usize, p: i64) -> Option<i64> {
+        let Some(v) = &self.intervals else {
+            return Some(p);
+        };
+        let x = v.get(v.partition_point(|x| (x.0, x.2) <= (tid, p)))?;
+        (x.0 == tid).then(|| p.max(x.1))
+    }
+
+    /// Write the line that ends at `at`, unless one has, and let the records
+    /// that end there or give way to `new` leave (GATK `endPreviousStates`).
+    /// `base` is where the REF of a position without a record of its own comes
+    /// from: before `new`, that is where `new` starts, one past `at`.
+    fn line(&mut self, at: Place, new: Option<&[Held]>, base: Place, steps: &mut Vec<Step>) {
+        let Some(&first) = self.held.last() else {
+            return;
+        };
+        if self.last.is_none_or(|x| at > x) {
+            if self.held.iter().all(|x| x.block) {
+                let (from, base) = match self.last {
+                    Some((t, p)) if t == first.tid && first.pos <= p => ((t, p + 1), self.after),
+                    _ => ((first.tid, first.pos), (first.tid, first.pos)),
+                };
+                let end = at.1;
+                steps.push(Step::Block { from, end, base });
+                self.start(from);
+            } else {
+                let at = (first.tid, at.1);
+                steps.push(Step::Variant { at, base });
+                self.start(at);
+            }
+            self.last = Some((first.tid, at.1));
+            self.after = match new {
+                Some(_) => base,
+                None => (base.0, at.1 + 1),
+            };
+        }
+        let new = new.unwrap_or_default();
+        let present = &mut self.present;
+        self.held.retain(|x| {
+            let leaves = x.end == at.1 || new.iter().any(|n| n.input == x.input);
+            if leaves {
+                let (input, seq) = (x.input, x.seq);
+                steps.push(Step::Leave { input, seq });
+                present[input] = false;
+            }
+            !leaves
+        });
+    }
 }
 
 /// Reads the inputs in merge order and cuts the merge into pieces. The order
@@ -179,14 +360,12 @@ struct Cutter {
     queue: MergeQueue,
     /// Line buffers of finished records, for new ones.
     spare: Vec<Vec<u8>>,
-    /// The records still taking part, by input.
-    live: Vec<Vec<Rec>>,
     /// Records in a piece.
     records: usize,
-    /// Stretches of the genome still to merge.
-    spans: VecDeque<(usize, i64, i64)>,
-    /// Whether the first span has been started.
-    entered: bool,
+    walk: Walk,
+    /// The records `walk` holds.
+    live: Vec<(usize, Rec)>,
+    done: bool,
 }
 
 impl Cutter {
@@ -196,81 +375,62 @@ impl Cutter {
         self.spare.append(&mut spent);
     }
 
-    /// The next record in merge order. There must be one.
-    fn pop(&mut self) -> Result<(usize, Rec), Error> {
-        self.queue
-            .pop(&mut self.readers, &mut self.spare)
-            .map(|x| x.expect("a record is queued"))
-    }
-
     fn next(&mut self) -> Result<Option<Piece>, Error> {
-        loop {
-            let Some(&(tid, lo, hi)) = self.spans.front() else {
-                return Ok(None);
+        if self.done {
+            return Ok(None);
+        }
+        let live = std::mem::take(&mut self.live);
+        let mut records = VecDeque::with_capacity(self.records + self.readers.len());
+        let mut steps = Vec::with_capacity(4 * self.records);
+        let mut new: Vec<Held> = Vec::new();
+        // Cut only where a record starts and all that start with it follow.
+        while records.len() < self.records {
+            let Some(place) = self.queue.head() else {
+                self.walk.finish(&mut steps);
+                self.done = true;
+                break;
             };
-            let mut records = VecDeque::new();
-            if !self.entered {
-                // Records before the span take part if they reach into it.
-                while let Some(k) = self.queue.head()
-                    && k < (tid, lo)
-                {
-                    let (i, x) = self.pop()?;
-                    self.live[i].push(x);
-                }
-                self.entered = true;
+            new.clear();
+            while self.queue.head() == Some(place) {
+                let next = self.queue.pop(&mut self.readers, &mut self.spare)?;
+                let (input, x) = next.expect("a record is queued");
+                new.push(Held {
+                    input,
+                    seq: x.seq,
+                    tid: x.tid,
+                    pos: x.pos,
+                    end: x.end,
+                    block: x.is_block(),
+                });
+                records.push_back((input, x));
             }
-            for a in &mut self.live {
-                a.retain(|x| x.tid == tid && x.end >= lo);
-            }
-            let live: Vec<(usize, Rec)> = self
-                .live
-                .iter()
-                .enumerate()
-                .flat_map(|(i, a)| a.iter().map(move |x| (i, x.clone())))
-                .collect();
-            // Cut only where a record starts and all that start with it follow.
-            records.reserve(self.records + self.readers.len());
-            let mut last = -1;
-            let mut end = hi;
-            while let Some((t, pos)) = self.queue.head()
-                && t == tid
-                && pos < hi
-            {
-                if records.len() >= self.records && pos > last {
-                    end = pos;
-                    break;
-                }
-                last = pos;
-                records.push_back(self.pop()?);
-            }
-            // An input's last records in the piece, the ones that start
-            // together, are all it brings to the next.
-            let mut newest = vec![None; self.live.len()];
-            for (i, x) in records.iter().rev() {
-                if newest[*i].is_none() {
-                    newest[*i] = Some(x.pos);
-                    self.live[*i].clear();
-                }
-                if newest[*i] == Some(x.pos) {
-                    self.live[*i].insert(0, x.clone());
-                }
-            }
-            if end < hi {
-                self.spans[0].1 = end;
-            } else {
-                self.spans.pop_front();
-                self.entered = false;
-            }
-            if !live.is_empty() || !records.is_empty() {
-                return Ok(Some(Piece {
-                    tid,
-                    lo,
-                    hi: end,
-                    live,
-                    records,
-                }));
+            self.walk.join(place, &new, &mut steps);
+        }
+        if self.walk.unsorted {
+            return Err(
+                "-L cuts through records on one contig and goes on to the next, which \
+                        would give an unsorted file. GATK stops here too. Combine one contig \
+                        at a time."
+                    .into(),
+            );
+        }
+        if !self.done {
+            // What the walk still holds goes on into the next piece.
+            let mut old = live.iter();
+            let start = records.front().map_or(0, |x| x.1.seq);
+            for x in &self.walk.held {
+                let from = match x.seq.checked_sub(start) {
+                    Some(i) => &records[i as usize],
+                    None => old.find(|o| o.1.seq == x.seq).expect("a held record"),
+                };
+                self.live.push(from.clone());
             }
         }
+        Ok(Some(Piece {
+            live,
+            records,
+            steps,
+        }))
     }
 }
 
@@ -383,16 +543,11 @@ struct Merger {
     contigs: Vec<(String, i64)>,
     /// Compression level, or `None` for plain text.
     level: Option<u32>,
-    /// Records of the piece not yet taking part, in merge order.
-    feed: VecDeque<(usize, Rec)>,
     active: Vec<Vec<Active>>,
-    /// What every output line needs of `active`, kept flat: most lines change
-    /// one input out of many. By input, the first position past any of its
-    /// records (`i64::MAX` without one) and the `seq` of its first record.
-    next_end: Vec<i64>,
+    /// The `seq` of each input's first record in `active`, kept flat: most
+    /// lines change one input out of many.
     first_seq: Vec<u64>,
-    /// Active records with a variant, and all by FORMAT column.
-    variants: usize,
+    /// Active records by FORMAT column.
     by_format: Vec<usize>,
     /// The key set of all active records, until `by_format` gains or loses a column.
     block_keys: Option<usize>,
@@ -602,46 +757,31 @@ impl Merger {
     /// Write the merged records of a piece.
     fn merge(&mut self, piece: Piece) -> Result<Merged, Error> {
         let Piece {
-            tid,
-            lo,
-            hi,
             live,
-            records,
+            mut records,
+            steps,
         } = piece;
         let mut spent = Vec::with_capacity(records.len() + live.len());
         for (i, x) in live {
             self.activate(i, x);
         }
-        self.feed = records;
-        let mut out = Segment::new(tid, self.level);
-        let mut p = lo;
-        while p < hi {
-            for i in 0..self.active.len() {
-                if self.next_end[i] <= p {
-                    self.retire(i, |x| x.end < p, &mut spent);
+        let mut out = Segment::new(self.level);
+        for step in steps {
+            match step {
+                Step::Join => {
+                    let (i, x) = records.pop_front().expect("a record for each join");
+                    self.activate(i, x);
                 }
-            }
-            while let Some((i, x)) = self.feed.pop_front_if(|(_, x)| x.pos <= p) {
-                // GATK endPreviousStates: once a record of the same sample
-                // starts, the sample's earlier records leave the merge, even
-                // if they extend past this position.
-                self.retire(i, |r| r.pos != p, &mut spent);
-                self.activate(i, x);
-            }
-            let next_start = self.feed.front().map_or(hi, |(_, x)| x.pos);
-            // The next boundary; past `next_start` only without records.
-            let next_end = self.next_end.iter().fold(i64::MAX, |m, &e| m.min(e));
-            if next_end == i64::MAX {
-                p = next_start;
-            } else if self.variants > 0 {
-                let len = self.variant_line(tid, p)?;
-                out.record(p, p + len, &self.line)?;
-                p += 1;
-            } else {
-                let end = next_start.min(next_end);
-                self.block_line(tid, p, end - 1)?;
-                out.record(p, end, &self.line)?;
-                p = end;
+                Step::Leave { input, seq } => self.retire(input, |x| x.seq == seq, &mut spent),
+                Step::Block { from, end, base } => {
+                    self.block_line(from, end, base)?;
+                    let past = (end + 1).max(from.1 + 1);
+                    out.record(from.0, from.1, past, &self.line)?;
+                }
+                Step::Variant { at, base } => {
+                    let len = self.variant_line(at, base)?;
+                    out.record(at.0, at.1, at.1 + len, &self.line)?;
+                }
             }
         }
         out.close()?;
@@ -663,8 +803,6 @@ impl Merger {
         if self.by_format[format] == 1 {
             self.block_keys = None;
         }
-        self.variants += usize::from(!rec.is_block());
-        self.next_end[input] = self.next_end[input].min(rec.end + 1);
         if self.active[input].is_empty() {
             self.first_seq[input] = rec.seq;
         }
@@ -683,20 +821,14 @@ impl Merger {
             if self.by_format[x.format] == 0 {
                 self.block_keys = None;
             }
-            self.variants -= usize::from(!x.rec.is_block());
             spent.push(x.rec.into_line());
         }
-        self.next_end[input] = active
-            .iter()
-            .map(|x| x.rec.end + 1)
-            .min()
-            .unwrap_or(i64::MAX);
         self.first_seq[input] = active.first().map_or(NO_TEXT.seq, |x| x.rec.seq);
     }
 
-    /// Merged reference block over `s..=e`, written to `self.line`.
-    fn block_line(&mut self, tid: usize, s: i64, e: i64) -> Result<(), Error> {
-        let base = self.refc.base(&mut self.reference, tid, s)?;
+    /// Merged reference block from `(tid, s)` to `e`, written to `self.line`.
+    fn block_line(&mut self, (tid, s): Place, e: i64, base: Place) -> Result<(), Error> {
+        let base = self.refc.base(&mut self.reference, base.0, base.1)?;
         let ks = match self.block_keys {
             Some(ks) => ks,
             None => {
@@ -719,7 +851,7 @@ impl Merger {
         line.extend_from_slice(b"\t.\t");
         line.push(base);
         line.extend_from_slice(b"\t<NON_REF>\t.\t.\t");
-        if e > s {
+        if e != s {
             line.extend_from_slice(b"END=");
             push_int(line, e + 1);
         } else {
@@ -755,8 +887,9 @@ impl Merger {
         Ok(())
     }
 
-    /// Merged record at `p`, written to `self.line`. Returns the length of its REF.
-    fn variant_line(&mut self, tid: usize, p: i64) -> Result<i64, Error> {
+    /// Merged record at `(tid, p)`, written to `self.line`. Returns the length
+    /// of its REF, which is the base at `base` when no record starts here.
+    fn variant_line(&mut self, (tid, p): Place, base: Place) -> Result<i64, Error> {
         // One record per input: a variant starting here, else a spanning variant, else a block.
         let chosen: Vec<Option<(usize, Kind)>> = self
             .active
@@ -778,13 +911,18 @@ impl Merger {
             .iter()
             .zip(&self.active)
             .filter_map(|(c, a)| match c {
-                Some((k, Kind::Start)) => Some(a[*k].rec.ref_allele()),
+                Some((k, Kind::Start)) if a[*k].rec.tid == tid => Some(a[*k].rec.ref_allele()),
                 _ => None,
             })
             .max_by_key(|r| r.len());
         let ref_allele: Vec<u8> = match longest {
             Some(r) => r.to_vec(),
-            None => vec![self.refc.base(&mut self.reference, tid, p)?],
+            None => {
+                let starts = |x: &Active| (x.rec.tid, x.rec.pos) == (tid, p);
+                let own = self.active.iter().flatten().any(starts);
+                let (tid, p) = if own { (tid, p) } else { base };
+                vec![self.refc.base(&mut self.reference, tid, p)?]
+            }
         };
         // The inputs with a variant and their remapped alleles, as indices
         // into the site's distinct alleles.
@@ -1478,6 +1616,86 @@ mod tests {
         let mut l = IntList::default();
         l.set(v.as_bytes());
         l
+    }
+
+    /// The lines a walk over `records` (input, contig, first and last 1-based
+    /// position, whether a block) writes, as `contig:start-end`, `*` for a variant.
+    fn lines(
+        records: &[(usize, usize, i64, i64, bool)],
+        intervals: Option<Vec<(usize, i64, i64)>>,
+    ) -> (Vec<String>, Walk) {
+        let mut walk = Walk::new(3, intervals);
+        let mut steps = Vec::new();
+        for g in records.chunk_by(|a, b| (a.1, a.2) == (b.1, b.2)) {
+            let new: Vec<Held> = g
+                .iter()
+                .map(|&(input, tid, first, end, block)| Held {
+                    input,
+                    seq: 0,
+                    tid,
+                    pos: first - 1,
+                    end: end - 1,
+                    block,
+                })
+                .collect();
+            walk.join((g[0].1, g[0].2 - 1), &new, &mut steps);
+        }
+        walk.finish(&mut steps);
+        let text = steps.iter().filter_map(|s| match s {
+            Step::Block { from, end, .. } => Some(format!("{}:{}-{}", from.0, from.1 + 1, end + 1)),
+            Step::Variant { at, .. } => Some(format!("{}:{}*", at.0, at.1 + 1)),
+            _ => None,
+        });
+        (text.collect(), walk)
+    }
+
+    #[test]
+    fn lines_follow_gatk_at_interval_edges() {
+        // Input 1 starts inside a block of input 0, then a deletion of input 1.
+        let records = [
+            (0, 0, 1, 10, true),
+            (1, 0, 4, 20, true),
+            (0, 0, 11, 30, true),
+            (1, 0, 21, 23, false),
+            (1, 0, 24, 30, true),
+        ];
+        let (all, _) = lines(&records, None);
+        let want = [
+            "0:1-3", "0:4-10", "0:11-20", "0:21*", "0:22*", "0:23*", "0:24-30",
+        ];
+        assert_eq!(all, want);
+        // Lines start with the records, before the interval 6-22, and end at
+        // the last boundary inside it.
+        let (cut, walk) = lines(&records[..4], Some(vec![(0, 5, 22)]));
+        assert_eq!(cut, want[..5]);
+        assert_eq!(walk.held.len(), 2);
+        // Between intervals 6-12 and 27-40, one line covers the gap.
+        let two = Some(vec![(0, 5, 12), (0, 26, 40)]);
+        let (gap, _) = lines(&[records[0], records[1], records[2], records[4]], two);
+        assert_eq!(gap, ["0:1-3", "0:4-10", "0:11-23", "0:24-30"]);
+    }
+
+    #[test]
+    fn cut_records_go_on_to_the_next_contig_as_in_gatk() {
+        let records = [
+            (0, 0, 1, 50, true),
+            (1, 0, 1, 60, true),
+            (0, 1, 20, 40, true),
+            (1, 1, 30, 40, true),
+        ];
+        let intervals = Some(vec![(0, 4, 10), (1, 24, 40)]);
+        let (cut, walk) = lines(&records, intervals);
+        assert_eq!(cut, ["0:1-19", "1:20-29", "1:30-40"]);
+        assert!(walk.crossed && !walk.unsorted);
+        // Here a line would go back to the first contig, where GATK stops too.
+        let records = [
+            (0, 0, 1, 50, true),
+            (1, 0, 1, 60, true),
+            (0, 1, 1, 3, true),
+            (0, 1, 5, 9, true),
+        ];
+        let (_, walk) = lines(&records, Some(vec![(0, 0, 10), (1, 0, 40)]));
+        assert!(walk.unsorted);
     }
 
     #[test]

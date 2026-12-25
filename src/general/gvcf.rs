@@ -486,18 +486,24 @@ impl GvcfReader {
             Some(e) => parse_int(e).ok_or_else(|| self.bad("bad END"))? - 1,
             None => pos + rec.ref_allele().len().max(1) as i64 - 1,
         };
+        if rec.end < pos {
+            return Err(self.bad("END before POS"));
+        }
         Ok(rec)
     }
 
-    /// Whether the ALT column of the line in `buf` has an allele to genotype.
-    fn has_variant_alt(&self, at: usize) -> bool {
-        self.buf[at..]
-            .split(|&b| b == b'\t')
-            .nth(3)
-            // A line without ALT is an error that `parse` reports.
-            .is_none_or(|alt| {
-                alt != b"." && alt.split(|&b| b == b',').any(|a| a != b"*" && a != NON_REF)
-            })
+    /// Whether the line in `buf` has an ALT to genotype. A line with an error
+    /// that `parse` reports counts too.
+    fn has_variant_alt(&self, pos: i64, at: usize) -> bool {
+        let mut columns = self.buf[at..].split(|&b| b == b'\t').skip(3);
+        let Some(alt) = columns.next() else {
+            return true;
+        };
+        if alt != b"." && alt.split(|&b| b == b',').any(|a| a != b"*" && a != NON_REF) {
+            return true;
+        }
+        let end = columns.nth(2).and_then(|info| info.strip_prefix(b"END="));
+        end.and_then(parse_int).is_some_and(|e| e <= pos)
     }
 
     /// Next record, or None at end of file. Checks coordinate order against reference order.
@@ -542,7 +548,7 @@ impl GvcfReader {
                     }
                 }
             }
-            if self.sites_only && !self.has_variant_alt(at) {
+            if self.sites_only && !self.has_variant_alt(pos, at) {
                 continue;
             }
             let r = self.parse(tid, pos, at)?;

@@ -1422,6 +1422,19 @@ mod run_tests {
     }
 
     #[test]
+    #[should_panic(expected = "END before POS")]
+    fn a_block_that_ends_before_it_starts_is_an_error() {
+        // CombineGVCFs can write one, as GATK does, and GATK stops at it here.
+        let d = Dir::new("end");
+        let p = d.write(
+            "in.g.vcf",
+            "S1",
+            "c1\t101\t.\tA\t<NON_REF>\t.\t.\tEND=100\tGT:DP\t./.:9\n",
+        );
+        d.genotype(p, 30.0, 1);
+    }
+
+    #[test]
     fn dropping_an_allele_trims_the_rest() {
         let d = Dir::new("trim");
         // Nobody carries the deletion, so REF no longer needs its bases.
@@ -1479,22 +1492,24 @@ mod run_tests {
         assert!(one[0].contains("\t./././.\t"), "{}", one[0]);
 
         // From an indexed file, an interval gives the same records as from
-        // the start of the file, cut at the interval.
+        // the start of the file. As in GATK, the first is not cut at the interval.
         let whole = vec![d.0.join("one.g.vcf.gz")];
         let at = |r: &String| -> (String, i64) {
             let f: Vec<&str> = r.split('\t').take(2).collect();
             (f[0].to_string(), f[1].parse().unwrap())
         };
-        let iv = vec![(0, 499, 700), (1, 99, 150), (1, 140, 160)];
+        let iv = vec![(0, 501, 700), (1, 99, 150), (1, 140, 160)];
         let part = d.combine(&whole, "part.g.vcf", 1, Some(iv.clone()));
         let plain = d.combine(&[d.0.join("plain.g.vcf")], "part2.g.vcf", 1, Some(iv));
         assert_eq!(part, plain);
-        assert_eq!(at(&part[0]), ("c1".to_string(), 500));
+        let first = one.iter().rfind(|r| at(r) <= ("c1".to_string(), 502));
+        assert_eq!(Some(&part[0]), first);
+        assert_ne!(at(&part[0]).1, 502);
         let inside: Vec<&String> = one
             .iter()
             .filter(|r| {
                 let (c, p) = at(r);
-                (c == "c1" && (500..=680).contains(&p)) || (c == "c2" && (100..=140).contains(&p))
+                (c == "c1" && (502..=680).contains(&p)) || (c == "c2" && (100..=140).contains(&p))
             })
             .collect();
         assert!(inside.len() > 10 && inside.iter().skip(1).all(|r| part.contains(r)));

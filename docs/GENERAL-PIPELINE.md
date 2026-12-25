@@ -237,12 +237,21 @@ name the command:
 
 Larger cohorts and the times are under "Joint steps on larger cohorts" below.
 
-With `-L`, records inside the intervals are the same as GATK's. At the edges,
-general mode cuts reference blocks at the interval, while GATK can start a block
-before the interval. With intervals on more than one contig, GATK also carries
-the last records of one contig into the next (it writes a block whose END lies
-before its start, and gives samples the earlier contig's depths until their next
-record starts); general mode does not copy that.
+With `-L`, every record is also the same as GATK's, at the edges of the
+intervals and between them. A record that reaches into an interval takes part
+from its own start, so the output can begin before the interval. One that an
+interval's end cuts stays in the merge until its sample's next record, so a line
+can cover the gap between two intervals. Checked with 74 random sets of 1 to 15
+intervals on seven cohorts (diploid and hexaploid, one of 1,000 samples) at 1
+and 3 threads: no record differed.
+
+With intervals on more than one contig, GATK keeps the cut records on the next
+contig too. Samples then have the earlier contig's depths and likelihoods until
+their next record starts, and a line can have an END before its start, which
+GenotypeGVCFs, GATK's and ours, does not accept. General mode gives the same
+output, with a warning. In rare cases GATK stops, because a line would go back
+to the earlier contig, and general mode stops too. Combining one contig at a
+time, or whole contigs, avoids all of this.
 
 ## GenotypeGVCFs
 
