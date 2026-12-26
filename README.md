@@ -11,7 +11,7 @@
 What this rests on:
 
 - **Simulated data:** samples called at ploidy 1 to 20, with clean reads and with the features of real libraries (adapter, soft clips, chimeras, duplicates, repeats). Everything in the table below was compared there.
-- **Real data:** HaplotypeCaller on four stretches (0.7 Mb, 27,937 records) of one oat sample. **A whole real chromosome, a second real sample and the later steps on real data have not been compared yet**, so check a region of your own data against GATK first.
+- **Real data:** four stretches of one oat sample, and 337 Mb of public human, *Arabidopsis*, rice and maize samples (1.5x to 32x, 19.4 million records), four of them over a whole chromosome. CombineGVCFs and GenotypeGVCFs were compared on 5 of these samples. **Real polyploid samples other than those oat stretches, and chromosomes over 150 Mb from end to end, have not been compared yet**, so check a region of your own data against GATK first: `scripts/general/compare_regions.py` does it.
 
 | Command | What was compared with GATK |
 |---|---|
@@ -173,7 +173,7 @@ Other checks behind these results:
 - A 600 Mb test chromosome (reads near 550 Mb, BAM with a CSI index): a 60 kb interval is identical to GATK at 1 and 4 threads.
 - The vector kernels against their scalar versions on random inputs: PairHMM (AVX-512 and AVX2) on 40,000 read and haplotype pairs, Smith-Waterman (AVX-512) on about 36,000 alignments, all bit-identical. The test suite runs smaller versions (`cargo test --release`).
 
-**Real reads.** The cohorts above have clean reads. The first comparison on a real oat sample showed 229 different records of 27,937, from how reads with soft clips, adapter or a distant mate are handled. All were fixed, and the four stretches are now identical at 1 and 4 threads, as are six simulated data sets with the features of real libraries (29 diploid, tetraploid and hexaploid samples, 6x to 60x) from GVCF to joint VCF ([causes and numbers](docs/GENERAL-PIPELINE.md#real-reads)). GVCFs of real samples made with builds up to main `b8454dc` have these differences; make them again.
+**Real reads.** The cohorts above have clean reads. The first comparison on a real oat sample showed 229 different records of 27,937, from how reads with soft clips, adapter or a distant mate are handled. All were fixed, and the four stretches are now identical at 1 and 4 threads, as are six simulated data sets with the features of real libraries (29 diploid, tetraploid and hexaploid samples, 6x to 60x) from GVCF to joint VCF ([causes and numbers](docs/GENERAL-PIPELINE.md#real-reads)). GVCFs of real samples made with builds up to main `b8454dc` have these differences; make them again. Public samples of other species then showed two rarer ones, fixed after main `657b2af`: 106 of 2.1 million records in one pile-up of a 32x human sample, and `DP=0` written by CombineGVCFs at a few sites without reads, which left the joint VCF unchanged.
 
 **Speed and memory** of general-mode HaplotypeCaller per sample, on a 4-core Intel Xeon VM with AVX-512 (Sapphire Rapids feature set) and 15 GB RAM. One thread runs 4 samples at a time; four threads run one sample at a time:
 
@@ -219,10 +219,10 @@ done
 
 **Not covered yet:**
 
-- On real reads, only HaplotypeCaller on four stretches (0.7 Mb) of one oat sample has been compared. A whole chromosome, a second sample, the joint steps, and real reads on a processor without AVX-512 have not.
+- On real reads, no chromosome over 150 Mb has been compared from end to end, no polyploid sample beyond four stretches (0.7 Mb) of one oat sample called as diploid, and nothing on a processor without AVX-512.
 - The 600 Mb chromosome was compared with GATK only on a 60 kb interval: GATK 4.7.0.0 ran out of a 13 GB heap on the whole chromosome. GATK also fails to write a `.tbi` for chromosomes over 512 Mb, so run it with `--create-output-variant-index false` there.
-- Multi-threading is untested on a real-size genome. It was checked on test genomes of up to 600 kb and on intervals of the 600 Mb test chromosome.
-- CombineGVCFs and GenotypeGVCFs have not been run over a whole long chromosome, and no step with more than 4 threads.
+- Multi-threading was checked on whole chromosomes of up to 63 Mb, not on a longer one.
+- CombineGVCFs and GenotypeGVCFs have not been compared on a chromosome over 19 Mb, and no step with more than 4 threads.
 - GATK's output was taken on an AVX-512 machine. The AVX2 path was checked against general mode's own scalar kernel with random inputs, and on AVX2-only processors against those GATK records with the small release test set. GATK itself has not been run on an AVX2-only CPU for comparison.
 
 ## Strict modes and development notes

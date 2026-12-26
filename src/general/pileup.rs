@@ -232,7 +232,9 @@ pub fn activity_at(
     if elems.is_empty() {
         return (0.0, 1);
     }
-    let mut hq_sum = 0f64;
+    // GATK keeps a running mean, whose rounding can put a whole mean just
+    // below itself; the part after the point is dropped further down.
+    let mut mean = 0f64;
     let mut hq_n = 0usize;
     let obs: Vec<(bool, u8, bool)> = elems
         .iter()
@@ -241,8 +243,9 @@ pub fn activity_at(
             let alt = del || e.base != ref_base || e.flags & PRE_ASSEMBLY_ALT != 0;
             let q = if del { 30 } else { e.qual };
             if alt && e.flags & NEXT_SOFT != 0 && (del || q > min_bq) {
-                hq_sum += count_hq_soft_clips(&reads[e.read as usize], 28) as f64;
                 hq_n += 1;
+                let clips = count_hq_soft_clips(&reads[e.read as usize], 28) as f64;
+                mean += (clips - mean) / hq_n as f64;
             }
             (alt, q, del)
         })
@@ -250,7 +253,6 @@ pub fn activity_at(
     let (gl, _) = ref_vs_any(&obs, ploidy.max(2), min_bq);
     let (ref_pc, snp_pc, _) = priors.pseudocounts();
     let p = crate::activity_posterior::non_reference(&to_pls(&gl), ref_pc, snp_pc);
-    let mean = if hq_n == 0 { 0.0 } else { hq_sum / hq_n as f64 };
     if mean > 6.0 {
         let n = (mean as usize).min(1000);
         (p, (2 * n + 1) as u32)
@@ -684,5 +686,32 @@ pub fn ref_confidence(
             let alt = obs.iter().filter(|o| o.0 && (o.2 || o.1 > 6)).count() as u32;
             (used as u32 - alt, alt)
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::read::flag;
+    use super::*;
+
+    /// The mean here is exactly 16. As a running mean GATK gets
+    /// 15.999999999999998, and counts 15.
+    #[test]
+    fn clipped_bases_are_averaged_as_gatk_does() {
+        let reads: Vec<Read> = [8, 12, 36, 8]
+            .iter()
+            .map(|&n| Read {
+                flags: flag::PAIRED,
+                start: 100,
+                mapq: 60,
+                cigar: vec![(Op::S, n), (Op::M, 10)],
+                seq: vec![b'C'; n as usize + 10],
+                qual: vec![37; n as usize + 10],
+                ..Read::default()
+            })
+            .collect();
+        let pile = Pileup::build(&reads, 100, 110);
+        let (_, copies) = activity_at(pile.at(100), &reads, b'A', 2, 10, AfPriors::default());
+        assert_eq!(copies, 2 * 15 + 1);
     }
 }

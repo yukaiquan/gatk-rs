@@ -469,9 +469,58 @@ python3 scripts/general/identical.py --dir tests/work/real8 --gatk path/to/gatk 
 ```
 
 GVCFs of real samples made with builds up to main `b8454dc` have these
-differences; make them again. Speed and memory did not change. Not compared
-yet: a whole chromosome of real reads, more than one real sample, and real
-reads on a CPU without AVX-512.
+differences; make them again. Speed and memory did not change.
+
+### Public samples
+
+One sample cannot show that general mode is right on real data, so public
+samples of other species, depths, read lengths and aligners were compared next,
+centromeres and pile-ups included:
+
+| Sample | Reads, aligner | Regions | Called as | GVCF records | Variants | Different |
+|---|---|---|---|---|---|---|
+| Human NA18507, 3x | 1000 Genomes low coverage BAM | the whole chromosome 20 (63 Mb) | diploid | 7,779,569 | 53,562 | 0 |
+| Human NA12878 (4.6x), HG00096 (1.5x) | the same | 19 Mb of chromosome 20 | diploid | 1,598,631 | 17,049 | 0 |
+| Human NA12718, 32x | 1000 Genomes high coverage CRAM, 2x150 | 17.8 Mb of chromosomes 20 and 21 | diploid | 2,127,249 | 62,479 | 0 |
+| The same | | 0.2 and 0.3 Mb of them | tetraploid, hexaploid | 133,989 | 2,111 | 0 |
+| *Arabidopsis* SRR1945435 and SRR1946180, 3.4x | 2x100, minimap2 | the whole chromosome 4 (18.6 Mb) | diploid | 3,381,706 | 159,615 | 0 |
+| The same | | 20.4 Mb of chromosomes 1, 3 and Mt | diploid | 1,871,887 | 68,810 | 0 |
+| The same | | 12 Mb of chromosome 1 | hexaploid | 795,684 | 60,202 | 0 |
+| Rice SRR547960, 6x | 2x251, minimap2 | 16 Mb of chromosomes 4 and 11 | diploid | 1,136,792 | 3,326 | 0 |
+| The same | | 1 Mb of chromosome 1 | hexaploid | 67,934 | 74 | 0 |
+| Maize SRR6849467, 4 million pairs aligned to chromosome 10 alone, so that the repeats of the other chromosomes pile up on it | 2x151, minimap2 | the whole chromosome 10 (150 Mb) | diploid | 493,296 | 41,055 | 0 |
+| The same | | 1 Mb of it | hexaploid | 5,774 | 579 | 0 |
+
+| Joint steps, both tools reading GATK's GVCFs | Combined GVCF | Joint VCF | Different |
+|---|---|---|---|
+| The 2 *Arabidopsis* samples, the whole chromosome 4 | 3,149,825 | 130,430 | 0 |
+| The same, 2 Mb of chromosome 1 | 355,091 | 8,490 | 0 |
+| The same, 1 Mb called as hexaploid | 151,407 | 12,085 | 0 |
+| The 3 human low-coverage samples, 2 Mb of chromosome 20 | 586,144 | 4,329 | 0 |
+
+They showed two more differences, both also in builds from main `657b2af` and
+fixed now:
+
+| Difference | Records | Cause |
+|---|---|---|
+| HaplotypeCaller, 32x human, chr20:31182131-31182272 | 106 | GATK keeps the mean number of soft-clipped bases as a running mean. Its rounding gave 19.999999999999996 where the sum over the count is 20. GATK cuts that to 19, which moved the end of an active region. |
+| CombineGVCFs, *Arabidopsis* | 2, and 104 called as hexaploid | `DP=0` written where GATK leaves a depth of 0 out. The joint VCF was the same. |
+
+`scripts/general/compare_regions.py` makes such a comparison for any BAM; run
+it on regions of your own data before relying on the result:
+
+```
+python3 scripts/general/compare_regions.py -R ref.fa -I sample.bam --gatk path/to/gatk --out compare chr1A:1-20000000 [-- -ploidy 6]
+```
+
+Every region ran with 2 threads, and the whole chromosome 20 of NA18507 and
+chromosome 4 of SRR1945435 also with 1 and 4. Where reads pile up very deep
+(chr20:30.8-31.4 Mb of NA12718, the maize chromosome), general mode with 2
+threads took about two thirds of GATK's time; elsewhere far less.
+
+Not compared yet: a whole chromosome longer than 150 Mb, real polyploid
+samples beyond the 4 stretches of oat, and real reads on a CPU without
+AVX-512.
 
 ## End-to-end concordance
 

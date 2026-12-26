@@ -565,7 +565,7 @@ struct Active {
     /// Its FORMAT column in [`Formats`].
     format: usize,
     /// For a reference block, once needed: the depth it adds to INFO DP.
-    dp: Option<Option<i64>>,
+    dp: Option<i64>,
 }
 
 /// The FORMAT columns seen so far and, for each set of them that met at one
@@ -965,7 +965,7 @@ impl Merger {
 
         // INFO.
         let mut dp: i64 = 0;
-        let mut have_dp = false;
+        let mut info_dp = false;
         let mut raw_mq: Option<Vec<f64>> = None;
         let mut numeric: Vec<(&[u8], Vec<f64>)> = Vec::new();
         let mut other: Vec<(&[u8], Option<&[u8]>)> = Vec::new();
@@ -974,30 +974,23 @@ impl Merger {
             if let Some((_, Kind::Block)) = c {
                 let a = &mut a[0];
                 let rec = &a.rec;
-                let d = a.dp.get_or_insert_with(|| sample_depth(rec, *r));
-                if let Some(v) = d {
-                    dp += *v;
-                    have_dp = true;
-                }
+                dp += *a.dp.get_or_insert_with(|| sample_depth(rec, *r));
             }
         }
         for &(i, k, kind, _) in &variants {
             let r = &self.active[i][k].rec;
             // GATK calculateVCDepth.
-            let d = match r.info(b"DP") {
-                Some(v) => parse_int(v),
+            dp += match r.info(b"DP") {
+                Some(v) => parse_int(v).unwrap_or(0),
                 None => sample_depth(r, self.samples[i]),
             };
-            if let Some(v) = d {
-                dp += v;
-                have_dp = true;
-            }
             if kind == Kind::Span {
                 continue;
             }
             if id == b"." && r.id() != b"." {
                 id = r.id();
             }
+            info_dp |= r.info(b"DP").is_some();
             for (key, val) in r.info_entries() {
                 if key == b"RAW_MQandDP" {
                     if let Some(v) = val {
@@ -1032,7 +1025,9 @@ impl Merger {
             }
         }
         let mut info: Vec<(&[u8], Vec<u8>)> = Vec::new();
-        if have_dp {
+        // GATK writes a depth of 0 only when a record that starts here has it
+        // in its INFO.
+        if dp > 0 || info_dp {
             info.push((b"DP", dp.to_string().into_bytes()));
         }
         if let Some(v) = raw_mq {
@@ -1178,15 +1173,14 @@ fn absent(out: &mut Vec<u8>, ploidy: usize) {
 }
 
 /// What a record without INFO DP adds to it: each sample's MIN_DP, or DP without one.
-fn sample_depth(r: &Rec, samples: usize) -> Option<i64> {
-    let mut sum = None;
-    for s in 0..samples {
-        let v = r.fmt(s, b"MIN_DP").or_else(|| r.fmt(s, b"DP"));
-        if let Some(v) = v.and_then(parse_int) {
-            sum = Some(sum.unwrap_or(0) + v);
-        }
-    }
-    sum
+fn sample_depth(r: &Rec, samples: usize) -> i64 {
+    (0..samples)
+        .filter_map(|s| {
+            r.fmt(s, b"MIN_DP")
+                .or_else(|| r.fmt(s, b"DP"))
+                .and_then(parse_int)
+        })
+        .sum()
 }
 
 /// The distinct alleles at a site, written against its longest REF.
@@ -1713,6 +1707,52 @@ mod tests {
         let pl = int_list("1389,547,470,553,0,461,1280,540,543,1231");
         assert_eq!(map(Some(&pl)), vec![0, 2, 3]);
         assert_eq!(map(None), vec![0, 1, 3]);
+    }
+
+    #[test]
+    fn a_depth_of_zero_is_written_as_in_gatk() {
+        // Lines GATK 4.7.0.0 gives for the same files: the INFO DP of 0 stays
+        // out, unless a record that starts there has it in its own INFO.
+        let dir = std::env::temp_dir().join(format!("gatkrs-{}-depth0", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = |name: &str, text: String| {
+            let path = dir.join(name);
+            std::fs::write(&path, text).unwrap();
+            path
+        };
+        let reference = file("r.fa", format!(">1\n{}\n", "A".repeat(60)));
+        file("r.fa.fai", "1\t60\t3\t60\t61\n".into());
+        file("r.dict", "@HD\tVN:1.6\n@SQ\tSN:1\tLN:60\n".into());
+        let gvcf = |sample: &str, records: &str| {
+            let head = "##fileformat=VCFv4.2\n\
+                ##INFO=<ID=DP,Number=1,Type=Integer,Description=\"d\">\n\
+                #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t";
+            file(
+                &format!("{sample}.g.vcf"),
+                format!("{head}{sample}\n{records}"),
+            )
+        };
+        let block = "1\t1\t.\tA\t<NON_REF>\t.\t.\tEND=60\tGT:DP:GQ:MIN_DP:PL\t0/0:0:0:0:0,0,0\n";
+        let tail = "GT:GQ:PL\t./.:0:0,0,0,0,0,0\n";
+        let sites = format!(
+            "1\t10\t.\tA\tC,<NON_REF>\t0\t.\t.\t{tail}1\t20\t.\tA\tC,<NON_REF>\t0\t.\tDP=0\t{tail}"
+        );
+        let cfg = CombineConfig {
+            reference,
+            inputs: vec![gvcf("s1", block), gvcf("s2", &sites)],
+            output: dir.join("out.g.vcf"),
+            intervals: None,
+            threads: 1,
+        };
+        run(&cfg, "test").unwrap();
+        let out = std::fs::read_to_string(&cfg.output).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        let info: Vec<_> = out
+            .lines()
+            .filter(|l| !l.starts_with('#') && l.contains("C,<NON_REF>"))
+            .map(|l| l.split('\t').nth(7).unwrap())
+            .collect();
+        assert_eq!(info, [".", "DP=0"]);
     }
 
     #[test]
