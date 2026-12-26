@@ -1,5 +1,6 @@
 //! Pileups, activity profile, assembly-region partition and the reference
 //! confidence model.
+use super::genotype::{AfPriors, to_pls};
 use super::jmath;
 use super::read::{Op, Read};
 
@@ -226,6 +227,7 @@ pub fn activity_at(
     ref_base: u8,
     ploidy: usize,
     min_bq: u8,
+    priors: AfPriors,
 ) -> (f64, u32) {
     if elems.is_empty() {
         return (0.0, 1);
@@ -246,10 +248,8 @@ pub fn activity_at(
         })
         .collect();
     let (gl, _) = ref_vs_any(&obs, ploidy.max(2), min_bq);
-    let p = match crate::activity_posterior::from_snp_likelihoods(&gl) {
-        Ok(p) => p.probability,
-        Err(_) => 0.0,
-    };
+    let (ref_pc, snp_pc, _) = priors.pseudocounts();
+    let p = crate::activity_posterior::non_reference(&to_pls(&gl), ref_pc, snp_pc);
     let mean = if hq_n == 0 { 0.0 } else { hq_sum / hq_n as f64 };
     if mean > 6.0 {
         let n = (mean as usize).min(1000);

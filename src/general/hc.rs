@@ -395,6 +395,7 @@ fn activity_job(
             refs[(pos - lo) as usize],
             cfg.ploidy,
             cfg.min_activity_bq,
+            cfg.call.priors,
         );
         if p.0 > 0.0 || p.1 > 1 {
             out.push((pos, p.0, p.1));
