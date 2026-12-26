@@ -107,7 +107,7 @@ The [full comparison](docs/CONCORDANCE.md) has the data, the method, every numbe
 | `SelectVariants` | `-select-type`, `--restrict-alleles-to`, `--exclude-filtered` |
 | `VariantFiltration` | Site filters on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum, DP |
 | `VariantsToTable` | `-F`, `-GF`, `-SMA`, `--moltenize` |
-| `CountVariants`, `CountReads`, `GetSampleName`, `Pileup`, `FastaReferenceMaker`, `MakeVcfSampleNameMap` | Their text or FASTA output |
+| `CountVariants`, `CountReads`, `GetSampleName`,<br>`Pileup`, `FastaReferenceMaker`, `MakeVcfSampleNameMap` | Their text or FASTA output |
 
 The three calling steps need `--rust-mode general`. Without it they run older experimental modes that only accept tiny test cases.
 
@@ -118,7 +118,7 @@ The three calling steps need `--rust-mode general`. Without it they run older ex
   <img src="docs/images/speed-en-light.svg" alt="Run time with gatkrs on one thread and with GATK 4.7.0.0. All three steps on 8 oat samples: 98 and 276 seconds. HaplotypeCaller on a diploid sample: 9.9 and 20. On a hexaploid sample: 1.5 and 8.2. CombineGVCFs on 100 samples: 2.5 and 32.7. GenotypeGVCFs on 100 samples: 0.7 and 18.2." width="100%">
 </picture>
 
-Each pair is scaled to GATK's time. The upper pair is real data, the others are small simulated sets, where Java's start of about 3 seconds weighs more than on a whole genome. GATK ran with its defaults. `--threads 4` makes gatkrs about 2 to 3 times faster again, with the same output. Merging 100 samples took 32 MB of memory, and GATK 908 MB ([all timings](docs/CONCORDANCE.md)).
+Each pair is scaled to GATK's time. The upper pair is real data, the others are small simulated sets, where Java's start of about 3 seconds weighs more than on a whole genome. GATK ran with its default threads. `--threads 4` makes gatkrs about 2 to 3 times faster again, with the same output. Merging 100 samples took 32 MB of memory, and GATK 908 MB ([all timings](docs/CONCORDANCE.md)).
 
 ## More examples
 
@@ -212,7 +212,7 @@ An option that isn't supported stops the program with an error rather than being
 
 ## Documentation
 
-| | |
+| Page | What it has |
 |---|---|
 | [Which file to download](docs/DOWNLOADS.md) | Platforms, checksums, macOS and Windows warnings |
 | [Comparison with GATK](docs/CONCORDANCE.md) | Cohorts, record counts, timings, memory, what is not covered |

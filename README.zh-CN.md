@@ -94,8 +94,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 | **公开的人类、拟南芥、水稻和玉米样本**，共 337 Mb，1.5x 到 32x | 1,939 万 | **0** |
 | **72 个模拟样本**，倍性 2、4、6，3x 到 30x，从 BAM 到联合 VCF | 1,024,155 | **0** |
 
-> [!IMPORTANT]
-> 在真实数据上，150 Mb 以上的染色体还没有从头到尾比过，同源多倍体样本和不支持 AVX-512 的处理器也还没有比过。建议先拿自己数据的一段对一下：`scripts/general/compare_regions.py` 会用两个程序各跑一遍并比较。
+> **还没有比过的：** 在真实数据上，150 Mb 以上的染色体还没有从头到尾比过，同源多倍体样本和不支持 AVX-512 的处理器也还没有比过。建议先拿自己数据的一段对一下：`scripts/general/compare_regions.py` 会用两个程序各跑一遍并比较。
 
 数据、方法、全部数字和还没覆盖的部分，见[完整比对](docs/CONCORDANCE.zh-CN.md)。
 
@@ -107,7 +106,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 | `SelectVariants` | `-select-type`、`--restrict-alleles-to`、`--exclude-filtered` |
 | `VariantFiltration` | 按 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 过滤位点 |
 | `VariantsToTable` | `-F`、`-GF`、`-SMA`、`--moltenize` |
-| `CountVariants`、`CountReads`、`GetSampleName`、`Pileup`、`FastaReferenceMaker`、`MakeVcfSampleNameMap` | 输出的文本或 FASTA |
+| `CountVariants`、`CountReads`、`GetSampleName`、<br>`Pileup`、`FastaReferenceMaker`、<br>`MakeVcfSampleNameMap` | 输出的文本或 FASTA |
 
 前三步必须加 `--rust-mode general`。不加的话会进入早期的实验模式，只接受很小的测试数据。
 
@@ -118,7 +117,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
   <img src="docs/images/speed-zh-light.svg" alt="gatkrs 用 1 个线程和 GATK 4.7.0.0 的耗时。8 个燕麦样本三步合计：98 秒和 276 秒。HaplotypeCaller，1 个二倍体样本：9.9 秒和 20 秒；1 个六倍体样本：1.5 秒和 8.2 秒。CombineGVCFs，100 个样本：2.5 秒和 32.7 秒。GenotypeGVCFs，100 个样本：0.7 秒和 18.2 秒。" width="100%">
 </picture>
 
-每一组都以 GATK 的耗时为满格。最上面一组是真实数据，其余是很小的模拟数据，GATK 启动 Java 要花约 3 秒，在小数据上占的比例比全基因组大。GATK 用默认参数运行。gatkrs 加 `--threads 4` 还能再快 2 到 3 倍，结果不变。合并 100 个样本用了 32 MB 内存，GATK 用了 908 MB（[全部耗时](docs/CONCORDANCE.zh-CN.md)）。
+每一组都以 GATK 的耗时为满格。最上面一组是真实数据，其余是很小的模拟数据，GATK 启动 Java 要花约 3 秒，在小数据上占的比例比全基因组大。GATK 用默认线程数运行。gatkrs 加 `--threads 4` 还能再快 2 到 3 倍，结果不变。合并 100 个样本用了 32 MB 内存，GATK 用了 908 MB（[全部耗时](docs/CONCORDANCE.zh-CN.md)）。
 
 ## 更多用法
 
@@ -212,7 +211,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 
 ## 文档
 
-| | |
+| 文档 | 内容 |
 |---|---|
 | [选哪个下载文件](docs/DOWNLOADS.md)（英文） | 平台、校验码、macOS 和 Windows 的安全提示 |
 | [和 GATK 的比对](docs/CONCORDANCE.zh-CN.md) | 数据、记录数、耗时、内存、还没覆盖的部分 |
