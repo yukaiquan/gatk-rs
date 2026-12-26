@@ -12,7 +12,7 @@
   <a href="README.zh-CN.md">中文</a>
 </p>
 
-`gatkrs` takes the BAM or CRAM files of your samples to one joint VCF, and writes the same variant records as **GATK 4.7.0.0** on everything compared so far. It is a single file for Linux, macOS and Windows, needs no Java, and was about 3 times as fast as GATK on eight real oat samples.
+`gatkrs` takes the BAM or CRAM files of your samples to one joint VCF, and writes the same variant records as **GATK 4.7.0.0** on everything compared so far. It is a single file for Linux, macOS and Windows, needs no Java, and was about 3 times as fast as GATK on eight real plant samples.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline-en-dark.svg">
@@ -24,8 +24,8 @@
 ### 1. Get the program
 
 ```sh
-gh auth login   # once; the repository is private
-gh release download --repo yukaiquan/gatk-rs --pattern '*linux-x86_64*'
+curl -s https://api.github.com/repos/yukaiquan/gatk-rs/releases/latest |
+  grep -o 'https://[^" ]*linux-x86_64.tar.gz' | xargs curl -LO
 tar -xzf gatkrs-*-linux-x86_64.tar.gz
 mkdir -p ~/bin && cp gatkrs-*-linux-x86_64/gatkrs ~/bin/
 export PATH=~/bin:$PATH
@@ -39,7 +39,7 @@ This is for 64-bit Linux. In a browser, take the file from [Releases](https://gi
 You need a reference and one sorted BAM per sample. The repository has a tiny set to try:
 
 ```sh
-gh repo clone yukaiquan/gatk-rs
+git clone https://github.com/yukaiquan/gatk-rs
 cp -r gatk-rs/tests/fixtures/release-check/diploid gatkrs-test && cd gatkrs-test
 ```
 
@@ -52,7 +52,7 @@ samtools dict ref.fa -o ref.dict
 for s in S0 S1 S2; do samtools index $s.bam; done
 ```
 
-With chromosomes over 512 Mb, as in oat and wheat, use `samtools index -c`.
+With chromosomes over 512 Mb, as in bread wheat, use `samtools index -c`.
 
 ### 3. Run three commands
 
@@ -78,7 +78,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 | You have | Change |
 |---|---|
 | CRAM files | `-I S0.cram` in step 1, with the reference they were made with, and a `.crai` (`samtools index S0.cram`) |
-| An autopolyploid, such as tetraploid potato | Add `-ploidy 4` in step 1; the other steps read it from the GVCFs. An allopolyploid, such as oat or bread wheat, needs no change: with its subgenomes as separate chromosomes in the reference, each is called as diploid, the default |
+| An autopolyploid, such as tetraploid potato | Add `-ploidy 4` in step 1; the other steps read it from the GVCFs. An allopolyploid, such as bread wheat, needs no change: with its subgenomes as separate chromosomes in the reference, each is called as diploid, the default |
 | Only one chromosome or region to run | Add `-L chr1` or `-L chr1:1-10000000` to any step |
 | Many samples | `-V gvcfs.list` in step 2: a text file with the path of one GVCF per line |
 | More or fewer processors | `--threads N`; the output stays the same |
@@ -90,7 +90,7 @@ With the same options on the same machine, every record line is identical, in al
 
 | Compared with GATK 4.7.0.0 | Records | Different |
 |---|--:|--:|
-| **Eight real oat samples**, 100 kb of each of the 21 chromosomes, BAM to joint VCF | 2,815,717 | **0** |
+| **Eight real plant samples**, 21 windows of 100 kb, BAM to joint VCF | 2,815,717 | **0** |
 | **Public human, *Arabidopsis*, rice and maize samples**, 337 Mb at 1.5x to 32x | 19.4 million | **0** |
 | **72 simulated samples**, ploidy 2, 4 and 6, 3x to 30x, BAM to joint VCF | 1,024,155 | **0** |
 
@@ -115,7 +115,7 @@ The three calling steps need `--rust-mode general`. Without it they run older ex
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/speed-en-dark.svg">
-  <img src="docs/images/speed-en-light.svg" alt="Run time with gatkrs on one thread and with GATK 4.7.0.0. All three steps on 8 oat samples: 98 and 276 seconds. HaplotypeCaller on a diploid sample: 9.9 and 20. On a hexaploid sample: 1.5 and 8.2. CombineGVCFs on 100 samples: 2.5 and 32.7. GenotypeGVCFs on 100 samples: 0.7 and 18.2." width="100%">
+  <img src="docs/images/speed-en-light.svg" alt="Run time with gatkrs on one thread and with GATK 4.7.0.0. All three steps on 8 plant samples: 98 and 276 seconds. HaplotypeCaller on a diploid sample: 9.9 and 20. On a hexaploid sample: 1.5 and 8.2. CombineGVCFs on 100 samples: 2.5 and 32.7. GenotypeGVCFs on 100 samples: 0.7 and 18.2." width="100%">
 </picture>
 
 Each pair is scaled to GATK's time. The upper pair is real data, the others are small simulated sets, where Java's start of about 3 seconds weighs more than on a whole genome. GATK ran with its default threads. `--threads 4` makes gatkrs about 2 to 3 times faster again, with the same output. Merging 100 samples took 32 MB of memory, and GATK 908 MB ([all timings](docs/CONCORDANCE.md)).
@@ -205,7 +205,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 - **Large files:** `SelectVariants`, `VariantFiltration`, `VariantsToTable` and `Pileup` stop with an error when their output passes 64 MiB uncompressed. On Linux, `--rust-stream-output true` lifts this for `SelectVariants` and `VariantsToTable`. For `VariantFiltration`, run `GenotypeGVCFs` by region with `-L` and filter each part.
 - **Samples:** `SelectVariants -sn` does not accept GenotypeGVCFs output yet, and neither does `ValidateVariants`.
 - **HaplotypeCaller:** one sample per BAM. `--bam-output`, `--alleles`, `--dbsnp` and non-default assembly or PairHMM options are not supported.
-- **Splitting CombineGVCFs over jobs:** give each job one whole contig (`-L chr1A`). Its records are GATK's for any intervals, but when one run has intervals that cut records on several contigs, GATK carries the cut records into the next contig, and GenotypeGVCFs may then refuse the file; gatkrs warns about it ([details](docs/GENERAL-PIPELINE.md#combinegvcfs)).
+- **Splitting CombineGVCFs over jobs:** give each job one whole contig (`-L chr1`). Its records are GATK's for any intervals, but when one run has intervals that cut records on several contigs, GATK carries the cut records into the next contig, and GenotypeGVCFs may then refuse the file; gatkrs warns about it ([details](docs/GENERAL-PIPELINE.md#combinegvcfs)).
 - **Everything else in GATK** (BQSR, Mutect2, GenomicsDB, VQSR and so on) is not implemented.
 
 An option that isn't supported stops the program with an error rather than being ignored.
@@ -220,4 +220,4 @@ An option that isn't supported stops the program with an error rather than being
 | [Supported options](docs/COMPATIBILITY.md) | Command by command |
 | [Development notes](docs/DEVELOPMENT-NOTES.md) | The early strict modes and tools, milestone by milestone |
 
-`gatkrs` is an independent project under the [Apache License 2.0](LICENSE), not a release of the Broad Institute ([notices](NOTICE)). ChatGPT (OpenAI) assisted with implementation, testing, documentation, and code review.
+`gatkrs` is an independent project under the [Apache License 2.0](LICENSE), not a release of the Broad Institute ([where the code comes from](docs/LICENSES.md)). ChatGPT (OpenAI) assisted with implementation, testing, documentation, and code review.

@@ -6,7 +6,7 @@ at ordinary short-read data instead: any number of sites, SNPs and indels,
 multi-allelic sites, any ploidy from 1 to 20. Its target is the same records
 as GATK 4.7.0.0 on the same machine, field for field; on the test cohorts below
 every per-sample GVCF, combined GVCF and joint VCF record is identical, and so
-is every per-sample GVCF record on four stretches (0.7 Mb) of a real oat
+is every per-sample GVCF record on four stretches (0.7 Mb) of a real plant
 sample ([real reads](#real-reads)).
 
 The planned chain is:
@@ -85,14 +85,15 @@ plain text when `-O` does not end in `.gz`.
 Getting from close to identical needed GATK's numbers, not only its
 algorithms:
 
-- **Java's math library.** HotSpot computes `Math.log`, `Math.log10`,
+- **Java's math library.** Java computes `Math.log`, `Math.log10`,
   `Math.exp` and `Math.pow` with Intel LIBM stubs that differ from Rust's
   functions in the last bit for up to 2% of inputs. That was enough to reorder
-  tied assembly paths at the 128-path cap. `src/general/jstub.rs` is a
-  mechanical translation of those stubs (`tools/stub2rs.py` generates it from
-  the OpenJDK 21 sources), and `src/general/jmath.rs` wraps it, with
-  `StrictMath.log` for `java.util.Random`. They were checked against Java 21 on
-  2 to 3 million inputs each, special values included, with no difference.
+  tied assembly paths at the 128-path cap. `src/general/intel_libm.rs` is a
+  mechanical translation of the same functions as Intel released them for
+  Android under a BSD license (`tools/libm2rs.py` generates it), and
+  `src/general/jmath.rs` wraps it, with `StrictMath.log` for
+  `java.util.Random`. They were checked against Java 21 on 5 to 14 million
+  inputs each, special values included, with no difference.
 - **commons-math 3.5.** Rank-sum z-scores and `FS` go through commons-math's own
   `FastMath.log`, `Erf.erfInv` and hypergeometric distribution, ported in
   `src/general/cmath.rs` and checked the same way. `FS` is GATK's
@@ -416,8 +417,8 @@ and 0.01 s now, because only that part of the file is read.
 
 The cohorts of `simulate_cohort.py` and `simulate_population.py` have clean
 reads: no adapter, no soft clips, every mate beside its read. The first
-comparison on a real sample (oat, chromosome 1A, 2x to 10x, called as diploid,
-on an AMD EPYC with AVX-512) therefore showed what they could not: 229 of 27,937
+comparison on a real sample (a plant, 2x to 10x, called as diploid, on an AMD
+EPYC with AVX-512) therefore showed what they could not: 229 of 27,937
 records differed from GATK 4.7.0.0, 5 of them variants only general mode had,
 2 with another genotype, and most of the rest with another `DP` or
 `RAW_MQandDP`. The causes, all in what happens to a read before and after the
@@ -441,7 +442,7 @@ With all of them fixed:
 
 | Data | Samples | Per-sample GVCF records | Different before | Combined GVCF | Joint VCF | Different now |
 |---|---|---|---|---|---|---|
-| Oat, 4 stretches of chromosome 1A (0.7 Mb) | 1 | 27,937 | 229 | | | 0 |
+| Real plant sample, 4 stretches (0.7 Mb) | 1 | 27,937 | 229 | | | 0 |
 | real8, 8x | 6 | 763,550 | 2,947 | 358,955 | 16,563 | 0 |
 | real30, 30x, unbinned qualities | 3 | 217,097 | 2,768 | 148,483 | 4,607 | 0 |
 | realhex, hexaploid, 25x | 3 | 183,441 | 2,511 | 112,308 | 4,951 | 0 |
@@ -451,7 +452,7 @@ With all of them fixed:
 | strlow, tandem repeats, 6x | 10 | 46,931 | 120 | 16,408 | 643 | 0 |
 
 each at 1 and 4 threads ("before" counts
-per-sample GVCF records with main `b8454dc`). The oat
+per-sample GVCF records with main `b8454dc`). The real
 stretches converted to CRAM 3.1 give the same records too. They were cut from
 the BAM, so some reads' mates are missing from them. The simulated reads come
 from `scripts/general/simulate_realistic.py`, which adds adapter, low-quality
@@ -510,7 +511,7 @@ fixed now:
 it on regions of your own data before relying on the result:
 
 ```
-python3 scripts/general/compare_regions.py -R ref.fa -I sample.bam --gatk path/to/gatk --out compare chr1A:1-20000000 [-- -ploidy 6]
+python3 scripts/general/compare_regions.py -R ref.fa -I sample.bam --gatk path/to/gatk --out compare chr1:1-20000000 [-- -ploidy 6]
 ```
 
 Every region ran with 2 threads, and the whole chromosome 20 of NA18507 and
@@ -518,14 +519,12 @@ chromosome 4 of SRR1945435 also with 1 and 4. Where reads pile up very deep
 (chr20:30.8-31.4 Mb of NA12718, the maize chromosome), general mode with 2
 threads took about two thirds of GATK's time; elsewhere far less.
 
-### Eight oat samples
+### Eight plant samples
 
-After those fixes, eight oat samples were compared on a cluster (AMD EPYC with
-AVX-512), from HaplotypeCaller to the joint VCF. They were called as diploid,
-as fits an allopolyploid whose subgenomes are separate chromosomes in the
-reference. The windows are 100 kb at a random position of each of the 21
-chromosomes, 2.1 Mb in all, cut from the CRAMs into BAMs that every program
-read. GATK ran in two versions, 4.7.0.0 and 4.6.2.0; both gave the same
+After those fixes, eight real plant samples were compared on a cluster (AMD
+EPYC with AVX-512), from HaplotypeCaller to the joint VCF. They were called as
+diploid. The windows are 21 random stretches of 100 kb, 2.1 Mb in all, cut from
+the CRAMs into BAMs that every program read. GATK ran in two versions, 4.7.0.0 and 4.6.2.0; both gave the same
 records as general mode.
 
 | Step | Records | Different from 4.7.0.0 | Different from 4.6.2.0 |

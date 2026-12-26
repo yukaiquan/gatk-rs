@@ -76,7 +76,7 @@ Options:
                         chr1 or chr1:1-10000000; can be repeated
   -ploidy, --sample-ploidy N
                         Ploidy of the sample, 1 to 20 (default 2). Keep 2 for
-                        an allopolyploid such as oat or wheat, whose subgenomes
+                        an allopolyploid such as bread wheat, whose subgenomes
                         are separate chromosomes in the reference
   --threads N           Threads (default 1); the output stays the same
   --minimum-mapping-quality N

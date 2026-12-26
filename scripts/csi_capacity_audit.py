@@ -3,10 +3,10 @@
 import argparse,gzip,json,pathlib,subprocess,sys
 import pysam
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--phase',choices=['before','after'],required=True);p.add_argument('--inputs',type=pathlib.Path);p.add_argument('--binary',type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True);I=a.inputs.resolve() if a.inputs else O
-E=a.binary.resolve() if a.binary else R/'target/debug/gatkrs';h=b'##fileformat=VCFv4.2\n##contig=<ID=oat,length=1600000000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n'
+E=a.binary.resolve() if a.binary else R/'target/debug/gatkrs';h=b'##fileformat=VCFv4.2\n##contig=<ID=big,length=1600000000>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n'
 def row(i):
  pos=(2**29-2 if i<3 else 800000000)+(i if i<3 else i-3)
- return f'oat\t{pos}\t.\tA\tC\t30\tPASS\t.\n'.encode()
+ return f'big\t{pos}\t.\tA\tC\t30\tPASS\t.\n'.encode()
 reports=[]
 for count in [999999,1000000,1000001]:
  src=I/f'n{count}.vcf.gz'
@@ -24,7 +24,7 @@ for count in [999999,1000000,1000001]:
   with pysam.TabixFile(str(src),index=str(out)) as t:
    for b,e in [(2**29-3,2**29+1),(800499995,800500005),(800000000+count-8,800000000+count),(700000000,700000010)]:
     expected_rows=[row(i).decode().rstrip('\n') for i in range(count) if b<=int(row(i).split(b'\t')[1])-1<e]
-    assert list(t.fetch('oat',b,e))==expected_rows
+    assert list(t.fetch('big',b,e))==expected_rows
  else: assert 'one million' in metric['stderr']
  reports.append(metric)
 (O/'results.json').write_text(json.dumps(reports,indent=2)+'\n');print('PASS',a.phase,reports)

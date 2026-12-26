@@ -84,7 +84,7 @@ Missing-fixture testing used a nonexistent fixture root and confirmed no output.
 ## Limits
 
 These cases do not establish general cohorts, arbitrary indels, repeat contexts,
-linked complex events, unrestricted windows, production data or general wheat/oat
+linked complex events, unrestricted windows, production data or general polyploid crop
 compatibility. The public CLI and its guards are unchanged. Linux directory
 publication gives atomic visibility, not power-loss durability. External CSI
 layout checks do not establish cryptographic content identity. The original

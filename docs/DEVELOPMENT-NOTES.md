@@ -2,7 +2,7 @@
 
 The notes below record the strict, bounded modes and tools milestone by milestone, each with its own limits. They are not needed for the examples in the [README](../README.md).
 
-The executable is now **`gatkrs`**. The private repository remains `yukaiquan/gatk-rs`; the Cargo package identity remains `gatk-rust`, with a single explicitly named binary. See [installation and migration](GATKRS-RENAME.md). Historical evidence and VCF producer identifiers retain their original spelling.
+The executable is now **`gatkrs`**. The repository remains `yukaiquan/gatk-rs`; the Cargo package identity remains `gatk-rust`, with a single explicitly named binary. See [installation and migration](GATKRS-RENAME.md). Historical evidence and VCF producer identifiers retain their original spelling.
 
 Installed artificial high-coordinate acceptance: [separate Rust example, CSI generation and atomic result bundle](ARTIFICIAL-HIGH-ACCEPTANCE.md). This is not production GenotypeGVCFs support.
 

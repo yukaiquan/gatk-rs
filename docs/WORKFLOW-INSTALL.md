@@ -6,7 +6,7 @@ Linux is the validated platform. No macOS CI or usable macOS executor was availa
 
 ## Standard Cargo installation
 
-From an authenticated checkout of the private repository:
+From a checkout of the repository:
 
 ```sh
 cargo install --path . --locked --bin gatkrs --root "$HOME/.local/gatkrs"

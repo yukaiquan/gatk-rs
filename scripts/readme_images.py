@@ -34,9 +34,9 @@ THEMES = {
 }
 
 # Seconds with gatkrs on one thread and with GATK 4.7.0.0, from
-# docs/CONCORDANCE.md and docs/GENERAL-PIPELINE.md#eight-oat-samples.
+# docs/CONCORDANCE.md and docs/GENERAL-PIPELINE.md#eight-plant-samples.
 SPEED = [
-    ("All three steps", "8 real oat samples, 2.1 Mb each", "三步合计", "8 个真实燕麦样本，各 2.1 Mb", 98, 276),
+    ("All three steps", "8 real plant samples, 2.1 Mb each", "三步合计", "8 个真实植物样本，各 2.1 Mb", 98, 276),
     ("HaplotypeCaller", "1 diploid sample, a variant every 25 bp", "HaplotypeCaller", "1 个二倍体样本，每 25 bp 一个变异", 9.9, 20),
     ("HaplotypeCaller", "1 hexaploid sample, a variant every 100 bp", "HaplotypeCaller", "1 个六倍体样本，每 100 bp 一个变异", 1.5, 8.2),
     ("CombineGVCFs", "100 diploid samples, 150 kb", "CombineGVCFs", "100 个二倍体样本，150 kb", 2.5, 32.7),

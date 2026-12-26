@@ -81,7 +81,7 @@ bytes or private absolute paths are included in the recovery patch.
 ## Remaining limits
 
 This closes this particular native Caller -> merge -> final synthetic chain,
-not general six-ploid cohorts, real oat calling, additional dosages, linked SNPs,
+not general six-ploid cohorts, calling on real samples, additional dosages, linked SNPs,
 indels or arbitrary windows. Full sequential CSI layout association is not
 random-access genotyping or proof that an external same-layout CSI belongs to
 specific contents. Independent input-bound replay checks the Caller and merged
