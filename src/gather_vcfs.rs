@@ -104,14 +104,14 @@ fn gather(args: &[String]) -> Result<(), Failure> {
                 ));
             }
         }
-        // Indexes are optional, but an existing supported TBI is validated.
+        // Indexes are optional, but an existing one is validated.
         let sidecar = |suffix: &str| {
             let mut p = input.as_os_str().to_os_string();
             p.push(suffix);
             PathBuf::from(p)
         };
-        if compressed && sidecar(".tbi").exists() {
-            crate::vcf_input::require_compressed_index(input)?;
+        if compressed && (sidecar(".tbi").exists() || sidecar(".csi").exists()) {
+            crate::vcf_input::require_index(input)?;
         } else if sidecar(".csi").exists() || (!compressed && sidecar(".idx").exists()) {
             return Err(Failure::from(
                 "CSI/Tribble sidecars are unsupported for this gather slice",

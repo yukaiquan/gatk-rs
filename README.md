@@ -4,6 +4,79 @@
 
 `gatkrs` is an independent Rust program that gives the same variant records as **GATK 4.7.0.0** on everything compared so far, without Java and 2 to 20 times faster on the test data ([timings](#general-mode-comparison-with-gatk-4700)). One file, for Linux, macOS and Windows.
 
+## Quick start
+
+From the BAM files of your samples to one VCF with all their genotypes, on 64-bit Linux.
+
+### 1. Get the program
+
+```sh
+gh auth login   # once; the repository is private
+gh release download --repo yukaiquan/gatk-rs --pattern '*linux-x86_64*'
+tar -xzf gatkrs-*-linux-x86_64.tar.gz
+mkdir -p ~/bin && cp gatkrs-*-linux-x86_64/gatkrs ~/bin/
+export PATH=~/bin:$PATH
+gatkrs --help
+```
+
+Without `gh`, download the file from [Releases](https://github.com/yukaiquan/gatk-rs/releases) in a browser ([which file to take](docs/DOWNLOADS.md), also for macOS and Windows). Or build it: `cargo build --release --locked` writes `target/release/gatkrs`.
+
+### 2. Prepare the input
+
+You need the reference `ref.fa` and one sorted BAM per sample, here `S0.bam`, `S1.bam` and `S2.bam`. No data at hand? The repository has a tiny set with these names:
+
+```sh
+gh repo clone yukaiquan/gatk-rs
+cp -r gatk-rs/tests/fixtures/release-check/diploid gatkrs-test && cd gatkrs-test
+```
+
+The reference and the BAMs need an index. Skip this if they have one:
+
+<!-- examples -->
+```sh
+samtools faidx ref.fa
+samtools dict ref.fa -o ref.dict
+for s in S0 S1 S2; do samtools index $s.bam; done
+```
+
+With chromosomes over 512 Mb, as in oat and wheat, use `samtools index -c`.
+
+### 3. Run three commands
+
+```sh
+# Step 1: call each sample
+for s in S0 S1 S2; do
+  gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I $s.bam -O $s.g.vcf.gz -ERC GVCF --threads 4
+done
+
+# Step 2: merge the samples
+gatkrs CombineGVCFs --rust-mode general -R ref.fa \
+  -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz --threads 4
+
+# Step 3: genotype all samples together
+gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
+```
+<!-- /examples -->
+
+| Step | Takes | Writes |
+|---|---|---|
+| 1. `HaplotypeCaller` | `ref.fa` and one `S0.bam` | `S0.g.vcf.gz`, one per sample |
+| 2. `CombineGVCFs` | all the `.g.vcf.gz` | `cohort.g.vcf.gz`, one for all samples |
+| 3. `GenotypeGVCFs` | `cohort.g.vcf.gz` | `cohort.vcf.gz`, **the result**: the variants, with a genotype for every sample |
+
+Each output gets its index. Look at the result with `zcat cohort.vcf.gz | grep -v '^##' | head`, or count its variants with `gatkrs CountVariants -V cohort.vcf.gz` (220 on the tiny set). Next: [filter it](#hard-filtering) or [make a table](#a-table-for-r-or-excel).
+
+### Common changes
+
+| You have | Change |
+|---|---|
+| CRAM files | `-I S0.cram` in step 1, with the reference they were made with, and a `.crai` (`samtools index S0.cram`) |
+| An autopolyploid, such as tetraploid potato | Add `-ploidy 4` in step 1; the other steps read it from the GVCFs. An allopolyploid, such as oat or bread wheat, needs no change: with its subgenomes as separate chromosomes in the reference, each is called as diploid, the default |
+| Only one chromosome or region to run | Add `-L chr1` or `-L chr1:1-10000000` to any step |
+| Many samples | `-V gvcfs.list` in step 2: a text file with the path of one GVCF per line |
+| More or fewer processors | `--threads N`; the output stays the same |
+| Another question | `gatkrs HaplotypeCaller --help` shows all options of a command |
+
 ## What gives the same result as GATK 4.7.0.0
 
 "Same" means: run with the same options on the same machine, every record line of the output is identical, all columns and fields included. Tables and text outputs are identical byte for byte. VCF header lines differ (command line, date, program).
@@ -11,7 +84,7 @@
 What this rests on:
 
 - **Simulated data:** samples called at ploidy 1 to 20, with clean reads and with the features of real libraries (adapter, soft clips, chimeras, duplicates, repeats). Everything in the table below was compared there.
-- **Real data:** four stretches of one oat sample, and 337 Mb of public human, *Arabidopsis*, rice and maize samples (1.5x to 32x, 19.4 million records), four of them over a whole chromosome. CombineGVCFs and GenotypeGVCFs were compared on 5 of these samples. **Real polyploid samples other than those oat stretches, and chromosomes over 150 Mb from end to end, have not been compared yet**, so check a region of your own data against GATK first: `scripts/general/compare_regions.py` does it.
+- **Real data:** eight oat samples, called as diploid as fits an allopolyploid, on a random 100 kb of each of the 21 chromosomes, from HaplotypeCaller to the joint VCF: 1,767,174 GVCF, 1,031,886 combined and 16,657 joint records, none different. And 337 Mb of public human, *Arabidopsis*, rice and maize samples (1.5x to 32x, 19.4 million records), four of them over a whole chromosome. CombineGVCFs and GenotypeGVCFs were compared on 5 of these. **Chromosomes over 150 Mb from end to end, and real autopolyploid samples, have not been compared yet**, so check a region of your own data against GATK first: `scripts/general/compare_regions.py` does it.
 
 | Command | What was compared with GATK |
 |---|---|
@@ -25,42 +98,11 @@ What this rests on:
 
 `--rust-mode general` is needed for the three calling steps. Without it they run older experimental modes that only accept tiny test cases.
 
-## Install
+## More examples
 
-Download a [Release](https://github.com/yukaiquan/gatk-rs/releases) ([which file to take](docs/DOWNLOADS.md)). The repository is private, so log in first, for example with GitHub's `gh` on a cluster:
-
-```sh
-gh release download --repo yukaiquan/gatk-rs --pattern '*linux-x86_64*'
-tar -xzf gatkrs-*-linux-x86_64.tar.gz
-```
-
-Or build it: `cargo build --release --locked` writes `target/release/gatkrs`.
-
-`gatkrs --help` lists the tools, and `gatkrs HaplotypeCaller --help` the options of one tool.
-
-## Examples
-
-Every command below was run with both programs on simulated diploid and hexaploid samples, with clean and with realistic reads, and every output was identical. To run one with GATK, write `gatk` for `gatkrs` and leave out `--rust-mode general` and `--threads`. `ref.fa` needs its `.fai` and `.dict`, a BAM its `.bai` or `.csi`, a CRAM its `.crai`.
+These go on from the `cohort.vcf.gz` of the [quick start](#quick-start). Every command here and there was run with both programs on simulated diploid and hexaploid samples, with clean and with realistic reads, and every output was identical. To run one with GATK, write `gatk` for `gatkrs` and leave out `--rust-mode general` and `--threads`.
 
 <!-- examples -->
-### From reads to a multi-sample VCF
-
-```sh
-# 1. One GVCF per sample, from BAM or CRAM
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S0.bam -O S0.g.vcf.gz -ERC GVCF --threads 4
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S1.bam -O S1.g.vcf.gz -ERC GVCF --threads 4
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S2.cram -O S2.g.vcf.gz -ERC GVCF --threads 4
-
-# 2. Merge the GVCFs
-gatkrs CombineGVCFs --rust-mode general -R ref.fa \
-  -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz --threads 4
-
-# 3. Joint genotyping
-gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
-```
-
-For a polyploid, add `-ploidy N` to HaplotypeCaller, for example `-ploidy 6` for hexaploid oat; the other two steps read the ploidy from the GVCFs. `-L chr1` or `-L chr1:1-10000000` limits any step to a region. `--threads` never changes the output.
-
 ### Hard filtering
 
 ```sh
@@ -175,7 +217,7 @@ Other checks behind these results:
 - A 600 Mb test chromosome (reads near 550 Mb, BAM with a CSI index): a 60 kb interval is identical to GATK at 1 and 4 threads.
 - The vector kernels against their scalar versions on random inputs: PairHMM (AVX-512 and AVX2) on 40,000 read and haplotype pairs, Smith-Waterman (AVX-512) on about 36,000 alignments, all bit-identical. The test suite runs smaller versions (`cargo test --release`).
 
-**Real reads.** The cohorts above have clean reads. The first comparison on a real oat sample showed 229 different records of 27,937, from how reads with soft clips, adapter or a distant mate are handled. All were fixed, and the four stretches are now identical at 1 and 4 threads, as are six simulated data sets with the features of real libraries (29 diploid, tetraploid and hexaploid samples, 6x to 60x) from GVCF to joint VCF ([causes and numbers](docs/GENERAL-PIPELINE.md#real-reads)). GVCFs of real samples made with builds up to main `b8454dc` have these differences; make them again. Public samples of other species then showed two rarer ones, fixed after main `657b2af`: 106 of 2.1 million records in one pile-up of a 32x human sample, and `DP=0` written by CombineGVCFs at a few sites without reads, which left the joint VCF unchanged.
+**Real reads.** The cohorts above have clean reads. The first comparison on a real oat sample showed 229 different records of 27,937, from how reads with soft clips, adapter or a distant mate are handled. All were fixed, and the four stretches are now identical at 1 and 4 threads, as are six simulated data sets with the features of real libraries (29 diploid, tetraploid and hexaploid samples, 6x to 60x) from GVCF to joint VCF ([causes and numbers](docs/GENERAL-PIPELINE.md#real-reads)). GVCFs of real samples made with builds up to main `b8454dc` have these differences; make them again. Public samples of other species then showed two rarer ones, fixed after main `657b2af`: 106 of 2.1 million records in one pile-up of a 32x human sample, and `DP=0` written by CombineGVCFs at a few sites without reads, which left the joint VCF unchanged. After these fixes, eight real oat samples were identical on 21 random windows of 100 kb, one per chromosome, at every step to the joint VCF, to GATK 4.7.0.0 and to 4.6.2.0 ([numbers](docs/GENERAL-PIPELINE.md#eight-oat-samples)).
 
 **Speed and memory** of general-mode HaplotypeCaller per sample, on a 4-core Intel Xeon VM with AVX-512 (Sapphire Rapids feature set) and 15 GB RAM. One thread runs 4 samples at a time; four threads run one sample at a time:
 
@@ -221,7 +263,7 @@ done
 
 **Not covered yet:**
 
-- On real reads, no chromosome over 150 Mb has been compared from end to end, no polyploid sample beyond four stretches (0.7 Mb) of one oat sample called as diploid, and nothing on a processor without AVX-512.
+- On real reads, no chromosome over 150 Mb has been compared from end to end, no autopolyploid sample, no more of oat than four stretches of one sample and 2.1 Mb of eight, and nothing on a processor without AVX-512.
 - The 600 Mb chromosome was compared with GATK only on a 60 kb interval: GATK 4.7.0.0 ran out of a 13 GB heap on the whole chromosome. GATK also fails to write a `.tbi` for chromosomes over 512 Mb, so run it with `--create-output-variant-index false` there.
 - Multi-threading was checked on whole chromosomes of up to 63 Mb, not on a longer one.
 - CombineGVCFs and GenotypeGVCFs have not been compared on a chromosome over 19 Mb, and no step with more than 4 threads.
