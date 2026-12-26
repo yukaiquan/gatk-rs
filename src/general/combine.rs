@@ -656,10 +656,10 @@ impl Formats {
 }
 
 /// Hands out records from all inputs in coordinate order, breaking ties the
-/// way GATK's merging iterator does (a binary heap keyed on contig and start
-/// only, like `java.util.PriorityQueue`). The order of records that start at
-/// the same position decides the merged ALT allele order, so it is copied
-/// exactly rather than tie-broken by input.
+/// way GATK's merging iterator does: with a binary heap keyed on contig and
+/// start only. The order of records that start at the same position decides
+/// the merged ALT allele order, so ties must leave the heap in the same order
+/// as from Java's, rather than by input.
 struct MergeQueue {
     heap: Vec<usize>,
     keys: Vec<(usize, i64)>,
@@ -686,46 +686,42 @@ impl MergeQueue {
         self.keys[a] < self.keys[b]
     }
 
-    fn offer(&mut self, i: usize) {
-        let mut k = self.heap.len();
-        self.heap.push(i);
-        while k > 0 {
-            let parent = (k - 1) >> 1;
-            let e = self.heap[parent];
-            if !self.less(i, e) {
-                break;
+    /// Add an input: it moves up while it comes strictly before its parent.
+    fn offer(&mut self, input: usize) {
+        let mut at = self.heap.len();
+        self.heap.push(input);
+        while at > 0 {
+            let above = (at - 1) / 2;
+            if !self.less(self.heap[at], self.heap[above]) {
+                return;
             }
-            self.heap[k] = e;
-            k = parent;
+            self.heap.swap(at, above);
+            at = above;
         }
-        self.heap[k] = i;
     }
 
+    /// Take the first input: the last one takes its place and moves down while
+    /// a child comes strictly before it. Of two equal children the left moves up.
     fn poll(&mut self) -> Option<usize> {
         if self.heap.is_empty() {
             return None;
         }
-        let result = self.heap[0];
-        let x = self.heap.pop().unwrap();
-        let n = self.heap.len();
-        if n > 0 {
-            let mut k = 0;
-            let half = n >> 1;
-            while k < half {
-                let mut child = 2 * k + 1;
-                let right = child + 1;
-                if right < n && self.less(self.heap[right], self.heap[child]) {
-                    child = right;
-                }
-                if !self.less(self.heap[child], x) {
-                    break;
-                }
-                self.heap[k] = self.heap[child];
-                k = child;
+        let first = self.heap.swap_remove(0);
+        let mut at = 0;
+        loop {
+            let (left, right) = (2 * at + 1, 2 * at + 2);
+            if left >= self.heap.len() {
+                return Some(first);
             }
-            self.heap[k] = x;
+            let right_first =
+                right < self.heap.len() && self.less(self.heap[right], self.heap[left]);
+            let below = if right_first { right } else { left };
+            if !self.less(self.heap[below], self.heap[at]) {
+                return Some(first);
+            }
+            self.heap.swap(at, below);
+            at = below;
         }
-        Some(result)
     }
 
     fn head(&self) -> Option<(usize, i64)> {

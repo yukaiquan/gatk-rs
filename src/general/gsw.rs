@@ -2,6 +2,9 @@
 //! (`SmithWatermanJavaAligner`, `CigarUtils.calculateCigar`, `CigarBuilder`,
 //! `AlignmentUtils.leftAlignIndels`, `trimCigarByBases`), operation for
 //! operation, so that haplotype CIGARs and dangling-end merges match GATK.
+//!
+//! Modified translation of GATK 4.7.0.0, Copyright 2021 Broad Institute, Inc.,
+//! under the Apache License 2.0; see NOTICE.
 use super::align::Cigar;
 use super::read::Op;
 
@@ -350,7 +353,7 @@ impl SwAligner {
             }
             Overhang::Ignore => {
                 lce.push((state, (seg + p2) as u32));
-                offset = p1 - p2;
+                offset = p1.wrapping_sub(p2);
             }
             _ => {
                 lce.push((state, seg as u32));
@@ -558,7 +561,7 @@ impl SwAvx512 {
             let mut h1 = _mm512_set1_epi32(LOW);
             let mut hs1 = zero;
             for t in 1..nrow - 1 + w {
-                let bb = nrow - 1 - t + W;
+                let bb = nrow - 1 + W - t;
                 // SAFETY: `bb + W <= nrow + 2W`, the padded length; column
                 // j0 - 1 rows t - 1 and t lie inside the layout, and its gap
                 // state is edge b (read only while row t is a real row).
@@ -1170,7 +1173,7 @@ mod tests {
             }
             Overhang::Ignore => {
                 lce.push((state, (seg + p2) as u32));
-                offset = p1 - p2;
+                offset = p1.wrapping_sub(p2);
             }
             _ => {
                 lce.push((state, seg as u32));

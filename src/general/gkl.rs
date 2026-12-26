@@ -15,6 +15,9 @@
 //!
 //! The last row is summed column by column (M and X separately, then added),
 //! and the float result is reported as `log10f(sum) - log10f(2^120)`.
+//!
+//! GKL is Copyright (c) 2016-2024 Intel Corporation, under the MIT License; see
+//! docs/third-party-notices/GKL-0.9.1-LICENSE.txt.
 use std::sync::OnceLock;
 
 const MAX_QUAL: usize = 254;
