@@ -6,12 +6,6 @@ use std::{
 };
 
 pub fn run(args: &[String]) -> Result<(), Failure> {
-    if args == ["--help"] || args == ["-h"] {
-        println!(
-            "RustVcfWorkflow -V input.vcf.gz -O new-directory --sample NAME [--sample NAME ...] [--interval REGION ...] [--exclude-interval REGION ...] [--reference reference.fa] [--known-sites known.vcf.gz] [--show-filtered] [--include-id] [--rust-stream-output true|false] [--rust-index-format TBI|CSI] [--filter-expression EXPR --filter-name NAME ...] [--genotype-filter-expression EXPR --genotype-filter-name NAME ...] [--set-filtered-gt-to-nocall true|false] [--remove-unused-alternates true|false]\nNative Linux extension; bounded select/index/validate/table; output must not exist. See docs/NATIVE-VCF-WORKFLOW.md."
-        );
-        return Ok(());
-    }
     let (mut input, mut output, mut reference, mut known) = (None, None, None, None);
     let mut samples = Vec::new();
     let mut intervals = Vec::new();

@@ -66,6 +66,6 @@ d=O/'race';d.mkdir();dest=d/'new.vcf';ps=[subprocess.Popen(cmd(source,dest),env=
 for p in ps:p.communicate(timeout=30)
 assert sum(p.returncode==0 for p in ps)==1 and set(d.iterdir())=={dest};assert rows(dest)==m['cases'][0]['orders'][0]['original_final_rows'];guards.append('publication_race')
 d=O/'extension';d.mkdir();src=d/'input.gvcf';src.write_bytes(source.read_bytes());dest=d/'new.vcf';q=run(cmd(src,dest));assert q.returncode==0 and rows(dest)==m['cases'][0]['orders'][0]['original_final_rows'];guards.append('gvcf_extension_positive')
-q=run([str(B),'GenotypeGVCFs','--help']);assert q.returncode==0 and 'EXPERIMENTAL' in q.stdout;guards.append('help')
+q=run([str(B),'GenotypeGVCFs','--help']);assert q.returncode==0 and 'Usage: gatkrs GenotypeGVCFs' in q.stdout;guards.append('help')
 result={'oracle':'Frozen GATK 4.7.0.0 complete data rows; no Java/BAM generation. Headers intentionally differ.','installed_binary_sha256':hashlib.sha256(B.read_bytes()).hexdigest(),'runtime_PATH':'','runtime_cwd':'/tmp','comparisons':checks,'guards':guards}
 (O/'results.json').write_text(json.dumps(result,indent=2)+'\n');print('PASS',len(checks),'installed full-row comparisons;',len(guards),'contract/publication checks')

@@ -4,12 +4,9 @@ use gatk_rust::bounded_caller::{
     Clipping, Config, EvidenceProfile, InactivePolicy, PcrModel, ReadAccess,
 };
 use std::{collections::BTreeMap, fs, path::Path};
-const HELP: &str = "EXPERIMENTAL, not general HaplotypeCaller.\nUsage: gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf --create-output-variant-index false\nOpt-in: bounded unpaired single-sample isolated heterozygous SNP, or exactly two heterozygous biallelic SNPs in one joint assembly window with every retained read spanning both events, or two nonoverlapping active/padded windows with disjoint complete SNP evidence and per-read uniform Q39/Q40. Separated output uses its own development source. An unpaired single SNP with one disjoint exact-reference read cluster outside its active padding is also admitted under a distinct plain-only source, uniform Q39/Q40 and MAPQ60; see docs/CALLER-REMOTE-REFERENCE.md. Its downstream contract is limited to the separately validated three-sample remote-reference profile; see docs/GENOTYPE-REMOTE-REFERENCE.md. For separated-SNP or explicit reference-only output only, replace --create-output-variant-index false with --rust-output-bundle CSI and use -O NEWDIR to atomically publish sample.g.vcf.gz and sample.g.vcf.gz.csi. Other Caller shapes remain plain-only. See docs/CALLER-SEPARATED-BUNDLE.md for the tested three-stage chain. See docs/SEPARATED-SNP-INSTALLED.md. Optional --rust-reference-only true selects the separate MAPQ60 forward/reverse exact-reference single-M block profile. The same experimental switch also admits a separately validated proper-FR, complete nonoverlapping single-M diploid single-SNP paired profile, with distinct source and plain output only; see docs/PAIRED-CALLER-INSTALLED.md. The same switch admits a separately validated homogeneous overlapping FR single-M diploid single-SNP profile (BQ20..40, complete mates, all evidence spanning the SNP), plain only with a distinct source; see docs/OVERLAP-CALLER-INSTALLED.md. No reference-only fallback, orphan/arbitrary or mixed-overlap paired reads, arbitrary multiple sites, indels, ordinary VCF or other ploidies. See docs/SHARED-SNP-INSTALLED.md for tested shapes and limits.";
+/// Shown when the options of the experimental mode are incomplete.
+const USAGE: &str = "the experimental mode of HaplotypeCaller takes\n  gatkrs HaplotypeCaller --rust-experimental true -R REF.fa -I READS.bam \\\n  -L CONTIG:START-END -ERC GVCF -O NEW.g.vcf \\\n  --create-output-variant-index false\nSee docs/HAPLOTYPE-EXPERIMENTAL.md. For ordinary data use --rust-mode general.";
 pub fn run(args: &[String]) -> Result<(), Failure> {
-    if args == ["--help"] {
-        println!("{HELP}");
-        return Ok(());
-    }
     let mut options = BTreeMap::new();
     let mut iter = args.iter();
     while let Some(key) = iter.next() {
@@ -50,7 +47,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             _ => true,
         }
     {
-        return Err(Failure::cli(HELP));
+        return Err(Failure::cli(USAGE));
     }
     execute(&options).map_err(|e| Failure::from(e.to_string()))
 }

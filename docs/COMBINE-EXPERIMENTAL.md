@@ -12,7 +12,8 @@ cargo build --locked --bin gatkrs
 ```
 
 Only those exact option spellings are supported, with exactly two repeated `-V`
-and one of every other required option. `--help` alone prints the contract.
+and one of every other required option. `--help` describes
+the general mode and points here.
 Unknown options, duplicate singleton options, excess/missing values, implicit
 opt-in, enabled/omitted index creation and dash-prefixed paths fail. No index is
 created. Input and output names must end in `.g.vcf` or `.gvcf`; suffixes do not

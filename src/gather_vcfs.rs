@@ -138,7 +138,8 @@ fn gather(args: &[String]) -> Result<(), Failure> {
                 match event {
                     VcfEvent::Metadata(line) => {
                         if !(line.starts_with("##GATKCommandLine=")
-                            || line.starts_with("##GATKCommandLine."))
+                            || line.starts_with("##GATKCommandLine.")
+                            || line.starts_with("##gatkrsCommandLine="))
                         {
                             metadata.insert(line.to_owned());
                         }
@@ -184,7 +185,7 @@ fn gather(args: &[String]) -> Result<(), Failure> {
                             }
                             if expected_meta.as_ref() != Some(&metadata) {
                                 return Err(Failure::from(
-                                    "shard metadata differs (only GATKCommandLine differences are supported)",
+                                    "shard metadata differs (only the command lines in the header may differ)",
                                 ));
                             }
                         }
@@ -225,4 +226,44 @@ fn gather(args: &[String]) -> Result<(), Failure> {
         )?;
     }
     crate::vcf_output::publish(&output, &result)
+}
+
+#[cfg(test)]
+mod tests {
+    /// GenotypeGVCFs run by region leaves another command line in each part.
+    #[test]
+    fn parts_may_differ_in_their_command_lines() {
+        let dir = std::env::temp_dir().join(format!("gatkrs-gather-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = |name: &str| dir.join(name).to_str().unwrap().to_owned();
+        let part = |name: &str, extra: &str, position: u32| {
+            let text = format!(
+                "##fileformat=VCFv4.2\n{extra}\n##contig=<ID=1,length=100>\n\
+                 #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n\
+                 1\t{position}\t.\tA\tC\t50\t.\t.\n"
+            );
+            std::fs::write(path(name), text).unwrap();
+        };
+        let line = |l: &str| format!("##gatkrsCommandLine=<ID=GenotypeGVCFs,CommandLine=\"{l}\">");
+        part("a.vcf", &line("-L 1:1-50"), 10);
+        part("b.vcf", &line("-L 1:51-100"), 60);
+        part("c.vcf", "##source=other", 70);
+        let gather = |second: &str, out: &str| {
+            super::gather(
+                &["-I", &path("a.vcf"), "-I", &path(second), "-O", &path(out)]
+                    .into_iter()
+                    .chain(["--CREATE_INDEX", "false"])
+                    .map(String::from)
+                    .collect::<Vec<_>>(),
+            )
+        };
+        let good = gather("b.vcf", "ab.vcf");
+        let text = std::fs::read_to_string(path("ab.vcf")).unwrap_or_default();
+        let bad = gather("c.vcf", "ac.vcf");
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(good.is_ok());
+        assert_eq!(text.lines().filter(|l| !l.starts_with('#')).count(), 2);
+        assert_eq!(text.matches("gatkrsCommandLine").count(), 1);
+        assert!(bad.is_err());
+    }
 }

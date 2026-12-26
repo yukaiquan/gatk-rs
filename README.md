@@ -36,6 +36,8 @@ tar -xzf gatkrs-*-linux-x86_64.tar.gz
 
 Or build it: `cargo build --release --locked` writes `target/release/gatkrs`.
 
+`gatkrs --help` lists the tools, and `gatkrs HaplotypeCaller --help` the options of one tool.
+
 ## Examples
 
 Every command below was run with both programs on simulated diploid and hexaploid samples, with clean and with realistic reads, and every output was identical. To run one with GATK, write `gatk` for `gatkrs` and leave out `--rust-mode general` and `--threads`. `ref.fa` needs its `.fai` and `.dict`, a BAM its `.bai` or `.csi`, a CRAM its `.crai`.

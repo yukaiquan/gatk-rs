@@ -14,7 +14,7 @@ cargo build --locked --bin gatkrs
 
 The optional independent [pure-reference block profile](HAPLOTYPE-REFERENCE-EXPERIMENTAL.md) is selected only by `--rust-reference-only true`; it is never a fallback.
 
-Exactly these seven options are required, each once; `--help` alone is available.
+Exactly these seven options are required, each once; `--help` describes the general mode and points here.
 Unknown options, other reference-confidence modes, omitted opt-in/index disabling,
 repeated intervals, other ploidies and ordinary VCF output are rejected. Output
 must be new plain `.g.vcf`; there is no compressed output or index creation.

@@ -64,7 +64,7 @@ impl Bases {
             || e.reference.first() == e.reference.last()
             || e.reference[1..].windows(2).any(|w| w[0] == w[1])
         {
-            return Err("interior anchored nonrepeat 1–2D required");
+            return Err("interior anchored nonrepeat 1-2D required");
         }
         self.slice(padded.0 as usize - 1, padded.1 as usize)?;
         if self.slice(e.start as usize - 1, e.end as usize)? != e.reference
@@ -110,7 +110,7 @@ impl Bases {
             || e.alternate[1..].windows(2).any(|w| w[0] == w[1])
             || e.alternate.last() == e.reference.first()
         {
-            return Err("interior anchored nonrepeat 1–2I required");
+            return Err("interior anchored nonrepeat 1-2I required");
         }
         self.slice(padded.0 as usize - 1, padded.1 as usize)?;
         if self.at(e.start as usize - 1)? != e.reference[0]
@@ -263,7 +263,7 @@ pub(crate) fn with_single_deletion_in_session<T>(
                     }
                     anchor = Some((p, *deleted));
                 }
-                _ => return Err("only full M or internal M(1–2)DM accepted".into()),
+                _ => return Err("only full M or internal M(1-2)DM accepted".into()),
             }
             let (mut rp, mut qp) = (r.position as usize, 0usize);
             for &(n, op) in &r.cigar {
@@ -422,7 +422,7 @@ pub(crate) fn with_single_insertion_in_session<T>(
                     }
                     event = Some((anchor, inserted));
                 }
-                _ => return Err("only full M or internal M(1–2)IM accepted".into()),
+                _ => return Err("only full M or internal M(1-2)IM accepted".into()),
             }
             let (mut rp, mut qp) = (r.position as usize, 0usize);
             for &(n, op) in &r.cigar {
