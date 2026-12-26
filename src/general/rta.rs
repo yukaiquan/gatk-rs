@@ -5,6 +5,9 @@
 //! k-best path search. Graph containers keep JGraphT's insertion order
 //! (vertices, edges, and each vertex's incoming and outgoing edge lists), so
 //! traversals and tie-breaks visit elements in the same order as GATK.
+//!
+//! Modified translation of GATK 4.7.0.0, Copyright 2021 Broad Institute, Inc.,
+//! under the Apache License 2.0; see NOTICE.
 use super::jmath;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use std::hash::{BuildHasherDefault, Hasher};

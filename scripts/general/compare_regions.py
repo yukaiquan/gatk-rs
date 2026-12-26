@@ -8,7 +8,7 @@ kept, so a second run with another gatkrs build only repeats gatkrs.
 
     compare_regions.py -R ref.fa -I sample.bam --gatk path/to/gatk --out DIR \\
         [--gatkrs target/release/gatkrs] [--piece 1000000] [--jobs 4] \\
-        [--threads 2] chr1A:1-20000000 [chr1B ...] [-- -ploidy 6]
+        [--threads 2] chr1:1-20000000 [chr2 ...] [-- -ploidy 6]
 
 Chromosomes longer than 512 Mb need a CSI index beside the BAM (GATK cannot
 read such chromosomes from CRAM). Arguments after `--` go to both programs.

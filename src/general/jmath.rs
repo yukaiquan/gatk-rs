@@ -1,18 +1,18 @@
 //! Java's floating-point library functions, bit for bit.
 //!
-//! GATK runs on HotSpot, where `Math.log`, `Math.log10`, `Math.exp` and
-//! `Math.pow` are Intel LIBM stubs, not fdlibm and not glibc. They differ
-//! from Rust's `f64` methods in the last bit for roughly 0.01% to 2% of
-//! inputs, which is enough to reorder tied k-best assembly paths or move a
-//! likelihood across a rounding boundary. The stubs are translated in
-//! [`super::jstub`]; on other architectures these fall back to Rust's own
-//! functions.
+//! GATK runs on Java, whose `Math.log`, `Math.log10`, `Math.exp` and
+//! `Math.pow` on x86-64 are Intel's math library functions, not fdlibm and not
+//! glibc. They differ from Rust's `f64` methods in the last bit for roughly
+//! 0.01% to 2% of inputs, which is enough to reorder tied k-best assembly
+//! paths or move a likelihood across a rounding boundary. [`super::intel_libm`]
+//! holds Intel's own permissively licensed release of them; on other
+//! architectures these fall back to Rust's own functions.
 
 /// `Math.log10(x)`.
 pub fn log10(x: f64) -> f64 {
     #[cfg(target_arch = "x86_64")]
     {
-        super::jstub::log10(x)
+        super::intel_libm::log10(x)
     }
     #[cfg(not(target_arch = "x86_64"))]
     {
@@ -24,7 +24,7 @@ pub fn log10(x: f64) -> f64 {
 pub fn ln(x: f64) -> f64 {
     #[cfg(target_arch = "x86_64")]
     {
-        super::jstub::ln(x)
+        super::intel_libm::log(x)
     }
     #[cfg(not(target_arch = "x86_64"))]
     {
@@ -36,7 +36,7 @@ pub fn ln(x: f64) -> f64 {
 pub fn exp(x: f64) -> f64 {
     #[cfg(target_arch = "x86_64")]
     {
-        super::jstub::exp(x)
+        super::intel_libm::exp(x)
     }
     #[cfg(not(target_arch = "x86_64"))]
     {
@@ -45,10 +45,23 @@ pub fn exp(x: f64) -> f64 {
 }
 
 /// `Math.pow(x, y)`.
+///
+/// Measured against Java, squares are `x * x` and square roots are correctly
+/// rounded. Java's documentation asks for NaN where C's `pow` gives 1: a NaN
+/// exponent, or an infinite one with a base of 1 or -1.
 pub fn pow(x: f64, y: f64) -> f64 {
+    if y == 2.0 {
+        return x * x;
+    }
+    if y == 0.5 && x > 0.0 {
+        return x.sqrt();
+    }
+    if y.is_nan() || (y.is_infinite() && x.abs() == 1.0) {
+        return f64::NAN;
+    }
     #[cfg(target_arch = "x86_64")]
     {
-        super::jstub::pow(x, y)
+        super::intel_libm::pow(x, y)
     }
     #[cfg(not(target_arch = "x86_64"))]
     {
@@ -56,89 +69,99 @@ pub fn pow(x: f64, y: f64) -> f64 {
     }
 }
 
-/// `StrictMath.log(x)`: JDK 21's `FdLibm.Log`, a port of fdlibm's
-/// `e_log.c`. `java.util.Random.nextGaussian` uses it.
+/// `StrictMath.log(x)`, which Java defines as the result of fdlibm's `log`.
+/// `java.util.Random.nextGaussian` uses it.
+///
+/// Translated from fdlibm's `e_log.c`, which carries this notice:
+///
+/// ```text
+/// ====================================================
+/// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+///
+/// Developed at SunSoft, a Sun Microsystems, Inc. business.
+/// Permission to use, copy, modify, and distribute this
+/// software is freely granted, provided that this notice
+/// is preserved.
+/// ====================================================
+/// ```
 pub fn strict_log(x: f64) -> f64 {
-    const LN2_HI: f64 = f64::from_bits(0x3fe62e42fee00000);
-    const LN2_LO: f64 = f64::from_bits(0x3dea39ef35793c76);
-    const LG1: f64 = f64::from_bits(0x3fe5555555555593);
-    const LG2: f64 = f64::from_bits(0x3fd999999997fa04);
-    const LG3: f64 = f64::from_bits(0x3fd2492494229359);
-    const LG4: f64 = f64::from_bits(0x3fcc71c51d8e78af);
-    const LG5: f64 = f64::from_bits(0x3fc7466496cb03de);
-    const LG6: f64 = f64::from_bits(0x3fc39a09d078c69f);
-    const LG7: f64 = f64::from_bits(0x3fc2f112df3e5244);
-    const TWO54: f64 = 18014398509481984.0;
-    let hi = |v: f64| (v.to_bits() >> 32) as i32;
-    let mut x = x;
-    let mut hx = hi(x);
-    let lx = x.to_bits() as u32 as i32;
-    let mut k: i32 = 0;
-    if hx < 0x0010_0000 {
-        if ((hx & 0x7fff_ffff) | lx) == 0 {
-            return -TWO54 / 0.0;
-        }
-        if hx < 0 {
-            return (x - x) / 0.0;
-        }
-        k -= 54;
-        x *= TWO54;
-        hx = hi(x);
+    const LN2_HI: f64 = f64::from_bits(0x3fe62e42_fee00000);
+    const LN2_LO: f64 = f64::from_bits(0x3dea39ef_35793c76);
+    const TWO54: f64 = f64::from_bits(0x43500000_00000000);
+    // Lg1 to Lg7
+    const LG: [f64; 7] = [
+        f64::from_bits(0x3fe55555_55555593),
+        f64::from_bits(0x3fd99999_9997fa04),
+        f64::from_bits(0x3fd24924_94229359),
+        f64::from_bits(0x3fcc71c5_1d8e78af),
+        f64::from_bits(0x3fc74664_96cb03de),
+        f64::from_bits(0x3fc39a09_d078c69f),
+        f64::from_bits(0x3fc2f112_df3e5244),
+    ];
+    if x == 0.0 {
+        return f64::NEG_INFINITY;
     }
-    if hx >= 0x7ff0_0000 {
-        return x + x;
+    if x < 0.0 {
+        return f64::NAN;
     }
-    k += (hx >> 20) - 1023;
-    hx &= 0x000f_ffff;
-    let i = (hx + 0x9_5f64) & 0x10_0000;
-    x = f64::from_bits(
-        (((hx | (i ^ 0x3ff0_0000)) as u32 as u64) << 32) | (x.to_bits() & 0xffff_ffff),
-    );
-    k += i >> 20;
-    let f = x - 1.0;
-    if (0x000f_ffff & (2 + hx)) < 3 {
+    if !x.is_finite() {
+        return x;
+    }
+    // x = 2^k * (1 + f) with 1 + f in [sqrt(1/2), sqrt(2))
+    let (x, k) = if x < f64::MIN_POSITIVE {
+        (x * TWO54, -54)
+    } else {
+        (x, 0)
+    };
+    let bits = x.to_bits();
+    let high = (bits >> 32) as i32 & 0x000f_ffff;
+    let up = (high + 0x9_5f64) & 0x10_0000;
+    let k = k + (bits >> 52) as i32 - 1023 + (up >> 20);
+    let mantissa = ((high | (up ^ 0x3ff0_0000)) as u64) << 32 | (bits & 0xffff_ffff);
+    let f = f64::from_bits(mantissa) - 1.0;
+    let k = f64::from(k);
+    if (0x000f_ffff & (2 + high)) < 3 {
+        // |f| < 2^-20
         if f == 0.0 {
-            if k == 0 {
-                return 0.0;
-            }
-            let dk = k as f64;
-            return dk * LN2_HI + dk * LN2_LO;
+            return if k == 0.0 {
+                0.0
+            } else {
+                k * LN2_HI + k * LN2_LO
+            };
         }
-        let r = f * f * (0.5 - 0.33333333333333333 * f);
-        if k == 0 {
-            return f - r;
-        }
-        let dk = k as f64;
-        return dk * LN2_HI - ((r - dk * LN2_LO) - f);
+        let r = f * f * (0.5 - 0.333_333_333_333_333_33 * f);
+        return if k == 0.0 {
+            f - r
+        } else {
+            k * LN2_HI - ((r - k * LN2_LO) - f)
+        };
     }
     let s = f / (2.0 + f);
-    let dk = k as f64;
     let z = s * s;
-    let mut i = hx - 0x6_147a;
     let w = z * z;
-    let j = 0x6b851 - hx;
-    let t1 = w * (LG2 + w * (LG4 + w * LG6));
-    let t2 = z * (LG1 + w * (LG3 + w * (LG5 + w * LG7)));
-    i |= j;
-    let r = t2 + t1;
-    if i > 0 {
+    let even = w * (LG[1] + w * (LG[3] + w * LG[5]));
+    let odd = z * (LG[0] + w * (LG[2] + w * (LG[4] + w * LG[6])));
+    let r = odd + even;
+    if ((high - 0x6_147a) | (0x6_b851 - high)) > 0 {
         let hfsq = 0.5 * f * f;
-        if k == 0 {
+        if k == 0.0 {
             f - (hfsq - s * (hfsq + r))
         } else {
-            dk * LN2_HI - ((hfsq - (s * (hfsq + r) + dk * LN2_LO)) - f)
+            k * LN2_HI - ((hfsq - (s * (hfsq + r) + k * LN2_LO)) - f)
         }
-    } else if k == 0 {
+    } else if k == 0.0 {
         f - s * (f - r)
     } else {
-        dk * LN2_HI - ((s * (f - r) - dk * LN2_LO) - f)
+        k * LN2_HI - ((s * (f - r) - k * LN2_LO) - f)
     }
 }
 
 /// The seed of GATK's tool-wide random generator (`Utils.getRandomGenerator`).
 pub const GATK_SEED: i64 = 47382911;
 
-/// `java.util.Random`, enough for `nextInt(bound)` and `nextGaussian`.
+/// `java.util.Random`, enough for `nextInt(bound)` and `nextGaussian`. Java's
+/// API documentation fixes the algorithm of each method, so that every Java
+/// implementation gives the same numbers; this follows that documentation.
 pub struct JavaRandom {
     seed: u64,
     next_next: Option<f64>,
@@ -206,7 +229,7 @@ impl JavaRandom {
 mod tests {
     use super::*;
 
-    // Inputs where HotSpot's result differs from Rust's own function, taken
+    // Inputs where Java's result differs from Rust's own function, taken
     // from Java 21 on x86-64.
     fn check1(f: fn(f64) -> f64, cases: &[(u64, u64)]) {
         for &(x, y) in cases {
@@ -216,7 +239,7 @@ mod tests {
     }
 
     #[test]
-    fn log10_matches_hotspot() {
+    fn log10_matches_java() {
         check1(
             log10,
             &[
@@ -230,7 +253,7 @@ mod tests {
     }
 
     #[test]
-    fn ln_matches_hotspot() {
+    fn ln_matches_java() {
         check1(
             ln,
             &[
@@ -243,7 +266,7 @@ mod tests {
     }
 
     #[test]
-    fn exp_matches_hotspot() {
+    fn exp_matches_java() {
         check1(
             exp,
             &[
@@ -256,7 +279,7 @@ mod tests {
     }
 
     #[test]
-    fn pow_matches_hotspot() {
+    fn pow_matches_java() {
         for &(x, y, z) in &[
             (
                 0x3fe868c85c419374u64,

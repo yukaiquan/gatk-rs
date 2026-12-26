@@ -7,6 +7,9 @@
 //! `HypergeometricDistribution.logProbability` (with
 //! `SaddlePointExpansion`), the pieces behind GATK's rank-sum z-scores and
 //! `FisherExactTest`.
+//!
+//! Modified translation of Apache Commons Math 3.5, Copyright 2001-2015 The
+//! Apache Software Foundation, under the Apache License 2.0; see NOTICE.
 
 /// commons-math `FastMath.log(x)` (the `hiPrec == null` path).
 pub fn fast_log(x: f64) -> f64 {

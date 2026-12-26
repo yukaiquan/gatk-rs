@@ -1,4 +1,4 @@
-# User workflow references and future acceptance
+# Workflow references and future acceptance
 
 Static review on 2026-11-18 pinned both public scripts to biotools commit `755bf32484b1065f355f25653d2dfd99ec37e40c`. Exact URLs, hashes and command line locations are recorded in [workflow-reference.json](workflow-reference.json). These scripts were not executed; their current use, correctness and compatibility with GATK 4.7.0.0 are not established.
 
@@ -20,21 +20,13 @@ The broader full-replication objective remains unchanged. These two examples are
 
 The GitHub license endpoint did not establish a license for these reference scripts (HTTP error); this is not evidence that no license exists. Only links, hashes and behavioral summaries are retained in tracked documentation. Downloaded scripts remain ignored, were not executed, copied into implementation or redistributed. No other user Rust project was used. Any future code reuse requires an independent license and pinned-GATK behavior review. Existing GATK source notices and dependency licensing records are unchanged.
 
-## Additional Rust reference requested by the user — 2026-11-18
+## Additional Rust reference — 2026-11-18
 
-User-supplied reference: https://github.com/SynapticFour/gatk-rs . The public README, LICENSE and NOTICE.md were reviewed on this date (main branch, not yet pinned for implementation reuse). Root license is Apache-2.0; NOTICE identifies independent authorship and separate terms for dependencies, oracle binaries and test datasets. This review imported no implementation or fixtures.
+Reference: https://github.com/SynapticFour/gatk-rs . The public README, LICENSE and NOTICE.md were reviewed on this date (main branch, not yet pinned for implementation reuse). Root license is Apache-2.0; NOTICE identifies independent authorship and separate terms for dependencies, oracle binaries and test datasets. This review imported no implementation or fixtures.
 
 Its documented baseline is GATK 4.4.0.0, whereas this project targets 4.7.0.0. Its scoped germline-calling claims are not evidence of full compatibility with either version. If a difficult implementation issue benefits from this reference, first pin a commit, inspect the relevant file and dependency licenses, retain applicable copyright/LICENSE/NOTICE text and modification notices for any reused code, and independently test the resulting behavior against this project's fixed oracle. Native BAI/CSI requirements remain unchanged.
 
-The user has now explicitly requested pushing validated code to their private remote, superseding earlier local-only instructions. No remote is configured in this checkout and the destination remains unresolved; the repository URL has been requested. Do not infer the reference repository is the push destination. Existing LICENSE, NOTICE and dependency notices are tracked; ignored oracle binaries, downloaded source, external genomic data and build outputs are absent from tracked history under upstream/, target/ and tests/work/.
-
-## Private repository destination update — 2026-11-18
-
-The user explicitly requested creation of a new `gatk-rs` repository after the destination question; private visibility remains required from the earlier instruction. This supersedes the unresolved-name restriction. Creation/upload is pending GitHub authentication, not a missing authorization. Do not claim the remote exists until creation and private visibility are verified. Preserve local history, source licensing and notices; do not include ignored original binaries/data.
-
 ## Current verified progress — 2026-11-19 (Asia/Singapore)
-
-Private publishing is established at https://github.com/yukaiquan/gatk-rs; the earlier authentication/destination notes are historical. Updates preserve remote snapshot ancestry with a checked expected head and no force push.
 
 GatherVcfs joins ordered same-sample VCF/gVCF shards, including unindexed standard BGZF input, into bounded plain output with index creation explicitly disabled. Synthetic reference blocks and multi-allelic `<NON_REF>` likelihoods, plus split original tetraploid VCF data, are checked against the fixed oracle. A gather -> scalar hard filter -> table pipeline also passes. Header/schema reconciliation, compressed/indexed gathered output and the user's complete BSR pipeline remain unverified or unsupported. Caller, assembly, CombineGVCFs, GenotypeGVCFs, duplicate marking and read-group rewriting are still major outstanding work; gathering existing gVCFs does not implement any of those algorithms.
 

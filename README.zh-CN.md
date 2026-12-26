@@ -12,7 +12,7 @@
   <a href="README.md">English</a>
 </p>
 
-`gatkrs` 从每个样本的 BAM 或 CRAM 出发，得到一个包含所有样本的 VCF。在目前比对过的数据上，它输出的变异记录和 **GATK 4.7.0.0** 一模一样。程序只有一个文件，支持 Linux、macOS 和 Windows，不需要 Java，在 8 个真实燕麦样本上的速度约是 GATK 的 3 倍。
+`gatkrs` 从每个样本的 BAM 或 CRAM 出发，得到一个包含所有样本的 VCF。在目前比对过的数据上，它输出的变异记录和 **GATK 4.7.0.0** 一模一样。程序只有一个文件，支持 Linux、macOS 和 Windows，不需要 Java，在 8 个真实植物样本上的速度约是 GATK 的 3 倍。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline-zh-dark.svg">
@@ -24,8 +24,8 @@
 ### 1. 下载程序
 
 ```sh
-gh auth login   # 只需一次，仓库是私有的
-gh release download --repo yukaiquan/gatk-rs --pattern '*linux-x86_64*'
+curl -s https://api.github.com/repos/yukaiquan/gatk-rs/releases/latest |
+  grep -o 'https://[^" ]*linux-x86_64.tar.gz' | xargs curl -LO
 tar -xzf gatkrs-*-linux-x86_64.tar.gz
 mkdir -p ~/bin && cp gatkrs-*-linux-x86_64/gatkrs ~/bin/
 export PATH=~/bin:$PATH
@@ -39,7 +39,7 @@ gatkrs --help
 需要参考基因组，以及每个样本一个排好序的 BAM。仓库里有一套很小的测试数据，可以先拿来试：
 
 ```sh
-gh repo clone yukaiquan/gatk-rs
+git clone https://github.com/yukaiquan/gatk-rs
 cp -r gatk-rs/tests/fixtures/release-check/diploid gatkrs-test && cd gatkrs-test
 ```
 
@@ -52,7 +52,7 @@ samtools dict ref.fa -o ref.dict
 for s in S0 S1 S2; do samtools index $s.bam; done
 ```
 
-染色体超过 512 Mb 时（例如燕麦、小麦），BAM 用 `samtools index -c` 建索引。
+染色体超过 512 Mb 时（例如普通小麦），BAM 用 `samtools index -c` 建索引。
 
 ### 3. 运行三条命令
 
@@ -78,7 +78,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 | 你的情况 | 怎么改 |
 |---|---|
 | 输入是 CRAM | 第 1 步写 `-I S0.cram`，参考基因组要和生成 CRAM 时用的一致，并且有 `.crai`（`samtools index S0.cram`） |
-| 同源多倍体，例如四倍体马铃薯 | 第 1 步加 `-ploidy 4`，后两步会从 GVCF 里读出倍性。异源多倍体（例如燕麦、普通小麦）不用改：参考基因组里各亚基因组是分开的染色体，每条都按二倍体分析，也就是默认值 |
+| 同源多倍体，例如四倍体马铃薯 | 第 1 步加 `-ploidy 4`，后两步会从 GVCF 里读出倍性。异源多倍体（例如普通小麦）不用改：参考基因组里各亚基因组是分开的染色体，每条都按二倍体分析，也就是默认值 |
 | 只跑一条染色体或一段区间 | 任何一步都可以加 `-L chr1` 或 `-L chr1:1-10000000` |
 | 样本很多 | 第 2 步写 `-V gvcfs.list`，这个文本文件每行写一个 GVCF 的路径 |
 | 调整线程数 | `--threads N`，结果不变 |
@@ -90,7 +90,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 
 | 和 GATK 4.7.0.0 比对过的数据 | 记录数 | 不同 |
 |---|--:|--:|
-| **8 个真实燕麦样本**，21 条染色体各取 100 kb，从 BAM 到联合 VCF | 2,815,717 | **0** |
+| **8 个真实植物样本**，21 段各 100 kb，从 BAM 到联合 VCF | 2,815,717 | **0** |
 | **公开的人类、拟南芥、水稻和玉米样本**，共 337 Mb，1.5x 到 32x | 1,939 万 | **0** |
 | **72 个模拟样本**，倍性 2、4、6，3x 到 30x，从 BAM 到联合 VCF | 1,024,155 | **0** |
 
@@ -114,7 +114,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/speed-zh-dark.svg">
-  <img src="docs/images/speed-zh-light.svg" alt="gatkrs 用 1 个线程和 GATK 4.7.0.0 的耗时。8 个燕麦样本三步合计：98 秒和 276 秒。HaplotypeCaller，1 个二倍体样本：9.9 秒和 20 秒；1 个六倍体样本：1.5 秒和 8.2 秒。CombineGVCFs，100 个样本：2.5 秒和 32.7 秒。GenotypeGVCFs，100 个样本：0.7 秒和 18.2 秒。" width="100%">
+  <img src="docs/images/speed-zh-light.svg" alt="gatkrs 用 1 个线程和 GATK 4.7.0.0 的耗时。8 个植物样本三步合计：98 秒和 276 秒。HaplotypeCaller，1 个二倍体样本：9.9 秒和 20 秒；1 个六倍体样本：1.5 秒和 8.2 秒。CombineGVCFs，100 个样本：2.5 秒和 32.7 秒。GenotypeGVCFs，100 个样本：0.7 秒和 18.2 秒。" width="100%">
 </picture>
 
 每一组都以 GATK 的耗时为满格。最上面一组是真实数据，其余是很小的模拟数据，GATK 启动 Java 要花约 3 秒，在小数据上占的比例比全基因组大。GATK 用默认线程数运行。gatkrs 加 `--threads 4` 还能再快 2 到 3 倍，结果不变。合并 100 个样本用了 32 MB 内存，GATK 用了 908 MB（[全部耗时](docs/CONCORDANCE.zh-CN.md)）。
@@ -204,7 +204,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 - **大文件：** `SelectVariants`、`VariantFiltration`、`VariantsToTable` 和 `Pileup` 的输出解压后超过 64 MiB 会报错退出。在 Linux 上，`SelectVariants` 和 `VariantsToTable` 加 `--rust-stream-output true` 就没有这个限制。`VariantFiltration` 请先用 `GenotypeGVCFs -L` 分区间出 VCF，再逐个过滤。
 - **样本：** `SelectVariants -sn` 和 `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。
 - **HaplotypeCaller：** 一个 BAM 只能有一个样本，不支持 `--bam-output`、`--alleles`、`--dbsnp`，也不支持改动组装和 PairHMM 的参数。
-- **拆分 CombineGVCFs：** 想拆成多个任务，请让每个任务跑一条完整的染色体（`-L chr1A`）。任何区间的结果都和 GATK 相同，但一次运行的区间如果在几条染色体上都截断了记录，GATK 会把被截断的记录带到下一条染色体，GenotypeGVCFs 可能因此拒绝读这个文件，gatkrs 遇到时会给出警告（[说明](docs/GENERAL-PIPELINE.md#combinegvcfs)，英文）。
+- **拆分 CombineGVCFs：** 想拆成多个任务，请让每个任务跑一条完整的染色体（`-L chr1`）。任何区间的结果都和 GATK 相同，但一次运行的区间如果在几条染色体上都截断了记录，GATK 会把被截断的记录带到下一条染色体，GenotypeGVCFs 可能因此拒绝读这个文件，gatkrs 遇到时会给出警告（[说明](docs/GENERAL-PIPELINE.md#combinegvcfs)，英文）。
 - **GATK 的其他功能**（BQSR、Mutect2、GenomicsDB、VQSR 等）都没有实现。
 
 遇到不支持的参数，程序会报错退出，不会悄悄忽略。
@@ -219,4 +219,4 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 | [支持的参数](docs/COMPATIBILITY.md)（英文） | 按命令列出 |
 | [开发记录](docs/DEVELOPMENT-NOTES.md)（英文） | 早期严格模式和各个工具的逐项记录 |
 
-`gatkrs` 是独立项目，采用 [Apache License 2.0](LICENSE)，不是 Broad Institute 的官方发布（[声明](NOTICE)）。ChatGPT（OpenAI）协助了实现、测试、文档和代码审查。
+`gatkrs` 是独立项目，采用 [Apache License 2.0](LICENSE)，不是 Broad Institute 的官方发布（[代码来源和许可证](docs/LICENSES.md)，英文）。ChatGPT（OpenAI）协助了实现、测试、文档和代码审查。

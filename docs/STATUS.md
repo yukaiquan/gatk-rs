@@ -1194,7 +1194,7 @@ Shared output validation/publication now serves SelectVariants and VariantFiltra
 
 30 differential/workflow cases and 36 safety checks pass. All 41 Rust unit tests and strict Clippy pass. All 117 standalone regression runners passed freshly on implementation e10e4dc. Source, runner and verification-input hashes were checked against the frozen checkout; evidence is in filtration-verification.json and full-regression-results.json. Formatting and release build also pass. Known differences are explicit: input QUAL remains unchanged instead of GATK rounding/sentinel rewriting; metadata/INFO text stays in input order; the existing VariantsToTable FILTER column sorts names where original hash iteration may differ. FILTER sets and other tested table values match.
 
-No dependency or external implementation was added. Pinned source provenance is in variant-filtration-source.json; LICENSE, NOTICE and dependency notices remain retained. The private repository yukaiquan/gatk-rs is now established at remote snapshot d243cdd, corresponding to local d78aa4a; earlier authentication-pending notes below are historical. Further remote updates require a fresh concurrency check and a child commit of the remote history, without force-push.
+No dependency or external implementation was added. Pinned source provenance is in variant-filtration-source.json; LICENSE, NOTICE and dependency notices remain retained. The repository is established at remote snapshot d243cdd; earlier authentication-pending notes below are historical. Further remote updates require a fresh concurrency check and a child commit of the remote history, without force-push.
 
 # Milestone 55 — ID-list-driven variant selection — 2026-11-18
 
@@ -1211,8 +1211,6 @@ No dependencies or imported third-party implementation were added. Fixed source 
 All 114 standalone verification runners passed freshly on implementation commit ab863a3. Every source, script and verification-input fingerprint matches the frozen checkout. This audit includes all earlier BAM/BAI/CSI, reference, VCF/index/interval, genotype/table and SelectVariants capabilities, including the new 43-case polymorphic-sites slice. The 41 Rust unit tests, formatting, strict Clippy and release build also pass. Historical attempts remain recorded separately; no old-source result was counted as final verification.
 
 This verifies the bounded, documented implementations and their intentionally classified differences, not complete GATK equivalence. Genotype-based nonvariant filtering currently requires sites-only output; sample subsetting, canonical genotype rewriting, allele remapping/statistic recalculation, VariantFiltration and calling remain outstanding. Original licenses/notices and immutable behavioral/data provenance are retained; ignored binaries, downloaded implementation and original genomic fixtures are not tracked.
-
-The user has now explicitly requested a new private repository named gatk-rs. This supersedes the earlier wait-for-target restriction. Creation and code transfer are not complete: the connected GitHub tools lack repository creation, the CLI is unauthenticated, and browser login is awaiting the user's authenticator code. No repository was created or pushed. Local source and audit commits remain available and ready for the authorized private destination after authentication.
 
 # Milestone 53 — Genotype-based polymorphic site selection — 2026-11-18
 
@@ -1642,7 +1640,7 @@ Validation: 23 official genotype cases pass (17 exact table/stdout/status compar
 
 Limits: genotype fields beyond GT/DP/GQ (including AD/PL/FT), non-ASCII/duplicate sample names and non-finite/out-of-i32-range GQ are explicitly unsupported. Other FORMAT attributes may be present but are not decoded/validated; full genotype/header malformed-input parity remains open. Filtered records are not genotype-decoded unless emitted. Existing INFO, breakend, compression, interval, output-buffer/memory and CountVariants index differences remain documented. No whole-command/full-project compatibility claim.
 
-User additionally requested pushing to a newly created private repository and retaining GATK licensing. LICENSE was verified byte-identical to the fixed upstream file; retained oracle-notice hashes were verified. No new dependencies or imported implementation; official binaries/downloaded source/data remain ignored and untracked. No remote push occurred: local remote is unset and the exact private repository URL is still required (asked the user; available GitHub lookup did not identify a destination). See PRIVATE-REPOSITORY.md. This missing destination is the only remaining handoff blocker; no approval denial occurred.
+LICENSE was verified byte-identical to the fixed upstream file; retained oracle-notice hashes were verified. No new dependencies or imported implementation; official binaries, downloaded source and data remain ignored and untracked.
 
 Evidence: genotype-differential-results.json, genotype-safety-results.json and tests/genotype-cases.json. No other-project changes or repository creation.
 

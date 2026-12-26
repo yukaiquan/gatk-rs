@@ -59,4 +59,4 @@ directory; exactly one must win with a complete pair, leaving no stage. The
 plain path is also rerun. Unit tests inject partial data writes, failed/partial
 sidecar writes and invalid sidecars, and assert no final directory or stage.
 Existing low-coordinate SNP/deletion regressions remain separate. This is a
-restricted development interface, not general Caller, polyploid or oat support.
+restricted development interface, not general Caller, or polyploid support.

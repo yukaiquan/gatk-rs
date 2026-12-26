@@ -71,4 +71,4 @@ BGZF EOF and mismatched CSI without publishing final output. Old low-coordinate
 SNP/deletion and high-coordinate single-SNP checks remain separate regressions.
 See the accompanying JSON for actual completed results. This does not establish
 nearby/shared-read events, two variant contributors, general cohorts, default CLI
-admission, arbitrary six-ploid workflows or real oat production compatibility.
+admission, arbitrary six-ploid workflows or compatibility on real data.
