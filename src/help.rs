@@ -75,7 +75,9 @@ Options:
   -L, --intervals REGION
                         chr1 or chr1:1-10000000; can be repeated
   -ploidy, --sample-ploidy N
-                        Ploidy of the sample, 1 to 20 (default 2)
+                        Ploidy of the sample, 1 to 20 (default 2). Keep 2 for
+                        an allopolyploid such as oat or wheat, whose subgenomes
+                        are separate chromosomes in the reference
   --threads N           Threads (default 1); the output stays the same
   --minimum-mapping-quality N
                         Ignore reads below this mapping quality (default 20)
@@ -87,9 +89,9 @@ Options:
   --indel-heterozygosity X
                         Prior for indels (default 0.000125)
 
-Example, a hexaploid sample:
+Example:
   gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S1.bam \\
-    -O S1.g.vcf.gz -ERC GVCF -ploidy 6 --threads 4
+    -O S1.g.vcf.gz -ERC GVCF --threads 4
 
 Older experimental modes for tiny test cases (--rust-experimental true):
   docs/HAPLOTYPE-EXPERIMENTAL.md",
@@ -376,11 +378,11 @@ Required:
   -I, --input FILE      A .vcf.gz or .g.vcf.gz compressed with bgzip
 
 Options:
-  -O, --output FILE     The index (default: the input name plus .tbi or .csi).
-                        It must not exist yet
+  -O, --output FILE     The index (default: the input name plus .tbi or .csi)
+                        It must not exist yet. A .tbi name asks for TBI
   --rust-index-format TBI|CSI
-                        Default TBI. Use CSI for chromosomes longer than
-                        512 Mb
+                        Default: TBI, or CSI when TBI cannot hold the file
+                        (positions over 512 Mb, over a million records)
 
 Example:
   gatkrs IndexFeatureFile -I snps.vcf.gz",

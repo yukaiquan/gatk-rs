@@ -518,9 +518,28 @@ chromosome 4 of SRR1945435 also with 1 and 4. Where reads pile up very deep
 (chr20:30.8-31.4 Mb of NA12718, the maize chromosome), general mode with 2
 threads took about two thirds of GATK's time; elsewhere far less.
 
-Not compared yet: a whole chromosome longer than 150 Mb, real polyploid
-samples beyond the 4 stretches of oat, and real reads on a CPU without
-AVX-512.
+### Eight oat samples
+
+After those fixes, eight oat samples were compared on a cluster (AMD EPYC with
+AVX-512), from HaplotypeCaller to the joint VCF. They were called as diploid,
+as fits an allopolyploid whose subgenomes are separate chromosomes in the
+reference. The windows are 100 kb at a random position of each of the 21
+chromosomes, 2.1 Mb in all, cut from the CRAMs into BAMs that every program
+read. GATK ran in two versions, 4.7.0.0 and 4.6.2.0; both gave the same
+records as general mode.
+
+| Step | Records | Different from 4.7.0.0 | Different from 4.6.2.0 |
+|---|---|---|---|
+| HaplotypeCaller, 8 GVCFs | 1,767,174 | 0 | 0 |
+| CombineGVCFs | 1,031,886 | 0 | 0 |
+| GenotypeGVCFs | 16,657 | 0 | 0 |
+
+The three steps together took 98 seconds with one thread, and GATK 276 (4.7.0.0)
+and 271 (4.6.2.0). One of the samples on 21 other windows (97,918 GVCF records)
+was identical too.
+
+Not compared yet: a whole chromosome longer than 150 Mb, real autopolyploid
+samples, and real reads on a CPU without AVX-512.
 
 ## End-to-end concordance
 

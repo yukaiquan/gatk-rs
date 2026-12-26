@@ -32,7 +32,7 @@ pub fn require_compressed_index(path: &Path) -> Result<(), Failure> {
     index_path.push(".tbi");
     let index = File::open(&index_path).map_err(|e| {
         Failure::from(format!(
-            "a readable .tbi index is required for compressed input: {e}"
+            "a readable .tbi or .csi index is required for compressed input: {e}"
         ))
     })?;
     if !standard_bgzf {
@@ -41,6 +41,30 @@ pub fn require_compressed_index(path: &Path) -> Result<(), Failure> {
         ));
     }
     tabix::validate(flate2::read::MultiGzDecoder::new(index)).map_err(Failure::malformed)
+}
+
+/// Like `require_compressed_index`, but a `.csi` serves when there is no `.tbi`:
+/// contigs over 512 Mb cannot have one.
+pub fn require_index(path: &Path) -> Result<(), Failure> {
+    let sidecar = |suffix: &str| {
+        let mut name = path.as_os_str().to_os_string();
+        name.push(suffix);
+        std::path::PathBuf::from(name)
+    };
+    if sidecar_present(&sidecar(".tbi"))? || !sidecar_present(&sidecar(".csi"))? {
+        return require_compressed_index(path);
+    }
+    let mut start = [0; 16];
+    File::open(path)
+        .and_then(|mut f| f.read_exact(&mut start))
+        .map_err(|e| Failure::malformed(e.to_string()))?;
+    if !start.starts_with(&[31, 139, 8, 4]) || start[12..16] != [66, 67, 2, 0] {
+        return Err(Failure::malformed(
+            "indexed compressed input requires standard BGZF framing",
+        ));
+    }
+    let index = File::open(sidecar(".csi")).map_err(|e| Failure::malformed(e.to_string()))?;
+    crate::vcf_csi::validate(crate::bam::Bgzf::new(index)).map_err(Failure::malformed)
 }
 
 pub fn decode(reader: BufReader<File>, compressed: bool) -> Box<dyn BufRead> {
@@ -94,7 +118,7 @@ pub fn prepare(
         }
     }
     if compressed && !allow_unindexed {
-        require_compressed_index(input)?;
+        require_index(input)?;
     }
     if has_intervals {
         eprintln!(

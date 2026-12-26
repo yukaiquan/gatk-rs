@@ -4,37 +4,38 @@
     readme_examples.py --dir tests/work/readme --gatk path/to/gatk-4.7.0.0/gatk \\
                        [--gatkrs target/release/gatkrs] [--ploidy N]
 
-DIR holds ref.fa and the samples the examples name (S0.bam, S1.bam, S2.cram), from
-    simulate_cohort.py --out DIR --samples 3 --density 0.02 --cram
-The commands are taken from README.md, between "<!-- examples -->" and
-"<!-- /examples -->"; README.zh-CN.md must hold the same ones. Each tool runs all
-of them in order in a directory of its own, on its own earlier outputs. GATK gets
-the same command lines without the gatkrs-only options (--rust-*, --threads).
+DIR holds ref.fa and S0.bam, S1.bam, S2.bam, for example from
+    simulate_cohort.py --out DIR --samples 3 --density 0.02
+The shell blocks are taken from README.md, between each "<!-- examples -->" and
+"<!-- /examples -->", quick start included; README.zh-CN.md must hold the same
+commands. Each tool runs all of them as one bash script (with samtools on the
+PATH) in a directory of its own, on its own earlier outputs. For GATK, "gatkrs"
+is a wrapper that calls it without the gatkrs-only options (--rust-*, --threads).
 VCF outputs are compared record by record (header lines differ), everything else
-byte for byte; an index is only used, not compared. Exits 1 on any difference.
+byte for byte; indexes are used, not compared. Exits 1 on any difference.
 """
-import argparse, gzip, os, re, shlex, subprocess, sys, tempfile
+import argparse, gzip, os, re, shlex, stat, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
+WRAPPER = """#!/bin/bash
+args=()
+[ -n "$ploidy" ] && [ "$1" = HaplotypeCaller ] && set -- "$@" -ploidy "$ploidy"
+if [ "$tool" = gatk ]; then
+  while [ $# -gt 0 ]; do
+    case "$1" in --rust-*|--threads) shift 2;; *) args+=("$1"); shift;; esac
+  done
+  set -- "${args[@]}"
+fi
+exec "$program" "$@"
+"""
 
 
-def commands(name):
+def script(name):
     with open(os.path.join(ROOT, name), encoding="utf-8") as f:
-        text = f.read().split("<!-- examples -->")[1].split("<!-- /examples -->")[0]
-    lines = "\n".join(re.findall(r"```sh\n(.*?)```", text, re.S)).replace("\\\n", " ").splitlines()
-    return [shlex.split(line)[1:] for line in lines if line.startswith("gatkrs ")]
-
-
-def for_gatk(args):
-    out, i = [], 0
-    while i < len(args):
-        if args[i].startswith("--rust-") or args[i] == "--threads":
-            i += 2
-        else:
-            out.append(args[i])
-            i += 1
-    return out
+        parts = re.findall(r"<!-- examples -->(.*?)<!-- /examples -->", f.read(), re.S)
+    lines = "\n".join(re.findall(r"```sh\n(.*?)```", "\n".join(parts), re.S)).splitlines()
+    return "\n".join(x for x in lines if x and not x.startswith("#"))
 
 
 def content(path):
@@ -49,38 +50,42 @@ def main():
     ap.add_argument("--dir", required=True)
     ap.add_argument("--gatk", required=True)
     ap.add_argument("--gatkrs", default="target/release/gatkrs")
-    ap.add_argument("--ploidy")
+    ap.add_argument("--ploidy", default="")
     a = ap.parse_args()
-    todo = commands("README.md")
-    if todo != commands("README.zh-CN.md"):
+    todo = script("README.md")
+    if todo != script("README.zh-CN.md"):
         sys.exit("README.md and README.zh-CN.md have different examples")
+    inputs = ["ref.fa", "S0.bam", "S1.bam", "S2.bam"]
     with tempfile.TemporaryDirectory() as top:
         def run(tool):
-            work = os.path.join(top, tool)
+            work, programs = os.path.join(top, tool), os.path.join(top, tool + "-bin")
             os.mkdir(work)
-            for f in os.listdir(a.dir):
-                if re.match(r"(ref|S\d+)\.", f) and ".vcf" not in f:
-                    os.symlink(os.path.abspath(os.path.join(a.dir, f)), os.path.join(work, f))
-            for args in todo:
-                if a.ploidy and args[0] == "HaplotypeCaller":
-                    args = args + ["-ploidy", a.ploidy]
-                cmd = [os.path.abspath(a.gatkrs), *args] if tool == "gatkrs" else [os.path.abspath(a.gatk), *for_gatk(args)]
-                p = subprocess.run(cmd, cwd=work, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-                if p.returncode:
-                    sys.exit(f"{tool} failed: {shlex.join(cmd)}\n{p.stdout[-2000:]}")
-            return work
+            os.mkdir(programs)
+            for f in inputs:
+                os.symlink(os.path.abspath(os.path.join(a.dir, f)), os.path.join(work, f))
+            wrapper = os.path.join(programs, "gatkrs")
+            with open(wrapper, "w") as f:
+                f.write(WRAPPER)
+            os.chmod(wrapper, stat.S_IRWXU)
+            env = dict(os.environ, tool=tool, ploidy=a.ploidy, program=os.path.abspath(getattr(a, tool)))
+            env["PATH"] = programs + os.pathsep + env["PATH"]
+            p = subprocess.run(["bash", "-euxc", todo], cwd=work, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if p.returncode:
+                sys.exit(f"{tool} failed:\n{p.stdout[-3000:]}")
+            skip = (".tbi", ".csi", ".idx", ".fai", ".bai", ".dict")
+            return work, {f for f in os.listdir(work) if f not in inputs and not f.endswith(skip)}
         with ThreadPoolExecutor(2) as ex:
-            ours, theirs = ex.map(run, ["gatkrs", "gatk"])
+            (ours, x_files), (theirs, y_files) = ex.map(run, ["gatkrs", "gatk"])
         bad = 0
-        for args in todo:
-            if "-O" not in args:
-                print(f"{args[0]}: ran, no output file")
-                continue
-            out = args[args.index("-O") + 1]
+        if x_files != y_files or not x_files:
+            sys.exit(f"different output files: {sorted(x_files ^ y_files)}")
+        for out in sorted(x_files):
             x, y = content(os.path.join(theirs, out)), content(os.path.join(ours, out))
             n = sum(p != q for p, q in zip(x, y)) + abs(len(x) - len(y))
             bad += n
-            print(f"{args[0]} {out}: {len(x)} {'records' if '.vcf' in out else 'lines'}, {n} different")
+            print(f"{out}: {len(x)} {'records' if '.vcf' in out else 'lines'}, {n} different")
+        commands = len(re.findall(r"^\s*gatkrs ", todo, re.M))
+        print(f"{commands} gatkrs commands, {len(x_files)} outputs, {bad} different records or lines")
     sys.exit(1 if bad else 0)
 
 

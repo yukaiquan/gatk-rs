@@ -4,6 +4,79 @@
 
 `gatkrs` 是一个独立编写的 Rust 程序，在目前比对过的数据上，输出的变异记录和 **GATK 4.7.0.0** 一模一样。它不需要 Java，在测试数据上比 GATK 快 2 到 20 倍（[耗时](#通用模式和-gatk-4700-的比对)），只有一个文件，支持 Linux、macOS 和 Windows。
 
+## 快速上手
+
+从每个样本的 BAM 文件，得到一个包含所有样本基因型的 VCF。以 64 位 Linux 为例。
+
+### 1. 下载程序
+
+```sh
+gh auth login   # 只需一次，仓库是私有的
+gh release download --repo yukaiquan/gatk-rs --pattern '*linux-x86_64*'
+tar -xzf gatkrs-*-linux-x86_64.tar.gz
+mkdir -p ~/bin && cp gatkrs-*-linux-x86_64/gatkrs ~/bin/
+export PATH=~/bin:$PATH
+gatkrs --help
+```
+
+没有 `gh` 的话，用浏览器从 [Release](https://github.com/yukaiquan/gatk-rs/releases) 页面下载（[选哪个文件](docs/DOWNLOADS.md)，英文，也有 macOS 和 Windows 版）。也可以自己编译：`cargo build --release --locked`，程序在 `target/release/gatkrs`。
+
+### 2. 准备输入文件
+
+需要参考基因组 `ref.fa`，以及每个样本一个排好序的 BAM，这里叫 `S0.bam`、`S1.bam`、`S2.bam`。手头没有数据，可以用仓库里自带的小测试数据，文件名是一样的：
+
+```sh
+gh repo clone yukaiquan/gatk-rs
+cp -r gatk-rs/tests/fixtures/release-check/diploid gatkrs-test && cd gatkrs-test
+```
+
+参考基因组和 BAM 都要有索引，已经有的可以跳过：
+
+<!-- examples -->
+```sh
+samtools faidx ref.fa
+samtools dict ref.fa -o ref.dict
+for s in S0 S1 S2; do samtools index $s.bam; done
+```
+
+染色体超过 512 Mb 时（例如燕麦、小麦），BAM 用 `samtools index -c` 建索引。
+
+### 3. 运行三条命令
+
+```sh
+# 第 1 步：每个样本单独检测变异
+for s in S0 S1 S2; do
+  gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I $s.bam -O $s.g.vcf.gz -ERC GVCF --threads 4
+done
+
+# 第 2 步：合并所有样本
+gatkrs CombineGVCFs --rust-mode general -R ref.fa \
+  -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz --threads 4
+
+# 第 3 步：所有样本一起定基因型（joint calling）
+gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
+```
+<!-- /examples -->
+
+| 步骤 | 输入 | 输出 |
+|---|---|---|
+| 1. `HaplotypeCaller` | `ref.fa` 和一个 `S0.bam` | `S0.g.vcf.gz`，每个样本一个 |
+| 2. `CombineGVCFs` | 所有的 `.g.vcf.gz` | `cohort.g.vcf.gz`，所有样本合成一个 |
+| 3. `GenotypeGVCFs` | `cohort.g.vcf.gz` | `cohort.vcf.gz`，**最终结果**：所有变异位点，以及每个样本的基因型 |
+
+每个输出都会自动建好索引。用 `zcat cohort.vcf.gz | grep -v '^##' | head` 看结果，用 `gatkrs CountVariants -V cohort.vcf.gz` 数变异个数（小测试数据是 220 个）。接下来可以[过滤变异](#硬过滤)，或者[导出成表格](#导出表格用-r-或-excel-打开)。
+
+### 常见改法
+
+| 你的情况 | 怎么改 |
+|---|---|
+| 输入是 CRAM | 第 1 步写 `-I S0.cram`，参考基因组要和生成 CRAM 时用的一致，并且有 `.crai`（`samtools index S0.cram`） |
+| 同源多倍体，例如四倍体马铃薯 | 第 1 步加 `-ploidy 4`，后两步会从 GVCF 里读出倍性。异源多倍体（例如燕麦、普通小麦）不用改：参考基因组里各亚基因组是分开的染色体，每条都按二倍体分析，也就是默认值 |
+| 只跑一条染色体或一段区间 | 任何一步都可以加 `-L chr1` 或 `-L chr1:1-10000000` |
+| 样本很多 | 第 2 步写 `-V gvcfs.list`，这个文本文件每行写一个 GVCF 的路径 |
+| 调整线程数 | `--threads N`，结果不变 |
+| 其他参数 | `gatkrs HaplotypeCaller --help` 列出这个命令的全部参数（英文） |
+
 ## 哪些功能和 GATK 4.7.0.0 结果一模一样
 
 “一模一样”是指：在同一台机器上用同样的参数运行，输出的每一行记录都相同，包括所有列和所有字段；表格和文本输出逐字节相同。VCF 的头部信息不同（命令行、日期、程序名）。
@@ -11,7 +84,7 @@
 这个说法的依据：
 
 - **模拟数据：** 按倍性 1 到 20 分析的样本，既有干净的 reads，也有带真实文库特征的 reads（接头、软剪切、嵌合片段、重复 reads、重复序列）。下表的内容都在模拟数据上比对过。
-- **真实数据：** 一个燕麦样本的 4 小段，以及公开的人类、拟南芥、水稻和玉米样本共 337 Mb（1.5x 到 32x，1,939 万条记录），其中 4 个样本比了整条染色体。CombineGVCFs 和 GenotypeGVCFs 用其中 5 个样本比过。**除了燕麦那 4 小段，还没有比过真实的多倍体样本，也没有从头到尾比过 150 Mb 以上的染色体**，建议先用 `scripts/general/compare_regions.py` 拿自己数据的一段和 GATK 对一下。
+- **真实数据：** 8 个燕麦样本（异源六倍体，按二倍体分析），21 条染色体各随机取 100 kb，从 HaplotypeCaller 一直比到联合分型：GVCF 1,767,174 条、合并 1,031,886 条、联合分型 16,657 条记录，没有一条不同。另外还有公开的人类、拟南芥、水稻和玉米样本共 337 Mb（1.5x 到 32x，1,939 万条记录），其中 4 个样本比了整条染色体。CombineGVCFs 和 GenotypeGVCFs 用其中 5 个样本比过。**150 Mb 以上的染色体还没有从头到尾比过，真实的同源多倍体样本也还没有比过**，建议先用 `scripts/general/compare_regions.py` 拿自己数据的一段和 GATK 对一下。
 
 | 命令 | 和 GATK 比对过的内容 |
 |---|---|
@@ -25,42 +98,11 @@
 
 前三步必须加 `--rust-mode general`。不加的话会进入早期的实验模式，只接受很小的测试数据。
 
-## 安装
+## 更多用法
 
-从 [Release](https://github.com/yukaiquan/gatk-rs/releases) 下载（[选哪个文件](docs/DOWNLOADS.md)，英文）。仓库是私有的，要先登录 GitHub，例如在集群上用 GitHub 的 `gh` 命令：
-
-```sh
-gh release download --repo yukaiquan/gatk-rs --pattern '*linux-x86_64*'
-tar -xzf gatkrs-*-linux-x86_64.tar.gz
-```
-
-也可以自己编译：`cargo build --release --locked`，程序在 `target/release/gatkrs`。
-
-`gatkrs --help` 列出所有命令，`gatkrs HaplotypeCaller --help` 列出某个命令的参数和用法（英文）。
-
-## 使用案例
-
-下面每条命令都用两个程序在模拟的二倍体和六倍体样本上跑过，干净的 reads 和接近真实的 reads 都试了，所有输出都相同。想用 GATK 跑同一条命令，把 `gatkrs` 换成 `gatk`，去掉 `--rust-mode general` 和 `--threads` 就行。`ref.fa` 旁边要有 `.fai` 和 `.dict`，BAM 要有 `.bai` 或 `.csi`，CRAM 要有 `.crai`。
+下面接着用[快速上手](#快速上手)得到的 `cohort.vcf.gz`。这里和快速上手里的每条命令，都用两个程序在模拟的二倍体和六倍体样本上跑过，干净的 reads 和接近真实的 reads 都试了，所有输出都相同。想用 GATK 跑同一条命令，把 `gatkrs` 换成 `gatk`，去掉 `--rust-mode general` 和 `--threads` 就行。
 
 <!-- examples -->
-### 从 reads 到多样本 VCF
-
-```sh
-# 1. 每个样本出一个 GVCF，输入 BAM 或 CRAM
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S0.bam -O S0.g.vcf.gz -ERC GVCF --threads 4
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S1.bam -O S1.g.vcf.gz -ERC GVCF --threads 4
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S2.cram -O S2.g.vcf.gz -ERC GVCF --threads 4
-
-# 2. 合并 GVCF
-gatkrs CombineGVCFs --rust-mode general -R ref.fa \
-  -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz --threads 4
-
-# 3. 联合分型（joint calling）
-gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
-```
-
-多倍体在 HaplotypeCaller 这一步加 `-ploidy N`，例如六倍体燕麦用 `-ploidy 6`，后两步会从 GVCF 里读出倍性。每一步都可以用 `-L chr1` 或 `-L chr1:1-10000000` 只跑一段区间。`--threads` 不改变结果。
-
 ### 硬过滤
 
 ```sh
@@ -177,7 +219,7 @@ CombineGVCFs 和 GenotypeGVCFs 还在更大的群体上比过，两个程序读�
 - 一条 600 Mb 的测试染色体（reads 在 550 Mb 附近，BAM 用 CSI 索引）：其中 60 kb 的区间在 1 和 4 线程下都和 GATK 相同。
 - 向量化计算和标量版本用随机输入对照：PairHMM（AVX-512 和 AVX2）4 万对 read 和单倍型，Smith-Waterman（AVX-512）约 3.6 万次比对，结果逐位相同。测试套件会跑较小的版本（`cargo test --release`）。
 
-**真实 reads。** 上面几组群体的 reads 都很干净。第一次用真实燕麦样本比对时，27,937 条记录里有 229 条不同，原因是软剪切、接头和配对 read 离得很远的 reads 处理得和 GATK 不一样。这些都已修好：现在 4 小段在 1 和 4 线程下全部相同；另外 6 组带真实文库特征的模拟数据（29 个二倍体、四倍体和六倍体样本，6x 到 60x），从 GVCF 到联合分型也全部相同（[原因和数字](docs/GENERAL-PIPELINE.md#real-reads)，英文）。
+**真实 reads。** 上面几组群体的 reads 都很干净。第一次用真实燕麦样本比对时，27,937 条记录里有 229 条不同，原因是软剪切、接头和配对 read 离得很远的 reads 处理得和 GATK 不一样。这些都已修好：现在 4 小段在 1 和 4 线程下全部相同；另外 6 组带真实文库特征的模拟数据（29 个二倍体、四倍体和六倍体样本，6x 到 60x），从 GVCF 到联合分型也全部相同（[原因和数字](docs/GENERAL-PIPELINE.md#real-reads)，英文）。这些修正之后，又用 8 个真实燕麦样本，在 21 条染色体各随机 100 kb 上比到联合分型，和 GATK 4.7.0.0、4.6.2.0 都没有一条不同（[数字](docs/GENERAL-PIPELINE.md#eight-oat-samples)，英文）。
 
 **HaplotypeCaller 的速度和内存**（每个样本），机器是 4 核 Intel Xeon 虚拟机，支持 AVX-512（Sapphire Rapids 指令集），15 GB 内存。1 线程时 4 个样本同时跑，4 线程时一次跑一个样本：
 
@@ -223,7 +265,7 @@ done
 
 **还没有覆盖的情况：**
 
-- 真实 reads：没有从头到尾比过 150 Mb 以上的染色体；真实的多倍体样本只有一个燕麦样本的 4 小段（0.7 Mb），而且是按二倍体分析的；也没有在不支持 AVX-512 的处理器上比过。
+- 真实 reads：没有从头到尾比过 150 Mb 以上的染色体；没有比过真实的同源多倍体样本；燕麦只比过一个样本的 4 小段，以及 8 个样本各 2.1 Mb；也没有在不支持 AVX-512 的处理器上比过。
 - 600 Mb 的染色体只和 GATK 比了 60 kb 的区间，因为 GATK 4.7.0.0 用 13 GB 内存跑不完整条染色体。超过 512 Mb 的染色体，GATK 也写不出 `.tbi`，运行时要加 `--create-output-variant-index false`。
 - 多线程在最长 63 Mb 的整条染色体上检查过，更长的还没有。
 - CombineGVCFs 和 GenotypeGVCFs 还没在 19 Mb 以上的染色体上比过，所有步骤都没试过 4 个以上的线程。

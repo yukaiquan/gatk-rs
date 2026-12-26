@@ -358,7 +358,6 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
             return Err(Failure::cli("duplicate path"));
         }
     }
-    let csi = format.unwrap_or(false);
     let input = input.ok_or_else(|| Failure::cli("missing -I"))?;
     if !input
         .file_name()
@@ -369,6 +368,25 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
             "this IndexFeatureFile slice requires local standard-BGZF .vcf.gz/.g.vcf.gz input",
         ));
     }
+    if format.is_none() && output.is_none() {
+        let mut tbi = input.as_os_str().to_os_string();
+        tbi.push(".tbi");
+        if fs::symlink_metadata(&tbi).is_ok() {
+            return Err("index destination already exists".into());
+        }
+        // A file that a TBI cannot hold gets a CSI.
+        return write_index(input.clone(), None, false, report)
+            .or_else(|e| write_index(input, None, true, report).map_err(|_| e));
+    }
+    write_index(input, output, format.unwrap_or(false), report)
+}
+
+fn write_index(
+    input: PathBuf,
+    output: Option<PathBuf>,
+    csi: bool,
+    report: bool,
+) -> Result<(), Failure> {
     let output = output.unwrap_or_else(|| {
         let mut p = input.as_os_str().to_os_string();
         p.push(if csi { ".csi" } else { ".tbi" });
@@ -425,6 +443,40 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn long_contigs_get_a_csi_that_readers_accept() {
+        let dir = std::env::temp_dir().join(format!("gatkrs-auto-index-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let make = |name: &str, position: u32| {
+            let path = dir.join(name);
+            let text = format!(
+                "##fileformat=VCFv4.2\n##contig=<ID=1,length=700000000>\n\
+                 #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n\
+                 1\t{position}\t.\tA\tC\t50\t.\t.\n"
+            );
+            let mut file = File::create(&path).unwrap();
+            crate::bgzf_output::write(&mut file, text.as_bytes()).unwrap();
+            path
+        };
+        let index = |path: &Path| run_quiet(&["-I".into(), path.to_str().unwrap().into()]);
+        let there = |path: &Path, suffix: &str| {
+            PathBuf::from(format!("{}{suffix}", path.display())).exists()
+        };
+        let (near, far) = (make("near.vcf.gz", 100), make("far.vcf.gz", 600_000_000));
+        assert!(crate::vcf_input::require_index(&far).is_err());
+        assert!(index(&near).is_ok() && index(&far).is_ok());
+        assert!(there(&near, ".tbi") && !there(&near, ".csi"));
+        assert!(there(&far, ".csi") && !there(&far, ".tbi"));
+        for path in [&near, &far] {
+            assert!(crate::vcf_input::require_index(path).is_ok());
+            assert!(index(path).is_err(), "an index is never replaced");
+        }
+        assert!(!there(&near, ".csi"));
+        fs::write(dir.join("far.vcf.gz.csi"), b"broken").unwrap();
+        assert!(crate::vcf_input::require_index(&far).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn csi_budget_charges_structure_not_records() {
         let mut b = CsiBudget::new();
