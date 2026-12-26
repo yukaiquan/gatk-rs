@@ -49,8 +49,8 @@ def dispatch(text):
     # Inspect the run function, excluding help strings, option parsers and tests.
     body = text.split('fn run(args: Vec<String>)', 1)[1]
     body = body[:body.index('    let mut input:')]
-    named = re.findall(r'if args\[0\] == "(\w+)" \{\s*return (\w+)::run\(&args\[1\.\.\]\);\s*\}', body)
-    fallback = re.search(r'if args\[0\] != "(\w+)" \{\s*return Err\(Failure::cli\(format!\("unsupported tool:', body)
+    named = re.findall(r'if args\[0\] == "(\w+)" \{\s*(?:if general_cli::wants_general\([^{]*\{[^}]*\}\s*)?return (\w+)::run\(&args\[1\.\.\]\);\s*\}', body)
+    fallback = re.search(r'if args\[0\] != "(\w+)" \{\s*return Err\(Failure::cli\(format!\(\s*"unsupported tool:', body)
     if not fallback or len(named) != len(set(n for n, _ in named)):
         raise ValueError('unrecognized dispatcher; audit parser before regenerating')
     return dict([(n, f'src/{m}.rs') for n, m in named] + [(fallback[1], 'src/main.rs')])

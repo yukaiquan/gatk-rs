@@ -149,7 +149,7 @@ impl Subset {
             || !self.definitions.contains("##FORMAT=<GT")
         {
             return Err(Failure::from(format!(
-                "subset requires 2–{} samples and a GT declaration",
+                "subset requires 2-{} samples and a GT declaration",
                 self.max_samples
             )));
         }

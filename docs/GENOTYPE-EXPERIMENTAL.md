@@ -11,7 +11,7 @@ cargo install --path . --locked --root /NEW/install
 ```
 
 The exact options above are mandatory, once each, with a single `-V`. `--help`
-alone prints the contract. Unknown options, duplicate/missing arguments and
+describes the general mode and points here. Unknown options, duplicate/missing arguments and
 dash-prefixed paths fail. Input names must end in `.g.vcf` or `.gvcf`; only local
 regular UTF-8 plain files are read. Output is a new ordinary `.vcf`, never gVCF,
 compressed output or stdout. Index output must be explicitly disabled; none is

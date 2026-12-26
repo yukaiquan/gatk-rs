@@ -56,6 +56,6 @@ for proc in procs:proc.communicate()
 assert sorted(proc.returncode for proc in procs)==[0,2]
 verify(O/'race-result','SR')
 assert not (O/'unused').exists() and not list(O.glob('.gatk-region-batch-*'))
-assert 'not an upstream GATK command' in run([str(B),'RustRegionBatch','--help'],0).stdout
+assert 'only in gatkrs, not in GATK' in run([str(B),'RustRegionBatch','--help'],0).stdout
 report=dict(successful_requests=37,full_record_comparisons=len(checks),mixed_exit=2,all_success_exit=0,invalid_manifest_exit=1,full_audits_per_invocation=1,audited_bytes=1845,guards=rejects+['existing outputs preserved','late malformed input isolated','no staging residue','concurrent publication: exactly one winner'],checks=checks,runtime_PATH='',scope='One approved positive-depth single-SNP fixture, repeated and reversed; not distinct variants or production validation.')
 (O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS 37 successful installed requests / 74 complete file comparisons; mixed failure and strict manifest guards')

@@ -13,15 +13,14 @@ pub fn wants_general(args: &[String]) -> bool {
         .any(|w| w[0] == "--rust-mode" && w[1] == "general")
 }
 
-const HC_HELP: &str = "gatkrs HaplotypeCaller --rust-mode general: general single-sample GVCF calling.\n\
-Usage: gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam|sample.cram -O sample.g.vcf.gz -ERC GVCF|BP_RESOLUTION\n\
-\x20 [-L contig[:start-end]]... [-ploidy N] [--threads N]\n\
-\x20 [--minimum-mapping-quality 20] [--max-reads-per-alignment-start 50]\n\
-\x20 [--heterozygosity 0.001] [--indel-heterozygosity 1.25e-4]\n\
-Input: indexed BAM (.bai/.csi) or CRAM 3.0/3.1 (.crai) with one sample in its read groups;\n\
-\x20 indexed FASTA (.fai), which must be the reference a CRAM was written against.\n\
-Output: .g.vcf.gz with .tbi (or .csi for contigs >= 2^29), or plain .g.vcf.\n\
-Follows GATK 4.7 HaplotypeCaller defaults; records identical to GATK 4.7.0.0 on the simulated test cohorts (see README).";
+/// A calling tool run without either mode: the plain GATK command line.
+pub fn needs_mode(args: &[String]) -> bool {
+    matches!(
+        args[0].as_str(),
+        "HaplotypeCaller" | "CombineGVCFs" | "GenotypeGVCFs"
+    ) && !wants_general(&args[1..])
+        && !args.iter().any(|a| a == "--rust-experimental")
+}
 
 fn parse_num<T: std::str::FromStr>(key: &str, v: &str) -> Result<T, Failure> {
     v.parse()
@@ -57,10 +56,6 @@ fn parse_interval(reference: &Reference, s: &str) -> Result<(usize, i64, i64), F
 }
 
 pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("{HC_HELP}");
-        return Ok(());
-    }
     let mut cfg = HcConfig::default();
     let (mut r, mut i, mut o, mut erc) = (None, None, None, None);
     let mut intervals: Vec<String> = Vec::new();
@@ -130,19 +125,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     hc::run(&r, &i, &o, &cfg, &command).map_err(|e| Failure::cli(e.to_string()))
 }
 
-const COMBINE_HELP: &str = "gatkrs CombineGVCFs --rust-mode general: merge GVCFs into one multi-sample GVCF.\n\
-Usage: gatkrs CombineGVCFs --rust-mode general -R ref.fa -V a.g.vcf.gz -V b.g.vcf.gz ... -O cohort.g.vcf.gz\n\
-\x20 [-V inputs.list] [-L contig[:start-end]]... [--threads 1]\n\
-Inputs: GVCFs from HaplotypeCaller -ERC GVCF (or earlier CombineGVCFs output), plain or bgzipped,\n\
-\x20 sorted in reference order; a -V ending in .list or .args is a file with one path per line.\n\
-Output: .g.vcf.gz with .tbi (or .csi), or plain .g.vcf. Samples are written in name order.\n\
-Follows GATK 4.7 CombineGVCFs; records matched GATK on the simulated diploid and hexaploid cohorts.";
-
 pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("{COMBINE_HELP}");
-        return Ok(());
-    }
     let (mut r, mut o) = (None, None);
     let mut inputs: Vec<PathBuf> = Vec::new();
     let mut threads = 1usize;
@@ -207,20 +190,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
     combine::run(&cfg, &command).map_err(|e| Failure::cli(e.to_string()))
 }
 
-const GENOTYPE_HELP: &str = "gatkrs GenotypeGVCFs --rust-mode general: joint-genotype a multi-sample GVCF into a VCF.\n\
-Usage: gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz\n\
-\x20 [-L contig[:start-end]]... [-stand-call-conf 30] [--max-alternate-alleles 6]\n\
-\x20 [--heterozygosity 0.001] [--indel-heterozygosity 1.25e-4] [--heterozygosity-stdev 0.01]\n\
-\x20 [--threads 1]\n\
-Input: one GVCF from CombineGVCFs (or a single-sample HaplotypeCaller GVCF), any ploidy.\n\
-Output: .vcf.gz with .tbi (or .csi), or plain .vcf. Sites below -stand-call-conf are dropped.\n\
-Follows GATK 4.7 GenotypeGVCFs; records identical to GATK 4.7.0.0 on the simulated test cohorts (see README).";
-
 pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
-    if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("{GENOTYPE_HELP}");
-        return Ok(());
-    }
     let (mut r, mut v, mut o) = (None, None, None);
     let mut intervals: Vec<String> = Vec::new();
     let mut call_conf = 30.0;

@@ -639,7 +639,7 @@ fn parse_bed<R: std::io::Read>(reader: R) -> Result<Vec<Interval>, Failure> {
         }
         let fields: Vec<_> = line.split_whitespace().collect();
         if !(3..=6).contains(&fields.len()) {
-            return Err(format!("BED line {}: only BED3–BED6 is supported", number + 1).into());
+            return Err(format!("BED line {}: only BED3-BED6 is supported", number + 1).into());
         }
         let start = fields[1]
             .parse::<i64>()

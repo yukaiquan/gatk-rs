@@ -36,6 +36,8 @@ tar -xzf gatkrs-*-linux-x86_64.tar.gz
 
 也可以自己编译：`cargo build --release --locked`，程序在 `target/release/gatkrs`。
 
+`gatkrs --help` 列出所有命令，`gatkrs HaplotypeCaller --help` 列出某个命令的参数和用法（英文）。
+
 ## 使用案例
 
 下面每条命令都用两个程序在模拟的二倍体和六倍体样本上跑过，干净的 reads 和接近真实的 reads 都试了，所有输出都相同。想用 GATK 跑同一条命令，把 `gatkrs` 换成 `gatk`，去掉 `--rust-mode general` 和 `--threads` 就行。`ref.fa` 旁边要有 `.fai` 和 `.dict`，BAM 要有 `.bai` 或 `.csi`，CRAM 要有 `.crai`。

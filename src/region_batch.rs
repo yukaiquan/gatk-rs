@@ -8,7 +8,6 @@ use std::{
     io::Read,
     path::{Component, Path, PathBuf},
 };
-const HELP: &str = "EXPERIMENTAL Rust extension, not an upstream GATK command or production caller.\nUsage: gatkrs RustRegionBatch --rust-experimental true -R REF.fa --manifest REQUESTS.tsv\nLinux only. TSV header: first<TAB>second<TAB>output. 1–32 independent requests, <=64 KiB manifest. Absolute normalized paths only, existing canonical input files/parent directories; no aliases or duplicate outputs. Each request consumes two strict original-producer plain region gVCFs, one SNP, short reference (<=4096 bases). Repeated inputs are allowed. New per-request directories contain merged.g.vcf and final.vcf. One full reference audit per batch; independent re-read for genotyping. Each directory publishes atomically, NOT the entire batch. Exit 0 all succeed; 2 any request fails; 1 invalid CLI/manifest. Earlier successes remain. No CSI/BAM/Caller or multi-site integration. See docs/REGION-BATCH-CLI.md.";
 struct Owned {
     first: PathBuf,
     second: PathBuf,
@@ -57,7 +56,7 @@ fn manifest(p: &Path) -> Result<Vec<Owned>, String> {
     for line in lines {
         let f: Vec<_> = line.split('\t').collect();
         if f.len() != 3 || rows.len() == 32 {
-            return Err("expected 1–32 three-column requests".into());
+            return Err("expected 1-32 three-column requests".into());
         }
         let first = path(f[0])?;
         let second = path(f[1])?;
@@ -87,7 +86,7 @@ fn manifest(p: &Path) -> Result<Vec<Owned>, String> {
         });
     }
     if rows.is_empty() {
-        return Err("manifest requires 1–32 requests".into());
+        return Err("manifest requires 1-32 requests".into());
     }
     for a in &rows {
         for b in &rows {
@@ -103,10 +102,6 @@ fn manifest(p: &Path) -> Result<Vec<Owned>, String> {
     Ok(rows)
 }
 pub fn run(args: &[String]) -> Result<(), Failure> {
-    if args == ["--help"] {
-        println!("{HELP}");
-        return Ok(());
-    }
     if !cfg!(target_os = "linux") {
         return Err(Failure::cli("RustRegionBatch requires Linux"));
     }
