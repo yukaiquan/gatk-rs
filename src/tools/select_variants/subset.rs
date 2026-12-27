@@ -1,5 +1,5 @@
 //! Strict, independently verified diploid SNP and bounded biallelic short-indel subsetting.
-use crate::Failure;
+use crate::{Failure, vcf::properties::supported_short_indel};
 use std::collections::{BTreeMap, HashSet};
 
 const MAX_SAMPLES: usize = 128;
@@ -171,68 +171,116 @@ impl Subset {
         }
         Ok(s)
     }
+    /// The record with the chosen samples only, and the counts that follow from them.
     pub fn record(&self, cols: &[&str]) -> Result<String, Failure> {
         let alternates: Vec<_> = cols[4].split(',').collect();
-        let mut alleles = HashSet::new();
-        alleles.insert(cols[3]);
-        let snps = cols[3].len() == 1
-            && b"ACGT".contains(&cols[3].as_bytes()[0])
-            && (1..=2).contains(&alternates.len())
-            && alternates
-                .iter()
-                .all(|a| a.len() == 1 && b"ACGT".contains(&a.as_bytes()[0]) && alleles.insert(*a));
-        // Bounded final-VCF payload handling, not variant normalization or calling.
-        // Retain the original POS/REF/ALT; no allele trimming is needed in this slice.
-        let short_indel = alternates.len() == 1
-            && crate::vcf::properties::supported_short_indel(cols[3], alternates[0]);
         let mixed_indels = supported_mixed_indels(cols[3], &alternates);
-        if self.columns.is_empty() || !(snps || short_indel || mixed_indels) {
+        if self.columns.is_empty() || !(mixed_indels || supported_alleles(cols[3], &alternates)) {
             return Err(Failure::from(
                 "subset requires bounded SNP or anchored short-indel alleles; see mixed-indel scope",
             ));
         }
-        let allele_count = alternates.len() + 1;
         if cols[5] != "." {
             integer(cols[5])?;
         }
+        let mut info = self.info(cols[7], alternates.len())?;
+        let keys = self.keys(cols[8])?;
+        let allele_count = alternates.len() + 1;
+        // Validate even unselected samples and records hidden by later site filters.
+        let mut samples = cols[9..]
+            .iter()
+            .map(|raw| Sample::parse(&keys, raw, allele_count).map(Some))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut samples: Vec<Sample> = self
+            .columns
+            .iter()
+            .map(|i| samples[i - 9].take().expect("distinct columns"))
+            .collect();
+        // ALT retention precedes no-call conversion and includes filtered selected GT.
+        let retained: Vec<usize> = (0..allele_count)
+            .filter(|i| {
+                *i == 0
+                    || !self.remove_unused
+                    || samples.iter().any(|s| s.alleles.contains(&Some(*i)))
+            })
+            .collect();
+        let mut converted = false;
+        if self.filtered_nocall {
+            for sample in samples.iter_mut().filter(|s| s.filter.is_some()) {
+                converted |= sample.alleles != [None, None];
+                sample.alleles = [None, None];
+            }
+        }
+        let counts = Counts::of(&samples, allele_count)?;
+        if retained.len() != allele_count {
+            for sample in &mut samples {
+                sample.project(&retained);
+            }
+        }
+        self.keep_original(&mut info, &retained);
+        counts.annotate(&mut info, &retained, converted)?;
+        let mut alleles = vec![cols[3]];
+        alleles.extend(retained[1..].iter().map(|i| alternates[*i - 1]));
+        let shift = if mixed_indels && self.remove_unused && alleles.len() > 1 {
+            trim_alleles(&mut alleles)
+        } else {
+            0
+        };
+        let position = shifted(cols[1], shift)?;
+        let alternate = if alleles.len() == 1 {
+            ".".to_owned()
+        } else {
+            alleles[1..].join(",")
+        };
+        let info = if info.is_empty() {
+            ".".to_owned()
+        } else {
+            let items: Vec<_> = info.iter().map(|(k, v)| format!("{k}={v}")).collect();
+            items.join(";")
+        };
+        let mut row = vec![
+            cols[0], &position, cols[2], alleles[0], &alternate, cols[5], cols[6], &info,
+        ]
+        .join("\t");
+        write_genotypes(&mut row, &samples);
+        Ok(row)
+    }
+
+    /// Check the INFO field: AC, AF, AN and DP, each declared and given once.
+    fn info(&self, text: &str, alternates: usize) -> Result<BTreeMap<String, String>, Failure> {
         let mut info = BTreeMap::new();
-        if cols[7] != "." {
-            for item in cols[7].split(';') {
-                let (key, value) = item
-                    .split_once('=')
-                    .ok_or_else(|| Failure::from("unsupported subset INFO"))?;
-                if !["AC", "AF", "AN", "DP"].contains(&key)
-                    || !self.definitions.contains(&format!("##INFO=<{key}"))
-                    || info.insert(key.to_owned(), value.to_owned()).is_some()
-                {
-                    return Err(Failure::from(
-                        "unsupported, undeclared or duplicate subset INFO",
-                    ));
-                }
-                let parts: Vec<_> = value.split(',').collect();
-                let expected = if matches!(key, "AC" | "AF") {
-                    alternates.len()
-                } else {
-                    1
-                };
-                if parts.len() != expected {
-                    return Err(Failure::from("subset INFO cardinality differs from ALT"));
-                }
-                for part in parts {
-                    if key == "AF" {
-                        let f = part
-                            .parse::<f64>()
-                            .map_err(|_| Failure::from("invalid AF"))?;
-                        if !f.is_finite() || !(0.0..=1.0).contains(&f) {
-                            return Err(Failure::from("invalid AF"));
-                        }
-                    } else {
-                        integer(part)?;
-                    }
+        if text == "." {
+            return Ok(info);
+        }
+        for item in text.split(';') {
+            let (key, value) = item
+                .split_once('=')
+                .ok_or_else(|| Failure::from("unsupported subset INFO"))?;
+            if !["AC", "AF", "AN", "DP"].contains(&key)
+                || !self.definitions.contains(&format!("##INFO=<{key}"))
+                || info.insert(key.to_owned(), value.to_owned()).is_some()
+            {
+                return Err(Failure::from(
+                    "unsupported, undeclared or duplicate subset INFO",
+                ));
+            }
+            let per_alternate = matches!(key, "AC" | "AF");
+            if value.split(',').count() != if per_alternate { alternates } else { 1 } {
+                return Err(Failure::from("subset INFO cardinality differs from ALT"));
+            }
+            for part in value.split(',') {
+                if key != "AF" {
+                    integer(part)?;
+                } else if !part.parse().is_ok_and(|f: f64| (0.0..=1.0).contains(&f)) {
+                    return Err(Failure::from("invalid AF"));
                 }
             }
         }
-        let keys: Vec<_> = cols[8].split(':').collect();
+        Ok(info)
+    }
+
+    fn keys<'a>(&self, format: &'a str) -> Result<Vec<&'a str>, Failure> {
+        let keys: Vec<_> = format.split(':').collect();
         let mut unique = HashSet::new();
         if keys.first() != Some(&"GT")
             || keys.iter().any(|key| {
@@ -245,318 +293,324 @@ impl Subset {
                 "subset requires unique declared GT-first GT/AD/DP/FT/GQ/PL fields",
             ));
         }
-        let mut genotypes = Vec::new();
-        let mut converted = false;
-        // ALT retention precedes no-call conversion and includes filtered selected GT.
-        let mut used = vec![false; allele_count];
-        used[0] = true;
-        // Validate even unselected samples and records hidden by later site filters.
-        for (sample_index, column) in cols[9..].iter().enumerate() {
-            let fields: Vec<_> = column.split(':').collect();
-            if fields.len() > keys.len() {
-                return Err(Failure::from("too many subset genotype fields"));
-            }
-            let gt = fields[0];
-            let bytes = gt.as_bytes();
-            if bytes.len() != 3
-                || !(bytes[0] == b'.' || (b'0'..b'0' + allele_count as u8).contains(&bytes[0]))
-                || !b"/|".contains(&bytes[1])
-                || !(bytes[2] == b'.' || (b'0'..b'0' + allele_count as u8).contains(&bytes[2]))
-            {
-                return Err(Failure::from(
-                    "subset requires explicit diploid GT indices within the allele set",
-                ));
-            }
-            let mut values = BTreeMap::new();
-            values.insert("GT", gt.to_owned());
-            for (key, value) in keys.iter().skip(1).zip(fields.iter().skip(1)) {
-                if *value == "." || (*key == "FT" && *value == "PASS") {
-                    continue;
-                }
-                let encoded = match *key {
-                    "FT" => {
-                        let mut labels: Vec<_> = value.split(';').collect();
-                        let mut seen = HashSet::new();
-                        if labels.iter().any(|label| {
-                            *label == "PASS"
-                                || !seen.insert(*label)
-                                || !label
-                                    .as_bytes()
-                                    .first()
-                                    .is_some_and(u8::is_ascii_alphabetic)
-                                || !label
-                                    .bytes()
-                                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
-                        }) {
-                            return Err(Failure::from(
-                                "FT requires distinct simple filter identifiers or PASS/dot",
-                            ));
-                        }
-                        labels.sort_unstable();
-                        labels.join(";")
-                    }
-                    "DP" => integer(value)?.to_string(),
-                    "GQ" => integer(value)?.min(99).to_string(),
-                    "AD" | "PL" => {
-                        let array: Vec<_> =
-                            value.split(',').map(integer).collect::<Result<_, _>>()?;
-                        if array.len()
-                            != if *key == "AD" {
-                                allele_count
-                            } else {
-                                allele_count * (allele_count + 1) / 2
-                            }
-                        {
-                            return Err(Failure::from(
-                                "diploid AD/PL cardinality differs from allele set",
-                            ));
-                        }
-                        // Pinned writer preserves PL; it does not subtract the minimum.
-                        (*value).to_owned()
-                    }
-                    _ => unreachable!("keys validated above"),
-                };
-                values.insert(*key, encoded);
-            }
-            if self.columns.contains(&(sample_index + 9)) {
-                for allele in [bytes[0], bytes[2]] {
-                    if allele != b'.' {
-                        used[usize::from(allele - b'0')] = true;
-                    }
-                }
-            }
-            if self.filtered_nocall && values.contains_key("FT") {
-                converted |= self.columns.contains(&(sample_index + 9))
-                    && (bytes[0] != b'.' || bytes[2] != b'.');
-                values.insert("GT", format!(".{}.", char::from(bytes[1])));
-            }
-            genotypes.push(values);
-        }
-        let (mut ac, mut an, mut depth) = (vec![0; alternates.len()], 0, None::<i32>);
-        for i in &self.columns {
-            let values = &genotypes[i - 9];
-            // Filtered genotypes remain in the output but contribute neither counts nor depth.
-            if values.contains_key("FT") {
+        Ok(keys)
+    }
+
+    /// Copy the values of the input to AC_Orig, AF_Orig, AN_Orig and DP_Orig, as asked.
+    fn keep_original(&self, info: &mut BTreeMap<String, String>, retained: &[usize]) {
+        for key in ["AC", "AF", "AN", "DP"] {
+            let keep = if key == "DP" {
+                self.keep_dp
+            } else {
+                self.keep_ac
+            };
+            if !keep {
                 continue;
             }
-            let gt = &values["GT"];
-            let dp = values.get("DP").map(|s| integer(s)).transpose()?;
-            for allele in [gt.as_bytes()[0], gt.as_bytes()[2]] {
-                if allele != b'.' && allele != b'0' {
-                    ac[usize::from(allele - b'1')] += 1;
-                }
-                an += i32::from(allele != b'.');
-            }
-            if let Some(n) = dp {
-                depth = Some(
-                    depth
-                        .unwrap_or(0)
-                        .checked_add(n)
-                        .ok_or_else(|| Failure::from("subset depth overflow"))?,
-                );
-            }
-        }
-        let retained: Vec<usize> = (0..allele_count)
-            .filter(|i| !self.remove_unused || used[*i])
-            .collect();
-        let changed = retained.len() != allele_count;
-        if changed {
-            for i in &self.columns {
-                let values = &mut genotypes[i - 9];
-                let gt = values["GT"].as_bytes();
-                let remap = |allele: u8| {
-                    if allele == b'.' {
-                        ".".to_owned()
-                    } else {
-                        retained
-                            .iter()
-                            .position(|x| *x == usize::from(allele - b'0'))
-                            .expect("original called allele retained")
-                            .to_string()
+            if let Some(value) = info.get(key) {
+                let value = match (key, retained.len()) {
+                    ("AN" | "DP", _) => value.clone(),
+                    (_, 1) => ".".to_owned(),
+                    _ => {
+                        let old: Vec<_> = value.split(',').collect();
+                        let kept: Vec<_> = retained[1..].iter().map(|i| old[*i - 1]).collect();
+                        kept.join(",")
                     }
-                };
-                values.insert(
-                    "GT",
-                    format!("{}{}{}", remap(gt[0]), char::from(gt[1]), remap(gt[2])),
-                );
-                if let Some(ad) = values.get("AD") {
-                    let old: Vec<_> = ad.split(',').collect();
-                    let projected = retained
-                        .iter()
-                        .map(|i| old[*i])
-                        .collect::<Vec<_>>()
-                        .join(",");
-                    values.insert("AD", projected);
-                }
-                if let Some(pl) = values.get("PL") {
-                    let old: Vec<i32> = pl.split(',').map(integer).collect::<Result<_, _>>()?;
-                    let mut projected = Vec::new();
-                    for (new_b, old_b) in retained.iter().enumerate() {
-                        for old_a in &retained[..=new_b] {
-                            projected.push(old[old_b * (old_b + 1) / 2 + old_a]);
-                        }
-                    }
-                    let minimum = *projected.iter().min().expect("reference likelihood");
-                    for value in &mut projected {
-                        *value -= minimum;
-                    }
-                    if retained.len() > 1 && values.contains_key("GQ") {
-                        let mut ranked = projected.clone();
-                        ranked.sort_unstable();
-                        values.insert("GQ", (ranked[1] - ranked[0]).min(99).to_string());
-                    }
-                    values.insert(
-                        "PL",
-                        projected
-                            .iter()
-                            .map(i32::to_string)
-                            .collect::<Vec<_>>()
-                            .join(","),
-                    );
-                }
-            }
-        }
-        for key in ["AC", "AF", "AN", "DP"] {
-            if ((key == "DP" && self.keep_dp) || (key != "DP" && self.keep_ac))
-                && let Some(value) = info.get(key).cloned()
-            {
-                let value = if changed && matches!(key, "AC" | "AF") {
-                    let old: Vec<_> = value.split(',').collect();
-                    if retained.len() == 1 {
-                        ".".to_owned()
-                    } else {
-                        retained[1..]
-                            .iter()
-                            .map(|i| old[*i - 1])
-                            .collect::<Vec<_>>()
-                            .join(",")
-                    }
-                } else {
-                    value
                 };
                 info.insert(format!("{key}_Orig"), value);
             }
         }
-        let ac: Vec<i32> = retained[1..].iter().map(|i| ac[*i - 1]).collect();
-        info.insert(
-            "AC".into(),
-            ac.iter().map(i32::to_string).collect::<Vec<_>>().join(","),
-        );
-        info.insert("AN".into(), an.to_string());
+    }
+}
+
+/// One to two SNP alternatives, or one short indel.
+fn supported_alleles(reference: &str, alternates: &[&str]) -> bool {
+    let base = |s: &str| s.len() == 1 && b"ACGT".contains(&s.as_bytes()[0]);
+    let snps = base(reference)
+        && match alternates {
+            [a] => base(a) && *a != reference,
+            [a, b] => base(a) && base(b) && *a != reference && *b != reference && a != b,
+            _ => false,
+        };
+    // Bounded final-VCF payload handling, not variant normalization or calling: a record
+    // keeps its POS, REF and ALT.
+    snps || matches!(alternates, [a] if supported_short_indel(reference, a))
+}
+
+/// Remove the bases that all alleles share, keeping one per allele. Return how far the
+/// position moves. As in the original, the suffix goes first and then the prefix.
+fn trim_alleles(alleles: &mut [&str]) -> u64 {
+    fn shared(alleles: &[&str], base: fn(&[u8]) -> Option<&u8>) -> bool {
+        alleles.iter().all(|a| a.len() > 1)
+            && alleles
+                .iter()
+                .all(|a| base(a.as_bytes()) == base(alleles[0].as_bytes()))
+    }
+    while shared(alleles, <[u8]>::last) {
+        for allele in alleles.iter_mut() {
+            *allele = &allele[..allele.len() - 1];
+        }
+    }
+    let mut shift = 0;
+    while shared(alleles, <[u8]>::first) {
+        for allele in alleles.iter_mut() {
+            *allele = &allele[1..];
+        }
+        shift += 1;
+    }
+    shift
+}
+
+fn shifted(position: &str, shift: u64) -> Result<String, Failure> {
+    if shift == 0 {
+        return Ok(position.to_owned());
+    }
+    let position = position
+        .parse::<u64>()
+        .map_err(|_| Failure::from("invalid subset position"))?
+        .checked_add(shift)
+        .ok_or("subset position overflow")?;
+    Ok(position.to_string())
+}
+
+/// A checked diploid genotype. `None` stands for a missing value.
+struct Sample {
+    alleles: [Option<usize>; 2],
+    separator: char,
+    ad: Option<Vec<i32>>,
+    dp: Option<i32>,
+    /// The failed filters. PASS counts as none.
+    filter: Option<String>,
+    gq: Option<i32>,
+    pl: Option<Vec<i32>>,
+}
+
+impl Sample {
+    fn parse(keys: &[&str], raw: &str, allele_count: usize) -> Result<Self, Failure> {
+        let fields: Vec<_> = raw.split(':').collect();
+        if fields.len() > keys.len() {
+            return Err(Failure::from("too many subset genotype fields"));
+        }
+        let (alleles, separator) = diploid(fields[0], allele_count).ok_or_else(|| {
+            Failure::from("subset requires explicit diploid GT indices within the allele set")
+        })?;
+        let mut sample = Self {
+            alleles,
+            separator,
+            ad: None,
+            dp: None,
+            filter: None,
+            gq: None,
+            pl: None,
+        };
+        for (key, value) in keys.iter().zip(fields).skip(1) {
+            if value == "." || (*key == "FT" && value == "PASS") {
+                continue;
+            }
+            match *key {
+                "FT" => sample.filter = Some(filters(value)?),
+                "DP" => sample.dp = Some(integer(value)?),
+                "GQ" => sample.gq = Some(integer(value)?.min(99)),
+                "AD" => sample.ad = Some(integers(value, allele_count)?),
+                // Pinned writer preserves PL; it does not subtract the minimum.
+                "PL" => {
+                    sample.pl = Some(integers(value, allele_count * (allele_count + 1) / 2)?);
+                }
+                _ => unreachable!("checked keys"),
+            }
+        }
+        Ok(sample)
+    }
+
+    /// Rewrite the genotype for the alleles that stay.
+    fn project(&mut self, retained: &[usize]) {
+        for allele in self.alleles.iter_mut().flatten() {
+            *allele = retained
+                .iter()
+                .position(|x| x == allele)
+                .expect("original called allele retained");
+        }
+        if let Some(ad) = &mut self.ad {
+            *ad = retained.iter().map(|i| ad[*i]).collect();
+        }
+        let Some(pl) = &mut self.pl else {
+            return;
+        };
+        let mut projected = Vec::new();
+        for (new_b, b) in retained.iter().enumerate() {
+            for a in &retained[..=new_b] {
+                projected.push(pl[b * (b + 1) / 2 + a]);
+            }
+        }
+        let minimum = *projected.iter().min().expect("reference likelihood");
+        for value in &mut projected {
+            *value -= minimum;
+        }
+        if retained.len() > 1 && self.gq.is_some() {
+            let mut ranked = projected.clone();
+            ranked.sort_unstable();
+            self.gq = Some((ranked[1] - ranked[0]).min(99));
+        }
+        *pl = projected;
+    }
+
+    fn genotype(&self) -> String {
+        let [a, b] = self
+            .alleles
+            .map(|allele| allele.map_or(".".to_owned(), |i| i.to_string()));
+        format!("{a}{}{b}", self.separator)
+    }
+
+    fn value(&self, key: &str) -> Option<String> {
+        match key {
+            "GT" => Some(self.genotype()),
+            "AD" => self.ad.as_deref().map(join),
+            "DP" => self.dp.map(|n| n.to_string()),
+            "FT" => self.filter.clone(),
+            "GQ" => self.gq.map(|n| n.to_string()),
+            _ => self.pl.as_deref().map(join),
+        }
+    }
+}
+
+/// Append FORMAT and the samples. A field is written if any sample has it.
+fn write_genotypes(row: &mut String, samples: &[Sample]) {
+    let columns: Vec<(&str, Vec<Option<String>>)> = ["GT", "AD", "DP", "FT", "GQ", "PL"]
+        .into_iter()
+        .map(|key| (key, samples.iter().map(|s| s.value(key)).collect()))
+        .filter(|(_, values): &(_, Vec<Option<String>>)| values.iter().any(Option::is_some))
+        .collect();
+    let keys: Vec<_> = columns.iter().map(|(key, _)| *key).collect();
+    row.push('\t');
+    row.push_str(&keys.join(":"));
+    for i in 0..samples.len() {
+        let mut fields: Vec<&str> = columns
+            .iter()
+            .map(|(key, values)| match &values[i] {
+                Some(value) => value,
+                None if *key == "FT" => "PASS",
+                None => ".",
+            })
+            .collect();
+        while fields.last() == Some(&".") {
+            fields.pop();
+        }
+        row.push('\t');
+        row.push_str(&fields.join(":"));
+    }
+}
+
+/// The counts of the unfiltered samples. Filtered ones stay in the output but do not count.
+struct Counts {
+    /// Per allele, the reference first.
+    alleles: Vec<i32>,
+    depth: Option<i32>,
+}
+
+impl Counts {
+    fn of(samples: &[Sample], allele_count: usize) -> Result<Self, Failure> {
+        let mut counts = Self {
+            alleles: vec![0; allele_count],
+            depth: None,
+        };
+        for sample in samples.iter().filter(|s| s.filter.is_none()) {
+            for allele in sample.alleles.iter().flatten() {
+                counts.alleles[*allele] += 1;
+            }
+            if let Some(n) = sample.dp {
+                let sum = counts.depth.unwrap_or(0).checked_add(n);
+                counts.depth = Some(sum.ok_or("subset depth overflow")?);
+            }
+        }
+        Ok(counts)
+    }
+
+    /// Write AC, AF, AN and DP. `converted` says that calls were turned into no-calls.
+    fn annotate(
+        &self,
+        info: &mut BTreeMap<String, String>,
+        retained: &[usize],
+        converted: bool,
+    ) -> Result<(), Failure> {
+        let total: i32 = self.alleles.iter().sum();
+        let counts: Vec<i32> = retained[1..].iter().map(|i| self.alleles[*i]).collect();
         // HTSJDK writer format: decimal half-up and scientific AF < 0.01.
         // With <=127 selected diploid samples, the nonzero fraction is >=1/254.
-        let af = ac
+        let frequencies = counts
             .iter()
-            .map(|count| {
-                crate::vcf::number::vcf_double(if an == 0 {
-                    0.0
-                } else {
-                    f64::from(*count) / f64::from(an)
-                })
-                .map_err(Failure::from)
-            })
-            .collect::<Result<Vec<_>, _>>()?
-            .join(",");
-        info.insert("AF".into(), af);
+            .map(|n| f64::from(*n) / f64::from(total.max(1)))
+            .map(crate::vcf::number::vcf_double)
+            .collect::<Result<Vec<_>, _>>()?;
+        info.insert("AC".into(), join(&counts));
+        info.insert("AF".into(), frequencies.join(","));
+        info.insert("AN".into(), total.to_string());
         if retained.len() == 1 {
             info.remove("AC");
             info.remove("AF");
         }
         // Pinned conversion recomputes/removes counts only after an actual selected GT change.
         // Already completely no-call samples retain the subset zero-count annotations.
-        if converted && an == 0 {
+        if converted && total == 0 {
             for key in ["AC", "AF", "AN"] {
                 info.remove(key);
             }
         }
-        if let Some(n) = depth {
+        if let Some(n) = self.depth {
             info.insert("DP".into(), n.to_string());
         }
-        let mut output_alleles = vec![cols[3]];
-        output_alleles.extend(retained[1..].iter().map(|i| alternates[*i - 1]));
-        let mut shift = 0_u64;
-        if mixed_indels && self.remove_unused && output_alleles.len() > 1 {
-            // Pinned original: common suffix first, then common prefix. Always
-            // retain one base per allele; REF-only keeps its original span.
-            while output_alleles.iter().all(|a| a.len() > 1)
-                && output_alleles
-                    .iter()
-                    .all(|a| a.as_bytes().last() == output_alleles[0].as_bytes().last())
-            {
-                for allele in &mut output_alleles {
-                    *allele = &allele[..allele.len() - 1];
-                }
-            }
-            while output_alleles.iter().all(|a| a.len() > 1)
-                && output_alleles
-                    .iter()
-                    .all(|a| a.as_bytes()[0] == output_alleles[0].as_bytes()[0])
-            {
-                for allele in &mut output_alleles {
-                    *allele = &allele[1..];
-                }
-                shift += 1;
-            }
-        }
-        let new_alt = if retained.len() == 1 {
-            ".".to_owned()
-        } else {
-            output_alleles[1..].join(",")
-        };
-        let new_pos = if shift == 0 {
-            cols[1].to_owned()
-        } else {
-            cols[1]
-                .parse::<u64>()
-                .map_err(|_| Failure::from("invalid subset position"))?
-                .checked_add(shift)
-                .ok_or("subset position overflow")?
-                .to_string()
-        };
-        let mut output_cols = cols[..7].to_vec();
-        output_cols[1] = &new_pos;
-        output_cols[3] = output_alleles[0];
-        output_cols[4] = &new_alt;
-        let mut result = output_cols.join("\t");
-        result.push('\t');
-        if info.is_empty() {
-            result.push('.');
-        }
-        result.push_str(
-            &info
-                .iter()
-                .map(|(k, v)| format!("{k}={v}"))
-                .collect::<Vec<_>>()
-                .join(";"),
-        );
-        let output_keys: Vec<_> = ["GT", "AD", "DP", "FT", "GQ", "PL"]
-            .into_iter()
-            .filter(|key| {
-                self.columns
-                    .iter()
-                    .any(|i| genotypes[i - 9].contains_key(key))
-            })
-            .collect();
-        result.push('\t');
-        result.push_str(&output_keys.join(":"));
-        for i in &self.columns {
-            let mut fields: Vec<_> = output_keys
-                .iter()
-                .map(|key| {
-                    genotypes[i - 9]
-                        .get(key)
-                        .map_or(if *key == "FT" { "PASS" } else { "." }, String::as_str)
-                })
-                .collect();
-            while fields.last() == Some(&".") {
-                fields.pop();
-            }
-            result.push('\t');
-            result.push_str(&fields.join(":"));
-        }
-        Ok(result)
+        Ok(())
     }
 }
+
+fn diploid(gt: &str, allele_count: usize) -> Option<([Option<usize>; 2], char)> {
+    let &[a, separator @ (b'/' | b'|'), b] = gt.as_bytes() else {
+        return None;
+    };
+    let allele = |byte: u8| match byte {
+        b'.' => Some(None),
+        b'0'..=b'9' if usize::from(byte - b'0') < allele_count => {
+            Some(Some(usize::from(byte - b'0')))
+        }
+        _ => None,
+    };
+    Some(([allele(a)?, allele(b)?], char::from(separator)))
+}
+
+/// The sorted labels of an FT value other than PASS.
+fn filters(value: &str) -> Result<String, Failure> {
+    let mut labels: Vec<_> = value.split(';').collect();
+    let mut seen = HashSet::new();
+    let valid = |label: &str| {
+        label != "PASS"
+            && label.starts_with(|c: char| c.is_ascii_alphabetic())
+            && label
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+    };
+    if labels.iter().any(|s| !valid(s) || !seen.insert(*s)) {
+        return Err(Failure::from(
+            "FT requires distinct simple filter identifiers or PASS/dot",
+        ));
+    }
+    labels.sort_unstable();
+    Ok(labels.join(";"))
+}
+
+fn integers(text: &str, expected: usize) -> Result<Vec<i32>, Failure> {
+    let values: Vec<_> = text.split(',').map(integer).collect::<Result<_, _>>()?;
+    if values.len() != expected {
+        return Err(Failure::from(
+            "diploid AD/PL cardinality differs from allele set",
+        ));
+    }
+    Ok(values)
+}
+
+fn join(values: &[i32]) -> String {
+    let text: Vec<_> = values.iter().map(i32::to_string).collect();
+    text.join(",")
+}
+
 fn integer(s: &str) -> Result<i32, Failure> {
     let n = s
         .parse::<i32>()
