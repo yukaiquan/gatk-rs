@@ -1,8 +1,0 @@
-{
-  "stage": 68,
-  "exact_graph_profiles": 250,
-  "compared_vertices": 32324,
-  "compared_edges": 32443,
-  "rejection_output_protection_cases": 15,
-  "scope": "reference-first, unit counts, one anonymous sample, unique per-sequence kmers, acyclic, default start and backward counting; unpruned sequence graph, not haplotypes or calls"
-}

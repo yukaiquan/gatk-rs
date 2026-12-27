@@ -59,15 +59,15 @@ With chromosomes over 512 Mb, as in bread wheat, use `samtools index -c`.
 ```sh
 # Step 1: call each sample
 for s in S0 S1 S2; do
-  gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I $s.bam -O $s.g.vcf.gz -ERC GVCF --threads 4
+  gatkrs HaplotypeCaller -R ref.fa -I $s.bam -O $s.g.vcf.gz -ERC GVCF --threads 4
 done
 
 # Step 2: merge the samples
-gatkrs CombineGVCFs --rust-mode general -R ref.fa \
+gatkrs CombineGVCFs -R ref.fa \
   -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz --threads 4
 
 # Step 3: genotype all samples together
-gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
+gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 ```
 <!-- /examples -->
 
@@ -101,15 +101,15 @@ The [full comparison](docs/CONCORDANCE.md) has the data, the method, every numbe
 
 | Command | What was compared with GATK |
 |---|---|
-| `HaplotypeCaller --rust-mode general` | BAM or CRAM to GVCF: `-ERC GVCF` and `BP_RESOLUTION`; ploidy 1 to 4, 6, 8, 10, 12 and 20; 1.5x to 60x; `-L`; other heterozygosity, mapping-quality and downsampling settings |
-| `CombineGVCFs --rust-mode general` | 2 to 1,000 samples, ploidy 2, 4, 6 and 10, and mixed; `-L` |
-| `GenotypeGVCFs --rust-mode general` | The same cohorts; `-L`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity |
+| `HaplotypeCaller` | BAM or CRAM to GVCF: `-ERC GVCF` and `BP_RESOLUTION`; ploidy 1 to 4, 6, 8, 10, 12 and 20; 1.5x to 60x; `-L`; other heterozygosity, mapping-quality and downsampling settings |
+| `CombineGVCFs` | 2 to 1,000 samples, ploidy 2, 4, 6 and 10, and mixed; `-L` |
+| `GenotypeGVCFs` | The same cohorts; `-L`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity |
 | `SelectVariants` | `-select-type`, `--restrict-alleles-to`, `--exclude-filtered` |
 | `VariantFiltration` | Site filters on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum, DP |
 | `VariantsToTable` | `-F`, `-GF`, `-SMA`, `--moltenize` |
 | `CountVariants`, `CountReads`, `GetSampleName`,<br>`Pileup`, `FastaReferenceMaker`, `MakeVcfSampleNameMap` | Their text or FASTA output |
 
-The three calling steps need `--rust-mode general`. Without it they run older experimental modes that only accept tiny test cases.
+Versions before 0.1.2 need `--rust-mode general` on the three calling steps. Newer versions accept it too, but it is no longer needed.
 
 ## Speed
 
@@ -122,7 +122,7 @@ Each pair is scaled to GATK's time. The upper pair is real data, the others are 
 
 ## More examples
 
-These go on from the `cohort.vcf.gz` of the [quick start](#quick-start). To run one with GATK, write `gatk` for `gatkrs` and leave out `--rust-mode general` and `--threads`.
+These go on from the `cohort.vcf.gz` of the [quick start](#quick-start). To run one with GATK, write `gatk` for `gatkrs` and leave out `--threads`.
 
 <!-- examples -->
 <details>
@@ -216,8 +216,9 @@ An option that isn't supported stops the program with an error rather than being
 |---|---|
 | [Which file to download](docs/DOWNLOADS.md) | Platforms, checksums, macOS and Windows warnings |
 | [Comparison with GATK](docs/CONCORDANCE.md) | Cohorts, record counts, timings, memory, what is not covered |
-| [General mode](docs/GENERAL-PIPELINE.md) | How each step works, and its rules |
+| [The calling pipeline](docs/GENERAL-PIPELINE.md) | How each step works, and its rules |
 | [Supported options](docs/COMPATIBILITY.md) | Command by command |
-| [Development notes](docs/DEVELOPMENT-NOTES.md) | The early strict modes and tools, milestone by milestone |
+| [Notes on the VCF and BAM tools](docs/TOOLS.md) | One page per feature: options, limits, how it was checked |
+| [Layout of the source](docs/SOURCE-LAYOUT.md) | Which file does what, and how to test a change |
 
 `gatkrs` is an independent project under the [Apache License 2.0](LICENSE), not a release of the Broad Institute ([where the code comes from](docs/LICENSES.md)). ChatGPT (OpenAI) assisted with implementation, testing, documentation, and code review.

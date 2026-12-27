@@ -1,10 +1,10 @@
-# 通用模式和 GATK 4.7.0.0 的比对
+# 和 GATK 4.7.0.0 的比对
 
 [English](CONCORDANCE.md) | **中文** | [README](../README.zh-CN.md)
 
 比对了什么、用了哪些数据、耗时多少，以及哪些还没有比过。
 
-**怎么比。** 每个样本分别用 `HaplotypeCaller --rust-mode general -ERC GVCF` 和 GATK 的 `HaplotypeCaller -ERC GVCF` 出 GVCF，再各自用 `CombineGVCFs` 合并、用 `GenotypeGVCFs` 联合分型，两边都只用自己前一步的输出。所有不以 `#` 开头的行逐字节比较，包括所有列和字段。头部信息里是命令行、日期和程序名，不比较。
+**怎么比。** 每个样本分别用 `HaplotypeCaller -ERC GVCF` 和 GATK 的 `HaplotypeCaller -ERC GVCF` 出 GVCF，再各自用 `CombineGVCFs` 合并、用 `GenotypeGVCFs` 联合分型，两边都只用自己前一步的输出。所有不以 `#` 开头的行逐字节比较，包括所有列和字段。头部信息里是命令行、日期和程序名，不比较。
 
 **数据。** 四组 30x 的模拟群体，由 `scripts/general/simulate_cohort.py` 生成（两条染色体，40 kb 和 25 kb，150 bp 双端 reads）；两组低深度的由 `scripts/general/simulate_population.py` 生成，像自然群体一样多数变异是稀有的，有些样本在某些位点没有 reads：
 
@@ -17,7 +17,7 @@
 | low3x | `--samples 20 --lengths 60000,30000 --depth 3 --density 0.03 --seed 21` | 20 | 2 | 3x | 每 33 bp 1 个 |
 | tetra5x | `--samples 14 --ploidy 4 --lengths 40000,20000 --depth 5 --density 0.03 --seed 22` | 14 | 4 | 5x | 每 33 bp 1 个 |
 
-**结果。** 通用模式分别用 1 和 4 个线程，对照 GATK 4.7.0.0（Java 21），数据为新模拟的（pysam 0.24.1，mappy 2.31）：
+**结果。** gatkrs 分别用 1 和 4 个线程，对照 GATK 4.7.0.0（Java 21），数据为新模拟的（pysam 0.24.1，mappy 2.31）：
 
 | 群体 | 单样本 GVCF 记录数 | 合并 GVCF 记录数 | 联合分型 VCF 记录数 | 不同（1 线程） | 不同（4 线程） |
 |---|---|---|---|---|---|
@@ -38,7 +38,7 @@
 - **真实样本：** main `b8454dc` 及更早的版本处理真实 reads 时和 GATK 有差异，用它们做的真实样本 GVCF 请重做。之后用公开样本又查出两处更少见的差异，在 main `657b2af` 之后修好：32x 人类样本的一处 reads 堆积里，210 万条记录中有 106 条不同；CombineGVCFs 在个别没有 reads 的位点多写了 `DP=0`，联合分型的结果不受影响。
 - **倍性大于 8，或改过杂合率：** main `4a9f36e` 及更早的版本，`-ploidy` 大于 8 时一个变异都不会报出；改了 `--heterozygosity` 或 `--indel-heterozygosity` 时，HaplotypeCaller 仍按默认值选活跃区间，多倍体样本有一些记录会不同。这样跑过的样本请从 HaplotypeCaller 重跑。修复后，倍性 1、3、4、8、10、12、20，杂合率 0.005、0.01、0.1，各用一两个样本比对，全部相同；倍性 10 的后两步也相同。
 
-CombineGVCFs 和 GenotypeGVCFs 还在更大的群体上比过，两个程序读同一批通用模式的 GVCF，1 和 4 线程的所有记录都相同：100 个二倍体（150 kb，10x；合并 149,879 条，联合分型 1,503 条）、30 个二倍体（600 kb，10x；584,380 和 3,671）、24 个六倍体（200 kb，18x；197,109 和 1,610）、1,000 个二倍体（15 kb，10x；15,020 和 157）。
+CombineGVCFs 和 GenotypeGVCFs 还在更大的群体上比过，两个程序读同一批 gatkrs 的 GVCF，1 和 4 线程的所有记录都相同：100 个二倍体（150 kb，10x；合并 149,879 条，联合分型 1,503 条）、30 个二倍体（600 kb，10x；584,380 和 3,671）、24 个六倍体（200 kb，18x；197,109 和 1,610）、1,000 个二倍体（15 kb，10x；15,020 和 157）。
 
 其他检查：
 

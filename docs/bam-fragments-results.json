@@ -1,8 +1,0 @@
-{
-  "stage": 81,
-  "original_per_RG_fragment_profiles": 20,
-  "BAI_CSI_scan_profiles": 40,
-  "raw_original_cross_RG_difference_verified": true,
-  "strict_guard_and_late_failure_cases": 13,
-  "scope": "one-contig sorted BAM, explicit primary mapped paired filtering and RG partitioning; strict identity guards; singleton may mean interval-excluded mate; no caller integration"
-}

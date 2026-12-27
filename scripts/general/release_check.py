@@ -5,7 +5,7 @@ The release workflow runs this on every platform it builds for, on the
 unpacked download itself. It needs only the Python standard library and the
 data in tests/fixtures/release-check: two small simulated cohorts (diploid and
 hexaploid, from simulate_cohort.py) with the records GATK 4.7.0.0 wrote for
-them. General mode runs from BAM (and one CRAM) to the joint VCF at 1 and 4
+them. gatkrs runs from BAM (and one CRAM) to the joint VCF at 1 and 4
 threads, and every record line is compared byte for byte.
 
 Usage:
@@ -48,21 +48,21 @@ def records(path):
         return [line for line in f if not line.startswith("#")]
 
 
-def pipeline(program, options, threads, ploidy, data, inputs, out):
+def pipeline(program, threads, ploidy, data, inputs, out):
     """Run the three steps; yield (name of the stored records, output path)."""
     ref = f"{data}/ref.fa"
     gvcfs = []
     for name in inputs:
         gvcf = f"{out}/{name}.g.vcf.gz"
-        run([*program, "HaplotypeCaller", *options, "-R", ref, "-I", f"{data}/{name}", "-O", gvcf,
+        run([*program, "HaplotypeCaller", "-R", ref, "-I", f"{data}/{name}", "-O", gvcf,
              "-ERC", "GVCF", "-ploidy", str(ploidy), *threads])
         yield name.split(".")[0], gvcf
         if name.endswith(".bam"):
             gvcfs += ["-V", gvcf]
     combined, joint = f"{out}/combined.g.vcf.gz", f"{out}/joint.vcf.gz"
-    run([*program, "CombineGVCFs", *options, "-R", ref, *gvcfs, "-O", combined, *threads])
+    run([*program, "CombineGVCFs", "-R", ref, *gvcfs, "-O", combined, *threads])
     yield "combined", combined
-    run([*program, "GenotypeGVCFs", *options, "-R", ref, "-V", combined, "-O", joint, *threads])
+    run([*program, "GenotypeGVCFs", "-R", ref, "-V", combined, "-O", joint, *threads])
     yield "joint", joint
 
 
@@ -70,7 +70,7 @@ def update(gatk, fixture, work):
     for cohort, ploidy, bams, _ in COHORTS:
         out, data = f"{work}/{cohort}", f"{fixture}/{cohort}"
         os.makedirs(out)
-        for name, path in pipeline([gatk], [], [], ploidy, data, bams, out):
+        for name, path in pipeline([gatk], [], ploidy, data, bams, out):
             with open(f"{data}/{name}.records.gz", "wb") as raw, \
                     gzip.GzipFile("", "wb", 9, raw, 0) as f:
                 f.write("".join(records(path)).encode())
@@ -84,7 +84,7 @@ def compare(program, fixture, work):
         for threads in ["1", "4"]:
             out = f"{work}/{cohort}-{threads}"
             os.makedirs(out)
-            for name, path in pipeline(program, ["--rust-mode", "general"], ["--threads", threads],
+            for name, path in pipeline(program, ["--threads", threads],
                                        ploidy, data, bams + crams, out):
                 want, got = records(f"{data}/{name}.records.gz"), records(path)
                 bad = [(w, g) for w, g in zip(want, got) if w != g]

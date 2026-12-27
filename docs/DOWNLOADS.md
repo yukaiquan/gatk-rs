@@ -10,10 +10,10 @@ tar -xzf gatkrs-<version>-linux-x86_64.tar.gz
 From the BAMs of your samples to one VCF (`ref.fa` with its `.fai`, each BAM with its index):
 
 ```sh
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S1.bam -O S1.g.vcf.gz -ERC GVCF --threads 4
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S2.bam -O S2.g.vcf.gz -ERC GVCF --threads 4
-gatkrs CombineGVCFs --rust-mode general -R ref.fa -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz
-gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
+gatkrs HaplotypeCaller -R ref.fa -I S1.bam -O S1.g.vcf.gz -ERC GVCF --threads 4
+gatkrs HaplotypeCaller -R ref.fa -I S2.bam -O S2.g.vcf.gz -ERC GVCF --threads 4
+gatkrs CombineGVCFs -R ref.fa -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz
+gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 ```
 
 `gatkrs --help` lists all tools. The [quick start](https://github.com/yukaiquan/gatk-rs#quick-start) explains each step ([中文](https://github.com/yukaiquan/gatk-rs/blob/main/README.zh-CN.md)).
@@ -30,7 +30,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 
 ## Are the results the same as GATK's?
 
-**Take `linux-x86_64` when the records must equal GATK 4.7.0.0's.** The general mode (`--rust-mode general` of HaplotypeCaller, CombineGVCFs and GenotypeGVCFs) had its full comparison there: every record of the simulated cohorts was identical on x86-64 Linux with AVX-512. On real reads, eight plant samples (2.1 Mb of each, to the joint VCF) and public human, *Arabidopsis*, rice and maize samples are identical too, four of the public ones over a whole chromosome ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#real-reads)). The [full comparison](https://github.com/yukaiquan/gatk-rs/blob/main/docs/CONCORDANCE.md) lists the cohorts and what is not covered.
+**Take `linux-x86_64` when the records must equal GATK 4.7.0.0's.** HaplotypeCaller, CombineGVCFs and GenotypeGVCFs had their full comparison there: every record of the simulated cohorts was identical on x86-64 Linux with AVX-512. On real reads, eight plant samples (2.1 Mb of each, to the joint VCF) and public human, *Arabidopsis*, rice and maize samples are identical too, four of the public ones over a whole chromosome ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#real-reads)). The [full comparison](https://github.com/yukaiquan/gatk-rs/blob/main/docs/CONCORDANCE.md) lists the cohorts and what is not covered.
 
 A release is published only when every download, run on its own platform, gives the same records as GATK on two small simulated cohorts (about 18,000 records from BAM and CRAM to the joint VCF, at 1 and at 4 threads). GATK itself ran on x86-64 Linux. For the downloads other than `linux-x86_64` that small check is all there is, and last digits could differ on other data:
 
@@ -40,7 +40,7 @@ A release is published only when every download, run on its own platform, gives 
 
 ## Commands that need Linux
 
-These stop with an error on macOS and Windows: `RustVcfWorkflow`, `RustRegionBatch`, `--rust-stream-output true`, `--rust-output-bundle` and `--rust-split-types`. On Windows the strict (not general) modes of HaplotypeCaller, CombineGVCFs and GenotypeGVCFs do too. The general modes work everywhere.
+These stop with an error on macOS and Windows: `RustVcfWorkflow`, `--rust-stream-output true`, `--rust-output-bundle` and `--rust-split-types`. Everything else works everywhere.
 
 ## macOS and Windows warnings
 

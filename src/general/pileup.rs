@@ -134,17 +134,6 @@ impl Pileup {
     }
 }
 
-/// Drop the after-insertion and after-deletion marks at `pos`, as if the
-/// reads had been clipped to start there.
-pub fn clear_after_indel(p: &mut Pileup, pos: i64) {
-    let i = pos - p.lo;
-    if i >= 0 && (i as usize) < p.cols.len() {
-        for e in &mut p.cols[i as usize] {
-            e.flags &= !(AFTER_DEL | AFTER_INS);
-        }
-    }
-}
-
 /// GATK approximateLog10SumLog10 (1e-4 grid).
 pub fn approx_sum(a: f64, b: f64) -> f64 {
     super::genotype::approx_log10_sum_log10(a, b)
@@ -252,7 +241,7 @@ pub fn activity_at(
         .collect();
     let (gl, _) = ref_vs_any(&obs, ploidy.max(2), min_bq);
     let (ref_pc, snp_pc, _) = priors.pseudocounts();
-    let p = crate::activity_posterior::non_reference(&to_pls(&gl), ref_pc, snp_pc);
+    let p = super::activity::non_reference(&to_pls(&gl), ref_pc, snp_pc);
     if mean > 6.0 {
         let n = (mean as usize).min(1000);
         (p, (2 * n + 1) as u32)
@@ -304,16 +293,11 @@ pub struct Region {
 
 /// GATK `AssemblyRegionIterator` with a `BandPassActivityProfile`
 /// (threshold 0.002, region sizes 50..300, padding 100, propagation 50 plus
-/// the filter size). Loci `s0..s0+p.len()` are added one at a time and
+/// the filter size). Loci are added one at a time and
 /// regions are popped before each locus is added, exactly when GATK pops
 /// them, so a cut can see probability that later loci would still change.
-pub fn partition(p: &[f64], mult: &[u32], s0: i64, contig_len: i64) -> Vec<Region> {
-    let mut part = Partitioner::new(contig_len);
-    part.feed(p, mult, s0);
-    part.finish()
-}
-
-/// `partition` fed a piece at a time, in reference order: pieces that
+///
+/// The activity is fed a piece at a time, in reference order: pieces that
 /// together cover the same loci give the same regions, so a contig's
 /// activity need not be held in memory at once.
 pub struct Partitioner {

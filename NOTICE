@@ -12,8 +12,7 @@ docs/third-party-notices (third-party-notices in a download).
 GATK 4.7.0.0, https://github.com/broadinstitute/gatk
   Copyright 2021 Broad Institute, Inc. Apache License 2.0.
   Used in src/general (assembly, Smith-Waterman, read handling, genotyping,
-  reference confidence, annotations, merging and joint genotyping) and in the
-  strict modes elsewhere in src.
+  reference confidence, annotations, merging and joint genotyping).
 
 Intel's x86-64 log, log10, exp and pow, from Android's C library
   (platform/bionic, libm/x86_64, tag android-9.0.0_r1)

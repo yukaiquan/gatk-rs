@@ -33,18 +33,17 @@ Reads and reference:
 
 Only in gatkrs, not in GATK (Linux only):
   RustVcfWorkflow       Select, index, validate and tabulate a VCF in one go
-  RustRegionBatch       Experimental: many small regions with one reference
 
 Example:
-  gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S1.bam \\
+  gatkrs HaplotypeCaller -R ref.fa -I S1.bam \\
     -O S1.g.vcf.gz -ERC GVCF --threads 4
-  gatkrs CombineGVCFs --rust-mode general -R ref.fa \\
+  gatkrs CombineGVCFs -R ref.fa \\
     -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz
-  gatkrs GenotypeGVCFs --rust-mode general -R ref.fa \\
+  gatkrs GenotypeGVCFs -R ref.fa \\
     -V cohort.g.vcf.gz -O cohort.vcf.gz
 
-These three tools need --rust-mode general. An option that is not supported
-stops the program with an error; it is never ignored.
+An option that is not supported stops the program with an error; it is never
+ignored.
 More examples, and what was compared with GATK (English and Chinese):
   https://github.com/yukaiquan/gatk-rs"
 );
@@ -60,11 +59,10 @@ const TOOLS: &[(&str, &str)] = &[
         "\
 HaplotypeCaller - call the variants of one sample into a GVCF
 
-Usage: gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam \\
+Usage: gatkrs HaplotypeCaller -R ref.fa -I sample.bam \\
          -O sample.g.vcf.gz -ERC GVCF [options]
 
 Required:
-  --rust-mode general   The mode for ordinary data
   -R, --reference FILE  Reference FASTA with its .fai
   -I, --input FILE      BAM (.bai or .csi index) or CRAM 3.0/3.1 (.crai), one
                         sample; a CRAM needs the reference it was written with
@@ -90,22 +88,18 @@ Options:
                         Prior for indels (default 0.000125)
 
 Example:
-  gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I S1.bam \\
-    -O S1.g.vcf.gz -ERC GVCF --threads 4
-
-Older experimental modes for tiny test cases (--rust-experimental true):
-  docs/HAPLOTYPE-EXPERIMENTAL.md",
+  gatkrs HaplotypeCaller -R ref.fa -I S1.bam \\
+    -O S1.g.vcf.gz -ERC GVCF --threads 4",
     ),
     (
         "CombineGVCFs",
         "\
 CombineGVCFs - merge the GVCFs of several samples into one GVCF
 
-Usage: gatkrs CombineGVCFs --rust-mode general -R ref.fa \\
+Usage: gatkrs CombineGVCFs -R ref.fa \\
          -V S1.g.vcf.gz -V S2.g.vcf.gz ... -O cohort.g.vcf.gz [options]
 
 Required:
-  --rust-mode general   The mode for ordinary data
   -R, --reference FILE  Reference FASTA with its .fai
   -V, --variant FILE    A GVCF of HaplotypeCaller or CombineGVCFs, repeated for
                         each file; or a .list or .args file with one path per
@@ -120,22 +114,18 @@ Options:
 Samples are written in the order of their names.
 
 Example:
-  gatkrs CombineGVCFs --rust-mode general -R ref.fa -V gvcfs.list \\
-    -O cohort.g.vcf.gz --threads 4
-
-Older experimental modes for tiny test cases (--rust-experimental true):
-  docs/COMBINE-EXPERIMENTAL.md",
+  gatkrs CombineGVCFs -R ref.fa -V gvcfs.list \\
+    -O cohort.g.vcf.gz --threads 4",
     ),
     (
         "GenotypeGVCFs",
         "\
 GenotypeGVCFs - genotype all samples of a GVCF together into a VCF
 
-Usage: gatkrs GenotypeGVCFs --rust-mode general -R ref.fa \\
+Usage: gatkrs GenotypeGVCFs -R ref.fa \\
          -V cohort.g.vcf.gz -O cohort.vcf.gz [options]
 
 Required:
-  --rust-mode general   The mode for ordinary data
   -R, --reference FILE  Reference FASTA with its .fai
   -V, --variant FILE    One GVCF, of CombineGVCFs or of a single sample
   -O, --output FILE     .vcf.gz (its index is written too) or .vcf
@@ -156,11 +146,8 @@ Options:
 The ploidy is read from the GVCF.
 
 Example:
-  gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz \\
-    -O cohort.vcf.gz --threads 4
-
-Older experimental modes for tiny test cases (--rust-experimental true):
-  docs/GENOTYPE-EXPERIMENTAL.md",
+  gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz \\
+    -O cohort.vcf.gz --threads 4",
     ),
     (
         "SelectVariants",
@@ -522,27 +509,6 @@ Options:
   --rust-index-format TBI|CSI
 
 See docs/NATIVE-VCF-WORKFLOW.md",
-    ),
-    (
-        "RustRegionBatch",
-        "\
-RustRegionBatch - merge and genotype many small regions with one reference
-(experimental; only in gatkrs, not in GATK; Linux only)
-
-Usage: gatkrs RustRegionBatch --rust-experimental true -R ref.fa \\
-         --manifest requests.tsv
-
-Required:
-  --rust-experimental true
-  -R FILE               Reference FASTA
-  --manifest FILE       Tab-separated, with the header: first, second, output.
-                        1 to 32 rows of absolute paths: two region GVCFs and a
-                        new directory
-
-Each directory gets merged.g.vcf and final.vcf. Exit status: 0 when all rows
-succeed, 2 when a row fails (the others stay), 1 for wrong options.
-
-See docs/REGION-BATCH-CLI.md",
     ),
 ];
 

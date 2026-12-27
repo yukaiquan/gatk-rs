@@ -1,9 +1,6 @@
 //! Plain FASTA/FAI random access with an up-front streaming layout audit.
 #[path = "fai_access.rs"]
 pub mod fai_access;
-#[allow(dead_code)]
-#[path = "reference_session.rs"]
-pub mod session;
 thread_local! { pub(crate) static AUDIT_RUNS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 use crate::Failure;
 use std::{
@@ -24,8 +21,6 @@ pub struct Entry {
 }
 pub struct Reference {
     file: File,
-    pub all_acgt: bool,
-    audit_bytes: u64,
     pub entries: Vec<Entry>,
 }
 pub fn dict_path(path: &Path) -> Result<PathBuf, Failure> {
@@ -145,7 +140,6 @@ impl Reference {
         let mut length = 0u64;
         let mut previous = None;
         let mut digest = md5::Context::new();
-        let mut all_acgt = true;
         let finish = |idx: usize, length: u64, digest: md5::Context| -> Result<(), Failure> {
             if length != entries[idx].length {
                 return Err("FASTA length differs from FAI".into());
@@ -222,7 +216,6 @@ impl Reference {
             }
             for base in &mut line {
                 base.make_ascii_uppercase();
-                all_acgt &= b"ACGT".contains(base);
                 if !b"ACGTNRYSWKMBDHV".contains(base) {
                     return Err("unsupported reference base".into());
                 }
@@ -241,8 +234,6 @@ impl Reference {
         }
         Ok(Self {
             file: reader.into_inner(),
-            all_acgt,
-            audit_bytes: offset,
             entries,
         })
     }

@@ -1,20 +1,14 @@
 mod bam;
 mod bam_index;
 mod bgzf_output;
-mod combine_gvcfs;
-mod core_gvcf_input;
-mod core_gvcf_output;
-mod core_reference;
+mod calling_cli;
 mod count_reads;
 mod directory_publish;
 mod fasta_maker;
 mod filter_order;
 mod gather_vcfs;
-mod general_cli;
 mod genotype;
 mod genotype_filter;
-mod genotype_gvcfs;
-mod haplotype_caller;
 mod help;
 mod id_selection;
 mod interval;
@@ -22,7 +16,6 @@ mod pileup;
 mod quality;
 mod read_filters;
 mod reference;
-mod region_batch;
 mod sam_sample;
 mod sample_map;
 mod select_stream;
@@ -35,11 +28,11 @@ mod trim_stream;
 mod validate_variants;
 mod variant_filtration;
 mod variant_properties;
-#[allow(dead_code)] // Association API is currently consumed by the library audit, not CLI.
 mod vcf_csi;
 mod vcf_index;
 mod vcf_index_stream;
 mod vcf_input;
+mod vcf_number;
 mod vcf_output;
 mod vcf_workflow;
 
@@ -307,12 +300,6 @@ fn run(args: Vec<String>) -> Result<(), Failure> {
         println!("{text}");
         return Ok(());
     }
-    if general_cli::needs_mode(&args) {
-        return Err(Failure::cli(format!(
-            "{0} needs --rust-mode general; see gatkrs {0} --help",
-            args[0]
-        )));
-    }
     if args[0] == "Pileup" {
         return pileup::run(&args[1..]);
     }
@@ -329,25 +316,13 @@ fn run(args: Vec<String>) -> Result<(), Failure> {
         return sample_map::run(&args[1..]);
     }
     if args[0] == "HaplotypeCaller" {
-        if general_cli::wants_general(&args[1..]) {
-            return general_cli::haplotype_caller(&args[1..]);
-        }
-        return haplotype_caller::run(&args[1..]);
+        return calling_cli::haplotype_caller(&args[1..]);
     }
     if args[0] == "GenotypeGVCFs" {
-        if general_cli::wants_general(&args[1..]) {
-            return general_cli::genotype_gvcfs(&args[1..]);
-        }
-        return genotype_gvcfs::run(&args[1..]);
+        return calling_cli::genotype_gvcfs(&args[1..]);
     }
     if args[0] == "CombineGVCFs" {
-        if general_cli::wants_general(&args[1..]) {
-            return general_cli::combine_gvcfs(&args[1..]);
-        }
-        return combine_gvcfs::run(&args[1..]);
-    }
-    if args[0] == "RustRegionBatch" {
-        return region_batch::run(&args[1..]);
+        return calling_cli::combine_gvcfs(&args[1..]);
     }
     if args[0] == "RustVcfWorkflow" {
         return vcf_workflow::run(&args[1..]);

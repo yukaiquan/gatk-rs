@@ -1,7 +1,6 @@
 //! Calling one active assembly region: assembly, PairHMM likelihoods,
 //! per-site allele marginalization, genotyping and GVCF annotations.
 use super::align::{self, Event};
-use super::assembly;
 use super::genotype::{self, AfPriors, AlleleKind};
 use super::gkl::GklPairHmm;
 use super::pileup::Region;
@@ -14,7 +13,8 @@ use super::{gsw, rta};
 pub struct CallConfig {
     pub ploidy: usize,
     pub priors: AfPriors,
-    pub assembly: assembly::Params,
+    /// Bases below this quality are left out of the assembly.
+    pub min_base_quality: u8,
     pub max_alt_alleles: usize,
 }
 impl Default for CallConfig {
@@ -22,7 +22,7 @@ impl Default for CallConfig {
         Self {
             ploidy: 2,
             priors: AfPriors::default(),
-            assembly: assembly::Params::default(),
+            min_base_quality: 10,
             max_alt_alleles: 6,
         }
     }
@@ -413,11 +413,11 @@ fn hmm_inputs(r: &Read) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
         })
         .collect();
     let n = bases.len();
-    let (ins, del) = crate::pcr_error::adjust(
+    let (ins, del) = super::pcr_error::adjust(
         &bases,
         &vec![45; n],
         &vec![45; n],
-        crate::pcr_error::Model::Conservative,
+        super::pcr_error::Model::Conservative,
     )
     .unwrap_or((vec![45; n], vec![45; n]));
     (bases, quals, ins, del)
@@ -501,7 +501,7 @@ pub fn call_region(
             (&r.seq[a..b], &r.qual[a..b])
         })
         .collect();
-    let haps = rta::assemble(wref, &asm_in, cfg.assembly.min_base_quality);
+    let haps = rta::assemble(wref, &asm_in, cfg.min_base_quality);
     if haps.len() < 2 {
         return none();
     }
