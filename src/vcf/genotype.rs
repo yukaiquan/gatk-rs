@@ -17,113 +17,94 @@ pub(crate) fn genotype_values(
     }
     let mut result = HashMap::new();
     let mut explicit_pl = false;
-    let mut alleles = vec![cols[3].to_ascii_uppercase()];
-    alleles.extend(cols[4].split(',').filter(|s| *s != ".").map(|a| {
+    // A later occurrence of a key replaces the earlier one, or clears it when it
+    // has no value of its own. A dot is skipped.
+    for (&key, &value) in keys.iter().zip(&values) {
+        let mut key = key;
+        let decoded = match key {
+            "GT" => Some(called_alleles(value, cols[3], cols[4])?),
+            _ if value == "." => continue,
+            "FT" => filters(value)?,
+            "GL" if explicit_pl => continue,
+            "GL" => {
+                key = "PL";
+                gl_to_pl(value)?
+            }
+            "AD" => integers(value),
+            "PL" => {
+                explicit_pl = true;
+                integers(value)
+            }
+            "DP" => match value.parse::<i32>() {
+                Ok(-1) => continue,
+                Ok(n) => Some(n.to_string()),
+                Err(_) => return Err(Failure::malformed("invalid genotype DP")),
+            },
+            "GQ" => Some(parse_gq(value)?)
+                .filter(|n| *n != -1)
+                .map(|n| n.to_string()),
+            // Extended FORMAT attributes are scalar strings, even Number=A/R/G.
+            _ if requested.is_some_and(|keys| keys.contains(key)) => Some(value.to_owned()),
+            _ => continue,
+        };
+        match decoded {
+            Some(v) => result.insert(key.to_owned(), v),
+            None => result.remove(key),
+        };
+    }
+    Ok(result)
+}
+
+/// GT with the alleles in place of their numbers; a symbolic one is empty.
+fn called_alleles(value: &str, reference: &str, alts: &str) -> Result<String, Failure> {
+    let mut alleles = vec![reference.to_ascii_uppercase()];
+    alleles.extend(alts.split(',').filter(|s| *s != ".").map(|a| {
         if a.starts_with('<') {
             String::new()
         } else {
             a.to_ascii_uppercase()
         }
     }));
-    for (i, key) in keys.iter().enumerate() {
-        let Some(value) = values.get(i) else {
+    let mut call = Vec::new();
+    for index in value.split(['/', '|']) {
+        if index == "." {
+            call.push(".");
             continue;
-        };
-        if *key == "GT" {
-            let sep = if value.contains('|') { "|" } else { "/" };
-            let mut call = Vec::new();
-            for index in value.split(['/', '|']) {
-                if index == "." {
-                    call.push(".".to_owned());
-                } else {
-                    let n = index
-                        .parse::<usize>()
-                        .map_err(|_| Failure::malformed("invalid genotype allele index"))?;
-                    call.push(
-                        alleles
-                            .get(n)
-                            .ok_or_else(|| {
-                                Failure::malformed("genotype allele index out of range")
-                            })?
-                            .clone(),
-                    );
-                }
-            }
-            result.insert(key.to_string(), call.join(sep));
-        } else if *key == "FT" && *value != "." {
-            if value.is_empty() || *value == "0" {
-                return Err(Failure::malformed("invalid VCFv4 genotype filter status"));
-            }
-            if *value == "PASS" {
-                result.remove(*key);
-            } else {
-                // Java split omits trailing empty tokens; internal empties remain.
-                let trimmed = value.trim_end_matches(';');
-                if trimmed.is_empty() {
-                    result.remove(*key);
-                } else {
-                    let mut filters: Vec<_> = trimmed.split(';').take(10_001).collect();
-                    if filters.len() > 10_000 {
-                        return Err("FT exceeds supported 10000 filter-token limit".into());
-                    }
-                    filters.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
-                    result.insert(key.to_string(), filters.join(";"));
-                }
-            }
-        } else if *key == "GL" && *value != "." {
-            if !explicit_pl {
-                if let Some(pl) = gl_to_pl(value)? {
-                    result.insert("PL".into(), pl);
-                } else {
-                    result.remove("PL");
-                }
-            }
-        } else if matches!(*key, "AD" | "PL") && *value != "." {
-            if *key == "PL" {
-                explicit_pl = true;
-            }
-            // HTSJDK treats an invalid integer array as absent, including empty elements.
-            // A later invalid occurrence clears the earlier array; a dot is skipped.
-            match value
-                .split(',')
-                .map(str::parse::<i32>)
-                .collect::<Result<Vec<_>, _>>()
-            {
-                Ok(numbers) => {
-                    result.insert(
-                        key.to_string(),
-                        numbers
-                            .iter()
-                            .map(i32::to_string)
-                            .collect::<Vec<_>>()
-                            .join(","),
-                    );
-                }
-                Err(_) => {
-                    result.remove(*key);
-                }
-            }
-        } else if matches!(*key, "DP" | "GQ") && *value != "." {
-            let n = if *key == "DP" {
-                value
-                    .parse::<i32>()
-                    .map_err(|_| Failure::malformed("invalid genotype DP"))?
-            } else {
-                parse_gq(value)?
-            };
-            if *key == "GQ" && n == -1 {
-                result.remove(*key);
-            } else if n != -1 {
-                result.insert(key.to_string(), n.to_string());
-            }
-        } else if *value != "." && *key != "GL" && requested.is_some_and(|keys| keys.contains(key))
-        {
-            // Extended FORMAT attributes are scalar strings, even Number=A/R/G.
-            // Copy only requested fields; a dot skips a duplicate occurrence.
-            result.insert(key.to_string(), value.to_string());
         }
+        let n = index
+            .parse::<usize>()
+            .map_err(|_| Failure::malformed("invalid genotype allele index"))?;
+        let allele = alleles
+            .get(n)
+            .ok_or_else(|| Failure::malformed("genotype allele index out of range"))?;
+        call.push(allele);
     }
-    Ok(result)
+    Ok(call.join(if value.contains('|') { "|" } else { "/" }))
+}
+
+/// FT in the order HTSJDK keeps its filters, or `None` when the genotype passes.
+fn filters(value: &str) -> Result<Option<String>, Failure> {
+    if value.is_empty() || value == "0" {
+        return Err(Failure::malformed("invalid VCFv4 genotype filter status"));
+    }
+    // Java split omits trailing empty tokens; internal empties remain.
+    let trimmed = value.trim_end_matches(';');
+    if value == "PASS" || trimmed.is_empty() {
+        return Ok(None);
+    }
+    let mut filters: Vec<_> = trimmed.split(';').take(10_001).collect();
+    if filters.len() > 10_000 {
+        return Err("FT exceeds supported 10000 filter-token limit".into());
+    }
+    filters.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+    Ok(Some(filters.join(";")))
+}
+
+/// A list of integers. HTSJDK treats an invalid one as absent, including empty elements.
+fn integers(value: &str) -> Option<String> {
+    let numbers: Result<Vec<i32>, _> = value.split(',').map(str::parse).collect();
+    let text: Vec<String> = numbers.ok()?.iter().map(i32::to_string).collect();
+    Some(text.join(","))
 }
 
 // Java Math.round(double) returns a saturating long, then HTSJDK narrows to int.

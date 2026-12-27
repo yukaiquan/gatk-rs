@@ -75,67 +75,81 @@ pub fn validate<R: Read>(
         c.text()?;
         c.text()?;
     }
+    let tree = kind == 2;
     let chromosomes = c.count()?;
-    if chromosomes > c.0.len() / (if kind == 1 { 29 } else { 6 }) {
+    if chromosomes > c.0.len() / (if tree { 6 } else { 29 }) {
         return Err("truncated chromosome table".into());
     }
     let mut counts = HashMap::new();
     for _ in 0..chromosomes {
         let name = c.text()?.to_owned();
-        if kind == 2 {
+        if tree {
             if name.is_empty() || counts.insert(name, 0).is_some() {
                 return Err("empty or duplicate index contig".into());
             }
-            let blocks = c.count()?;
-            if blocks > c.0.len() / 20 {
-                return Err("truncated interval-tree blocks".into());
+            validate_tree(&mut c, file_size)?;
+        } else {
+            if name.is_empty() || c.count()? == 0 {
+                return Err("invalid contig/bin width".into());
             }
-            for _ in 0..blocks {
-                let start = c.count()?;
-                let end = c.count()?;
-                let offset = c.wide()?;
-                let size = c.count()? as u64;
-                if start == 0 || end < start || size == 0 {
-                    return Err("invalid interval-tree coordinates/block size".into());
-                }
-                if offset.checked_add(size).is_none_or(|end| end > file_size) {
-                    return Err("interval-tree block outside data file".into());
-                }
+            let features = validate_bins(&mut c, file_size)?;
+            if counts.insert(name, features).is_some() {
+                return Err("duplicate index contig".into());
             }
-            continue;
-        }
-        if name.is_empty() || c.count()? == 0 {
-            return Err("invalid contig/bin width".into());
-        }
-        let bins = c.count()?;
-        let _longest = c.count()?;
-        if c.number()? != 0 {
-            return Err("legacy Tribble v3 blocks are not supported".into());
-        }
-        let features = c.count()? as u64;
-        if bins >= c.0.len() / 8 {
-            return Err("truncated block table".into());
-        }
-        let mut previous = c.wide()?;
-        if previous > file_size {
-            return Err("index offset outside data file".into());
-        }
-        for _ in 0..bins {
-            let next = c.wide()?;
-            if next < previous || next > file_size {
-                return Err("invalid index block offsets".into());
-            }
-            previous = next;
-        }
-        if counts.insert(name, features).is_some() {
-            return Err("duplicate index contig".into());
         }
     }
     if !c.0.is_empty() {
         return Err("trailing Tribble index bytes".into());
     }
     // Tree blocks do not contain feature counts. Do not invent a count check.
-    Ok(if kind == 1 { Some(counts) } else { None })
+    Ok(if tree { None } else { Some(counts) })
+}
+
+/// Check the interval tree of a contig.
+fn validate_tree(c: &mut Cursor, file_size: u64) -> Result<(), String> {
+    let blocks = c.count()?;
+    if blocks > c.0.len() / 20 {
+        return Err("truncated interval-tree blocks".into());
+    }
+    for _ in 0..blocks {
+        let start = c.count()?;
+        let end = c.count()?;
+        let offset = c.wide()?;
+        let size = c.count()? as u64;
+        if start == 0 || end < start || size == 0 {
+            return Err("invalid interval-tree coordinates/block size".into());
+        }
+        if offset.checked_add(size).is_none_or(|end| end > file_size) {
+            return Err("interval-tree block outside data file".into());
+        }
+    }
+    Ok(())
+}
+
+/// Check the linear index of a contig, after its bin width. Returns the number of
+/// its features.
+fn validate_bins(c: &mut Cursor, file_size: u64) -> Result<u64, String> {
+    let bins = c.count()?;
+    let _longest = c.count()?;
+    if c.number()? != 0 {
+        return Err("legacy Tribble v3 blocks are not supported".into());
+    }
+    let features = c.count()? as u64;
+    if bins >= c.0.len() / 8 {
+        return Err("truncated block table".into());
+    }
+    let mut previous = c.wide()?;
+    if previous > file_size {
+        return Err("index offset outside data file".into());
+    }
+    for _ in 0..bins {
+        let next = c.wide()?;
+        if next < previous || next > file_size {
+            return Err("invalid index block offsets".into());
+        }
+        previous = next;
+    }
+    Ok(features)
 }
 
 #[cfg(test)]

@@ -134,6 +134,18 @@ struct Vertex {
     inn: Vec<usize>,
 }
 
+/// Vertices split at their shared prefix and suffix, as a graph of its own.
+struct Split {
+    graph: Graph,
+    /// The vertices of the prefix and of the suffix.
+    first: usize,
+    last: usize,
+    /// What is left of each vertex in between.
+    middles: Vec<usize>,
+    /// Edges of the original graph that this one replaces.
+    replaced: Vec<usize>,
+}
+
 /// JGraphT-style directed graph: no parallel edges, insertion-ordered sets.
 #[derive(Clone, Default)]
 struct Graph {
@@ -1046,7 +1058,49 @@ impl Graph {
         merged
     }
 
-    /// SharedVertexSequenceSplitter.split + updateGraph.
+    /// SharedVertexSequenceSplitter.split: the graph that is to take the place of
+    /// the vertices `to_splits`, which share `prefix` and `suffix`.
+    fn split(&self, to_splits: &[usize], prefix: &[u8], suffix: &[u8]) -> Split {
+        let mut graph = Graph::default();
+        let first = graph.add_vertex(prefix.to_vec());
+        let last = graph.add_vertex(suffix.to_vec());
+        let mut split = Split {
+            graph,
+            first,
+            last,
+            middles: Vec::new(),
+            replaced: Vec::new(),
+        };
+        for &mid in to_splits {
+            let mut edge = |edges: &[usize]| match edges.first() {
+                Some(&e) => {
+                    split.replaced.push(e);
+                    (self.e[e].is_ref, self.e[e].mult)
+                }
+                None => (self.is_reference_node(mid), 0),
+            };
+            let (in_ref, in_mult) = edge(&self.v[mid].inn);
+            let (out_ref, out_mult) = edge(&self.v[mid].out);
+            let seq = &self.v[mid].seq;
+            let graph = &mut split.graph;
+            if seq.len() > prefix.len() + suffix.len() {
+                let rest = seq[prefix.len()..seq.len() - suffix.len()].to_vec();
+                let r = graph.add_vertex(rest);
+                split.middles.push(r);
+                graph.add_edge(first, r, in_ref, in_mult);
+                graph.add_edge(r, last, out_ref, out_mult);
+            } else if let Some(e) = graph.get_edge(first, last) {
+                graph.e[e].mult += in_mult + out_mult;
+                graph.e[e].is_ref |= in_ref || out_ref;
+            } else {
+                graph.add_edge(first, last, in_ref || out_ref, in_mult + out_mult);
+            }
+        }
+        split
+    }
+
+    /// SharedVertexSequenceSplitter.updateGraph: put the split vertices between
+    /// `top` and `bot`.
     fn split_shared(
         &mut self,
         to_splits: &[usize],
@@ -1055,119 +1109,64 @@ impl Graph {
         prefix: Vec<u8>,
         suffix: Vec<u8>,
     ) {
-        // Local split graph: vertex 0 = prefix, 1 = suffix, then remainders.
-        let mut sg = Graph::default();
-        let pv = sg.add_vertex(prefix.clone());
-        let sv = sg.add_vertex(suffix.clone());
-        let mut edges_to_remove = Vec::new();
-        let mut new_middles: Vec<(usize, usize)> = Vec::new(); // (split graph id, outer id later)
-        for &mid in to_splits {
-            let to_mid = match self.v[mid].inn.first().copied() {
-                Some(e) => {
-                    edges_to_remove.push(e);
-                    (self.e[e].is_ref, self.e[e].mult)
-                }
-                None => (self.is_reference_node(mid), 0),
-            };
-            let from_mid = match self.v[mid].out.first().copied() {
-                Some(e) => {
-                    edges_to_remove.push(e);
-                    (self.e[e].is_ref, self.e[e].mult)
-                }
-                None => (self.is_reference_node(mid), 0),
-            };
-            let seq = &self.v[mid].seq;
-            let len = seq.len() as isize - suffix.len() as isize - prefix.len() as isize;
-            if len > 0 {
-                let rem = seq[prefix.len()..prefix.len() + len as usize].to_vec();
-                let r = sg.add_vertex(rem);
-                new_middles.push((r, usize::MAX));
-                sg.add_edge(pv, r, to_mid.0, to_mid.1);
-                sg.add_edge(r, sv, from_mid.0, from_mid.1);
-            } else {
-                let (is_ref, mult) = (to_mid.0 || from_mid.0, to_mid.1 + from_mid.1);
-                match sg.get_edge(pv, sv) {
-                    Some(e) => {
-                        sg.e[e].mult += mult;
-                        sg.e[e].is_ref |= is_ref;
-                    }
-                    None => {
-                        sg.add_edge(pv, sv, is_ref, mult);
-                    }
-                }
-            }
-        }
-        // updateGraph
+        let split = self.split(to_splits, &prefix, &suffix);
+        let (sg, first, last) = (&split.graph, split.first, split.last);
         for &v in to_splits {
             self.remove_vertex(v);
         }
-        for e in edges_to_remove {
+        for &e in &split.replaced {
             self.remove_edge(e);
         }
-        let mut omap: HashMap<usize, usize> = HashMap::new();
-        for (r, o) in new_middles.iter_mut() {
-            *o = self.add_vertex(sg.v[*r].seq.clone());
-            omap.insert(*r, *o);
+        // Where each vertex of the split graph is in this one.
+        let mut place: HashMap<usize, usize> = HashMap::new();
+        for &r in &split.middles {
+            place.insert(r, self.add_vertex(sg.v[r].seq.clone()));
         }
-        let has_ps = sg.get_edge(pv, sv).is_some();
-        let only_ps = has_ps && sg.out_deg(pv) == 1;
-        let need_prefix = !prefix.is_empty() || (top.is_none() && !only_ps);
-        let need_suffix = !suffix.is_empty() || (bot.is_none() && !only_ps);
-        let mut po = None;
-        let mut so = None;
-        if need_prefix {
-            let p = self.add_vertex(prefix.clone());
-            po = Some(p);
-            omap.insert(pv, p);
+        let joined = sg.get_edge(first, last).is_some() && sg.out_deg(first) == 1;
+        let any_ref = |edges: &[usize]| edges.iter().any(|&e| sg.e[e].is_ref);
+        let mut above = top;
+        if !prefix.is_empty() || (top.is_none() && !joined) {
+            let p = self.add_vertex(prefix);
+            place.insert(first, p);
             if let Some(t) = top {
-                let any_ref = sg.v[pv].out.iter().any(|&e| sg.e[e].is_ref);
-                self.add_edge(t, p, any_ref, 1);
+                self.add_edge(t, p, any_ref(&sg.v[first].out), 1);
             }
+            above = Some(p);
         }
-        if need_suffix {
-            let s = self.add_vertex(suffix.clone());
-            so = Some(s);
-            omap.insert(sv, s);
+        let mut below = bot;
+        if !suffix.is_empty() || (bot.is_none() && !joined) {
+            let s = self.add_vertex(suffix);
+            place.insert(last, s);
             if let Some(b) = bot {
-                let any_ref = sg.v[sv].inn.iter().any(|&e| sg.e[e].is_ref);
-                self.add_edge(s, b, any_ref, 1);
+                self.add_edge(s, b, any_ref(&sg.v[last].inn), 1);
             }
+            below = Some(s);
         }
-        let top_c = if need_prefix { po } else { top };
-        let bot_c = if need_suffix { so } else { bot };
-        // Each split-graph edge object can be added to the outer graph once.
+        // Each edge of the split graph can be added to this one once.
         let mut used: HashSet<usize> = HashSet::new();
-        if let Some(tc) = top_c {
-            for e in sg.v[pv].out.clone() {
-                let t = sg.e[e].tgt;
-                if t == sv {
-                    if let Some(bc) = bot_c
-                        && self
-                            .add_edge(tc, bc, sg.e[e].is_ref, sg.e[e].mult)
-                            .is_some()
-                    {
-                        used.insert(e);
-                    }
-                } else if self
-                    .add_edge(tc, omap[&t], sg.e[e].is_ref, sg.e[e].mult)
-                    .is_some()
+        if let Some(above) = above {
+            for &e in &sg.v[first].out {
+                let x = &sg.e[e];
+                let to = if x.tgt == last {
+                    below
+                } else {
+                    Some(place[&x.tgt])
+                };
+                if let Some(to) = to
+                    && self.add_edge(above, to, x.is_ref, x.mult).is_some()
                 {
                     used.insert(e);
                 }
             }
         }
-        if let Some(bc) = bot_c {
-            for e in sg.v[sv].inn.clone() {
-                if used.contains(&e) {
-                    continue;
+        if let Some(below) = below {
+            for &e in sg.v[last].inn.iter().filter(|e| !used.contains(e)) {
+                let x = &sg.e[e];
+                // A source that is not in this graph (JGraphT would throw) is
+                // never reached in GATK.
+                if let Some(&from) = place.get(&x.src) {
+                    self.add_edge(from, below, x.is_ref, x.mult);
                 }
-                let s = sg.e[e].src;
-                let Some(&so) = omap.get(&s) else {
-                    // The source is not in the outer graph (JGraphT would
-                    // throw); GATK never reaches this.
-                    continue;
-                };
-                self.add_edge(so, bc, sg.e[e].is_ref, sg.e[e].mult);
             }
         }
     }

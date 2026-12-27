@@ -433,34 +433,12 @@ pub fn allele_frequency_grouped(
             _ => indel_pc,
         })
         .collect();
-    let mut tables: Vec<std::sync::Arc<GenotypeTable>> = Vec::with_capacity(distinct.len());
-    for (i, &(ploidy, _)) in distinct.iter().enumerate() {
-        tables.push(match i.checked_sub(1) {
-            Some(j) if distinct[j].0 == ploidy => tables[j].clone(),
-            _ => GenotypeTable::get(ploidy, n),
-        });
-    }
+    let mut cohort = Cohort::new(n, distinct, samples);
     let mut log10_af = vec![-jmath::log10(n as f64); n];
     let mut counts = vec![0.0; n];
-    let mut post: Vec<Vec<f64>> = vec![Vec::new(); distinct.len()];
-    let mut iterations = 0;
-    loop {
-        iterations += 1;
-        for ((t, &(_, gl)), post) in tables.iter().zip(distinct).zip(&mut post) {
-            t.posteriors(&log10_af, gl, post);
-        }
-        let mut log10_res = vec![f64::NEG_INFINITY; n];
-        for &s in samples {
-            let t = &tables[s];
-            let mut start = 0;
-            for (&p, &end) in post[s].iter().zip(&t.ends) {
-                for &(a, _, log10_c) in &t.counts[start..end] {
-                    log10_res[a] = log10_sum2(log10_res[a], p + log10_c);
-                }
-                start = end;
-            }
-        }
-        let new_counts: Vec<f64> = log10_res.iter().map(|x| jmath::pow(10.0, *x)).collect();
+    for _ in 0..=1000 {
+        cohort.update(&log10_af);
+        let new_counts = cohort.allele_counts();
         let diff = counts
             .iter()
             .zip(&new_counts)
@@ -471,56 +449,106 @@ pub fn allele_frequency_grouped(
         let sum: f64 = alpha.iter().sum();
         // GATK uses the Dirichlet mean weights (not the effective digamma weights).
         log10_af = alpha.iter().map(|a| jmath::log10(a / sum)).collect();
-        if diff <= 0.1 || iterations > 1000 {
+        if diff <= 0.1 {
             break;
         }
     }
-    let span_del = kinds.contains(&AlleleKind::SpanDel);
-    let biallelic = n == 2 && !span_del;
-    // log10 probabilities, per distinct sample, of having no variant allele
-    // and of lacking each allele.
-    let mut no_variant = Vec::with_capacity(distinct.len());
-    let mut lacking = Vec::with_capacity(if biallelic { 0 } else { distinct.len() * n });
-    let mut some: Vec<f64> = Vec::new();
-    for ((t, &(_, gl)), post) in tables.iter().zip(distinct).zip(&mut post) {
-        t.posteriors(&log10_af, gl, post);
-        let mut sum_where = |keep: &dyn Fn(&[usize]) -> bool| {
-            some.clear();
-            some.extend(
-                t.genotypes
-                    .iter()
-                    .zip(post.iter())
-                    .filter(|(g, _)| keep(g))
-                    .map(|(_, &p)| p),
-            );
-            log10_sum_log10(&some).min(0.0)
-        };
-        no_variant.push(if span_del {
-            sum_where(&|g| g.iter().all(|&a| a == 0 || kinds[a] == AlleleKind::SpanDel))
-        } else {
-            post[0]
-        });
-        if !biallelic {
-            lacking.extend((0..n).map(|a| sum_where(&|g| !g.contains(&a))));
-        }
-    }
-    let mut log10_p_no_variant = 0.0;
-    let mut zero_by_allele = vec![0.0; n];
-    for &s in samples {
-        log10_p_no_variant += no_variant[s];
-        if !biallelic {
-            for (z, x) in zero_by_allele.iter_mut().zip(&lacking[s * n..]) {
-                *z += x;
-            }
-        }
-    }
-    if biallelic {
-        zero_by_allele[1] = log10_p_no_variant;
-    }
+    cohort.update(&log10_af);
+    let span_del = |a: usize| kinds[a] == AlleleKind::SpanDel;
+    let any_span_del = kinds.contains(&AlleleKind::SpanDel);
+    let log10_p_no_variant = if any_span_del {
+        cohort.log10_p_all(|g| g.iter().all(|&a| a == 0 || span_del(a)))
+    } else {
+        cohort.log10_p_all_hom_ref()
+    };
+    let log10_p_ref_by_allele = if n == 2 && !any_span_del {
+        vec![0.0, log10_p_no_variant]
+    } else {
+        (0..n)
+            .map(|a| cohort.log10_p_all(|g| !g.contains(&a)))
+            .collect()
+    };
     AfResult {
         mle_counts: counts[1..].iter().map(|x| x.round() as usize).collect(),
         log10_p_no_variant,
-        log10_p_ref_by_allele: zero_by_allele,
+        log10_p_ref_by_allele,
+    }
+}
+
+/// The samples of a site with their genotype posteriors; see
+/// [`allele_frequency_grouped`].
+struct Cohort<'a> {
+    alleles: usize,
+    distinct: &'a [(usize, &'a [f64])],
+    samples: &'a [usize],
+    /// The genotypes of each distinct entry, and their posteriors.
+    tables: Vec<std::sync::Arc<GenotypeTable>>,
+    post: Vec<Vec<f64>>,
+}
+
+impl<'a> Cohort<'a> {
+    fn new(alleles: usize, distinct: &'a [(usize, &'a [f64])], samples: &'a [usize]) -> Self {
+        let mut tables: Vec<std::sync::Arc<GenotypeTable>> = Vec::with_capacity(distinct.len());
+        for (i, &(ploidy, _)) in distinct.iter().enumerate() {
+            tables.push(match i.checked_sub(1) {
+                Some(j) if distinct[j].0 == ploidy => tables[j].clone(),
+                _ => GenotypeTable::get(ploidy, alleles),
+            });
+        }
+        Self {
+            alleles,
+            distinct,
+            samples,
+            tables,
+            post: vec![Vec::new(); distinct.len()],
+        }
+    }
+
+    /// Compute the posteriors for these allele frequencies.
+    fn update(&mut self, log10_af: &[f64]) {
+        for ((t, &(_, gl)), post) in self.tables.iter().zip(self.distinct).zip(&mut self.post) {
+            t.posteriors(log10_af, gl, post);
+        }
+    }
+
+    /// How many copies of each allele the posteriors expect.
+    fn allele_counts(&self) -> Vec<f64> {
+        let mut log10_counts = vec![f64::NEG_INFINITY; self.alleles];
+        for &s in self.samples {
+            let t = &self.tables[s];
+            let mut start = 0;
+            for (&p, &end) in self.post[s].iter().zip(&t.ends) {
+                for &(a, _, log10_c) in &t.counts[start..end] {
+                    log10_counts[a] = log10_sum2(log10_counts[a], p + log10_c);
+                }
+                start = end;
+            }
+        }
+        log10_counts.iter().map(|x| jmath::pow(10.0, *x)).collect()
+    }
+
+    /// log10 probability that every sample is homozygous for REF.
+    fn log10_p_all_hom_ref(&self) -> f64 {
+        self.samples
+            .iter()
+            .fold(0.0, |sum, &s| sum + self.post[s][0])
+    }
+
+    /// log10 probability that every sample has a genotype for which `keep` holds.
+    fn log10_p_all(&self, keep: impl Fn(&[usize]) -> bool) -> f64 {
+        let mut some: Vec<f64> = Vec::new();
+        let each: Vec<f64> = self
+            .tables
+            .iter()
+            .zip(&self.post)
+            .map(|(t, post)| {
+                let kept = t.genotypes.iter().zip(post).filter(|(g, _)| keep(g));
+                some.clear();
+                some.extend(kept.map(|(_, &p)| p));
+                log10_sum_log10(&some).min(0.0)
+            })
+            .collect();
+        self.samples.iter().fold(0.0, |sum, &s| sum + each[s])
     }
 }
 
