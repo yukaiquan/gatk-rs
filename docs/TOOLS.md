@@ -1,6 +1,6 @@
 # Notes on the VCF and BAM tools
 
-One page per feature, with its options, its limits and how it was checked against GATK 4.7.0.0. `gatkrs <Tool> --help` has the options in short, and [COMPATIBILITY.md](COMPATIBILITY.md) the overview. HaplotypeCaller, CombineGVCFs and GenotypeGVCFs have [a page of their own](GENERAL-PIPELINE.md).
+One page per feature, with its options, its limits and how it was checked against GATK 4.7.0.0. `gatkrs <Tool> --help` has the options in short, and [COMPATIBILITY.md](COMPATIBILITY.md) the overview. HaplotypeCaller, CombineGVCFs and GenotypeGVCFs have [a page of their own](GENERAL-PIPELINE.md), and so has [MarkDuplicates](MARK-DUPLICATES.md).
 
 Most of these pages were written while the feature was built. Their `*-results.json` files hold what the scripts in `scripts/` measured then.
 

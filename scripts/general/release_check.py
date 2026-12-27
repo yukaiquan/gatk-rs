@@ -7,7 +7,8 @@ data in tests/fixtures/release-check: two small simulated cohorts (diploid and
 hexaploid, from simulate_cohort.py) with the records GATK 4.7.0.0 wrote for
 them. gatkrs runs from BAM (and one CRAM) to the joint VCF at 1 and 4
 threads, and every record line is compared byte for byte. The unusual inputs of
-rare_cases.py come on top.
+rare_cases.py and the MarkDuplicates cases of mark_duplicates_cases.py come on
+top.
 
 Usage:
     release_check.py [--summary FILE --label NAME] -- PROGRAM [ARG...]
@@ -20,7 +21,7 @@ records, different records. --update rewrites the stored records from GATK.
 """
 import argparse, gzip, os, platform, subprocess, sys, tempfile
 
-import rare_cases
+import mark_duplicates_cases, rare_cases
 
 FIXTURE = os.path.relpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                        "../../tests/fixtures/release-check"))
@@ -117,6 +118,8 @@ def main():
             return update(a.gatk, fixture, work)
         total, different = compare(a.program, fixture, work)
         lines, bad = rare_cases.compare(a.program, fixture, work)
+        total, different = total + lines, different + bad
+        lines, bad = mark_duplicates_cases.compare(a.program, work)
         total, different = total + lines, different + bad
     print(f"{total} records compared with GATK 4.7.0.0, {different} different")
     if a.summary:

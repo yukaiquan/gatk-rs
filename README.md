@@ -108,6 +108,7 @@ The [full comparison](docs/CONCORDANCE.md) has the data, the method, every numbe
 | `SelectVariants` | `-select-type`, `--restrict-alleles-to`, `--exclude-filtered` |
 | `VariantFiltration` | Site filters on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum, DP |
 | `VariantsToTable` | `-F`, `-GF`, `-SMA`, `--moltenize` |
+| `MarkDuplicates` | BAM and CRAM, coordinate or queryname order: every record and the metrics file ([details](docs/MARK-DUPLICATES.md)) |
 | `CountVariants`, `CountReads`, `GetSampleName`,<br>`Pileup`, `FastaReferenceMaker`, `MakeVcfSampleNameMap` | Their text or FASTA output |
 
 Versions before 0.1.2 need `--rust-mode general` on the three calling steps. Newer versions accept it too, but it is no longer needed.
@@ -170,7 +171,7 @@ gatkrs VariantsToTable -V snps.pass.vcf.gz -O snps.tsv \
 </details>
 
 <details>
-<summary><b>Small tools</b>: count variants or reads, read a sample name, list bases, cut a reference</summary>
+<summary><b>Small tools</b>: count variants or reads, read a sample name, list bases, cut a reference, mark duplicates</summary>
 
 ```sh
 # Number of records in a region
@@ -183,6 +184,8 @@ gatkrs GetSampleName -I S0.bam -O sample.txt
 gatkrs Pileup -I S0.bam -R ref.fa -O pileup.txt -L chr1:1000-2000
 # Cut a region out of the reference
 gatkrs FastaReferenceMaker -R ref.fa -O part.fa -L chr1:1001-3000
+# Mark PCR and optical duplicates
+gatkrs MarkDuplicates -I S0.bam -O S0.markdup.bam -M S0.markdup.metrics.txt
 ```
 
 </details>

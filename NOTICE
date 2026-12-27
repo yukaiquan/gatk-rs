@@ -37,6 +37,12 @@ Genomics Kernel Library (GKL) 0.9.1, https://github.com/Intel-HLS/GKL
   Copyright (c) 2016-2024 Intel Corporation. MIT License.
   Used in src/calling/gkl.rs, which follows its PairHMM.
 
+Picard 3.5.0 MarkDuplicates, https://github.com/broadinstitute/picard
+  Copyright (c) 2009-2016 The Broad Institute. MIT License.
+  Used in src/tools/mark_duplicates, which follows MarkDuplicates and its
+  optical duplicate finder, and how HTSJDK 5.0.0 writes BAM records, headers
+  and metrics files.
+
 HTSJDK 5.0.0, Picard 3.5.0 and HTSlib 1.21
   Copyright the Broad Institute, and for HTSlib also Genome Research Ltd.
   MIT License. Their behavior and file layouts are followed in the VCF, BAM and
