@@ -150,6 +150,6 @@ mod tests {
         assert_eq!(r.start, 101);
         let total_m: u32 = r.cigar.iter().filter(|x| x.0 == Op::M).map(|x| x.1).sum();
         assert_eq!(total_m, 12);
-        assert!(r.cigar.iter().any(|x| *x == (Op::D, 2)), "{:?}", r.cigar);
+        assert!(r.cigar.contains(&(Op::D, 2)), "{:?}", r.cigar);
     }
 }

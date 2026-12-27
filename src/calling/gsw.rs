@@ -342,18 +342,17 @@ impl SwAligner {
                 break;
             }
         }
-        let offset;
-        match ovh {
+        let offset = match ovh {
             Overhang::SoftClip => {
                 lce.push((state, seg as u32));
                 if p2 > 0 {
                     lce.push((Op::S, p2 as u32));
                 }
-                offset = p1;
+                p1
             }
             Overhang::Ignore => {
                 lce.push((state, (seg + p2) as u32));
-                offset = p1.wrapping_sub(p2);
+                p1.wrapping_sub(p2)
             }
             _ => {
                 lce.push((state, seg as u32));
@@ -362,9 +361,9 @@ impl SwAligner {
                 } else if p2 > 0 {
                     lce.push((Op::I, p2 as u32));
                 }
-                offset = 0;
+                0
             }
-        }
+        };
         lce.reverse();
         (lce, offset)
     }
@@ -1162,18 +1161,17 @@ mod tests {
                 break;
             }
         }
-        let offset;
-        match ovh {
+        let offset = match ovh {
             Overhang::SoftClip => {
                 lce.push((state, seg as u32));
                 if p2 > 0 {
                     lce.push((Op::S, p2 as u32));
                 }
-                offset = p1;
+                p1
             }
             Overhang::Ignore => {
                 lce.push((state, (seg + p2) as u32));
-                offset = p1.wrapping_sub(p2);
+                p1.wrapping_sub(p2)
             }
             _ => {
                 lce.push((state, seg as u32));
@@ -1182,9 +1180,9 @@ mod tests {
                 } else if p2 > 0 {
                     lce.push((Op::I, p2 as u32));
                 }
-                offset = 0;
+                0
             }
-        }
+        };
         lce.reverse();
         (lce, offset)
     }

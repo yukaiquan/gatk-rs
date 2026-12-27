@@ -22,11 +22,10 @@ impl Hasher for KmerHasher {
     fn write(&mut self, bytes: &[u8]) {
         const K: u64 = 0x517c_c1b7_2722_0a95;
         let mut add = |w: u64| self.0 = (self.0.rotate_left(5) ^ w).wrapping_mul(K);
-        let mut c = bytes.chunks_exact(8);
-        for w in &mut c {
-            add(u64::from_le_bytes(w.try_into().unwrap()));
+        let (words, r) = bytes.as_chunks::<8>();
+        for w in words {
+            add(u64::from_le_bytes(*w));
         }
-        let r = c.remainder();
         if !r.is_empty() {
             let mut b = [0u8; 8];
             b[..r.len()].copy_from_slice(r);

@@ -238,7 +238,7 @@ impl Subset {
             let items: Vec<_> = info.iter().map(|(k, v)| format!("{k}={v}")).collect();
             items.join(";")
         };
-        let mut row = vec![
+        let mut row = [
             cols[0], &position, cols[2], alleles[0], &alternate, cols[5], cols[6], &info,
         ]
         .join("\t");

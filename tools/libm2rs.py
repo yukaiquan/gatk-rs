@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Translate Intel's x86-64 math library assembly into Rust.
 
-Usage: libm2rs.py DIR | rustfmt --edition 2024 > src/general/intel_libm.rs
+Usage: libm2rs.py DIR | rustfmt --edition 2024 > src/calling/intel_libm.rs
 
 DIR holds e_log.S, e_log10.S, e_exp.S and e_pow.S from Android's C library
 (platform/bionic, libm/x86_64, tag android-9.0.0_r1), Copyright (c) 2014 Intel

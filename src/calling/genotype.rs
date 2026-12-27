@@ -8,8 +8,8 @@ use std::sync::{Mutex, OnceLock};
 /// All genotypes (allele-index multisets, ascending) for `ploidy`/`alleles`
 /// in VCF Number=G order.
 pub fn genotypes(ploidy: usize, alleles: usize) -> std::sync::Arc<Vec<Vec<usize>>> {
-    static CACHE: OnceLock<Mutex<HashMap<(usize, usize), std::sync::Arc<Vec<Vec<usize>>>>>> =
-        OnceLock::new();
+    type Genotypes = std::sync::Arc<Vec<Vec<usize>>>;
+    static CACHE: OnceLock<Mutex<HashMap<(usize, usize), Genotypes>>> = OnceLock::new();
     let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
     if let Some(v) = cache.lock().unwrap().get(&(ploidy, alleles)) {
         return v.clone();

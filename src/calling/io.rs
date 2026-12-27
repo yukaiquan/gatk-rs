@@ -91,7 +91,7 @@ pub struct Alignments {
 }
 
 enum Inner {
-    Bam(bam::io::IndexedReader<noodles::bgzf::io::Reader<File>>),
+    Bam(Box<bam::io::IndexedReader<noodles::bgzf::io::Reader<File>>>),
     Cram(Box<cram::io::IndexedReader<File>>),
 }
 
@@ -127,7 +127,7 @@ impl Alignments {
                     )
                 })?;
             let header = reader.read_header()?;
-            (header, Inner::Bam(reader))
+            (header, Inner::Bam(Box::new(reader)))
         };
         let tid_map = header
             .reference_sequences()
@@ -167,10 +167,11 @@ impl Alignments {
                 let mut q = r.query(&self.header, &region)?;
                 let mut rec = bam::Record::default();
                 while q.read_record(&mut rec)? != 0 {
-                    if let Some(read) = convert(&rec, &self.header, &self.tid_map)? {
-                        if read.end() > start && read.start < end {
-                            out.push(read);
-                        }
+                    if let Some(read) = convert(&rec, &self.header, &self.tid_map)?
+                        && read.end() > start
+                        && read.start < end
+                    {
+                        out.push(read);
                     }
                 }
             }
@@ -181,10 +182,11 @@ impl Alignments {
                 let mut q = r.query(&self.header, &region).map_err(hint)?;
                 let mut rec = sam::alignment::RecordBuf::default();
                 while q.read_record_buf(&mut rec).map_err(hint)? != 0 {
-                    if let Some(read) = convert(&rec, &self.header, &self.tid_map)? {
-                        if read.end() > start && read.start < end {
-                            out.push(read);
-                        }
+                    if let Some(read) = convert(&rec, &self.header, &self.tid_map)?
+                        && read.end() > start
+                        && read.start < end
+                    {
+                        out.push(read);
                     }
                 }
             }

@@ -11,18 +11,18 @@ docs/third-party-notices (third-party-notices in a download).
 
 GATK 4.7.0.0, https://github.com/broadinstitute/gatk
   Copyright 2021 Broad Institute, Inc. Apache License 2.0.
-  Used in src/general (assembly, Smith-Waterman, read handling, genotyping,
+  Used in src/calling (assembly, Smith-Waterman, read handling, genotyping,
   reference confidence, annotations, merging and joint genotyping).
 
 Intel's x86-64 log, log10, exp and pow, from Android's C library
   (platform/bionic, libm/x86_64, tag android-9.0.0_r1)
   Copyright (c) 2014, Intel Corporation. BSD 3-Clause License.
-  Used in src/general/intel_libm.rs.
+  Used in src/calling/intel_libm.rs.
 
 fdlibm, log
   Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
   Freely usable as long as its notice is kept.
-  Used in src/general/jmath.rs.
+  Used in src/calling/jmath.rs.
 
 Apache Commons Math 3.5, https://commons.apache.org/math
   Copyright 2001-2015 The Apache Software Foundation. Apache License 2.0.
@@ -31,11 +31,11 @@ Apache Commons Math 3.5, https://commons.apache.org/math
   This product includes software developed for Orekit by
   CS Systèmes d'Information (http://www.c-s.fr/)
   Copyright 2010-2012 CS Systèmes d'Information
-  Used in src/general/cmath.rs and src/general/genotype.rs.
+  Used in src/calling/cmath.rs and src/calling/genotype.rs.
 
 Genomics Kernel Library (GKL) 0.9.1, https://github.com/Intel-HLS/GKL
   Copyright (c) 2016-2024 Intel Corporation. MIT License.
-  Used in src/general/gkl.rs, which follows its PairHMM.
+  Used in src/calling/gkl.rs, which follows its PairHMM.
 
 HTSJDK 5.0.0, Picard 3.5.0 and HTSlib 1.21
   Copyright the Broad Institute, and for HTSlib also Genome Research Ltd.

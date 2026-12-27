@@ -270,7 +270,7 @@ impl Read {
         }
         let a0 = self.start;
         let a1 = self.end() - 1;
-        if !(a0 <= hi - 1 && a1 >= lo) {
+        if !(a0 < hi && a1 >= lo) {
             return false;
         }
         if a0 < lo && a1 > hi - 1 {
@@ -491,8 +491,9 @@ fn clip_cigar(
             b.last_mut().unwrap().1 += l;
             continue;
         }
-        if matches!(op, Op::H | Op::S) && last.is_some() {
-            let lo = last.unwrap();
+        if matches!(op, Op::H | Op::S)
+            && let Some(lo) = last
+        {
             if !lo.consumes_read() && !matches!(lo, Op::H | Op::S) {
                 b.pop();
                 if b.last().map(|x| x.0) == Some(op) {

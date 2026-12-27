@@ -87,15 +87,15 @@ algorithms:
 - **Java's math library.** Java computes `Math.log`, `Math.log10`,
   `Math.exp` and `Math.pow` with Intel LIBM stubs that differ from Rust's
   functions in the last bit for up to 2% of inputs. That was enough to reorder
-  tied assembly paths at the 128-path cap. `src/general/intel_libm.rs` is a
+  tied assembly paths at the 128-path cap. `src/calling/intel_libm.rs` is a
   mechanical translation of the same functions as Intel released them for
   Android under a BSD license (`tools/libm2rs.py` generates it), and
-  `src/general/jmath.rs` wraps it, with `StrictMath.log` for
+  `src/calling/jmath.rs` wraps it, with `StrictMath.log` for
   `java.util.Random`. They were checked against Java 21 on 5 to 14 million
   inputs each, special values included, with no difference.
 - **commons-math 3.5.** Rank-sum z-scores and `FS` go through commons-math's own
   `FastMath.log`, `Erf.erfInv` and hypergeometric distribution, ported in
-  `src/general/cmath.rs` and checked the same way. `FS` is GATK's
+  `src/calling/cmath.rs` and checked the same way. `FS` is GATK's
   `FisherExactTest`, not a textbook Fisher test.
 - **Summation order and constants**, for example `log10SumLog10` starting from
   the maximum, `pow(10, q / -10.0)` for base qualities, and `-log10(3)`.
