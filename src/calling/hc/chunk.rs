@@ -1,0 +1,156 @@
+//! Pass 2: the records of a chunk of regions.
+use super::HcConfig;
+use super::clip::{finalize, passing, region_reads};
+use super::input::{Ctx, READ_MARGIN, load_reads};
+use crate::calling::caller::{self, VarRecord};
+use crate::calling::io::Error;
+use crate::calling::pileup::{self, Pileup, RefSite, Region};
+use crate::calling::read::Read;
+
+/// Upstream deletions (GATK keeps them from one region to the next).
+pub(super) type Upstream = Vec<(i64, i64)>;
+
+/// What a chunk produced, with the upstream deletions it assumed at its
+/// first region and the ones it leaves behind.
+pub(super) struct Called {
+    pub items: Vec<Item>,
+    pub assumed: Upstream,
+    pub after: Upstream,
+}
+
+pub(super) enum Item {
+    Ref(RefSite, u8),
+    Var(VarRecord),
+}
+
+/// Call `regions[warm..]`; see [`Job::Call`](super::pool::Job::Call). `upstream`
+/// is the exact state to start from when it is known.
+pub(super) fn call_chunk(
+    ctx: &mut Ctx,
+    cfg: &HcConfig,
+    tid: usize,
+    regions: &[Region],
+    warm: usize,
+    mut upstream: Upstream,
+) -> Result<Called, Error> {
+    let lo = regions.iter().map(|r| r.padded_start).min().unwrap();
+    let hi = regions.iter().map(|r| r.padded_end).max().unwrap();
+    let loaded = load_reads(ctx, cfg, tid, (lo, hi), hi)?;
+    if loaded.undecided {
+        return Err("reads were called before they were downsampled".into());
+    }
+    let reads = finalize(loaded.reads, cfg);
+    let contig_len = ctx.reference.contigs[tid].len;
+    let ref_lo = (lo - READ_MARGIN).max(0);
+    let ref_hi = (hi + READ_MARGIN).min(contig_len);
+    let mut chunk = Chunk {
+        cfg,
+        refs: ctx.reference.fetch(tid, ref_lo, ref_hi)?,
+        ref_lo,
+        contig_len,
+        items: Vec::new(),
+    };
+    let (lead, regions) = regions.split_at(warm);
+    // Only the upstream deletions of these matter.
+    for r in lead.iter().filter(|r| r.active) {
+        chunk.variants(r, &region_reads(&reads, r), &mut upstream);
+    }
+    let assumed = upstream.clone();
+    for r in regions {
+        chunk.region(r, region_reads(&reads, r), &mut upstream);
+    }
+    Ok(Called {
+        items: chunk.items,
+        assumed,
+        after: upstream,
+    })
+}
+
+/// A chunk being called.
+struct Chunk<'a> {
+    cfg: &'a HcConfig,
+    /// The reference from `ref_lo` on.
+    refs: Vec<u8>,
+    ref_lo: i64,
+    contig_len: i64,
+    items: Vec<Item>,
+}
+
+impl Chunk<'_> {
+    fn variants(&self, r: &Region, reads: &[Read], upstream: &mut Upstream) -> caller::CallResult {
+        caller::call_region(r, reads, &self.refs, self.ref_lo, &self.cfg.call, upstream)
+    }
+
+    fn region(&mut self, r: &Region, reads: Vec<Read>, upstream: &mut Upstream) {
+        let called = r.active.then(|| self.variants(r, &reads, upstream));
+        let Some((called, (from, to))) = called.and_then(|c| c.span.map(|span| (c, span))) else {
+            let padded = (r.padded_start, r.padded_end);
+            let sites = self.ref_sites(&passing(reads), (r.start, r.end), padded, &[]);
+            self.items.extend(sites);
+            return;
+        };
+        self.flank(r, &reads, (r.start, from));
+        // Records replace the reference model where they start.
+        let starts: Vec<i64> = called.records.iter().map(|v| v.pos).collect();
+        let mut records = called.records.into_iter().peekable();
+        for site in self.ref_sites(&called.reads, (from, to), called.window, &starts) {
+            if let Item::Ref(x, _) = &site {
+                while let Some(v) = records.next_if(|v| v.pos < x.pos) {
+                    self.items.push(Item::Var(v));
+                }
+            }
+            self.items.push(site);
+        }
+        self.items.extend(records.map(Item::Var));
+        self.flank(r, &reads, (to, r.end));
+    }
+
+    /// GATK `referenceModelForNoVariation` on a flank [s, e) of region `r`
+    /// (`AssemblyRegion.trim(span, 100)`: reads clipped to the flank padded by
+    /// 100 within the region's padded span).
+    fn flank(&mut self, r: &Region, reads: &[Read], (s, e): (i64, i64)) {
+        if s >= e {
+            return;
+        }
+        let from = (s - 100).max(0).max(r.padded_start);
+        let to = (e + 100).min(self.contig_len).min(r.padded_end);
+        let mut clipped = Vec::new();
+        for x in reads {
+            let mut c = x.clone();
+            if c.clip_to(from, to) && !c.seq.is_empty() {
+                clipped.push(c);
+            }
+        }
+        clipped.sort_by(caller::read_coordinate_cmp);
+        let sites = self.ref_sites(&passing(clipped), (s, e), (from, to), &[]);
+        self.items.extend(sites);
+    }
+
+    /// GATK `ReferenceConfidenceModel.calculateRefConfidence` over [from, to)
+    /// with the reference haplotype spanning [h0, h1), without the positions in
+    /// `skip`; the indel informativeness cache lives for one call, as in GATK.
+    fn ref_sites(
+        &self,
+        reads: &[Read],
+        (from, to): (i64, i64),
+        (h0, h1): (i64, i64),
+        skip: &[i64],
+    ) -> Vec<Item> {
+        if from >= to {
+            return Vec::new();
+        }
+        let at = |pos: i64| (pos - self.ref_lo) as usize;
+        let hap = &self.refs[at(h0)..at(h1)];
+        let pile = Pileup::build(reads, from, to);
+        let mut cache: Vec<Option<Vec<bool>>> = vec![None; reads.len()];
+        let ploidy = self.cfg.ploidy;
+        (from..to)
+            .filter(|pos| !skip.contains(pos))
+            .map(|pos| {
+                let here = pile.at(pos);
+                let site = pileup::ref_confidence(here, reads, hap, h0, pos, ploidy, &mut cache);
+                Item::Ref(site, self.refs[at(pos)])
+            })
+            .collect()
+    }
+}
