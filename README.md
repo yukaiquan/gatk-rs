@@ -217,6 +217,7 @@ An option that isn't supported stops the program with an error rather than being
 | [Which file to download](docs/DOWNLOADS.md) | Platforms, checksums, macOS and Windows warnings |
 | [Comparison with GATK](docs/CONCORDANCE.md) | Cohorts, record counts, timings, memory, what is not covered |
 | [The calling pipeline](docs/GENERAL-PIPELINE.md) | How each step works, and its rules |
+| [The algorithms](docs/ALGORITHMS.zh-CN.md) (Chinese) | Principle, formulas, defaults and source files of every step from BAM to joint VCF |
 | [Supported options](docs/COMPATIBILITY.md) | Command by command |
 | [Notes on the VCF and BAM tools](docs/TOOLS.md) | One page per feature: options, limits, how it was checked |
 | [Layout of the source](docs/SOURCE-LAYOUT.md) | Which file does what, and how to test a change |
