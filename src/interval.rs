@@ -1,3 +1,4 @@
+//! `-L` and `-XL`: intervals, their sets and the files they come from.
 use crate::Failure;
 use std::collections::HashMap;
 
@@ -49,6 +50,14 @@ impl Interval {
             end,
             whole_contig: false,
         })
+    }
+    fn span(contig: &str, start: i32, end: i32) -> Self {
+        Self {
+            contig: contig.to_owned(),
+            start,
+            end,
+            whole_contig: false,
+        }
     }
     pub fn validate(&self, dictionary: &HashMap<String, i32>) -> Result<(), Failure> {
         let length = dictionary
@@ -130,160 +139,137 @@ impl IntervalSet {
         self.exclusion_padding = padding.max(0);
         self
     }
-    // Resolve subtraction on coordinates, not on whole variant records.
+    /// Work out the stretches of each contig that are asked for: intersection, padding, then
+    /// exclusion. This goes by coordinates, not by whole variant records.
     pub fn resolve(&self, dictionary: &HashMap<String, i32>) -> Result<Self, Failure> {
         self.validate(dictionary)?;
         if let Some(groups) = &self.intersection_groups {
-            let mut accumulated: Option<Self> = None;
-            for group in groups.iter().filter(|g| !g.is_empty()) {
-                // Upstream intersects raw lists before sorting. Restrict this
-                // slice to ordered, non-overlapping lists on one contig so
-                // normalization cannot silently change upstream semantics.
-                if group
-                    .windows(2)
-                    .any(|w| w[0].contig != w[1].contig || w[0].end >= w[1].start)
-                {
-                    return Err(
-                        "intersection groups must be ordered, non-overlapping and on one contig"
-                            .into(),
-                    );
-                }
-                let current = Self::new(
-                    group
-                        .iter()
-                        .map(|i| Interval {
-                            contig: i.contig.clone(),
-                            start: i.start.saturating_sub(self.padding).max(1),
-                            end: i
-                                .end
-                                .saturating_add(self.padding)
-                                .min(dictionary[&i.contig]),
-                            whole_contig: false,
-                        })
-                        .collect(),
-                );
-                accumulated = Some(if let Some(previous) = accumulated {
-                    let mut pieces = Vec::new();
-                    for (contig, left) in &previous.regions {
-                        let Some(right) = current.regions.get(contig) else {
-                            continue;
-                        };
-                        let (mut a, mut b) = (0, 0);
-                        while a < left.len() && b < right.len() {
-                            let start = left[a].start.max(right[b].start);
-                            let end = left[a].end.min(right[b].end);
-                            if start <= end {
-                                pieces.push(Interval {
-                                    contig: contig.clone(),
-                                    start,
-                                    end,
-                                    whole_contig: false,
-                                });
-                            }
-                            if left[a].end < right[b].end {
-                                a += 1;
-                            } else {
-                                b += 1;
-                            }
-                        }
-                    }
-                    if pieces.is_empty() {
-                        return Err(Failure::cli(
-                            "included intervals have an empty intersection",
-                        ));
-                    }
-                    Self::new(pieces)
-                } else {
-                    current
-                });
-            }
-            return accumulated
-                .unwrap_or_else(|| Self::new(Vec::new()))
+            return self
+                .intersection(groups, dictionary)?
                 .with_exclusions(self.exclusions.clone(), self.exclusion_padding)
                 .resolve(dictionary);
         }
-        let expand = |set: &Self| {
-            Self::new(
-                set.originals
-                    .iter()
-                    .map(|i| Interval {
-                        contig: i.contig.clone(),
-                        start: i.start.saturating_sub(set.padding).max(1),
-                        end: i.end.saturating_add(set.padding).min(dictionary[&i.contig]),
-                        whole_contig: false,
-                    })
-                    .collect(),
-            )
-        };
         // Materialize padding and whole-contig bounds even without exclusions.
         // Otherwise ranges() and overlaps() describe different coordinate sets.
-        // Re-normalize after expansion: padding may join formerly separate cores.
         if self.exclusions.is_empty() {
-            return Ok(expand(self));
+            return Ok(Self::expanded(&self.originals, self.padding, dictionary));
         }
         let excluded = Self::new(self.exclusions.clone()).with_padding(self.exclusion_padding);
         excluded.validate(dictionary)?;
         let included = if self.originals.is_empty() {
-            Self::new(
-                dictionary
-                    .iter()
-                    .map(|(contig, &end)| Interval {
-                        contig: contig.clone(),
-                        start: 1,
-                        end,
-                        whole_contig: false,
-                    })
-                    .collect(),
-            )
+            let whole = |(contig, &end): (&String, &i32)| Interval::span(contig, 1, end);
+            Self::new(dictionary.iter().map(whole).collect())
         } else {
-            expand(self)
+            Self::expanded(&self.originals, self.padding, dictionary)
         };
-        let excluded = expand(&excluded);
-        let mut pieces = Vec::new();
-        for (contig, ranges) in &included.regions {
-            let cuts = excluded
-                .regions
-                .get(contig)
-                .map(Vec::as_slice)
-                .unwrap_or(&[]);
-            for range in ranges {
-                let mut cursor = i64::from(range.start);
-                let end = i64::from(range.end);
-                let first = cuts.partition_point(|c| c.end < range.start);
-                for cut in &cuts[first..] {
-                    if i64::from(cut.start) > end {
-                        break;
-                    }
-                    if i64::from(cut.start) > cursor {
-                        pieces.push(Interval {
-                            contig: contig.clone(),
-                            start: cursor as i32,
-                            end: cut.start - 1,
-                            whole_contig: false,
-                        });
-                    }
-                    cursor = cursor.max(i64::from(cut.end) + 1);
-                    if cursor > end {
-                        break;
-                    }
-                }
-                if cursor <= end {
-                    pieces.push(Interval {
-                        contig: contig.clone(),
-                        start: cursor as i32,
-                        end: range.end,
-                        whole_contig: false,
-                    });
-                }
-            }
-        }
-        if pieces.is_empty() {
+        let excluded = Self::expanded(&excluded.originals, excluded.padding, dictionary);
+        let remaining = included.minus(&excluded);
+        if remaining.is_empty() {
             return Err(Failure::cli(
                 "excluded intervals remove all selected territory",
             ));
         }
-        Ok(Self::new(pieces))
+        Ok(Self::new(remaining))
     }
+
+    /// Pad intervals within their contigs. The set is normalized after that, because padding
+    /// may join intervals that were apart.
+    fn expanded(intervals: &[Interval], padding: i32, dictionary: &HashMap<String, i32>) -> Self {
+        let pad = |i: &Interval| {
+            let start = i.start.saturating_sub(padding).max(1);
+            let end = i.end.saturating_add(padding).min(dictionary[&i.contig]);
+            Interval::span(&i.contig, start, end)
+        };
+        Self::new(intervals.iter().map(pad).collect())
+    }
+
+    /// What all `-L` arguments have in common, each padded first.
+    fn intersection(
+        &self,
+        groups: &[Vec<Interval>],
+        dictionary: &HashMap<String, i32>,
+    ) -> Result<Self, Failure> {
+        let mut common: Option<Self> = None;
+        for group in groups.iter().filter(|g| !g.is_empty()) {
+            // Upstream intersects raw lists before sorting. Restrict this
+            // slice to ordered, non-overlapping lists on one contig so
+            // normalization cannot silently change upstream semantics.
+            if group
+                .windows(2)
+                .any(|w| w[0].contig != w[1].contig || w[0].end >= w[1].start)
+            {
+                return Err(
+                    "intersection groups must be ordered, non-overlapping and on one contig".into(),
+                );
+            }
+            let current = Self::expanded(group, self.padding, dictionary);
+            common = Some(match common {
+                None => current,
+                Some(previous) => {
+                    let shared = previous.shared(&current);
+                    if shared.is_empty() {
+                        return Err(Failure::cli(
+                            "included intervals have an empty intersection",
+                        ));
+                    }
+                    Self::new(shared)
+                }
+            });
+        }
+        Ok(common.unwrap_or_else(|| Self::new(Vec::new())))
+    }
+
+    /// The parts of this set that are in `other` too.
+    fn shared(&self, other: &Self) -> Vec<Interval> {
+        let mut pieces = Vec::new();
+        for (contig, left) in &self.regions {
+            let Some(right) = other.regions.get(contig) else {
+                continue;
+            };
+            let (mut a, mut b) = (0, 0);
+            while a < left.len() && b < right.len() {
+                let start = left[a].start.max(right[b].start);
+                let end = left[a].end.min(right[b].end);
+                if start <= end {
+                    pieces.push(Interval::span(contig, start, end));
+                }
+                if left[a].end < right[b].end {
+                    a += 1;
+                } else {
+                    b += 1;
+                }
+            }
+        }
+        pieces
+    }
+
+    /// The parts of this set that are not in `excluded`.
+    fn minus(&self, excluded: &Self) -> Vec<Interval> {
+        let mut pieces = Vec::new();
+        for (contig, ranges) in &self.regions {
+            let cuts = excluded.regions.get(contig).map_or(&[][..], Vec::as_slice);
+            for range in ranges {
+                // 64 bits, because the cursor may step past the largest position.
+                let mut cursor = i64::from(range.start);
+                let end = i64::from(range.end);
+                let first = cuts.partition_point(|c| c.end < range.start);
+                for cut in &cuts[first..] {
+                    if i64::from(cut.start) > end || cursor > end {
+                        break;
+                    }
+                    if i64::from(cut.start) > cursor {
+                        pieces.push(Interval::span(contig, cursor as i32, cut.start - 1));
+                    }
+                    cursor = cursor.max(i64::from(cut.end) + 1);
+                }
+                if cursor <= end {
+                    pieces.push(Interval::span(contig, cursor as i32, range.end));
+                }
+            }
+        }
+        pieces
+    }
+
     pub fn validate(&self, dictionary: &HashMap<String, i32>) -> Result<(), Failure> {
         // Validate original members: a whole-contig union must not hide an
         // invalid explicit interval that was merged into it.

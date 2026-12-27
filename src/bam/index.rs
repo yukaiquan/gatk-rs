@@ -49,6 +49,97 @@ impl Parser<'_> {
         Ok(n as usize)
     }
 }
+/// Reads the part of an index that belongs to one reference sequence.
+struct ReferenceParser<'a> {
+    data: Parser<'a>,
+    csi: bool,
+    /// The number of bins of the geometry. The bin after it holds metadata.
+    bin_limit: u32,
+    bam_size: u64,
+    /// Bins and chunks so far, over all references.
+    bins: usize,
+    chunks: usize,
+}
+impl ReferenceParser<'_> {
+    /// A virtual offset, which must lie inside the BAM.
+    fn offset(&mut self) -> Result<u64, Failure> {
+        let offset = self.data.u64()?;
+        let block = offset >> 16;
+        if block > self.bam_size || (block == self.bam_size && offset & 65535 != 0) {
+            return Err("BAM index virtual offset lies outside BAM".into());
+        }
+        Ok(offset)
+    }
+    fn reference(&mut self) -> Result<RefIndex, Failure> {
+        let count = self.data.count((self.bin_limit + 1).min(1_000_000))?;
+        self.bins += count;
+        if self.bins > 1_000_000 {
+            return Err("BAM index bin budget exceeded".into());
+        }
+        let mut bins = BTreeMap::new();
+        let mut seen = HashSet::new();
+        for _ in 0..count {
+            let bin = self.data.u32()?;
+            if bin > self.bin_limit + 1 || bin == self.bin_limit || !seen.insert(bin) {
+                return Err("invalid or duplicate BAM index bin".into());
+            }
+            if self.csi {
+                self.offset()?;
+            }
+            let chunks = self.data.count(1_000_000)?;
+            self.chunks += chunks;
+            if self.chunks > 1_000_000 {
+                return Err("BAM index chunk budget exceeded".into());
+            }
+            if bin == self.bin_limit + 1 {
+                self.metadata_bin(chunks)?;
+            } else {
+                bins.insert(bin, self.bin(chunks)?);
+            }
+        }
+        let count = if self.csi {
+            0
+        } else {
+            self.data.count(131072)?
+        };
+        let mut linear = Vec::new();
+        let mut previous = 0;
+        for _ in 0..count {
+            let offset = self.offset()?;
+            if offset != 0 {
+                if offset < previous {
+                    return Err("unordered BAM index linear offsets".into());
+                }
+                previous = offset;
+            }
+            linear.push(offset);
+        }
+        Ok(RefIndex { bins, linear })
+    }
+    fn metadata_bin(&mut self, chunks: usize) -> Result<(), Failure> {
+        if chunks != 2 {
+            return Err("invalid BAM index metadata bin".into());
+        }
+        if self.offset()? > self.offset()? {
+            return Err("reversed BAM index metadata range".into());
+        }
+        // The numbers of mapped and unmapped reads.
+        self.data.u64()?;
+        self.data.u64()?;
+        Ok(())
+    }
+    fn bin(&mut self, chunks: usize) -> Result<Vec<Chunk>, Failure> {
+        let mut entries: Vec<Chunk> = Vec::new();
+        for _ in 0..chunks {
+            let (start, end) = (self.offset()?, self.offset()?);
+            if start >= end || entries.last().is_some_and(|c| start < c.start) {
+                return Err("reversed or unordered BAM index chunks".into());
+            }
+            entries.push(Chunk { start, end });
+        }
+        Ok(entries)
+    }
+}
 impl BamIndex {
     /// Discover exactly one supported sidecar; never silently choose a stale alternative.
     pub fn adjacent(path: &Path, reference_count: usize) -> Result<Self, Failure> {
@@ -123,83 +214,18 @@ impl BamIndex {
         if n != reference_count {
             return Err("BAM index reference count differs from BAM".into());
         }
-        let check = |offset: u64| -> Result<(), Failure> {
-            let block = offset >> 16;
-            if block > bam_size || (block == bam_size && offset & 65535 != 0) {
-                return Err("BAM index virtual offset lies outside BAM".into());
-            }
-            Ok(())
+        let mut parser = ReferenceParser {
+            data: p,
+            csi,
+            bin_limit,
+            bam_size,
+            bins: 0,
+            chunks: 0,
         };
-        let mut references = Vec::new();
-        let mut total_chunks = 0usize;
-        let mut total_bins = 0usize;
-        for _ in 0..n {
-            let count = p.count((bin_limit + 1).min(1_000_000))?;
-            total_bins += count;
-            if total_bins > 1_000_000 {
-                return Err("BAM index bin budget exceeded".into());
-            }
-            let mut bins = BTreeMap::new();
-            let mut seen = HashSet::new();
-            for _ in 0..count {
-                let bin = p.u32()?;
-                if bin > bin_limit + 1 || bin == bin_limit || !seen.insert(bin) {
-                    return Err("invalid or duplicate BAM index bin".into());
-                }
-                if csi {
-                    check(p.u64()?)?;
-                }
-                let chunks = p.count(1_000_000)?;
-                total_chunks += chunks;
-                if total_chunks > 1_000_000 {
-                    return Err("BAM index chunk budget exceeded".into());
-                }
-                if bin == bin_limit + 1 {
-                    if chunks != 2 {
-                        return Err("invalid BAM index metadata bin".into());
-                    }
-                    let start = p.u64()?;
-                    let end = p.u64()?;
-                    check(start)?;
-                    check(end)?;
-                    if start > end {
-                        return Err("reversed BAM index metadata range".into());
-                    }
-                    p.u64()?;
-                    p.u64()?;
-                    continue;
-                }
-                let mut entries = Vec::new();
-                let mut previous = 0;
-                for _ in 0..chunks {
-                    let start = p.u64()?;
-                    let end = p.u64()?;
-                    check(start)?;
-                    check(end)?;
-                    if start >= end || start < previous {
-                        return Err("reversed or unordered BAM index chunks".into());
-                    }
-                    previous = start;
-                    entries.push(Chunk { start, end });
-                }
-                bins.insert(bin, entries);
-            }
-            let count = if csi { 0 } else { p.count(131072)? };
-            let mut linear = Vec::new();
-            let mut previous = 0;
-            for _ in 0..count {
-                let offset = p.u64()?;
-                check(offset)?;
-                if offset != 0 {
-                    if offset < previous {
-                        return Err("unordered BAM index linear offsets".into());
-                    }
-                    previous = offset;
-                }
-                linear.push(offset);
-            }
-            references.push(RefIndex { bins, linear });
-        }
+        let references = (0..n)
+            .map(|_| parser.reference())
+            .collect::<Result<_, _>>()?;
+        let mut p = parser.data;
         if data.len() - p.at == 8 {
             p.u64()?;
         }
