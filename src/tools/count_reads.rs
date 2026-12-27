@@ -5,7 +5,7 @@ use std::{
     io::{BufReader, Write},
 };
 pub fn run(args: &[String]) -> Result<(), Failure> {
-    let (filters, args) = crate::read_filters::ReadFilters::parse(args)?;
+    let (filters, args) = crate::bam::filters::ReadFilters::parse(args)?;
     let (mut input, mut output) = (None, None);
     let mut intervals = Vec::new();
     let mut i = 0;
@@ -46,7 +46,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let file = File::open(input).map_err(|e| format!("cannot open BAM: {e}"))?;
     let mut bam = Bam::new(BufReader::new(file))?;
-    crate::sam_sample::samples(std::io::Cursor::new(bam.text.as_bytes()))?;
+    crate::bam::header::samples(std::io::Cursor::new(bam.text.as_bytes()))?;
     let mut count = 0u64;
     if intervals.is_empty() {
         while let Some(record) = bam.next_record()? {
@@ -62,7 +62,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             .collect();
         let regions = crate::interval::IntervalSet::new(intervals).resolve(&dictionary)?;
         let path = std::path::Path::new(input);
-        let index = crate::bam_index::BamIndex::adjacent(path, bam.references.len())?;
+        let index = crate::bam::index::BamIndex::adjacent(path, bam.references.len())?;
         // Keep immutable header data available while the indexed visitor seeks.
         let references = bam
             .references

@@ -1,5 +1,4 @@
 //! Plain FASTA/FAI random access with an up-front streaming layout audit.
-#[path = "fai_access.rs"]
 pub mod fai_access;
 thread_local! { pub(crate) static AUDIT_RUNS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 use crate::Failure;

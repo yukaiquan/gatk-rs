@@ -20,10 +20,10 @@ impl<'a> Parser<'a> {
 pub fn validate(reader: impl Read) -> Result<(), String> {
     let mut data = Vec::new();
     reader
-        .take(crate::tabix::MAX_INDEX_BYTES + 1)
+        .take(crate::vcf::tabix::MAX_INDEX_BYTES + 1)
         .read_to_end(&mut data)
         .map_err(|e| e.to_string())?;
-    if data.len() as u64 > crate::tabix::MAX_INDEX_BYTES {
+    if data.len() as u64 > crate::vcf::tabix::MAX_INDEX_BYTES {
         return Err("CSI exceeds 64 MiB decompressed limit".into());
     }
     let mut p = Parser(&data);

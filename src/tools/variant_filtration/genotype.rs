@@ -36,7 +36,7 @@ impl Filters {
                     .bytes()
                     .chain(cols[4].bytes())
                     .all(|b| b"ACGT".contains(&b)))
-                || crate::select_subset::supported_short_indel(cols[3], cols[4]))
+                || crate::vcf::properties::supported_short_indel(cols[3], cols[4]))
         {
             return Err("genotype filtering requires 1-128 samples, one-ALT SNP or anchored 1-20-base indel".into());
         }

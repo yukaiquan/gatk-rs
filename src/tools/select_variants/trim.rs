@@ -1,5 +1,5 @@
 //! Owned, bounded form of the verified right-shift coordinate window.
-use crate::{Failure, select_stream::Stage};
+use crate::{Failure, vcf::stage::Stage};
 use std::{
     cmp::Reverse,
     collections::{BinaryHeap, HashMap},

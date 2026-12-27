@@ -1,5 +1,8 @@
 //! Bounded local REF/IDS/ALLELES/CHR_COUNTS validation.
-use crate::{Failure, VcfEvent, visit_vcf};
+use crate::{
+    Failure,
+    vcf::scan::{VcfEvent, visit_vcf},
+};
 use std::{
     collections::{HashMap, HashSet},
     io::{BufReader, Cursor, Read},
@@ -125,11 +128,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let mut vcf_dictionary = HashMap::new();
     let prepared = if stream == Some(true) {
-        crate::vcf_input::prepare_stream_scan(&input, false)?
+        crate::vcf::input::prepare_stream_scan(&input, false)?
     } else {
-        crate::vcf_input::prepare(&input, false, false)?
+        crate::vcf::input::prepare(&input, false, false)?
     };
-    let reader = crate::select_stream::Lines::new(prepared.reader);
+    let reader = crate::vcf::stage::Lines::new(prepared.reader);
     let mut header_bytes = 0usize;
     let mut definitions = HashSet::new();
     visit_vcf(reader, None, None, |event| {
@@ -437,7 +440,7 @@ fn ids(value: &str) -> Result<Vec<String>, Failure> {
 }
 impl KnownSites {
     fn load(path: &std::path::Path) -> Result<Self, Failure> {
-        let prepared = crate::vcf_input::prepare(path, true, false)?;
+        let prepared = crate::vcf::input::prepare(path, true, false)?;
         let mut data = Vec::new();
         prepared
             .reader

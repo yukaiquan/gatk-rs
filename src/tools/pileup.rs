@@ -8,7 +8,7 @@ use std::{
 };
 const LIMIT: u64 = 2_000_000;
 pub fn run(args: &[String]) -> Result<(), Failure> {
-    let (filters, args) = crate::read_filters::ReadFilters::parse(args)?;
+    let (filters, args) = crate::bam::filters::ReadFilters::parse(args)?;
     let (mut input, mut output, mut reference_path) = (None, None, None);
     let mut intervals = Vec::new();
     let mut intervals_requested = false;
@@ -55,7 +55,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut bam = Bam::new(BufReader::new(
         File::open(input).map_err(|e| e.to_string())?,
     ))?;
-    crate::sam_sample::samples(std::io::Cursor::new(bam.text.as_bytes()))?;
+    crate::bam::header::samples(std::io::Cursor::new(bam.text.as_bytes()))?;
     let mut groups = HashSet::new();
     let mut samples = HashSet::new();
     for line in bam.text.lines().filter(|l| l.starts_with("@RG\t")) {
@@ -183,7 +183,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         Ok(())
     };
     if let Some(regions) = &regions {
-        let index = crate::bam_index::BamIndex::adjacent(Path::new(input), references.len())?;
+        let index = crate::bam::index::BamIndex::adjacent(Path::new(input), references.len())?;
         index.visit(&mut bam, regions, &mut accumulate)?;
     } else {
         while let Some(read) = bam.next_record()? {

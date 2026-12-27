@@ -1,5 +1,13 @@
 //! Bounded site selection. Subset/interval metadata ordering follows pinned HTSJDK.
-use crate::{Failure, VcfEvent, variant_properties::Properties, visit_vcf};
+mod ids;
+mod subset;
+mod trim;
+
+use crate::{
+    Failure,
+    vcf::properties::Properties,
+    vcf::scan::{VcfEvent, visit_vcf},
+};
 use std::{
     collections::HashSet,
     io::{BufReader, Cursor, Read},
@@ -18,7 +26,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
 }
 fn run_inner(
     args: &[String],
-    mut indel: Option<&mut crate::select_stream::Stage>,
+    mut indel: Option<&mut crate::vcf::stage::Stage>,
 ) -> Result<(), Failure> {
     let (mut input, mut output) = (None, None);
     let mut reference_path = None;
@@ -34,10 +42,7 @@ fn run_inner(
     let mut filtered_nocall = None;
     let mut stream_output = None;
     let (mut min_indel, mut max_indel) = (None, None);
-    let (mut keep_ids, mut remove_ids) = (
-        crate::id_selection::IdSet::default(),
-        crate::id_selection::IdSet::default(),
-    );
+    let (mut keep_ids, mut remove_ids) = (ids::IdSet::default(), ids::IdSet::default());
     let mut i = 0;
     while i < args.len() {
         let key = args[i].as_str();
@@ -235,7 +240,7 @@ fn run_inner(
         ));
     }
     let mut subset = (!selected_samples.is_empty()).then(|| {
-        crate::select_subset::Subset::new(
+        subset::Subset::new(
             selected_samples,
             keep_ac.unwrap_or(false),
             keep_dp.unwrap_or(false),
@@ -256,7 +261,7 @@ fn run_inner(
             "this slice requires -OVI false --add-output-vcf-command-line false",
         ));
     }
-    crate::vcf_output::validate(&input, &output)?;
+    crate::vcf::output::validate(&input, &output)?;
     if subset.is_some()
         && !input
             .file_name()
@@ -270,21 +275,21 @@ fn run_inner(
     let region = (!regions.is_empty() || !exclusions.is_empty())
         .then(|| crate::interval::IntervalSet::new(regions).with_exclusions(exclusions, 0));
     let mut stream = if stream_output.unwrap_or(false) {
-        Some(crate::select_stream::Stage::new(&output)?)
+        Some(crate::vcf::stage::Stage::new(&output)?)
     } else {
         None
     };
     let mut trim_window = (stream.is_some() && remove_unused.unwrap_or(false) && subset.is_some())
-        .then(crate::trim_stream::Window::default);
+        .then(trim::Window::default);
     let mut dictionary = std::collections::HashMap::new();
     let mut effective_region = None;
     let mut prepared = if stream.is_some() {
-        crate::vcf_input::prepare_stream_scan(&input, region.is_some())?
+        crate::vcf::input::prepare_stream_scan(&input, region.is_some())?
     } else {
-        crate::vcf_input::prepare(&input, region.is_some(), false)?
+        crate::vcf::input::prepare(&input, region.is_some(), false)?
     };
     if stream.is_some() {
-        prepared.reader = Box::new(crate::select_stream::Lines::new(prepared.reader));
+        prepared.reader = Box::new(crate::vcf::stage::Lines::new(prepared.reader));
     }
     #[cfg(test)]
     SCANS.with(|c| c.set(c.get() + 1));
@@ -317,7 +322,7 @@ fn run_inner(
                 }
                 if (region.is_some() || reference.is_some())
                     && subset.is_none()
-                    && crate::select_subset::count_header_fields()
+                    && subset::count_header_fields()
                         .iter()
                         .any(|(key, _, _, _)| line.starts_with(&format!("##INFO=<ID={key},")))
                 {
@@ -365,13 +370,11 @@ fn run_inner(
                     result.push_str(&subset.header(cols)?);
                 } else {
                     if region.is_some() || reference.is_some() {
-                        for (key, number, ty, description) in
-                            crate::select_subset::count_header_fields()
-                        {
+                        for (key, number, ty, description) in subset::count_header_fields() {
                             result.push_str(&format!("##INFO=<ID={key},Number={number},Type={ty},Description=\"{description}\">\n"));
                         }
                     }
-                    crate::vcf_output::samples(cols)?;
+                    crate::vcf::output::samples(cols)?;
                     result.push_str(
                         &cols[..if sites_only.unwrap_or(false) {
                             8
@@ -383,7 +386,7 @@ fn run_inner(
                 }
                 result.push('\n');
                 if subset.is_some() || region.is_some() || reference.is_some() {
-                    order_metadata(&mut result);
+                    crate::vcf::output::order_metadata(&mut result);
                 }
             }
             VcfEvent::Record(cols) => {
@@ -522,7 +525,7 @@ fn run_inner(
     if any_shift {
         result = reorder_projected(&result, &input_contigs, input_disordered)?;
     }
-    crate::vcf_output::publish(&output, &result)
+    crate::vcf::output::publish(&output, &result)
 }
 
 /// One input visit and one complete reference audit; publish both outputs together.
@@ -573,10 +576,10 @@ fn split_types(args: &[String]) -> Result<(), Failure> {
     )
     .map_err(|e| Failure::from(e.to_string()))?;
     let target = parent.join(target.file_name().ok_or("new directory name required")?);
-    let mut directory = crate::vcf_workflow::Stage::new(&parent)?;
+    let mut directory = crate::directory_publish::StagingDirectory::new(&parent)?;
     let snps = directory.path.join("SNP.vcf.gz");
     let indels = directory.path.join("INDEL.vcf.gz");
-    let mut other = crate::select_stream::Stage::new(&indels)?;
+    let mut other = crate::vcf::stage::Stage::new(&indels)?;
     let request = [
         "-R",
         reference,
@@ -598,7 +601,7 @@ fn split_types(args: &[String]) -> Result<(), Failure> {
     other.finish(Path::new(input), &indels)?;
     if paths.contains_key("--rust-output-bundle") {
         for path in [&snps, &indels] {
-            crate::vcf_index::run_quiet(&[
+            crate::tools::index_feature_file::run_quiet(&[
                 "-I".into(),
                 path.to_str().ok_or("UTF-8 path")?.into(),
                 "--rust-index-format".into(),
@@ -606,9 +609,8 @@ fn split_types(args: &[String]) -> Result<(), Failure> {
             ])?;
             let index = fs::File::open(format!("{}.csi", path.display()))
                 .map_err(|e| Failure::from(e.to_string()))?;
-            crate::vcf_csi::validate(
-                crate::vcf_index_stream::Lines::complete(index)
-                    .with_decoded_limit(64 * 1024 * 1024),
+            crate::vcf::csi::validate(
+                crate::vcf::bgzf_lines::Lines::complete(index).with_decoded_limit(64 * 1024 * 1024),
             )
             .map_err(|e| Failure::from(e.to_string()))?;
         }
@@ -741,7 +743,7 @@ fn polymorphic(cols: &[&str]) -> Result<bool, Failure> {
         }
         for column in 9..cols.len() {
             // Decode every sample, even if an earlier sample carries an alternate.
-            let values = crate::genotype::genotype_values(cols, column, None)?;
+            let values = crate::vcf::genotype::genotype_values(cols, column, None)?;
             if !values.contains_key("FT") && keys.contains("GT") {
                 let gt = cols[column]
                     .split(':')
@@ -814,29 +816,6 @@ fn interval_match(
         return Err(Failure::malformed("record outside contig bounds"));
     }
     Ok(region.overlaps(cols[0], start, end))
-}
-
-// HTSJDK sorts metadata by its text (Java UTF-16 order), except contig
-// declarations retain dictionary order. Only called on the complete header.
-pub(crate) fn order_metadata(header: &mut String) {
-    let mut lines = header.lines();
-    let version = lines.next().expect("validated VCF version");
-    let mut metadata: Vec<_> = lines.collect();
-    let columns = metadata.pop().expect("validated column header");
-    metadata.sort_by(|a, b| {
-        if a.starts_with("##contig=<") && b.starts_with("##contig=<") {
-            std::cmp::Ordering::Equal
-        } else {
-            a.encode_utf16().cmp(b.encode_utf16())
-        }
-    });
-    let ordered = std::iter::once(version)
-        .chain(metadata)
-        .chain(std::iter::once(columns))
-        .collect::<Vec<_>>()
-        .join("\n")
-        + "\n";
-    *header = ordered;
 }
 
 #[cfg(test)]

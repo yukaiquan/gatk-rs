@@ -1,11 +1,11 @@
 //! Command line of HaplotypeCaller, CombineGVCFs and GenotypeGVCFs.
 use crate::Failure;
-use gatk_rust::general::combine::{self, CombineConfig};
-use gatk_rust::general::genotype::AfPriors;
-use gatk_rust::general::gvcf;
-use gatk_rust::general::hc::{self, HcConfig};
-use gatk_rust::general::io::Reference;
-use gatk_rust::general::joint::{self, JointConfig};
+use gatk_rust::calling::combine::{self, CombineConfig};
+use gatk_rust::calling::genotype::AfPriors;
+use gatk_rust::calling::gvcf;
+use gatk_rust::calling::hc::{self, HcConfig};
+use gatk_rust::calling::io::Reference;
+use gatk_rust::calling::joint::{self, JointConfig};
 use std::path::PathBuf;
 
 /// Accepted so that command lines written for versions up to 0.1.1 still run:

@@ -503,7 +503,7 @@ pub fn join<T: ToString>(v: &[T], sep: &str) -> String {
 }
 
 pub fn format_qual(q: f64) -> String {
-    let s = crate::general::caller::java_fixed(q, 2);
+    let s = crate::calling::caller::java_fixed(q, 2);
     s.strip_suffix(".00").map(str::to_string).unwrap_or(s)
 }
 
@@ -717,7 +717,7 @@ fn sample_columns(r: &VarRecord, gt: String) -> (String, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::general::caller::Phase;
+    use crate::calling::caller::Phase;
 
     #[test]
     fn uncalled_samples_have_no_depths() {

@@ -1,6 +1,9 @@
 //! Standard-field and textual INFO subset of GATK VariantsToTable.
-use crate::genotype::genotype_values;
-use crate::{Failure, VcfEvent, visit_vcf};
+use crate::vcf::genotype::genotype_values;
+use crate::{
+    Failure,
+    vcf::scan::{VcfEvent, visit_vcf},
+};
 use std::{
     collections::{HashMap, HashSet},
     fs::File,
@@ -189,7 +192,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 "streamed table requires a new plain .tsv destination",
             ));
         }
-        Some(crate::select_stream::Stage::new(destination)?)
+        Some(crate::vcf::stage::Stage::new(destination)?)
     } else {
         None
     };
@@ -218,12 +221,12 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         )
     };
     let mut prepared = if stream_output {
-        crate::vcf_input::prepare_stream_scan(path, region.is_some())?
+        crate::vcf::input::prepare_stream_scan(path, region.is_some())?
     } else {
-        crate::vcf_input::prepare(path, region.is_some(), false)?
+        crate::vcf::input::prepare(path, region.is_some(), false)?
     };
     if stream_output {
-        prepared.reader = Box::new(crate::select_stream::Lines::new(prepared.reader));
+        prepared.reader = Box::new(crate::vcf::stage::Lines::new(prepared.reader));
     }
     let discovered = if automatic {
         let selection = discover_fields(prepared.reader)?;
@@ -267,11 +270,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 }
                 VcfEvent::Header(cols) => {
                     if stream_output
-                        && cols.len().saturating_sub(9) > crate::select_stream::MAX_SAMPLES
+                        && cols.len().saturating_sub(9) > crate::vcf::stage::MAX_SAMPLES
                     {
                         return Err(format!(
                             "streamed table supports at most {} samples",
-                            crate::select_stream::MAX_SAMPLES
+                            crate::vcf::stage::MAX_SAMPLES
                         )
                         .into());
                     }
@@ -357,7 +360,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 return Ok(());
             }
             let filters = if fields.contains(&"FILTER") {
-                crate::filter_order::display(cols[6])?
+                crate::vcf::filter_order::display(cols[6])?
             } else {
                 String::new()
             };
@@ -370,7 +373,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 .iter()
                 .any(|f| matches!(*f, "TYPE" | "EVENTLENGTH" | "TRANSITION" | "MULTI-ALLELIC"))
             {
-                Some(crate::variant_properties::Properties::from_alleles(
+                Some(crate::vcf::properties::Properties::from_alleles(
                     cols[3], cols[4],
                 )?)
             } else {
@@ -421,7 +424,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                             .collect::<Vec<_>>()
                             .join(","),
                     ),
-                    "QUAL" => table.push_str(&crate::quality::display(cols[5])?),
+                    "QUAL" => table.push_str(&crate::vcf::quality::display(cols[5])?),
                     "FILTER" => table.push_str(&filters),
                     "NSAMPLES" => table.push_str(&cols.len().saturating_sub(9).to_string()),
                     "HET" | "HOM-REF" | "HOM-VAR" | "NO-CALL" | "VAR" | "NCALLED" => {

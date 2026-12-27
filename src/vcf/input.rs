@@ -1,5 +1,6 @@
 //! Shared sequential VCF input; structural indices do not prove data association.
-use crate::{Failure, tabix};
+use super::tabix;
+use crate::Failure;
 use std::{
     fs::File,
     io::{self, BufRead, BufReader, Read},
@@ -64,7 +65,7 @@ pub fn require_index(path: &Path) -> Result<(), Failure> {
         ));
     }
     let index = File::open(sidecar(".csi")).map_err(|e| Failure::malformed(e.to_string()))?;
-    crate::vcf_csi::validate(crate::bam::Bgzf::new(index)).map_err(Failure::malformed)
+    crate::vcf::csi::validate(crate::bam::Bgzf::new(index)).map_err(Failure::malformed)
 }
 
 pub fn decode(reader: BufReader<File>, compressed: bool) -> Box<dyn BufRead> {
@@ -109,7 +110,8 @@ pub fn prepare(
                 .metadata()
                 .map_err(|e| e.to_string())?
                 .len();
-            plain_counts = crate::tribble::validate(index, size).map_err(Failure::malformed)?;
+            plain_counts =
+                crate::vcf::tribble::validate(index, size).map_err(Failure::malformed)?;
             if plain_counts.is_none() {
                 eprintln!(
                     "INFO: interval-tree index has no feature counts; only structure and file-size/block bounds checked"
@@ -158,7 +160,7 @@ pub fn prepare_stream_scan(input: &Path, has_intervals: bool) -> Result<Prepared
     }
     let mut prepared = if compressed && has_csi {
         let index = File::open(csi).map_err(|e| Failure::malformed(e.to_string()))?;
-        crate::vcf_csi::validate(crate::bam::Bgzf::new(index)).map_err(Failure::malformed)?;
+        crate::vcf::csi::validate(crate::bam::Bgzf::new(index)).map_err(Failure::malformed)?;
         Prepared {
             reader: Box::new(BufReader::new(
                 File::open(input).map_err(|e| e.to_string())?,
@@ -171,7 +173,7 @@ pub fn prepare_stream_scan(input: &Path, has_intervals: bool) -> Result<Prepared
     if compressed {
         // Require a structurally checked sidecar. CSI is a streaming extension;
         // neither format proves association or supplies query offsets here.
-        prepared.reader = Box::new(crate::vcf_index_stream::Lines::complete(
+        prepared.reader = Box::new(crate::vcf::bgzf_lines::Lines::complete(
             File::open(input).map_err(|e| Failure::from(e.to_string()))?,
         ));
     }

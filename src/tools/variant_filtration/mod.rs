@@ -1,5 +1,10 @@
 //! Independently authored bounded hard filters, not a general JEXL interpreter.
-use crate::{Failure, VcfEvent, visit_vcf};
+mod genotype;
+
+use crate::{
+    Failure,
+    vcf::scan::{VcfEvent, visit_vcf},
+};
 use std::{
     collections::{BTreeSet, HashMap, HashSet},
     io::{BufReader, Cursor, Read},
@@ -61,7 +66,7 @@ impl Expression {
     }
     fn matches(&self, cols: &[&str], missing_fails: bool) -> Result<bool, Failure> {
         let value = if self.field == "QUAL" {
-            crate::quality::display(cols[5])?
+            crate::vcf::quality::display(cols[5])?
                 .parse::<f64>()
                 .map_err(|_| Failure::malformed("invalid QUAL"))?
         } else {
@@ -144,7 +149,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let (mut index, mut provenance) = (None, None);
     let (mut invalidate, mut missing_fails, mut invert) = (None, None, None);
     let (mut expressions, mut names) = (Vec::new(), Vec::new());
-    let mut genotype = crate::genotype_filter::Filters {
+    let mut genotype = genotype::Filters {
         expressions: Vec::new(),
         names: Vec::new(),
         invert: false,
@@ -329,19 +334,19 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     }
     let input = input.ok_or_else(|| Failure::cli("missing -V"))?;
     let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
-    crate::vcf_output::validate(&input, &output)?;
+    crate::vcf::output::validate(&input, &output)?;
     let mut stream = if stream_output == Some(true) {
-        Some(crate::select_stream::Stage::new(&output)?)
+        Some(crate::vcf::stage::Stage::new(&output)?)
     } else {
         None
     };
     let mut prepared = if stream.is_some() {
-        crate::vcf_input::prepare_stream_scan(&input, false)?
+        crate::vcf::input::prepare_stream_scan(&input, false)?
     } else {
-        crate::vcf_input::prepare(&input, false, false)?
+        crate::vcf::input::prepare(&input, false, false)?
     };
     if stream.is_some() {
-        prepared.reader = Box::new(crate::select_stream::Lines::new(prepared.reader));
+        prepared.reader = Box::new(crate::vcf::stage::Lines::new(prepared.reader));
     }
     let mut first = String::new();
     prepared
@@ -419,7 +424,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 if stream.is_some() && !(10..=137).contains(&cols.len()) {
                     return Err("streamed genotype filtration requires 1-128 samples".into());
                 }
-                crate::vcf_output::samples(cols)?;
+                crate::vcf::output::samples(cols)?;
                 if !genotype.expressions.is_empty()
                     && let Some((number, kind)) = schema.get("DP")
                     && (number.as_deref() != Some("1") || kind.as_deref() != Some("Integer"))
@@ -459,7 +464,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 }
                 result.push_str(&cols.join("\t"));
                 result.push('\n');
-                crate::select_variants::order_metadata(&mut result);
+                crate::vcf::output::order_metadata(&mut result);
             }
             VcfEvent::Record(cols) => {
                 if !genotype.expressions.is_empty()
@@ -541,5 +546,5 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if let Some(stage) = stream {
         return stage.finish(&input, &output);
     }
-    crate::vcf_output::publish(&output, &result)
+    crate::vcf::output::publish(&output, &result)
 }

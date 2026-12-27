@@ -13,7 +13,7 @@ static NEXT_STAGE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::
 pub struct Stage {
     path: PathBuf,
     writer: BufWriter<fs::File>,
-    bgzf: Option<crate::bgzf_output::Stream>,
+    bgzf: Option<crate::vcf::bgzf::Stream>,
 }
 impl Stage {
     pub fn new(output: &Path) -> Result<Self, Failure> {
@@ -48,7 +48,7 @@ impl Stage {
             bgzf: output
                 .to_str()
                 .is_some_and(|s| s.ends_with(".vcf.gz"))
-                .then(crate::bgzf_output::Stream::default),
+                .then(crate::vcf::bgzf::Stream::default),
         })
     }
     pub fn write(&mut self, bytes: &[u8]) -> Result<(), Failure> {
@@ -80,9 +80,10 @@ impl Stage {
             .sync_all()
             .map_err(|e| Failure::from(e.to_string()))?;
         if let Some(input) = input {
-            crate::vcf_output::validate(input, output)?;
+            crate::vcf::output::validate(input, output)?;
         }
-        crate::vcf_workflow::publish(&self.path, output).map_err(|e| Failure::from(e.to_string()))
+        crate::directory_publish::publish(&self.path, output)
+            .map_err(|e| Failure::from(e.to_string()))
     }
 }
 impl Drop for Stage {

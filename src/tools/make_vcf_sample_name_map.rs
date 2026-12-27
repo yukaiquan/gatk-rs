@@ -70,7 +70,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             ));
         }
         let (reader, compressed) =
-            crate::vcf_input::open(Path::new(input)).map_err(|e| Failure::malformed(e.message))?;
+            crate::vcf::input::open(Path::new(input)).map_err(|e| Failure::malformed(e.message))?;
         // Header metadata does not require an index; ordinary gzip is also permitted.
         if compressed {
             let index_path = std::path::PathBuf::from(format!("{input}.tbi"));
@@ -78,11 +78,11 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 .try_exists()
                 .map_err(|e| Failure::malformed(e.to_string()))?
             {
-                crate::vcf_input::require_compressed_index(Path::new(input))
+                crate::vcf::input::require_compressed_index(Path::new(input))
                     .map_err(|e| Failure::malformed(e.message))?;
             }
         }
-        let name = single_sample(crate::vcf_input::decode(reader, compressed))?;
+        let name = single_sample(crate::vcf::input::decode(reader, compressed))?;
         if let Some(previous) = names.insert(name.clone(), input) {
             eprintln!(
                 "WARNING: Duplicate sample: {name}. Sample was found in both {previous} and {input}"

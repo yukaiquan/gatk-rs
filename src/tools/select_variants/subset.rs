@@ -4,23 +4,6 @@ use std::collections::{BTreeMap, HashSet};
 
 const MAX_SAMPLES: usize = 128;
 
-/// Common bounded final-VCF allele contract for subsetting and FT annotation.
-/// This validates the shape; it neither normalizes nor calls variants.
-pub(crate) fn supported_short_indel(reference: &str, alternate: &str) -> bool {
-    let reference = reference.as_bytes();
-    let alternate = alternate.as_bytes();
-    !reference.is_empty()
-        && !alternate.is_empty()
-        && reference.len().max(alternate.len()) <= 21
-        && reference.len().min(alternate.len()) == 1
-        && reference.len() != alternate.len()
-        && reference[0] == alternate[0]
-        && reference
-            .iter()
-            .chain(alternate)
-            .all(|b| b"ACGT".contains(b))
-}
-
 // Two-ALT final records with at least one prefix-anchored short indel.
 // Equal-length alternatives may encode one padded SNP; no allele rewriting here.
 fn supported_mixed_indels(reference: &str, alternates: &[&str]) -> bool {
@@ -67,7 +50,7 @@ impl Subset {
     ) -> Self {
         Self {
             max_samples: if stream_output {
-                crate::select_stream::MAX_SAMPLES
+                crate::vcf::stage::MAX_SAMPLES
             } else {
                 MAX_SAMPLES
             },
@@ -207,7 +190,8 @@ impl Subset {
                 .all(|a| a.len() == 1 && b"ACGT".contains(&a.as_bytes()[0]) && alleles.insert(*a));
         // Bounded final-VCF payload handling, not variant normalization or calling.
         // Retain the original POS/REF/ALT; no allele trimming is needed in this slice.
-        let short_indel = alternates.len() == 1 && supported_short_indel(cols[3], alternates[0]);
+        let short_indel = alternates.len() == 1
+            && crate::vcf::properties::supported_short_indel(cols[3], alternates[0]);
         let mixed_indels = supported_mixed_indels(cols[3], &alternates);
         if self.columns.is_empty() || !(snps || short_indel || mixed_indels) {
             return Err(Failure::from(
@@ -471,7 +455,7 @@ impl Subset {
         let af = ac
             .iter()
             .map(|count| {
-                crate::vcf_number::vcf_double(if an == 0 {
+                crate::vcf::number::vcf_double(if an == 0 {
                     0.0
                 } else {
                     f64::from(*count) / f64::from(an)

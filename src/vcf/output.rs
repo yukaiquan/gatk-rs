@@ -64,6 +64,29 @@ pub fn samples(cols: &[&str]) -> Result<(), Failure> {
     }
     Ok(())
 }
+/// HTSJDK sorts metadata by its text (Java UTF-16 order), except contig
+/// declarations retain dictionary order. Only called on the complete header.
+pub(crate) fn order_metadata(header: &mut String) {
+    let mut lines = header.lines();
+    let version = lines.next().expect("validated VCF version");
+    let mut metadata: Vec<_> = lines.collect();
+    let columns = metadata.pop().expect("validated column header");
+    metadata.sort_by(|a, b| {
+        if a.starts_with("##contig=<") && b.starts_with("##contig=<") {
+            std::cmp::Ordering::Equal
+        } else {
+            a.encode_utf16().cmp(b.encode_utf16())
+        }
+    });
+    let ordered = std::iter::once(version)
+        .chain(metadata)
+        .chain(std::iter::once(columns))
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    *header = ordered;
+}
+
 pub fn publish(output: &Path, result: &str) -> Result<(), Failure> {
     let parent = output
         .parent()
@@ -77,7 +100,7 @@ pub fn publish(output: &Path, result: &str) -> Result<(), Failure> {
         .map_err(|e| Failure::from(e.to_string()))?;
     let publish = (|| {
         if compressed(output) {
-            crate::bgzf_output::write(&mut file, result.as_bytes())?;
+            crate::vcf::bgzf::write(&mut file, result.as_bytes())?;
         } else {
             file.write_all(result.as_bytes())?;
         }

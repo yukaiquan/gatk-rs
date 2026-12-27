@@ -1,4 +1,8 @@
 //! Bounded BAM reader with BGZF virtual seeking. No CRAM support.
+pub(crate) mod filters;
+pub(crate) mod header;
+pub(crate) mod index;
+
 use crate::Failure;
 use std::{
     collections::HashSet,

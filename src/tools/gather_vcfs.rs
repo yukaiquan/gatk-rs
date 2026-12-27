@@ -1,5 +1,8 @@
 //! Bounded ordered VCF shard gathering; no coordinate sorting or allele merging.
-use crate::{Failure, VcfEvent, visit_vcf};
+use crate::{
+    Failure,
+    vcf::scan::{VcfEvent, visit_vcf},
+};
 use std::{
     collections::{BTreeSet, HashMap},
     io::{BufRead, BufReader, Cursor, Read},
@@ -87,13 +90,13 @@ fn gather(args: &[String]) -> Result<(), Failure> {
                 "only local .vcf/.vcf.gz inputs; list files and BCF are unsupported",
             ));
         }
-        crate::vcf_output::validate(input, &output)?;
+        crate::vcf::output::validate(input, &output)?;
     }
     let mut result = String::new();
     let (mut expected_meta, mut expected_dict, mut expected_columns) = (None, None, None);
     let mut last_global = None;
     for (number, input) in inputs.iter().enumerate() {
-        let (mut raw, compressed) = crate::vcf_input::open(input)?;
+        let (mut raw, compressed) = crate::vcf::input::open(input)?;
         if compressed {
             let magic = raw
                 .fill_buf()
@@ -111,13 +114,13 @@ fn gather(args: &[String]) -> Result<(), Failure> {
             PathBuf::from(p)
         };
         if compressed && (sidecar(".tbi").exists() || sidecar(".csi").exists()) {
-            crate::vcf_input::require_index(input)?;
+            crate::vcf::input::require_index(input)?;
         } else if sidecar(".csi").exists() || (!compressed && sidecar(".idx").exists()) {
             return Err(Failure::from(
                 "CSI/Tribble sidecars are unsupported for this gather slice",
             ));
         }
-        let mut reader = crate::vcf_input::decode(raw, compressed);
+        let mut reader = crate::vcf::input::decode(raw, compressed);
         let mut first = String::new();
         reader
             .read_line(&mut first)
@@ -161,7 +164,7 @@ fn gather(args: &[String]) -> Result<(), Failure> {
                         }
                     }
                     VcfEvent::Header(cols) => {
-                        crate::vcf_output::samples(cols)?;
+                        crate::vcf::output::samples(cols)?;
                         if dictionary.is_empty() {
                             return Err(Failure::from(
                                 "gather requires an ordered contig dictionary with positive lengths",
@@ -225,7 +228,7 @@ fn gather(args: &[String]) -> Result<(), Failure> {
             },
         )?;
     }
-    crate::vcf_output::publish(&output, &result)
+    crate::vcf::output::publish(&output, &result)
 }
 
 #[cfg(test)]

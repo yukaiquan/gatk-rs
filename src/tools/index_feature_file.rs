@@ -1,5 +1,8 @@
 //! Independently authored bounded TBI/CSI generation for standard BGZF VCF/gVCF.
-use crate::{Failure, VcfEvent, visit_vcf};
+use crate::{
+    Failure,
+    vcf::scan::{VcfEvent, visit_vcf},
+};
 use std::{
     collections::{BTreeMap, HashSet},
     fs::{self, File},
@@ -67,7 +70,7 @@ fn csi_bin(start: u32, end: u32) -> u32 {
 }
 fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
     let offsets = std::rc::Rc::new(std::cell::Cell::new((0, 0)));
-    let reader = crate::vcf_index_stream::Lines::new(source, offsets.clone());
+    let reader = crate::vcf::bgzf_lines::Lines::new(source, offsets.clone());
     let reader = if csi {
         reader.with_decoded_limit(CSI_DECODED_BYTES)
     } else {
@@ -263,7 +266,7 @@ fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
         }
     }
     bytes.extend(0u64.to_le_bytes());
-    crate::tabix::validate(Cursor::new(&bytes)).map_err(Failure::from)?;
+    crate::vcf::tabix::validate(Cursor::new(&bytes)).map_err(Failure::from)?;
     Ok(bytes)
 }
 fn validate_target(input: &Path, output: &Path, csi: bool) -> Result<(), Failure> {
@@ -397,9 +400,9 @@ fn write_index(
         return Err("index destination already exists".into());
     }
     let snapshot = if csi {
-        crate::vcf_index_stream::Snapshot::new_limited(&input, &output, CSI_SOURCE_BYTES)?
+        crate::vcf::bgzf_lines::Snapshot::new_limited(&input, &output, CSI_SOURCE_BYTES)?
     } else {
-        crate::vcf_index_stream::Snapshot::new(&input, &output)?
+        crate::vcf::bgzf_lines::Snapshot::new(&input, &output)?
     };
     let index = build(
         File::open(&snapshot.path).map_err(|e| Failure::from(e.to_string()))?,
@@ -416,12 +419,13 @@ fn write_index(
         .open(&temporary)
         .map_err(|e| Failure::from(e.to_string()))?;
     let publish = (|| -> Result<(), Failure> {
-        crate::bgzf_output::write(&mut file, &index).map_err(|e| Failure::from(e.to_string()))?;
+        crate::vcf::bgzf::write(&mut file, &index).map_err(|e| Failure::from(e.to_string()))?;
         file.sync_all().map_err(|e| Failure::from(e.to_string()))?;
         // Recheck the actual compressed bytes, not only size/mtime, before publishing offsets.
         unchanged_source(&input, &snapshot.path)?;
         validate_target(&input, &output, csi)?;
-        crate::vcf_workflow::publish(&temporary, &output).map_err(|e| Failure::from(e.to_string()))
+        crate::directory_publish::publish(&temporary, &output)
+            .map_err(|e| Failure::from(e.to_string()))
     })();
     if publish.is_err() {
         let _ = fs::remove_file(&temporary);
@@ -456,7 +460,7 @@ mod tests {
                  1\t{position}\t.\tA\tC\t50\t.\t.\n"
             );
             let mut file = File::create(&path).unwrap();
-            crate::bgzf_output::write(&mut file, text.as_bytes()).unwrap();
+            crate::vcf::bgzf::write(&mut file, text.as_bytes()).unwrap();
             path
         };
         let index = |path: &Path| run_quiet(&["-I".into(), path.to_str().unwrap().into()]);
@@ -464,17 +468,17 @@ mod tests {
             PathBuf::from(format!("{}{suffix}", path.display())).exists()
         };
         let (near, far) = (make("near.vcf.gz", 100), make("far.vcf.gz", 600_000_000));
-        assert!(crate::vcf_input::require_index(&far).is_err());
+        assert!(crate::vcf::input::require_index(&far).is_err());
         assert!(index(&near).is_ok() && index(&far).is_ok());
         assert!(there(&near, ".tbi") && !there(&near, ".csi"));
         assert!(there(&far, ".csi") && !there(&far, ".tbi"));
         for path in [&near, &far] {
-            assert!(crate::vcf_input::require_index(path).is_ok());
+            assert!(crate::vcf::input::require_index(path).is_ok());
             assert!(index(path).is_err(), "an index is never replaced");
         }
         assert!(!there(&near, ".csi"));
         fs::write(dir.join("far.vcf.gz.csi"), b"broken").unwrap();
-        assert!(crate::vcf_input::require_index(&far).is_err());
+        assert!(crate::vcf::input::require_index(&far).is_err());
         fs::remove_dir_all(dir).unwrap();
     }
     #[test]

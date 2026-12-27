@@ -221,7 +221,7 @@ mod budget_tests {
     fn immutable_cursor_preserves_complete_bgzf_checks_and_offsets() {
         let text = b"placeholder\t1\tEND=7\n";
         let mut encoded = Vec::new();
-        crate::bgzf_output::write(&mut encoded, text).unwrap();
+        crate::vcf::bgzf::write(&mut encoded, text).unwrap();
         let offsets = Rc::new(Cell::new((0, 0)));
         let mut reader =
             Lines::complete_with_offsets(Cursor::new(encoded.clone()), offsets.clone());
@@ -257,7 +257,7 @@ mod budget_tests {
         fs::create_dir(&root).unwrap();
         let source = root.join("s.vcf.gz");
         let mut f = File::create(&source).unwrap();
-        crate::bgzf_output::write(&mut f, b"abcdef\n").unwrap();
+        crate::vcf::bgzf::write(&mut f, b"abcdef\n").unwrap();
         drop(f);
         assert!(Snapshot::new_limited(&source, &root.join("s.csi"), 1).is_err());
         assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
