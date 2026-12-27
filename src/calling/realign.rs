@@ -145,6 +145,7 @@ mod tests {
             tlen: 0,
             hard_left: 0,
             hard_right: 0,
+            indel_qual: None,
         };
         let r = realign(&read, hap, &hc, tref, 100);
         assert_eq!(r.start, 101);

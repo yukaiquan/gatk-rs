@@ -67,7 +67,8 @@ impl Properties {
                     reference.as_bytes()[0].to_ascii_uppercase(),
                     first.as_bytes()[0].to_ascii_uppercase()
                 ),
-                (b'A', b'G') | (b'G', b'A') | (b'C', b'T') | (b'T', b'C')
+                // GATK counts `*` as an A.
+                (b'A', b'G') | (b'G', b'A' | b'*') | (b'C', b'T') | (b'T', b'C')
             ));
         }
         Ok(result)
@@ -89,4 +90,23 @@ pub(crate) fn supported_short_indel(reference: &str, alternate: &str) -> bool {
             .iter()
             .chain(alternate)
             .all(|b| b"ACGT".contains(b))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Properties;
+
+    #[test]
+    fn transitions() {
+        for (reference, alternate, expected) in [
+            ("G", "A", 1),
+            ("G", "*", 1),
+            ("A", "*", 0),
+            ("G", "T", 0),
+            ("G", "A,T", -1),
+        ] {
+            let found = Properties::from_alleles(reference, alternate).unwrap();
+            assert_eq!(found.transition, expected, "{reference}>{alternate}");
+        }
+    }
 }

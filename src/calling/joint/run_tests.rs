@@ -52,6 +52,7 @@ impl Dir {
             output: self.0.join(output),
             intervals,
             threads,
+            index: true,
         };
         combine::run(&cfg, "CombineGVCFs").unwrap();
         self.records(output)
@@ -66,6 +67,7 @@ impl Dir {
             max_alt_alleles: 6,
             priors: AfPriors::default(),
             threads,
+            index: true,
         };
         run(&cfg, "GenotypeGVCFs").unwrap();
         self.records("joint.vcf")
@@ -93,11 +95,13 @@ fn samples_without_reads_keep_only_a_no_call() {
     let site = |pos: usize, info: &str| {
         format!("c1\t{pos}\t.\tA\tC,<NON_REF>\t.\t.\t{info}\t{format}\t{samples}\n")
     };
-    // The second site has no INFO DP, which GATK passes over.
+    // The second site has no INFO DP: the depth of the samples takes its place.
     let records = site(101, "DP=33") + &site(105, ".");
     let p = d.write("in.g.vcf", "S1\tS2\tS3\tS4", &records);
     let out = d.genotype(p, 30.0, 1);
-    assert_eq!(out.len(), 1);
+    assert_eq!(out.len(), 2);
+    assert!(out[0].contains(";DP=33;ExcessHet=0.0000;"));
+    assert!(out[1].contains(";DP=31;ExcessHet=0.0000;"));
     let f: Vec<&str> = out[0].split('\t').collect();
     assert_eq!(f[1], "101");
     assert_eq!(
@@ -251,4 +255,63 @@ fn a_site_with_more_than_50_alleles_is_passed_over() {
         assert_eq!(sites, [("101", false), ("301", true)]);
         assert!(out[0].contains("QD=25.36"), "{}", out[0]);
     }
+}
+
+#[test]
+#[should_panic(expected = "<NON_REF>")]
+fn a_record_without_non_ref_is_an_error() {
+    // GATK stops too: the file is not a GVCF.
+    let d = Dir::new("plain");
+    let p = d.write(
+        "in.g.vcf",
+        "S1",
+        "c1\t101\t.\tA\tC\t50\t.\tDP=9\tGT:DP:GQ:PL\t0/1:9:50:50,0,50\n",
+    );
+    d.genotype(p, 30.0, 1);
+}
+
+#[test]
+#[should_panic(expected = "multi-nucleotide variant")]
+fn combining_an_mnp_is_an_error() {
+    let d = Dir::new("mnp");
+    let p = d.write(
+        "in.g.vcf",
+        "S1",
+        "c1\t101\t.\tAC\tGT,<NON_REF>\t50\t.\tDP=9\tGT:DP:GQ:PL\t\
+         0/1:9:50:50,0,50,60,60,70\n",
+    );
+    d.combine(&[p], "out.g.vcf", 1, None);
+}
+
+#[test]
+fn contigs_go_in_the_order_of_the_input() {
+    let d = Dir::new("order");
+    let contigs = "##contig=<ID=c2,length=2000>\n##contig=<ID=c1,length=2000>\n";
+    let record = |c: &str| format!("{c}\t1\t.\tA\t<NON_REF>\t.\t.\tEND=9\tGT:DP\t0/0:3\n");
+    let p = d.0.join("in.g.vcf");
+    let columns = "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1";
+    let text = |contigs: &str| {
+        let records = record("c2") + &record("c1");
+        format!("{HEAD}{contigs}{columns}\n{records}")
+    };
+    std::fs::write(&p, text(contigs)).unwrap();
+    let out = d.combine(std::slice::from_ref(&p), "out.g.vcf", 1, None);
+    let order: Vec<&str> = out.iter().map(|l| &l[..2]).collect();
+    assert_eq!(order, ["c2", "c1"]);
+    // Another length than the reference has.
+    std::fs::write(
+        &p,
+        text(&contigs.replace("c1,length=2000", "c1,length=1999")),
+    )
+    .unwrap();
+    let cfg = CombineConfig {
+        reference: d.0.join("ref.fa"),
+        inputs: vec![p],
+        output: d.0.join("out.g.vcf"),
+        intervals: None,
+        threads: 1,
+        index: true,
+    };
+    let error = combine::run(&cfg, "").unwrap_err().to_string();
+    assert!(error.contains("contig c1 has 1999 bases there and 2000 in the reference"));
 }

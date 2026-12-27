@@ -13,12 +13,12 @@ mod input;
 mod pool;
 
 use super::caller::CallConfig;
-use super::io::{Alignments, Error, Reference};
+use super::io::{Error, Interval};
 use super::pileup::{Partitioner, Region};
 use super::vcfout::{GvcfWriter, VcfWriter};
 use activity::Loci;
 use chunk::{Called, Item, Upstream, call_chunk};
-use input::{Ctx, Shared, Thinner};
+use input::{Ctx, Shared, Thinner, open_reads};
 use pool::{Job, Out, Pool};
 use std::path::Path;
 
@@ -33,9 +33,11 @@ pub struct HcConfig {
     pub window: i64,
     pub call: CallConfig,
     /// Optional [start, end) intervals per contig index.
-    pub intervals: Option<Vec<(usize, i64, i64)>>,
+    pub intervals: Option<Vec<Interval>>,
     /// Write one record per reference position (-ERC BP_RESOLUTION).
     pub bp_resolution: bool,
+    /// Write an index beside a compressed output.
+    pub index: bool,
 }
 
 impl Default for HcConfig {
@@ -51,6 +53,7 @@ impl Default for HcConfig {
             call: CallConfig::default(),
             intervals: None,
             bp_resolution: false,
+            index: true,
         }
     }
 }
@@ -72,24 +75,26 @@ pub fn run(
     cfg: &HcConfig,
     command: &str,
 ) -> Result<(), Error> {
-    let opened = Reference::open(reference)?;
-    let sample = Alignments::open(input, &opened)?.sample;
-    let contigs: Vec<(String, i64)> = opened
-        .contigs
-        .iter()
-        .map(|c| (c.name.clone(), c.len))
-        .collect();
-    let header = super::header::haplotype_caller(&contigs, &sample, command, cfg.ploidy == 2);
-    let writer = VcfWriter::create(output, &header, &contigs)?;
-    let names = contigs.iter().map(|c| c.0.clone()).collect();
+    let given = cfg.intervals.as_deref();
+    let (opened, reads, intervals) = open_reads(reference, input, given.unwrap_or_default())?;
+    let contigs = opened.contigs.clone();
+    if given.is_none()
+        && let Some(contig) = opened.absent()
+    {
+        let (name, input) = (&contig.name, input.display());
+        return Err(format!("contig {name} of {input} is not in the reference").into());
+    }
+    let phasing = cfg.ploidy == 2;
+    let header = super::header::haplotype_caller(&contigs, &reads.sample, command, phasing);
+    let writer = VcfWriter::create(output, &header, &contigs, cfg.index)?;
+    let names = contigs.iter().map(|c| c.name.clone()).collect();
     let mut gvcf = GvcfWriter::new(writer, names, cfg.ploidy);
     gvcf.bp_resolution = cfg.bp_resolution;
 
-    let spans: Vec<(usize, i64, i64)> = match &cfg.intervals {
-        Some(v) => v.clone(),
-        None => (0..contigs.len()).map(|i| (i, 0, contigs[i].1)).collect(),
-    };
-    let shared = Shared::new(cfg, contigs.len());
+    let intervals = given.map(|_| intervals);
+    let shared = Shared::new(intervals.as_deref(), contigs.len());
+    let whole = || (0..contigs.len()).map(|i| (i, 0, contigs[i].len)).collect();
+    let spans: Vec<Interval> = intervals.unwrap_or_else(whole);
     let threads = cfg.threads.max(1);
     let mut driver = Driver {
         pool: Pool::start(reference, input, cfg, &shared, threads),
@@ -106,7 +111,7 @@ pub fn run(
         },
     };
     let result = spans.iter().try_for_each(|&(tid, start, end)| {
-        let regions = driver.regions(tid, (start, end), contigs[tid].1)?;
+        let regions = driver.regions(tid, (start, end), contigs[tid].len)?;
         driver.call(tid, regions)
     });
     let ended = driver.pool.finish();

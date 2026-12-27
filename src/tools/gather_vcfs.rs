@@ -4,6 +4,7 @@ use crate::{
     options::boolean,
     vcf::{
         self,
+        canonical::Canonical,
         scan::{VcfEvent, visit_vcf},
     },
 };
@@ -97,7 +98,12 @@ fn gather(args: &[String]) -> Result<(), Failure> {
         }
         vcf::output::validate(input, &options.output)?;
     }
-    let mut gathered = Gathered::default();
+    // Compressed parts are joined as they are; others are read and written.
+    let compressed = |p: &PathBuf| p.extension().is_some_and(|e| e == "gz");
+    let mut gathered = Gathered {
+        rewrite: !(options.inputs.iter().all(compressed) && compressed(&options.output)),
+        ..Gathered::default()
+    };
     for input in &options.inputs {
         gathered.add(open(input)?)?;
     }
@@ -140,6 +146,9 @@ struct Gathered {
     header: Option<Header>,
     /// Contig number and position of the last record.
     last: Option<(usize, i32)>,
+    /// Write the records as HTSJDK does instead of copying them.
+    rewrite: bool,
+    canonical: Canonical,
 }
 
 #[derive(Default)]
@@ -174,7 +183,14 @@ impl Gathered {
                         return Err(Failure::from("duplicate contig"));
                     }
                 }
-                if is_first { self.push(line) } else { Ok(()) }
+                match (is_first, self.rewrite) {
+                    (true, true) => {
+                        let line = self.canonical.metadata(line);
+                        self.push(&line)
+                    }
+                    (true, false) => self.push(line),
+                    (false, _) => Ok(()),
+                }
             }
             VcfEvent::Header(cols) => {
                 vcf::output::samples(cols)?;
@@ -189,6 +205,9 @@ impl Gathered {
                     return expected.check(&header);
                 }
                 self.push(&header.columns)?;
+                if self.rewrite {
+                    vcf::output::order_metadata(&mut self.text);
+                }
                 self.header = Some(header);
                 Ok(())
             }
@@ -204,7 +223,12 @@ impl Gathered {
                 }
                 started = true;
                 self.last = Some(position);
-                self.push(&cols.join("\t"))
+                if self.rewrite {
+                    let row = self.canonical.record(cols)?;
+                    self.push(&row.join("\t"))
+                } else {
+                    self.push(&cols.join("\t"))
+                }
             }
         })?;
         Ok(())

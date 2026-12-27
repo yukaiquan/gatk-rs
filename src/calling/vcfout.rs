@@ -1,7 +1,7 @@
 //! BGZF VCF writing with TBI (or CSI for long contigs) index generation, and
 //! the GVCF reference-block combiner.
 use super::caller::VarRecord;
-use super::io::Error;
+use super::io::{Contig, Error};
 use super::pileup::RefSite;
 use flate2::{Compression, Crc, write::DeflateEncoder};
 use std::collections::BTreeMap;
@@ -301,19 +301,23 @@ pub struct VcfWriter {
     indexer: Option<Indexer>,
 }
 impl VcfWriter {
-    pub fn create(path: &Path, header: &str, contigs: &[(String, i64)]) -> Result<Self, Error> {
+    /// `index` asks for an index beside a compressed file.
+    pub fn create(
+        path: &Path,
+        header: &str,
+        contigs: &[Contig],
+        index: bool,
+    ) -> Result<Self, Error> {
         let f = BufWriter::new(File::create(path)?);
         let gz = path.extension().is_some_and(|e| e == "gz");
         let mut w = if gz {
-            let max = contigs.iter().map(|c| c.1).max().unwrap_or(0);
+            let max = contigs.iter().map(|c| c.len).max().unwrap_or(0);
             Self {
                 path: path.to_path_buf(),
                 bgzf: Some(Bgzf::new(f)),
                 plain: None,
-                indexer: Some(Indexer::new(
-                    contigs.iter().map(|c| c.0.clone()).collect(),
-                    max,
-                )),
+                indexer: index
+                    .then(|| Indexer::new(contigs.iter().map(|c| c.name.clone()).collect(), max)),
             }
         } else {
             Self {
@@ -700,7 +704,7 @@ mod tests {
     #[test]
     fn reference_blocks_resume_after_a_record_inside_a_deletion() {
         let path = std::env::temp_dir().join(format!("gatkrs-blocks-{}.g.vcf", std::process::id()));
-        let out = VcfWriter::create(&path, "", &[("c".into(), 100)]).unwrap();
+        let out = VcfWriter::create(&path, "", &[Contig::new("c", 100)], true).unwrap();
         let mut w = GvcfWriter::new(out, vec!["c".into()], 2);
         let record = |pos: i64, r: &[u8], a: &[u8]| VarRecord {
             pos,

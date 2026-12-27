@@ -61,8 +61,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         return Err(argument_error("at least one INPUT is required"));
     }
     let output = output.ok_or_else(|| argument_error("OUTPUT is required"))?;
-    let mut mapping = BTreeMap::new();
+    let mut mapping: Vec<(&str, String)> = Vec::new();
     let mut names = BTreeMap::new();
+    let count = inputs.len();
     for input in inputs {
         if input.contains("://") || input.contains(['\t', '\r', '\n']) {
             return Err(Failure::malformed(
@@ -88,11 +89,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 "WARNING: Duplicate sample: {name}. Sample was found in both {previous} and {input}"
             );
         }
-        mapping.insert(input, name);
+        match mapping.iter_mut().find(|(path, _)| *path == input) {
+            Some(entry) => entry.1 = name,
+            None => mapping.push((input, name)),
+        }
     }
-    // Upstream HashMap iteration is unspecified; this subset explicitly sorts paths.
     let mut text = String::new();
-    for (path, sample) in mapping {
+    for (path, sample) in hash_order(mapping, count) {
         text.push_str(path);
         text.push('\t');
         text.push_str(&sample);
@@ -106,6 +109,21 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         .map_err(|e| Failure::malformed(format!("cannot write {output}: {e}")))?;
     println!("Tool returned:\n0");
     Ok(())
+}
+
+/// The order in which a Java `HashMap` lists these entries, added one after the
+/// other to a map made for `inputs` of them: Picard writes the file in that order.
+fn hash_order(mut entries: Vec<(&str, String)>, inputs: usize) -> Vec<(&str, String)> {
+    let mut slots = inputs.next_power_of_two();
+    while entries.len() * 4 > slots * 3 {
+        slots *= 2;
+    }
+    entries.sort_by_key(|(path, _)| {
+        let units = path.encode_utf16().map(u32::from);
+        let hash = units.fold(0u32, |h, c| h.wrapping_mul(31).wrapping_add(c));
+        (hash ^ (hash >> 16)) as usize & (slots - 1)
+    });
+    entries
 }
 
 fn single_sample(reader: impl BufRead) -> Result<String, Failure> {
@@ -161,5 +179,21 @@ fn single_sample(reader: impl BufRead) -> Result<String, Failure> {
             ));
         }
         return Ok(samples.first().expect("one sample").to_string());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::hash_order;
+
+    #[test]
+    fn entries_come_out_as_from_a_java_hash_map() {
+        // Java gives "Aa" and "BB" the same hash, and "b" and "a" their code.
+        let entries = ["b", "BB", "a", "Aa"].map(|p| (p, String::new()));
+        let paths: Vec<_> = hash_order(entries.to_vec(), 4)
+            .iter()
+            .map(|e| e.0)
+            .collect();
+        assert_eq!(paths, ["BB", "Aa", "a", "b"]);
     }
 }

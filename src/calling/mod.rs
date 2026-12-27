@@ -18,12 +18,13 @@ pub mod gsw;
 pub mod gvcf;
 pub mod hc;
 mod header;
+mod info;
 #[cfg(target_arch = "x86_64")]
 mod intel_libm;
 pub mod io;
 pub mod jmath;
 pub mod joint;
-mod number;
+pub mod number;
 pub mod pcr_error;
 pub mod pileup;
 pub mod read;

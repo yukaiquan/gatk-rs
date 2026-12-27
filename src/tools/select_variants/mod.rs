@@ -12,6 +12,7 @@ use crate::{
     reference::Reference,
     vcf::{
         self,
+        canonical::{Canonical, merge_metadata, plain_contigs},
         properties::Properties,
         scan::{VcfEvent, visit_vcf},
         stage::{Lines, Stage},
@@ -20,6 +21,7 @@ use crate::{
 use criteria::{Criteria, TYPES};
 use ids::IdSet;
 use std::{
+    borrow::Cow,
     collections::{HashMap, HashSet},
     io::{BufReader, Cursor, Read},
     path::PathBuf,
@@ -329,8 +331,8 @@ fn select(args: &[String], mut indels: Option<&mut Stage>) -> Result<(), Failure
                 if let Some(window) = &mut window {
                     window.metadata(line)?;
                 }
-                if selection.metadata(line)? {
-                    result.push_str(line);
+                if let Some(line) = selection.metadata(line)? {
+                    result.push_str(&line);
                     result.push('\n');
                 }
             }
@@ -344,7 +346,7 @@ fn select(args: &[String], mut indels: Option<&mut Stage>) -> Result<(), Failure
                 }
                 let row = selection.record(cols)?;
                 if let Some(stage) = &mut indels {
-                    copy_indel(cols, stage)?;
+                    selection.copy_indel(cols, stage)?;
                 }
                 let Some(row) = row else {
                     return Ok(());
@@ -385,19 +387,6 @@ fn select(args: &[String], mut indels: Option<&mut Stage>) -> Result<(), Failure
     vcf::output::publish(&options.output, &projection.reorder(result)?)
 }
 
-/// Write a record to `stage` if it is an INDEL.
-fn copy_indel(cols: &[&str], stage: &mut Stage) -> Result<(), Failure> {
-    if Properties::from_alleles(cols[3], cols[4])?.kind != "INDEL" {
-        return Ok(());
-    }
-    let row = cols.join("\t");
-    if row.len() + 1 > STREAM_LIMIT {
-        return Err("stream header/record buffer exceeds 8 MiB".into());
-    }
-    stage.write(row.as_bytes())?;
-    stage.write(b"\n")
-}
-
 /// What to do with each line of the input.
 struct Selection<'a> {
     options: &'a Options,
@@ -405,6 +394,7 @@ struct Selection<'a> {
     /// Contig lengths from the header, with intervals or a reference.
     dictionary: HashMap<String, i32>,
     region: Option<IntervalSet>,
+    canonical: Canonical,
 }
 
 impl<'a> Selection<'a> {
@@ -414,59 +404,54 @@ impl<'a> Selection<'a> {
             subset: (!options.samples.is_empty()).then(|| Subset::new(options)),
             dictionary: HashMap::new(),
             region: None,
+            canonical: Canonical::default(),
         }
     }
 
-    /// Whether GATK rewrites the header even without a sample subset.
-    fn rewrites_header(&self) -> bool {
-        self.options.region.is_some() || self.options.reference.is_some()
-    }
-
-    /// Return whether the line stays in the output.
-    fn metadata(&mut self, line: &str) -> Result<bool, Failure> {
-        if self.rewrites_header() && line.starts_with("##contig=") {
+    /// The line as it goes to the output, or nothing if it is left out.
+    fn metadata<'b>(&mut self, line: &'b str) -> Result<Option<Cow<'b, str>>, Failure> {
+        let located = self.options.region.is_some() || self.options.reference.is_some();
+        if located && line.starts_with("##contig=") {
             interval::add_contig(line, &mut self.dictionary)?;
         }
         if self.options.reference.is_some()
             && (line.starts_with("##contig=") || line.starts_with("##reference="))
         {
-            return Ok(false);
+            return Ok(None);
         }
-        match &mut self.subset {
-            Some(subset) => subset.metadata(line),
-            None => Ok(!self.rewrites_header()
-                || !subset::count_header_fields()
-                    .iter()
-                    .any(|(key, _, _, _)| line.starts_with(&format!("##INFO=<ID={key},")))),
-        }
+        let line = self.canonical.metadata(line);
+        let stays = match &mut self.subset {
+            Some(subset) => subset.metadata(&line)?,
+            None => !subset::count_header_fields()
+                .iter()
+                .any(|(key, _, _, _)| line.starts_with(&format!("##INFO=<ID={key},"))),
+        };
+        Ok(stays.then_some(line))
     }
 
     /// Complete the header in `text`, which holds the metadata lines so far.
     fn header(&mut self, cols: &[&str], text: &mut String) -> Result<(), Failure> {
+        plain_contigs(text);
         if let Some((reference, path)) = &self.options.reference {
             text.push_str(&reference_metadata(reference, path, &self.dictionary)?);
         }
         if let Some(region) = &self.options.region {
             self.region = Some(region.resolve(&self.dictionary)?);
         }
-        let rewrites = self.rewrites_header();
         if let Some(subset) = &mut self.subset {
             text.push_str(&subset.header(cols)?);
         } else {
-            if rewrites {
-                for (key, number, ty, description) in subset::count_header_fields() {
-                    text.push_str(&format!(
-                        "##INFO=<ID={key},Number={number},Type={ty},Description=\"{description}\">\n"
-                    ));
-                }
+            for (key, number, ty, description) in subset::count_header_fields() {
+                text.push_str(&format!(
+                    "##INFO=<ID={key},Number={number},Type={ty},Description=\"{description}\">\n"
+                ));
             }
             vcf::output::samples(cols)?;
             text.push_str(&self.columns(cols));
         }
         text.push('\n');
-        if self.subset.is_some() || rewrites {
-            vcf::output::order_metadata(text);
-        }
+        vcf::output::order_metadata(text);
+        merge_metadata(text);
         Ok(())
     }
 
@@ -479,7 +464,28 @@ impl<'a> Selection<'a> {
             None => true,
         };
         let chosen = self.options.criteria.matches(cols)?;
-        Ok((in_region && chosen).then(|| subset.unwrap_or_else(|| self.columns(cols))))
+        if !(in_region && chosen) {
+            return Ok(None);
+        }
+        if subset.is_some() {
+            return Ok(subset);
+        }
+        let row = self.canonical.record(cols)?;
+        let row: Vec<&str> = row.iter().map(|c| &**c).collect();
+        Ok(Some(self.columns(&row)))
+    }
+
+    /// Write a record to `stage` if it is an INDEL.
+    fn copy_indel(&self, cols: &[&str], stage: &mut Stage) -> Result<(), Failure> {
+        if Properties::from_alleles(cols[3], cols[4])?.kind != "INDEL" {
+            return Ok(());
+        }
+        let row = self.canonical.record(cols)?.join("\t");
+        if row.len() + 1 > STREAM_LIMIT {
+            return Err("stream header/record buffer exceeds 8 MiB".into());
+        }
+        stage.write(row.as_bytes())?;
+        stage.write(b"\n")
     }
 
     fn columns(&self, cols: &[&str]) -> String {

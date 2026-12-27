@@ -204,6 +204,12 @@ impl Subset {
                     || samples.iter().any(|s| s.alleles.contains(&Some(*i)))
             })
             .collect();
+        if retained.len() != allele_count {
+            for sample in samples.iter_mut().filter(|s| s.is_unsupported()) {
+                sample.alleles = [None, None];
+                sample.uncalled = true;
+            }
+        }
         let mut converted = false;
         if self.filtered_nocall {
             for sample in samples.iter_mut().filter(|s| s.filter.is_some()) {
@@ -383,9 +389,17 @@ struct Sample {
     filter: Option<String>,
     gq: Option<i32>,
     pl: Option<Vec<i32>>,
+    /// Lost its call because alleles were removed.
+    uncalled: bool,
 }
 
 impl Sample {
+    /// Not called non-reference, and a genotype quality of 0: GATK takes such a
+    /// call back when it removes alleles (`makeGenotypeCall`).
+    fn is_unsupported(&self) -> bool {
+        self.gq == Some(0) && matches!(self.alleles, [Some(0), Some(0)] | [None, None])
+    }
+
     fn parse(keys: &[&str], raw: &str, allele_count: usize) -> Result<Self, Failure> {
         let fields: Vec<_> = raw.split(':').collect();
         if fields.len() > keys.len() {
@@ -402,6 +416,7 @@ impl Sample {
             filter: None,
             gq: None,
             pl: None,
+            uncalled: false,
         };
         for (key, value) in keys.iter().zip(fields).skip(1) {
             if value == "." || (*key == "FT" && value == "PASS") {
@@ -424,6 +439,10 @@ impl Sample {
 
     /// Rewrite the genotype for the alleles that stay.
     fn project(&mut self, retained: &[usize]) {
+        if self.uncalled && self.dp == Some(0) {
+            (self.ad, self.dp, self.gq, self.pl) = (None, None, None, None);
+            return;
+        }
         for allele in self.alleles.iter_mut().flatten() {
             *allele = retained
                 .iter()

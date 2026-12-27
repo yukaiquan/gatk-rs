@@ -9,7 +9,7 @@ use super::align::{self, Event};
 use super::genotype::AfPriors;
 use super::gkl::GklPairHmm;
 use super::pileup::Region;
-use super::read::{Read, flag};
+use super::read::{DEFAULT_INDEL_QUAL, Read, flag};
 use super::{pcr_error, realign, rta};
 use site::Evidence;
 
@@ -124,6 +124,10 @@ fn try_call(
         return None;
     }
     let (reads, aside) = window_reads(reads, start, end);
+    // GATK stops here, before it writes any deletion down for later sites.
+    if reads.is_empty() {
+        return None;
+    }
     let (mut reads, likelihoods) = score_reads(reads, &haps);
     // Realign reads to the reference through their best haplotype, breaking
     // near-ties by GATK's HAPLOTYPE_ALIGNMENT_TIEBREAKING_PRIORITY.
@@ -312,14 +316,19 @@ fn hmm_inputs(r: &Read) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
             if q < 18 { 6 } else { q }
         })
         .collect();
-    let n = bases.len();
-    let (ins, del) = pcr_error::adjust(
-        &bases,
-        &vec![45; n],
-        &vec![45; n],
-        pcr_error::Model::Conservative,
-    )
-    .unwrap_or((vec![45; n], vec![45; n]));
+    let (ins, del) = match &r.indel_qual {
+        Some(q) => (q.insertion.clone(), q.deletion.clone()),
+        None => {
+            let default = vec![DEFAULT_INDEL_QUAL; bases.len()];
+            (default.clone(), default)
+        }
+    };
+    let (mut ins, mut del) =
+        pcr_error::adjust(&bases, &ins, &del, pcr_error::Model::Conservative).unwrap_or((ins, del));
+    // GATK `capMinimumReadQualities`.
+    for q in ins.iter_mut().chain(&mut del) {
+        *q = (*q).max(6);
+    }
     (bases, quals, ins, del)
 }
 

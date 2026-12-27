@@ -19,6 +19,14 @@ pub(super) struct Sample<'a> {
     pub pgt: Option<&'a [u8]>,
     pub pid: Option<&'a [u8]>,
     pub ps: Option<&'a [u8]>,
+    /// Whether the record gives GQ.
+    pub has_gq: bool,
+    /// GQ of a sample without PLs, which keeps it.
+    pub gq: Option<&'a [u8]>,
+    /// A diploid hom-ref call that has a GQ and no PLs.
+    pub ref_quality: Option<i64>,
+    /// Whether [`Sample::drop_if_empty`] left nothing of it.
+    pub dropped: bool,
 }
 
 /// PLs that one or more samples of a site share, over the site's alleles.
@@ -28,6 +36,8 @@ pub(super) struct Sample<'a> {
 pub(super) struct Likelihoods {
     pub ploidy: usize,
     pub pl: Vec<i64>,
+    /// Whether a PL of the record, `<NON_REF>` included, is not 0.
+    pub informative: bool,
 }
 
 impl Likelihoods {
@@ -37,6 +47,7 @@ impl Likelihoods {
         Self {
             ploidy: self.ploidy,
             pl: plan.iter().map(|&i| self.pl[i as usize]).collect(),
+            informative: self.informative,
         }
     }
 }
@@ -55,6 +66,9 @@ impl Sample<'_> {
                 pgt: None,
                 pid: None,
                 ps: None,
+                gq: None,
+                ref_quality: None,
+                dropped: true,
                 ..*self
             };
         }
@@ -95,6 +109,12 @@ impl Places {
     }
 }
 
+/// The FORMAT keys, with their places, that are not among [`KEYS`].
+pub(super) fn other_keys(format: &[u8]) -> impl Iterator<Item = (usize, &[u8])> {
+    let keys = format.split(|&b| b == b':').enumerate();
+    keys.filter(|(_, k)| !KEYS.contains(k))
+}
+
 /// Hashes PL texts and ploidies (FxHash steps over 8 bytes at a time).
 #[derive(Default)]
 struct TextHasher(u64);
@@ -133,6 +153,8 @@ pub(super) struct Inputs<'a> {
     pub depths: Vec<i64>,
     /// GQ of the samples their records do not call non-ref.
     pub gqs: Vec<Option<i64>>,
+    /// Whether a sample is called non-ref, with a GQ, but has no PLs.
+    pub unsupported_call: bool,
 }
 
 type Shared<'a> = HashMap<(&'a [u8], usize), Option<usize>, BuildHasherDefault<TextHasher>>;
@@ -147,6 +169,7 @@ impl<'a> Inputs<'a> {
             likelihoods: Vec::new(),
             depths: Vec::with_capacity(count * all.len()),
             gqs: Vec::with_capacity(count),
+            unsupported_call: false,
         };
         let mut shared = Shared::default();
         for text in rec.sample_texts() {
@@ -176,9 +199,14 @@ impl<'a> Inputs<'a> {
         let likelihoods = pl.and_then(|text| {
             *shared.entry((text, ploidy)).or_insert_with(|| {
                 let pl: Vec<i64> = text.split(|&b| b == b',').filter_map(parse_int).collect();
+                let informative = pl.iter().any(|&x| x != 0);
                 let plan = plans.get(all, ploidy).iter();
                 let pl: Option<_> = plan.map(|&i| pl.get(i as usize).copied()).collect();
-                self.likelihoods.push(Likelihoods { ploidy, pl: pl? });
+                self.likelihoods.push(Likelihoods {
+                    ploidy,
+                    pl: pl?,
+                    informative,
+                });
                 Some(self.likelihoods.len() - 1)
             })
         });
@@ -199,6 +227,14 @@ impl<'a> Inputs<'a> {
             // Reference block: the block's minimum depth all supports REF.
             None => depths[0] = dp.and_then(parse_int).unwrap_or(0),
         }
+        // Without PLs, a call with a GQ above 0 stands as the record has it.
+        let quality = gq.and_then(parse_int).filter(|&q| q > 0);
+        let quality = quality.filter(|_| likelihoods.is_none());
+        let called = |with: fn(&[u8]) -> bool| {
+            gt.is_some_and(|g| g.split(|&b| b == b'/' || b == b'|').all(with))
+        };
+        self.unsupported_call |=
+            quality.is_some() && called(|a| a != b".") && !called(|a| a == b"0");
         self.samples.push(Sample {
             ploidy,
             phased: gt.is_some_and(|g| g.contains(&b'|')),
@@ -210,6 +246,10 @@ impl<'a> Inputs<'a> {
             pgt,
             pid,
             ps,
+            has_gq: gq.is_some(),
+            gq: gq.filter(|_| likelihoods.is_none()),
+            dropped: false,
+            ref_quality: quality.filter(|_| ploidy == 2 && called(|a| a == b"0")),
         });
         let uncalled = gt.is_none_or(|g| {
             g.split(|&b| b == b'/' || b == b'|')

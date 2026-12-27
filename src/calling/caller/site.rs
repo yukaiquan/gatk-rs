@@ -389,7 +389,9 @@ fn written_alleles(
         kept.push(a);
         mle.push(af.mle_counts[i - 1]);
     }
-    if monomorphic || (kept.len() == 2 && alleles[kept[1]] == b"*") {
+    // <NON_REF>, which is always written, can make a site variant too. It also
+    // keeps one whose other alternate allele is only a deletion from upstream.
+    if monomorphic && af.log10_p_ref_by_allele[considered.len()] + 1e-10 >= 0.0 {
         return None;
     }
     Some((kept, mle))
@@ -521,7 +523,11 @@ impl Annotations {
         add("MLEAC", Some(text.join(",")));
         let text: Vec<_> = counts
             .iter()
-            .map(|&n| format_vcf_double(n as f64 / called))
+            .map(|&n| {
+                // Java's `Math.min`, unlike Rust's, keeps the NaN of 0 / 0.
+                let share = n as f64 / called;
+                format_vcf_double(if share > 1.0 { 1.0 } else { share })
+            })
             .collect();
         add("MLEAF", Some(text.join(",")));
         add("MQRankSum", rank_sum(&self.mapping_quality));

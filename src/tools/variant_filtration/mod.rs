@@ -7,6 +7,7 @@ use crate::{
     options::{boolean, once},
     vcf::{
         self, attributes,
+        canonical::Canonical,
         scan::{VcfEvent, visit_vcf},
         stage::{Lines, Stage},
     },
@@ -212,8 +213,9 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         let flush = !matches!(event, VcfEvent::Metadata(_));
         match event {
             VcfEvent::Metadata(line) => {
-                if filtration.metadata(line)? {
-                    result.push_str(line);
+                let line = filtration.canonical.metadata(line);
+                if filtration.metadata(&line)? {
+                    result.push_str(&line);
                     result.push('\n');
                 }
             }
@@ -250,6 +252,7 @@ struct Filtration<'a> {
     filters: HashSet<String>,
     /// FORMAT fields, with genotype filters only.
     format: HashSet<String>,
+    canonical: Canonical,
 }
 
 impl<'a> Filtration<'a> {
@@ -259,6 +262,7 @@ impl<'a> Filtration<'a> {
             info: HashMap::new(),
             filters: HashSet::new(),
             format: HashSet::new(),
+            canonical: Canonical::default(),
         }
     }
 
@@ -404,6 +408,9 @@ impl<'a> Filtration<'a> {
             "PASS".into()
         };
         let mut row = cols.to_vec();
+        row[6] = ".";
+        let row = self.canonical.record(&row)?;
+        let mut row: Vec<&str> = row.iter().map(|c| &**c).collect();
         row[6] = &filter;
         if self.filters_genotypes() {
             self.options
