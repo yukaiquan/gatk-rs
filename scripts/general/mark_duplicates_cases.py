@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Compare gatkrs MarkDuplicates with stored GATK 4.7.0.0 results.
 
-tests/fixtures/mark-duplicates holds two small simulated BAMs (from
-simulate_duplicates.py, one in coordinate and one in queryname order) and, in
+tests/fixtures/mark-duplicates holds three small simulated BAMs (from
+simulate_duplicates.py: one in coordinate and one in queryname order, and one
+with reads past 600 Mb on a reference of 700 Mb) and, in
 expected.json, what GATK wrote for each case below: the number of records and
 duplicates, SHA-256 sums of the header (VN and CL of MarkDuplicates' @PG line
 blanked) and of all record bytes, and the metrics file without its command
@@ -39,6 +40,7 @@ CASES = [
     ("queryname-tag-sets", "{f}/queryname.bam",
      ["--TAG_DUPLICATE_SET_MEMBERS", "true", "--TAGGING_POLICY", "All", "-PG", "null"]),
     ("cram", "{c}/S0.cram", ["-R", "{c}/ref.fa"]),
+    ("past-512-mb", "{f}/far.bam", ["--TAGGING_POLICY", "All"]),
 ]
 
 

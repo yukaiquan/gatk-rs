@@ -13,6 +13,7 @@ Usage: simulate_duplicates.py out.bam SEED [FRAGMENTS] [options]
   --queryname   sort by read name instead of coordinate
   --long-cigar  add a read with more than 65535 CIGAR operations
   --bwa-tlen    TLEN from 5' end to 5' end, as BWA-MEM writes it
+  --far         put the reads of the long reference past 600 Mb
   --ref FA      also write a random reference FA (with .fai) that the reads
                 follow, for a CRAM; leaves out the long reference
 """
@@ -217,7 +218,9 @@ def clip(length, reverse):
 reads = []
 serial = 0
 L = 100
-hotspots = {r: [rng.randint(500, min(n, 100000) - 2000) for _ in range(12 if dense else 40)] for r, (_, n) in enumerate(REFS)}
+far = 600_000_000 if "--far" in sys.argv else 0
+hotspots = {r: [rng.randint(500, min(n, 100000) - 2000) + (far if n > 1 << 29 else 0)
+                for _ in range(12 if dense else 40)] for r, (_, n) in enumerate(REFS)}
 
 
 def flags_pair(first, rev, mrev, mate_unmapped=False, unmapped=False):

@@ -453,5 +453,26 @@
    "",
    ""
   ]
+ },
+ "past-512-mb": {
+  "records": 561,
+  "duplicates": 33,
+  "header_sha256": "bd4a1a995eab29e0ecd1edd615ced6ef665d9ced1e0b73f44c0371092c772a5b",
+  "records_sha256": "e996a93791eafae0a3a2e51bb06246e149b7c4cc06fdc55170f3fbbe18159f14",
+  "metrics": [
+   "",
+   "## METRICS CLASS\tpicard.sam.DuplicationMetrics",
+   "LIBRARY\tUNPAIRED_READS_EXAMINED\tREAD_PAIRS_EXAMINED\tSECONDARY_OR_SUPPLEMENTARY_RDS\tUNMAPPED_READS\tUNPAIRED_READ_DUPLICATES\tREAD_PAIR_DUPLICATES\tREAD_PAIR_OPTICAL_DUPLICATES\tPERCENT_DUPLICATION\tESTIMATED_LIBRARY_SIZE",
+   "Unknown Library\t21\t55\t2\t13\t5\t0\t0\t0.038168\t",
+   "libA\t49\t100\t9\t35\t23\t2\t0\t0.108434\t2466",
+   "libB\t21\t44\t2\t11\t1\t0\t0\t0.009174\t",
+   "",
+   "## HISTOGRAM\tjava.lang.Double",
+   "set_size\tall_sets\tnon_optical_sets",
+   "1.0\t195\t195",
+   "2.0\t2\t2",
+   "",
+   ""
+  ]
  }
 }

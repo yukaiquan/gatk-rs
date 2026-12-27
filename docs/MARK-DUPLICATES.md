@@ -24,10 +24,11 @@ Both programs ran on the same input with the same options. The output BAMs were 
 | Simulated BAMs, coordinate and queryname order (`simulate_duplicates.py`, seeds 100 to 230) | about 4,700 each | 11 option sets in turn | **0** of 131 |
 | Simulated CRAMs, written by GATK (BWA-style TLEN) | about 4,600 each | 4 runs | **0** |
 | Simulated BAM with 47% duplicates | 1,129,111 | default | **0** |
+| Simulated BAMs with reads past 600 Mb on a 700 Mb reference | 561 and 4,661 | 2 runs | **0** |
 
 The simulated data holds what real data has only now and then: optical clusters on several tiles, every pair orientation, clipped 5' ends, mates on other references, unmapped mates, secondary and supplementary alignments, reads that failed QC, missing qualities, read names without coordinates, old `DT` and `PG` tags, every tag type, repeated tags, a read with more than 65,535 CIGAR operations and a reference longer than 512 Mb. The option sets cover `--TAGGING_POLICY`, `--TAG_DUPLICATE_SET_MEMBERS`, `--REMOVE_DUPLICATES`, `--REMOVE_SEQUENCING_DUPLICATES`, `--READ_NAME_REGEX null`, `--OPTICAL_DUPLICATE_PIXEL_DISTANCE`, `--MAX_OPTICAL_DUPLICATE_SET_SIZE`, both scoring strategies, `--CLEAR_DT false`, `--ADD_PG_TAG_TO_READS false`, `-PG null`, `-CO`, `-ASO` and one or several libraries.
 
-Eight of these cases are stored with GATK's results in `tests/fixtures/mark-duplicates` (320 KB) and run with every release check:
+Nine of these cases are stored with GATK's results in `tests/fixtures/mark-duplicates` (400 KB) and run with every release check:
 
 ```sh
 python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
@@ -36,7 +37,7 @@ python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
 ## Where the output differs from GATK
 
 - **Compressed bytes.** The records are the same, but the BGZF blocks are compressed by another library, so the file, its `.md5` and the offsets in its `.bai` differ. GATK reads the `.bai` of gatkrs (checked with `gatk CountReads -L`).
-- **References longer than 512 Mb.** `--CREATE_INDEX true` then writes `out.bam.csi`, because a BAI cannot hold positions past 512 Mb. GATK writes a `.bai`.
+- **References longer than 512 Mb.** `--CREATE_INDEX true` then writes `out.bam.csi`, because a BAI cannot hold positions past 512 Mb; samtools reads it. GATK writes a `.bai`, and stops with an error when a read lies past 512 Mb.
 - **CRAM input, TLEN.** A CRAM may store a pair without its TLEN; the reader then works it out. When both reads of such a pair start at the same position, HTSJDK and the CRAM reader of gatkrs can give TLEN opposite signs. Flags, other fields and metrics are not affected. It showed in one simulated CRAM whose TLEN followed another rule than BWA's (36 of 4,600 records); it did not show in CRAMs with BWA-style TLEN or in the 1000 Genomes CRAM.
 - **Messages.** The log lines differ, and the metrics file has gatkrs' own command line.
 
@@ -48,7 +49,7 @@ Each of these stops the program with an error, so nothing is silently different:
 
 ## Not compared yet
 
-- Real plant samples, and reads past 512 Mb on long chromosomes (the reference over 512 Mb in the simulated data has reads only near its start).
+- Real plant samples, and real reads past 512 Mb (only simulated ones were compared).
 - Whole-genome files: the largest real input had 437,019 reads.
 - Other processors than x86-64 Linux; the release check runs the stored cases on every platform it builds for.
 

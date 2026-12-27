@@ -24,10 +24,11 @@ gatkrs MarkDuplicates -I S1.cram -R ref.fa -O S1.markdup.bam -M S1.markdup.metri
 | 模拟 BAM，按坐标或按 read 名排序（`simulate_duplicates.py`，seed 100 到 230） | 每个约 4,700 | 11 种参数轮流 | 131 个全部 **0** |
 | GATK 写出的模拟 CRAM（BWA 风格的 TLEN） | 每个约 4,600 | 4 次 | **0** |
 | 重复率 47% 的模拟 BAM | 1,129,111 | 默认 | **0** |
+| reads 在 700 Mb 参考序列 600 Mb 之后的模拟 BAM | 561 和 4,661 | 2 次 | **0** |
 
 模拟数据专门放了真实数据里少见的情况：多个 tile 上的光学重复簇、各种双端方向、5' 端有软剪切或硬剪切、mate 在别的染色体、mate 未比对上、次要和补充比对、QC 失败的 reads、缺失碱基质量、read 名里没有坐标、输入里已有的 `DT` 和 `PG` 标签、各种类型的标签、重复的标签、CIGAR 超过 65,535 个操作的 read，以及长于 512 Mb 的参考序列。参数组合覆盖 `--TAGGING_POLICY`、`--TAG_DUPLICATE_SET_MEMBERS`、`--REMOVE_DUPLICATES`、`--REMOVE_SEQUENCING_DUPLICATES`、`--READ_NAME_REGEX null`、`--OPTICAL_DUPLICATE_PIXEL_DISTANCE`、`--MAX_OPTICAL_DUPLICATE_SET_SIZE`、两种打分方式、`--CLEAR_DT false`、`--ADD_PG_TAG_TO_READS false`、`-PG null`、`-CO`、`-ASO`，以及一个或多个文库。
 
-其中 8 个情况连同 GATK 的结果存在 `tests/fixtures/mark-duplicates`（320 KB），每次发布检查都会跑：
+其中 9 个情况连同 GATK 的结果存在 `tests/fixtures/mark-duplicates`（400 KB），每次发布检查都会跑：
 
 ```sh
 python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
@@ -36,7 +37,7 @@ python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
 ## 和 GATK 不一样的地方
 
 - **压缩后的字节。** 记录相同，但 BGZF 块由另一个压缩库压缩，所以文件本身、`.md5` 和 `.bai` 里的偏移不同。GATK 能正常读 gatkrs 写的 `.bai`（用 `gatk CountReads -L` 试过）。
-- **长于 512 Mb 的参考序列。** 这时 `--CREATE_INDEX true` 写 `out.bam.csi`，因为 BAI 存不下 512 Mb 以后的位置；GATK 仍写 `.bai`。
+- **长于 512 Mb 的参考序列。** 这时 `--CREATE_INDEX true` 写 `out.bam.csi`，因为 BAI 存不下 512 Mb 以后的位置，samtools 可以读；GATK 仍写 `.bai`，有 read 在 512 Mb 之后时会报错退出。
 - **CRAM 输入的 TLEN。** CRAM 可以不存一对 reads 的 TLEN，读的时候再算出来。如果这样一对的两条 read 起点相同，HTSJDK 和 gatkrs 的 CRAM 读取算出的 TLEN 可能符号相反。标记位、其他字段和统计不受影响。只在一个 TLEN 不按 BWA 规则写的模拟 CRAM 里出现过（4,600 条里 36 条），BWA 风格 TLEN 的 CRAM 和 1000 Genomes 的 CRAM 里都没有出现。
 - **提示信息。** 日志不同，统计文件里写的是 gatkrs 自己的命令行。
 
@@ -48,7 +49,7 @@ python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
 
 ## 还没有比过的
 
-- 真实植物样本，以及长染色体上 512 Mb 以后的 reads（模拟数据里那条超过 512 Mb 的参考序列只在开头有 reads）。
+- 真实植物样本，以及 512 Mb 以后的真实 reads（只比过模拟的）。
 - 全基因组大小的文件：最大的真实输入是 437,019 条 reads。
 - x86-64 Linux 以外的处理器；发布检查会在每个打包平台上跑存好的那些情况。
 
