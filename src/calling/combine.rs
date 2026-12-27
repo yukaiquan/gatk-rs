@@ -13,13 +13,13 @@
 //!   RAW_MQandDP is summed; other numeric annotations take the median.
 //! - Genotypes are written as no-calls; QUAL is missing.
 
-use super::caller::format_vcf_double;
 use super::genotype::PlPlans;
 use super::gvcf::{
     Contigs, GvcfReader, NON_REF, Rec, RefCache, gt_ploidy, median, merge_intervals, parse_float,
     parse_int, push_int,
 };
 use super::io::{Error, Reference};
+use super::number::format_vcf_double;
 use super::vcfout::{Segment, VcfWriter};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::panic::AssertUnwindSafe;

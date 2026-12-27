@@ -675,8 +675,8 @@ pub fn ref_confidence(
 
 #[cfg(test)]
 mod tests {
-    use super::super::read::flag;
     use super::*;
+    use crate::calling::read::flag;
 
     /// The mean here is exactly 16. As a running mean GATK gets
     /// 15.999999999999998, and counts 15.

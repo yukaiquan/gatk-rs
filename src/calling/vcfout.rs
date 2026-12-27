@@ -503,7 +503,7 @@ pub fn join<T: ToString>(v: &[T], sep: &str) -> String {
 }
 
 pub fn format_qual(q: f64) -> String {
-    let s = crate::calling::caller::java_fixed(q, 2);
+    let s = super::number::java_fixed(q, 2);
     s.strip_suffix(".00").map(str::to_string).unwrap_or(s)
 }
 

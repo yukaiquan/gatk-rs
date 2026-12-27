@@ -123,8 +123,8 @@ pub fn realign(read: &Read, hap: &[u8], hap_cigar: &Cigar, tref: &[u8], tw0: i64
 
 #[cfg(test)]
 mod tests {
-    use super::super::gsw::{self, Overhang};
     use super::*;
+    use crate::calling::gsw::{self, Overhang};
     #[test]
     fn deletion_through_haplotype() {
         // Haplotype has a 2-base deletion relative to the reference.

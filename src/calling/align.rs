@@ -132,8 +132,8 @@ fn compound(e1: &Event, e2: &Event) -> Event {
 
 #[cfg(test)]
 mod tests {
-    use super::super::gsw::{HAP_TO_REF, Overhang, calculate_cigar};
     use super::*;
+    use crate::calling::gsw::{HAP_TO_REF, Overhang, calculate_cigar};
 
     fn cigar(refs: &[u8], alt: &[u8]) -> Option<Cigar> {
         calculate_cigar(refs, alt, HAP_TO_REF, Overhang::SoftClip)

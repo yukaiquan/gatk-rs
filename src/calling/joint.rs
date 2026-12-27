@@ -14,7 +14,6 @@
 //!   SB tables, QD (with GATK's seeded jitter above 35), ExcessHet, and
 //!   InbreedingCoeff from 10 samples on.
 
-use super::caller::{format_vcf_double, java_fixed};
 use super::cmath;
 use super::genotype::{
     self, AfPriors, AlleleKind, PlPlans, allele_counts, excess_het, genotype_index, genotypes,
@@ -22,6 +21,7 @@ use super::genotype::{
 use super::gvcf::{Contigs, GvcfReader, NON_REF, Rec, gt_ploidy, parse_float, parse_int, push_int};
 use super::io::{Error, Reference};
 use super::jmath::{self, GATK_SEED, JavaRandom};
+use super::number::{format_vcf_double, java_fixed};
 use super::vcfout::{VcfWriter, format_qual};
 use std::collections::{BTreeSet, HashMap};
 use std::hash::{BuildHasherDefault, Hasher};
@@ -1270,8 +1270,8 @@ mod tests {
 /// Whole runs on small inputs, against what GATK 4.7 wrote for them.
 #[cfg(test)]
 mod run_tests {
-    use super::super::combine::{self, CombineConfig};
     use super::*;
+    use crate::calling::combine::{self, CombineConfig};
 
     const HEAD: &str = "##fileformat=VCFv4.2\n\
         ##INFO=<ID=DP,Number=1,Type=Integer,Description=\"d\">\n";

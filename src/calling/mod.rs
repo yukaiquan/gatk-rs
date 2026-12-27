@@ -22,6 +22,7 @@ mod intel_libm;
 pub mod io;
 pub mod jmath;
 pub mod joint;
+mod number;
 pub mod pcr_error;
 pub mod pileup;
 pub mod read;
