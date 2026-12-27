@@ -1,5 +1,6 @@
 //! `gatkrs`: the command line. Every tool lives in `tools`.
 mod bam;
+mod bgzf;
 mod directory_publish;
 mod failure;
 mod help;

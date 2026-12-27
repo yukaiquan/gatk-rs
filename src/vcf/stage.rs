@@ -13,7 +13,7 @@ static NEXT_STAGE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::
 pub struct Stage {
     path: PathBuf,
     writer: BufWriter<fs::File>,
-    bgzf: Option<crate::vcf::bgzf::Stream>,
+    bgzf: Option<crate::bgzf::Stream>,
 }
 impl Stage {
     pub fn new(output: &Path) -> Result<Self, Failure> {
@@ -48,7 +48,7 @@ impl Stage {
             bgzf: output
                 .to_str()
                 .is_some_and(|s| s.ends_with(".vcf.gz"))
-                .then(crate::vcf::bgzf::Stream::default),
+                .then(crate::bgzf::Stream::default),
         })
     }
     pub fn write(&mut self, bytes: &[u8]) -> Result<(), Failure> {

@@ -100,7 +100,7 @@ pub fn publish(output: &Path, result: &str) -> Result<(), Failure> {
         .map_err(|e| Failure::from(e.to_string()))?;
     let publish = (|| {
         if compressed(output) {
-            crate::vcf::bgzf::write(&mut file, result.as_bytes())?;
+            crate::bgzf::write(&mut file, result.as_bytes())?;
         } else {
             file.write_all(result.as_bytes())?;
         }

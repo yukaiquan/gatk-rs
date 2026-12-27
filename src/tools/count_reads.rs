@@ -64,14 +64,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         let path = std::path::Path::new(input);
         let index = crate::bam::index::BamIndex::adjacent(path, bam.references.len())?;
         // Keep immutable header data available while the indexed visitor seeks.
-        let references = bam
-            .references
-            .iter()
-            .map(|r| crate::bam::Reference {
-                name: r.name.clone(),
-                length: r.length,
-            })
-            .collect::<Vec<_>>();
+        let references = bam.references.clone();
         index.visit(&mut bam, &regions, |record| {
             if record.well_formed(&references) && filters.allows(record) {
                 count = count.checked_add(1).ok_or("read count overflow")?;

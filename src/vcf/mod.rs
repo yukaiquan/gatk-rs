@@ -2,7 +2,6 @@
 //!
 //! The calling pipeline has its own, faster GVCF reader and writer in `calling`.
 pub(crate) mod attributes;
-pub(crate) mod bgzf;
 pub(crate) mod bgzf_lines;
 pub(crate) mod csi;
 pub(crate) mod filter_order;

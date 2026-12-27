@@ -90,14 +90,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     {
         return Err("BAM and reference dictionaries must agree exactly".into());
     }
-    let references = bam
-        .references
-        .iter()
-        .map(|r| crate::bam::Reference {
-            name: r.name.clone(),
-            length: r.length,
-        })
-        .collect::<Vec<_>>();
+    let references = bam.references.clone();
     let regions = if intervals.is_empty() {
         None
     } else {

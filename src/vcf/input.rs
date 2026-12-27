@@ -65,7 +65,7 @@ pub fn require_index(path: &Path) -> Result<(), Failure> {
         ));
     }
     let index = File::open(sidecar(".csi")).map_err(|e| Failure::malformed(e.to_string()))?;
-    crate::vcf::csi::validate(crate::bam::Bgzf::new(index)).map_err(Failure::malformed)
+    crate::vcf::csi::validate(crate::bgzf::Bgzf::new(index)).map_err(Failure::malformed)
 }
 
 pub fn decode(reader: BufReader<File>, compressed: bool) -> Box<dyn BufRead> {
@@ -160,7 +160,7 @@ pub fn prepare_stream_scan(input: &Path, has_intervals: bool) -> Result<Prepared
     }
     let mut prepared = if compressed && has_csi {
         let index = File::open(csi).map_err(|e| Failure::malformed(e.to_string()))?;
-        crate::vcf::csi::validate(crate::bam::Bgzf::new(index)).map_err(Failure::malformed)?;
+        crate::vcf::csi::validate(crate::bgzf::Bgzf::new(index)).map_err(Failure::malformed)?;
         Prepared {
             reader: Box::new(BufReader::new(
                 File::open(input).map_err(|e| e.to_string())?,

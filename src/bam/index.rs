@@ -84,7 +84,7 @@ impl BamIndex {
         }
         if data.starts_with(&[0x1f, 0x8b]) {
             let mut inflated = Vec::new();
-            crate::bam::Bgzf::new(data.as_slice())
+            crate::bgzf::Bgzf::new(data.as_slice())
                 .take(64 * 1024 * 1024 + 1)
                 .read_to_end(&mut inflated)
                 .map_err(|e| format!("invalid compressed BAM index: {e}"))?;

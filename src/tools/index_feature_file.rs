@@ -419,7 +419,7 @@ fn write_index(
         .open(&temporary)
         .map_err(|e| Failure::from(e.to_string()))?;
     let publish = (|| -> Result<(), Failure> {
-        crate::vcf::bgzf::write(&mut file, &index).map_err(|e| Failure::from(e.to_string()))?;
+        crate::bgzf::write(&mut file, &index).map_err(|e| Failure::from(e.to_string()))?;
         file.sync_all().map_err(|e| Failure::from(e.to_string()))?;
         // Recheck the actual compressed bytes, not only size/mtime, before publishing offsets.
         unchanged_source(&input, &snapshot.path)?;
@@ -460,7 +460,7 @@ mod tests {
                  1\t{position}\t.\tA\tC\t50\t.\t.\n"
             );
             let mut file = File::create(&path).unwrap();
-            crate::vcf::bgzf::write(&mut file, text.as_bytes()).unwrap();
+            crate::bgzf::write(&mut file, text.as_bytes()).unwrap();
             path
         };
         let index = |path: &Path| run_quiet(&["-I".into(), path.to_str().unwrap().into()]);
