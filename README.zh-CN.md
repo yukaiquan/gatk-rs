@@ -215,6 +215,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 |---|---|
 | [选哪个下载文件](docs/DOWNLOADS.md)（英文） | 平台、校验码、macOS 和 Windows 的安全提示 |
 | [和 GATK 的比对](docs/CONCORDANCE.zh-CN.md) | 数据、记录数、耗时、内存、还没覆盖的部分 |
+| [算法讲解](docs/ALGORITHMS.zh-CN.md) | 从 BAM 到联合 VCF 每一步的原理、公式、默认参数和源码位置 |
 | [变异检测流程](docs/GENERAL-PIPELINE.md)（英文） | 每一步怎么做，遵循哪些规则 |
 | [支持的参数](docs/COMPATIBILITY.md)（英文） | 按命令列出 |
 | [VCF 和 BAM 工具说明](docs/TOOLS.md)（英文） | 每个功能一页：参数、限制、怎么验证的 |

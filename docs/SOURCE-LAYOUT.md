@@ -14,7 +14,7 @@ To add a command, write it in `src/tools/`, add it to the table in `src/tools/mo
 
 ## The calling pipeline
 
-`src/tools/calling.rs` reads the options of the three commands and hands over to `src/calling`. All paths below are in that directory.
+`src/tools/calling.rs` reads the options of the three commands and hands over to `src/calling`. All paths below are in that directory. [ALGORITHMS.zh-CN.md](ALGORITHMS.zh-CN.md) (Chinese) explains the formulas behind each step.
 
 **HaplotypeCaller** starts in `hc/mod.rs` and makes two passes over each stretch of the genome, both on several threads.
 
