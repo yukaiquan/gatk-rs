@@ -214,7 +214,7 @@ fn validate_alleles(reference: &str, alternatives: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::BufReader;
+    use std::io::{BufReader, Write as _};
     fn count_vcf<R: BufRead>(reader: R) -> Result<u64, Failure> {
         count_vcf_interval(reader, None, None)
     }
