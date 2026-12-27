@@ -44,5 +44,5 @@ if not a.oracle_only:
  assert not list(O.glob('.gatk-rust-vcf-*.tmp'))
  for c in cases:
   for r in c['rust']:
-   dest=O/(c['case']+'.rust'+r['suffix']);text=gzip.decompress(dest.read_bytes()).decode() if r['suffix'].endswith('.gz') else dest.read_text();assert [x for x in text.splitlines() if x.startswith('#')]==[x for x in inputs[c['case'].split('-')[0]].read_text().splitlines() if x.startswith('#')]
- (O/'results.json').write_text(json.dumps({'jar_sha256':hashlib.sha256(J.read_bytes()).hexdigest(),'cases':cases,'guards':guards,'existing_output_replaced_on_success':True,'headers_preserved':True},indent=2)+'\n');print('PASS',sum(len(c['rust']) for c in cases),'CLI comparisons',len(guards),'guards')
+   dest=O/(c['case']+'.rust'+r['suffix']);text=gzip.decompress(dest.read_bytes()).decode() if r['suffix'].endswith('.gz') else dest.read_text();assert [x for x in text.splitlines() if x.startswith('#')]==[x for x in (O/(c['case']+'.original.vcf')).read_text().splitlines() if x.startswith('#')]
+ (O/'results.json').write_text(json.dumps({'jar_sha256':hashlib.sha256(J.read_bytes()).hexdigest(),'cases':cases,'guards':guards,'existing_output_replaced_on_success':True,'headers_as_gatk':True},indent=2)+'\n');print('PASS',sum(len(c['rust']) for c in cases),'CLI comparisons',len(guards),'guards')

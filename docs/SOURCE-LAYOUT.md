@@ -46,6 +46,8 @@ Shared by them:
 
 ## The other tools
 
+`src/vcf/canonical.rs` writes header lines and records as HTSJDK does, for SelectVariants, VariantFiltration and GatherVcfs.
+
 | Tool | Files in `src/tools/` |
 |---|---|
 | SelectVariants | `select_variants/`: `criteria.rs` (which records), `ids.rs`, `subset.rs` (samples), `split.rs` and `trim.rs` (alleles) |
@@ -60,7 +62,8 @@ A tool has an `Options` struct that reads its options, and a struct for its work
 
 ```sh
 cargo test --release --locked
-# Records stored from GATK 4.7.0.0, from BAM and CRAM to the joint VCF; needs no GATK
+# Records stored from GATK 4.7.0.0, from BAM and CRAM to the joint VCF, and the
+# unusual inputs of scripts/general/rare_cases.py; needs no GATK
 cargo build --release --locked
 python3 scripts/general/release_check.py -- target/release/gatkrs
 ```

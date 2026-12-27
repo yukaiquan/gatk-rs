@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Compare gatkrs with GATK 4.7.0.0 on inputs that ordinary data does not have.
+
+tests/fixtures/rare-cases holds random synthetic files and what GATK wrote for
+them:
+
+reads   reads without a read group, with BI/BD tags, unusual CIGARs, missing
+        qualities, N and IUPAC bases; the reference lists its contigs in
+        another order than the BAM
+star    with one alternate allele allowed, a site keeps only `*`
+gvcf    GVCFs that HaplotypeCaller would not write: IDs, filters, many
+        alleles, missing and extra fields, samples without likelihoods
+vcf     VCFs as other programs write them, and calls with GQ 0
+
+The whole output is compared, but for the command lines in the header.
+
+Usage:
+    rare_cases.py -- PROGRAM [ARG...]
+    rare_cases.py --update --gatk path/to/gatk-4.7.0.0/gatk
+
+release_check.py runs these cases too.
+"""
+import argparse, gzip, os, subprocess, sys, tempfile
+
+FIXTURE = os.path.relpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                       "../../tests/fixtures/rare-cases"))
+PLAIN = ["-OVI", "false", "--add-output-vcf-command-line", "false"]
+# Name, tool, directory, arguments ({} is the directory), ending of the output.
+CASES = [
+    ("reads", "HaplotypeCaller", "reads",
+     ["-R", "{}/ref.fa", "-I", "{}/S1.bam", "-ERC", "GVCF"], ".g.vcf"),
+    ("reads-interval", "HaplotypeCaller", "reads",
+     ["-R", "{}/ref.fa", "-I", "{}/S1.bam", "-ERC", "GVCF", "-L", "c5:50-150", "-L", "c1"], ".g.vcf"),
+    ("star", "HaplotypeCaller", "star",
+     ["-R", "{}/ref.fa", "-I", "{}/S1.bam", "-ERC", "GVCF",
+      "--max-alternate-alleles", "1"], ".g.vcf"),
+    ("combined", "CombineGVCFs", "gvcf",
+     ["-R", "{}/ref.fa", "-V", "{}/S0.g.vcf.gz", "-V", "{}/S1.g.vcf.gz",
+      "-V", "{}/S2.g.vcf.gz"], ".g.vcf"),
+    ("joint-of-one", "GenotypeGVCFs", "gvcf",
+     ["-R", "{}/ref.fa", "-V", "{}/S0.g.vcf.gz"], ".vcf"),
+    ("joint", "GenotypeGVCFs", "gvcf",
+     ["-R", "{}/ref.fa", "-V", "{}/combined.g.vcf.gz"], ".vcf"),
+    ("select-snp", "SelectVariants", "vcf",
+     ["-V", "{}/other.vcf.gz", "-select-type", "SNP", *PLAIN], ".vcf"),
+    ("select-sample", "SelectVariants", "vcf",
+     ["-V", "{}/calls.vcf.gz", "-sn", "S2", "--remove-unused-alternates", *PLAIN], ".vcf"),
+    ("filter", "VariantFiltration", "vcf",
+     ["-V", "{}/other.vcf.gz", "--filter-expression", "QUAL < 30.0", "--filter-name", "low",
+      "--filter-expression", "SOR > 3.0", "--filter-name", "SOR3", *PLAIN], ".vcf"),
+    ("gather", "GatherVcfs", "vcf",
+     ["-I", "{}/other.vcf.gz", "--CREATE_INDEX", "false"], ".vcf"),
+    ("table", "VariantsToTable", "vcf",
+     ["-V", "{}/other.vcf.gz", "-raw", "-SMA", "-F", "CHROM", "-F", "POS", "-F", "ALT",
+      "-F", "TYPE", "-F", "TRANSITION", "-F", "AC", "-GF", "GT"], ".tsv"),
+]
+
+
+def lines(path):
+    opened = gzip.open(path, "rt") if path.endswith(".gz") else open(path)
+    with opened as f:
+        return [line for line in f if "CommandLine" not in line.split("=")[0]]
+
+
+def run(program, work, fixture, case):
+    name, tool, directory, arguments, ending = case
+    output = f"{work}/{name}{ending}"
+    cmd = [*program, tool, *(a.replace("{}", f"{fixture}/{directory}") for a in arguments),
+           "-O", output]
+    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if p.returncode != 0:
+        sys.exit(f"failed ({p.returncode}): {' '.join(cmd)}\n{p.stdout}")
+    return lines(output)
+
+
+def compare(program, fixture, work):
+    """Return the numbers of lines and of different lines."""
+    fixture = f"{os.path.dirname(fixture)}/rare-cases"
+    total = different = 0
+    for case in CASES:
+        name, tool, directory, _, ending = case
+        want = lines(f"{fixture}/{directory}/{name}{ending}.gz")
+        got = run(program, work, fixture, case)
+        bad = [(w, g) for w, g in zip(want, got) if w != g]
+        n = len(bad) + abs(len(want) - len(got))
+        total, different = total + len(want), different + n
+        print(f"rare {tool} {name}: {len(want)} lines, {n} different", flush=True)
+        for w, g in bad[:2]:
+            print(f"  GATK   {w.rstrip()}\n  gatkrs {g.rstrip()}")
+    return total, different
+
+
+def bgzip(text):
+    """BGZF blocks, which GATK needs to index a file."""
+    import struct, zlib
+    out = b""
+    for i in list(range(0, len(text), 65000)) + [len(text)]:
+        part = text[i:i + 65000]
+        c = zlib.compressobj(9, zlib.DEFLATED, -15)
+        d = c.compress(part) + c.flush()
+        out += bytes.fromhex("1f8b08040000000000ff060042430200") + struct.pack("<H", len(d) + 25)
+        out += d + struct.pack("<II", zlib.crc32(part), len(part))
+    return out
+
+
+def update(gatk, fixture, work):
+    for case in CASES:
+        name, _, directory, _, ending = case
+        text = "".join(run([gatk], work, fixture, case)).encode()
+        stored = f"{fixture}/{directory}/{name}{ending}.gz"
+        with open(stored, "wb") as f:
+            f.write(bgzip(text))
+        if name == "combined":
+            subprocess.run([gatk, "IndexFeatureFile", "-I", stored], check=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--update", action="store_true")
+    ap.add_argument("--gatk")
+    ap.add_argument("program", nargs="*")
+    a = ap.parse_args()
+    if a.update != bool(a.gatk) or a.update == bool(a.program):
+        ap.error("give either a program or --update with --gatk")
+    fixture = FIXTURE.replace(os.sep, "/")
+    with tempfile.TemporaryDirectory(prefix="release-check-", dir=".") as work:
+        work = os.path.basename(work)
+        if a.update:
+            return update(a.gatk, fixture, work)
+        total, different = compare(a.program, fixture, work)
+    print(f"{total} lines compared with GATK 4.7.0.0, {different} different")
+    sys.exit(1 if different else 0)
+
+
+if __name__ == "__main__":
+    main()
