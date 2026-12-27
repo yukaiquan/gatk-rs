@@ -1,5 +1,6 @@
 //! The VCF headers of HaplotypeCaller, CombineGVCFs and GenotypeGVCFs.
 use super::gvcf::GvcfReader;
+use super::io::Contig;
 use std::collections::BTreeSet;
 
 /// Every field, filter and allele that one of the headers declares, as GATK words it.
@@ -50,12 +51,7 @@ fn command_line(tool: &str, command: &str) -> String {
 }
 
 /// The header of HaplotypeCaller's GVCF, in the order GATK writes it.
-pub fn haplotype_caller(
-    contigs: &[(String, i64)],
-    sample: &str,
-    command: &str,
-    phasing: bool,
-) -> String {
+pub fn haplotype_caller(contigs: &[Contig], sample: &str, command: &str, phasing: bool) -> String {
     let fields = |kind: &str, names: &[&str]| -> Vec<String> {
         let unused = |name: &&&str| phasing || !matches!(**name, "PGT" | "PID" | "PS");
         let ids = names.iter().filter(unused);
@@ -105,17 +101,13 @@ pub fn haplotype_caller(
 /// The header of CombineGVCFs: the lines of all inputs and what the output adds.
 pub fn combine_gvcfs<'a>(
     inputs: &[GvcfReader],
-    contigs: &[(String, i64)],
+    contigs: &[Contig],
     samples: impl Iterator<Item = &'a str>,
     command: &str,
 ) -> String {
     let mut header = Header::default();
     for reader in inputs {
-        header.merge(
-            &reader.meta,
-            &["##source=CombineGVCFs"],
-            &["##GATKCommandLine=<", "##gatkrsCommandLine=<"],
-        );
+        header.merge(&reader.meta);
     }
     header.declare(&["ALT=<ID=NON_REF", "FORMAT=<ID=MIN_DP"]);
     header.declare(&["INFO=<ID=DP", "INFO=<ID=END"]);
@@ -128,22 +120,30 @@ pub fn combine_gvcfs<'a>(
 }
 
 /// The header of GenotypeGVCFs: the lines of the input and what the output adds.
-pub fn genotype_gvcfs(input: &GvcfReader, contigs: &[(String, i64)], command: &str) -> String {
+pub fn genotype_gvcfs(input: &GvcfReader, contigs: &[Contig], command: &str) -> String {
     let mut header = Header::default();
-    let skip = [
-        "##GVCFBlock",
-        "##source=GenotypeGVCFs",
-        "##gatkrsCommandLine=<ID=GenotypeGVCFs,",
-    ];
-    header.merge(&input.meta, &skip, &[]);
-    header.declare(&["FILTER=<ID=LowQual"]);
-    for name in ["AD", "DP", "GQ", "GT", "PL", "RGQ"] {
-        header.declare(&[&format!("FORMAT=<ID={name}")]);
+    let skip = ["##GVCFBlock", "##gatkrsCommandLine=<ID=GenotypeGVCFs,"];
+    for line in inherited(&input.meta) {
+        if !skip.iter().any(|s| line.starts_with(s)) {
+            header.lines.insert(line.clone());
+        }
+    }
+    header.declare(&["FILTER=<ID=LowQual", "FORMAT=<ID=AD", "FORMAT=<ID=RGQ"]);
+    for name in ["DP", "GQ", "GT", "PL"] {
+        let name = format!("FORMAT=<ID={name}");
+        if !input
+            .meta
+            .iter()
+            .any(|l| l[2..].starts_with(&format!("{name},")))
+        {
+            header.declare(&[&name]);
+        }
     }
     for name in [
         "AC",
         "AF",
         "AN",
+        "BaseQRankSum",
         "DP",
         "ExcessHet",
         "FS",
@@ -151,7 +151,9 @@ pub fn genotype_gvcfs(input: &GvcfReader, contigs: &[(String, i64)], command: &s
         "MLEAC",
         "MLEAF",
         "MQ",
+        "MQRankSum",
         "QD",
+        "ReadPosRankSum",
         "SOR",
     ] {
         header.declare(&[&format!("INFO=<ID={name}")]);
@@ -160,36 +162,32 @@ pub fn genotype_gvcfs(input: &GvcfReader, contigs: &[(String, i64)], command: &s
     header.finish("GenotypeGVCFs", command, contigs, samples)
 }
 
-/// Header lines in GATK's order, with one definition per ID.
+/// Header lines in GATK's order.
 #[derive(Default)]
 struct Header {
     lines: BTreeSet<String>,
-    ids: BTreeSet<String>,
+    /// What the lines merged so far say something about.
+    keys: BTreeSet<String>,
 }
 
 impl Header {
-    /// Take over the lines `meta` of an input, but for those that start with one of
-    /// `skip`. `keyed` lists more kinds of lines of which the first per ID counts.
-    fn merge(&mut self, meta: &[String], skip: &[&str], keyed: &[&str]) {
-        let starts = |line: &str, with: &[&str]| with.iter().any(|p| line.starts_with(p));
-        for line in meta {
-            if starts(line, &["##fileformat", "##contig"]) || starts(line, skip) {
-                continue;
+    /// Take over the lines `meta` of an input. Of the lines with the same key, and
+    /// ID in a definition, the first counts (`VCFUtils.smartMergeHeaders`).
+    fn merge(&mut self, meta: &[String]) {
+        let mut lines: Vec<&String> = inherited(meta).collect();
+        lines.sort_unstable();
+        for line in lines {
+            if self.keys.insert(key(line)) {
+                self.lines.insert(line.clone());
             }
-            let defines = starts(line, &["##INFO=<", "##FORMAT=<", "##FILTER=<", "##ALT=<"]);
-            if (defines || starts(line, keyed)) && !self.ids.insert(id(line)) {
-                continue;
-            }
-            self.lines.insert(line.clone());
         }
     }
 
-    /// Add definitions that the inputs do not have.
+    /// Add these definitions. An input that words one of them differently keeps
+    /// its own beside it, as in GATK.
     fn declare(&mut self, ids: &[&str]) {
         for line in ids.iter().map(|id| definition(id)) {
-            if self.ids.insert(id(line)) {
-                self.lines.insert(line.to_owned());
-            }
+            self.lines.insert(line.to_owned());
         }
     }
 
@@ -197,7 +195,7 @@ impl Header {
         mut self,
         tool: &str,
         command: &str,
-        contigs: &[(String, i64)],
+        contigs: &[Contig],
         samples: impl Iterator<Item = &'a str>,
     ) -> String {
         self.lines.insert(command_line(tool, command));
@@ -212,13 +210,44 @@ impl Header {
     }
 }
 
-/// What tells two definitions apart: the text up to the first comma.
-fn id(line: &str) -> String {
-    line.split(',').next().unwrap_or("").to_owned()
+/// The lines an output takes over from its input.
+fn inherited(meta: &[String]) -> impl Iterator<Item = &String> {
+    let own = |l: &&String| !l.starts_with("##fileformat") && !l.starts_with("##contig");
+    meta.iter().filter(own)
 }
 
-fn contig((name, length): &(String, i64)) -> String {
-    format!("##contig=<ID={name},length={length}>")
+/// What a line says something about: its key, and the ID of a definition.
+fn key(line: &str) -> String {
+    let kinds = ["INFO", "FORMAT", "FILTER", "ALT", "META", "SAMPLE"];
+    let defines = kinds.iter().any(|k| {
+        line[2..]
+            .strip_prefix(k)
+            .is_some_and(|l| l.starts_with("=<"))
+    });
+    let end = if defines { ',' } else { '=' };
+    line.split(end).next().unwrap_or("").to_owned()
+}
+
+fn contig(contig: &Contig) -> String {
+    let Contig { name, len, line } = contig;
+    line.clone()
+        .unwrap_or_else(|| format!("##contig=<ID={name},length={len}>"))
+}
+
+/// The contigs that the header lines `meta` declare. `None` if one of them has
+/// no length.
+pub fn contigs(meta: &[String]) -> Option<Vec<Contig>> {
+    let lines = meta.iter().filter_map(|l| {
+        let fields = l.strip_prefix("##contig=<")?.trim_end().strip_suffix('>')?;
+        let value = |key: &str| fields.split(',').find_map(|f| f.strip_prefix(key));
+        let contig = |len| Contig::new(value("ID=").unwrap_or_default(), len);
+        let parsed = value("length=").and_then(|v| v.parse().ok()).map(contig);
+        Some(parsed.map(|c| Contig {
+            line: Some(l.clone()),
+            ..c
+        }))
+    });
+    lines.collect()
 }
 
 fn columns<'a>(samples: impl Iterator<Item = &'a str>) -> String {
@@ -234,27 +263,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_first_definition_of_an_id_counts() {
+    fn the_first_line_of_a_key_counts() {
         let meta = [
             "##fileformat=VCFv4.2",
             "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"mine\">",
             "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"other\">",
             "##contig=<ID=old,length=1>",
             "##reference=x",
+            "##reference=y",
         ]
         .map(str::to_owned);
         let mut header = Header::default();
-        header.merge(&meta, &[], &[]);
+        header.merge(&meta);
         header.declare(&["INFO=<ID=DP", "INFO=<ID=AN"]);
-        let text = header.finish("T", "a \"b\"", &[("c1".into(), 9)], ["s"].into_iter());
+        let text = header.finish("T", "a \"b\"", &[Contig::new("c1", 9)], ["s"].into_iter());
         let lines: Vec<_> = text.lines().collect();
         assert_eq!(lines[0], "##fileformat=VCFv4.2");
         assert!(lines[1].starts_with("##INFO=<ID=AN,"));
-        assert!(lines[2].contains("\"mine\""));
-        assert_eq!(lines[3], "##contig=<ID=c1,length=9>");
-        assert_eq!(lines[4], "##gatkrsCommandLine=<ID=T,CommandLine=\"a 'b'\">");
-        assert_eq!(lines[5], "##reference=x");
-        assert_eq!(lines[6], "##source=T");
-        assert!(lines[7].ends_with("\tFORMAT\ts") && lines.len() == 8);
+        // The definition of the tool stays beside another one.
+        assert!(lines[2].contains("\"Approximate read depth;"));
+        assert!(lines[3].contains("\"mine\""));
+        assert_eq!(lines[4], "##contig=<ID=c1,length=9>");
+        assert_eq!(lines[5], "##gatkrsCommandLine=<ID=T,CommandLine=\"a 'b'\">");
+        assert_eq!(lines[6], "##reference=x");
+        assert_eq!(lines[7], "##source=T");
+        assert!(lines[8].ends_with("\tFORMAT\ts") && lines.len() == 9);
     }
 }

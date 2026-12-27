@@ -206,8 +206,8 @@ gatkrs CombineGVCFs -R ref.fa \
 
 `-V` can be repeated, or point at a `.list`/`.args` file with one path per
 line. Inputs are GVCFs from `HaplotypeCaller -ERC GVCF` (GATK's or general
-mode's) or earlier CombineGVCFs output, plain or bgzipped and sorted in
-reference order. Any ploidy works. `-L` limits the output to intervals; a
+mode's) or earlier CombineGVCFs output, plain or bgzipped and sorted in the
+contig order of their header, which is also the order of the output. Any ploidy works. `-L` limits the output to intervals; a
 bgzipped input with a `.tbi` or `.csi` beside it is then read only around them.
 (An index older than its file is not trusted, and the whole file is read.)
 `--threads` does not change the output.

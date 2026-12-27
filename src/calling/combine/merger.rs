@@ -3,19 +3,21 @@ use super::Place;
 use super::format::Formats;
 use super::info::{Info, sample_depth};
 use super::pieces::{Merged, Piece};
-use super::sample::{SampleText, Scratch, push_no_call};
+use super::sample::{Given, SampleText, Scratch, push_no_call};
 use super::site::{Kind, SiteAlleles, Variant};
 use super::walk::Step;
 use crate::calling::genotype::PlPlans;
-use crate::calling::gvcf::{Rec, RefCache, gt_ploidy, push_int};
-use crate::calling::io::{Error, Reference};
+use crate::calling::gvcf::{Rec, RefCache, drop_empty_format, gt_ploidy, push_int};
+use crate::calling::info::InfoTypes;
+use crate::calling::io::{Contig, Error, Reference};
 use crate::calling::vcfout::Segment;
+use std::sync::Arc;
 
 /// Merges pieces. The buffers and tables it keeps never change the output.
 pub(super) struct Merger {
     reference: Reference,
     refc: RefCache,
-    contigs: Vec<(String, i64)>,
+    contigs: Vec<Contig>,
     /// Compression level, or `None` for plain text.
     level: Option<u32>,
     active: Vec<Vec<Active>>,
@@ -30,6 +32,7 @@ pub(super) struct Merger {
     samples: Vec<usize>,
     columns: Vec<Column>,
     formats: Formats,
+    types: Arc<InfoTypes>,
     plans: PlPlans,
     line: Vec<u8>,
 }
@@ -51,6 +54,8 @@ pub(super) struct Column {
     /// The last text written for this sample's reference block, and what it was written for.
     text: Vec<u8>,
     text_key: TextKey,
+    /// The keys that `text` has a value for.
+    given: Given,
 }
 
 impl Column {
@@ -61,6 +66,7 @@ impl Column {
             name,
             text: Vec::new(),
             text_key: NO_TEXT,
+            given: Given::default(),
         }
     }
 }
@@ -84,10 +90,11 @@ impl Merger {
     /// `samples` has the number of samples in each input.
     pub fn new(
         reference: Reference,
-        contigs: &[(String, i64)],
+        contigs: &[Contig],
         level: Option<u32>,
         samples: &[usize],
         columns: &[Column],
+        types: Arc<InfoTypes>,
     ) -> Self {
         Self {
             reference,
@@ -101,6 +108,7 @@ impl Merger {
             samples: samples.to_vec(),
             columns: columns.to_vec(),
             formats: Formats::default(),
+            types,
             plans: PlPlans::default(),
             line: Vec::new(),
         }
@@ -196,7 +204,7 @@ impl Merger {
         };
         let set = &self.formats.sets[ks];
         let line = &mut self.line;
-        start_line(line, &self.contigs[tid].0, s);
+        start_line(line, &self.contigs[tid].name, s);
         line.extend_from_slice(b".\t");
         line.push(base);
         line.extend_from_slice(b"\t<NON_REF>\t.\t.\t");
@@ -208,6 +216,7 @@ impl Merger {
         }
         line.push(b'\t');
         line.extend_from_slice(&set.text);
+        let mut given = Given::default();
         for c in &mut self.columns {
             let key = TextKey {
                 seq: self.first_seq[c.input],
@@ -225,12 +234,16 @@ impl Merger {
                 };
                 let s = SampleText::new(&a.rec, c.col, set.index[a.format].as_ref().unwrap());
                 s.push_gt(&mut c.text, s.gt_ploidy().unwrap_or(2));
-                s.push_values(&mut c.text, set.keys.len(), |out, _, v| {
+                c.given = s.push_values(&mut c.text, set.keys.len(), |out, _, v| {
                     out.extend_from_slice(v);
                     true
                 });
             }
             line.extend_from_slice(&c.text);
+            given |= c.given;
+        }
+        if !given.all(set.keys.len()) {
+            drop_empty_format(line);
         }
         line.push(b'\n');
         Ok(())
@@ -241,9 +254,15 @@ impl Merger {
     fn variant_line(&mut self, at: Place, base: Place) -> Result<i64, Error> {
         let chosen: Vec<Option<(usize, Kind)>> =
             self.active.iter().map(|a| choose(a, at.1)).collect();
+        for (c, a) in chosen.iter().zip(&self.active) {
+            if let Some((k, Kind::Start | Kind::Span)) = *c {
+                self.check(&a[k].rec)?;
+            }
+        }
         let ref_allele = self.longest_ref(&chosen, at, base)?;
         let ref_len = ref_allele.len() as i64;
-        let mut info = Info::new(self.block_depth(&chosen));
+        let block_depth = self.block_depth(&chosen);
+        let mut info = Info::new(&self.types, block_depth);
         let mut site = SiteAlleles::new(ref_allele);
         let mut variants: Vec<Option<Variant>> = Vec::with_capacity(chosen.len());
         for ((c, a), &samples) in chosen.iter().zip(&self.active).zip(&self.samples) {
@@ -270,10 +289,8 @@ impl Merger {
         };
 
         let line = &mut self.line;
-        start_line(line, &self.contigs[at.0].0, at.1);
-        let starting = variants.iter().flatten().filter(|v| v.kind == Kind::Start);
-        let id = starting.map(|v| v.rec.id()).find(|id| *id != b".");
-        line.extend_from_slice(id.unwrap_or(b"."));
+        start_line(line, &self.contigs[at.0].name, at.1);
+        push_ids(line, &variants);
         line.push(b'\t');
         line.extend_from_slice(site.bytes(SiteAlleles::REF));
         for (i, &a) in merged[1..].iter().enumerate() {
@@ -293,6 +310,7 @@ impl Merger {
         // An ALT equal to REF would make the text depend on more than its key.
         let keep = !block_map[1..].contains(&0);
         let mut scratch = Scratch::default();
+        let mut given = Given::default();
         for c in &mut self.columns {
             let Some((k, _)) = chosen[c.input] else {
                 absent(line, max_ploidy);
@@ -301,7 +319,7 @@ impl Merger {
             let a = &self.active[c.input][k];
             let sample = || SampleText::new(&a.rec, c.col, set.index[a.format].as_ref().unwrap());
             if let Some(Variant { alleles, .. }) = &variants[c.input] {
-                sample().push_remapped(
+                given |= sample().push_remapped(
                     line,
                     &set.keys,
                     &mut self.plans,
@@ -319,7 +337,7 @@ impl Merger {
             if c.text_key != key {
                 c.text_key = if keep { key } else { NO_TEXT };
                 c.text.clear();
-                sample().push_remapped(
+                c.given = sample().push_remapped(
                     &mut c.text,
                     &set.keys,
                     &mut self.plans,
@@ -329,9 +347,28 @@ impl Merger {
                 );
             }
             line.extend_from_slice(&c.text);
+            given |= c.given;
+        }
+        if !given.all(set.keys.len()) {
+            drop_empty_format(line);
         }
         line.push(b'\n');
         Ok(ref_len)
+    }
+
+    /// Stop at a record that GATK does not merge.
+    fn check(&self, rec: &Rec) -> Result<(), Error> {
+        let place = || format!("{}:{}", self.contigs[rec.tid].name, rec.pos + 1);
+        rec.check_non_ref(place)?;
+        if rec.is_mnp() {
+            return Err(format!(
+                "the record at {} is a multi-nucleotide variant, which cannot be merged; GATK \
+                 stops here too. HaplotypeCaller writes such records only with --max-mnp-distance",
+                place()
+            )
+            .into());
+        }
+        Ok(())
     }
 
     /// The longest REF of the records that start at `at`, or the base there.
@@ -407,6 +444,27 @@ fn choose(active: &[Active], p: i64) -> Option<(usize, Kind)> {
         }
     }
     span.or((!active.is_empty()).then_some((0, Kind::Block)))
+}
+
+/// The distinct IDs of the records that start here, in GATK's order of the
+/// records: from the most recently handed out to the oldest.
+fn push_ids(line: &mut Vec<u8>, variants: &[Option<Variant>]) {
+    let starting = variants.iter().flatten().filter(|v| v.kind == Kind::Start);
+    let mut ids: Vec<&Rec> = starting.map(|v| v.rec).filter(|r| r.id() != b".").collect();
+    if ids.is_empty() {
+        line.push(b'.');
+        return;
+    }
+    ids.sort_by_key(|r| std::cmp::Reverse(r.seq));
+    for (i, r) in ids.iter().enumerate() {
+        if ids[..i].iter().any(|x| x.id() == r.id()) {
+            continue;
+        }
+        if i > 0 {
+            line.push(b',');
+        }
+        line.extend_from_slice(r.id());
+    }
 }
 
 /// Start a line with its contig and 0-based position.

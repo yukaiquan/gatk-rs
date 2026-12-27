@@ -4,7 +4,7 @@
 //! look up only the INFO and FORMAT values they need. With intervals, an
 //! indexed file is read only around them.
 
-use super::io::{Error, Reference};
+use super::io::{Contig, Error, Interval, Reference};
 use noodles::bgzf;
 use noodles::bgzf::io::Seek as _;
 use noodles::csi::BinningIndex;
@@ -115,6 +115,80 @@ impl Rec {
     }
 }
 
+impl Rec {
+    /// GATK merges only records that have `<NON_REF>`, as HaplotypeCaller
+    /// writes them; `place` names this one.
+    pub fn check_non_ref(&self, place: impl Fn() -> String) -> Result<(), Error> {
+        if self.alts().any(|a| a == NON_REF) {
+            return Ok(());
+        }
+        Err(format!(
+            "the record at {} has no <NON_REF> allele. The input must be a GVCF, as HaplotypeCaller \
+             writes it with -ERC GVCF or BP_RESOLUTION; GATK stops here too",
+            place()
+        )
+        .into())
+    }
+
+    /// GATK `isUnmixedMnpIgnoringNonRef`: REF and every ALT have the same
+    /// length, of two bases or more.
+    pub fn is_mnp(&self) -> bool {
+        let n = self.ref_allele().len();
+        n > 1
+            && self
+                .alts()
+                .all(|a| a == NON_REF || (a.len() == n && a[0] != b'<'))
+    }
+}
+
+/// For each FORMAT key whether all samples lack it. GT never counts as lacking.
+fn empty_format<'a, I: Iterator<Item = &'a [u8]>>(
+    format: &[u8],
+    samples: impl Fn() -> I,
+) -> Vec<bool> {
+    let keys = format.split(|&b| b == b':').enumerate();
+    keys.map(|(k, key)| {
+        key != b"GT"
+            && samples().all(|s| {
+                let value = s.split(|&b| b == b':').nth(k);
+                value.is_none_or(|v| v == b".")
+            })
+    })
+    .collect()
+}
+
+/// Take the FORMAT keys that no sample gives a value for out of an output
+/// line: htsjdk writes only those that a genotype has.
+pub fn drop_empty_format(line: &mut Vec<u8>) {
+    let mut columns = line.split(|&b| b == b'\t').skip(8);
+    let Some(format) = columns.next() else { return };
+    let empty = empty_format(format, || columns.clone());
+    if !empty.contains(&true) {
+        return;
+    }
+    let start = format.as_ptr() as usize - line.as_ptr() as usize;
+    let mut rest = Vec::with_capacity(line.len() - start);
+    for (c, column) in std::iter::once(format).chain(columns).enumerate() {
+        if c > 0 {
+            rest.push(b'\t');
+        }
+        let values = column.split(|&b| b == b':').zip(&empty);
+        let mut end = rest.len();
+        for (i, (v, _)) in values.filter(|(_, empty)| !**empty).enumerate() {
+            if i > 0 {
+                rest.push(b':');
+            }
+            rest.extend_from_slice(v);
+            if i == 0 || v != b"." {
+                end = rest.len();
+            }
+        }
+        rest.truncate(end);
+    }
+    line.truncate(start);
+    line.extend_from_slice(&rest);
+}
+
 /// An integer as Rust's `parse::<i64>` reads it.
 pub fn parse_int(v: &[u8]) -> Option<i64> {
     if (1..=18).contains(&v.len()) && v.iter().all(u8::is_ascii_digit) {
@@ -148,14 +222,14 @@ pub fn push_int(out: &mut Vec<u8>, v: i64) {
 }
 
 /// Contig names shared by the readers of one run.
-pub struct Contigs {
+struct Contigs {
     names: Vec<String>,
     by_name: HashMap<Vec<u8>, usize>,
 }
 
 impl Contigs {
-    pub fn new(reference: &Reference) -> Arc<Self> {
-        let names: Vec<String> = reference.contigs.iter().map(|c| c.name.clone()).collect();
+    fn new(contigs: &[Contig]) -> Arc<Self> {
+        let names: Vec<String> = contigs.iter().map(|c| c.name.clone()).collect();
         let mut by_name = HashMap::with_capacity(names.len());
         for (i, n) in names.iter().enumerate() {
             by_name.entry(n.as_bytes().to_vec()).or_insert(i);
@@ -309,7 +383,7 @@ pub struct GvcfReader {
 
 impl GvcfReader {
     /// Open a file and read its header. `threads` above 1 decompresses on other threads.
-    pub fn open(path: &Path, contigs: Arc<Contigs>, threads: usize) -> Result<Self, Error> {
+    pub fn open(path: &Path, threads: usize) -> Result<Self, Error> {
         let mut lines = open_lines(path, threads)?;
         let mut meta = Vec::new();
         let mut buf = Vec::new();
@@ -336,7 +410,7 @@ impl GvcfReader {
             lines,
             meta,
             samples,
-            contigs,
+            contigs: Contigs::new(&[]),
             peeked: None,
             buf,
             last: (0, -1),
@@ -346,6 +420,50 @@ impl GvcfReader {
             sites_only: false,
             spare: Vec::new(),
         })
+    }
+
+    /// Number the contigs of `readers` and `reference` as the headers of the
+    /// inputs list them. Returns the `intervals` on these contigs, sorted.
+    pub fn agree(
+        readers: &mut [Self],
+        reference: &mut Reference,
+        intervals: Option<&[Interval]>,
+    ) -> Result<Option<Vec<Interval>>, Error> {
+        let mut lists = Vec::with_capacity(readers.len());
+        for reader in readers.iter() {
+            // As the reference has them for a file that does not say.
+            let declared = super::header::contigs(&reader.meta).filter(|v| !v.is_empty());
+            lists.push(declared.unwrap_or_else(|| reference.contigs.clone()));
+        }
+        // The longest list goes first, and the others add what it lacks.
+        lists.sort_by_key(|v| std::cmp::Reverse(v.len()));
+        let mut contigs: Vec<Contig> = Vec::new();
+        let mut known: HashMap<String, i64> = HashMap::new();
+        for contig in lists.into_iter().flatten() {
+            match known.get(&contig.name) {
+                None => {
+                    known.insert(contig.name.clone(), contig.len);
+                    contigs.push(contig);
+                }
+                Some(&len) if len == contig.len => {}
+                Some(_) => {
+                    let name = contig.name;
+                    return Err(format!("contig {name} has different lengths in the inputs").into());
+                }
+            }
+        }
+        let input = Path::new(readers.first().map_or("", |r| &r.path));
+        let given = intervals.unwrap_or_default();
+        let found = reference.follow(contigs, input, given)?;
+        let contigs = Contigs::new(&reference.contigs);
+        for reader in readers {
+            reader.contigs = contigs.clone();
+        }
+        Ok(intervals.map(|_| {
+            let mut found: Vec<Interval> = found.into_iter().flatten().collect();
+            found.sort_unstable();
+            found
+        }))
     }
 
     /// Return only records with an ALT that can be genotyped (not `*` or `<NON_REF>`).
@@ -415,7 +533,7 @@ impl GvcfReader {
                 .contigs
                 .by_name
                 .get(chrom)
-                .ok_or_else(|| self.bad("contig not in reference"))?,
+                .ok_or_else(|| self.bad("contig not in the header"))?,
         };
         let from = tab.ok_or_else(|| self.bad("bad POS"))? + 1;
         let to = l[from..]

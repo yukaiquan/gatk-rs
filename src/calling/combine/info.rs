@@ -1,6 +1,7 @@
 //! INFO of a merged variant record.
 use super::site::Kind;
-use crate::calling::gvcf::{Rec, median, parse_float, parse_int};
+use crate::calling::gvcf::{Rec, parse_float, parse_int};
+use crate::calling::info::{InfoTypes, Numbers};
 use crate::calling::number::format_vcf_double;
 
 const DROP_INFO: &[&[u8]] = &[
@@ -11,28 +12,30 @@ const DROP_INFO: &[&[u8]] = &[
     b"AC",
     b"AF",
     b"AN",
+    b"ECNT",
+    b"ECNTH",
     b"RAW_MQandDP",
 ];
 
 /// What the merged records add up to.
 pub(super) struct Info<'a> {
+    types: &'a InfoTypes,
     /// The depth, and whether a record that starts here has one in its INFO.
     dp: i64,
     has_dp: bool,
     raw_mq: Option<Vec<f64>>,
-    /// The values of each annotation that is a number, and the first one of each other.
-    numeric: Vec<(&'a [u8], Vec<f64>)>,
-    other: Vec<(&'a [u8], Option<&'a [u8]>)>,
+    /// The other annotations. Like GATK, only numbers take part in a merge.
+    numeric: Vec<(&'a [u8], Numbers)>,
 }
 
 impl<'a> Info<'a> {
-    pub fn new(block_depth: i64) -> Self {
+    pub fn new(types: &'a InfoTypes, block_depth: i64) -> Self {
         Self {
+            types,
             dp: block_depth,
             has_dp: false,
             raw_mq: None,
             numeric: Vec::new(),
-            other: Vec::new(),
         }
     }
 
@@ -75,14 +78,15 @@ impl<'a> Info<'a> {
     }
 
     fn add_entry(&mut self, key: &'a [u8], value: Option<&'a [u8]>) {
-        if let Some(x) = value.and_then(parse_float) {
-            match self.numeric.iter_mut().find(|(k, _)| *k == key) {
-                Some((_, v)) => v.push(x),
-                None => self.numeric.push((key, vec![x])),
+        let Some(value) = value else { return };
+        let i = match self.numeric.iter().position(|(k, _)| *k == key) {
+            Some(i) => i,
+            None => {
+                self.numeric.push((key, Numbers::default()));
+                self.numeric.len() - 1
             }
-        } else if !self.other.iter().any(|(k, _)| *k == key) {
-            self.other.push((key, value));
-        }
+        };
+        self.numeric[i].1.add(self.types, key, value);
     }
 
     /// Append the INFO column, in order of the keys.
@@ -97,12 +101,9 @@ impl<'a> Info<'a> {
             let v: Vec<String> = v.into_iter().map(fmt_num).collect();
             info.push((b"RAW_MQandDP", Some(v.join(",").into_bytes())));
         }
-        for (k, mut v) in self.numeric {
-            if let Some(m) = median(&mut v) {
-                info.push((k, Some(format_vcf_double(m).into_bytes())));
-            }
+        for (k, v) in self.numeric {
+            info.extend(v.text().map(|text| (k, Some(text))));
         }
-        info.extend(self.other.iter().map(|(k, v)| (*k, v.map(<[u8]>::to_vec))));
         info.sort_by_key(|x| x.0);
         if info.is_empty() {
             line.push(b'.');
@@ -121,7 +122,7 @@ impl<'a> Info<'a> {
 }
 
 /// What a record without INFO DP adds to it: each sample's MIN_DP, or DP without one.
-pub(super) fn sample_depth(r: &Rec, samples: usize) -> i64 {
+pub fn sample_depth(r: &Rec, samples: usize) -> i64 {
     (0..samples)
         .filter_map(|s| {
             r.fmt(s, b"MIN_DP")

@@ -154,3 +154,7 @@ Sorted-sample selection: run select_samples_differential.py (32 plain/BGZF compa
 `select_nonvariant_differential.py` covers genotype-based polymorphic site selection and sites-only output, including original tetraploid input, cross-block BGZF, FT/partial calls, no variation and both spanning-deletion spellings, unchanged AC/AF/AN, lazy-disabled mode and malformed genotype failures. The true nonvariant flag deliberately requires sites-only output; genotype re-encoding/remapping is not claimed.
 
 `select_ids_differential.py` compares literal/repeated keep/exclude IDs, semicolon tokens, case sensitivity, flat .list/.args parsing, null/reset distinctions, whitespace/BOM/CR handling, plain/BGZF and original VCF data, genotype-filter ordering, missing files and resource/encoding protection. The six existing SelectVariants runners provide targeted regression; outputs and original data stay under ignored tests/work/ and upstream/.
+
+## Rare cases
+
+`python scripts/general/rare_cases.py target/release/gatkrs` runs 11 commands on small made-up files (`fixtures/rare-cases`) with things that ordinary data does not have: reads without a read group, base qualities for insertions and deletions in the reads, contigs in another order than the reference, records that GATK writes anew. The outputs are compared, header included, with stored ones of GATK 4.7.0.0. `scripts/general/release_check.py` runs it too.

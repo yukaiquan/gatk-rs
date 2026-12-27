@@ -75,7 +75,19 @@ pub struct Read {
     /// (GATK keeps these as H operators; read-position annotations count them).
     pub hard_left: u32,
     pub hard_right: u32,
+    /// Base insertion and deletion qualities (tags BI and BD), which old
+    /// base recalibration tools wrote and GATK still uses.
+    pub indel_qual: Option<Box<IndelQual>>,
 }
+
+#[derive(Clone, Debug)]
+pub struct IndelQual {
+    pub insertion: Vec<u8>,
+    pub deletion: Vec<u8>,
+}
+
+/// GATK's gap opening quality of a base without a value of its own.
+pub const DEFAULT_INDEL_QUAL: u8 = 45;
 
 impl Read {
     pub fn is_reverse(&self) -> bool {
@@ -365,10 +377,18 @@ impl Read {
             self.hard_left += (stop + 1) as u32;
             self.seq.drain(..=stop);
             self.qual.drain(..=stop);
+            if let Some(q) = &mut self.indel_qual {
+                q.insertion.drain(..=stop);
+                q.deletion.drain(..=stop);
+            }
         } else {
             self.hard_right += (stop - start + 1) as u32;
             self.seq.truncate(start);
             self.qual.truncate(start);
+            if let Some(q) = &mut self.indel_qual {
+                q.insertion.truncate(start);
+                q.deletion.truncate(start);
+            }
         }
         let _ = (lead_h, trail_h);
         self.cigar = cigar;

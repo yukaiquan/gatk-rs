@@ -72,8 +72,8 @@ def job(item):
         dest = out / (key+'.rust'+suffix)
         q = subprocess.run([str(exe),'SelectVariants','-V',str(source),'-O',str(dest),*flags,*args],env={'PATH':''},capture_output=True,text=True)
         actual = [x for x in lines(dest) if not x.startswith('#')] if q.returncode == 0 else []
-        if q.returncode == 0:
-            assert [x for x in lines(dest) if x.startswith('#')] == [x for x in lines(source) if x.startswith('#')]
+        if q.returncode == 0 and (out / (key + '.java.vcf')).exists():
+            assert [x for x in lines(dest) if x.startswith('#')] == [x for x in lines(out / (key + '.java.vcf')) if x.startswith('#')]
         results.append({'suffix':suffix,'exit':q.returncode,'rows':actual,'error':q.stderr.strip(),'match':code == q.returncode == 0 and actual == oracle})
     return {'case':key,'args':args,'input_sha256':digest,'original_exit':code,'original':oracle,'rust':results}
 
@@ -105,6 +105,6 @@ if not a.oracle_only:
     dest = out / 'sidecar.vcf'; dest.write_text('preserve\n'); pathlib.Path(str(dest)+'.tbi').write_text('index\n')
     reject('sidecar',inputs['sites'],dest,['--ignore-non-ref-in-types'])
     assert not list(out.glob('.gatk-rust-vcf-*.tmp'))
-    report.update(guards=guards,headers_preserved=True)
+    report.update(guards=guards,headers_as_gatk=True)
     (out / 'results.json').write_text(json.dumps(report,indent=2)+'\n')
     print('PASS',sum(len(c['rust']) for c in cases),'CLI comparisons',len(guards),'guards')

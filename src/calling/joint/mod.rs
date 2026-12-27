@@ -21,13 +21,16 @@ mod samples;
 mod strand;
 mod write;
 
+use super::combine::sample_depth;
 use super::genotype::{self, AfPriors, AlleleKind, PlPlans, allele_counts, genotypes};
-use super::gvcf::{Contigs, GvcfReader, NON_REF, Rec, parse_int};
+use super::gvcf::{GvcfReader, NON_REF, Rec, parse_int};
+use super::info::{FormatFields, InfoTypes};
 use super::io::{Error, Reference};
 use super::jmath::{GATK_SEED, JavaRandom};
 use super::vcfout::VcfWriter;
 use samples::{Inputs, Likelihoods, Sample, normalize_pl};
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub struct JointConfig {
@@ -42,26 +45,33 @@ pub struct JointConfig {
     pub priors: AfPriors,
     /// Worker threads; the output does not depend on it.
     pub threads: usize,
+    /// Write an index beside a compressed output.
+    pub index: bool,
 }
 
 pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
-    let reference = Reference::open(&cfg.reference)?;
-    let mut reader = GvcfReader::open(&cfg.input, Contigs::new(&reference), cfg.threads)?;
-    let contigs: Vec<(String, i64)> = reference
-        .contigs
-        .iter()
-        .map(|c| (c.name.clone(), c.len))
-        .collect();
-    let header = super::header::genotype_gvcfs(&reader, &contigs, command);
-    let mut out = VcfWriter::create(&cfg.output, &header, &contigs)?;
+    let mut reference = Reference::open(&cfg.reference)?;
+    let mut reader = GvcfReader::open(&cfg.input, cfg.threads)?;
+    let inputs = std::slice::from_mut(&mut reader);
+    let intervals = GvcfReader::agree(inputs, &mut reference, cfg.intervals.as_deref())?;
+    let contigs = &reference.contigs;
+    let header = super::header::genotype_gvcfs(&reader, contigs, command);
+    let mut out = VcfWriter::create(&cfg.output, &header, contigs, cfg.index)?;
     // As GATK: a record is genotyped when its REF span overlaps an interval.
-    if let Some(iv) = &cfg.intervals {
+    if let Some(iv) = &intervals {
         reader.restrict(iv)?;
     }
     // Records without a genotyped ALT produce nothing and change nothing.
     reader.variant_sites_only();
     let threads = cfg.threads.max(1);
-    let mut workers: Vec<Worker> = (0..threads).map(|_| Worker::default()).collect();
+    let types = Arc::new(InfoTypes::read(reader.meta.iter()));
+    let formats = Arc::new(FormatFields::read(reader.meta.iter()));
+    let worker = |_| Worker {
+        plans: PlPlans::default(),
+        types: types.clone(),
+        formats: formats.clone(),
+    };
+    let mut workers: Vec<Worker> = (0..threads).map(worker).collect();
     let batch_len = if threads == 1 {
         1
     } else {
@@ -77,6 +87,7 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
         while batch.len() < batch_len
             && let Some(rec) = reader.next_rec()?
         {
+            rec.check_non_ref(|| format!("{}:{}", contigs[rec.tid].name, rec.pos + 1))?;
             batch.push(rec);
         }
         if batch.is_empty() {
@@ -93,7 +104,7 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
         }
         for rec in batch.iter().filter(|r| too_many_alleles(r)) {
             if crowded.0 == 0 {
-                crowded.1 = format!("{}:{}", contigs[rec.tid].0, rec.pos + 1);
+                crowded.1 = format!("{}:{}", contigs[rec.tid].name, rec.pos + 1);
             }
             crowded.0 += 1;
         }
@@ -108,7 +119,7 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
             }
         }
         let lines = parallel(&mut workers, &called, |w, (rec, site, kept)| {
-            site.write(rec, &contigs[rec.tid].0, kept, w)
+            site.write(rec, &contigs[rec.tid].name, kept, w)
         });
         for ((rec, ..), mut line) in called.iter().zip(lines) {
             let Some(line) = &mut line else { continue };
@@ -125,9 +136,10 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
 const BATCH_PER_THREAD: usize = 256;
 
 /// Buffers and tables a thread keeps from site to site.
-#[derive(Default)]
 struct Worker {
     plans: PlPlans,
+    types: Arc<InfoTypes>,
+    formats: Arc<FormatFields>,
 }
 
 /// `f` of every item, in order, computed on one thread per worker.
@@ -192,6 +204,14 @@ fn alleles(rec: &Rec) -> Vec<&[u8]> {
         .collect()
 }
 
+/// INFO DP of the merged record: the record's own, else what its samples add up to.
+fn site_depth(rec: &Rec) -> i64 {
+    match rec.info(b"DP") {
+        Some(v) => parse_int(v).unwrap_or(0),
+        None => sample_depth(rec, rec.sample_count()),
+    }
+}
+
 /// Whether GATK passes over the site for its number of alleles, which it
 /// counts without `<NON_REF>`.
 fn too_many_alleles(rec: &Rec) -> bool {
@@ -212,8 +232,8 @@ impl<'a> Site<'a> {
         if too_many_alleles(rec) {
             return None;
         }
-        // GATK regenotypeVC passes over sites without INFO DP.
-        if rec.info(b"DP").and_then(parse_int).unwrap_or(0) <= 0 {
+        // GATK regenotypeVC passes over sites without reads.
+        if site_depth(rec) <= 0 {
             return None;
         }
         let Inputs {
@@ -221,13 +241,19 @@ impl<'a> Site<'a> {
             likelihoods,
             depths,
             gqs,
+            unsupported_call,
         } = Inputs::read(rec, full.len(), &all, &mut w.plans);
-        if likelihoods.is_empty() {
+        // GATK `cannotBeGenotyped`.
+        if likelihoods.is_empty() || unsupported_call {
             return None;
         }
-        let mut of: Vec<usize> = samples.iter().filter_map(|s| s.likelihoods).collect();
+        // A sample without reads whose PLs say something is dropped before the
+        // calculation; one with nothing but zeros takes part in it.
+        let mut of: Vec<usize> = Vec::with_capacity(samples.len());
         for (s, gq) in samples.iter_mut().zip(gqs) {
+            let before = s.likelihoods;
             s.drop_if_empty(gq);
+            of.extend(before.filter(|&l| s.likelihoods.is_some() || !likelihoods[l].informative));
         }
         let mut site_alleles: Vec<usize> = (0..all.len()).collect();
         // Past the most alleles allowed, only the likeliest go into the
@@ -255,11 +281,31 @@ impl<'a> Site<'a> {
             .iter()
             .map(|l| l.pl.iter().map(|&p| p as f64 / -10.0).collect())
             .collect();
-        let distinct: Vec<(usize, &[f64])> = used
+        let mut distinct: Vec<(usize, &[f64])> = used
             .iter()
             .zip(&gls)
             .map(|(l, g)| (l.ploidy, g.as_slice()))
             .collect();
+        // Hom-ref calls without PLs take part with what their GQ stands for.
+        let mut from_gq: Vec<Vec<f64>> = Vec::new();
+        if samples.iter().any(|s| s.ref_quality.is_some()) {
+            from_gq.extend(
+                samples
+                    .iter()
+                    .filter_map(|s| Some(ref_call_likelihoods(s.ref_quality?, kinds.len()))),
+            );
+            let mut rest = 0;
+            let mut kept = std::mem::take(&mut of).into_iter();
+            for s in &samples {
+                if s.ref_quality.is_some() {
+                    of.push(distinct.len() + rest);
+                    rest += 1;
+                } else if s.likelihoods.is_some() {
+                    of.extend(kept.next());
+                }
+            }
+            distinct.extend(from_gq.iter().map(|g| (2, g.as_slice())));
+        }
         let af = genotype::allele_frequency_grouped(&kinds, ref_len, &distinct, &of, cfg.priors);
         if af.qual() < cfg.call_conf {
             return None;
@@ -319,6 +365,18 @@ impl<'a> Site<'a> {
     }
 }
 
+/// GATK `makeApproximateDiploidLog10LikelihoodsFromGQ`: the likelihoods over
+/// `n` alleles of a diploid sample called hom-ref with this GQ.
+fn ref_call_likelihoods(gq: i64, n: usize) -> Vec<f64> {
+    let pl = |g: &Vec<usize>| match g.iter().filter(|&&a| a == 0).count() {
+        2 => 0,
+        1 => gq,
+        _ => 10 * gq,
+    };
+    let all = genotypes(2, n);
+    all.iter().map(|g| pl(g) as f64 / -10.0).collect()
+}
+
 /// The kinds of a site's alleles, REF first.
 fn allele_kinds<'a>(alleles: impl Iterator<Item = &'a [u8]>, ref_len: usize) -> Vec<AlleleKind> {
     alleles
@@ -348,7 +406,7 @@ fn most_likely_alleles(
 ) -> Vec<usize> {
     let mut sums = vec![0f64; n];
     for &l in of {
-        let Likelihoods { ploidy, pl } = &likelihoods[l];
+        let Likelihoods { ploidy, pl, .. } = &likelihoods[l];
         let gts = genotypes(*ploidy, n);
         // The first of equally likely genotypes.
         let best = (0..pl.len()).min_by_key(|&i| pl[i]).unwrap_or(0);
@@ -379,7 +437,11 @@ mod tests {
         (tied[6], tied[7]) = (0, 0);
         let mut other = vec![20; 10];
         other[3] = 0;
-        let l = [tied, other].map(|pl| Likelihoods { ploidy: 2, pl });
+        let l = [tied, other].map(|pl| Likelihoods {
+            ploidy: 2,
+            pl,
+            informative: true,
+        });
         assert_eq!(most_likely_alleles(&l, &[0, 1], 4, 1), [0, 3]);
         assert_eq!(most_likely_alleles(&l, &[0, 1], 4, 2), [0, 2, 3]);
     }

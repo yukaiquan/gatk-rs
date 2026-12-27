@@ -122,10 +122,16 @@ fn compound(e1: &Event, e2: &Event) -> Event {
     } else {
         let ins = |e: &Event| e.ref_allele.len() == 1 && e.alt_allele.len() > 1;
         let (insertion, deletion) = if ins(e1) { (e1, e2) } else { (e2, e1) };
+        // GATK `Event.makeMinimalRepresentation`: without the bases that both end on.
+        let (mut r, mut a) = (deletion.ref_allele.clone(), insertion.alt_allele.clone());
+        while r.len() > 1 && a.len() > 1 && r.last() == a.last() {
+            r.pop();
+            a.pop();
+        }
         Event {
             pos: e1.pos,
-            ref_allele: deletion.ref_allele.clone(),
-            alt_allele: insertion.alt_allele.clone(),
+            ref_allele: r,
+            alt_allele: a,
         }
     }
 }

@@ -1,5 +1,5 @@
 //! `-L` and `-XL`: intervals, their sets and the files they come from.
-use crate::Failure;
+use crate::{Failure, vcf::attributes};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone)]
@@ -304,12 +304,9 @@ pub fn add_contig(line: &str, dictionary: &mut HashMap<String, i32>) -> Result<(
         .strip_prefix("##contig=<")
         .and_then(|s| s.strip_suffix('>'))
         .ok_or("unsupported contig header")?;
-    if value.contains('"') {
-        return Err("quoted contig metadata is not supported for interval scans".into());
-    }
     let mut id = None;
     let mut length = None;
-    for attribute in value.split(',') {
+    for attribute in attributes::split(value).ok_or("unsupported contig header")? {
         if let Some(value) = attribute.strip_prefix("ID=")
             && id.replace(value).is_some()
         {

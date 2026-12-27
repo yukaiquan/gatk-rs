@@ -47,6 +47,29 @@ pub(super) struct Scratch {
     map: Vec<usize>,
 }
 
+/// The keys, by their place in the output, that have a value: one bit each.
+/// Keys from the 64th on are not kept track of.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Given(u64);
+
+impl Given {
+    fn add(&mut self, key: usize) {
+        if key < 64 {
+            self.0 |= 1 << key;
+        }
+    }
+    /// Whether each of the first `keys` keys surely has a value.
+    pub fn all(self, keys: usize) -> bool {
+        keys < 64 && self.0 == (1 << keys) - 1
+    }
+}
+
+impl std::ops::BitOrAssign for Given {
+    fn bitor_assign(&mut self, other: Self) {
+        self.0 |= other.0;
+    }
+}
+
 /// One sample's column, with the places of the output's FORMAT keys in it.
 pub(super) struct SampleText<'a> {
     text: &'a [u8],
@@ -82,26 +105,32 @@ impl<'a> SampleText<'a> {
 
     /// The other values, leaving out trailing missing ones. `write` appends
     /// the value of key `k`, or returns false (appending nothing) if there is none.
+    /// Returns the keys that have a value.
     pub fn push_values(
         &self,
         out: &mut Vec<u8>,
         keys: usize,
         mut write: impl FnMut(&mut Vec<u8>, usize, &[u8]) -> bool,
-    ) {
+    ) -> Given {
+        let mut given = Given::default();
         let mut keep = out.len();
         for k in 0..keys {
             out.push(b':');
             match self.value(self.index.keys[k]) {
-                Some(v) if write(out, k, v) => keep = out.len(),
+                Some(v) if write(out, k, v) => {
+                    keep = out.len();
+                    given.add(k);
+                }
                 _ => out.push(b'.'),
             }
         }
         out.truncate(keep);
+        given
     }
 
     /// The sample over the merged alleles. `n_alleles` is how many the record
     /// has; `map_alleles` appends the record's allele for each merged one,
-    /// given the sample's PLs and ploidy.
+    /// given the sample's PLs and ploidy. Returns the keys that have a value.
     pub fn push_remapped(
         &self,
         out: &mut Vec<u8>,
@@ -110,7 +139,7 @@ impl<'a> SampleText<'a> {
         scratch: &mut Scratch,
         n_alleles: usize,
         map_alleles: impl FnOnce(Option<&IntList>, usize, &mut Vec<usize>),
-    ) {
+    ) -> Given {
         let Scratch { pl, map } = scratch;
         let has_pl = keys
             .iter()
@@ -148,7 +177,7 @@ impl<'a> SampleText<'a> {
                 out.truncate(start);
             }
             ok
-        });
+        })
     }
 }
 

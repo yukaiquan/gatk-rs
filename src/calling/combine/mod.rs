@@ -22,12 +22,15 @@ mod sample;
 mod site;
 mod walk;
 
-use super::gvcf::{Contigs, GvcfReader, merge_intervals};
-use super::io::{Error, Reference};
+use super::gvcf::{GvcfReader, merge_intervals};
+use super::info::InfoTypes;
+use super::io::{Error, Interval, Reference};
 use super::vcfout::VcfWriter;
+pub(super) use info::sample_depth;
 use merger::{Column, Merger};
 use pieces::Cutter;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 /// A contig and a 0-based position on it.
 type Place = (usize, i64);
@@ -36,22 +39,23 @@ pub struct CombineConfig {
     pub reference: PathBuf,
     pub inputs: Vec<PathBuf>,
     pub output: PathBuf,
-    pub intervals: Option<Vec<(usize, i64, i64)>>,
+    pub intervals: Option<Vec<Interval>>,
     /// Worker threads; the output does not depend on it.
     pub threads: usize,
+    /// Write an index beside a compressed output.
+    pub index: bool,
 }
 
 pub fn run(cfg: &CombineConfig, command: &str) -> Result<(), Error> {
-    let reference = Reference::open(&cfg.reference)?;
-    let names = Contigs::new(&reference);
-    let intervals = cfg.intervals.as_deref().map(merge_intervals);
-    let mut readers: Vec<GvcfReader> = Vec::new();
-    for p in &cfg.inputs {
-        let mut r = GvcfReader::open(p, names.clone(), 1)?;
-        if let Some(iv) = &intervals {
+    let mut reference = Reference::open(&cfg.reference)?;
+    let open = |p: &PathBuf| GvcfReader::open(p, 1);
+    let mut readers: Vec<GvcfReader> = cfg.inputs.iter().map(open).collect::<Result<_, _>>()?;
+    let intervals = GvcfReader::agree(&mut readers, &mut reference, cfg.intervals.as_deref())?;
+    let intervals = intervals.as_deref().map(merge_intervals);
+    if let Some(iv) = &intervals {
+        for r in &mut readers {
             r.restrict(iv)?;
         }
-        readers.push(r);
     }
     let mut columns: Vec<Column> = Vec::new();
     for (input, r) in readers.iter().enumerate() {
@@ -64,24 +68,28 @@ pub fn run(cfg: &CombineConfig, command: &str) -> Result<(), Error> {
             return Err(format!("sample {} appears in more than one input", w[0].name).into());
         }
     }
-    let contigs: Vec<(String, i64)> = reference
-        .contigs
-        .iter()
-        .map(|c| (c.name.clone(), c.len))
-        .collect();
+    let contigs = &reference.contigs;
     let header = super::header::combine_gvcfs(
         &readers,
-        &contigs,
+        contigs,
         columns.iter().map(|c| c.name.as_str()),
         command,
     );
     let inputs: Vec<usize> = readers.iter().map(|r| r.samples.len()).collect();
-    let mut out = VcfWriter::create(&cfg.output, &header, &contigs)?;
+    let mut out = VcfWriter::create(&cfg.output, &header, contigs, cfg.index)?;
     let level = out.compressed().then_some(COMPRESSION);
+    let types = Arc::new(InfoTypes::read(readers.iter().flat_map(|r| &r.meta)));
     let mut mergers: Vec<Merger> = Vec::new();
     for _ in 0..cfg.threads.max(1) {
         let reference = reference.reopen()?;
-        mergers.push(Merger::new(reference, &contigs, level, &inputs, &columns));
+        mergers.push(Merger::new(
+            reference,
+            contigs,
+            level,
+            &inputs,
+            &columns,
+            types.clone(),
+        ));
     }
     let records = (SEGMENT_COLUMNS / columns.len().max(1))
         .clamp(256, 8192)
@@ -153,6 +161,7 @@ mod tests {
             output: dir.join("out.g.vcf"),
             intervals: None,
             threads: 1,
+            index: true,
         };
         run(&cfg, "test").unwrap();
         let out = std::fs::read_to_string(&cfg.output).unwrap();

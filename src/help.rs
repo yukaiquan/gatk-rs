@@ -77,6 +77,7 @@ Options:
                         an allopolyploid such as bread wheat, whose subgenomes
                         are separate chromosomes in the reference
   --threads N           Threads (default 1); the output stays the same
+  -OVI false            Do not write the index
   --minimum-mapping-quality N
                         Ignore reads below this mapping quality (default 20)
   --max-reads-per-alignment-start N
@@ -110,6 +111,7 @@ Options:
   -L, --intervals REGION
                         chr1 or chr1:1-10000000; can be repeated
   --threads N           Threads (default 1); the output stays the same
+  -OVI false            Do not write the index
 
 Samples are written in the order of their names.
 
@@ -142,6 +144,7 @@ Options:
   --heterozygosity-stdev X
                         Standard deviation of the priors (default 0.01)
   --threads N           Threads (default 1); the output stays the same
+  -OVI false            Do not write the index
 
 The ploidy is read from the GVCF.
 

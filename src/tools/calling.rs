@@ -1,5 +1,5 @@
 //! Command line of HaplotypeCaller, CombineGVCFs and GenotypeGVCFs.
-use crate::Failure;
+use crate::{Failure, options::boolean};
 use gatk_rust::calling::combine::{self, CombineConfig};
 use gatk_rust::calling::genotype::AfPriors;
 use gatk_rust::calling::gvcf;
@@ -84,7 +84,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
             "--heterozygosity" => cfg.call.priors.snp_heterozygosity = parse_num(key, val)?,
             "--indel-heterozygosity" => cfg.call.priors.indel_heterozygosity = parse_num(key, val)?,
             "--max-alternate-alleles" => cfg.call.max_alt_alleles = parse_num(key, val)?,
-            "--create-output-variant-index" => {}
+            "-OVI" | "--create-output-variant-index" => cfg.index = boolean(val)?,
             _ => {
                 return Err(Failure::cli(format!("unsupported argument: {key}")));
             }
@@ -124,6 +124,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
     let (mut r, mut o) = (None, None);
     let mut inputs: Vec<PathBuf> = Vec::new();
     let mut threads = 1usize;
+    let mut index = true;
     let mut intervals: Vec<String> = Vec::new();
     let mut k = 0;
     while k < args.len() {
@@ -149,7 +150,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
             "-O" | "--output" => o = Some(PathBuf::from(val)),
             "-L" | "--intervals" => intervals.push(val.to_string()),
             "--threads" | "--rust-threads" => threads = parse_num(key, val)?,
-            "--create-output-variant-index" => {}
+            "-OVI" | "--create-output-variant-index" => index = boolean(val)?,
             _ => {
                 return Err(Failure::cli(format!("unsupported argument: {key}")));
             }
@@ -178,6 +179,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
         output: o,
         intervals,
         threads,
+        index,
     };
     let command = format!("CombineGVCFs {}", args.join(" "));
     combine::run(&cfg, &command).map_err(|e| Failure::cli(e.to_string()))
@@ -190,6 +192,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
     let mut max_alt = 6usize;
     let mut priors = AfPriors::default();
     let mut threads = 1usize;
+    let mut index = true;
     let mut k = 0;
     while k < args.len() {
         let key = args[k].as_str();
@@ -218,7 +221,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
             "--indel-heterozygosity" => priors.indel_heterozygosity = parse_num(key, val)?,
             "--heterozygosity-stdev" => priors.heterozygosity_sd = parse_num(key, val)?,
             "--threads" | "--rust-threads" => threads = parse_num(key, val)?,
-            "--create-output-variant-index" => {}
+            "-OVI" | "--create-output-variant-index" => index = boolean(val)?,
             _ => {
                 return Err(Failure::cli(format!("unsupported argument: {key}")));
             }
@@ -251,6 +254,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
         max_alt_alleles: max_alt,
         priors,
         threads,
+        index,
     };
     let command = format!("GenotypeGVCFs {}", args.join(" "));
     joint::run(&cfg, &command).map_err(|e| Failure::cli(e.to_string()))

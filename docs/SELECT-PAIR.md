@@ -27,7 +27,7 @@ Nineteen guards include existing paths, concurrent publication, late malformed s
 
 The test-only counters are incremented at the actual reference audit and source visitor, not estimated from the algorithm. On the approved frozen source, paired execution measured **1 reference audit / 1 VCF visit**, versus **2 / 2** for two ordinary invocations. This is a scan-count result, not a measured large-genome throughput or speedup claim. The ordinary test suite passed 675 tests with seven explicitly ignored fixture-dependent tests; the new counter test was separately executed and passed. Clippy with warnings denied and formatting checks pass.
 
-Raw custom metadata is still passed through exactly like the old site-selection path. In the existing unnormalized indel fixture, upstream rewrites FORMAT/FT and sorts INFO fields, while both Rust modes preserve their spelling/order. That known difference is not hidden by the canonical positive case and was not changed in this optimization. Full-byte equivalence is claimed only for the compared inputs.
+Since the version after 0.1.3, site selection writes header, QUAL, FILTER and INFO as HTSJDK does (`src/vcf/canonical.rs`), so both files are also the same as upstream for an input whose INFO fields are not sorted. Full-byte equivalence is claimed only for the compared inputs.
 
 ## Reproduce with the retained approved fixtures
 

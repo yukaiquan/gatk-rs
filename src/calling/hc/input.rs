@@ -1,6 +1,6 @@
 //! Reading the input: filters, crowded starts and what every worker knows of them.
 use super::{HcConfig, PADDING};
-use crate::calling::io::{Alignments, Error, Reference};
+use crate::calling::io::{Alignments, Error, Interval, Reference};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
 use crate::calling::read::{self, Read};
 use std::collections::HashMap;
@@ -27,8 +27,8 @@ pub(super) struct Shared {
 }
 
 impl Shared {
-    pub fn new(cfg: &HcConfig, contigs: usize) -> Self {
-        let shards = cfg.intervals.as_ref().map(|intervals| {
+    pub fn new(intervals: Option<&[Interval]>, contigs: usize) -> Self {
+        let shards = intervals.map(|intervals| {
             let mut by_contig: Shards = vec![Vec::new(); contigs];
             for &(tid, s, e) in intervals {
                 let (s, e) = (s - PADDING, e + PADDING);
@@ -79,7 +79,7 @@ impl Thinner {
     /// Decide these starts, with their numbers of reads, unless they have been.
     pub fn decide(&mut self, tid: usize, crowded: Vec<(i64, u32)>) {
         for (start, n) in crowded {
-            if self.last.is_none_or(|x| x < (tid, start)) {
+            if (self.last).is_none_or(|(on, last)| on != tid || last < start) {
                 self.last = Some((tid, start));
                 let slots = read::reservoir(&mut self.rng, n, self.max);
                 let mut kept = self.shared.kept.write().unwrap();
@@ -87,6 +87,27 @@ impl Thinner {
             }
         }
     }
+}
+
+/// Open the input files, with the contigs as the reads list them. Also returns
+/// `intervals` for these contigs.
+pub(super) fn open_reads(
+    reference: &Path,
+    input: &Path,
+    intervals: &[Interval],
+) -> Result<(Reference, Alignments, Vec<Interval>), Error> {
+    let mut reference = Reference::open(reference)?;
+    let alignments = Alignments::open(input, &reference)?;
+    let names = reference.contigs.clone();
+    let found = reference.follow(alignments.contigs(), input, intervals)?;
+    let missing = |&(tid, ..): &Interval| {
+        let (name, input) = (&names[tid].name, input.display());
+        format!("-L: contig {name} is not in the header of {input}")
+    };
+    let found = found.into_iter().zip(intervals);
+    let intervals = found.map(|(x, given)| x.ok_or_else(|| missing(given)));
+    let intervals = intervals.collect::<Result<_, _>>()?;
+    Ok((reference, alignments, intervals))
 }
 
 /// The open files of a worker.
@@ -98,8 +119,7 @@ pub(super) struct Ctx {
 
 impl Ctx {
     pub fn open(reference: &Path, input: &Path, shared: Shared) -> Result<Self, Error> {
-        let reference = Reference::open(reference)?;
-        let alignments = Alignments::open(input, &reference)?;
+        let (reference, alignments, _) = open_reads(reference, input, &[])?;
         Ok(Self {
             reference,
             alignments,
@@ -109,7 +129,7 @@ impl Ctx {
 
     /// Reads overlapping [lo, hi) that pass the filters, in file order.
     fn fetch(&mut self, cfg: &HcConfig, tid: usize, lo: i64, hi: i64) -> Result<Vec<Read>, Error> {
-        let mut reads = self.alignments.fetch(&self.reference, tid, lo, hi)?;
+        let mut reads = self.alignments.fetch(tid, lo, hi)?;
         reads.retain(|r| r.passes_default_filters(cfg.min_mapq) && self.shared.sees(r));
         Ok(reads)
     }
