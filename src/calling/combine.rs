@@ -106,7 +106,12 @@ pub fn run(cfg: &CombineConfig, command: &str) -> Result<(), Error> {
         .iter()
         .map(|c| (c.name.clone(), c.len))
         .collect();
-    let header = build_header(&readers, &contigs, &columns, command);
+    let header = super::header::combine_gvcfs(
+        &readers,
+        &contigs,
+        columns.iter().map(|c| c.name.as_str()),
+        command,
+    );
     let inputs: Vec<usize> = readers.iter().map(|r| r.samples.len()).collect();
     let mut out = VcfWriter::create(&cfg.output, &header, &contigs)?;
     let threads = cfg.threads.max(1);
@@ -1472,121 +1477,6 @@ fn fmt_num(x: f64) -> String {
 
 fn ploidy_from_pl(len: usize, alleles: usize) -> Option<usize> {
     (1..=20).find(|&p| super::genotype::genotype_count(p, alleles) == len)
-}
-
-fn build_header(
-    readers: &[GvcfReader],
-    contigs: &[(String, i64)],
-    columns: &[Column],
-    command: &str,
-) -> String {
-    let mut lines: BTreeSet<String> = BTreeSet::new();
-    let mut ids: BTreeSet<String> = BTreeSet::new();
-    for r in readers {
-        for m in &r.meta {
-            if m.starts_with("##fileformat")
-                || m.starts_with("##contig")
-                || m.starts_with("##source=CombineGVCFs")
-            {
-                continue;
-            }
-            // One definition per INFO/FORMAT/FILTER/ALT ID.
-            if let Some(rest) = [
-                "##INFO=<",
-                "##FORMAT=<",
-                "##FILTER=<",
-                "##ALT=<",
-                "##GATKCommandLine=<",
-                "##gatkrsCommandLine=<",
-            ]
-            .iter()
-            .find(|p| m.starts_with(**p))
-            {
-                let id = m[rest.len()..].split(',').next().unwrap_or("").to_string();
-                if !ids.insert(format!("{rest}{id}")) {
-                    continue;
-                }
-            }
-            lines.insert(m.clone());
-        }
-    }
-    let mut ensure = |prefix: &str, line: &str| {
-        if ids.insert(prefix.to_string()) {
-            lines.insert(line.to_string());
-        }
-    };
-    ensure(
-        "##FORMAT=<ID=MIN_DP",
-        "##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"Minimum DP observed within the GVCF block\">",
-    );
-    ensure(
-        "##INFO=<ID=DP",
-        "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">",
-    );
-    ensure(
-        "##INFO=<ID=END",
-        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop position of the interval\">",
-    );
-    // Standard annotations that joint genotyping fills in later.
-    ensure(
-        "##INFO=<ID=AC",
-        "##INFO=<ID=AC,Number=A,Type=Integer,Description=\"Allele count in genotypes, for each ALT allele, in the same order as listed\">",
-    );
-    ensure(
-        "##INFO=<ID=AF",
-        "##INFO=<ID=AF,Number=A,Type=Float,Description=\"Allele Frequency, for each ALT allele, in the same order as listed\">",
-    );
-    ensure(
-        "##INFO=<ID=AN",
-        "##INFO=<ID=AN,Number=1,Type=Integer,Description=\"Total number of alleles in called genotypes\">",
-    );
-    ensure(
-        "##INFO=<ID=FS",
-        "##INFO=<ID=FS,Number=1,Type=Float,Description=\"Phred-scaled p-value using Fisher's exact test to detect strand bias\">",
-    );
-    ensure(
-        "##INFO=<ID=MQ",
-        "##INFO=<ID=MQ,Number=1,Type=Float,Description=\"RMS Mapping Quality\">",
-    );
-    ensure(
-        "##INFO=<ID=QD",
-        "##INFO=<ID=QD,Number=1,Type=Float,Description=\"Variant Confidence/Quality by Depth\">",
-    );
-    ensure(
-        "##INFO=<ID=SOR",
-        "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric Odds Ratio of 2x2 contingency table to detect strand bias\">",
-    );
-    ensure(
-        "##ALT=<ID=NON_REF",
-        "##ALT=<ID=NON_REF,Description=\"Represents any possible alternative allele not already represented at this location by REF and ALT\">",
-    );
-    lines.retain(|l| !l.starts_with("##gatkrsCommandLine=<ID=CombineGVCFs,"));
-    lines.insert(format!(
-        "##gatkrsCommandLine=<ID=CombineGVCFs,CommandLine=\"{}\">",
-        command.replace('"', "'")
-    ));
-    lines.insert("##source=CombineGVCFs".to_string());
-    let mut h = String::from("##fileformat=VCFv4.2\n");
-    let (pre, post): (Vec<&String>, Vec<&String>) =
-        lines.iter().partition(|l| l.as_str() < "##contig");
-    for l in pre {
-        h.push_str(l);
-        h.push('\n');
-    }
-    for (n, l) in contigs {
-        h.push_str(&format!("##contig=<ID={n},length={l}>\n"));
-    }
-    for l in post {
-        h.push_str(l);
-        h.push('\n');
-    }
-    h.push_str("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT");
-    for c in columns {
-        h.push('\t');
-        h.push_str(&c.name);
-    }
-    h.push('\n');
-    h
 }
 
 pub fn input_list(path: &Path) -> Result<Vec<PathBuf>, Error> {

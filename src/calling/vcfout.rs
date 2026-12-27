@@ -630,67 +630,6 @@ impl GvcfWriter {
     }
 }
 
-/// GVCF header in the layout GATK HaplotypeCaller writes.
-pub fn gvcf_header(
-    contigs: &[(String, i64)],
-    sample: &str,
-    command: &str,
-    phasing: bool,
-) -> String {
-    let mut h = String::new();
-    h.push_str("##fileformat=VCFv4.2\n");
-    h.push_str("##ALT=<ID=NON_REF,Description=\"Represents any possible alternative allele not already represented at this location by REF and ALT\">\n");
-    h.push_str("##FILTER=<ID=LowQual,Description=\"Low quality\">\n");
-    h.push_str("##FORMAT=<ID=AD,Number=R,Type=Integer,Description=\"Allelic depths for the ref and alt alleles in the order listed\">\n");
-    h.push_str("##FORMAT=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth (reads with MQ=255 or with bad mates are filtered)\">\n");
-    h.push_str("##FORMAT=<ID=GQ,Number=1,Type=Integer,Description=\"Genotype Quality\">\n");
-    h.push_str("##FORMAT=<ID=GT,Number=1,Type=String,Description=\"Genotype\">\n");
-    h.push_str("##FORMAT=<ID=MIN_DP,Number=1,Type=Integer,Description=\"Minimum DP observed within the GVCF block\">\n");
-    if phasing {
-        h.push_str("##FORMAT=<ID=PGT,Number=1,Type=String,Description=\"Physical phasing haplotype information, describing how the alternate alleles are phased in relation to one another; will always be heterozygous and is not intended to describe called alleles\">\n");
-        h.push_str("##FORMAT=<ID=PID,Number=1,Type=String,Description=\"Physical phasing ID information, where each unique ID within a given sample (but not across samples) connects records within a phasing group\">\n");
-    }
-    h.push_str("##FORMAT=<ID=PL,Number=G,Type=Integer,Description=\"Normalized, Phred-scaled likelihoods for genotypes as defined in the VCF specification\">\n");
-    if phasing {
-        h.push_str("##FORMAT=<ID=PS,Number=1,Type=Integer,Description=\"Phasing set (typically the position of the first variant in the set)\">\n");
-    }
-    h.push_str("##FORMAT=<ID=SB,Number=4,Type=Integer,Description=\"Per-sample component statistics which comprise the Fisher's Exact Test to detect strand bias.\">\n");
-    let mut bands: Vec<(i32, i32)> = (0..60).map(|i| (i, i + 1)).collect();
-    bands.extend([(60, 70), (70, 80), (80, 90), (90, 99), (99, 100)]);
-    let mut lines: Vec<String> = bands
-        .iter()
-        .map(|(a, b)| format!("##GVCFBlock{a}-{b}=minGQ={a}(inclusive),maxGQ={b}(exclusive)\n"))
-        .collect();
-    lines.sort();
-    for l in lines {
-        h.push_str(&l);
-    }
-    h.push_str("##INFO=<ID=BaseQRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt Vs. Ref base qualities\">\n");
-    h.push_str("##INFO=<ID=DP,Number=1,Type=Integer,Description=\"Approximate read depth; some reads may have been filtered\">\n");
-    h.push_str(
-        "##INFO=<ID=END,Number=1,Type=Integer,Description=\"Stop position of the interval\">\n",
-    );
-    h.push_str("##INFO=<ID=ExcessHet,Number=1,Type=Float,Description=\"Phred-scaled p-value for exact test of excess heterozygosity\">\n");
-    h.push_str("##INFO=<ID=InbreedingCoeff,Number=1,Type=Float,Description=\"Inbreeding coefficient as estimated from the genotype likelihoods per-sample when compared against the Hardy-Weinberg expectation\">\n");
-    h.push_str("##INFO=<ID=MLEAC,Number=A,Type=Integer,Description=\"Maximum likelihood expectation (MLE) for the allele counts (not necessarily the same as the AC), for each ALT allele, in the same order as listed\">\n");
-    h.push_str("##INFO=<ID=MLEAF,Number=A,Type=Float,Description=\"Maximum likelihood expectation (MLE) for the allele frequency (not necessarily the same as the AF), for each ALT allele, in the same order as listed\">\n");
-    h.push_str("##INFO=<ID=MQRankSum,Number=1,Type=Float,Description=\"Z-score From Wilcoxon rank sum test of Alt vs. Ref read mapping qualities\">\n");
-    h.push_str("##INFO=<ID=RAW_MQandDP,Number=2,Type=Integer,Description=\"Raw data (sum of squared MQ and total depth) for improved RMS Mapping Quality calculation. Incompatible with deprecated RAW_MQ formulation.\">\n");
-    h.push_str("##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">\n");
-    for (n, l) in contigs {
-        h.push_str(&format!("##contig=<ID={n},length={l}>\n"));
-    }
-    h.push_str(&format!(
-        "##gatkrsCommandLine=<ID=HaplotypeCaller,CommandLine=\"{}\">\n",
-        command.replace('"', "'")
-    ));
-    h.push_str("##source=HaplotypeCaller\n");
-    h.push_str(&format!(
-        "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{sample}\n"
-    ));
-    h
-}
-
 /// The FORMAT column of a record and its sample's.
 fn sample_columns(r: &VarRecord, gt: String) -> (String, String) {
     let mut v = vec![("GT", gt)];

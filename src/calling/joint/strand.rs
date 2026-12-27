@@ -1,0 +1,76 @@
+//! Strand bias: FS and SOR.
+use crate::calling::{cmath, genotype, jmath};
+
+const MIN_PVALUE: f64 = 1e-320;
+
+const TARGET_TABLE_SIZE: f64 = 200.0;
+
+/// GATK FisherStrand on a (ref fwd, ref rev, alt fwd, alt rev) table.
+pub(super) fn fisher_strand(t: [i64; 4]) -> f64 {
+    // FisherStrand.normalizeContingencyTable
+    let sum: i64 = t.iter().sum();
+    let t = if sum as f64 > 2.0 * TARGET_TABLE_SIZE {
+        let f = sum as f64 / TARGET_TABLE_SIZE;
+        t.map(|x| (x as f64 / f) as i64)
+    } else {
+        t
+    };
+    // QualityUtils.phredScaleErrorRate(max(p, MIN_PVALUE))
+    let p = fisher_two_sided(t.map(|x| x as i32)).max(MIN_PVALUE);
+    let min_log10 = jmath::log10(f64::from_bits(1));
+    (-10.0 * jmath::log10(p).max(min_log10)).abs()
+}
+
+/// GATK `FisherExactTest.twoSidedPValue` (the R algorithm on commons-math's
+/// hypergeometric log probabilities).
+fn fisher_two_sided(t: [i32; 4]) -> f64 {
+    let [x00, x01, x10, x11] = t;
+    let m = x00 + x01;
+    let n = x10 + x11;
+    let k = x00 + x10;
+    let lo = 0.max(k - n);
+    let hi = k.min(m);
+    if hi + 1 - lo <= 1 {
+        return 1.0;
+    }
+    let logds: Vec<f64> = (lo..=hi)
+        .map(|x| cmath::hypergeometric_log_probability(m + n, m, k, x))
+        .collect();
+    // REL_ERR = 1 - 10e-7
+    let threshold = logds[(x00 - lo) as usize] * (1.0 - 10e-7);
+    let log10_e = jmath::log10(std::f64::consts::E);
+    let log10ds: Vec<f64> = logds
+        .iter()
+        .filter(|&&d| d <= threshold)
+        .map(|&d| d * log10_e)
+        .collect();
+    let p = jmath::pow(10.0, genotype::log10_sum_log10(&log10ds));
+    p.min(1.0)
+}
+
+/// GATK StrandOddsRatio.
+pub(super) fn strand_odds_ratio(t: [i64; 4]) -> f64 {
+    let [a, b, c, d] = t.map(|x| x as f64 + 1.0);
+    let ratio = (a * d) / (b * c);
+    let sym = ratio + 1.0 / ratio;
+    let ref_ratio = a.min(b) / a.max(b);
+    let alt_ratio = c.min(d) / c.max(d);
+    jmath::ln(sym) + jmath::ln(ref_ratio) - jmath::ln(alt_ratio)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::calling::number::java_fixed;
+
+    #[test]
+    fn strand_bias_tables() {
+        assert_eq!(java_fixed(fisher_strand([0, 0, 15, 16]), 3), "0.000");
+        // GATK 4.7 at a simulated site: FS from the tables with more than two
+        // reads ([11,16,22,19]), SOR from every non-empty one ([11,16,24,19]).
+        assert_eq!(java_fixed(fisher_strand([11, 16, 22, 19]), 3), "4.805");
+        assert_eq!(java_fixed(strand_odds_ratio([11, 16, 24, 19]), 3), "0.723");
+        // Balanced table: no evidence of bias.
+        assert_eq!(java_fixed(fisher_strand([10, 10, 10, 10]), 3), "0.000");
+    }
+}

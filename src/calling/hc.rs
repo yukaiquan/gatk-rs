@@ -11,7 +11,7 @@ use super::io::{Alignments, Error, Reference};
 use super::jmath::{GATK_SEED, JavaRandom};
 use super::pileup::{self, Pileup, RefSite, Region};
 use super::read::{self, Op, Read, flag};
-use super::vcfout::{self, GvcfWriter, VcfWriter};
+use super::vcfout::{GvcfWriter, VcfWriter};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -672,7 +672,7 @@ pub fn run(
         .iter()
         .map(|c| (c.name.clone(), c.len))
         .collect();
-    let header = vcfout::gvcf_header(&contigs, &sample, command, cfg.ploidy == 2);
+    let header = super::header::haplotype_caller(&contigs, &sample, command, cfg.ploidy == 2);
     let writer = VcfWriter::create(output, &header, &contigs)?;
     let mut gw = GvcfWriter::new(
         writer,
