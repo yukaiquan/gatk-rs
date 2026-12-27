@@ -8,6 +8,7 @@
   <a href="#和-gatk-一模一样的结果">和 GATK 一模一样</a> ·
   <a href="#速度">速度</a> ·
   <a href="#更多用法">更多用法</a> ·
+  <a href="#引用">引用</a> ·
   <a href="https://github.com/yukaiquan/gatk-rs/releases">下载</a> ·
   <a href="README.md">English</a>
 </p>
@@ -208,6 +209,15 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 - **GATK 的其他功能**（BQSR、Mutect2、GenomicsDB、VQSR 等）都没有实现。
 
 遇到不支持的参数，程序会报错退出，不会悄悄忽略。
+
+## 引用
+
+如果在论文中用到了结果，请引用官方的 GATK4，不需要引用本仓库。
+
+- **GATK：** Van der Auwera GA & O'Connor BD. (2020). *Genomics in the Cloud: Using Docker, GATK, and WDL in Terra* (1st Edition). O'Reilly Media.
+- **HaplotypeCaller 和 joint calling：** Poplin R, Ruano-Rubio V, DePristo MA, et al. (2017). Scaling accurate genetic variant discovery to tens of thousands of samples. *bioRxiv*, 201178. [doi:10.1101/201178](https://doi.org/10.1101/201178)
+
+这两篇是 GATK 官方建议引用的文献（[官方说明](https://gatk.broadinstitute.org/hc/en-us/articles/360035530852-How-should-I-cite-GATK-in-my-own-publications)，英文）。
 
 ## 文档
 

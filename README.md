@@ -8,6 +8,7 @@
   <a href="#same-records-as-gatk">Same records as GATK</a> ·
   <a href="#speed">Speed</a> ·
   <a href="#more-examples">Examples</a> ·
+  <a href="#citation">Citation</a> ·
   <a href="https://github.com/yukaiquan/gatk-rs/releases">Downloads</a> ·
   <a href="README.zh-CN.md">中文</a>
 </p>
@@ -209,6 +210,15 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 - **Everything else in GATK** (BQSR, Mutect2, GenomicsDB, VQSR and so on) is not implemented.
 
 An option that isn't supported stops the program with an error rather than being ignored.
+
+## Citation
+
+If you use the results in a publication, please cite the official GATK4. There is no need to cite this repository.
+
+- **GATK:** Van der Auwera GA & O'Connor BD. (2020). *Genomics in the Cloud: Using Docker, GATK, and WDL in Terra* (1st Edition). O'Reilly Media.
+- **HaplotypeCaller and joint calling:** Poplin R, Ruano-Rubio V, DePristo MA, et al. (2017). Scaling accurate genetic variant discovery to tens of thousands of samples. *bioRxiv*, 201178. [doi:10.1101/201178](https://doi.org/10.1101/201178)
+
+These are the references the GATK team asks for ([how to cite GATK](https://gatk.broadinstitute.org/hc/en-us/articles/360035530852-How-should-I-cite-GATK-in-my-own-publications)).
 
 ## Documentation
 

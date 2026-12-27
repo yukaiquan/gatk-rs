@@ -46,6 +46,15 @@ These stop with an error on macOS and Windows: `RustVcfWorkflow`, `--rust-stream
 
 The programs are not signed by Apple or Microsoft. If macOS refuses to open a file downloaded with a browser, run `xattr -d com.apple.quarantine gatkrs` once. Windows SmartScreen offers "Run anyway" under "More info".
 
+## Citation
+
+If you use the results in a publication, please cite the official GATK4. There is no need to cite this repository.
+
+- **GATK:** Van der Auwera GA & O'Connor BD. (2020). *Genomics in the Cloud: Using Docker, GATK, and WDL in Terra* (1st Edition). O'Reilly Media.
+- **HaplotypeCaller and joint calling:** Poplin R, Ruano-Rubio V, DePristo MA, et al. (2017). Scaling accurate genetic variant discovery to tens of thousands of samples. *bioRxiv*, 201178. [doi:10.1101/201178](https://doi.org/10.1101/201178)
+
+These are the references the GATK team asks for ([how to cite GATK](https://gatk.broadinstitute.org/hc/en-us/articles/360035530852-How-should-I-cite-GATK-in-my-own-publications)).
+
 ## Licenses
 
 See `LICENSE`, `NOTICE`, `third-party-notices` and `THIRD-PARTY-LICENSES.txt` in each download.
