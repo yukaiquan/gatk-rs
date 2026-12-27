@@ -1,5 +1,5 @@
 //! What the header declares: the columns to export by default and the INFO types.
-use crate::Failure;
+use crate::{Failure, vcf::attributes};
 use std::{
     collections::HashMap,
     io::{BufRead, BufReader, Cursor, Read},
@@ -107,33 +107,12 @@ fn schema_header(
         .strip_prefix('<')
         .and_then(|s| s.strip_suffix('>'))
         .ok_or_else(unsupported)?;
-    let (mut quoted, mut escaped, mut start) = (false, false, 0);
     let mut attributes = HashMap::new();
-    for (i, ch) in body
-        .char_indices()
-        .chain(std::iter::once((body.len(), ',')))
-    {
-        if escaped {
-            escaped = false;
-            continue;
+    for part in attributes::split(body).ok_or_else(unsupported)? {
+        let (key, value) = part.split_once('=').ok_or_else(unsupported)?;
+        if attributes.insert(key, value).is_some() {
+            return Err(unsupported());
         }
-        if quoted && ch == '\\' {
-            escaped = true;
-            continue;
-        }
-        if ch == '"' {
-            quoted = !quoted;
-        }
-        if ch == ',' && !quoted {
-            let (key, value) = body[start..i].split_once('=').ok_or_else(unsupported)?;
-            if attributes.insert(key, value).is_some() {
-                return Err(unsupported());
-            }
-            start = i + 1;
-        }
-    }
-    if quoted || escaped {
-        return Err(unsupported());
     }
     let id = *attributes.get("ID").ok_or_else(unsupported)?;
     let kind = *attributes.get("Type").ok_or_else(unsupported)?;

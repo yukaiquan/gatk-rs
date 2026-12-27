@@ -1,6 +1,7 @@
 //! Reading, checking and writing VCF files, shared by the VCF tools.
 //!
 //! The calling pipeline has its own, faster GVCF reader and writer in `calling`.
+pub(crate) mod attributes;
 pub(crate) mod bgzf;
 pub(crate) mod bgzf_lines;
 pub(crate) mod csi;

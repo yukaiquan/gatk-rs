@@ -1,7 +1,8 @@
 //! Bounded genotype FT filtering, independently tested against pinned GATK.
-use crate::Failure;
+use crate::{Failure, vcf::properties::supported_short_indel};
 use std::collections::{BTreeSet, HashSet};
-pub(crate) struct Filters {
+#[derive(Default)]
+pub(super) struct Filters {
     pub expressions: Vec<String>,
     pub names: Vec<String>,
     pub invert: bool,
@@ -27,16 +28,21 @@ impl Filters {
         }
         Ok(())
     }
+    /// Whether every expression compares DP or GQ.
+    pub fn compares_only_numbers(&self) -> bool {
+        !self.expressions.is_empty()
+            && self
+                .expressions
+                .iter()
+                .all(|e| matches!(e.split_ascii_whitespace().next(), Some("DP" | "GQ")))
+    }
+
+    /// The record with the failed filters of each sample in FT. `missing` says whether a
+    /// comparison with a missing value fails.
     pub fn record(&self, cols: &[&str], missing: bool) -> Result<String, Failure> {
-        if cols.len() < 10
-            || cols.len() > 137
-            || !((cols[3].len() == 1
-                && cols[4].len() == 1
-                && cols[3]
-                    .bytes()
-                    .chain(cols[4].bytes())
-                    .all(|b| b"ACGT".contains(&b)))
-                || crate::vcf::properties::supported_short_indel(cols[3], cols[4]))
+        let snp = |s: &str| s.len() == 1 && b"ACGT".contains(&s.as_bytes()[0]);
+        if !(10..=137).contains(&cols.len())
+            || !((snp(cols[3]) && snp(cols[4])) || supported_short_indel(cols[3], cols[4]))
         {
             return Err("genotype filtering requires 1-128 samples, one-ALT SNP or anchored 1-20-base indel".into());
         }
@@ -49,146 +55,179 @@ impl Filters {
         {
             return Err("genotype filter FORMAT supports GT/AD/DP/GQ/PL/FT only".into());
         }
-        let mut fallback_dp = None;
-        let mut depth_seen = false;
-        for item in cols[7].split(';') {
-            if item == "DP" || item == "DP=." {
-                return Err("INFO/DP fallback requires an explicit integer".into());
+        let site_depth = site_depth(cols[7])?;
+        let samples = cols[9..]
+            .iter()
+            .map(|raw| {
+                let mut sample = Sample::parse(&keys, raw)?;
+                self.apply(&mut sample, site_depth, missing)?;
+                Ok(sample)
+            })
+            .collect::<Result<Vec<_>, Failure>>()?;
+        // A field is written if any sample has it.
+        let columns: Vec<(&str, Vec<Option<String>>)> = [
+            ("GT", samples.iter().map(|s| Some(s.gt.clone())).collect()),
+            ("AD", samples.iter().map(|s| s.ad.clone()).collect()),
+            (
+                "DP",
+                samples
+                    .iter()
+                    .map(|s| s.dp.map(|n| n.to_string()))
+                    .collect(),
+            ),
+            ("FT", samples.iter().map(Sample::filter_text).collect()),
+            (
+                "GQ",
+                samples
+                    .iter()
+                    .map(|s| s.gq.map(|n| n.to_string()))
+                    .collect(),
+            ),
+            ("PL", samples.iter().map(|s| s.pl.clone()).collect()),
+        ]
+        .into_iter()
+        .filter(|(_, values): &(_, Vec<Option<String>>)| values.iter().any(Option::is_some))
+        .collect();
+        let mut row: Vec<String> = cols[..8].iter().map(|x| x.to_string()).collect();
+        row.push(
+            columns
+                .iter()
+                .map(|(key, _)| *key)
+                .collect::<Vec<_>>()
+                .join(":"),
+        );
+        for i in 0..samples.len() {
+            let mut fields: Vec<&str> = columns
+                .iter()
+                .map(|(key, values)| match &values[i] {
+                    Some(value) => value,
+                    None if *key == "FT" => "PASS",
+                    None => ".",
+                })
+                .collect();
+            while fields.len() > 1 && fields.last() == Some(&".") {
+                fields.pop();
             }
-            if let Some(raw) = item.strip_prefix("DP=") {
-                if depth_seen {
-                    return Err("duplicate INFO/DP is unsupported".into());
-                }
-                depth_seen = true;
-                fallback_dp = number(raw, i32::MAX)?;
-            }
-        }
-        let mut samples = Vec::new();
-        let (mut any_ad, mut any_pl) = (false, false);
-        let (mut any_dp, mut any_gq, mut any_ft) = (false, false, false);
-        for raw in &cols[9..] {
-            let values: Vec<_> = raw.split(':').collect();
-            if values.len() > keys.len() {
-                return Err("too many sample fields".into());
-            }
-            let get = |key: &str| {
-                keys.iter()
-                    .position(|k| *k == key)
-                    .and_then(|i| values.get(i).copied())
-                    .unwrap_or(".")
-            };
-            let gt = get("GT");
-            let alleles: Vec<_> = gt.split(['/', '|']).collect();
-            if (gt != "." && alleles.len() != 2)
-                || (gt.contains('/') && gt.contains('|'))
-                || alleles.iter().any(|a| !matches!(*a, "0" | "1" | "."))
-            {
-                return Err("genotype filter requires diploid biallelic GT or missing dot".into());
-            }
-            let called = alleles.iter().any(|a| *a != ".");
-            let het =
-                alleles.len() == 2 && alleles.iter().all(|a| *a != ".") && alleles[0] != alleles[1];
-            let ad = array(get("AD"), 2)?;
-            let pl = array(get("PL"), 3)?;
-            any_ad |= ad.is_some();
-            any_pl |= pl.is_some();
-            let dp = number(get("DP"), i32::MAX)?;
-            let gq = number(get("GQ"), 99)?;
-            let mut ft = BTreeSet::new();
-            let old = get("FT");
-            if !matches!(old, "." | "PASS") {
-                for tag in old.split(';') {
-                    if tag.is_empty()
-                        || matches!(tag, "." | "PASS")
-                        || !tag
-                            .bytes()
-                            .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b))
-                    {
-                        return Err("unsupported existing FT".into());
-                    }
-                    ft.insert(tag.to_owned());
-                }
-            }
-            if called {
-                for (e, n) in self.expressions.iter().zip(&self.names) {
-                    let (field, op, threshold) = parse(e)?;
-                    let value = match field {
-                        "DP" => dp.or(fallback_dp),
-                        "GQ" => Some(gq.unwrap_or(-1)),
-                        _ => Some(i32::from(het)),
-                    };
-                    let matched = value.map_or(missing, |v| match op {
-                        "<" => v < threshold,
-                        "<=" => v <= threshold,
-                        ">" => v > threshold,
-                        ">=" => v >= threshold,
-                        "==" => v == threshold,
-                        _ => false,
-                    });
-                    if matched != self.invert {
-                        ft.insert(n.clone());
-                    }
-                }
-            }
-            any_dp |= dp.is_some();
-            any_gq |= gq.is_some();
-            any_ft |= !ft.is_empty();
-            samples.push((
-                gt.to_owned(),
-                ad,
-                pl,
-                dp,
-                gq,
-                if ft.is_empty() {
-                    "PASS".into()
-                } else {
-                    ft.into_iter().collect::<Vec<_>>().join(";")
-                },
-            ));
-        }
-        let mut format = vec!["GT"];
-        if any_ad {
-            format.push("AD");
-        }
-        if any_dp {
-            format.push("DP");
-        }
-        if any_ft {
-            format.push("FT");
-        }
-        if any_gq {
-            format.push("GQ");
-        }
-        if any_pl {
-            format.push("PL");
-        }
-        let mut row = cols[..8].iter().map(|x| x.to_string()).collect::<Vec<_>>();
-        row.push(format.join(":"));
-        for (gt, ad, pl, dp, gq, ft) in samples {
-            let mut v = vec![gt];
-            if any_ad {
-                v.push(ad.unwrap_or(".".into()));
-            }
-            if any_dp {
-                v.push(dp.map_or(".".into(), |n| n.to_string()));
-            }
-            if any_ft {
-                v.push(ft);
-            }
-            if any_gq {
-                v.push(gq.map_or(".".into(), |n| n.to_string()));
-            }
-            if any_pl {
-                v.push(pl.unwrap_or(".".into()));
-            }
-            while v.len() > 1 && v.last().is_some_and(|s| s == ".") {
-                v.pop();
-            }
-            row.push(v.join(":"));
+            row.push(fields.join(":"));
         }
         Ok(row.join("\t"))
     }
+
+    /// Add the names of the filters that the sample fails. An uncalled sample fails none.
+    fn apply(
+        &self,
+        sample: &mut Sample,
+        site_depth: Option<i32>,
+        missing: bool,
+    ) -> Result<(), Failure> {
+        let alleles: Vec<_> = sample.gt.split(['/', '|']).collect();
+        if alleles.iter().all(|a| *a == ".") {
+            return Ok(());
+        }
+        let het = alleles.len() == 2 && !alleles.contains(&".") && alleles[0] != alleles[1];
+        for (e, n) in self.expressions.iter().zip(&self.names) {
+            let (field, op, threshold) = parse(e)?;
+            let value = match field {
+                "DP" => sample.dp.or(site_depth),
+                "GQ" => Some(sample.gq.unwrap_or(-1)),
+                _ => Some(i32::from(het)),
+            };
+            let matched = value.map_or(missing, |v| match op {
+                "<" => v < threshold,
+                "<=" => v <= threshold,
+                ">" => v > threshold,
+                ">=" => v >= threshold,
+                "==" => v == threshold,
+                _ => false,
+            });
+            if matched != self.invert {
+                sample.filters.insert(n.clone());
+            }
+        }
+        Ok(())
+    }
 }
+
+/// INFO/DP, which stands in for a missing sample depth.
+fn site_depth(info: &str) -> Result<Option<i32>, Failure> {
+    let mut depths = info
+        .split(';')
+        .filter(|item| item.split('=').next() == Some("DP"));
+    let Some(item) = depths.next() else {
+        return Ok(None);
+    };
+    let depth = match item.strip_prefix("DP=") {
+        None | Some(".") => {
+            return Err("INFO/DP fallback requires an explicit integer".into());
+        }
+        Some(raw) => number(raw, i32::MAX)?,
+    };
+    if depths.next().is_some() {
+        return Err("duplicate INFO/DP is unsupported".into());
+    }
+    Ok(depth)
+}
+
+/// A checked diploid genotype. AD and PL are kept as text.
+struct Sample {
+    gt: String,
+    ad: Option<String>,
+    dp: Option<i32>,
+    gq: Option<i32>,
+    pl: Option<String>,
+    filters: BTreeSet<String>,
+}
+
+impl Sample {
+    fn parse(keys: &[&str], raw: &str) -> Result<Self, Failure> {
+        let values: Vec<_> = raw.split(':').collect();
+        if values.len() > keys.len() {
+            return Err("too many sample fields".into());
+        }
+        let get = |key: &str| {
+            let column = keys.iter().position(|k| *k == key);
+            column.and_then(|i| values.get(i).copied()).unwrap_or(".")
+        };
+        let gt = get("GT");
+        let alleles: Vec<_> = gt.split(['/', '|']).collect();
+        if (gt != "." && alleles.len() != 2)
+            || (gt.contains('/') && gt.contains('|'))
+            || alleles.iter().any(|a| !matches!(*a, "0" | "1" | "."))
+        {
+            return Err("genotype filter requires diploid biallelic GT or missing dot".into());
+        }
+        Ok(Self {
+            gt: gt.to_owned(),
+            ad: array(get("AD"), 2)?,
+            pl: array(get("PL"), 3)?,
+            dp: number(get("DP"), i32::MAX)?,
+            gq: number(get("GQ"), 99)?,
+            filters: existing_filters(get("FT"))?,
+        })
+    }
+
+    fn filter_text(&self) -> Option<String> {
+        let names: Vec<_> = self.filters.iter().map(String::as_str).collect();
+        (!names.is_empty()).then(|| names.join(";"))
+    }
+}
+
+fn existing_filters(ft: &str) -> Result<BTreeSet<String>, Failure> {
+    if matches!(ft, "." | "PASS") {
+        return Ok(BTreeSet::new());
+    }
+    let valid = |tag: &str| {
+        !matches!(tag, "" | "." | "PASS")
+            && tag
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-.".contains(&b))
+    };
+    if !ft.split(';').all(valid) {
+        return Err("unsupported existing FT".into());
+    }
+    Ok(ft.split(';').map(str::to_owned).collect())
+}
+
 fn number(raw: &str, max: i32) -> Result<Option<i32>, Failure> {
     if raw == "." {
         return Ok(None);
