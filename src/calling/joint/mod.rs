@@ -8,10 +8,11 @@
 //! - QUAL and the allele subset come from the allele frequency calculator
 //!   (the same one HaplotypeCaller uses), over all samples. Sites below the
 //!   calling confidence (30) are dropped, as are alleles with no support.
+//! - A site with more than 50 alleles, REF included, is passed over.
 //! - Genotypes are the most likely PL; GQ is the second-best PL, capped at 99.
 //! - INFO: AC/AF/AN from the calls, MLEAC/MLEAF from the calculator, DP and
 //!   rank sums passed through, MQ from RAW_MQandDP, FS and SOR from the summed
-//!   SB tables, QD (with GATK's seeded jitter above 35), ExcessHet, and
+//!   SB tables, QD (with GATK's seeded jitter from 35 on), ExcessHet, and
 //!   InbreedingCoeff from 10 samples on.
 
 #[cfg(test)]
@@ -69,6 +70,8 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
     let mut rng = JavaRandom::new(GATK_SEED);
     let mut dels: Vec<(usize, i64, i64)> = Vec::new();
     let mut batch: Vec<Rec> = Vec::with_capacity(batch_len);
+    // Sites with too many alleles, and the first of them.
+    let mut crowded: (usize, String) = Default::default();
     loop {
         batch.clear();
         while batch.len() < batch_len
@@ -77,7 +80,22 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
             batch.push(rec);
         }
         if batch.is_empty() {
+            if crowded.0 > 0 {
+                eprintln!(
+                    "warning: {} site(s) with more than {} alleles are not in the output, as in \
+                     GATK. The first is {}.",
+                    crowded.0,
+                    genotype::MAX_ALLELES,
+                    crowded.1
+                );
+            }
             return out.finish();
+        }
+        for rec in batch.iter().filter(|r| too_many_alleles(r)) {
+            if crowded.0 == 0 {
+                crowded.1 = format!("{}:{}", contigs[rec.tid].0, rec.pos + 1);
+            }
+            crowded.0 += 1;
         }
         let sites = parallel(&mut workers, &batch, |w, rec| Site::evaluate(rec, cfg, w));
         // Whether `*` is kept depends on the deletions written before it.
@@ -174,6 +192,12 @@ fn alleles(rec: &Rec) -> Vec<&[u8]> {
         .collect()
 }
 
+/// Whether GATK passes over the site for its number of alleles, which it
+/// counts without `<NON_REF>`.
+fn too_many_alleles(rec: &Rec) -> bool {
+    1 + rec.alts().filter(|a| *a != NON_REF).count() > genotype::MAX_ALLELES
+}
+
 impl<'a> Site<'a> {
     /// Genotype likelihoods, allele frequencies and QUAL of a record, or
     /// `None` when it has nothing to call.
@@ -183,6 +207,9 @@ impl<'a> Site<'a> {
         let nr = full.iter().position(|a| *a == NON_REF);
         let all: Vec<usize> = (0..full.len()).filter(|&i| Some(i) != nr).collect();
         if !all[1..].iter().any(|&i| full[i] != b"*") {
+            return None;
+        }
+        if too_many_alleles(rec) {
             return None;
         }
         // GATK regenotypeVC passes over sites without INFO DP.

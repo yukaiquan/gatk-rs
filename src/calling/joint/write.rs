@@ -25,10 +25,15 @@ const RECOMPUTED_INFO: &[&str] = &[
     "InbreedingCoeff",
 ];
 
-// QD jitter: GATK replaces QD above 35 with a draw from N(30, 3) taken from
+// QD jitter: GATK replaces a QD of 35 or more with a draw from N(30, 3) taken from
 // its tool-wide random generator, seeded with 47382911.
 
 pub(super) const MAX_QD: f64 = 35.0;
+
+/// GATK `QualByDepth.fixTooHighQD` keeps a QD only below the limit.
+fn needs_jitter(qd: f64) -> bool {
+    qd >= MAX_QD
+}
 
 pub(super) const QD_JITTER_MEAN: f64 = 30.0;
 
@@ -308,7 +313,7 @@ impl Tally {
         if depth > 0 {
             let qd = qual / depth as f64;
             // The random value is drawn when the lines are put in order.
-            jittered = qd > MAX_QD;
+            jittered = needs_jitter(qd);
             let text = if jittered {
                 String::new()
             } else {
@@ -538,6 +543,12 @@ mod tests {
         let b = r.next_gaussian() * QD_JITTER_SD + QD_JITTER_MEAN;
         assert_eq!(format_vcf_double(a), "25.36");
         assert_eq!(format_vcf_double(b), "28.73");
+    }
+
+    #[test]
+    fn a_qd_of_35_is_replaced() {
+        assert!(!needs_jitter(35f64.next_down()));
+        assert!(needs_jitter(1050.0 / 30.0));
     }
 
     #[test]
