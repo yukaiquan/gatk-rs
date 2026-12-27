@@ -206,3 +206,49 @@ fn threads_and_intervals_do_not_change_the_merge() {
         .collect();
     assert!(inside.len() > 10 && inside.iter().skip(1).all(|r| part.contains(r)));
 }
+
+/// A site with `alts` insertions, all in one sample's PLs, and one ALT called.
+fn crowded_site(pos: usize, alts: usize) -> String {
+    let base = |i: usize| char::from(b"ACGT"[i % 4]);
+    let names: Vec<String> = (0..alts)
+        .map(|i| format!("A{}{}{}C", base(i), base(i / 4), base(i / 16)))
+        .collect();
+    let n = alts + 2;
+    // 1/1 is the likeliest genotype.
+    let all = genotypes(2, n);
+    let pl = all
+        .iter()
+        .map(|g| match g.iter().filter(|&&a| a == 1).count() {
+            2 => "0",
+            1 => "90",
+            _ => "900",
+        });
+    let ad = (0..n).map(|a| if a == 1 { "20" } else { "0" });
+    format!(
+        "c1\t{pos}\t.\tA\t{},<NON_REF>\t.\t.\tDP=20\tGT:AD:DP:GQ:PL:SB\t./.:{}:20:90:{}:0,0,10,10\n",
+        names.join(","),
+        ad.collect::<Vec<_>>().join(","),
+        pl.collect::<Vec<_>>().join(",")
+    )
+}
+
+#[test]
+fn a_site_with_more_than_50_alleles_is_passed_over() {
+    let d = Dir::new("crowded");
+    // 50 alleles with REF, then 51, then a site whose QD is replaced: its
+    // random value is the second one, since the site left out draws none.
+    let last = "c1\t301\t.\tA\tC,<NON_REF>\t.\t.\tDP=20\tGT:AD:DP:GQ:PL:SB\t\
+                ./.:0,20,0:20:90:900,90,0,900,90,900:0,0,10,10\n";
+    let records = crowded_site(101, 49) + &crowded_site(201, 50) + last;
+    let p = d.write("in.g.vcf", "S1", &records);
+    for threads in [1, 3] {
+        let out = d.genotype(p.clone(), 30.0, threads);
+        let sites: Vec<(&str, bool)> = out
+            .iter()
+            .map(|l| l.split('\t').collect::<Vec<_>>())
+            .map(|f| (f[1], f[7].contains("QD=28.73")))
+            .collect();
+        assert_eq!(sites, [("101", false), ("301", true)]);
+        assert!(out[0].contains("QD=25.36"), "{}", out[0]);
+    }
+}

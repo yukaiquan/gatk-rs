@@ -75,7 +75,9 @@ plain text when `-O` does not end in `.gz`.
   the genotype; they still count in `DP` and `RAW_MQandDP`.
 - Sites with more than 6 alternate alleles, or more than 1,024 genotypes, lose
   the least supported ones. `AD` then counts reads over the written alleles,
-  the strand table and the rank sums over all alleles of the site.
+  the strand table and the rank sums over all alleles of the site. A site with
+  more than 50 alleles, `<NON_REF>` included, is left out; only a haploid
+  sample can have one.
 - The reference confidence model: `<NON_REF>` likelihoods, overlapping mate
   correction, the indel-informative read test, flank trimming, GQ bands.
 
@@ -293,8 +295,10 @@ reads only that part of an indexed file. `--threads` does not change the output.
   `-stand-call-conf`. An alt allele is kept only when its own posterior also
   passes `-stand-call-conf`; a `*` allele only where a deletion written
   upstream covers the position. With more than `--max-alternate-alleles` alts,
-  the most likely ones are genotyped. A site without INFO `DP`, or where no
-  sample ends up with an alt allele, is not written.
+  the most likely ones are genotyped. A site without INFO `DP`, where no
+  sample ends up with an alt allele, or with more than 50 alleles (REF counts,
+  `<NON_REF>` does not) is not written. A warning gives the number of sites
+  left out for their alleles.
 - When alleles are dropped, last bases that all remaining alleles share are
   trimmed (`TTGGCTA` to `TGTAGATCTGGCTA` becomes `T` to `TGTAGATC`).
 - PLs are subset to the kept alleles. GT is the most likely genotype. It
@@ -308,7 +312,7 @@ reads only that part of an indexed file. `--threads` does not change the output.
 - `AC`, `AF`, `AN` come from the calls and `MLEAC`, `MLEAF` from the calculator.
   `MQ` comes from `RAW_MQandDP`. `FS` adds the strand tables of samples with
   more than two reads, and `SOR` those with any reads. `QD` divides QUAL by the
-  depth of the samples called non-ref; above 35 it is replaced by GATK's
+  depth of the samples called non-ref; from 35 on it is replaced by GATK's
   random value around 30, drawn from the same Java random seed in site order.
   It is written with two decimals even below 1 (`0.95`), as GATK formats it
   itself rather than as a VCF double.

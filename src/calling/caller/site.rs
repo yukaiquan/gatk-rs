@@ -51,6 +51,11 @@ impl Evidence<'_> {
         prune_alleles(&mut site.alleles, &mut site.of_haplotype, self.haps, ploidy);
         let alleles = &site.alleles;
         let na = alleles.len();
+        // GATK counts <NON_REF> here. Only a haploid sample can have this many
+        // alleles left: from ploidy 2 on, fewer make too many genotypes.
+        if na + 1 > genotype::MAX_ALLELES {
+            return None;
+        }
         let ref_len = alleles[0].len();
         let pos = self.start + p as i64;
         // The reads that count reach within two bases of the reference allele.
@@ -682,6 +687,48 @@ fn reverse_trim(alleles: &[Vec<u8>]) -> Vec<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_haploid_site_with_more_than_50_alleles_is_passed_over() {
+        // REF, `alts` insertions and <NON_REF>.
+        let site = |alts: usize| {
+            let mut haps = vec![Hap {
+                seq: b"ACGTACGTA".to_vec(),
+                events: vec![],
+                cigar: Vec::new(),
+                score: 0.0,
+            }];
+            for length in 1..=alts {
+                let alt = [b"A", &b"G".repeat(length)[..]].concat();
+                haps.push(Hap {
+                    seq: [b"ACGT", &alt[..], b"CGTA"].concat(),
+                    events: vec![Event {
+                        pos: 4,
+                        ref_allele: b"A".to_vec(),
+                        alt_allele: alt,
+                    }],
+                    cigar: Vec::new(),
+                    score: 0.0,
+                });
+            }
+            let cfg = CallConfig {
+                ploidy: 1,
+                ..CallConfig::default()
+            };
+            let evidence = Evidence {
+                start: 0,
+                reference: b"ACGTACGTA",
+                haps: &haps,
+                reads: &[],
+                likelihoods: &[],
+                aside: &[],
+                cfg: &cfg,
+            };
+            evidence.genotype_site(4, &mut vec![]).is_some()
+        };
+        assert!(site(48));
+        assert!(!site(49));
+    }
 
     #[test]
     fn a_site_without_reads_has_neither_depth_nor_excess_het() {

@@ -336,6 +336,11 @@ impl AfResult {
     }
 }
 
+/// Most alleles, REF included, of a site that is genotyped. GATK passes over
+/// sites with more (`GenotypingEngine.cannotBeGenotyped`, htsjdk
+/// `MAX_DIPLOID_ALT_ALLELES_THAT_CAN_BE_GENOTYPED`), at any ploidy.
+pub const MAX_ALLELES: usize = 50;
+
 /// What the allele-frequency calculator needs of every genotype of a ploidy
 /// and allele count, computed once.
 struct GenotypeTable {
