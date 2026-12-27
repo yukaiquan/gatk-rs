@@ -35,7 +35,7 @@ With only CSI present, pinned GATK 4.7.0.0 CountVariants rejected both ordinary 
 
 The [CSI report](vcf-csi-results.json) compares 11 actual region queries using independently generated HTSlib CSI, native Rust CSI and independently calculated record-overlap expectations. Cases include 2^29 boundaries, a REF spanning the root-bin boundary, 70,000-character cross-block records, overlapping ancestor/leaf bins, duplicate positions, empty intervals, 800 million/1 billion coordinates and the parser's upper limit. An empty native CSI is readable. Another 438 hit/empty queries check a 30,000-record sparse contig through coordinate 1,499,950,001.
 
-The sparse source was 73,064 compressed bytes and native CSI 157,681 bytes. A debug build measured 0.226 seconds and 9,344 KiB peak RSS on this host ([measurement](vcf-csi-metrics.json)); this is one small sparse fixture, not a genome-wide performance claim. Rust was invoked with empty PATH and no Java/Python runtime fallback.
+The sparse source was 73,060 compressed bytes and native CSI 159,469 bytes. A debug build measured 0.226 seconds and 9,344 KiB peak RSS on this host ([measurement](vcf-csi-metrics.json)); this is one small sparse fixture, not a genome-wide performance claim. Rust was invoked with empty PATH and no Java/Python runtime fallback.
 
 Failure tests cover late out-of-order/disjoint contigs, invalid END and unsupported coordinates, terminal CRC corruption, duplicate/invalid options and wrong suffixes, existing destination and competing publishers. SIGXFSZ was ignored while file-size limits separately forced snapshot failure and index-write failure after a successful snapshot; neither left a published index or temporary files.
 

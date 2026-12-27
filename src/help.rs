@@ -515,7 +515,6 @@ See docs/NATIVE-VCF-WORKFLOW.md",
 #[cfg(test)]
 mod tests {
     use super::*;
-    const DISPATCH: &str = include_str!("main.rs");
 
     #[test]
     fn plain_and_narrow() {
@@ -528,19 +527,16 @@ mod tests {
         }
     }
 
-    /// Every tool that main.rs dispatches has a help text and is listed.
+    /// Every tool has a help text and is listed, and no help is left without its tool.
     #[test]
     fn every_tool() {
-        let mut found = 0;
-        for part in DISPATCH.split("if args[0] ").skip(1) {
-            let name = part.split('"').nth(1).unwrap();
+        for (name, _) in crate::tools::TOOLS {
             let text = tool(name).unwrap_or_else(|| panic!("no help for {name}"));
             assert!(text.starts_with(&format!("{name} - ")));
             assert!(text.contains(&format!("Usage: gatkrs {name} ")));
             assert!(MAIN.contains(&format!("\n  {name} ")), "{name} not listed");
-            found += 1;
         }
-        assert_eq!(found, TOOLS.len());
+        assert_eq!(crate::tools::TOOLS.len(), TOOLS.len());
         assert!(tool("Mutect2").is_none());
     }
 }

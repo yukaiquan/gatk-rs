@@ -19,7 +19,7 @@ old={r['script']:r for r in json.loads(report_path.read_text())} if resume and r
 with (logs/'release-build.log').open('wb') as output:
  subprocess.run([str(root/'scripts/cargo-local'),'build','--release','--locked'],cwd=root,stdout=output,stderr=subprocess.STDOUT,check=True)
 source=hashlib.sha256()
-for path in sorted((root/'src').glob('*.rs'))+[root/'Cargo.toml',root/'Cargo.lock']:
+for path in sorted((root/'src').rglob('*.rs'))+[root/'Cargo.toml',root/'Cargo.lock']:
  source.update(str(path.relative_to(root)).encode());source.update(path.read_bytes())
 verification=hashlib.sha256(source.digest())
 for path in sorted((root/'scripts').glob('*.py'))+[root/'scripts/cargo-local']+sorted(p for p in (root/'tests').iterdir() if p.is_file()):

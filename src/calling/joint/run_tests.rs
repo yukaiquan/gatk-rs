@@ -1,0 +1,208 @@
+//! Whole runs on small inputs, against what GATK 4.7 wrote for them.
+use super::*;
+use crate::calling::combine::{self, CombineConfig};
+
+const HEAD: &str = "##fileformat=VCFv4.2\n\
+    ##INFO=<ID=DP,Number=1,Type=Integer,Description=\"d\">\n";
+
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new(name: &str) -> Self {
+        let d = std::env::temp_dir().join(format!("gatkrs-{}-{name}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let bases = "ACGT".repeat(500);
+        std::fs::write(d.join("ref.fa"), format!(">c1\n{bases}\n>c2\n{bases}\n")).unwrap();
+        std::fs::write(
+            d.join("ref.fa.fai"),
+            "c1\t2000\t4\t2000\t2001\nc2\t2000\t2009\t2000\t2001\n",
+        )
+        .unwrap();
+        Self(d)
+    }
+    fn write(&self, name: &str, samples: &str, records: &str) -> PathBuf {
+        let p = self.0.join(name);
+        let columns = "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT";
+        std::fs::write(&p, format!("{HEAD}{columns}\t{samples}\n{records}")).unwrap();
+        p
+    }
+    /// The records of a written file.
+    fn records(&self, name: &str) -> Vec<String> {
+        let f = std::fs::File::open(self.0.join(name)).unwrap();
+        let mut text = String::new();
+        let read: &mut dyn std::io::Read = if name.ends_with(".gz") {
+            &mut flate2::read::MultiGzDecoder::new(f)
+        } else {
+            &mut { f }
+        };
+        read.read_to_string(&mut text).unwrap();
+        let records = text.lines().filter(|l| !l.starts_with('#'));
+        records.map(str::to_string).collect()
+    }
+    fn combine(
+        &self,
+        inputs: &[PathBuf],
+        output: &str,
+        threads: usize,
+        intervals: Option<Vec<(usize, i64, i64)>>,
+    ) -> Vec<String> {
+        let cfg = CombineConfig {
+            reference: self.0.join("ref.fa"),
+            inputs: inputs.to_vec(),
+            output: self.0.join(output),
+            intervals,
+            threads,
+        };
+        combine::run(&cfg, "CombineGVCFs").unwrap();
+        self.records(output)
+    }
+    fn genotype(&self, input: PathBuf, call_conf: f64, threads: usize) -> Vec<String> {
+        let cfg = JointConfig {
+            reference: self.0.join("ref.fa"),
+            input,
+            output: self.0.join("joint.vcf"),
+            intervals: None,
+            call_conf,
+            max_alt_alleles: 6,
+            priors: AfPriors::default(),
+            threads,
+        };
+        run(&cfg, "GenotypeGVCFs").unwrap();
+        self.records("joint.vcf")
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn samples_without_reads_keep_only_a_no_call() {
+    let d = Dir::new("empty");
+    let format = "GT:AD:DP:GQ:MIN_DP:PL:SB";
+    // A caller, a sample without reads, a block that reaches depth 0, a block with reads.
+    let samples = [
+        "./.:0,20,0:20:60:.:700,60,0,700,60,700:0,0,10,10",
+        "./.:.:0:0:0:0,0,0,0,0,0",
+        "./.:.:1:0:0:0,0,0,0,0,0",
+        "./.:.:12:36:11:0,36,451,36,451,451",
+    ]
+    .join("\t");
+    let site = |pos: usize, info: &str| {
+        format!("c1\t{pos}\t.\tA\tC,<NON_REF>\t.\t.\t{info}\t{format}\t{samples}\n")
+    };
+    // The second site has no INFO DP, which GATK passes over.
+    let records = site(101, "DP=33") + &site(105, ".");
+    let p = d.write("in.g.vcf", "S1\tS2\tS3\tS4", &records);
+    let out = d.genotype(p, 30.0, 1);
+    assert_eq!(out.len(), 1);
+    let f: Vec<&str> = out[0].split('\t').collect();
+    assert_eq!(f[1], "101");
+    assert_eq!(
+        f[8..],
+        [
+            "GT:AD:DP:GQ:PL",
+            "1/1:0,20:20:60:700,60,0",
+            "./.",
+            "./.:.:0:0:0,0,0",
+            "0/0:11,0:11:36:0,36,451"
+        ]
+    );
+    assert!(!f[7].contains("InbreedingCoeff"));
+}
+
+#[test]
+#[should_panic(expected = "END before POS")]
+fn a_block_that_ends_before_it_starts_is_an_error() {
+    // CombineGVCFs can write one, as GATK does, and GATK stops at it here.
+    let d = Dir::new("end");
+    let p = d.write(
+        "in.g.vcf",
+        "S1",
+        "c1\t101\t.\tA\t<NON_REF>\t.\t.\tEND=100\tGT:DP\t./.:9\n",
+    );
+    d.genotype(p, 30.0, 1);
+}
+
+#[test]
+fn dropping_an_allele_trims_the_rest() {
+    let d = Dir::new("trim");
+    // Nobody carries the deletion, so REF no longer needs its bases.
+    let p = d.write(
+        "in.g.vcf",
+        "S1",
+        "c1\t101\t.\tACGT\tA,CCGT,<NON_REF>\t.\t.\tDP=20;ReadPosRankSum=-0.545\t\
+         GT:AD:DP:GQ:PL:SB\t./.:0,0,20,0:20:60:\
+         700,690,680,60,60,0,700,690,60,700:0,0,10,10\n",
+    );
+    let out = d.genotype(p, 30.0, 1);
+    let f: Vec<&str> = out[0].split('\t').collect();
+    assert_eq!((f[1], f[3], f[4]), ("101", "A", "C"));
+    // GATK formats the float anew.
+    assert!(f[7].contains("ReadPosRankSum=-5.450e-01"), "{}", f[7]);
+}
+
+/// Three overlapping samples, one of them covering only a part.
+fn cohort(d: &Dir) -> Vec<PathBuf> {
+    let mut inputs = Vec::new();
+    for (s, first, ploidy) in [(0usize, 1usize, "0/0"), (1, 301, "0/0"), (2, 1, "0/0/0/0")] {
+        let pls = |v: usize| {
+            let n = if s == 2 { 5 } else { 3 };
+            let pl: Vec<String> = (0..n).map(|i| (i * v).to_string()).collect();
+            pl.join(",")
+        };
+        let mut records = String::new();
+        for c in ["c1", "c2"] {
+            let mut p = first;
+            while p < 1900 {
+                let end = p + 6 + (p * (s + 3)) % 17;
+                let b = b"ACGT"[(p - 1) % 4] as char;
+                records.push_str(&format!(
+                    "{c}\t{p}\t.\t{b}\t<NON_REF>\t.\t.\tEND={end}\tGT:DP:GQ:MIN_DP:PL\t\
+                     {ploidy}:9:{}:8:{}\n",
+                    9 + s,
+                    pls(9 + s)
+                ));
+                p = end + 1;
+            }
+        }
+        inputs.push(d.write(&format!("S{s}.g.vcf"), &format!("S{s}"), &records));
+    }
+    inputs
+}
+
+#[test]
+fn threads_and_intervals_do_not_change_the_merge() {
+    let d = Dir::new("threads");
+    let inputs = cohort(&d);
+    let one = d.combine(&inputs, "one.g.vcf.gz", 1, None);
+    assert_eq!(one, d.combine(&inputs, "four.g.vcf.gz", 4, None));
+    assert_eq!(one, d.combine(&inputs, "plain.g.vcf", 3, None));
+    // A sample without a record takes the highest ploidy at the site.
+    assert!(one[0].contains("\t./././.\t"), "{}", one[0]);
+
+    // From an indexed file, an interval gives the same records as from
+    // the start of the file. As in GATK, the first is not cut at the interval.
+    let whole = vec![d.0.join("one.g.vcf.gz")];
+    let at = |r: &String| -> (String, i64) {
+        let f: Vec<&str> = r.split('\t').take(2).collect();
+        (f[0].to_string(), f[1].parse().unwrap())
+    };
+    let iv = vec![(0, 501, 700), (1, 99, 150), (1, 140, 160)];
+    let part = d.combine(&whole, "part.g.vcf", 1, Some(iv.clone()));
+    let plain = d.combine(&[d.0.join("plain.g.vcf")], "part2.g.vcf", 1, Some(iv));
+    assert_eq!(part, plain);
+    let first = one.iter().rfind(|r| at(r) <= ("c1".to_string(), 502));
+    assert_eq!(Some(&part[0]), first);
+    assert_ne!(at(&part[0]).1, 502);
+    let inside: Vec<&String> = one
+        .iter()
+        .filter(|r| {
+            let (c, p) = at(r);
+            (c == "c1" && (502..=680).contains(&p)) || (c == "c2" && (100..=140).contains(&p))
+        })
+        .collect();
+    assert!(inside.len() > 10 && inside.iter().skip(1).all(|r| part.contains(r)));
+}
