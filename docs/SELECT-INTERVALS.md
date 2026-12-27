@@ -31,7 +31,7 @@ Only the literal union syntax above is opened. Interval files, single-coordinate
 
 ## Header difference retained explicitly
 
-The 20 sample-subset cases match all comparable metadata lines, exact column header and complete data rows. In the 20 site-only input cases (no sample selection), all data rows and column headers match, but original GATK adds AC/AF/AN/DP INFO definitions absent from the input. Rust kept the original metadata then; it adds them since the version after 0.1.3. The evidence records both full headers; these cases are **not** counted as complete-header equivalence. No data fields are removed from comparison. This milestone does not change non-interval metadata defaults.
+The 20 sample-subset cases match all comparable metadata lines, exact column header and complete data rows. In the 20 site-only input cases (no sample selection), all data rows and column headers match, but original GATK adds AC/AF/AN/DP INFO definitions absent from the input. Rust kept the original metadata then; it adds them since version 0.1.4. The evidence records both full headers; these cases are **not** counted as complete-header equivalence. No data fields are removed from comparison. This milestone does not change non-interval metadata defaults.
 
 ## Evidence
 
