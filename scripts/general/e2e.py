@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""End-to-end check of the general-mode pipeline against GATK 4.7.
+"""End-to-end check of the calling pipeline against GATK 4.7.
 
 For one simulated cohort directory (from simulate_cohort.py: ref.fa, S*.bam or
 S*.cram, truth.vcf) this runs the full chain twice,
 
-    gatkrs HaplotypeCaller/CombineGVCFs/GenotypeGVCFs --rust-mode general
+    gatkrs HaplotypeCaller/CombineGVCFs/GenotypeGVCFs
     gatk   HaplotypeCaller/CombineGVCFs/GenotypeGVCFs
 
 and reports how the two final multi-sample VCFs compare with each other and
@@ -31,13 +31,12 @@ def run(cmd, log):
 def pipeline(tool, args, samples, inputs, out):
     os.makedirs(out, exist_ok=True)
     ref = os.path.join(args.dir, "ref.fa")
-    general = ["--rust-mode", "general"] if tool == "gatkrs" else []
     exe = args.gatkrs if tool == "gatkrs" else args.gatk
     t0 = time.time()
 
     def call(i):
         s, bam = samples[i], inputs[i]
-        cmd = [exe, "HaplotypeCaller", *general, "-R", ref, "-I", bam,
+        cmd = [exe, "HaplotypeCaller", "-R", ref, "-I", bam,
                "-O", os.path.join(out, f"{s}.g.vcf.gz"), "-ERC", "GVCF"]
         if args.ploidy != 2:
             cmd += ["-ploidy", str(args.ploidy)]
@@ -47,13 +46,13 @@ def pipeline(tool, args, samples, inputs, out):
         list(ex.map(call, range(len(samples))))
     t1 = time.time()
     combined = os.path.join(out, "cohort.g.vcf.gz")
-    cmd = [exe, "CombineGVCFs", *general, "-R", ref, "-O", combined]
+    cmd = [exe, "CombineGVCFs", "-R", ref, "-O", combined]
     for s in samples:
         cmd += ["-V", os.path.join(out, f"{s}.g.vcf.gz")]
     run(cmd, os.path.join(out, "combine.log"))
     t2 = time.time()
     joint = os.path.join(out, "cohort.vcf.gz")
-    run([exe, "GenotypeGVCFs", *general, "-R", ref, "-V", combined, "-O", joint],
+    run([exe, "GenotypeGVCFs", "-R", ref, "-V", combined, "-O", joint],
         os.path.join(out, "genotype.log"))
     t3 = time.time()
     return joint, {"HaplotypeCaller": t1 - t0, "CombineGVCFs": t2 - t1,

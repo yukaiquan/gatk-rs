@@ -1,7 +1,0 @@
-{
-  "passed": 533,
-  "ignored": 6,
-  "failed": false,
-  "clippy": "    Checking gatk-rust v0.1.0 (/workspace/scratch/d19527c3d183/gatk-rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.77s\n",
-  "scope": "all-targets; include-by-path model tests run in multiple example targets; no BAM or HC oracle tests added"
-}

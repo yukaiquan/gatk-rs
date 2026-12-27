@@ -6,7 +6,7 @@
 
 | Part | Comes from | License | What it asks for |
 |---|---|---|---|
-| `src/general` except the files below; parts of the strict modes in `src` | [GATK 4.7.0.0](https://github.com/broadinstitute/gatk), rewritten in Rust | Apache 2.0, Copyright 2021 Broad Institute | Keep the license and copyright, and say that the code was changed |
+| `src/general` except the files below | [GATK 4.7.0.0](https://github.com/broadinstitute/gatk), rewritten in Rust | Apache 2.0, Copyright 2021 Broad Institute | Keep the license and copyright, and say that the code was changed |
 | `src/general/intel_libm.rs`, made by `tools/libm2rs.py` | Intel's `e_log.S`, `e_log10.S`, `e_exp.S`, `e_pow.S` in [Android's C library](https://android.googlesource.com/platform/bionic/+/refs/tags/android-9.0.0_r1/libm/x86_64/) | BSD 3-Clause, Copyright 2014 Intel | Keep the notice in the source and with every program; no use of Intel's name for promotion |
 | `strict_log` in `src/general/jmath.rs` | fdlibm's `e_log.c` | Sun's permissive notice, 1993 | Keep the notice |
 | `JavaRandom` in `src/general/jmath.rs` | Written from the algorithm in the API documentation of `java.util.Random` | | |

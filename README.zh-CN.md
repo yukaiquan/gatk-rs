@@ -59,15 +59,15 @@ for s in S0 S1 S2; do samtools index $s.bam; done
 ```sh
 # 第 1 步：每个样本单独检测变异
 for s in S0 S1 S2; do
-  gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I $s.bam -O $s.g.vcf.gz -ERC GVCF --threads 4
+  gatkrs HaplotypeCaller -R ref.fa -I $s.bam -O $s.g.vcf.gz -ERC GVCF --threads 4
 done
 
 # 第 2 步：合并所有样本
-gatkrs CombineGVCFs --rust-mode general -R ref.fa \
+gatkrs CombineGVCFs -R ref.fa \
   -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -O cohort.g.vcf.gz --threads 4
 
 # 第 3 步：所有样本一起定基因型（joint calling）
-gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
+gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 ```
 <!-- /examples -->
 
@@ -100,15 +100,15 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 
 | 命令 | 和 GATK 比对过的内容 |
 |---|---|
-| `HaplotypeCaller --rust-mode general` | BAM 或 CRAM 到 GVCF：`-ERC GVCF` 和 `BP_RESOLUTION`；倍性 1 到 4、6、8、10、12、20；深度 1.5x 到 60x；`-L`；改动杂合率、比对质量和降采样参数 |
-| `CombineGVCFs --rust-mode general` | 2 到 1000 个样本，倍性 2、4、6、10 以及混合倍性；`-L` |
-| `GenotypeGVCFs --rust-mode general` | 同样的群体；`-L`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 |
+| `HaplotypeCaller` | BAM 或 CRAM 到 GVCF：`-ERC GVCF` 和 `BP_RESOLUTION`；倍性 1 到 4、6、8、10、12、20；深度 1.5x 到 60x；`-L`；改动杂合率、比对质量和降采样参数 |
+| `CombineGVCFs` | 2 到 1000 个样本，倍性 2、4、6、10 以及混合倍性；`-L` |
+| `GenotypeGVCFs` | 同样的群体；`-L`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 |
 | `SelectVariants` | `-select-type`、`--restrict-alleles-to`、`--exclude-filtered` |
 | `VariantFiltration` | 按 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 过滤位点 |
 | `VariantsToTable` | `-F`、`-GF`、`-SMA`、`--moltenize` |
 | `CountVariants`、`CountReads`、`GetSampleName`、<br>`Pileup`、`FastaReferenceMaker`、<br>`MakeVcfSampleNameMap` | 输出的文本或 FASTA |
 
-前三步必须加 `--rust-mode general`。不加的话会进入早期的实验模式，只接受很小的测试数据。
+0.1.2 之前的版本，前三步要加 `--rust-mode general`。新版本不用加，写了也能照常运行。
 
 ## 速度
 
@@ -121,7 +121,7 @@ gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.
 
 ## 更多用法
 
-下面接着用[快速上手](#快速上手)得到的 `cohort.vcf.gz`。想用 GATK 跑同一条命令，把 `gatkrs` 换成 `gatk`，去掉 `--rust-mode general` 和 `--threads` 就行。
+下面接着用[快速上手](#快速上手)得到的 `cohort.vcf.gz`。想用 GATK 跑同一条命令，把 `gatkrs` 换成 `gatk`，去掉 `--threads` 就行。
 
 <!-- examples -->
 <details>
@@ -215,8 +215,9 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 |---|---|
 | [选哪个下载文件](docs/DOWNLOADS.md)（英文） | 平台、校验码、macOS 和 Windows 的安全提示 |
 | [和 GATK 的比对](docs/CONCORDANCE.zh-CN.md) | 数据、记录数、耗时、内存、还没覆盖的部分 |
-| [通用模式](docs/GENERAL-PIPELINE.md)（英文） | 每一步怎么做，遵循哪些规则 |
+| [变异检测流程](docs/GENERAL-PIPELINE.md)（英文） | 每一步怎么做，遵循哪些规则 |
 | [支持的参数](docs/COMPATIBILITY.md)（英文） | 按命令列出 |
-| [开发记录](docs/DEVELOPMENT-NOTES.md)（英文） | 早期严格模式和各个工具的逐项记录 |
+| [VCF 和 BAM 工具说明](docs/TOOLS.md)（英文） | 每个功能一页：参数、限制、怎么验证的 |
+| [源码结构](docs/SOURCE-LAYOUT.md)（英文） | 每个文件做什么，改完怎么测试 |
 
 `gatkrs` 是独立项目，采用 [Apache License 2.0](LICENSE)，不是 Broad Institute 的官方发布（[代码来源和许可证](docs/LICENSES.md)，英文）。ChatGPT（OpenAI）协助了实现、测试、文档和代码审查。

@@ -1,13 +1,12 @@
-# Compatibility contract — verified partial commands and components
+# Supported options, tool by tool
 
-Baseline: GATK 4.7.0.0, commit `0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8`.
-Current command inventory: **312** visible commands from the pinned JAR, including Picard; **12 partial same-name Rust entries plus one Rust-only workflow**, zero fully implemented commands. The former 308-entry list missed four long names. See [current full matrix, limitations and regeneration](TOOL-INVENTORY.md) and [machine-readable coverage](command-coverage.json). HaplotypeCaller / CombineGVCFs / GenotypeGVCFs have bounded experimental components/examples but no public same-name CLI.
+Baseline: GATK 4.7.0.0, commit `0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8`. GATK has 312 commands, Picard's included; `gatkrs` has 15 of them, each with a part of its options, and `RustVcfWorkflow`, which is its own. `gatkrs <Tool> --help` lists the options of a tool. HaplotypeCaller, CombineGVCFs and GenotypeGVCFs are described in [the calling pipeline](GENERAL-PIPELINE.md).
 
-The table and milestone sections below preserve historical contracts and later superseding evidence; they are not a single up-to-date option list. In particular, native CSI generation and explicit streamed CSI VCF scans now exist, and numerical caller components exist experimentally. Use the current matrix and its linked per-feature contracts for the present scope.
+The table is an overview. The sections below it were written as each part was added, so an early section can name a limit that a later one lifts; [TOOLS.md](TOOLS.md) links the page of each feature.
 
 | Surface | Implemented | Remaining |
 |---|---|---|
-| IndexFeatureFile | Local sorted standard-BGZF VCF/gVCF to native TBI; default adjacent index or explicit .tbi output; atomic index replacement | CSI, plain VCF Tribble indexes, BCF, remote paths, automatic paired data/index publication; bounded resources described below |
+| IndexFeatureFile | Local sorted standard-BGZF VCF/gVCF to native TBI; default adjacent index or explicit .tbi output; atomic index replacement; CSI with `--rust-index-format CSI` | Plain VCF Tribble indexes, BCF, remote paths, automatic paired data/index publication; bounded resources described below |
 | CountVariants | Local plain/indexed-BGZF VCF 4.0–4.2 sequential reading; gzip via explicit counting extension; -V/--variant; -O/--output; streaming row count; structural TBI check; closed interval union/restricted-intersection/exclusion on BGZF or plain VCF/linear or interval-tree IDX | BGZF metadata validation, BCF, remote URIs, stdin, other interval-file formats and unrestricted intersection groups, indexed seeking/consistency, reference dictionaries, generic engine options |
 | Record semantics | Filtered, multi-allelic, indel, symbolic, gVCF blocks count once each | Full HTSJDK parser/validation parity; unusual/malformed records |
 | Output | Official `Tool returned:\nN\n` stdout; optional numeric output without newline | GATK logs, timing, diagnostics, help formatting |
@@ -21,9 +20,9 @@ The table and milestone sections below preserve historical contracts and later s
 | VariantFiltration | Scalar hard-filter predicates on eight named numeric fields; repeated paired expressions/names; existing FILTER union or explicit clearing, missing-value and inversion policies; plain/indexed BGZF input; atomic plain/BGZF VCF output | Full JEXL, unrestricted genotype expressions/FORMAT, mask/clustering, output indexing, general field/schema coercion and canonical VCF rewriting |
 | GatherVcfs | Ordered same-sample plain/BGZF VCF/gVCF shard concatenation, optional validated TBI, matching dictionaries/headers, atomic plain/BGZF output | Reordering, list files, block-copy mode, index generation, general header reconciliation, joint genotyping |
 | ValidateVariants | Local plain FASTA/FAI/dictionary REF, bounded indexed sites-only known-VCF IDS, plus ALLELES/CHR_COUNTS on plain or TBI-indexed BGZF, optional filtered-site skip; explicit exclusions without reference/resources | unrestricted dbSNP schemas/scale, gVCF, intervals, warn mode, full schema/numeric validation; see VALIDATE-VARIANTS.md |
-| Other tools | Explicit unsupported error | All other public commands, Picard, Spark, CNV, variant calling |
+| Other tools | Explicit unsupported error | All other public commands, Picard, Spark, CNV |
 
-No complete public variant caller is implemented; bounded numerical components and developer examples exist. This is not a drop-in GATK replacement. Syntactic acceptance is deliberately narrower; ALT/INFO/genotype fields are not fully semantically validated. Do not treat CountVariants as ValidateVariants.
+This is not a drop-in GATK replacement. Syntactic acceptance is deliberately narrower; ALT/INFO/genotype fields are not fully semantically validated. Do not treat CountVariants as ValidateVariants.
 
 ## Test evidence and boundaries
 
@@ -32,17 +31,6 @@ Run `python scripts/differential.py` from the project. It verifies the reference
 Test matrix: empty VCF, SNP, filter/multiallelic, indel, symbolic deletion, gVCF block, no ALT, duplicate records, CRLF, missing trailing newline, sample genotype, 10,000 rows, invalid position, missing header, missing argument, unknown option, missing input file. These cases are finite evidence only. VCF 4.0/4.1 now have explicit official differential cases in tests/boundary-cases.json.
 
 Upstream original CountVariantsIntegrationTest also exercises compressed input, indexed intervals and a 1,375,319-record dbSNP fixture. The five small upstream-derived cases are now exercised by scripts/upstream_countvariants.py; their hashes and provenance are recorded separately and input data remains ignored. The 1,375,319-record dbSNP case has NOT been run; large data still requires separate resource and rights review.
-
-## Ordered next milestones
-
-1. Expand malformed-record matrix, test VCF 4.0/4.1 and output I/O failures; resolve differences explicitly.
-2. Select/audit a Rust VCF/BGZF/index library; implement compression and indexed interval traversal with overlapping-record semantics.
-3. Shared command argument/IO/sequence dictionary infrastructure; then SelectVariants and VariantsToTable subsets, independently tested.
-4. SAM/BAM/CRAM infrastructure and read filtering; CountReads/CountBases, then applicable Picard tools.
-5. Numerical primitives (PairHMM, Smith-Waterman, likelihoods), BQSR, HaplotypeCaller, Mutect2. Set reproducibility/tolerance policies per artifact before claiming compatibility.
-6. GenomicsDB, joint calling, CNV/Python models, Spark/distributed and cloud execution. Full performance, reproducibility and regression suite.
-
-Every inventory row starts not_implemented; promote only with named tests and observed reference results. Never infer whole-tool compatibility from a passing subset.
 
 ## Parser boundary milestone
 
@@ -512,7 +500,7 @@ Output intentionally preserves original QUAL and INFO text and original metadata
 
 The shared output publisher buffers at most 64 MiB, validates all input before replacement, rejects existing output index sidecars, same paths, symlink aliases and (on Unix) hard-link aliases, and uses same-directory create-new temporary files followed by sync and rename. Individual input lines and total process memory are not globally bounded, and concurrent external path/index modification is not locked. Rust preserves prior output on errors where GATK may leave a header or partial output. These are intentional safety differences.
 
-Evidence: `filtration-results.json` records fixed-original synthetic plain/BGZF, original tetraploid data, missing/dot/signed-zero/coercion boundaries and an end-to-end selection/filter/table workflow. `filtration-safety-results.json` records explicit unsupported cases, late errors, header injection rejection, aliases, sidecars and output budget. Original fixture content remains ignored. Full regression status is recorded separately in STATUS.md and full-regression-results.json.
+Evidence: `filtration-results.json` records fixed-original synthetic plain/BGZF, original tetraploid data, missing/dot/signed-zero/coercion boundaries and an end-to-end selection/filter/table workflow. `filtration-safety-results.json` records explicit unsupported cases, late errors, header injection rejection, aliases, sidecars and output budget. Original fixture content remains ignored. Full regression status is recorded separately in full-regression-results.json.
 
 ## Ordered VCF/gVCF shard gathering — milestone 57
 
@@ -553,197 +541,6 @@ The index is staged in its output directory, synced, then atomically renamed. So
 Explicit differences from pinned GATK: Rust rejects out-of-TBI-range coordinates, duplicate END, non-ASCII names and interior empty BGZF members even where original indexing succeeds. Original acceptance does not prove reliable querying; Rust fails closed. CRC corruption returns 3 while the original tested indexer accepts it. Malformed POS returns Rust 3/original 2; END before POS returns Rust 3/original 0; ordinary gzip returns Rust 3/original 2. Leading empty members and unsorted/regrouped records return 2; truncated input returns 3 in both. Detailed observations and output protection are fixed in `vcf-index-safety-results.json`. Exact diagnostics are not replicated.
 
 Validation: 14 paired original/native index cases, HTSlib region queries against scan-derived expectations, native CountVariants readback and selected original GATK indexed interval queries (`vcf-index-results.json`); 27 failure/resource/output scenarios; source-change unit test. The separate affected regression report is not a full-command audit. Source/protocol provenance is in `vcf-index-source.json`; implementation is independently authored.
-
-## PairHMM likelihood foundation (milestone 60)
-
-A separate Rust library now implements bounded raw read/haplotype log10 likelihoods against the pinned `Log10PairHMM(true)` reference engine. This does not add a public GATK command or make HaplotypeCaller available. See [PAIRHMM.md](PAIRHMM.md) for API, model/quality rules, 4096-base/four-million-cell bounds, exact-log tolerance, developer probe and explicit exclusions. Original JAR differential coverage includes exhaustive gap-open qualities, full legal base/continuation quality ranges, real read sequences/qualities with synthetic haplotypes and resource/output protections. Existing BAM BAI/CSI support is unchanged. Default AVX engine parity, assembly, PCR/DRAGstr preprocessing, active regions, genotype/reference-confidence calculations and complete calling workflows remain unimplemented.
-
-## Post-PCR quality capping (milestone 61)
-
-The reusable `caller_quality` module now matches pinned GATK MAPQ capping, minimum-quality replacement and signed-byte boundary behavior, with exact-array and downstream PairHMM comparisons. See CALLER-QUALITY.md for strict input bounds and the separate developer probe. Missing-quality imputation, BI/BD defaults, clipping, PCR/DRAGstr models, assembly and complete caller behavior remain unsupported. No public GATK command is added.
-
-## Terminal soft-clipping checkpoint (milestone 62)
-
-The `read_clipping` library implements bounded mapped terminal S-to-H removal with synchronized BQ/IQ/DQ slices. Supported CIGAR cores start/end aligned and exclude adjacent gaps/internal clips. Exact fields and downstream capped PairHMM likelihoods are compared to original GATK on both strands. Full record/tag rewriting, arbitrary coordinate clipping and empty/unmapped results remain unsupported. See READ-CLIPPING.md; no public GATK command is added.
-
-## Activity smoothing checkpoint (milestone 63)
-
-The `activity` library now filters contiguous ordinary (Type.NONE) activity probabilities with the pinned Gaussian/adaptive kernel and unflushed-tail semantics. It returns numeric arrays and strict threshold flags, not assembly regions. See ACTIVITY.md for bounds, edge behavior and differences. Read-derived probabilities, HIGH_QUALITY_SOFT_CLIPS propagation, region readiness/splitting/extensions and complete caller integration remain unimplemented.
-
-## Forced region checkpoint (milestone 64)
-
-The `activity_regions` library now implements bounded forced completion for finalized contiguous single-contig probabilities, with strict threshold classification, maximum-size/local-minimum cuts, tail trimming and contig-clipped padding. Coordinates/flags match original forced-region extraction in the documented suite. Streaming readiness, HQ-soft-clip propagation, read attachment, assembly and genotyping remain unsupported. See ACTIVITY-REGIONS.md; no public GATK command is added.
-
-## HQ activity checkpoint (milestone 65)
-
-Supplied ordinary and numeric HIGH_QUALITY_SOFT_CLIPS states now share a bounded original-compatible band-pass implementation. Extents truncate, cap at base propagation plus selected radius and clip to contig boundaries; kernels repeat at the original center exactly as pinned GATK does. No probability clamping. Forced-region integration is tested; raw metadata inference and streaming readiness remain unsupported. See ACTIVITY-HQ.md.
-
-
-## SNP evidence checkpoint (milestone 66)
-
-The new activity_evidence library computes bounded preassembly SNP-only reference-vs-any genotype log10 likelihoods. Synthetic native BAM/FASTA/Pileup evidence matches original ReferenceConfidenceModel; no activity posterior, HQ inference or caller command is implemented. CIGAR/event exclusion is a caller precondition. See ACTIVITY-EVIDENCE.md for domain, numeric tolerance and missing steps.
-
-
-## SNP activity posterior checkpoint (milestone 67)
-
-Single-sample default-prior SNP likelihoods now pass through HTSJDK-compatible PL rounding and original-style reference-maximum gates to a bounded activity posterior. The developer example connects this to ordinary smoothing and forced regions, including a synthetic BAM/FASTA validation path. No caller command, multi-sample/non-default priors, indels, read-derived HQ or streaming region readiness is provided. See ACTIVITY-POSTERIOR.md for numeric bounds, tolerance and preconditions.
-
-
-## Read-threading graph checkpoint (milestone 68)
-
-A bounded reference-first, single-sample, unique-kmer unpruned graph now matches original vertices, edge total multiplicities/reference flags and recovered reference sequence. Backward support and read order are preserved. Repeated kmers, internal reference-source reuse and cycles are explicitly rejected; complex indel reconstruction, pruning, dangling recovery, region read attachment and haplotype generation remain absent. See READ-THREADING.md.
-
-
-## Graph pruning and candidate paths checkpoint (milestone 69)
-
-Fixed-threshold whole-chain pruning and complete bounded reference-endpoint path extraction now extend the unique-kmer DAG. Pruned graphs and candidate sets match the original in the synthetic corpus; scores agree within 1e-12, while two near-tie order differences are explicitly retained. More than 256 candidates is rejected, not truncated. Adaptive/multi-sample pruning, repeated/cyclic graphs, full assembly and calling remain missing. See ASSEMBLY-PATHS.md.
-
-
-## Candidate/read matrix checkpoint (milestone 70)
-
-Bounded pruned graph candidates now feed raw EXACT PairHMM matrices with explicit prepared reads/qualities. Candidate-major rows preserve the returned candidate order and input-read columns; graph scores are not used as priors. Missing/invalid preparation and matrix budgets fail before PairHMM work. Caller normalization/filtering, reference alignment/event extraction and genotyping remain absent; near-tie candidate ranking differences persist. See CANDIDATE-LIKELIHOODS.md.
-
-
-## Likelihood postprocessing checkpoint (milestone 71)
-
-Single-sample original-style likelihood flooring and non-dynamic capped fixed-error filtering now extend the candidate matrix pipeline. The reference is resolved by sequence, qualified lengths are explicit, and retained/rejected original read indices are preserved. This is not sum-to-one normalization, dynamic filtering, genotype calculation or a new upstream command. See LIKELIHOOD-POSTPROCESS.md; other caller gaps and known ranking differences remain.
-
-
-## Candidate/reference alignment checkpoint (milestone 72)
-
-Fixed-score Java-style SOFTCLIP/INDEL alignment and a restricted padded caller CIGAR builder are available as library/developer interfaces. The caller domain accepts M-only substitutions or a single pure indel <=32 bases, rejects compound/mixed cases and missing reference coverage, and preserves candidate order with all-or-error output. See HAPLOTYPE-ALIGNMENT.md. Event extraction, general assembler fallbacks, allele marginalization and genotyping remain absent; the 11 partial-command inventory does not change.
-
-
-## Candidate-event checkpoint (milestone 73)
-
-Supported full-span aligned candidates now yield separate SNPs (maxMnpDistance=0) or one anchored pure short indel, matching original EventMap coordinates and alleles. Leading indels and terminal insertions are explicitly rejected where original EventMap omits them; no reference call is inferred. Candidate identities/order are retained without merging. Genotyping, confidence, complex events and full calling remain absent; see CANDIDATE-EVENTS.md. No upstream command classification changes.
-
-
-## Diploid genotyping checkpoint (milestone 74)
-
-One isolated biallelic event can now combine candidate/read likelihoods via original-style maximum marginalization, quantized diploid GL, HTSJDK PL and explicit USE_PLS_TO_ASSIGN semantics. The boundary contract, no-evidence behavior and low-confidence reference no-call gate are documented in DIPLOID-GENOTYPING.md. Multiple sites/alternate alleles, priors, GQ/QUAL, formal VCF and full caller genotyping remain unsupported. No command status changes.
-
-
-## Experimental VCF checkpoint (milestone 75)
-
-A developer pipeline exports one isolated candidate genotype as VCF 4.2 with verified CHROM/POS/REF/ALT/GT/PL, explicit experimental metadata and absent QUAL/FILTER/INFO/GQ/DP/AD. Filters are not asserted PASS. Original component comparison plus independent HTSJDK/GATK reading establishes the stated field/interoperability scope, not full caller equivalence. See EXPERIMENTAL-VCF.md; upstream command classifications do not change.
-
-
-## BAM/FASTA experimental bridge checkpoint (milestone 76)
-
-A developer example now reads bounded BAM plus indexed/audited plain FASTA and reaches the single-site experimental VCF pipeline for explicit exact-span unpaired reads. Full-scan selection, MAPQ/BQ limits, absent-BI/BD Q45 defaults, PCR-disabled preparation and fixed pruning are explicit; unsupported overlap/clipping and complex cases fail. See BAM-EXPERIMENTAL-VCF.md. This adds no complete upstream command or general caller compatibility.
-
-
-## Audited BAI/CSI experimental VCF (milestone 77)
-
-The BAM/FASTA example now offers `--indexed-audit`: actual native BAI/CSI interval queries are checked against all decoded overlapping full-scan records before output. Missing/ambiguous/stale or corrupt indexes reject; no fallback or speedup claim. Exact-span unpaired/single-site restrictions remain. See [BAM-INDEXED-VCF.md](BAM-INDEXED-VCF.md) for bounded audit semantics and verification; no additional upstream command is counted.
-
-
-Milestone 78 adds opt-in [single-M partial-read clipping](BAM-PARTIAL-VCF.md) to the experimental BAM bridge, combinable with audited BAI/CSI. Default exact-span behavior and all general-caller limitations remain; partial indels/pairing and short retained evidence reject explicitly. No new upstream command is counted.
-
-
-Milestone 79 adds a separate `--partial-indel` opt-in for [retained internal short indels](BAM-INDEL-VCF.md), preserving at least one aligned base on both sides. Cuts touching/removing gap flanks reject; prior single-M mode and all complete-caller limitations remain.
-
-
-Milestone 80 adds an independent [known-pair overlap quality component](FRAGMENT-QUALITY.md) for single-M alignments. Original base/indel quality behavior is verified on explicit mate pairs; no BAM pairing or caller integration is enabled, and existing paired-read rejection remains.
-
-
-Milestone 81 provides a separate [strict BAM fragment diagnostic](BAM-FRAGMENTS.md): per-RG name grouping, reciprocal metadata guards and interval/index audits. It does not enable paired reads in the caller or invoke overlap-quality adjustment.
-
-
-Milestone 82 connects the bounded components through an [explicit exact-span paired VCF option](BAM-PAIRED-VCF.md). It requires complete single-M pairs, rejects other paired scenarios and leaves default calling unchanged; this is not complete paired HaplotypeCaller behavior.
-
-
-Milestone 83 adds a separate [partial-region paired option](BAM-PARTIAL-PAIRED-VCF.md) for adapter-free single-M mates that both remain valid and overlap after clipping. It follows the verified clip-sort-adjust sequence, rejects outside/incomplete mates and leaves earlier modes unchanged.
-
-
-Milestone 84 connects a [restricted whole-contig multi-region SNP experiment](BAM-MULTI-REGION.md). Multiple distant sites in separate active cores can be emitted together; duplicate, padding-owned or uncovered admitted mismatches reject the entire output. No new upstream command is counted as complete; within-region multiple variants, full caller semantics and general noisy inputs remain unsupported.
-
-
-Milestone 85 adds [opt-in multiple SNPs within one active core](REGIONAL-SNPS.md). Site maps reuse full regional haplotype likelihoods; ambiguous/multi-allelic/non-SNP events and reads not covering all regional sites reject. Default one-site constraints, ownership and complete mismatch coverage remain. Validation is original-component comparison, not full HaplotypeCaller equivalence or a new complete command.
-
-
-Milestone 86 adds [full HaplotypeCaller command comparisons](HAPLOTYPECALLER-E2E.md), separate from prior component probes. Optional fixed Q45 symmetric likelihood processing resolves measured PL gaps; controlled GT/PL match all tested records, while default PCR-dependent PL differences and missing confidence/annotations remain. Raw default behavior, strict rejection, native BAI/CSI scope and partial-command classification remain unchanged.
-
-
-Milestone 87 adds an [explicit read-oriented PCR quality model](PCR-ERROR-MODEL.md), with original repeat/unit/quality-array comparisons and actual HC default/controlled command reports. The prior PCR residual is repaired; a distinct default k-setting-sensitive boundary residual and long-repeat rejection remain. PairHMM recursion, existing refusal bounds, sparse-output limitations and partial command classification are unchanged.
-
-Milestone 88: mixed SNP/short-indel calling remains blocked; joint assembly evidence and actual original command comparisons are documented in MIXED-EVENT-ACCEPTANCE.md. No production option or default changed; normalized overlapping-event acceptance is unverified.
-
-Milestone 89 adds experimental disjoint mixed-event diagnostic components (`--mixed-events`), not a mixed BAM caller. See MIXED-EVENT-MAPPING.md for per-field full-command differences, normalized overlap refusal and the multiallelic boundary blocker. Existing defaults remain unchanged.
-
-Milestone 90: actual full-command traces locate mixed PL preparation/normalization differences; bounded GQ/AD diagnostics are opt-in with `--mixed-events --annotations`. See MIXED-PL-TRACE.md. Mixed BAM-to-VCF remains refused, with no default changes.
-
-Milestone 91 provides an independent **test-only** BAM mixed-candidate audit. The release gate fails on two controlled repeat-insertion PL differences; no public mixed-calling opt-in is enabled. See INDEPENDENT-MIXED-AUDIT.md for scope, negative cases and reproduction.
-
-Milestone 92 traces the two residual PL failures to differing candidate-window lengths and PairHMM initialization, not a rounding implementation bug. No tolerance or public mixed opt-in is added. See MIXED-ROUNDING-ROOT.md for exact-stage and rounding-boundary evidence.
-
-Milestone 93 adds event-aware post-assembly windows to the independent test adapter, using original SNP/indel/STR padding semantics. The historical broad-window audit remains reproducible; production defaults and BAI/CSI are unchanged. See EVENT-WINDOW.md and event-window-verification.json for strict full-command and direct-trimmer evidence, explicit input refusals and remaining activity/read-trimming gaps. This is not a public mixed caller.
-
-Milestone 94 adds a test-only, independent SNP activity/attachment path for varied-span unpaired reads and one or two active cores. It verifies two-stage clipping and strict complete-command output on bounded synthetic fixtures; unsupported ownership and evidence cases fail. Existing mixed-indel audit/default commands and BAI/CSI are unchanged. See ACTIVITY-ATTACHMENT.md and activity-attachment-verification.json.
-
-Milestone 95 adds a separate test-only short-indel activity/attachment path for varied-span unpaired reads, one or two unambiguously owned active cores, and nonoverlapping SNP-plus-indel events. Original activity probabilities, two-stage clipping and complete-command fields are checked independently; unsupported ownership, gap cuts and merging remain refused. See INDEL-ACTIVITY-ATTACHMENT.md and indel-activity-verification.json. Production defaults and BAI/CSI remain unchanged.
-
-Milestone 96 introduces a separate SNP-only overlapping-padding ownership audit. Shared reads and identical projected-candidate deduplication are checked against original full commands; mixed/indel overlap, normalization ownership shifts and endpoint recovery gaps remain refused. See OVERLAP-OWNERSHIP.md and the current STATUS.md; milestone 91/92 PL failures are historical, resolved by milestone 93 in the newer trimmed path. No production command/default changes.
-
-Milestone 97 validates local biallelic short indels in two overlapping padded
-regions with shared reference reads, without candidate merging. The test adapter
-checks projected event identity and rejects anchor/normalization changes. This
-is not a public calling command; see [scope and evidence](INDEL-OWNERSHIP.md).
-
-Milestone 98 adds explicit experimental disjoint-gap clipping; public commands
-and defaults are unchanged. Touching cuts, owner shifts and indel merges remain
-refused. See [scope](BOUNDARY-OWNERSHIP.md) and [release gates](CALLER-RELEASE-GATES.md).
-
-Milestone 99 verifies BAI/CSI versus full scan directly in the bounded combined
-caller for whole-contig interval unions only. Mandatory scan audit, no speedup;
-partial domains remain refused. No public command enabled. See
-[scope](CALLER-INDEX-INVARIANCE.md) and [release gates](CALLER-RELEASE-GATES.md).
-
-Milestone 100 adds an explicit test-only quiet contiguous domain with complete
-retained evidence and inactive endpoint guards. BAI/CSI and scan comparisons
-cover merged adjacent/overlapping requests; independently partitioned calls and
-general interval semantics remain blocked. Defaults and public commands unchanged.
-See [scope](QUIET-INTERVALS.md) and [release gates](CALLER-RELEASE-GATES.md).
-
-Milestone 101 adds test-only padded external read evidence while computing activity
-only within the quiet contiguous request. Stock GATK attachment diagnostics and
-VCF fields are compared with scan/BAI/CSI. Outside-domain variation and general
-intervals remain blocked; see [scope](PADDED-READS.md). Defaults unchanged.
-
-Milestone 102 validates two disconnected quiet domains in the bounded test caller,
-with independent activity and scan/BAI/CSI comparisons. Joint/separate equivalence
-is checked only in the admitted subset; original whole-contig differences are
-reported explicitly. General intervals remain blocked. See [scope](DISCONNECTED-INTERVALS.md).
-
-Milestone 103 validates reference-identical reads shared across overlapping padded
-ranges of two quiet requests. Physical index chunk repetition is distinguished
-from genuine record multiplicity; nonreference sharing and changed ownership
-remain refused. Defaults unchanged; see [scope](SHARED-DOMAINS.md).
-
-### Milestone 104: shared SNP admission (test path only)
-
-One shared SNP locus is admitted under an explicit ignored-test option only when uniquely owned and removed before assembly from all nonowner active padded regions. Original full-command target fields and intermediate evidence are compared; remaining shared-variant and general interval cases are not established. [Evidence and limits](SHARED-SNP.md). This is not a newly supported public GATK command.
-
-### Milestone 105: shared one-base indel and caller-entry reassessment
-
-A separate ignored-test option validates uniquely owned, unshifted shared one-base insertions/deletions and pre-assembly removal from nonowner padding. [Evidence and limits](SHARED-INDEL.md). The [user milestone](EXPERIMENTAL-CALLER-MILESTONE.md) remains blocked, including an actual trace/VCF I/O atomicity failure. This is not a new public command or a generally usable caller.
-
-### Milestone 106: output safety in the ownership test entry
-
-The test entry now uses a same-parent, no-clobber staged writer with ordinary-error rollback. This changes unsafe overwrite behavior into explicit refusal. It fixes the earlier partial-trace I/O witness without changing numerical calling results or public tools. [Limits](OUTPUT-PUBLICATION.md) distinguish normal rollback from crash/concurrency/cleanup-failure guarantees. No caller command is added.
-
-## Milestone 107 — shared bounded calling API
-
-The independent ownership calling test now delegates to `bounded_caller::call` with typed configuration; event ownership/window helpers are library code. This is a research API, not a newly registered tool or broader calling compatibility claim. Fresh synthetic same-input comparisons and preserved historical regressions are documented in [SHARED-CALLER.md](SHARED-CALLER.md). All public command registrations and defaults remain unchanged.
-
-## Milestone 108 update
-
-`Config.inactive` is an explicit typed policy; `Reject` preserves the old behavior. `CoveredReference` admits only the fully covered single-domain, exact-reference, zero-activity subset documented in [INACTIVE-CALLER.md](INACTIVE-CALLER.md). Empty BAM, uncovered/low-depth domains and general inactive-domain semantics remain unsupported. No command is opened, no reference format or M5 handling is changed, and all seven release gates have not passed together.
-
-## Milestone 109: interval validation without expansion
-
-The existing quiet contiguous single-domain subset is verified for equivalent request unions and independently checked exact-read-edge intervals, with native scan/BAI/CSI consistency and request-domain activity traces. Unsupported boundaries and invalid coordinates remain rejected. This is scoped gate-4 evidence, not general interval support or CLI approval; all implementation/default/reference/M5 behavior is unchanged. See [scope and evidence](INTERVAL-ACCEPTANCE.md).
 
 ## SelectVariants indel length bounds — 2026-11-24
 

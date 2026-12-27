@@ -466,12 +466,12 @@ impl Subset {
             ac.iter().map(i32::to_string).collect::<Vec<_>>().join(","),
         );
         info.insert("AN".into(), an.to_string());
-        // Reuse the pinned writer formatter: decimal half-up and scientific AF < 0.01.
+        // HTSJDK writer format: decimal half-up and scientific AF < 0.01.
         // With <=127 selected diploid samples, the nonzero fraction is >=1/254.
         let af = ac
             .iter()
             .map(|count| {
-                gatk_rust::bounded_annotations::vcf_double(if an == 0 {
+                crate::vcf_number::vcf_double(if an == 0 {
                     0.0
                 } else {
                     f64::from(*count) / f64::from(an)

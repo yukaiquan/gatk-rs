@@ -1,10 +1,10 @@
-# General mode: comparison with GATK 4.7.0.0
+# Comparison with GATK 4.7.0.0
 
 **English** | [中文](CONCORDANCE.zh-CN.md) | [README](../README.md)
 
 What was compared, on which data, how long it took and what has not been compared yet.
 
-**What is compared.** For each sample, `HaplotypeCaller --rust-mode general -ERC GVCF` and GATK's `HaplotypeCaller -ERC GVCF`; then `CombineGVCFs` over the cohort's GVCFs and `GenotypeGVCFs` on the combined GVCF, each tool on its own outputs. Every record line (every line not starting with `#`) is compared byte for byte, all columns and fields included. Header lines are not compared: they carry command lines, dates and the writing program.
+**What is compared.** For each sample, `HaplotypeCaller -ERC GVCF` and GATK's `HaplotypeCaller -ERC GVCF`; then `CombineGVCFs` over the cohort's GVCFs and `GenotypeGVCFs` on the combined GVCF, each tool on its own outputs. Every record line (every line not starting with `#`) is compared byte for byte, all columns and fields included. Header lines are not compared: they carry command lines, dates and the writing program.
 
 **Data.** Four simulated cohorts at 30x from `scripts/general/simulate_cohort.py` (two contigs of 40 kb and 25 kb, 150 bp paired reads), and two at low depth from `scripts/general/simulate_population.py`, where most variants are rare, as in a population, and some samples have no reads at a site:
 
@@ -17,7 +17,7 @@ What was compared, on which data, how long it took and what has not been compare
 | low3x | `--samples 20 --lengths 60000,30000 --depth 3 --density 0.03 --seed 21` | 20 | 2 | 3x | 1 per 33 bp |
 | tetra5x | `--samples 14 --ploidy 4 --lengths 40000,20000 --depth 5 --density 0.03 --seed 22` | 14 | 4 | 5x | 1 per 33 bp |
 
-**Results** with general mode at 1 and 4 threads, GATK 4.7.0.0 (Java 21) and freshly simulated data (pysam 0.24.1, mappy 2.31):
+**Results** with gatkrs at 1 and 4 threads, GATK 4.7.0.0 (Java 21) and freshly simulated data (pysam 0.24.1, mappy 2.31):
 
 | Cohort | Per-sample GVCF records | Combined GVCF records | Joint VCF records | Different (1 thread) | Different (4 threads) |
 |---|---|---|---|---|---|
@@ -94,4 +94,4 @@ done
 - The 600 Mb chromosome was compared with GATK only on a 60 kb interval: GATK 4.7.0.0 ran out of a 13 GB heap on the whole chromosome. GATK also fails to write a `.tbi` for chromosomes over 512 Mb, so run it with `--create-output-variant-index false` there.
 - Multi-threading was checked on whole chromosomes of up to 63 Mb, not on a longer one.
 - CombineGVCFs and GenotypeGVCFs have not been compared on a chromosome over 19 Mb, and no step with more than 4 threads.
-- GATK's output was taken on an AVX-512 machine. The AVX2 path was checked against general mode's own scalar kernel with random inputs, and on AVX2-only processors against those GATK records with the small release test set. GATK itself has not been run on an AVX2-only CPU for comparison.
+- GATK's output was taken on an AVX-512 machine. The AVX2 path was checked against gatkrs's own scalar kernel with random inputs, and on AVX2-only processors against those GATK records with the small release test set. GATK itself has not been run on an AVX2-only CPU for comparison.

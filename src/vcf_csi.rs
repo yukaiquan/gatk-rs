@@ -1,4 +1,4 @@
-//! Bounded CSI structure validation for full scans only; never proves association.
+//! Checks the structure of a VCF CSI index, not that it belongs to the file.
 use std::{collections::HashSet, io::Read};
 struct Parser<'a>(&'a [u8]);
 impl<'a> Parser<'a> {
@@ -18,18 +18,6 @@ impl<'a> Parser<'a> {
     }
 }
 pub fn validate(reader: impl Read) -> Result<(), String> {
-    parse(reader).map(|_| ())
-}
-struct Bin {
-    id: u32,
-    chunks: Vec<(u64, u64)>,
-}
-pub(crate) struct Index {
-    depth: u32,
-    names: Vec<String>,
-    bins: Vec<Vec<Bin>>,
-}
-pub(crate) fn parse(reader: impl Read) -> Result<Index, String> {
     let mut data = Vec::new();
     reader
         .take(crate::tabix::MAX_INDEX_BYTES + 1)
@@ -63,7 +51,6 @@ pub(crate) fn parse(reader: impl Read) -> Result<Index, String> {
         return Err("invalid CSI auxiliary names".into());
     }
     let mut seen = HashSet::new();
-    let mut ordered_names = Vec::new();
     for name in names
         .strip_suffix(&[0])
         .unwrap_or(names)
@@ -78,7 +65,6 @@ pub(crate) fn parse(reader: impl Read) -> Result<Index, String> {
         {
             return Err("invalid or duplicate CSI reference name".into());
         }
-        ordered_names.push(String::from_utf8(name.to_vec()).map_err(|e| e.to_string())?);
     }
     let refs = p.u32()? as usize;
     if refs > 100000 || refs != seen.len() || refs > p.0.len() / 4 {
@@ -87,9 +73,7 @@ pub(crate) fn parse(reader: impl Read) -> Result<Index, String> {
     let limit = ((1u32 << (3 * (depth + 1))) - 1) / 7;
     let mut total_bins = 0usize;
     let mut total_chunks = 0usize;
-    let mut references = Vec::new();
     for _ in 0..refs {
-        let mut reference = Vec::new();
         let n = p.u32()? as usize;
         total_bins += n;
         if n > p.0.len() / 16 || total_bins > 1_000_000 {
@@ -112,7 +96,6 @@ pub(crate) fn parse(reader: impl Read) -> Result<Index, String> {
             {
                 return Err("invalid CSI bin/chunk table".into());
             }
-            let mut ranges = Vec::new();
             let mut previous = 0;
             for _ in 0..chunks {
                 let begin = p.u64()?;
@@ -120,90 +103,14 @@ pub(crate) fn parse(reader: impl Read) -> Result<Index, String> {
                 if !pseudo && (begin >= end || begin < previous) {
                     return Err("invalid CSI chunk offsets".into());
                 }
-                if !pseudo {
-                    ranges.push((begin, end));
-                }
                 previous = begin;
             }
-            if !pseudo {
-                reference.push(Bin {
-                    id: bin,
-                    chunks: ranges,
-                });
-            }
         }
-        references.push(reference);
     }
     if !matches!(p.0.len(), 0 | 8) {
         return Err("unexpected trailing CSI data".into());
     }
-    Ok(Index {
-        depth,
-        names: ordered_names,
-        bins: references,
-    })
-}
-
-/// Limited full-scan association evidence, not file identity or query equivalence.
-pub(crate) struct Record {
-    pub contig: String,
-    pub start: u64,
-    pub end: u64,
-    pub offsets: (u64, u64),
-}
-impl Index {
-    pub(crate) fn check_records(&self, records: &[Record]) -> Result<(), String> {
-        let work_per_record = self.names.len()
-            + self
-                .bins
-                .iter()
-                .flatten()
-                .map(|bin| 1 + bin.chunks.len())
-                .sum::<usize>();
-        if work_per_record.saturating_mul(records.len()) > 1_000_000 {
-            return Err("CSI association comparison budget exceeded".into());
-        }
-        let mut boundaries = HashSet::new();
-        for r in records {
-            if r.start >= r.end || r.offsets.0 >= r.offsets.1 {
-                return Err("invalid scanned record geometry".into());
-            }
-            boundaries.extend([r.offsets.0, r.offsets.1]);
-        }
-        for bins in &self.bins {
-            for bin in bins {
-                for &(a, b) in &bin.chunks {
-                    if !boundaries.contains(&a) || !boundaries.contains(&b) {
-                        return Err("CSI chunk does not end at scanned record boundaries".into());
-                    }
-                }
-            }
-        }
-        for r in records {
-            let i = self
-                .names
-                .iter()
-                .position(|n| n == &r.contig)
-                .ok_or("scanned contig missing from CSI")?;
-            let covered = self.bins[i].iter().any(|bin| {
-                let ancestor = (0..=self.depth).any(|level| {
-                    let shift = 14 + 3 * (self.depth - level);
-                    let offset = ((1_u64 << (3 * level)) - 1) / 7;
-                    let first = r.start >> shift;
-                    first == ((r.end - 1) >> shift) && offset + first == bin.id as u64
-                });
-                ancestor
-                    && bin
-                        .chunks
-                        .iter()
-                        .any(|&(a, b)| a <= r.offsets.0 && b >= r.offsets.1)
-            });
-            if !covered {
-                return Err("CSI does not cover scanned record position/offset".into());
-            }
-        }
-        Ok(())
-    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -223,49 +130,6 @@ mod tests {
         b.extend(100u64.to_le_bytes());
         b.extend(200u64.to_le_bytes());
         b
-    }
-    #[test]
-    fn finite_association_boundaries_and_position() {
-        let index = parse(&one()[..]).unwrap();
-        let record = |contig: &str, start, offsets| Record {
-            contig: contig.to_owned(),
-            start,
-            end: start + 1,
-            offsets,
-        };
-        assert!(index.check_records(&[record("a", 9, (100, 200))]).is_ok());
-        assert!(index.check_records(&[record("b", 9, (100, 200))]).is_err());
-        assert!(
-            index
-                .check_records(&[record("a", 40000, (100, 200))])
-                .is_err()
-        );
-        assert!(index.check_records(&[record("a", 9, (101, 200))]).is_err());
-        assert!(index.check_records(&[record("a", 9, (100, 199))]).is_err());
-        assert!(index.check_records(&[]).is_err());
-    }
-    #[test]
-    fn association_work_budget_includes_chunks() {
-        let index = Index {
-            depth: 6,
-            names: vec!["a".into()],
-            bins: vec![vec![Bin {
-                id: 37449,
-                chunks: vec![(100, 200); 1000],
-            }]],
-        };
-        let records: Vec<_> = (0..1000)
-            .map(|_| Record {
-                contig: "a".into(),
-                start: 9,
-                end: 10,
-                offsets: (100, 200),
-            })
-            .collect();
-        assert_eq!(
-            index.check_records(&records).unwrap_err(),
-            "CSI association comparison budget exceeded"
-        );
     }
     #[test]
     fn exact_structure_and_truncation() {

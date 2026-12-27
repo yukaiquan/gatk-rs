@@ -64,28 +64,21 @@ Milestone 25: independently authored FT/PS/PID/PGT extraction, verified with the
 
 Milestone 26: exact custom FORMAT extraction and requested-only storage independently authored, using existing pinned Apache-2.0 table-source behavior and original executable. Source/retained licence hashes recorded in custom-format-source.json. No dependency additions, imported implementation, Java linkage or genomic-data redistribution; existing licence texts and LGPL file-specific research notices unchanged.
 
-
 Milestone 27: SAMPLE_NAME getter behavior was checked against the same immutable Apache-2.0 VariantsToTable source, with source and retained licence hashes in sample-name-field-source.json. Rust implementation and synthetic tests are independently authored; no dependency, third-party implementation or genomic input was added. Existing file-specific LGPL source-research notices remain unchanged.
-
 
 Milestone 28: consulted immutable HTSJDK 5.0.0 AbstractVCFCodec.java solely to verify sample-order-dependent eager decoding. Its file header is MIT, copyright 2012 The Broad Institute; the exact header is retained at third-party-notices/HTSJDK-5.0.0-AbstractVCFCodec-LICENSE.txt and its source hash/URL is recorded in header-order-decoding-source.json. This is a file-specific licence statement; existing Tribble LGPL records remain unchanged. Existing independently authored Rust decoding was moved to a shared module; no new dependency, source implementation import or Java linkage.
 
-
 Milestone 29: consulted the same pinned AbstractVCFCodec.java and VCFUtils.java numeric conversion path, both with the identical MIT header, copyright 2012 The Broad Institute. Hashes/URLs are in gq-numeric-source.json; the verified identical licence header is retained in third-party-notices/HTSJDK-5.0.0-AbstractVCFCodec-LICENSE.txt. Numeric conversion and fixtures are independently authored; no source implementation copy, new dependency or Java linkage. Existing LGPL research notices are unchanged.
-
 
 Milestone 30: researched pinned HTSJDK GenotypeLikelihoods.java along with AbstractVCFCodec.java and VCFUtils.java. All three have the identical MIT header, copyright 2012 The Broad Institute, verified against the retained AbstractVCFCodec notice. Immutable source hashes/URLs are in gl-likelihood-source.json. Rust conversion and synthetic fixtures are independently authored; no Java source implementation is copied or linked, no new dependency or genomic data import. Existing LGPL research records remain unchanged.
 
-
 Milestone 31: INFO wildcard semantics were checked against the immutable GATK VariantsToTable.java (Apache-2.0) and pinned HTSJDK AbstractVCFCodec.java INFO parser (file-specific MIT, copyright 2012 The Broad Institute). Hashes/URLs are in info-wildcard-source.json; original licence texts/notices are already retained. Newly authored Rust and synthetic tests; no upstream implementation copy, dependency change, Java linkage or genomic input redistribution.
-
 
 Milestone 32: consulted immutable GATK VariantsToTable.java (Apache-2.0) and HTSJDK AbstractVCFCodec.java, VariantContext.java and CommonInfo.java. The three HTSJDK files have identical MIT headers, copyright 2012 The Broad Institute, verified against the retained AbstractVCFCodec notice. Source hashes/URLs are in quality-field-source.json. QUAL display and synthetic numeric fixtures are independently authored; no new dependency, Java implementation copy/linkage or genomic input redistribution.
 
 Milestone 33: automatic field-selection behavior checked against pinned Apache-2.0 GATK VariantsToTable source, recorded in automatic-table-source.json. Independently authored bounded header replay and synthetic fixtures; no added dependency, Java code copy/linkage or tracked genomic input. Existing notices retained.
 
 Milestone 34: extends the same independently authored header-discovery implementation using the already pinned Apache-2.0 automatic-table source evidence. Shared INFO/FORMAT schema checks introduce no dependency, imported implementation or additional third-party code.
-
 
 Milestone 35: researched pinned HTSJDK VCFHeader.java and Genotype.java (both MIT, copyright 2012 The Broad Institute), verifying their identical headers against the retained AbstractVCFCodec notice. Hashes/URLs and GATK table-source provenance are in gl-selection-source.json. Independent selector/header-repair implementation and synthetic fixtures; no new dependency, Java implementation copy/linkage or data redistribution. Existing LGPL attribution remains separate and unchanged.
 
@@ -143,124 +136,22 @@ No Cargo dependency or lockfile change. The existing flate2 1.1.11 pure-Rust Def
 
 No Cargo dependency change. IndexFeatureFile behavioral reference is pinned Apache-2.0 GATK; HTSJDK TabixIndexCreator carries its own MIT/Broad Institute 2014 header, retained verbatim under third-party-notices. Source and notice hashes are in vcf-index-source.json. Tabix specification format facts informed independently authored serialization; specification text and upstream implementation are not copied or redistributed. Existing flate2 pure-Rust compression and existing native BGZF decoder are reused. Test-only GATK/pysam and original datasets remain ignored with their existing provenance restrictions.
 
-## Milestone 60: PairHMM likelihood core
-
-No new Cargo dependency. Pinned GATK Log10PairHMM, PairHMMModel, PairHMM, MathUtils, QualityUtils and PairHMMLikelihoodCalculationEngine are Apache-2.0 behavioral references; immutable URLs/hashes are in pairhmm-source.json. Existing Broad Institute LICENSE and notices are retained. Independent Rust rolling-row implementation and test-only Java API adapter do not copy or link upstream implementation into the Rust binary. The original JAR, runtime-generated adapter classes and original BAM data remain ignored. The original BAM fixture's separate unresolved data-license scope still applies; no genomic input is redistributed.
-
-## Milestone 61: post-PCR quality capping
-
-No dependency change. Existing pinned Apache-2.0 PairHMMLikelihoodCalculationEngine/QualityUtils references are reused with hashes in caller-quality-source.json. The Rust implementation and reflective original-JAR adapter are independently authored; original code/classes and genomic fixtures are not redistributed. Existing source and data-license qualifications remain intact.
-
 ## Terminal soft-clipping checkpoint (milestone 62)
 
 No dependency change. Pinned Apache-2.0 GATK clipping/CIGAR source provenance and hashes are retained in read-clipping-source.json. Rust and the direct-original-JAR adapter are independently authored. Upstream source, Java classes and original genomic inputs are not redistributed; existing original-data license qualifications remain intact.
-
-## Activity smoothing checkpoint (milestone 63)
-
-No dependency added. Pinned Apache-2.0 activity profile and MathUtils source references/hashes are in activity-source.json. Rust and the direct-JAR adapter are independently authored. Tests use synthetic probabilities and the existing ignored reference runtime; no new genomic dataset or copied upstream implementation is redistributed.
-
-## Forced region checkpoint (milestone 64)
-
-No dependency change. Pinned Apache-2.0 ActivityProfile and AssemblyRegion references/hashes are in activity-regions-source.json; prior smoothing provenance and original notices remain retained. Rust, synthetic profiles and direct-JAR adapter are independently authored. No upstream implementation or new genomic dataset is redistributed.
-
-## HQ activity checkpoint (milestone 65)
-
-No new dependency or genomic dataset. Existing Apache-2.0 ActivityProfile/State/BandPass sources are reused with hashes in activity-hq-source.json. Independent Rust and direct-JAR adapters preserve the observed repeated-center behavior; original license/notices remain retained.
-
-
-## Milestone 66: SNP evidence
-
-No dependency added. Pinned Apache-2.0 ReferenceConfidenceModel, RefVsAnyResult, HaplotypeCallerEngine, QualityUtils and MathUtils sources/hashes are recorded in activity-evidence-source.json. Rust, test adapter and synthetic fixtures are independently authored; upstream license/notices retained. Original source/JAR and generated test data remain ignored.
-
-
-## Milestone 67: SNP posterior
-
-No runtime dependency added. Independent relative beta-binomial recurrence is compared to the original GATK/Commons Math calculation via the test-only JAR; no Commons Math implementation was copied. GATK Apache-2.0 and HTSJDK MIT source hashes are in activity-posterior-source.json. GenotypeBuilder and GenotypeLikelihoods headers match the retained 2012 Broad Institute MIT notice. Existing upstream notices remain intact.
-
-
-## Milestone 68: read threading
-
-No runtime dependency added. Pinned Apache-2.0 read-threading/graph source hashes are in threading-source.json. Rust graph implementation, synthetic fixtures and original-JAR adapter are independently authored; original Java source/JAR stays ignored. Existing notices and component license obligations remain retained.
-
-
-## Milestone 69: graph pruning and paths
-
-No runtime dependency added. Pinned Apache-2.0 graph pruning, ranking, sequence comparator, graph cleanup and sample-support sources are recorded in graph-pruning-source.json. Rust, oracle adapter and synthetic fixtures are independently authored; original implementation/JAR remain ignored and existing notices retained.
-
-
-## Milestone 70: candidate/read likelihood bridge
-
-No dependency or external dataset added. Consolidated pinned Apache-2.0 provenance is in candidate-likelihoods-source.json, reusing and reverifying graph and PairHMM sources. New Rust integration and synthetic runner are independently authored; original JAR/source remain ignored and existing license notices retained.
-
-
-## Milestone 71: likelihood postprocessing
-
-No runtime dependency added. Reverified Apache-2.0 source records are in likelihood-normalization-source.json; Rust flooring/filtering, original-method adapter and synthetic fixtures are independently authored. Original source/JAR stay ignored; existing license notices retained. The command inventory status correction adds no implementation or third-party code.
-
-
-## Milestone 72: haplotype alignment
-
-No runtime dependency or external genomic dataset added. Pinned Apache-2.0 Java aligner, CigarUtils, assembler and scoring configuration source hashes are retained in haplotype-alignment-source.json. Original sources/JAR remain ignored; new Rust code, original-method adapter and synthetic fixtures accompany existing upstream license/notices.
-
-
-## Milestone 73: candidate events
-
-No runtime dependency or external genomic data added. Pinned Apache-2.0 EventMap, Event and Haplotype provenance is in candidate-events-source.json, alongside the existing alignment provenance. Original source/JAR stay ignored; project-authored Rust extraction, synthetic tests and original-method adapter retain existing license/notices.
-
 
 ## Milestone 74: diploid genotyping foundation
 
 No runtime dependency or external genomic data added. Pinned GATK Apache-2.0 and HTSJDK MIT source hashes are in diploid-genotyping-source.json; existing Broad Institute license/notices are retained, including the HTSJDK 2012 MIT notice. Project-authored Rust, synthetic tests and original-method adapter do not redistribute original source/JAR.
 
-
-## Milestone 75: experimental VCF
-
-No runtime dependency or external genomic input added. Pinned HTSJDK MIT encoder/reader provenance is in experimental-vcf-source.json; the exact 2013 Broad Institute VCFFileReader MIT header is retained in third-party-notices/HTSJDK-5.0.0-VCFFileReader-LICENSE.txt. Existing GATK/HTSJDK notices remain; new serializer, adapter and synthetic fixtures are project-authored.
-
-
 ## Milestone 76: BAM/FASTA bridge
-
-No dependency or external biological data added. Pinned Apache-2.0 ReadUtils/default-quality and PairHMM capping source hashes are reverified in bam-experimental-vcf-source.json, with references to retained BAM/FASTA/VCF provenance and notices. Native parser reuse exposes BI/BD presence without copying Java code. The new example, original-reader/capping adapter and synthetic inputs are project-authored.
-
 
 Milestone 77 reuses existing native BAI/CSI and BAM/VCF modules without new runtime dependencies or copied upstream source. Provenance and retained notices are referenced in docs/bam-indexed-vcf-source.json. New fixtures are synthetic; the existing CSI regression also reads an ignored upstream human HG18 BAM fixture whose separate data license remains unresolved. No upstream dataset or Java binary is redistributed.
 
-
-Milestone 78 partial-read clipping research reuses pinned GATK Apache-2.0 ReadClipper, ClippingOp and AssemblyRegion sources; hashes and existing notice references are recorded in docs/bam-partial-vcf-source.json. New bounded Rust logic and synthetic fixtures are project-authored; no Java implementation is linked and no runtime dependency added. Existing human alignment regression inputs are ignored and not redistributed.
-
-
 Milestone 79 retained-indel clipping reuses pinned Apache-2.0 GATK ReadClipper/ClippingOp/CigarUtils provenance and existing notices. New Rust logic and synthetic tests are authored for this project; no new runtime dependency or copied upstream implementation. See docs/bam-indel-vcf-source.json.
-
 
 Milestone 80 overlap quality adjustment references Broad Institute GATK FragmentUtils.java at pinned commit 0cde69eed30339f5978cbb1ac6e5cf3662f9e1f8, under the retained Apache-2.0 GATK license. Attribution and source hash are in docs/fragment-quality-source.json. The bounded Rust module and synthetic adapter/tests add no runtime dependency; the original Java source/JAR are not redistributed or linked into Rust.
 
-
 Milestone 81 fragment identification references pinned Broad Institute GATK FragmentCollection.java under the retained Apache-2.0 license. Source hash and explicit strict-policy differences are recorded in docs/bam-fragments-source.json. New Rust orchestration and synthetic tests add no runtime dependency; original Java source/JAR are not distributed or linked into Rust.
 
-
-Milestone 82 paired VCF integration reuses the pinned GATK Apache-2.0 fragment collection/quality/capping provenance and existing notices. New orchestration and synthetic tests add no runtime dependency or external dataset. See docs/bam-paired-vcf-source.json; original Java sources/JAR remain excluded from redistribution.
-
-
-Milestone 83 ordering research references pinned GATK AssemblyBasedCallerUtils.java and ReadCoordinateComparator.java under the retained Apache-2.0 license, alongside previous clipping/fragment provenance. Source hashes and bounded-policy differences are in docs/bam-partial-paired-vcf-source.json. New orchestration/synthetic fixtures add no runtime dependency; original sources/JAR remain excluded from redistribution.
-
-
 Milestone 84 multi-region orchestration reuses pinned GATK Apache-2.0 and HTSJDK MIT components/provenance listed in docs/bam-multi-region-source.json. Existing upstream licenses, attribution and notices remain retained. New Rust orchestration, coverage guards, thin oracle extension and synthetic tests are project-authored; no runtime dependency, copied upstream implementation or external dataset is added. Original Java sources/JAR are not redistributed or linked into Rust.
-
-
-Milestone 85 regional SNP mapping references pinned Broad Institute GATK AssemblyBasedCallerUtils and HaplotypeCallerGenotypingEngine under the retained Apache-2.0 license. Exact hashes and existing component provenance are in docs/regional-snps-source.json; HTSJDK MIT notices remain retained. New Rust mapping/orchestration, thin original-method adapter and synthetic tests are project-authored. No new runtime dependency or upstream implementation is copied or linked into Rust; original sources/JAR are not redistributed.
-
-
-Milestone 86 full-command baseline and fixed-likelihood policy reuse pinned Apache-2.0 GATK likelihood/default definitions; source hashes are in docs/haplotypecaller-e2e-source.json and referenced existing provenance. Existing Broad Institute and dependency notices remain retained. New orchestration, policy wrapper and synthetic fixtures are project-authored; no runtime dependency or upstream implementation is added. Original Java source/JAR and generated BAM/VCF remain excluded from redistribution.
-
-
-Milestone 87 PCR quality research references pinned Broad Institute GATK PairHMMLikelihoodCalculationEngine, ReadLikelihoodCalculationEngine and GATKVariantContextUtils under the retained Apache-2.0 license. Source hashes and prior notices are listed in docs/pcr-error-source.json. New bounded Rust implementation, thin original-method probe and synthetic tests are project-authored; PairHMM recursion is unchanged. No new runtime dependency, copied upstream implementation or external dataset is added; upstream Java/JAR remain excluded from redistribution.
-
-Milestone 88 acceptance research additionally consults pinned GATK AssemblyRegionWalker.java and IGVUtils.java (Broad Institute, Apache-2.0) to interpret original active-region diagnostics. See docs/mixed-event-source.json; existing GATK license/notices are retained. Test runners and synthetic inputs are newly authored; no upstream implementation or biological dataset is redistributed.
-
-Milestone 89 mixed-event normalization and allele-mapping research reuses pinned GATK CigarUtils, EventMap and AssemblyBasedCallerUtils APIs (Broad Institute, Apache-2.0); existing license/notices and file hashes are retained via docs/mixed-event-mapping-source.json. Newly authored Rust logic, Java oracle glue and synthetic tests add no runtime dependency or redistributed upstream implementation.
-
-Milestone 90 trace/annotation research consults pinned GATK PairHMM, likelihood engine and DepthPerAlleleBySample (Apache-2.0) and HTSJDK GenotypeLikelihoods, GenotypeBuilder, VCFEncoder and IntGenotypeFieldAccessors (MIT; Broad Institute attribution retained). See docs/mixed-pl-trace-source.json. Original methods are invoked only by independently authored test adapters; no upstream implementation or biological dataset is redistributed and no dependency is added.
-
-Milestone 91 independently authored BAM candidate audit reuses existing native components and their retained GATK Apache-2.0/HTSJDK MIT provenance. No dependency, copied upstream implementation or biological dataset is added. See docs/independent-mixed-audit-source.json.
-
-Milestone 92 numerical investigation reuses pinned GATK Log10PairHMM (Apache-2.0) and HTSJDK GenotypeLikelihoods (MIT) with existing notices. Independently authored test diagnostics invoke original methods; no upstream implementation, dependency or biological dataset is added. See docs/mixed-rounding-source.json.

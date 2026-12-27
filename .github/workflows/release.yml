@@ -39,7 +39,7 @@ defaults:
     shell: bash
 
 env:
-  # The compiler the general mode was compared with GATK on.
+  # The compiler gatkrs was compared with GATK on.
   RUSTUP_TOOLCHAIN: "1.100.1"
   PUBLISH: ${{ inputs.publish || false }}
   CARGO_TERM_COLOR: always

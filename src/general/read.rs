@@ -1,4 +1,4 @@
-//! Aligned read representation used by the general caller, GATK's read
+//! Aligned read representation used by the caller, GATK's read
 //! clipping, its default HaplotypeCaller read filters and its reservoir for
 //! positions where many reads start.
 
@@ -122,13 +122,6 @@ impl Read {
             }
         }
         n
-    }
-    /// Start position as if leading soft clips were aligned.
-    pub fn unclipped_start(&self) -> i64 {
-        self.start - self.leading_soft_clip() as i64
-    }
-    pub fn unclipped_end(&self) -> i64 {
-        self.end() + self.trailing_soft_clip() as i64
     }
 
     /// GATK HaplotypeCaller default read filters.
@@ -391,28 +384,6 @@ impl Read {
         let first = self.qual.iter().position(|&q| q > min_q).unwrap();
         (last + 1 == n || self.hard_clip(last + 1, n - 1))
             && (first == 0 || self.hard_clip(0, first - 1))
-    }
-
-    /// Walk the alignment: callback(ref_pos, read_index) for aligned bases.
-    pub fn aligned_pairs(&self) -> Vec<(i64, usize)> {
-        let mut out = Vec::with_capacity(self.seq.len());
-        let mut r = self.start;
-        let mut q = 0usize;
-        for &(o, l) in &self.cigar {
-            match o {
-                o if o.is_match() => {
-                    for i in 0..l as usize {
-                        out.push((r + i as i64, q + i));
-                    }
-                    r += l as i64;
-                    q += l as usize;
-                }
-                Op::I | Op::S => q += l as usize,
-                Op::D | Op::N => r += l as i64,
-                _ => {}
-            }
-        }
-        out
     }
 }
 

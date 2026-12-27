@@ -3,152 +3,6 @@
 use super::align::Cigar;
 use super::read::{Op, Read};
 
-/// Read-to-haplotype Smith-Waterman parameters (GATK
-/// `ALIGNMENT_TO_BEST_HAPLOTYPE_SW_PARAMETERS`).
-pub const READ_TO_HAP: (i32, i32, i32, i32) = (10, -15, -30, -5);
-
-/// GATK `SmithWatermanJavaAligner` with the SOFTCLIP overhang strategy.
-/// Aligns `alt` against `refs`; returns the CIGAR over `alt` (with soft
-/// clips) and the offset in `refs` of the first aligned base.
-pub fn sw_softclip(refs: &[u8], alt: &[u8], p: (i32, i32, i32, i32)) -> (Cigar, usize) {
-    if alt.is_empty() {
-        return (Vec::new(), 0);
-    }
-    // Exact substring: last occurrence wins, as in GATK.
-    if alt.len() <= refs.len()
-        && let Some(i) = (0..=refs.len() - alt.len())
-            .rev()
-            .find(|&i| &refs[i..i + alt.len()] == alt)
-    {
-        return (vec![(Op::M, alt.len() as u32)], i);
-    }
-    let (w_match, w_mismatch, w_open, w_extend) = p;
-    let nrow = refs.len() + 1;
-    let ncol = alt.len() + 1;
-    let low = i32::MIN / 2;
-    let cutoff = -100_000_000;
-    let mut sw = vec![0i32; nrow * ncol];
-    let mut bt = vec![0i32; nrow * ncol];
-    let mut best_gap_v = vec![low; ncol + 1];
-    let mut gap_size_v = vec![0i32; ncol + 1];
-    let mut best_gap_h = vec![low; nrow + 1];
-    let mut gap_size_h = vec![0i32; nrow + 1];
-    for i in 1..nrow {
-        let a = refs[i - 1];
-        for j in 1..ncol {
-            let b = alt[j - 1];
-            let diag = sw[(i - 1) * ncol + j - 1] + if a == b { w_match } else { w_mismatch };
-            let prev_gap = sw[(i - 1) * ncol + j] + w_open;
-            best_gap_v[j] += w_extend;
-            if prev_gap > best_gap_v[j] {
-                best_gap_v[j] = prev_gap;
-                gap_size_v[j] = 1;
-            } else {
-                gap_size_v[j] += 1;
-            }
-            let down = best_gap_v[j];
-            let kd = gap_size_v[j];
-            let prev_gap_h = sw[i * ncol + j - 1] + w_open;
-            best_gap_h[i] += w_extend;
-            if prev_gap_h > best_gap_h[i] {
-                best_gap_h[i] = prev_gap_h;
-                gap_size_h[i] = 1;
-            } else {
-                gap_size_h[i] += 1;
-            }
-            let right = best_gap_h[i];
-            let ki = gap_size_h[i];
-            let k = i * ncol + j;
-            if diag >= down && diag >= right {
-                sw[k] = diag.max(cutoff);
-                bt[k] = 0;
-            } else if right >= down {
-                sw[k] = right.max(cutoff);
-                bt[k] = -ki;
-            } else {
-                sw[k] = down.max(cutoff);
-                bt[k] = kd;
-            }
-        }
-    }
-    let ref_len = nrow - 1;
-    let alt_len = ncol - 1;
-    let mut max = i32::MIN;
-    let (mut p1, mut p2) = (0usize, alt_len);
-    let mut seg = 0u32;
-    for i in 1..nrow {
-        let s = sw[i * ncol + alt_len];
-        if s >= max {
-            p1 = i;
-            max = s;
-        }
-    }
-    for j in 1..ncol {
-        let s = sw[ref_len * ncol + j];
-        let closer = (ref_len as i64 - j as i64).abs() < (p1 as i64 - p2 as i64).abs();
-        if s > max || (s == max && closer) {
-            p1 = ref_len;
-            p2 = j;
-            max = s;
-            seg = (alt_len - j) as u32;
-        }
-    }
-    let mut lce: Vec<(Op, u32)> = Vec::new();
-    if seg > 0 {
-        lce.push((Op::S, seg));
-        seg = 0;
-    }
-    let mut state = Op::M;
-    loop {
-        let btr = bt[p1 * ncol + p2];
-        let (ns, step) = if btr > 0 {
-            (Op::D, btr as usize)
-        } else if btr < 0 {
-            (Op::I, (-btr) as usize)
-        } else {
-            (Op::M, 1)
-        };
-        match ns {
-            Op::M => {
-                p1 -= 1;
-                p2 -= 1;
-            }
-            Op::I => p2 -= step,
-            _ => p1 -= step,
-        }
-        if ns == state {
-            seg += step as u32;
-        } else {
-            lce.push((state, seg));
-            seg = step as u32;
-            state = ns;
-        }
-        if p1 == 0 || p2 == 0 {
-            break;
-        }
-    }
-    lce.push((state, seg));
-    if p2 > 0 {
-        lce.push((Op::S, p2 as u32));
-    }
-    lce.reverse();
-    (consolidate(lce), p1)
-}
-
-fn consolidate(c: Vec<(Op, u32)>) -> Cigar {
-    let mut out: Cigar = Vec::new();
-    for (o, n) in c {
-        if n == 0 {
-            continue;
-        }
-        match out.last_mut() {
-            Some((p, k)) if *p == o => *k += n,
-            _ => out.push((o, n)),
-        }
-    }
-    out
-}
-
 /// GATK `AlignmentUtils.applyCigarToCigar`.
 fn apply_cigar_to_cigar(c12: &Cigar, c23: &Cigar) -> Cigar {
     use super::gsw::CigarBuilder;
@@ -269,21 +123,14 @@ pub fn realign(read: &Read, hap: &[u8], hap_cigar: &Cigar, tref: &[u8], tw0: i64
 
 #[cfg(test)]
 mod tests {
+    use super::super::gsw::{self, Overhang};
     use super::*;
-    #[test]
-    fn exact_and_mismatch() {
-        let (c, o) = sw_softclip(b"AACCGGTTAACCGGTT", b"CCGGTTAA", READ_TO_HAP);
-        assert_eq!((c, o), (vec![(Op::M, 8)], 2));
-        let (c, o) = sw_softclip(b"AAAACCGGTTACCGGTTTT", b"CCGGTAACCGGT", READ_TO_HAP);
-        assert_eq!(o, 4);
-        assert_eq!(c, vec![(Op::M, 12)]);
-    }
     #[test]
     fn deletion_through_haplotype() {
         // Haplotype has a 2-base deletion relative to the reference.
         let tref = b"ACGTACGTTTGCATGCAAAAACCCCGGGG";
         let hap = b"ACGTACGTGCATGCAAAAACCCCGGGG";
-        let hc = super::super::align::haplotype_cigar(tref, hap).unwrap();
+        let hc = gsw::calculate_cigar(tref, hap, gsw::HAP_TO_REF, Overhang::SoftClip).unwrap();
         let read = Read {
             name: b"r".to_vec(),
             flags: 0,

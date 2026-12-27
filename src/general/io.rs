@@ -1,4 +1,4 @@
-//! Reference and alignment input for the general pipeline (noodles-based).
+//! Reference and alignment input for the calling pipeline (noodles-based).
 
 use super::read::{Op, Read};
 use noodles::core::{Position, Region};

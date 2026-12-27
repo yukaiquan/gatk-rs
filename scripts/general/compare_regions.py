@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare HaplotypeCaller GVCFs of general mode and GATK 4.7.0.0 on real reads.
+"""Compare HaplotypeCaller GVCFs of gatkrs and GATK 4.7.0.0 on real reads.
 
 Cuts regions of one BAM into pieces, runs GATK and gatkrs on each piece with
 the same arguments, and compares every record line (all lines not starting
@@ -106,7 +106,7 @@ def main():
                      "--native-pair-hmm-threads", "1", "--create-output-variant-index", "false"],
                     gatk,
                 )
-            run([a.gatkrs, *common, "--rust-mode", "general", "--threads", str(a.threads)], ours)
+            run([a.gatkrs, *common, "--threads", str(a.threads)], ours)
         except RuntimeError as e:
             return piece, None, str(e)
         return piece, compare(gatk, ours), None

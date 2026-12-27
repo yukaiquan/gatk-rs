@@ -229,8 +229,6 @@ impl<R: Read> Bam<R> {
 /// layout and auxiliary payload are validated even when the record is filtered.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Record {
-    #[allow(dead_code)]
-    pub read_name: Vec<u8>,
     pub reference: i32,
     pub position: i32,
     pub flags: u16,
@@ -239,9 +237,6 @@ pub struct Record {
     pub qualities: Vec<u8>,
     pub cigar: Vec<(u32, u8)>,
     pub read_group: Option<Vec<u8>>,
-    /// Used by the experimental caller bridge; counting/pileup need not inspect it.
-    #[allow(dead_code)]
-    pub has_indel_quality_tags: bool,
     pub mate_reference: i32,
     pub mate_position: i32,
     pub fragment_length: i32,
@@ -253,24 +248,6 @@ pub struct Record {
     has_read_group: bool,
 }
 impl Record {
-    /// Refresh cached layout after a caller has replaced validated CIGAR/bases.
-    #[allow(dead_code)]
-    pub fn refresh_clipped_layout(&mut self) {
-        self.reference_length = self
-            .cigar
-            .iter()
-            .filter(|(_, op)| matches!(op, 0 | 2 | 3 | 7 | 8))
-            .map(|(n, _)| u64::from(*n))
-            .sum();
-        self.cigar_read_length = self
-            .cigar
-            .iter()
-            .filter(|(_, op)| matches!(op, 0 | 1 | 4 | 7 | 8))
-            .map(|(n, _)| u64::from(*n))
-            .sum();
-        self.sequence_length = self.bases.len();
-        self.has_skip = self.cigar.iter().any(|(_, op)| *op == 3);
-    }
     pub fn alignment_end(&self) -> i32 {
         // HTSJDK treats zero reference-consuming CIGARs as a one-base span.
         (i64::from(self.position) + self.reference_length.max(1) as i64) as i32
@@ -480,12 +457,10 @@ impl<R: Read> Bam<R> {
             })
             .collect();
         Ok(Some(Record {
-            read_name: name[..name.len() - 1].to_vec(),
             bases,
             qualities: quality.to_vec(),
             cigar,
             read_group,
-            has_indel_quality_tags: tags.contains(b"BI") || tags.contains(b"BD"),
             mate_reference: mate,
             mate_position,
             fragment_length: signed(28),
@@ -569,26 +544,6 @@ mod tests {
         assert!(!reader.prepare_record(end).unwrap());
         assert_eq!(reader.virtual_position(), end);
         assert!(reader.prepare_record(u64::MAX).is_err());
-    }
-
-    #[test]
-    fn clipped_layout_refreshes_cached_end_and_read_length() {
-        let encoded = compressed(&raw());
-        let mut bam = Bam::new(encoded.as_slice()).unwrap();
-        let mut r = bam.next_record().unwrap().unwrap();
-        r.reference = 0;
-        r.flags = 0;
-        r.position = 11;
-        r.reference_length = 4;
-        r.cigar = vec![(1, 5), (3, 0)];
-        r.bases.truncate(3);
-        r.qualities.truncate(3);
-        r.refresh_clipped_layout();
-        assert_eq!(r.alignment_end(), 14);
-        assert!(r.well_formed(&[Reference {
-            name: "syn".to_owned(),
-            length: 100
-        }]));
     }
 
     #[test]

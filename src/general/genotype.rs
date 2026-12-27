@@ -262,31 +262,6 @@ pub fn calculate_gq_from_pls(pls: &[i32]) -> i32 {
     second - first
 }
 
-/// GQ: second smallest PL capped at 99.
-pub fn gq_from_pls(pls: &[i32]) -> i32 {
-    let mut a = i32::MAX;
-    let mut b = i32::MAX;
-    for &p in pls {
-        if p < a {
-            b = a;
-            a = p;
-        } else if p < b {
-            b = p;
-        }
-    }
-    if b == i32::MAX { 0 } else { b.min(99) }
-}
-
-pub fn argmin(pls: &[i32]) -> usize {
-    let mut best = 0;
-    for (i, &p) in pls.iter().enumerate() {
-        if p < pls[best] {
-            best = i;
-        }
-    }
-    best
-}
-
 /// commons-math 3.5 `CombinatoricsUtils.factorialLog` (natural log).
 fn factorial_log(n: usize) -> f64 {
     if n < 21 {
@@ -358,9 +333,6 @@ impl AfResult {
     pub fn qual(&self) -> f64 {
         let q = -10.0 * self.log10_p_no_variant;
         if q == 0.0 { 0.0 } else { q }
-    }
-    pub fn allele_qual(&self, allele: usize) -> f64 {
-        -10.0 * self.log10_p_ref_by_allele[allele]
     }
 }
 

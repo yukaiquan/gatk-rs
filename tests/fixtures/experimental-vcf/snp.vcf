@@ -1,9 +1,0 @@
-##fileformat=VCFv4.2
-##source=gatk-rust-experimental-single-site
-##gatk_rust_scope=Experimental_candidate_genotype_not_complete_HaplotypeCaller
-##gatk_rust_unavailable=QUAL_GQ_DP_AD_annotations_reference_confidence
-##contig=<ID=syn,length=1000>
-##FORMAT=<ID=GT,Number=1,Type=String,Description="Unphased bounded diploid assignment">
-##FORMAT=<ID=PL,Number=G,Type=Integer,Description="Normalized Phred-scaled genotype likelihoods">
-#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	sample_A
-syn	112	.	G	A	.	.	.	GT:PL	0/1:29,0,29

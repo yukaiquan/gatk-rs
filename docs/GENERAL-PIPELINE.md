@@ -1,29 +1,28 @@
-# General pipeline (`--rust-mode general`)
+# The calling pipeline: HaplotypeCaller, CombineGVCFs, GenotypeGVCFs
 
-The strict bounded profiles elsewhere in this repository only admit shapes that
-were proven byte-identical to GATK. The general mode sits beside them and aims
-at ordinary short-read data instead: any number of sites, SNPs and indels,
+These three commands take ordinary short-read data: any number of sites, SNPs and indels,
 multi-allelic sites, any ploidy from 1 to 20. Its target is the same records
 as GATK 4.7.0.0 on the same machine, field for field; on the test cohorts below
 every per-sample GVCF, combined GVCF and joint VCF record is identical, and so
 is every per-sample GVCF record on four stretches (0.7 Mb) of a real plant
 sample ([real reads](#real-reads)).
 
-The planned chain is:
+The chain is:
 
-1. `HaplotypeCaller --rust-mode general` : BAM or CRAM to per-sample GVCF (done).
+1. `HaplotypeCaller` : BAM or CRAM to per-sample GVCF (done).
 2. CRAM input through noodles-cram (done, see below).
-3. `CombineGVCFs --rust-mode general` : GVCFs to one multi-sample GVCF (done, see below).
-4. `GenotypeGVCFs --rust-mode general` : the combined GVCF to a multi-sample VCF (done, see below).
+3. `CombineGVCFs` : GVCFs to one multi-sample GVCF (done, see below).
+4. `GenotypeGVCFs` : the combined GVCF to a multi-sample VCF (done, see below).
 5. End-to-end test and concordance report, diploid and hexaploid (done, see below).
 
-The strict profiles and their commands are unchanged. General mode only runs
-when `--rust-mode general` is given.
+Up to version 0.1.1 this was one of two modes, switched on with
+`--rust-mode general`; the early experimental modes beside it have been
+removed. The option is still accepted and changes nothing.
 
 ## HaplotypeCaller
 
 ```
-gatkrs HaplotypeCaller --rust-mode general -R ref.fa -I sample.bam -O sample.g.vcf.gz -ERC GVCF \
+gatkrs HaplotypeCaller -R ref.fa -I sample.bam -O sample.g.vcf.gz -ERC GVCF \
   [-L contig[:start-end]]... [-ploidy N] [--threads N]
 ```
 
@@ -127,7 +126,7 @@ algorithms:
   scalar ones; a randomized test checks both against the row-by-row code.
   Other CPUs keep the scalar fill.
 - **Haplotype CIGARs, faster.** Each assembled haplotype is aligned to the
-  reference with GATK's Java Smith-Waterman. General mode fills the matrices
+  reference with GATK's Java Smith-Waterman. gatkrs fills the matrices
   one haplotype column at a time instead of one reference row at a time (each
   cell gets the same operands) and aligns the haplotypes in sorted order, so
   the columns of a prefix shared with the previous haplotype are reused. On
@@ -141,7 +140,7 @@ algorithms:
 
 The stubs use `rcpps` and GKL picks its PairHMM by CPU, so identity holds
 against GATK run on the same kind of CPU (x86-64 with AVX-512 here). On other
-architectures general mode falls back to Rust's own functions.
+architectures gatkrs falls back to Rust's own functions.
 
 ### Speed
 
@@ -191,14 +190,14 @@ GATK 4.7 reads the CSI-indexed BAM but cannot write a .tbi for such a
 chromosome, so run it with `--create-output-variant-index false`; it also ran
 out of a 13 GB heap on that chromosome's long uncovered stretch.
 
-### Not yet supported in general mode
+### Not yet supported
 
 - Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, non-default assembly or PairHMM options.
 
 ## CombineGVCFs
 
 ```
-gatkrs CombineGVCFs --rust-mode general -R ref.fa \
+gatkrs CombineGVCFs -R ref.fa \
     -V S0.g.vcf.gz -V S1.g.vcf.gz -V S2.g.vcf.gz -V S3.g.vcf.gz \
     -O cohort.g.vcf.gz [-L contig[:start-end]]... [--threads N]
 ```
@@ -267,15 +266,15 @@ and 3 threads: no record differed.
 With intervals on more than one contig, GATK keeps the cut records on the next
 contig too. Samples then have the earlier contig's depths and likelihoods until
 their next record starts, and a line can have an END before its start, which
-GenotypeGVCFs, GATK's and ours, does not accept. General mode gives the same
+GenotypeGVCFs, GATK's and ours, does not accept. gatkrs gives the same
 output, with a warning. In rare cases GATK stops, because a line would go back
-to the earlier contig, and general mode stops too. Combining one contig at a
+to the earlier contig, and gatkrs stops too. Combining one contig at a
 time, or whole contigs, avoids all of this.
 
 ## GenotypeGVCFs
 
 ```
-gatkrs GenotypeGVCFs --rust-mode general -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz \
+gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz \
     [-L contig[:start-end]]... [-stand-call-conf 30] [--max-alternate-alleles 6]
     [--threads N]
 ```
@@ -322,17 +321,17 @@ reads only that part of an indexed file. `--threads` does not change the output.
 ### Concordance with GATK 4.7.0.0
 
 Each cohort was simulated with `scripts/general/simulate_cohort.py`, combined,
-and then genotyped by GATK 4.7.0.0 GenotypeGVCFs and by general mode from the
+and then genotyped by GATK 4.7.0.0 GenotypeGVCFs and by gatkrs from the
 same combined GVCF. Records, without the header lines that name the command:
 
 | Cohort | Sites | Multi-allelic | Different |
 |---|---|---|---|
 | 4 diploid samples, GATK HaplotypeCaller and CombineGVCFs | 200 | 16 | 0 |
 | Same samples, general-mode HaplotypeCaller and CombineGVCFs | 200 | 16 | 0 |
-| 4 hexaploid samples, general mode | 204 | 16 | 0 |
-| 12 diploid samples, general mode | 218 | 16 | 0 |
-| 10 diploid samples, dense variants (1 per 25 bp), general mode | 1,381 | 305 | 0 |
-| 12 hexaploid samples, dense variants (1 per 100 bp), general mode | 641 | 143 | 0 |
+| 4 hexaploid samples, gatkrs | 204 | 16 | 0 |
+| 12 diploid samples, gatkrs | 218 | 16 | 0 |
+| 10 diploid samples, dense variants (1 per 25 bp), gatkrs | 1,381 | 305 | 0 |
+| 12 hexaploid samples, dense variants (1 per 100 bp), gatkrs | 641 | 143 | 0 |
 
 On the dense diploid cohort, `-L` with interval edges inside a deletion gave
 the same records as GATK.
@@ -345,7 +344,7 @@ GATK.
 ## Joint steps on larger cohorts
 
 The cohorts above are small and deep (30x). Larger and shallower ones showed
-places where general mode still differed from GATK: samples without reads, sites
+places where gatkrs still differed from GATK: samples without reads, sites
 where an allele is dropped, an insertion beside a deletion, and samples of
 different ploidy or coverage. On 20 diploid samples at 3x, 1,242 of 1,707 joint
 records differed, nearly all in the columns of samples without reads and in
@@ -391,7 +390,7 @@ Our times are typical of three runs (two for 1,000 samples) and vary by about
 start-up. Genotyping one 10 kb interval of the 30-sample GVCF took 4.4 s before
 and 0.01 s now, because only that part of the file is read.
 
-"Before" is general mode without the changes below. What changed:
+"Before" is gatkrs without the changes below. What changed:
 
 - A record keeps its line as read, and values are looked up in it. Before, each
   INFO and FORMAT value became a string of its own.
@@ -419,7 +418,7 @@ The cohorts of `simulate_cohort.py` and `simulate_population.py` have clean
 reads: no adapter, no soft clips, every mate beside its read. The first
 comparison on a real sample (a plant, 2x to 10x, called as diploid, on an AMD
 EPYC with AVX-512) therefore showed what they could not: 229 of 27,937
-records differed from GATK 4.7.0.0, 5 of them variants only general mode had,
+records differed from GATK 4.7.0.0, 5 of them variants only gatkrs had,
 2 with another genotype, and most of the rest with another `DP` or
 `RAW_MQandDP`. The causes, all in what happens to a read before and after the
 assembly:
@@ -474,7 +473,7 @@ differences; make them again. Speed and memory did not change.
 
 ### Public samples
 
-One sample cannot show that general mode is right on real data, so public
+One sample cannot show that gatkrs is right on real data, so public
 samples of other species, depths, read lengths and aligners were compared next,
 centromeres and pile-ups included:
 
@@ -516,7 +515,7 @@ python3 scripts/general/compare_regions.py -R ref.fa -I sample.bam --gatk path/t
 
 Every region ran with 2 threads, and the whole chromosome 20 of NA18507 and
 chromosome 4 of SRR1945435 also with 1 and 4. Where reads pile up very deep
-(chr20:30.8-31.4 Mb of NA12718, the maize chromosome), general mode with 2
+(chr20:30.8-31.4 Mb of NA12718, the maize chromosome), gatkrs with 2
 threads took about two thirds of GATK's time; elsewhere far less.
 
 ### Eight plant samples
@@ -525,7 +524,7 @@ After those fixes, eight real plant samples were compared on a cluster (AMD
 EPYC with AVX-512), from HaplotypeCaller to the joint VCF. They were called as
 diploid. The windows are 21 random stretches of 100 kb, 2.1 Mb in all, cut from
 the CRAMs into BAMs that every program read. GATK ran in two versions, 4.7.0.0 and 4.6.2.0; both gave the same
-records as general mode.
+records as gatkrs.
 
 | Step | Records | Different from 4.7.0.0 | Different from 4.6.2.0 |
 |---|---|---|---|
@@ -543,7 +542,7 @@ samples, and real reads on a CPU without AVX-512.
 ## End-to-end concordance
 
 `scripts/general/e2e.py` runs the whole chain on a simulated cohort twice,
-general mode and GATK 4.7.0.0, and compares the two multi-sample VCFs with each
+gatkrs and GATK 4.7.0.0, and compares the two multi-sample VCFs with each
 other and with the simulation truth:
 
 ```
@@ -613,5 +612,5 @@ The dense cohort first showed a real gap (genotypes right 96.9% against GATK's
 the haplotypes of both kmer sizes back to 128 in total, while GATK keeps up to
 128 from each kmer size; in dense windows the true haplotype could come only
 from kmer 25 and was dropped. With that fixed and the shared-prefix reuse
-above, general mode matches GATK on this cohort.
+above, gatkrs matches GATK on this cohort.
 
