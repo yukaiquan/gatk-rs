@@ -13,9 +13,9 @@ def ok(args,java=False):
  q=run(args,java);assert q.returncode==0,q.stderr;return q
 stream=['--rust-stream-output','true'];fmt=['--rust-index-format','CSI'];flags=['-OVI','false','--add-output-vcf-command-line','false'];gp=['--genotype-filter-expression','DP < 10','--genotype-filter-name','LowDP','--genotype-filter-expression','GQ < 20','--genotype-filter-name','LowGQ'];nc=['--set-filtered-gt-to-nocall','true']
 def wf(src,dest,filter=False):return ['RustVcfWorkflow','-V',src,'-O',dest,'--sample','A','--sample','C','--show-filtered','--include-id',*stream,*fmt,*([*gp,*nc] if filter else [])]
-base=(R/'tests/work/genotype-arrays-verified/workflow.vcf').read_text().splitlines();header='\n'.join(l for l in base if l.startswith('#')).replace('##contig=<ID=chr1,length=100>','##contig=<ID=oatA,length=1600000000>\n##contig=<ID=oatB,length=1600000000>')+'\n';templates=[l.split('\t') for l in base if not l.startswith('#')]
+base=(R/'tests/work/genotype-arrays-verified/workflow.vcf').read_text().splitlines();header='\n'.join(l for l in base if l.startswith('#')).replace('##contig=<ID=chr1,length=100>','##contig=<ID=chrA,length=1600000000>\n##contig=<ID=chrB,length=1600000000>')+'\n';templates=[l.split('\t') for l in base if not l.startswith('#')]
 positions=[2**29-1,2**29,2**29+1,800000000,1500000000];rows=[];lowrows=[]
-for c in ['oatA','oatB']:
+for c in ['chrA','chrB']:
  for i,pos in enumerate(positions):
   r=templates[i%len(templates)].copy();r[0]=c;r[1]=str(pos);r[2]='id'+str(i);rows.append('\t'.join(r));r[1]=str(i+1);lowrows.append('\t'.join(r))
 def save(name,rs):
@@ -41,7 +41,7 @@ for filtered in [False,True]:
   dest=O/f'{name}-{filtered}';ok(wf(source,dest,filtered));assert {f.name for f in dest.iterdir()}=={'selected.vcf.gz','selected.vcf.gz.csi','alleles.tsv','run.txt'}
   actual=gzip.open(dest/'selected.vcf.gz','rt').read();assert actual==expectedv,(name,filtered,'vcf');assert (dest/'alleles.tsv').read_text()==expectedt,(name,filtered,'tsv')
   with pysam.TabixFile(str(dest/'selected.vcf.gz'),index=str(dest/'selected.vcf.gz.csi')) as t:
-   for c in ['oatA','oatB']:
+   for c in ['chrA','chrB']:
     for pos in (positions if name!='low' else range(1,6)):
      expected=[l for l in actual.splitlines() if not l.startswith('#') and (f:=l.split('\t'))[0]==c and int(f[1])==pos]
      assert list(t.fetch(c,pos-1,pos))==expected
@@ -51,7 +51,7 @@ for filtered in [False,True]:
 native=O/'long-hts-False/selected.vcf.gz';direct=O/'direct.tsv';ok(['VariantsToTable','-V',native,'-O',direct,*fields,*stream]);assert direct.read_text()==move((O/'original-False.tsv').read_text(),True)
 ok(['ValidateVariants','-V',native,'-Xtype','REF','-Xtype','IDS',*stream]);dest=O/'native-input';ok(['RustVcfWorkflow','-V',native,'-O',dest,'--sample','C',*stream,*fmt]);assert (dest/'selected.vcf.gz.csi').exists()
 # Interval selection uses input coordinates and full scan; all-empty output remains valid.
-for name,region,count in [('boundary',f'oatA:{2**29}-{2**29+1}',2),('empty','oatB:100-200',0)]:
+for name,region,count in [('boundary',f'chrA:{2**29}-{2**29+1}',2),('empty','chrB:100-200',0)]:
  dest=O/name;ok([*wf(hz,dest),'--interval',region]);assert len([l for l in gzip.open(dest/'selected.vcf.gz','rt') if not l.startswith('#')])==count
 # Both sidecars, incorrect index schema/magic and malformed late source never publish.
 raw=gzip.open(str(hz)+'.csi','rb').read();guards=[]
@@ -59,14 +59,14 @@ mutations={'wrong-magic':b'TBI\1'+raw[4:],'truncated':raw[:-15],'geometry':raw[:
 for name,data in mutations.items():
  src=O/(name+'.vcf.gz');src.write_bytes(hz.read_bytes());idx=pathlib.Path(str(src)+'.csi');idx.write_bytes(bgzf(data) if data is not None else pathlib.Path(str(hz)+'.csi').read_bytes()[:-8]+b'XXXXXXXX');dest=O/(name+'-out');q=run(wf(src,dest));assert q.returncode and not dest.exists();guards.append(name)
 amb=O/'ambiguous.vcf.gz';amb.write_bytes(hz.read_bytes());pathlib.Path(str(amb)+'.csi').write_bytes(pathlib.Path(str(hz)+'.csi').read_bytes());pathlib.Path(str(amb)+'.tbi').write_bytes(pathlib.Path(str(lz)+'.tbi').read_bytes());dest=O/'ambiguous-out';q=run(wf(amb,dest));assert q.returncode and 'ambiguous' in q.stderr and not dest.exists()
-bad=O/'late.vcf.gz';bad.write_bytes(bgzf((header+'\n'.join(rows)+'\noatB\tbad\t.\tA\tC\t30\tPASS\t.\n').encode()));pathlib.Path(str(bad)+'.csi').write_bytes(pathlib.Path(str(hz)+'.csi').read_bytes());dest=O/'late-out';q=run(wf(bad,dest));assert q.returncode and not dest.exists()
+bad=O/'late.vcf.gz';bad.write_bytes(bgzf((header+'\n'.join(rows)+'\nchrB\tbad\t.\tA\tC\t30\tPASS\t.\n').encode()));pathlib.Path(str(bad)+'.csi').write_bytes(pathlib.Path(str(hz)+'.csi').read_bytes());dest=O/'late-out';q=run(wf(bad,dest));assert q.returncode and not dest.exists()
 corrupt=O/'source-crc.vcf.gz';data=bytearray(hz.read_bytes());data[-8]^=1;corrupt.write_bytes(data);pathlib.Path(str(corrupt)+'.csi').write_bytes(pathlib.Path(str(hz)+'.csi').read_bytes());dest=O/'source-crc-out';q=run(wf(corrupt,dest));assert q.returncode and not dest.exists()
 # A well-formed stale CSI is deliberately not an association proof: scans use data.
 stale=O/'stale.vcf.gz';stale.write_bytes(hz.read_bytes());pathlib.Path(str(stale)+'.csi').write_bytes(pathlib.Path(str(O/'long-hts-False/selected.vcf.gz.csi')).read_bytes());dest=O/'stale-out';ok(wf(stale,dest));assert gzip.open(dest/'selected.vcf.gz','rt').read()==move(gzip.open(O/'original-False.vcf.gz','rt').read())
 # Final TSV exceeds file-size limit while compressed intermediates fit.
 wide=[]
 for i in range(60):
- r=templates[0].copy();r[0]='oatA';r[1]=str(800000000+i);r[2]='x'*60000;wide.append('\t'.join(r))
+ r=templates[0].copy();r[0]='chrA';r[1]=str(800000000+i);r[2]='x'*60000;wide.append('\t'.join(r))
 _,wz=save('wide',wide);pysam.tabix_index(str(wz),preset='vcf',csi=True,min_shift=14);dest=O/'late-write';q=run(wf(wz,dest),limit=512*1024);assert q.returncode and 'VariantsToTable' in q.stderr and not dest.exists()
 race=O/'race'
 with concurrent.futures.ThreadPoolExecutor(2) as pool:rs=list(pool.map(lambda _:run(wf(hz,race)),range(2)))

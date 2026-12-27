@@ -7,16 +7,16 @@
   "queries": [
     {
       "region": [
-        "oatA",
+        "chrA",
         0,
         1
       ],
       "records": 1,
-      "sha256": "165731a79e69abac10e2ba7ed4260d7c90ff080455986f3e66a2fcddc652d393"
+      "sha256": "050fb772bc3a2b8256be436a7556e72b060fe2d271f801aad26a1afe6fa442aa"
     },
     {
       "region": [
-        "oatA",
+        "chrA",
         10,
         20
       ],
@@ -25,79 +25,79 @@
     },
     {
       "region": [
-        "oatA",
+        "chrA",
         16383,
         16385
       ],
       "records": 3,
-      "sha256": "0e857cdbac0e95e9bbc2b8639169fb3675bc71ec4fb1663e13ec1a935ffdf626"
+      "sha256": "7e1e3abf71046438a2e24d8a623c7f64ec6d2e5ffe8fd4feff438b830654f63d"
     },
     {
       "region": [
-        "oatA",
+        "chrA",
         131071,
         131073
       ],
       "records": 3,
-      "sha256": "36a9e42ec334f77ea04a3dd950542bf789dd8b0e173ff035cd219e0e4d7b8518"
+      "sha256": "5b1103fddd6393947535d6b756fdbc3951d9352829eca253bba94814939934f2"
     },
     {
       "region": [
-        "oatA",
+        "chrA",
         200000,
         200001
       ],
       "records": 1,
-      "sha256": "8d44d2f82b2d0f45658038479c260e9e8f9ea96e0a9a8cfe461884df4eeef827"
+      "sha256": "a856cce8f9d213739a3da4caa1e536333192708a73b2000fc6952a1e8cbfe347"
     },
     {
       "region": [
-        "oatA",
+        "chrA",
         536870910,
         536870914
       ],
       "records": 4,
-      "sha256": "4f18137b59999625e65ad67ef4f27406039d4d19bc8c1ae74b65b92046826e32"
+      "sha256": "91990e5a766ae6575da3359fb649caa2b6e021691e395d3a129429a2ffa4c6b6"
     },
     {
       "region": [
-        "oatA",
+        "chrA",
         799999999,
         800000001
       ],
       "records": 1,
-      "sha256": "76f7a76066696a9194bbf32d37a5b980131ce3eb4da2b829cc97856e228c86ae"
+      "sha256": "296ad8c5e26aeb6c0444195dea75602d4e94986330fa176208ce183af0f8f10a"
     },
     {
       "region": [
-        "oatA",
+        "chrA",
         999999999,
         1000000001
       ],
       "records": 1,
-      "sha256": "a8c34ba9d3ccc52b6d5dfa300d02c078bbcdaacf41a434a3070868af1d755f65"
+      "sha256": "4193a229b008b0eb4ebfe4b643b82060703e23176506c91f1d9529406b04b90e"
     },
     {
       "region": [
-        "oatA",
+        "chrA",
         2147483646,
         2147483647
       ],
       "records": 1,
-      "sha256": "68c808db0781ba7a2c4c74071e713dd09f004a9ca00486dfc50e0811de155427"
+      "sha256": "eea0f55bb71f18f501cae9d2ba5fdf527a5edbd893661b9e6259c454f58ba01c"
     },
     {
       "region": [
-        "oatB",
+        "chrB",
         749999999,
         750000001
       ],
       "records": 1,
-      "sha256": "66e63c1e18225ce546db1a16c0128a6282f1e0679a786864525d0e14886a1432"
+      "sha256": "a4ece6a86f0416e7271c31fd04c795b11a4686c4e6aafddfebead5761ce52a27"
     },
     {
       "region": [
-        "oatB",
+        "chrB",
         1,
         100
       ],
@@ -182,6 +182,6 @@
   "empty_index_readable": true,
   "sparse_hit_empty_queries": 438,
   "sparse_records": 30000,
-  "sparse_source_bytes": 73064,
-  "sparse_index_bytes": 157681
+  "sparse_source_bytes": 73060,
+  "sparse_index_bytes": 159469
 }
