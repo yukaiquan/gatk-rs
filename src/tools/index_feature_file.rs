@@ -1,7 +1,10 @@
 //! Independently authored bounded TBI/CSI generation for standard BGZF VCF/gVCF.
 use crate::{
     Failure,
-    vcf::scan::{VcfEvent, visit_vcf},
+    vcf::{
+        self,
+        scan::{VcfEvent, visit_vcf},
+    },
 };
 use std::{
     collections::{BTreeMap, HashSet},
@@ -70,141 +73,155 @@ fn csi_bin(start: u32, end: u32) -> u32 {
 }
 fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
     let offsets = std::rc::Rc::new(std::cell::Cell::new((0, 0)));
-    let reader = crate::vcf::bgzf_lines::Lines::new(source, offsets.clone());
+    let reader = vcf::bgzf_lines::Lines::new(source, offsets.clone());
     let reader = if csi {
         reader.with_decoded_limit(CSI_DECODED_BYTES)
     } else {
         reader
     };
-    let mut budget = CsiBudget::new();
-    let mut records = 0usize;
-    let mut references: Vec<Reference> = Vec::new();
-    let mut seen = HashSet::new();
-    let (mut last_position, mut linear_total, mut names_bytes) = (0u32, 0usize, 0usize);
-    visit_vcf(reader, None, None, |event| {
-        if let VcfEvent::Record(cols) = event {
-            records += 1;
-            if !csi && records > MAX_RECORDS {
-                return Err("at most one million records can be indexed".into());
+    let mut index = Index::new(csi);
+    visit_vcf(reader, None, None, |event| match event {
+        VcfEvent::Record(cols) => index.add(cols, offsets.get()),
+        _ => Ok(()),
+    })?;
+    if csi { index.csi() } else { index.tbi() }
+}
+
+/// The index of the records so far.
+struct Index {
+    csi: bool,
+    references: Vec<Reference>,
+    seen: HashSet<String>,
+    names_bytes: usize,
+    last_position: u32,
+    records: usize,
+    /// Windows of the linear index over all contigs.
+    windows: usize,
+    budget: CsiBudget,
+}
+
+impl Index {
+    fn new(csi: bool) -> Self {
+        Self {
+            csi,
+            references: Vec::new(),
+            seen: HashSet::new(),
+            names_bytes: 0,
+            last_position: 0,
+            records: 0,
+            windows: 0,
+            budget: CsiBudget::new(),
+        }
+    }
+
+    /// Add a record that lies between two virtual offsets of the file.
+    fn add(&mut self, cols: &[&str], (begin, finish): (u64, u64)) -> Result<(), Failure> {
+        self.records += 1;
+        if !self.csi && self.records > MAX_RECORDS {
+            return Err("at most one million records can be indexed".into());
+        }
+        self.start_contig(cols[0])?;
+        let (start, end) = span(cols)?;
+        if start + 1 < self.last_position {
+            return Err(Failure::from(
+                "VCF positions must be nondecreasing within each contig",
+            ));
+        }
+        self.last_position = start + 1;
+        if !self.csi && (end > 1 << 29 || start >= 1 << 29) {
+            return Err(Failure::from(
+                "TBI supports coordinates only through 2^29; use explicit --rust-index-format CSI",
+            ));
+        }
+        if begin >= finish {
+            return Err(Failure::from("invalid record virtual offsets"));
+        }
+        let reference = self.references.last_mut().expect("current reference");
+        reference.first_offset.get_or_insert(begin);
+        let key = if self.csi {
+            csi_bin(start, end)
+        } else {
+            bin(start, end)
+        };
+        if self.csi && !reference.bins.contains_key(&key) {
+            self.budget.charge(16, 1, 0)?;
+        }
+        let chunks = reference.bins.entry(key).or_default();
+        if let Some(last) = chunks.last_mut().filter(|last| last.1 == begin) {
+            last.1 = finish;
+        } else {
+            if self.csi {
+                self.budget.charge(16, 0, 1)?;
             }
-            let name = cols[0];
-            if name.is_empty() || name.len() > 1024 || !name.bytes().all(|b| b.is_ascii_graphic()) {
-                return Err(Failure::from(
-                    "index contig names require 1..1024 printable ASCII bytes",
-                ));
+            chunks.push((begin, finish));
+        }
+        if self.csi {
+            return Ok(());
+        }
+        let first = (start >> 14) as usize;
+        let last = ((end - 1) >> 14) as usize;
+        if reference.linear.len() <= last {
+            self.windows += last + 1 - reference.linear.len();
+            if self.windows > 2_000_000 {
+                return Err(Failure::from("linear-index window budget exceeded"));
             }
-            if references.last().is_none_or(|r| r.name != name) {
-                if !seen.insert(name.to_owned()) {
-                    return Err(Failure::from("contig occurs in multiple disjoint groups"));
-                }
-                names_bytes += name.len() + 1;
-                if seen.len() > 100_000 || names_bytes > 8 * 1024 * 1024 {
-                    return Err(Failure::from("index reference-name budget exceeded"));
-                }
-                if csi {
-                    budget.charge(4 + name.len() + 1, 0, 0)?;
-                }
-                references.push(Reference {
-                    name: name.to_owned(),
-                    ..Reference::default()
-                });
-                last_position = 0;
-            }
-            let pos = cols[1].parse::<u32>().expect("validated position");
-            if pos < last_position {
-                return Err(Failure::from(
-                    "VCF positions must be nondecreasing within each contig",
-                ));
-            }
-            last_position = pos;
-            let start = pos - 1;
-            let mut end = pos
-                .checked_add(cols[3].len() as u32 - 1)
-                .ok_or_else(|| Failure::from("record end overflow"))?;
-            let mut seen_end = false;
-            for item in cols[7].split(';') {
-                if let Some(value) = item.strip_prefix("END=") {
-                    if seen_end {
-                        return Err(Failure::from(
-                            "duplicate INFO/END cannot be indexed reliably",
-                        ));
-                    }
-                    seen_end = true;
-                    end = value
-                        .parse()
-                        .map_err(|_| Failure::malformed("invalid END"))?;
-                }
-            }
-            if !csi && (end > 1 << 29 || start >= 1 << 29) {
-                return Err(Failure::from(
-                    "TBI supports coordinates only through 2^29; use explicit --rust-index-format CSI",
-                ));
-            }
-            let (begin, finish) = offsets.get();
-            if begin >= finish {
-                return Err(Failure::from("invalid record virtual offsets"));
-            }
-            let reference = references.last_mut().expect("current reference");
-            reference.first_offset.get_or_insert(begin);
-            let key = if csi {
-                csi_bin(start, end)
-            } else {
-                bin(start, end)
-            };
-            if csi && !reference.bins.contains_key(&key) {
-                budget.charge(16, 1, 0)?;
-            }
-            let chunks = reference.bins.entry(key).or_default();
-            if let Some(last) = chunks.last_mut().filter(|last| last.1 == begin) {
-                last.1 = finish;
-            } else {
-                if csi {
-                    budget.charge(16, 0, 1)?;
-                }
-                chunks.push((begin, finish));
-            }
-            if csi {
-                return Ok(());
-            }
-            let first = (start >> 14) as usize;
-            let last = ((end - 1) >> 14) as usize;
-            if reference.linear.len() <= last {
-                linear_total += last + 1 - reference.linear.len();
-                if linear_total > 2_000_000 {
-                    return Err(Failure::from("linear-index window budget exceeded"));
-                }
-                reference.linear.resize(last + 1, 0);
-            }
-            for value in &mut reference.linear[first..=last] {
-                if *value == 0 || begin < *value {
-                    *value = begin;
-                }
+            reference.linear.resize(last + 1, 0);
+        }
+        for value in &mut reference.linear[first..=last] {
+            if *value == 0 || begin < *value {
+                *value = begin;
             }
         }
         Ok(())
-    })?;
-    if csi {
-        let mut bytes = b"CSI\x01".to_vec();
-        for value in [
-            14u32,
-            6,
-            28 + names_bytes as u32,
-            2,
-            1,
-            2,
-            0,
-            35,
-            0,
-            names_bytes as u32,
-        ] {
+    }
+
+    /// Open a new contig unless the last record had the same one.
+    fn start_contig(&mut self, name: &str) -> Result<(), Failure> {
+        if name.is_empty() || name.len() > 1024 || !name.bytes().all(|b| b.is_ascii_graphic()) {
+            return Err(Failure::from(
+                "index contig names require 1..1024 printable ASCII bytes",
+            ));
+        }
+        if self.references.last().is_some_and(|r| r.name == name) {
+            return Ok(());
+        }
+        if !self.seen.insert(name.to_owned()) {
+            return Err(Failure::from("contig occurs in multiple disjoint groups"));
+        }
+        self.names_bytes += name.len() + 1;
+        if self.seen.len() > 100_000 || self.names_bytes > 8 * 1024 * 1024 {
+            return Err(Failure::from("index reference-name budget exceeded"));
+        }
+        if self.csi {
+            self.budget.charge(4 + name.len() + 1, 0, 0)?;
+        }
+        self.references.push(Reference {
+            name: name.to_owned(),
+            ..Reference::default()
+        });
+        self.last_position = 0;
+        Ok(())
+    }
+
+    /// The tabix header: columns of a VCF, comment character and contig names.
+    fn write_names(&self, bytes: &mut Vec<u8>) {
+        for value in [2u32, 1, 2, 0, 35, 0, self.names_bytes as u32] {
             bytes.extend(value.to_le_bytes());
         }
-        for r in &references {
+        for r in &self.references {
             bytes.extend(r.name.as_bytes());
             bytes.push(0);
         }
-        bytes.extend((references.len() as u32).to_le_bytes());
-        for r in references {
+    }
+
+    fn csi(self) -> Result<Vec<u8>, Failure> {
+        let mut bytes = b"CSI\x01".to_vec();
+        for value in [14u32, 6, 28 + self.names_bytes as u32] {
+            bytes.extend(value.to_le_bytes());
+        }
+        self.write_names(&mut bytes);
+        bytes.extend((self.references.len() as u32).to_le_bytes());
+        for r in self.references {
             bytes.extend((r.bins.len() as u32).to_le_bytes());
             for (bin, chunks) in r.bins {
                 bytes.extend(bin.to_le_bytes());
@@ -212,63 +229,74 @@ fn build(source: File, csi: bool) -> Result<Vec<u8>, Failure> {
                 // Never skip an overlapping ancestor-bin record. Chunk selection
                 // remains selective; no dense linear array for sparse long contigs.
                 bytes.extend(r.first_offset.unwrap_or(0).to_le_bytes());
-                bytes.extend((chunks.len() as u32).to_le_bytes());
-                for (begin, end) in chunks {
-                    bytes.extend(begin.to_le_bytes());
-                    bytes.extend(end.to_le_bytes());
-                }
+                write_chunks(&mut bytes, &chunks);
                 if bytes.len() > LIMIT {
                     return Err("CSI exceeds 64 MiB limit".into());
                 }
             }
         }
         bytes.extend(0u64.to_le_bytes());
-        debug_assert_eq!(bytes.len(), budget.bytes);
-        return Ok(bytes);
+        debug_assert_eq!(bytes.len(), self.budget.bytes);
+        Ok(bytes)
     }
-    let mut bytes = b"TBI\x01".to_vec();
-    for value in [
-        references.len() as u32,
-        2,
-        1,
-        2,
-        0,
-        35,
-        0,
-        names_bytes as u32,
-    ] {
-        bytes.extend(value.to_le_bytes());
-    }
-    for r in &references {
-        bytes.extend(r.name.as_bytes());
-        bytes.push(0);
-    }
-    for r in references {
-        bytes.extend((r.bins.len() as u32).to_le_bytes());
-        for (bin, chunks) in r.bins {
-            bytes.extend(bin.to_le_bytes());
-            bytes.extend((chunks.len() as u32).to_le_bytes());
-            for (begin, end) in chunks {
-                bytes.extend(begin.to_le_bytes());
-                bytes.extend(end.to_le_bytes());
+
+    fn tbi(self) -> Result<Vec<u8>, Failure> {
+        let mut bytes = b"TBI\x01".to_vec();
+        bytes.extend((self.references.len() as u32).to_le_bytes());
+        self.write_names(&mut bytes);
+        for r in self.references {
+            bytes.extend((r.bins.len() as u32).to_le_bytes());
+            for (bin, chunks) in r.bins {
+                bytes.extend(bin.to_le_bytes());
+                write_chunks(&mut bytes, &chunks);
+            }
+            bytes.extend((r.linear.len() as u32).to_le_bytes());
+            // A window without records repeats the one before it.
+            let mut prior = 0;
+            for value in r.linear {
+                if value != 0 {
+                    prior = value;
+                }
+                bytes.extend(prior.to_le_bytes());
+            }
+            if bytes.len() > LIMIT {
+                return Err(Failure::from("TBI exceeds 64 MiB limit"));
             }
         }
-        bytes.extend((r.linear.len() as u32).to_le_bytes());
-        let mut prior = 0;
-        for value in r.linear {
-            if value != 0 {
-                prior = value;
-            }
-            bytes.extend(prior.to_le_bytes());
-        }
-        if bytes.len() > LIMIT {
-            return Err(Failure::from("TBI exceeds 64 MiB limit"));
-        }
+        bytes.extend(0u64.to_le_bytes());
+        vcf::tabix::validate(Cursor::new(&bytes)).map_err(Failure::from)?;
+        Ok(bytes)
     }
-    bytes.extend(0u64.to_le_bytes());
-    crate::vcf::tabix::validate(Cursor::new(&bytes)).map_err(Failure::from)?;
-    Ok(bytes)
 }
+
+fn write_chunks(bytes: &mut Vec<u8>, chunks: &[(u64, u64)]) {
+    bytes.extend((chunks.len() as u32).to_le_bytes());
+    for (begin, end) in chunks {
+        bytes.extend(begin.to_le_bytes());
+        bytes.extend(end.to_le_bytes());
+    }
+}
+
+/// First and last base of a record, counted from 0 and without the last one.
+fn span(cols: &[&str]) -> Result<(u32, u32), Failure> {
+    let position = cols[1].parse::<u32>().expect("validated position");
+    let mut end = position
+        .checked_add(cols[3].len() as u32 - 1)
+        .ok_or_else(|| Failure::from("record end overflow"))?;
+    let mut ends = cols[7].split(';').filter_map(|s| s.strip_prefix("END="));
+    if let Some(value) = ends.next() {
+        end = value
+            .parse()
+            .map_err(|_| Failure::malformed("invalid END"))?;
+    }
+    if ends.next().is_some() {
+        return Err(Failure::from(
+            "duplicate INFO/END cannot be indexed reliably",
+        ));
+    }
+    Ok((position - 1, end))
+}
+
 fn validate_target(input: &Path, output: &Path, csi: bool) -> Result<(), Failure> {
     if output
         .extension()
@@ -400,9 +428,9 @@ fn write_index(
         return Err("index destination already exists".into());
     }
     let snapshot = if csi {
-        crate::vcf::bgzf_lines::Snapshot::new_limited(&input, &output, CSI_SOURCE_BYTES)?
+        vcf::bgzf_lines::Snapshot::new_limited(&input, &output, CSI_SOURCE_BYTES)?
     } else {
-        crate::vcf::bgzf_lines::Snapshot::new(&input, &output)?
+        vcf::bgzf_lines::Snapshot::new(&input, &output)?
     };
     let index = build(
         File::open(&snapshot.path).map_err(|e| Failure::from(e.to_string()))?,
