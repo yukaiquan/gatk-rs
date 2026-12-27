@@ -44,6 +44,11 @@ Example:
 
 An option that is not supported stops the program with an error; it is never
 ignored.
+
+In a publication, please cite the official GATK4, not this program:
+  Van der Auwera GA & O'Connor BD (2020), Genomics in the Cloud, O'Reilly
+  Poplin R et al. (2017), bioRxiv 201178, https://doi.org/10.1101/201178
+
 More examples, and what was compared with GATK (English and Chinese):
   https://github.com/yukaiquan/gatk-rs"
 );
