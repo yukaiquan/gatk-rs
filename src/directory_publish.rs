@@ -53,34 +53,35 @@ pub(crate) struct StagingDirectory {
     pub(crate) published: bool,
 }
 impl StagingDirectory {
+    #[cfg(not(target_os = "linux"))]
+    pub(crate) fn new(_: &Path) -> Result<Self, Failure> {
+        Err("native workflow publication requires Linux".into())
+    }
+
+    #[cfg(target_os = "linux")]
     pub(crate) fn new(parent: &Path) -> Result<Self, Failure> {
-        #[cfg(not(target_os = "linux"))]
-        return Err("native workflow publication requires Linux".into());
-        #[cfg(target_os = "linux")]
-        {
-            use std::os::unix::fs::DirBuilderExt;
-            let stamp = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map_err(|e| Failure::from(e.to_string()))?
-                .as_nanos();
-            for attempt in 0..100 {
-                let path = parent.join(format!(
-                    ".gatk-workflow-stage-{}-{stamp}-{attempt}",
-                    std::process::id()
-                ));
-                match fs::DirBuilder::new().mode(0o700).create(&path) {
-                    Ok(()) => {
-                        return Ok(Self {
-                            path,
-                            published: false,
-                        });
-                    }
-                    Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
-                    Err(e) => return Err(e.to_string().into()),
+        use std::os::unix::fs::DirBuilderExt;
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|e| Failure::from(e.to_string()))?
+            .as_nanos();
+        for attempt in 0..100 {
+            let path = parent.join(format!(
+                ".gatk-workflow-stage-{}-{stamp}-{attempt}",
+                std::process::id()
+            ));
+            match fs::DirBuilder::new().mode(0o700).create(&path) {
+                Ok(()) => {
+                    return Ok(Self {
+                        path,
+                        published: false,
+                    });
                 }
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(e.to_string().into()),
             }
-            Err("could not reserve private staging directory".into())
         }
+        Err("could not reserve private staging directory".into())
     }
 }
 impl Drop for StagingDirectory {
