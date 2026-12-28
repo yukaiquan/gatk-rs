@@ -35,8 +35,7 @@ pub(super) fn activity_job(
     let refs = ctx.reference.fetch(tid, lo, hi)?;
     let pile = Pileup::build(&reads, lo, hi);
     let mut out = Vec::new();
-    for pos in lo..hi {
-        let e = pile.at(pos);
+    for (pos, e) in pile.covered() {
         if e.is_empty() {
             continue;
         }

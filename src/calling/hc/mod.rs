@@ -281,6 +281,7 @@ impl ChunkWriter<'_> {
         for item in called.items {
             match item {
                 Item::Ref(site, base) => self.gvcf.add_ref(tid, &site, base)?,
+                Item::Bare(pos, bases) => self.gvcf.add_bare(tid, pos, &bases)?,
                 Item::Var(v) => self.gvcf.add_var(tid, &v)?,
             }
         }
