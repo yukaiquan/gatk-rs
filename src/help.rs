@@ -425,8 +425,8 @@ Options (GATK's names; a boolean takes true or false, or nothing for true):
                         Add DS and DI tags to duplicate sets (false)
   --ADD_PG_TAG_TO_READS Set PG on each read to the new @PG    (true)
   -DS, --DUPLICATE_SCORING_STRATEGY S
-                        SUM_OF_BASE_QUALITIES or
-                        TOTAL_MAPPED_REFERENCE_LENGTH (SUM_OF_BASE_QUALITIES)
+                        SUM_OF_BASE_QUALITIES, TOTAL_MAPPED_REFERENCE_LENGTH
+                        or RANDOM                (SUM_OF_BASE_QUALITIES)
   --READ_NAME_REGEX R   The default, or null to find no optical duplicates
   --OPTICAL_DUPLICATE_PIXEL_DISTANCE N                       (100)
   --MAX_OPTICAL_DUPLICATE_SET_SIZE N                         (300000)
@@ -441,14 +441,17 @@ Options (GATK's names; a boolean takes true or false, or nothing for true):
   --CREATE_INDEX        Also write out.bai (out.bam.csi for a reference
                         longer than 512 Mb)                  (false)
   --CREATE_MD5_FILE     Also write out.bam.md5               (false)
+  --VALIDATION_STRINGENCY V
+                        STRICT stops at a malformed read, LENIENT prints it
+                        and goes on, SILENT does not check   (STRICT)
 
 Accepted and without effect here: --TMP_DIR, --MAX_RECORDS_IN_RAM and the
 other memory and temporary-file settings, --VERBOSITY, --QUIET,
---USE_JDK_DEFLATER, --USE_JDK_INFLATER, --VALIDATION_STRINGENCY.
+--USE_JDK_DEFLATER, --USE_JDK_INFLATER.
 Not supported (stop with an error unless off): barcodes and UMIs
 (--BARCODE_TAG, --MOLECULAR_IDENTIFIER_TAG, --DUPLEX_UMI), --FLOW_MODE, a
-custom --READ_NAME_REGEX, the RANDOM scoring strategy, several inputs, SAM or
-CRAM output, and read groups with a DT (date) field.
+custom --READ_NAME_REGEX, several inputs, SAM input, SAM or CRAM output, and
+read groups with a DT (date) field.
 
 Example:
   gatkrs MarkDuplicates -I S1.sorted.bam -O S1.markdup.bam \\

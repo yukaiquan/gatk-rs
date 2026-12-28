@@ -12,7 +12,8 @@
 | `JavaRandom` in `src/calling/jmath.rs` | Written from the algorithm in the API documentation of `java.util.Random` | | |
 | `src/calling/cmath.rs`, factorials in `src/calling/genotype.rs` | [Apache Commons Math 3.5](https://commons.apache.org/math), rewritten in Rust | Apache 2.0 | Keep the license and its NOTICE, and say that the code was changed |
 | `src/calling/gkl.rs` | The PairHMM of [Intel GKL 0.9.1](https://github.com/Intel-HLS/GKL/tree/0.9.1) | MIT, Copyright 2016-2024 Intel. GKL's README adds that PairHMM code it took from GATK is under BSD 3-Clause | Keep the notice |
-| `src/tools/mark_duplicates` | Picard 3.5.0's MarkDuplicates (`MarkDuplicates.java`, `OpticalDuplicateFinder.java`, `DuplicationMetrics.java` and `markduplicates/util`) and how HTSJDK 5.0.0 writes BAM records, headers and metrics files, rewritten in Rust | MIT, Copyright 2009-2016 Broad Institute | Keep the notice |
+| `src/tools/mark_duplicates` | Picard 3.5.0's MarkDuplicates (`MarkDuplicates.java`, `OpticalDuplicateFinder.java`, `DuplicationMetrics.java` and `markduplicates/util`) and how HTSJDK 5.0.0 checks and writes BAM records, headers and metrics files, rewritten in Rust | MIT, Copyright 2009-2016 Broad Institute | Keep the notice |
+| `murmur3_chars` in `src/tools/mark_duplicates/record.rs` | `Murmur3.hashUnencodedChars` of HTSJDK 5.0.0, which took it from Guava | Apache 2.0, Copyright 2011 The Guava Authors | Keep the license and copyright, and say that the code was changed |
 | VCF, BAM, TBI and CSI code | Follows the behavior and file layouts of HTSJDK 5.0.0, Picard 3.5.0 and HTSlib 1.21 | MIT in the files used | Keep the notices |
 | Linked crates | crates.io, exact versions in `Cargo.lock` | MIT, Apache 2.0, BSD-style, Zlib, Unlicense or Unicode, no copyleft | Keep the license texts; `scripts/release/package.py` puts them into each download |
 

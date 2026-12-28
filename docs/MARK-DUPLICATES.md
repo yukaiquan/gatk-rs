@@ -25,10 +25,11 @@ Both programs ran on the same input with the same options. The output BAMs were 
 | Simulated CRAMs, written by GATK (BWA-style TLEN) | about 4,600 each | 4 runs | **0** |
 | Simulated BAM with 47% duplicates | 1,129,111 | default | **0** |
 | Simulated BAMs with reads past 600 Mb on a 700 Mb reference | 561 and 4,661 | 2 runs | **0** |
+| Small BAMs with unusual input (malformed reads, wrong sort order, odd headers) | 3 to 30 | 55 runs | **0**: the 34 runs where GATK finishes give the same output, the other 21 stop with an error in both |
 
-The simulated data holds what real data has only now and then: optical clusters on several tiles, every pair orientation, clipped 5' ends, mates on other references, unmapped mates, secondary and supplementary alignments, reads that failed QC, missing qualities, read names without coordinates, old `DT` and `PG` tags, every tag type, repeated tags, a read with more than 65,535 CIGAR operations and a reference longer than 512 Mb. The option sets cover `--TAGGING_POLICY`, `--TAG_DUPLICATE_SET_MEMBERS`, `--REMOVE_DUPLICATES`, `--REMOVE_SEQUENCING_DUPLICATES`, `--READ_NAME_REGEX null`, `--OPTICAL_DUPLICATE_PIXEL_DISTANCE`, `--MAX_OPTICAL_DUPLICATE_SET_SIZE`, both scoring strategies, `--CLEAR_DT false`, `--ADD_PG_TAG_TO_READS false`, `-PG null`, `-CO`, `-ASO` and one or several libraries.
+The simulated data holds what real data has only now and then: optical clusters on several tiles, every pair orientation, clipped 5' ends, mates on other references, unmapped mates, secondary and supplementary alignments, reads that failed QC, missing qualities, read names without coordinates, old `DT` and `PG` tags, every tag type, repeated tags, a read with more than 65,535 CIGAR operations and a reference longer than 512 Mb. The option sets cover `--TAGGING_POLICY`, `--TAG_DUPLICATE_SET_MEMBERS`, `--REMOVE_DUPLICATES`, `--REMOVE_SEQUENCING_DUPLICATES`, `--READ_NAME_REGEX null`, `--OPTICAL_DUPLICATE_PIXEL_DISTANCE`, `--MAX_OPTICAL_DUPLICATE_SET_SIZE`, all three scoring strategies, `--CLEAR_DT false`, `--ADD_PG_TAG_TO_READS false`, `-PG null`, `-PG_NAME null`, `-CO`, `-CO null`, `-ASO`, `-AS`, `--VALIDATION_STRINGENCY` and one or several libraries.
 
-Nine of these cases are stored with GATK's results in `tests/fixtures/mark-duplicates` (400 KB) and run with every release check:
+Sixteen of these cases are stored with GATK's results in `tests/fixtures/mark-duplicates` (400 KB), three of them inputs that GATK refuses, and run with every release check:
 
 ```sh
 python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
@@ -41,11 +42,19 @@ python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
 - **CRAM input, TLEN.** A CRAM may store a pair without its TLEN; the reader then works it out. When both reads of such a pair start at the same position, HTSJDK and the CRAM reader of gatkrs can give TLEN opposite signs. Flags, other fields and metrics are not affected. It showed in one simulated CRAM whose TLEN followed another rule than BWA's (36 of 4,600 records); it did not show in CRAMs with BWA-style TLEN or in the 1000 Genomes CRAM.
 - **Messages.** The log lines differ, and the metrics file has gatkrs' own command line.
 
+## Unusual input
+
+gatkrs stops where GATK stops, with the same message text:
+
+- **Malformed reads.** With the default `--VALIDATION_STRINGENCY STRICT`, the checks of HTSJDK's `SAMRecord.isValid` run on every read, in HTSJDK's order, and the first problem stops the program: an invalid CIGAR, flags that do not fit together (a secondary unmapped read, mate flags on an unpaired read), mate fields out of place, an unknown read group, a sequence whose length does not match the CIGAR and the like. `LENIENT` prints each problem and goes on, `SILENT` does not check. A reference index outside the header stops the program in every mode, as in GATK.
+- **Sort order.** The output is checked against the sort order of its header, as HTSJDK's writer does, so a file whose header says `SO:queryname` but whose names are sorted as numbers (`r2` before `r10`) stops with HTSJDK's message.
+- **`-ASO`.** The header of the output takes the assumed order (`-ASO queryname` writes `GO:query SO:unknown`, as Picard does), and an index is written only for coordinate output.
+
 ## Not supported
 
-Each of these stops the program with an error, so nothing is silently different: barcodes and UMIs (`--BARCODE_TAG`, `--READ_ONE_BARCODE_TAG`, `--READ_TWO_BARCODE_TAG`, `--MOLECULAR_IDENTIFIER_TAG`, `--DUPLEX_UMI`), flow-based mode (`--FLOW_MODE` and the other `--FLOW_` options), a `--READ_NAME_REGEX` other than the default and `null`, the `RANDOM` scoring strategy, more than one `-I`, SAM or CRAM output, and a read group with a `DT` (date) field.
+Each of these stops the program with an error, so nothing is silently different: barcodes and UMIs (`--BARCODE_TAG`, `--READ_ONE_BARCODE_TAG`, `--READ_TWO_BARCODE_TAG`, `--MOLECULAR_IDENTIFIER_TAG`, `--DUPLEX_UMI`), flow-based mode (`--FLOW_MODE` and the other `--FLOW_` options), a `--READ_NAME_REGEX` other than the default and `null`, more than one `-I`, SAM input, SAM or CRAM output, and a read group with a `DT` (date) field.
 
-`--TMP_DIR`, `--MAX_RECORDS_IN_RAM` and the other memory settings, `--VERBOSITY`, `--QUIET`, `--USE_JDK_DEFLATER`, `--USE_JDK_INFLATER` and `--VALIDATION_STRINGENCY` are accepted and have no effect. gatkrs checks the structure of each record, not everything that `VALIDATION_STRINGENCY=STRICT` checks, so an invalid file that GATK refuses may pass.
+`--TMP_DIR`, `--MAX_RECORDS_IN_RAM` and the other memory settings, `--VERBOSITY`, `--QUIET`, `--USE_JDK_DEFLATER`, and `--USE_JDK_INFLATER` are accepted and have no effect.
 
 ## Not compared yet
 

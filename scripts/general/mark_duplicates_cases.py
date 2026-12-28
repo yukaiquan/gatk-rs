@@ -3,11 +3,13 @@
 
 tests/fixtures/mark-duplicates holds three small simulated BAMs (from
 simulate_duplicates.py: one in coordinate and one in queryname order, and one
-with reads past 600 Mb on a reference of 700 Mb) and, in
+with reads past 600 Mb on a reference of 700 Mb), three tiny ones from
+duplicates_edge_cases.py and, in
 expected.json, what GATK wrote for each case below: the number of records and
 duplicates, SHA-256 sums of the header (VN and CL of MarkDuplicates' @PG line
 blanked) and of all record bytes, and the metrics file without its command
-line and date. The CRAM of tests/fixtures/release-check is a case too.
+line and date, or that GATK stopped with an error. The CRAM of
+tests/fixtures/release-check is a case too.
 
 Usage:
     mark_duplicates_cases.py -- PROGRAM [ARG...]
@@ -41,6 +43,14 @@ CASES = [
      ["--TAG_DUPLICATE_SET_MEMBERS", "true", "--TAGGING_POLICY", "All", "-PG", "null"]),
     ("cram", "{c}/S0.cram", ["-R", "{c}/ref.fa"]),
     ("past-512-mb", "{f}/far.bam", ["--TAGGING_POLICY", "All"]),
+    ("random-score", "{f}/coordinate.bam", ["-DS", "RANDOM", "--TAGGING_POLICY", "All"]),
+    ("assume-coordinate", "{f}/unsorted-header.bam", ["-ASO", "coordinate"]),
+    ("assume-queryname", "{f}/queryname.bam", ["-ASO", "queryname", "-PG_NAME", "null"]),
+    ("lenient", "{f}/invalid-cigar.bam", ["--VALIDATION_STRINGENCY", "LENIENT"]),
+    # GATK stops on these.
+    ("unsorted-header", "{f}/unsorted-header.bam", []),
+    ("strict", "{f}/invalid-cigar.bam", []),
+    ("name-order", "{f}/name-order.bam", []),
 ]
 
 
@@ -65,7 +75,7 @@ def run(program, work, case):
            "-O", bam, "-M", metrics]
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     if p.returncode != 0:
-        sys.exit(f"failed ({p.returncode}): {' '.join(cmd)}\n{p.stdout[-2000:]}")
+        return {"records": 0, "fails": True}
     return summary(bam, metrics)
 
 
@@ -76,11 +86,14 @@ def compare(program, work):
     total = different = 0
     for case in CASES:
         want, got = expected[case[0]], run(program, work, case)
-        bad = [k for k in want if want[k] != got[k]]
+        bad = [k for k in want if want[k] != got.get(k)]
         total += want["records"]
-        different += want["records"] if bad else 0
-        print(f"MarkDuplicates {case[0]}: {want['records']} records, "
-              f"{'different: ' + ', '.join(bad) if bad else 'identical'}", flush=True)
+        different += max(want["records"], 1) if bad else 0
+        if want.get("fails"):
+            result = "different: GATK stops with an error" if bad else "stops with an error, as GATK does"
+        else:
+            result = "different: " + ", ".join(bad) if bad else "identical"
+        print(f"MarkDuplicates {case[0]}: {want['records']} records, {result}", flush=True)
     return total, different
 
 

@@ -127,6 +127,16 @@ impl<'a> Record<'a> {
     pub(super) fn mate_reference(&self) -> i32 {
         int(self.data, 20)
     }
+    /// 0-based start of the mate, -1 for none.
+    pub(super) fn mate_position(&self) -> i32 {
+        int(self.data, 24)
+    }
+    pub(super) fn template_length(&self) -> i32 {
+        int(self.data, 28)
+    }
+    pub(super) fn mapping_quality(&self) -> u8 {
+        self.data[9]
+    }
     pub(super) fn name(&self) -> &'a [u8] {
         &self.data[32..self.name_end - 1]
     }
@@ -196,14 +206,14 @@ impl<'a> Record<'a> {
         start
     }
 
-    fn operations(&self) -> usize {
+    pub(super) fn operations(&self) -> usize {
         match &self.long_cigar {
             Some(cigar) => cigar.len(),
             None => (self.cigar_end - self.name_end) / 4,
         }
     }
 
-    fn operation(&self, i: usize) -> u32 {
+    pub(super) fn operation(&self, i: usize) -> u32 {
         match &self.long_cigar {
             Some(cigar) => cigar[i],
             None => self.op(i),
@@ -235,7 +245,7 @@ impl<'a> Record<'a> {
                 .iter()
                 .map(|&q| q as i8 as i32)
                 .filter(|&q| q >= 15)
-                .sum()
+                .fold(0i32, i32::wrapping_add)
         };
         let score = sum.min(i32::from(i16::MAX / 2)) as i16;
         self.discount(score)
@@ -247,6 +257,13 @@ impl<'a> Record<'a> {
         if self.flags() & FLAG_UNMAPPED == 0 {
             score = self.reference_length().min(i64::from(i16::MAX / 2)) as i16;
         }
+        self.discount(score)
+    }
+
+    /// The same for `RANDOM`: from a hash of the read name.
+    pub(super) fn random_score(&self) -> i16 {
+        let hash = murmur3_chars(self.name(), 1);
+        let score = ((hash & 0x3fff) as i16).wrapping_sub(i16::MIN / 4);
         self.discount(score)
     }
 
@@ -595,6 +612,37 @@ impl<'a> Tags<'a> {
     }
 }
 
+/// HTSJDK's `Murmur3.hashUnencodedChars` of Latin-1 text, rewritten from
+/// Guava's Murmur3 (Copyright (C) 2011 The Guava Authors, Apache License 2.0;
+/// see docs/third-party-notices/HTSJDK-5.0.0-Murmur3-NOTICE.txt).
+fn murmur3_chars(text: &[u8], seed: i32) -> i32 {
+    fn mix_k1(k: i32) -> i32 {
+        k.wrapping_mul(0xcc9e2d51u32 as i32)
+            .rotate_left(15)
+            .wrapping_mul(0x1b873593)
+    }
+    fn mix_h1(h: i32, k: i32) -> i32 {
+        (h ^ k)
+            .rotate_left(13)
+            .wrapping_mul(5)
+            .wrapping_add(0xe6546b64u32 as i32)
+    }
+    let mut h = seed;
+    let (pairs, rest) = text.as_chunks::<2>();
+    for [low, high] in pairs {
+        h = mix_h1(h, mix_k1(i32::from(*low) | i32::from(*high) << 16));
+    }
+    if let [last] = rest {
+        h ^= mix_k1(i32::from(*last));
+    }
+    h ^= 2 * text.len() as i32;
+    h ^= ((h as u32) >> 16) as i32;
+    h = h.wrapping_mul(0x85ebca6bu32 as i32);
+    h ^= ((h as u32) >> 13) as i32;
+    h = h.wrapping_mul(0xc2b2ae35u32 as i32);
+    h ^ ((h as u32) >> 16) as i32
+}
+
 /// `GenomicIndexUtil.regionToBin`.
 fn region_to_bin(begin: i32, end: i32) -> i32 {
     let end = end.wrapping_sub(1);
@@ -716,6 +764,15 @@ pub(super) fn encode<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn murmur3_matches_htsjdk() {
+        // From htsjdk.samtools.util.Murmur3(1).hashUnencodedChars.
+        assert_eq!(murmur3_chars(b"", 1), 1364076727);
+        assert_eq!(murmur3_chars(b"a", 1), -810024386);
+        assert_eq!(murmur3_chars(b"read1", 1), -1253081825);
+        assert_eq!(murmur3_chars(b"M01:1:FC:1:1101:15589:1331", 1), 1108640772);
+    }
 
     fn record(cigar: &[u32], aux: &[u8]) -> Vec<u8> {
         let mut data = vec![0u8; 32];

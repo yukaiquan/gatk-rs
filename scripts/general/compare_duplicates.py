@@ -42,11 +42,14 @@ def read_bam(path):
 
 
 def comparable_header(text):
-    """The header with VN and CL of MarkDuplicates' @PG line blanked."""
+    """The header with VN and CL of MarkDuplicates' @PG lines blanked (found by
+    their program name, or by the command line when -PG_NAME is null)."""
     lines = []
     for line in text.split("\n"):
         fields = line.split("\t")
-        if fields[0] == "@PG" and "PN:MarkDuplicates" in fields:
+        ours = "PN:MarkDuplicates" in fields or any(
+            f.startswith(("CL:MarkDuplicates ", "CL:gatkrs MarkDuplicates ")) for f in fields)
+        if fields[0] == "@PG" and ours:
             fields = [f[:3] + "*" if f[:3] in ("VN:", "CL:") else f for f in fields]
         lines.append("\t".join(fields))
     return "\n".join(lines)

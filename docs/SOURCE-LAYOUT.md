@@ -71,6 +71,6 @@ python3 scripts/general/release_check.py -- target/release/gatkrs
 
 A change to the calling pipeline also needs a comparison with GATK itself, on simulated cohorts (`scripts/general/simulate_cohort.py`, then `scripts/general/identical.py`) and on a region of real reads (`scripts/general/compare_regions.py`). [CONCORDANCE.md](CONCORDANCE.md) lists the cohorts used so far. `scripts/general/readme_examples.py` runs every command of the README with both programs.
 
-A change to MarkDuplicates is checked with `scripts/general/mark_duplicates_cases.py` (stored GATK results, also part of the release check) and against GATK with `scripts/general/compare_duplicates.py` on inputs from `scripts/general/simulate_duplicates.py`.
+A change to MarkDuplicates is checked with `scripts/general/mark_duplicates_cases.py` (stored GATK results, also part of the release check) and against GATK with `scripts/general/compare_duplicates.py` on inputs from `scripts/general/simulate_duplicates.py` and `scripts/general/duplicates_edge_cases.py` (unusual input).
 
 The other scripts in `scripts/` compare one feature of a VCF or BAM tool with GATK each. They expect GATK 4.7.0.0 in `upstream/`; [tests/README.md](../tests/README.md) describes them.

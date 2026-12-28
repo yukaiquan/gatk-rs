@@ -14,6 +14,7 @@ mod optical;
 mod options;
 mod record;
 mod source;
+mod validate;
 mod write;
 
 use crate::Failure;
@@ -43,11 +44,25 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         pg_ids,
     } = first.finish()?;
 
+    // With --ASSUME_SORT_ORDER, Picard first gives the input header that
+    // order, then the copy for the output: queryname order is taken to mean
+    // grouped by name.
+    let mut header = header;
+    if let Some(o) = options.assume_order {
+        header.set("SO", o.name());
+    }
     let mut output_header = header.cloned();
     if options.assume_order == Some(Order::Queryname) {
         output_header.set("GO", "query");
         output_header.set("SO", "unknown");
     }
+    // HTSJDK checks the order of what it writes, and indexes only a file in
+    // coordinate order.
+    let output_order = match output_header.sort_order() {
+        "coordinate" => Some(Order::Coordinate),
+        "queryname" => Some(Order::Queryname),
+        _ => None,
+    };
     for c in &options.comments {
         output_header.add_comment(c);
     }
@@ -61,7 +76,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             .clone()
             .unwrap_or_else(|| command_line.clone());
         output_header
-            .chain_programs(&pg_ids, id, &version, &line, &options.program_name)
+            .chain_programs(
+                &pg_ids,
+                id,
+                &version,
+                &line,
+                options.program_name.as_deref(),
+            )
             .into_iter()
             .collect()
     });
@@ -73,9 +94,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         &output_header,
     )?;
     let mut second = SecondPass::new(&options, &header, order, &marks, chained, writer)?;
+    second.check_order = output_order.map(|o| OrderCheck::new(o, &options.output));
     input.read(&mut second)?;
     second.writer.finish()?;
-    if options.create_index {
+    if options.create_index && output_order == Some(Order::Coordinate) {
         write::index(&options.output)?;
     }
 
@@ -124,6 +146,11 @@ struct FirstPass<'a> {
     current: i32,
     key: Vec<u8>,
     marks: Marks,
+    /// Records read, for the validation messages.
+    records: i64,
+    /// In coordinate order, the unplaced reads at the end have begun; Picard
+    /// stops collecting there, and the rest are only checked.
+    stopped: bool,
 }
 
 impl source::Visitor for FirstPass<'_> {
@@ -170,6 +197,8 @@ impl<'a> FirstPass<'a> {
             current: -1,
             key: Vec::new(),
             marks: Marks::default(),
+            records: 0,
+            stopped: false,
         }
     }
 
@@ -179,7 +208,7 @@ impl<'a> FirstPass<'a> {
             (None, "coordinate") => Order::Coordinate,
             (None, "queryname") => Order::Queryname,
             (None, other) => {
-                return Err(Failure::from(format!(
+                return Err(Failure::malformed(format!(
                     "the input must be sorted by coordinate or queryname (according to the header, \
                      or --ASSUME_SORT_ORDER); the header says {other}"
                 )));
@@ -202,9 +231,21 @@ impl<'a> FirstPass<'a> {
 
     fn add(&mut self, data: &[u8]) -> Result<bool, Failure> {
         let record = Record::parse(data)?;
+        self.records += 1;
+        let (group, program) = record.group_and_program()?;
+        let header = self.header.as_ref().expect("header first");
+        validate::check(
+            &record,
+            group,
+            header,
+            self.records,
+            self.options.stringency,
+        )?;
+        if self.stopped {
+            return Ok(true);
+        }
         let flags = record.flags();
         let name = record.name();
-        let (group, program) = record.group_and_program()?;
         if self.options.program_id.is_some() && !self.pg_ids.contains_bytes(program) {
             self.pg_ids.insert(program.map(latin1));
         }
@@ -214,7 +255,8 @@ impl<'a> FirstPass<'a> {
         }
         if flags & FLAG_UNMAPPED != 0 {
             if record.reference() == -1 && self.order == Order::Coordinate {
-                return Ok(false);
+                self.stopped = true;
+                return Ok(true);
             }
         } else if flags & (FLAG_SECONDARY | FLAG_SUPPLEMENTARY) == 0 {
             self.add_mapped(&record, flags, group)?;
@@ -238,7 +280,7 @@ impl<'a> FirstPass<'a> {
         }
         if self.order == Order::Coordinate && reference != self.current {
             if reference < self.current {
-                return Err(Failure::from(
+                return Err(Failure::malformed(
                     "the reads are not sorted by coordinate: a reference comes back after the next one began",
                 ));
             }
@@ -305,7 +347,7 @@ impl<'a> FirstPass<'a> {
         if with_mate {
             let header = self.header.as_ref().expect("header first");
             let Some(g) = group.filter(|g| header.read_group(&latin1(g)).is_some()) else {
-                return Err(Failure::from(format!(
+                return Err(Failure::malformed(format!(
                     "read {} has a mapped mate but no read group of the header; GATK stops on it too",
                     String::from_utf8_lossy(record.name())
                 )));
@@ -338,6 +380,7 @@ impl<'a> FirstPass<'a> {
         match self.options.scoring {
             Scoring::BaseQualities => record.quality_score(),
             Scoring::ReferenceLength => record.length_score(),
+            Scoring::Random => record.random_score(),
         }
     }
 
@@ -426,6 +469,75 @@ fn mate_key(end: &End) -> u64 {
         | u64::from(end.coordinate1 as u32 ^ 0x8000_0000)
 }
 
+/// `SAMSortOrderChecker` on the records written: HTSJDK stops on one that
+/// comes before the record written last.
+struct OrderCheck {
+    order: Order,
+    path: String,
+    /// Whether a record was written yet.
+    started: bool,
+    /// Reference (-1 for none), 1-based start and name of the last record.
+    reference: i32,
+    start: i32,
+    name: Vec<u8>,
+}
+
+impl OrderCheck {
+    fn new(order: Order, path: &str) -> Self {
+        Self {
+            order,
+            path: path.to_owned(),
+            started: false,
+            reference: -1,
+            start: 0,
+            name: Vec::new(),
+        }
+    }
+
+    fn next(&mut self, record: &Record, names: &[String]) -> Result<(), Failure> {
+        let (reference, start, name) = (
+            record.reference(),
+            record.position().wrapping_add(1),
+            record.name(),
+        );
+        // `fileOrderCompare`: by name, or by reference (none last) and start.
+        let before = self.started
+            && match self.order {
+                Order::Queryname => name < self.name.as_slice(),
+                Order::Coordinate => match (self.reference == -1, reference == -1) {
+                    (_, true) => false,
+                    (true, false) => true,
+                    (false, false) => (reference, start) < (self.reference, self.start),
+                },
+            };
+        if before {
+            let key = |reference: i32, start: i32, name: &[u8]| match self.order {
+                Order::Queryname => latin1(name),
+                Order::Coordinate => {
+                    let contig = usize::try_from(reference).map_or("*", |r| names[r].as_str());
+                    format!("{contig}:{start}")
+                }
+            };
+            return Err(Failure::malformed(format!(
+                "Alignments added out of order in SAMFileWriterImpl.addAlignment for {}. \
+                 Sort order is {}. Offending records are at [{}] and [{}]",
+                self.path,
+                self.order.name(),
+                key(self.reference, self.start, &self.name),
+                key(reference, start, name)
+            )));
+        }
+        self.started = true;
+        self.reference = reference;
+        self.start = start;
+        if self.order == Order::Queryname {
+            self.name.clear();
+            self.name.extend_from_slice(name);
+        }
+        Ok(())
+    }
+}
+
 /// `NO_SUCH_INDEX`.
 const NONE: i64 = i64::MAX;
 
@@ -454,6 +566,7 @@ struct SecondPass<'a> {
     options: &'a Options,
     coordinate: bool,
     reference_lengths: Vec<i32>,
+    reference_names: Vec<String>,
     libraries: BTreeMap<String, metrics::Library>,
     library_of_group: HashMap<Vec<u8>, String>,
     duplicates: Cursor<'a>,
@@ -468,6 +581,7 @@ struct SecondPass<'a> {
     index: i64,
     buffer: Vec<u8>,
     writer: write::BamWriter,
+    check_order: Option<OrderCheck>,
 }
 
 impl<'a> SecondPass<'a> {
@@ -500,6 +614,7 @@ impl<'a> SecondPass<'a> {
             options,
             coordinate: order == Order::Coordinate,
             reference_lengths: header.sequences.iter().map(|s| s.length).collect(),
+            reference_names: header.sequences.iter().map(|s| s.name.clone()).collect(),
             libraries,
             library_of_group,
             duplicates: Cursor::new(&marks.duplicates),
@@ -513,6 +628,7 @@ impl<'a> SecondPass<'a> {
             index: 0,
             buffer: Vec::with_capacity(1 << 16),
             writer,
+            check_order: None,
         })
     }
 
@@ -592,6 +708,9 @@ impl<'a> SecondPass<'a> {
                 .map(|id| Value::text(&header::bytes(id)));
             tags.set(TAG_PG, replacement);
             changed = true;
+        }
+        if let Some(check) = &mut self.check_order {
+            check.next(&record, &self.reference_names)?;
         }
         self.buffer.clear();
         let changed_tags = if changed { Some(&mut tags) } else { None };

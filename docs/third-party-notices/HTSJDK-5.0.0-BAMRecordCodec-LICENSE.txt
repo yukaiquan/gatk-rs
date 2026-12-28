@@ -1,7 +1,9 @@
 Header of htsjdk/samtools/BAMRecordCodec.java in HTSJDK 5.0.0
 (commit fb578787cd8aa2f5b3900b0f3150993d5841e013). BinaryTagCodec.java,
-SAMTextHeaderCodec.java and metrics/MetricsFile.java, also consulted for
-MarkDuplicates, carry the same MIT text, Copyright (c) 2009 The Broad Institute.
+SAMTextHeaderCodec.java, metrics/MetricsFile.java, SAMRecord.java, Cigar.java,
+SAMUtils.java, SAMValidationError.java, SAMFileWriterImpl.java and
+SAMSortOrderChecker.java, also consulted for MarkDuplicates, carry the same MIT
+text, Copyright (c) 2009 The Broad Institute.
 
 The MIT License
 

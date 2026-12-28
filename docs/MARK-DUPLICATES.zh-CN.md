@@ -25,10 +25,11 @@ gatkrs MarkDuplicates -I S1.cram -R ref.fa -O S1.markdup.bam -M S1.markdup.metri
 | GATK 写出的模拟 CRAM（BWA 风格的 TLEN） | 每个约 4,600 | 4 次 | **0** |
 | 重复率 47% 的模拟 BAM | 1,129,111 | 默认 | **0** |
 | reads 在 700 Mb 参考序列 600 Mb 之后的模拟 BAM | 561 和 4,661 | 2 次 | **0** |
+| 少见输入的小 BAM（格式错误的 read、排序不符、特殊头部） | 3 到 30 | 55 次 | **0**：GATK 能跑完的 34 次输出相同，其余 21 次两边都报错退出 |
 
-模拟数据专门放了真实数据里少见的情况：多个 tile 上的光学重复簇、各种双端方向、5' 端有软剪切或硬剪切、mate 在别的染色体、mate 未比对上、次要和补充比对、QC 失败的 reads、缺失碱基质量、read 名里没有坐标、输入里已有的 `DT` 和 `PG` 标签、各种类型的标签、重复的标签、CIGAR 超过 65,535 个操作的 read，以及长于 512 Mb 的参考序列。参数组合覆盖 `--TAGGING_POLICY`、`--TAG_DUPLICATE_SET_MEMBERS`、`--REMOVE_DUPLICATES`、`--REMOVE_SEQUENCING_DUPLICATES`、`--READ_NAME_REGEX null`、`--OPTICAL_DUPLICATE_PIXEL_DISTANCE`、`--MAX_OPTICAL_DUPLICATE_SET_SIZE`、两种打分方式、`--CLEAR_DT false`、`--ADD_PG_TAG_TO_READS false`、`-PG null`、`-CO`、`-ASO`，以及一个或多个文库。
+模拟数据专门放了真实数据里少见的情况：多个 tile 上的光学重复簇、各种双端方向、5' 端有软剪切或硬剪切、mate 在别的染色体、mate 未比对上、次要和补充比对、QC 失败的 reads、缺失碱基质量、read 名里没有坐标、输入里已有的 `DT` 和 `PG` 标签、各种类型的标签、重复的标签、CIGAR 超过 65,535 个操作的 read，以及长于 512 Mb 的参考序列。参数组合覆盖 `--TAGGING_POLICY`、`--TAG_DUPLICATE_SET_MEMBERS`、`--REMOVE_DUPLICATES`、`--REMOVE_SEQUENCING_DUPLICATES`、`--READ_NAME_REGEX null`、`--OPTICAL_DUPLICATE_PIXEL_DISTANCE`、`--MAX_OPTICAL_DUPLICATE_SET_SIZE`、三种打分方式、`--CLEAR_DT false`、`--ADD_PG_TAG_TO_READS false`、`-PG null`、`-PG_NAME null`、`-CO`、`-CO null`、`-ASO`、`-AS`、`--VALIDATION_STRINGENCY`，以及一个或多个文库。
 
-其中 9 个情况连同 GATK 的结果存在 `tests/fixtures/mark-duplicates`（400 KB），每次发布检查都会跑：
+其中 16 个情况连同 GATK 的结果存在 `tests/fixtures/mark-duplicates`（400 KB），有 3 个是 GATK 拒绝的输入，，每次发布检查都会跑：
 
 ```sh
 python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
@@ -41,11 +42,19 @@ python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
 - **CRAM 输入的 TLEN。** CRAM 可以不存一对 reads 的 TLEN，读的时候再算出来。如果这样一对的两条 read 起点相同，HTSJDK 和 gatkrs 的 CRAM 读取算出的 TLEN 可能符号相反。标记位、其他字段和统计不受影响。只在一个 TLEN 不按 BWA 规则写的模拟 CRAM 里出现过（4,600 条里 36 条），BWA 风格 TLEN 的 CRAM 和 1000 Genomes 的 CRAM 里都没有出现。
 - **提示信息。** 日志不同，统计文件里写的是 gatkrs 自己的命令行。
 
+## 少见的输入
+
+GATK 报错退出的地方，gatkrs 也报错退出，提示文字相同：
+
+- **格式错误的 read。** 默认 `--VALIDATION_STRINGENCY STRICT` 时，每条 read 都按 HTSJDK `SAMRecord.isValid` 的顺序做同样的检查，遇到第一个问题就退出：CIGAR 不合法、标记位互相矛盾（未比对上的次要比对、单端 read 带 mate 标记）、mate 字段不对、read group 不在头部、序列长度和 CIGAR 不符等。`LENIENT` 打印每个问题后继续，`SILENT` 不检查。参考序列编号超出头部时，三种模式都退出，和 GATK 一样。
+- **排序。** 输出按头部写的排序方式检查，和 HTSJDK 写文件时一样，所以头部写 `SO:queryname`、但 read 名按数字排（`r2` 在 `r10` 前面）的文件会用 HTSJDK 的提示退出。
+- **`-ASO`。** 输出头部采用假定的排序（`-ASO queryname` 写 `GO:query SO:unknown`，和 Picard 一样），只有按坐标排序的输出才写索引。
+
 ## 不支持的功能
 
-下面这些遇到就报错退出，不会悄悄算出不同的结果：条形码和 UMI（`--BARCODE_TAG`、`--READ_ONE_BARCODE_TAG`、`--READ_TWO_BARCODE_TAG`、`--MOLECULAR_IDENTIFIER_TAG`、`--DUPLEX_UMI`）、flow 模式（`--FLOW_MODE` 和其他 `--FLOW_` 参数）、默认值和 `null` 以外的 `--READ_NAME_REGEX`、`RANDOM` 打分方式、多个 `-I`、输出 SAM 或 CRAM，以及带 `DT`（日期）字段的 read group。
+下面这些遇到就报错退出，不会悄悄算出不同的结果：条形码和 UMI（`--BARCODE_TAG`、`--READ_ONE_BARCODE_TAG`、`--READ_TWO_BARCODE_TAG`、`--MOLECULAR_IDENTIFIER_TAG`、`--DUPLEX_UMI`）、flow 模式（`--FLOW_MODE` 和其他 `--FLOW_` 参数）、默认值和 `null` 以外的 `--READ_NAME_REGEX`、多个 `-I`、输入 SAM、输出 SAM 或 CRAM，以及带 `DT`（日期）字段的 read group。
 
-`--TMP_DIR`、`--MAX_RECORDS_IN_RAM` 等内存设置、`--VERBOSITY`、`--QUIET`、`--USE_JDK_DEFLATER`、`--USE_JDK_INFLATER` 和 `--VALIDATION_STRINGENCY` 可以写，但不起作用。gatkrs 会检查每条记录的结构，但没有做 `VALIDATION_STRINGENCY=STRICT` 的全部检查，所以 GATK 拒绝的格式错误文件，gatkrs 有可能照样处理。
+`--TMP_DIR`、`--MAX_RECORDS_IN_RAM` 等内存设置、`--VERBOSITY`、`--QUIET`、`--USE_JDK_DEFLATER`、`--USE_JDK_INFLATER` 可以写，但不起作用。
 
 ## 还没有比过的
 

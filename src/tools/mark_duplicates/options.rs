@@ -1,5 +1,6 @@
 //! The options of MarkDuplicates, with GATK's names and defaults.
-use crate::{Failure, options::boolean};
+use super::validate::Stringency;
+use crate::Failure;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Tagging {
@@ -12,12 +13,24 @@ pub(super) enum Tagging {
 pub(super) enum Scoring {
     BaseQualities,
     ReferenceLength,
+    /// A hash of the read name, the same for both reads of a pair.
+    Random,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Order {
     Coordinate,
     Queryname,
+}
+
+impl Order {
+    /// The name of the order in a SAM header.
+    pub(super) fn name(self) -> &'static str {
+        match self {
+            Order::Coordinate => "coordinate",
+            Order::Queryname => "queryname",
+        }
+    }
 }
 
 pub(super) struct Options {
@@ -40,11 +53,13 @@ pub(super) struct Options {
     pub program_id: Option<String>,
     pub program_version: Option<String>,
     pub program_command_line: Option<String>,
-    pub program_name: String,
+    /// None for `null`: the `@PG` line then has no `PN`.
+    pub program_name: Option<String>,
     pub comments: Vec<String>,
     pub create_index: bool,
     pub create_md5: bool,
     pub compression: u32,
+    pub stringency: Stringency,
 }
 
 /// Picard's default READ_NAME_REGEX, as GATK prints it.
@@ -66,7 +81,6 @@ const NO_EFFECT: &[&str] = &[
     "-use_jdk_deflater",
     "--USE_JDK_INFLATER",
     "-use_jdk_inflater",
-    "--VALIDATION_STRINGENCY",
 ];
 
 /// Options of GATK that change the result and are not supported, with the
@@ -92,11 +106,17 @@ fn value<'a>(args: &'a [String], i: &mut usize, key: &str) -> Result<&'a str, Fa
 }
 
 /// A boolean option: its value, or true when the next word is not a value.
+/// GATK takes true, false, T and F in any case.
 fn flag(args: &[String], i: &mut usize) -> Result<bool, Failure> {
-    match args.get(*i + 1) {
-        Some(v) if v.eq_ignore_ascii_case("true") || v.eq_ignore_ascii_case("false") => {
+    let value = args.get(*i + 1).map(|v| v.to_ascii_lowercase());
+    match value.as_deref() {
+        Some("true" | "t") => {
             *i += 1;
-            boolean(v)
+            Ok(true)
+        }
+        Some("false" | "f") => {
+            *i += 1;
+            Ok(false)
         }
         _ => Ok(true),
     }
@@ -132,11 +152,12 @@ impl Options {
             program_id: Some("MarkDuplicates".into()),
             program_version: None,
             program_command_line: None,
-            program_name: "MarkDuplicates".into(),
+            program_name: Some("MarkDuplicates".into()),
             comments: Vec::new(),
             create_index: false,
             create_md5: false,
             compression: 2,
+            stringency: Stringency::Strict,
         };
         let mut inputs = Vec::new();
         let mut assume_sorted = false;
@@ -190,12 +211,8 @@ impl Options {
                     o.scoring = match value(args, &mut i, key)? {
                         "SUM_OF_BASE_QUALITIES" => Scoring::BaseQualities,
                         "TOTAL_MAPPED_REFERENCE_LENGTH" => Scoring::ReferenceLength,
-                        v => {
-                            return Err(Failure::from(format!(
-                                "{key}: {v} is not supported; SUM_OF_BASE_QUALITIES and \
-                                 TOTAL_MAPPED_REFERENCE_LENGTH are"
-                            )));
-                        }
+                        "RANDOM" => Scoring::Random,
+                        v => return Err(Failure::cli(format!("{key}: unknown value {v}"))),
                     };
                 }
                 "-ASO" | "--ASSUME_SORT_ORDER" => {
@@ -218,9 +235,21 @@ impl Options {
                     o.program_command_line = nullable(value(args, &mut i, key)?);
                 }
                 "-PG_NAME" | "--PROGRAM_GROUP_NAME" => {
-                    o.program_name = value(args, &mut i, key)?.to_owned();
+                    o.program_name = nullable(value(args, &mut i, key)?);
                 }
-                "-CO" | "--COMMENT" => o.comments.push(value(args, &mut i, key)?.to_owned()),
+                "-CO" | "--COMMENT" => match value(args, &mut i, key)? {
+                    // As for every list option of GATK, `null` empties it.
+                    "null" => o.comments.clear(),
+                    v => o.comments.push(v.to_owned()),
+                },
+                "--VALIDATION_STRINGENCY" => {
+                    o.stringency = match value(args, &mut i, key)? {
+                        "STRICT" => Stringency::Strict,
+                        "LENIENT" => Stringency::Lenient,
+                        "SILENT" => Stringency::Silent,
+                        v => return Err(Failure::cli(format!("{key}: unknown value {v}"))),
+                    };
+                }
                 "--COMPRESSION_LEVEL" => {
                     o.compression = number(key, value(args, &mut i, key)?)?;
                     if o.compression > 9 {
@@ -289,6 +318,11 @@ mod tests {
         ))
         .unwrap();
         assert!(o.remove_duplicates && o.create_index && !o.optical);
+        let short = Options::parse(&args(
+            "-I a.bam -O b.bam -M m --CLEAR_DT F --CREATE_INDEX t",
+        ))
+        .unwrap();
+        assert!(!short.clear_dt && short.create_index);
         assert_eq!(o.tagging, Tagging::All);
         assert!(Options::parse(&args("-I a.bam -O b.bam -M m --BARCODE_TAG BX")).is_err());
         assert!(Options::parse(&args("-I a.bam -O b.bam -M m --BARCODE_TAG null")).is_ok());

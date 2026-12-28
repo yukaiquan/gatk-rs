@@ -28,6 +28,7 @@ on:
       - scripts/general/rare_cases.py
       - scripts/general/mark_duplicates_cases.py
       - scripts/general/compare_duplicates.py
+      - scripts/general/duplicates_edge_cases.py
       - tests/fixtures/release-check/**
       - tests/fixtures/rare-cases/**
       - tests/fixtures/mark-duplicates/**

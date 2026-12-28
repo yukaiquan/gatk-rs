@@ -278,7 +278,7 @@ impl Header {
         id: &str,
         version: &str,
         command_line: &str,
-        name: &str,
+        name: Option<&str>,
     ) -> Vec<(Option<String>, String)> {
         let mut taken = std::collections::HashSet::new();
         for p in &self.programs {
@@ -302,8 +302,10 @@ impl Header {
             let mut attributes = vec![
                 ("VN".to_owned(), version.to_owned()),
                 ("CL".to_owned(), command_line.to_owned()),
-                ("PN".to_owned(), name.to_owned()),
             ];
+            if let Some(name) = name {
+                attributes.push(("PN".to_owned(), name.to_owned()));
+            }
             if let Some(previous) = existing {
                 attributes.push(("PP".to_owned(), previous.clone()));
             }
@@ -395,7 +397,8 @@ mod tests {
         let mut seen = JavaHashSet::default();
         seen.insert(None);
         seen.insert(Some("MarkDuplicates".into()));
-        let chained = header.chain_programs(&seen, "MarkDuplicates", "v", "c", "MarkDuplicates");
+        let chained =
+            header.chain_programs(&seen, "MarkDuplicates", "v", "c", Some("MarkDuplicates"));
         assert_eq!(chained[0], (None, "MarkDuplicates.1".into()));
         assert_eq!(chained[1].1, "MarkDuplicates.2");
         assert_eq!(base36(36 * 36 + 1), "101");
