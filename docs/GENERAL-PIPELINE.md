@@ -185,7 +185,13 @@ reads, one thread each for gatkrs and GATK's PairHMM:
 | 60 Mb | 8,000 | 119,232 | 35.8 s | 6.8 s | 49 s |
 
 Records are identical to GATK's in both, and a densely covered sample takes as
-long as before.
+long as before. Which way a position goes depends only on whether a read covers
+it, so depth makes no difference. That was also tried on 106 small random files
+with soft clips down to one or two aligned bases, hard clips, adapter, long
+deletions, reads without qualities and islands of up to 1,500x right beside
+bare stretches, at ploidy 1 to 4 and 6, with `BP_RESOLUTION`, `-L` and no
+downsampling: 706,930 records, none different from GATK 4.7.0.0 at 1 and 3
+threads.
 
 With `--threads N`, a genome or interval list too small to give every thread
 work is cut into windows of at least 10 kb. GATK carries the deletions it has
