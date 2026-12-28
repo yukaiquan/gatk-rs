@@ -12,6 +12,7 @@ pub mod align;
 pub mod caller;
 pub mod cmath;
 pub mod combine;
+mod few;
 pub mod genotype;
 pub mod gkl;
 pub mod gsw;

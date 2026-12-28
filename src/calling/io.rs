@@ -351,16 +351,18 @@ fn convert<R: sam::alignment::Record>(rec: &R, header: &sam::Header) -> io::Resu
         .map(|(_, l)| *l)
         .sum::<u32>();
     cigar.retain(|(o, _)| *o != Op::H);
-    let seq: Vec<u8> = rec
-        .sequence()
-        .iter()
-        .map(|b| match b.to_ascii_uppercase() {
-            x @ (b'A' | b'C' | b'G' | b'T') => x,
-            _ => b'N',
-        })
-        .collect();
+    let bases = rec.sequence();
+    let mut seq: Vec<u8> = Vec::with_capacity(bases.len());
+    seq.extend(bases.iter().map(|b| match b.to_ascii_uppercase() {
+        x @ (b'A' | b'C' | b'G' | b'T') => x,
+        _ => b'N',
+    }));
     // A read without base qualities ("*") fails GATK's WellformedReadFilter.
-    let mut qual: Vec<u8> = rec.quality_scores().iter().collect::<io::Result<_>>()?;
+    let quals = rec.quality_scores();
+    let mut qual: Vec<u8> = Vec::with_capacity(quals.len());
+    for q in quals.iter() {
+        qual.push(q?);
+    }
     if qual.first() == Some(&0xff) {
         qual.clear();
     }

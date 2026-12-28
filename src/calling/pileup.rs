@@ -198,7 +198,12 @@ pub fn approx_sum(a: f64, b: f64) -> f64 {
 
 /// Reference-vs-any genotype likelihoods (alt copy count 0..=ploidy).
 /// Returns (log10 GLs, counted depth).
-pub fn ref_vs_any(obs: &[(bool, u8, bool)], ploidy: usize, min_q: u8) -> (Vec<f64>, usize) {
+/// An observation is whether it is an alt, its quality, and whether it is a deletion.
+pub fn ref_vs_any(
+    obs: impl Iterator<Item = (bool, u8, bool)>,
+    ploidy: usize,
+    min_q: u8,
+) -> (Vec<f64>, usize) {
     thread_local! {
         static TERMS: std::cell::RefCell<(usize, Vec<f64>)> =
             const { std::cell::RefCell::new((0, Vec::new())) };
@@ -212,7 +217,7 @@ pub fn ref_vs_any(obs: &[(bool, u8, bool)], ploidy: usize, min_q: u8) -> (Vec<f6
         let lp = jmath::log10(ploidy as f64);
         let mut gl = vec![0.0; ploidy + 1];
         let mut n = 0usize;
-        for &(is_alt, q, del) in obs {
+        for (is_alt, q, del) in obs {
             if !del && q <= min_q {
                 continue;
             }
@@ -282,21 +287,18 @@ pub fn activity_at(
     // below itself; the part after the point is dropped further down.
     let mut mean = 0f64;
     let mut hq_n = 0usize;
-    let obs: Vec<(bool, u8, bool)> = elems
-        .iter()
-        .map(|e| {
-            let del = e.flags & DEL != 0;
-            let alt = del || e.base != ref_base || e.flags & PRE_ASSEMBLY_ALT != 0;
-            let q = if del { 30 } else { e.qual };
-            if alt && e.flags & NEXT_SOFT != 0 && (del || q > min_bq) {
-                hq_n += 1;
-                let clips = count_hq_soft_clips(&reads[e.read as usize], 28) as f64;
-                mean += (clips - mean) / hq_n as f64;
-            }
-            (alt, q, del)
-        })
-        .collect();
-    let (gl, _) = ref_vs_any(&obs, ploidy.max(2), min_bq);
+    let obs = elems.iter().map(|e| {
+        let del = e.flags & DEL != 0;
+        let alt = del || e.base != ref_base || e.flags & PRE_ASSEMBLY_ALT != 0;
+        let q = if del { 30 } else { e.qual };
+        if alt && e.flags & NEXT_SOFT != 0 && (del || q > min_bq) {
+            hq_n += 1;
+            let clips = count_hq_soft_clips(&reads[e.read as usize], 28) as f64;
+            mean += (clips - mean) / hq_n as f64;
+        }
+        (alt, q, del)
+    });
+    let (gl, _) = ref_vs_any(obs, ploidy.max(2), min_bq);
     let (ref_pc, snp_pc, _) = priors.pseudocounts();
     let p = super::activity::non_reference(&to_pls(&gl), ref_pc, snp_pc);
     if mean > 6.0 {
@@ -444,7 +446,11 @@ impl Partitioner {
     pub fn feed(&mut self, p: &[f64], mult: &[u32], s0: i64) {
         let contig_len = self.contig_len;
         let r = self.r;
+        let mut skip = 0;
         for (idx, &v) in p.iter().enumerate() {
+            if idx < skip {
+                continue;
+            }
             let x = s0 + idx as i64;
             if !self.list.is_empty() {
                 let force = x != self.stop + 1;
@@ -454,6 +460,22 @@ impl Partitioner {
                 self.start = x;
             }
             self.stop = x;
+            if v == 0.0 && mult[idx] <= 1 {
+                // A run without activity adds zeros. `pop` cuts nothing before
+                // the list is this long, so go there in one step.
+                let full = Self::MAX_SIZE + self.propagation;
+                let room = (self.start + full as i64 - x).max(1) as usize;
+                let run = (p[idx..].iter().zip(&mult[idx..]).take(room))
+                    .take_while(|&(&v, &m)| v == 0.0 && m <= 1)
+                    .count();
+                skip = idx + run;
+                self.stop = x + run as i64 - 1;
+                let len = (self.stop - self.start + 1) as usize;
+                if len > self.list.len() {
+                    self.list.resize(len, 0.0);
+                }
+                continue;
+            }
             let copies = if mult[idx] > 1 {
                 let n = ((mult[idx] as i64 - 1) / 2).min(self.propagation as i64);
                 (-n..=n)
@@ -671,17 +693,17 @@ pub fn ref_confidence(
 ) -> RefSite {
     let fs = (pos - ref_lo) as usize;
     let ref_base = refs[fs];
-    let obs: Vec<(bool, u8, bool)> = elems
-        .iter()
-        .map(|e| {
-            let del = e.flags & DEL != 0;
-            // GATK isAltAfterAssembly (the reference model always passes
-            // readsWereRealigned = true).
-            let alt = del || e.base != ref_base;
-            (alt, if del { 30 } else { e.qual }, del)
-        })
-        .collect();
-    let (mut snp, used) = ref_vs_any(&obs, ploidy, 6);
+    let mut alts = 0u32;
+    let obs = elems.iter().map(|e| {
+        let del = e.flags & DEL != 0;
+        // GATK isAltAfterAssembly (the reference model always passes
+        // readsWereRealigned = true).
+        let alt = del || e.base != ref_base;
+        // Bases at or below the minimum quality are left out of DP and AD.
+        alts += u32::from(alt && (del || e.qual > 6));
+        (alt, if del { 30 } else { e.qual }, del)
+    });
+    let (mut snp, used) = ref_vs_any(obs, ploidy, 6);
     for i in 1..snp.len() {
         snp[i] = snp[i].min(snp[0]);
     }
@@ -727,14 +749,10 @@ pub fn ref_confidence(
     let gq = super::genotype::calculate_gq_from_pls(&pl);
     RefSite {
         pos,
-        // Bases at or below the minimum quality are left out of DP and AD.
         dp: used as u32,
         pl,
         gq,
-        ad: {
-            let alt = obs.iter().filter(|o| o.0 && (o.2 || o.1 > 6)).count() as u32;
-            (used as u32 - alt, alt)
-        },
+        ad: (used as u32 - alts, alts),
     }
 }
 
@@ -742,6 +760,53 @@ pub fn ref_confidence(
 mod tests {
     use super::*;
     use crate::calling::read::flag;
+
+    /// Runs without activity are taken in one step; fed one locus at a time
+    /// they are not, and the regions must be the same.
+    #[test]
+    fn quiet_runs_do_not_change_the_regions() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rnd = |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        let mut active = 0;
+        for _ in 0..200 {
+            let len = 1 + rnd(6000) as usize;
+            let (mut p, mut copies) = (vec![0.0; len], vec![1u32; len]);
+            for _ in 0..rnd(12) {
+                let at = rnd(len as u64) as usize;
+                for i in at..len.min(at + 1 + rnd(400) as usize) {
+                    if rnd(3) == 0 {
+                        p[i] = rnd(1000) as f64 / 1000.0;
+                        let most = if rnd(9) == 0 { 60 } else { 1 };
+                        copies[i] = 1 + 2 * rnd(most) as u32;
+                    }
+                }
+            }
+            // Starts at a later locus, and maybe with a gap in between.
+            let (s0, gap) = (rnd(300) as i64, if rnd(2) == 0 { 0 } else { 777 });
+            let half = rnd(len as u64) as usize;
+            let place = |i: usize| s0 + i as i64 + if i < half { 0 } else { gap };
+            let contig = s0 + gap + len as i64 + rnd(200) as i64;
+            let (mut runs, mut single) = (Partitioner::new(contig), Partitioner::new(contig));
+            runs.feed(&p[..half], &copies[..half], place(0));
+            runs.feed(&p[half..], &copies[half..], place(half));
+            for i in 0..len {
+                single.feed(&p[i..=i], &copies[i..=i], place(i));
+            }
+            let key = |r: &Region| (r.start, r.end, r.padded_start, r.padded_end, r.active);
+            let (a, b) = (runs.finish(), single.finish());
+            active += a.iter().filter(|r| r.active).count();
+            assert_eq!(
+                a.iter().map(key).collect::<Vec<_>>(),
+                b.iter().map(key).collect::<Vec<_>>()
+            );
+        }
+        assert!(active > 100, "{active} active regions");
+    }
 
     /// The mean here is exactly 16. As a running mean GATK gets
     /// 15.999999999999998, and counts 15.
