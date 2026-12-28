@@ -38,8 +38,8 @@ for name,extra in [('compound',['--filter-expression','QUAL < 40.0 || DP > 40.0'
   if existing:assert [f.name for f in out.iterdir()]==['old'] and (out/'old').read_text()=='keep'
   else:assert not out.exists()
   guards.append({'case':name,'existing':existing,'exit':q.returncode})
-# A late filter-only malformed annotation must abort after successful selection.
-bad=O/'bad.vcf';bad.write_text(s.read_text().replace('chr1\t30\trs30\tA\tC,G\t30','chr1\t30\trs30\tA\tC,G\tNaN'))
+# A late malformed value must abort. (NaN, which this case once used, is accepted as in GATK.)
+bad=O/'bad.vcf';bad.write_text(s.read_text().replace('chr1\t30\trs30\tA\tC,G\t30','chr1\t30\trs30\tA\tC,G\tbad'))
 q=call('rust',['RustVcfWorkflow','-V',bad,'-O',O/'bad-result','--sample','a','--sample','z',*pair(['a','b'])]);assert q.returncode!=0 and not (O/'bad-result').exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':'late-invalid-QUAL','exit':q.returncode})
 races=[]
 for i in range(6):

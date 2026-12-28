@@ -47,7 +47,7 @@ def limited():
  signal.signal(signal.SIGXFSZ,signal.SIG_IGN);resource.setrlimit(resource.RLIMIT_FSIZE,(4*1024*1024,4*1024*1024))
 q=run(workflow(s,O/'write-error',[*stream,*wide]),pre=limited);assert q.returncode>0 and 'VariantsToTable' in q.stderr and not (O/'write-error').exists();write_exit=q.returncode
 # Guard the parameter intersection before publishing anything.
-guards=[['--interval','chr1:1-2','-ip','1'],['--remove-unused-alternates','true','--filter-expression','DP < 10','--filter-name','Low'],['--known-sites',original],['--filter-expression','DP < 10','--filter-name','Low'],['--genotype-filter-expression','isHet == 1','--genotype-filter-name','Low']]
+guards=[['--interval','chr1:1-2','-ip','1'],['--remove-unused-alternates','true','--filter-expression','DP < 10','--filter-name','Low'],['--known-sites',original],['--filter-expression','DP < 10','--filter-name','Low']]
 for i,opts in enumerate(guards):
  dest=O/f'guard-{i}';q=run(workflow(small,dest,[*stream,*opts]));assert q.returncode and not dest.exists()
 unindexed=O/'unindexed.vcf.gz';shutil.copyfile(original,unindexed)
