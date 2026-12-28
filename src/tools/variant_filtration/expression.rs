@@ -1,5 +1,6 @@
 //! One `--filter-expression`: a field compared with a number, not general JEXL.
 use crate::Failure;
+use std::cmp::Ordering;
 
 const FIELDS: &[&str] = &[
     "QUAL",
@@ -32,7 +33,7 @@ impl Expression {
             || !["<", "<=", ">", ">="].contains(&tokens[1])
         {
             return Err(Failure::from(
-                "supported expression: QUAL/QD/FS/SOR/MQ/MQRankSum/ReadPosRankSum/DP <, <=, > or >= finite decimal; separate tokens with spaces",
+                "supported expression: QUAL/QD/FS/SOR/MQ/MQRankSum/ReadPosRankSum/DP <, <=, > or >= finite decimal; separate tokens with spaces. || and && are not supported; do not split && into several filters, that marks more sites",
             ));
         }
         let threshold = tokens[2]
@@ -56,8 +57,14 @@ impl Expression {
             source: source.into(),
         })
     }
-    /// Compare the field of a record. A missing field gives `missing_fails`.
-    pub fn matches(&self, cols: &[&str], missing_fails: bool) -> Result<bool, Failure> {
+    /// Compare the field of a record. A missing field gives `missing_fails`, unless one of
+    /// the `filters` the record had before is called like it: that counts as 1.
+    pub fn matches(
+        &self,
+        cols: &[&str],
+        filters: &[&str],
+        missing_fails: bool,
+    ) -> Result<bool, Failure> {
         let value = if self.field == "QUAL" {
             crate::vcf::quality::display(cols[5])?
                 .parse::<f64>()
@@ -72,28 +79,87 @@ impl Expression {
                     ));
                 }
             }
-            let Some(raw) = found else {
-                return Ok(missing_fails);
+            let raw = match found {
+                Some(raw) => raw,
+                None if filters.contains(&self.field.as_str()) => "1",
+                None => return Ok(missing_fails),
             };
             if raw.contains(',') {
                 return Err(Failure::from(
                     "array-valued filter annotation is unsupported",
                 ));
             }
-            raw.parse::<f64>()
-                .map_err(|_| Failure::malformed("filter annotation is not numeric"))?
+            java_double(raw)
+                .ok_or_else(|| Failure::malformed("filter annotation is not numeric"))?
         };
-        if !value.is_finite() || value.is_subnormal() {
-            return Err(Failure::from(
-                "nonfinite/subnormal filter values are unsupported",
-            ));
-        }
+        // JEXL puts NaN below every number.
+        let order = value.partial_cmp(&self.threshold).unwrap_or(Ordering::Less);
         Ok(match self.operator.as_str() {
-            "<" => value < self.threshold,
-            "<=" => value <= self.threshold,
-            ">" => value > self.threshold,
-            ">=" => value >= self.threshold,
+            "<" => order.is_lt(),
+            "<=" => order.is_le(),
+            ">" => order.is_gt(),
+            ">=" => order.is_ge(),
             _ => unreachable!(),
         })
+    }
+}
+
+/// `Double.parseDouble`, but for hexadecimal numbers: only NaN and Infinity are words, and
+/// a number can end in `d` or `f`.
+fn java_double(raw: &str) -> Option<f64> {
+    let unsigned = raw.strip_prefix(['+', '-']).unwrap_or(raw);
+    if unsigned == "NaN" || unsigned == "Infinity" {
+        return raw.parse().ok();
+    }
+    let number = raw.strip_suffix(['d', 'D', 'f', 'F']).unwrap_or(raw);
+    if number
+        .bytes()
+        .any(|b| b.is_ascii_alphabetic() && !matches!(b, b'e' | b'E'))
+    {
+        return None;
+    }
+    number.parse().ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_are_read_and_compared_as_in_java() {
+        let test = |operator: &str, value: &str| {
+            let info = format!("MQ=1.0;QD={value}");
+            let cols = ["1", "10", ".", "A", "C", "30", ".", info.as_str()];
+            Expression::parse(&format!("QD {operator} 2.0"))
+                .unwrap()
+                .matches(&cols, &[], false)
+                .ok()
+        };
+        // Which of < <= > >= hold, as GATK 4.7.0.0 answers.
+        for (values, expected) in [
+            (
+                &[
+                    "NaN",
+                    "-NaN",
+                    "-Infinity",
+                    "1e-320",
+                    "1d",
+                    "1.5f",
+                    "-0.0",
+                    ".5",
+                ][..],
+                "1100",
+            ),
+            (&["Infinity", "+Infinity", "1e999", "5."], "0011"),
+            (&["2", "2.0", "+2.0"], "0101"),
+        ] {
+            for value in values {
+                let found = ["<", "<=", ">", ">="].map(|o| test(o, value).unwrap() as u8);
+                assert_eq!(found.map(|x| x.to_string()).concat(), expected, "{value}");
+            }
+        }
+        for value in ["nan", "inf", "Inf", ".", "", "x"] {
+            assert_eq!(test("<", value), None, "{value}");
+        }
     }
 }

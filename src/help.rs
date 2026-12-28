@@ -163,14 +163,12 @@ Example:
         "\
 SelectVariants - write the chosen records of a VCF to a new VCF
 
-Usage: gatkrs SelectVariants -V in.vcf.gz -O out.vcf.gz [options] \\
-         -OVI false --add-output-vcf-command-line false
+Usage: gatkrs SelectVariants -V in.vcf.gz -O out.vcf.gz [options]
 
 Required:
   -V, --variant FILE    .vcf, or .vcf.gz with its index
-  -O, --output FILE     .vcf or .vcf.gz
-  -OVI false            No index is written; run IndexFeatureFile afterwards
-  --add-output-vcf-command-line false
+  -O, --output FILE     .vcf or .vcf.gz; a .vcf.gz gets a .tbi index, or a .csi
+                        if a chromosome is over 512 Mb
 
 Which sites:
   -select-type TYPE     Keep SNP, INDEL, MIXED, MNP, SYMBOLIC or NO_VARIATION;
@@ -188,27 +186,35 @@ Which sites:
   -XL, --exclude-intervals REGION
   --ignore-non-ref-in-types
                         Ignore <NON_REF> when telling the type
+  --exclude-non-variants
+                        Drop sites where none of the samples has a variant
+
+Which samples and alleles:
+  -sn, --sample-name NAME
+                        Keep this sample (or those of a .list file); can be
+                        repeated. AC, AF, AN and DP are counted anew
+  --remove-unused-alternates
+                        Drop alternate alleles that none of the samples has
+  --set-filtered-gt-to-nocall
+                        Genotypes with a filter in FT become ./.
+  --keep-original-ac, --keep-original-dp
+                        Keep the old counts as AC_Orig, AF_Orig, AN_Orig and
+                        DP_Orig
   --sites-only-vcf-output
                         Leave out the genotypes
-  --exclude-non-variants
-                        Drop sites without a called variant; needs
-                        --sites-only-vcf-output
-
-Which samples (GenotypeGVCFs output is not accepted for these yet):
-  -sn, --sample-name NAME
-                        Keep this sample; can be repeated
-  --remove-unused-alternates
-  --set-filtered-gt-to-nocall
-  --keep-original-ac, --keep-original-dp
 
 Other:
-  -R, --reference FILE  Check REF against this FASTA; whole files only
+  -R, --reference FILE  Take the contigs of the header from its .fai and .dict
+  -OVI, --create-output-variant-index false
+                        Write no index
+  --add-output-vcf-command-line false
+                        Leave this command out of the header
   --rust-stream-output true
-                        Linux: allow more than 64 MiB of output
+                        Linux: fail if the output exists already
 
 Example:
-  gatkrs SelectVariants -V cohort.vcf.gz -O snps.vcf.gz -select-type SNP \\
-    -OVI false --add-output-vcf-command-line false
+  gatkrs SelectVariants -V cohort.vcf.gz -O subset.vcf.gz -sn S1 -sn S2 \\
+    --exclude-non-variants --remove-unused-alternates
 
 SNPs and indels to two files in one run (--rust-split-types):
   docs/SELECT-PAIR.md",
@@ -219,38 +225,46 @@ SNPs and indels to two files in one run (--rust-split-types):
 VariantFiltration - mark sites or genotypes that fail a threshold
 
 Usage: gatkrs VariantFiltration -V in.vcf.gz -O out.vcf.gz \\
-         --filter-expression 'QD < 2.0' --filter-name QD2 [more pairs] \\
-         -OVI false --add-output-vcf-command-line false
+         --filter-expression 'QD < 2.0' --filter-name QD2 [more pairs]
 
 Required:
   -V, --variant FILE    .vcf, or .vcf.gz with its index
-  -O, --output FILE     .vcf or .vcf.gz
-  -OVI false            No index is written; run IndexFeatureFile afterwards
-  --add-output-vcf-command-line false
-  One or more pairs of an expression and a name
+  -O, --output FILE     .vcf or .vcf.gz; a .vcf.gz gets a .tbi index, or a .csi
+                        if a chromosome is over 512 Mb
 
 Site filters:
-  --filter-expression EXPR, --filter-name NAME
+  -filter, --filter-expression EXPR, --filter-name NAME
                         EXPR is FIELD OP NUMBER, with spaces. FIELD: QUAL, QD,
                         FS, SOR, MQ, MQRankSum, ReadPosRankSum or DP.
-                        OP: <, <=, > or >=
-  --invert-filter-expression
+                        OP: <, <=, > or >=. NUMBER with a point: 2.0, not 2.
+                        No || or &&: the parts of || can be separate filters,
+                        but splitting && marks more sites than GATK does
+  -invfilter, --invert-filter-expression
   --invalidate-previous-filters
   --missing-values-evaluate-as-failing
 
 Genotype filters, written to FT:
-  --genotype-filter-expression EXPR, --genotype-filter-name NAME
+  -G-filter, --genotype-filter-expression EXPR
+  -G-filter-name, --genotype-filter-name NAME
                         EXPR compares DP or GQ, or is 'isHet == 1'
-  --invert-genotype-filter-expression true|false
+  -invG-filter, --invert-genotype-filter-expression true|false
+  --set-filtered-genotype-to-no-call
+                        Genotypes with a filter become ./.; AC, AF and AN are
+                        counted anew
 
-The output can be at most 64 MiB uncompressed. For more, run GenotypeGVCFs by
-region with -L and filter each part.
+Other:
+  -R, --reference FILE  Only checked against the contigs of the VCF
+  -OVI, --create-output-variant-index false
+                        Write no index
+  --add-output-vcf-command-line false
+                        Leave this command out of the header
+  --rust-stream-output true
+                        Linux: fail if the output exists already
 
 Example:
   gatkrs VariantFiltration -V snps.vcf.gz -O snps.marked.vcf.gz \\
     --filter-expression 'QD < 2.0' --filter-name QD2 \\
-    --filter-expression 'FS > 60.0' --filter-name FS60 \\
-    -OVI false --add-output-vcf-command-line false",
+    --filter-expression 'FS > 60.0' --filter-name FS60",
     ),
     (
         "VariantsToTable",

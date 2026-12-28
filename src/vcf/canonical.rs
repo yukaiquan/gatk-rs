@@ -38,6 +38,7 @@ const STANDARD: &[&str] = &[
 #[derive(Default)]
 pub(crate) struct Canonical {
     info: HashMap<String, Info>,
+    format: HashSet<String>,
     filters: HashSet<String>,
 }
 
@@ -89,6 +90,8 @@ impl Canonical {
                 },
             };
             self.info.entry(id.to_owned()).or_insert(info);
+        } else {
+            self.format.insert(id.to_owned());
         }
         Cow::Borrowed(replaced.unwrap_or(line))
     }
@@ -115,6 +118,11 @@ impl Canonical {
         out[6] = self.filter(cols[6])?;
         out[7] = self.annotations(cols[7])?;
         Ok(out)
+    }
+
+    /// Whether the header has this FORMAT field.
+    pub fn declares_format(&self, name: &str) -> bool {
+        self.format.contains(name)
     }
 
     fn filter<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, Failure> {
@@ -164,6 +172,61 @@ impl Canonical {
     }
 }
 
+/// The INFO items of a record, by key. A flag has no value.
+pub(crate) struct Annotations<'a>(Vec<(&'a str, Option<Cow<'a, str>>)>);
+
+impl<'a> Annotations<'a> {
+    /// Split the INFO column that [`Canonical::record`] returned.
+    pub fn new(text: &'a str) -> Self {
+        if text == "." {
+            return Self(Vec::new());
+        }
+        let item = |item: &'a str| match item.split_once('=') {
+            Some((key, value)) => (key, Some(value.into())),
+            None => (item, None),
+        };
+        Self(text.split(';').map(item).collect())
+    }
+
+    fn place(&self, key: &str) -> Result<usize, usize> {
+        self.0.binary_search_by(|(k, _)| (*k).cmp(key))
+    }
+
+    pub fn get(&self, key: &str) -> Option<&str> {
+        self.0[self.place(key).ok()?].1.as_deref()
+    }
+
+    pub fn set(&mut self, key: &'a str, value: String) {
+        let item = (key, Some(value.into()));
+        match self.place(key) {
+            Ok(at) => self.0[at] = item,
+            Err(at) => self.0.insert(at, item),
+        }
+    }
+
+    pub fn remove(&mut self, key: &str) {
+        if let Ok(at) = self.place(key) {
+            self.0.remove(at);
+        }
+    }
+
+    pub fn write(&self, out: &mut Vec<u8>) {
+        if self.0.is_empty() {
+            out.push(b'.');
+        }
+        for (i, (key, value)) in self.0.iter().enumerate() {
+            if i > 0 {
+                out.push(b';');
+            }
+            out.extend_from_slice(key.as_bytes());
+            if let Some(value) = value {
+                out.push(b'=');
+                out.extend_from_slice(value.as_bytes());
+            }
+        }
+    }
+}
+
 type Annotation<'a> = (&'a str, Option<&'a str>, Option<&'a str>);
 
 impl Canonical {
@@ -189,7 +252,7 @@ impl Canonical {
     }
 }
 
-fn undeclared(column: &str, name: &str) -> Failure {
+pub(super) fn undeclared(column: &str, name: &str) -> Failure {
     Failure::from(format!(
         "{column} {name} is not declared in the header; GATK stops here too"
     ))
@@ -311,6 +374,22 @@ mod tests {
         );
         assert!(record(["1", "2", ".", "A", "C", ".", "c", "."]).is_err());
         assert!(record(["1", "2", ".", "A", "C", ".", ".", "XX=1"]).is_err());
+    }
+
+    #[test]
+    fn annotations_stay_in_order() {
+        let mut info = Annotations::new("AC=1;DB;DP=3");
+        assert_eq!((info.get("AC"), info.get("DB")), (Some("1"), None));
+        info.set("AN", "2".into());
+        info.set("DP", "4".into());
+        info.remove("AC");
+        info.remove("X");
+        let mut out = Vec::new();
+        info.write(&mut out);
+        assert_eq!(out, b"AN=2;DB;DP=4");
+        out.clear();
+        Annotations::new(".").write(&mut out);
+        assert_eq!(out, b".");
     }
 
     #[test]

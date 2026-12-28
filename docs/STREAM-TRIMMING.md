@@ -1,5 +1,7 @@
 # Bounded streaming unused-ALT removal
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Explicit Linux streaming SelectVariants and RustVcfWorkflow now accept `--remove-unused-alternates true` within the existing sample-subset, diploid FORMAT and bounded one/two-ALT SNP/short-indel contract. The existing Subset implementation still performs ALT retention, GT/AD/PL remapping, count/depth updates and suffix/prefix trimming. No variant calling or new allele types are introduced.
 
 ```sh

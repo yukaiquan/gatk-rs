@@ -61,13 +61,7 @@ impl Stage {
             .write_all(bytes)
             .map_err(|e| Failure::from(e.to_string()))
     }
-    pub fn finish(self, input: &Path, output: &Path) -> Result<(), Failure> {
-        self.finish_impl(Some(input), output)
-    }
-    pub fn finish_table(self, output: &Path) -> Result<(), Failure> {
-        self.finish_impl(None, output)
-    }
-    fn finish_impl(mut self, input: Option<&Path>, output: &Path) -> Result<(), Failure> {
+    pub fn finish(mut self, output: &Path) -> Result<(), Failure> {
         if let Some(bgzf) = self.bgzf.take() {
             bgzf.finish(&mut self.writer)
                 .map_err(|e| Failure::from(e.to_string()))?;
@@ -79,9 +73,6 @@ impl Stage {
             .get_ref()
             .sync_all()
             .map_err(|e| Failure::from(e.to_string()))?;
-        if let Some(input) = input {
-            crate::vcf::output::validate(input, output)?;
-        }
         crate::directory_publish::publish(&self.path, output)
             .map_err(|e| Failure::from(e.to_string()))
     }

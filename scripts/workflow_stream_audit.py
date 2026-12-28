@@ -41,13 +41,13 @@ for name in ['selected.vcf.gz','selected.vcf.gz.tbi','alleles.tsv']:
  assert (O/'default'/name).read_bytes()==(O/'false'/name).read_bytes()==(O/'stream'/name).read_bytes()
 # Failure late in input and late in the chain, after intermediate files exist.
 late=O/'late.vcf';shutil.copyfile(s,late)
-with late.open('a') as f:f.write(row(250001).replace('40,0,40','40,0'))
+with late.open('a') as f:f.write(row(250001).replace('0/1:','0/9:'))
 q=run(workflow(late,O/'late-result',stream));assert q.returncode and not (O/'late-result').exists();late_exit=q.returncode
 def limited():
  signal.signal(signal.SIGXFSZ,signal.SIG_IGN);resource.setrlimit(resource.RLIMIT_FSIZE,(4*1024*1024,4*1024*1024))
 q=run(workflow(s,O/'write-error',[*stream,*wide]),pre=limited);assert q.returncode>0 and 'VariantsToTable' in q.stderr and not (O/'write-error').exists();write_exit=q.returncode
 # Guard the parameter intersection before publishing anything.
-guards=[['--interval','chr1:1-2','-ip','1'],['--remove-unused-alternates','true','--filter-expression','DP < 10','--filter-name','Low'],['--known-sites',original],['--filter-expression','DP < 10','--filter-name','Low'],['--genotype-filter-expression','isHet == 1','--genotype-filter-name','Low']]
+guards=[['--interval','chr1:1-2','-ip','1'],['--remove-unused-alternates','true','--filter-expression','DP < 10','--filter-name','Low'],['--known-sites',original],['--filter-expression','DP < 10','--filter-name','Low']]
 for i,opts in enumerate(guards):
  dest=O/f'guard-{i}';q=run(workflow(small,dest,[*stream,*opts]));assert q.returncode and not dest.exists()
 unindexed=O/'unindexed.vcf.gz';shutil.copyfile(original,unindexed)
@@ -63,5 +63,5 @@ while not list(O.glob('.gatk-workflow-stage-*')) and proc.poll() is None and tim
 assert proc.poll() is None;arriving.mkdir();(arriving/'sentinel').write_text('another writer');proc.communicate(timeout=240);assert proc.returncode!=0 and sorted(x.name for x in arriving.iterdir())==['sentinel'];assert (arriving/'sentinel').read_text()=='another writer'
 assert not list(O.glob('.gatk-workflow-stage-*'))
 with gzip.open(native/'selected.vcf.gz','rb') as f:decoded_size=sum(len(line) for line in f)
-report={'jar_sha256':sha,'input_records':250000,'input_bytes':s.stat().st_size,'input_sha256':digest(s),'decoded_vcf_bytes':decoded_size,'vcf_sha256':decoded(original),'tsv_bytes':table.stat().st_size,'tsv_sha256':digest(table),'published_sizes':{x.name:x.stat().st_size for x in native.iterdir()},'metrics':json.loads(metrics.read_text()),'original_full_header_records_and_table_equal':True,'real_tabix_queries':queries,'default_false_stream_products_equal':True,'late_PL_failure_exit':late_exit,'table_write_failure_exit':write_exit,'unsupported_combinations':len(guards)+1,'existing_and_arriving_preserved':True,'concurrent_one_winner':True,'stage_cleanup':True}
+report={'jar_sha256':sha,'input_records':250000,'input_bytes':s.stat().st_size,'input_sha256':digest(s),'decoded_vcf_bytes':decoded_size,'vcf_sha256':decoded(original),'tsv_bytes':table.stat().st_size,'tsv_sha256':digest(table),'published_sizes':{x.name:x.stat().st_size for x in native.iterdir()},'metrics':json.loads(metrics.read_text()),'original_full_header_records_and_table_equal':True,'real_tabix_queries':queries,'default_false_stream_products_equal':True,'late_GT_failure_exit':late_exit,'table_write_failure_exit':write_exit,'unsupported_combinations':len(guards)+1,'existing_and_arriving_preserved':True,'concurrent_one_winner':True,'stage_cleanup':True}
 (O/'results.json').write_text(json.dumps(report,indent=2)+'\n');print('PASS complete streaming workflow, original full output, Tabix and publication guards')

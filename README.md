@@ -105,13 +105,13 @@ The [full comparison](docs/CONCORDANCE.md) has the data, the method, every numbe
 | `HaplotypeCaller` | BAM or CRAM to GVCF: `-ERC GVCF` and `BP_RESOLUTION`; ploidy 1 to 4, 6, 8, 10, 12 and 20; 1.5x to 60x; `-L`; other heterozygosity, mapping-quality and downsampling settings |
 | `CombineGVCFs` | 2 to 1,000 samples, ploidy 2, 4, 6 and 10, and mixed; `-L` |
 | `GenotypeGVCFs` | The same cohorts; `-L`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity |
-| `SelectVariants` | `-select-type`, `--restrict-alleles-to`, `--exclude-filtered` |
-| `VariantFiltration` | Site filters on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum, DP |
+| `SelectVariants` | `-select-type`, `--restrict-alleles-to`, `--exclude-filtered`, `-sn`, `--exclude-non-variants`, `--remove-unused-alternates` ([details](docs/JOINT-VCF-FILTERING.md)) |
+| `VariantFiltration` | Site filters on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum, DP; genotype filters on DP, GQ and `isHet` ([details](docs/JOINT-VCF-FILTERING.md)) |
 | `VariantsToTable` | `-F`, `-GF`, `-SMA`, `--moltenize` |
 | `MarkDuplicates` | BAM and CRAM, coordinate or queryname order: every record and the metrics file ([details](docs/MARK-DUPLICATES.md)) |
 | `CountVariants`, `CountReads`, `GetSampleName`,<br>`Pileup`, `FastaReferenceMaker`, `MakeVcfSampleNameMap` | Their text or FASTA output |
 
-Versions before 0.1.2 need `--rust-mode general` on the three calling steps. Newer versions accept it too, but it is no longer needed.
+Up to version 0.1.4, `SelectVariants` and `VariantFiltration` also need `-OVI false --add-output-vcf-command-line false`, and `IndexFeatureFile` on each of their outputs. Versions before 0.1.2 need `--rust-mode general` on the three calling steps. Newer versions accept it too, but it is no longer needed.
 
 ## Speed
 
@@ -131,12 +131,9 @@ These go on from the `cohort.vcf.gz` of the [quick start](#quick-start). To run 
 <summary><b>Hard filtering</b>: mark the SNPs that fail GATK's suggested thresholds, keep the rest</summary>
 
 ```sh
-# SNPs and indels apart; index what the next command reads
-gatkrs SelectVariants -V cohort.vcf.gz -O snps.vcf.gz -select-type SNP \
-  -OVI false --add-output-vcf-command-line false
-gatkrs SelectVariants -V cohort.vcf.gz -O indels.vcf.gz -select-type INDEL \
-  -OVI false --add-output-vcf-command-line false
-gatkrs IndexFeatureFile -I snps.vcf.gz
+# SNPs and indels apart
+gatkrs SelectVariants -V cohort.vcf.gz -O snps.vcf.gz -select-type SNP
+gatkrs SelectVariants -V cohort.vcf.gz -O indels.vcf.gz -select-type INDEL
 
 # Mark the SNPs that fail GATK's suggested thresholds
 gatkrs VariantFiltration -V snps.vcf.gz -O snps.marked.vcf.gz \
@@ -146,15 +143,28 @@ gatkrs VariantFiltration -V snps.vcf.gz -O snps.marked.vcf.gz \
   --filter-expression 'FS > 60.0' --filter-name FS60 \
   --filter-expression 'MQ < 40.0' --filter-name MQ40 \
   --filter-expression 'MQRankSum < -12.5' --filter-name MQRankSum-12.5 \
-  --filter-expression 'ReadPosRankSum < -8.0' --filter-name ReadPosRankSum-8 \
-  -OVI false --add-output-vcf-command-line false
-gatkrs IndexFeatureFile -I snps.marked.vcf.gz
+  --filter-expression 'ReadPosRankSum < -8.0' --filter-name ReadPosRankSum-8
 
 # Keep the biallelic SNPs that passed
 gatkrs SelectVariants -V snps.marked.vcf.gz -O snps.pass.vcf.gz \
-  --exclude-filtered --restrict-alleles-to BIALLELIC \
-  -OVI false --add-output-vcf-command-line false
-gatkrs IndexFeatureFile -I snps.pass.vcf.gz
+  --exclude-filtered --restrict-alleles-to BIALLELIC
+```
+
+</details>
+
+<details>
+<summary><b>Genotype filters and fewer samples</b>: turn shallow or uncertain genotypes into missing ones, then take the samples you need</summary>
+
+```sh
+# Genotypes with a depth below 5 or a GQ below 20 become ./.
+gatkrs VariantFiltration -V cohort.vcf.gz -O cohort.genotypes.vcf.gz \
+  --genotype-filter-expression 'DP < 5' --genotype-filter-name DP5 \
+  --genotype-filter-expression 'GQ < 20' --genotype-filter-name GQ20 \
+  --set-filtered-genotype-to-no-call
+
+# Two samples, without the sites and alleles that neither of them has
+gatkrs SelectVariants -V cohort.genotypes.vcf.gz -O subset.vcf.gz \
+  -sn S0 -sn S2 --exclude-non-variants --remove-unused-alternates
 ```
 
 </details>
@@ -206,8 +216,9 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 ## Limits
 
 - **Processor:** identity was checked on x86-64 Linux, with GATK on the same machine. ARM builds use other math functions; they matched on a small test set only ([details](docs/DOWNLOADS.md)).
-- **Large files:** `SelectVariants`, `VariantFiltration`, `VariantsToTable` and `Pileup` stop with an error when their output passes 64 MiB uncompressed. On Linux, `--rust-stream-output true` lifts this for `SelectVariants` and `VariantsToTable`. For `VariantFiltration`, run `GenotypeGVCFs` by region with `-L` and filter each part.
-- **Samples:** `SelectVariants -sn` does not accept GenotypeGVCFs output yet, and neither does `ValidateVariants`.
+- **Large files:** `VariantsToTable`, `GatherVcfs` and `Pileup` stop with an error when their output passes 64 MiB uncompressed. On Linux, `--rust-stream-output true` lifts this for `VariantsToTable`. `SelectVariants` and `VariantFiltration` have no such limit.
+- **Filter expressions:** one `--filter-expression` compares one field with one decimal number, such as `QD < 2.0`. `||` and `&&` are not supported. The parts of a `||` can be filters of their own; do not split `&&`, because that marks every site where just one part holds. [This page](docs/JOINT-VCF-FILTERING.md#combined-conditions) has the details.
+- **Checking a VCF:** `ValidateVariants` does not accept GenotypeGVCFs output yet.
 - **HaplotypeCaller:** one sample per BAM. `--bam-output`, `--alleles`, `--dbsnp` and non-default assembly or PairHMM options are not supported.
 - **Splitting CombineGVCFs over jobs:** give each job one whole contig (`-L chr1`). Its records are GATK's for any intervals, but when one run has intervals that cut records on several contigs, GATK carries the cut records into the next contig, and GenotypeGVCFs may then refuse the file; gatkrs warns about it ([details](docs/GENERAL-PIPELINE.md#combinegvcfs)).
 - **Everything else in GATK** (BQSR, Mutect2, GenomicsDB, VQSR and so on) is not implemented.

@@ -1,5 +1,7 @@
 # Final VCF short-indel workflow
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Update: [two-ALT short-indel subsets](TWO-ALT-INDEL-SUBSETS.md) now support the documented default ALT-retaining shape. Trimming and genotype filtration of that shape remain rejected.
 
 Update: [bounded short-indel unused-ALT removal](SHORT-INDEL-ALT-REMOVAL.md) is now verified, including FT/no-call and the native workflow. Earlier rejection descriptions below are historical for that operation.

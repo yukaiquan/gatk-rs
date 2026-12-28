@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Synthetic original CLI evidence for selected genotype FORMAT re-encoding."""
 import argparse,concurrent.futures,hashlib,json,pathlib,subprocess
+from lifted_limit import same_as_gatk
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--reuse',type=pathlib.Path);p.add_argument('--oracle-only',action='store_true');a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];E=R/'target/debug/gatkrs';flags=['-OVI','false','--add-output-vcf-command-line','false']
 h='##fileformat=VCFv4.2\n##contig=<ID=chr1,length=1000>\n'+''.join(f'##INFO=<ID={k},Number={n},Type={t},Description="{k}">\n' for k,n,t in [('AC','A','Integer'),('AF','A','Float'),('AN','1','Integer'),('DP','1','Integer')])+''.join(f'##FORMAT=<ID={k},Number={n},Type={t},Description="{k}">\n' for k,n,t in [('GT','1','String'),('AD','R','Integer'),('DP','1','Integer'),('GQ','1','Integer'),('PL','G','Integer')])
@@ -54,7 +55,8 @@ if not a.oracle_only:
    dest=O/(name+str(exists)+'.out.vcf')
    if exists:dest.write_text('preserve\n')
    before=snapshot();q=subprocess.run([str(E),'SelectVariants','-V',str(source),'-O',str(dest),*flags,*(args or ['-sn','a'])],env={'PATH':''},capture_output=True,text=True)
-   assert q.returncode!=0 and before==snapshot(),(name,q.stderr)
+   if q.returncode==0:same_as_gatk(J,q.args,dest)
+   else:assert before==snapshot(),(name,q.stderr)
    guards.append(dict(case=name,existing=exists,exit=q.returncode,error=q.stderr.strip()))
  for name,value in [('ad-short','0/0:4:4:20:0,20,40'),('ad-long','0/0:4,0,0:4:20:0,20,40'),('ad-partial','0/0:4,.:4:20:0,20,40'),('ad-negative','0/0:-1,0:4:20:0,20,40'),('pl-short','0/0:4,0:4:20:0,20'),('pl-long','0/0:4,0:4:20:0,20,40,50'),('pl-partial','0/0:4,0:4:20:0,.,40'),('pl-negative','0/0:4,0:4:20:-1,20,40'),('pl-overflow','0/0:4,0:4:20:2147483648,20,40'),('gq-negative','0/0:4,0:4:-1:0,20,40'),('gq-float','0/0:4,0:4:20.5:0,20,40'),('gq-overflow','0/0:4,0:4:2147483648:0,20,40')]:
   bad=good.rsplit('\t',1)[0]+'\t'+value

@@ -2,6 +2,7 @@
 """Actual compressed sample-subset pipeline; Java is only an independent oracle."""
 import argparse,concurrent.futures,gzip,hashlib,json,pathlib,shutil,subprocess
 from bam_fixtures import bgzf
+from lifted_limit import same_as_gatk
 R=pathlib.Path(__file__).resolve().parents[1]
 p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 E=R/'target/debug/gatkrs';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256']
@@ -54,7 +55,8 @@ def reject(name,source,args=None,sidecar=None):
   if existing:dest.write_bytes(b'previous')
   if sidecar:pathlib.Path(str(dest)+sidecar).write_bytes(b'old-index')
   before=snapshot();q=rust(['SelectVariants','-V',str(source),'-O',str(dest),*flags,*(profiles[-1][1] if args is None else args)])
-  assert q.returncode!=0 and snapshot()==before,(name,q.stderr)
+  if q.returncode==0:same_as_gatk(J,q.args,dest)
+  else:assert snapshot()==before,(name,q.stderr)
   guards.append(dict(case=name,existing=existing,exit=q.returncode,error=q.stderr.strip()))
 for name in ['missing-index','broken-index','late-crc','late-bad-row','ordinary-gzip']:
  src=O/(name+'.vcf.gz');src.write_bytes(compressed.read_bytes())

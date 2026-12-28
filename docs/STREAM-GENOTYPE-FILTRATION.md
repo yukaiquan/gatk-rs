@@ -1,5 +1,7 @@
 # Bounded genotype filtration in the Linux streaming workflow
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Explicit `--rust-stream-output true` now supports the existing DP/GQ genotype comparisons in VariantFiltration and RustVcfWorkflow. The evaluator and record renderer are shared with the default path; default behavior and its 64 MiB output budget are unchanged.
 
 ```sh
@@ -18,7 +20,7 @@ Use a proper sample subset and an indexed standard BGZF input, or plain `.vcf`. 
 
 Only existing scalar DP/GQ comparisons and default genotype policies are enabled. Input genotype filtering remains limited to 1–128 samples, biallelic SNPs and the previously supported anchored 1–20-base indels, and supported GT/AD/DP/FT/GQ/PL fields. This milestone's new whole-chain oracle fixtures are SNPs; it does not extend allele semantics. Existing FILTER labels and FT handling are preserved. Missing fields, phased/partial genotypes and array preservation reuse the existing renderer.
 
-Site filter expressions, isHet, policy inversion, explicit missing-value policies and known-sites are not enabled in this streaming slice. Genotype filtering combined with unused-ALT removal is explicitly rejected; trimming alone retains its earlier contract. This is not full JEXL support. Selection/table-only streaming can accept wider cohorts, but adding genotype filtration retains its independent 128-sample limit, including header-only files.
+Site filter expressions, isHet (accepted since [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md)), policy inversion, explicit missing-value policies and known-sites are not enabled in this streaming slice. Genotype filtering combined with unused-ALT removal is explicitly rejected; trimming alone retains its earlier contract. This is not full JEXL support. Selection/table-only streaming can accept wider cohorts, but adding genotype filtration retains its independent 128-sample limit, including header-only files.
 
 Stages remain genotype filtration → temporary native index → selection/no-call → final native index → validation → table. Each stage uses protected disk staging and bounded decode/write buffers. Private genotype files and their index are removed before publishing the four result artifacts. Input lines are capped at 1 MiB and accumulated filtration metadata/rendered records at 8 MiB. Existing index, dictionary, field and record budgets still apply; source indexes are not used for random seeking and structural checks cannot detect every stale index.
 

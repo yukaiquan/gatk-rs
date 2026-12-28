@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Synthetic actual-command differential for NON_REF type selection."""
 import argparse
+from lifted_limit import same_as_gatk
 import concurrent.futures
 import gzip
 import hashlib
@@ -90,7 +91,10 @@ if not a.oracle_only:
     def reject(name, source, dest, args):
         before = snapshot()
         q = subprocess.run([str(exe),'SelectVariants','-V',str(source),'-O',str(dest),*flags,*args],env={'PATH':''},capture_output=True,text=True)
-        assert q.returncode != 0 and snapshot() == before, (name, q.stderr)
+        if q.returncode == 0:
+            same_as_gatk(jar, q.args, dest)
+        else:
+            assert snapshot() == before, (name, q.stderr)
         guards.append({'case':name,'exit':q.returncode,'error':q.stderr.strip()})
     for name, args in [('invalid-bool',['--ignore-non-ref-in-types','maybe']),('duplicate',['--ignore-non-ref-in-types','true','--ignore-non-ref-in-types','false']),('sample-rewrite',['--ignore-non-ref-in-types','-sn','a'])]:
         dest = out / (name+'.vcf'); dest.write_text('preserve\n')

@@ -2,7 +2,7 @@
 use crate::Failure;
 use std::{collections::HashMap, fs, path::Path};
 
-/// One input visit and one complete reference audit; publish both outputs together.
+/// One input visit and one check of the whole reference; publish both outputs together.
 pub(super) fn split_types(args: &[String]) -> Result<(), Failure> {
     let mut paths = HashMap::new();
     for pair in args.chunks(2) {
@@ -49,10 +49,11 @@ pub(super) fn split_types(args: &[String]) -> Result<(), Failure> {
     )
     .map_err(|e| Failure::from(e.to_string()))?;
     let target = parent.join(target.file_name().ok_or("new directory name required")?);
+    crate::reference::Reference::open(Path::new(reference))?;
     let mut directory = crate::directory_publish::StagingDirectory::new(&parent)?;
     let snps = directory.path.join("SNP.vcf.gz");
     let indels = directory.path.join("INDEL.vcf.gz");
-    let mut other = crate::vcf::stage::Stage::new(&indels)?;
+    let mut other = crate::vcf::output::Output::create(&indels, true)?;
     let request = [
         "-R",
         reference,
@@ -71,7 +72,7 @@ pub(super) fn split_types(args: &[String]) -> Result<(), Failure> {
     ]
     .map(str::to_owned);
     super::select(&request, Some(&mut other))?;
-    other.finish(Path::new(input), &indels)?;
+    other.finish(Path::new(input))?;
     if paths.contains_key("--rust-output-bundle") {
         for path in [&snps, &indels] {
             crate::tools::index_feature_file::run_quiet(&[

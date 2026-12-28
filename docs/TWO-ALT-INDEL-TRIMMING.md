@@ -1,5 +1,7 @@
 # Bounded two-ALT indel trimming
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Update: [bounded stable coordinate reordering](TRIM-COORDINATE-ORDER.md) closes the crossing-record refusal described historically below. Input/dictionary order and resource bounds remain explicit.
 
 SelectVariants and the existing `RustVcfWorkflow --remove-unused-alternates true` now support trimming within the previously verified two-ALT short-indel shape. The default remains to preserve all ALT and original allele coordinates. This is final-VCF processing, not BAM indel calling or gVCF/joint integration.

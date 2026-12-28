@@ -17,32 +17,25 @@ for name,text,args,code,oracle in cases:
  good=all(r['exit']==code and r['error'] for r in results) and results[-1]['preserved']
  report.append(dict(case=name,results=results,classification='same_exit_rust_preserves_output' if oracle else 'explicit_unsupported_scope',**{'pass':good}));print(name,good,flush=True)
 source=work/'good.vcf';source.write_text(header+row)
-for name in ['same_path','symlink','sidecar_idx','sidecar_csi','sidecar_tbi','unsupported_output','publish_directory','missing_explicit_flags']:
+for name in ['same_path','symlink','sidecar_idx','sidecar_csi','sidecar_tbi','unsupported_output','publish_directory']:
  output=work/(name+('.bcf' if name=='unsupported_output' else '.vcf'));output.unlink(missing_ok=True) if output.is_symlink() or output.is_file() else None
  if name=='same_path':output=source
  elif name=='symlink':output.symlink_to(source)
  elif name=='publish_directory':output.mkdir(exist_ok=True)
  else:output.write_text('previous\n')
  if name.startswith('sidecar_'):pathlib.Path(str(output)+'.'+name.split('_')[1]).write_text('old-index')
- before=source.read_bytes();p=subprocess.run([binary,'SelectVariants','-V',str(source),'-O',str(output)]+([] if name=='missing_explicit_flags' else flags),capture_output=True)
+ before=source.read_bytes();p=subprocess.run([binary,'SelectVariants','-V',str(source),'-O',str(output)]+flags,capture_output=True)
  expected=2 if name=='publish_directory' else 1
  good=p.returncode==expected and source.read_bytes()==before and (output.is_dir() or output.read_bytes()==(before if name in ['same_path','symlink'] else b'previous\n')) and not list(work.glob('.gatk-rust-vcf-*.tmp'))
  report.append(dict(case=name,exit=p.returncode,classification='output_protection',**{'pass':good}));print(name,good,flush=True)
-# Size and compressed-input failure paths must preserve a previous destination.
+# Compressed-input failure paths must preserve a previous destination.
 from bam_fixtures import bgzf
-for name,code in [('output_limit',2),('missing_index',2),('bad_crc',3)]:
- source=work/(name+('.vcf' if name=='output_limit' else '.vcf.gz'))
- if name=='output_limit':
-  with source.open('w') as f:
-   f.write('##fileformat=VCFv4.2\n')
-   line='##source='+('x'*1024)+'\n'
-   for _ in range(65536):f.write(line)
-   f.write(header.split('\n',1)[1]+row)
- else:
-  source.write_bytes(bgzf((header+row).encode(),37))
-  if name=='bad_crc':
-   p=subprocess.run(java+['IndexFeatureFile','-I',str(source)],capture_output=True);assert p.returncode==0,p.stderr
-   data=bytearray(source.read_bytes());size=int.from_bytes(data[16:18],'little')+1;data[size-8]^=1;source.write_bytes(data)
+for name,code in [('missing_index',2),('bad_crc',3)]:
+ source=work/(name+'.vcf.gz')
+ source.write_bytes(bgzf((header+row).encode(),37))
+ if name=='bad_crc':
+  p=subprocess.run(java+['IndexFeatureFile','-I',str(source)],capture_output=True);assert p.returncode==0,p.stderr
+  data=bytearray(source.read_bytes());size=int.from_bytes(data[16:18],'little')+1;data[size-8]^=1;source.write_bytes(data)
  output=work/(name+'.output.vcf');output.write_text('previous\n')
  p=subprocess.run([binary,'SelectVariants','-V',str(source),'-O',str(output)]+flags,capture_output=True,timeout=90)
  good=p.returncode==code and output.read_text()=='previous\n' and not list(work.glob('.gatk-rust-vcf-*.tmp'))

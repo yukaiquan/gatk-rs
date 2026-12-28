@@ -1,5 +1,7 @@
 # SelectVariants: retain both ALT alleles during sample selection
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Current removal extension: [fully called selected GT without FT](SELECT-SUBSET-REMOVE-ALT.md) is now supported. The historical removal diagnostics below still contain partial/no-call selected GT and remain outside that new scope.
 
 Separate current extension: [biallelic FORMAT/FT](SELECT-SUBSET-FT.md). Two-ALT records with FT remain refused; this retained-two-ALT path is unchanged.

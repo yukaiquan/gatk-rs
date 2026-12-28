@@ -1,4 +1,5 @@
-//! Bounded flat ID collections; list-file entries are literal, not recursive arguments.
+//! Bounded flat collections of IDs or sample names; list-file entries are literal, not
+//! recursive arguments.
 use crate::Failure;
 use std::{collections::HashSet, fs::File, io::Read};
 const MAX_BYTES: usize = 8 * 1024 * 1024;
@@ -48,6 +49,9 @@ impl IdSet {
             self.values.insert(value.to_owned());
         }
         Ok(())
+    }
+    pub fn into_values(self) -> HashSet<String> {
+        self.values
     }
     pub fn is_empty(&self) -> bool {
         self.values.is_empty()

@@ -1,5 +1,7 @@
 # VariantFiltration scalar policy batch
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Update: the later [FILTER enumeration correction](FILTER-ENUMERATION.md) resolves the tested table tag-order differences. Historical evidence below remains unchanged.
 
 The independent Rust CLI now supports three site-filter policy switches in combination with its existing numeric hard filters:

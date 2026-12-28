@@ -45,7 +45,8 @@ fn definition(id: &str) -> &'static str {
         .unwrap_or_else(|| panic!("no definition of {id}"))
 }
 
-fn command_line(tool: &str, command: &str) -> String {
+/// The line that records how a file was made.
+pub fn command_line(tool: &str, command: &str) -> String {
     let command = command.replace('"', "'");
     format!("##gatkrsCommandLine=<ID={tool},CommandLine=\"{command}\">")
 }

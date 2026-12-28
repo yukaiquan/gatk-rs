@@ -203,7 +203,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         },
     )?;
     if let Some(stage) = stage {
-        return stage.finish_table(&output);
+        return stage.finish(&output);
     }
     // Input/validation errors never truncate an existing destination. I/O write errors can.
     File::create(&output)

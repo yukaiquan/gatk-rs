@@ -1,5 +1,7 @@
 # SelectVariants: bounded sample subsetting
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Current cohort extension: [2–128 input samples and arbitrary input/request order](SELECT-SUBSET-COHORT.md) supersedes the historical 2–3/sorted-input bounds below; other field/allele limits remain.
 
 Baseline private main: `d4b20a1`. The formal Rust SelectVariants command now accepts repeated `-sn` / `--sample-name` for a verified proper subset, with original-compatible count/depth rewriting. This does not enable any caller integration.

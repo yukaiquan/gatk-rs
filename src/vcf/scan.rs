@@ -180,6 +180,17 @@ fn check_record(cols: &[&str], columns: usize, single_end: bool) -> Result<(i32,
     Ok((position, end))
 }
 
+/// The last position of a checked record that starts at `start`.
+pub(crate) fn record_end(cols: &[&str], start: i32) -> Result<i32, Failure> {
+    let mut ends = cols[7].split(';').filter_map(|s| s.strip_prefix("END="));
+    match ends.next_back() {
+        Some(end) => end
+            .parse()
+            .map_err(|_| Failure::malformed("invalid INFO/END")),
+        None => Ok(start + cols[3].len() as i32 - 1),
+    }
+}
+
 /// Whether an index and its file agree on the number of records per contig.
 fn same_counts(index: &HashMap<String, u64>, file: &HashMap<String, u64>) -> bool {
     file.iter().all(|(name, n)| index.get(name) == Some(n))

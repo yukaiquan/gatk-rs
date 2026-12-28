@@ -1,5 +1,7 @@
 # Short-indel unused ALT removal
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 The existing SelectVariants projection logic now accepts unused-ALT removal for its bounded biallelic anchored 1–20-base final-VCF insertions/deletions. No new genotyping or normalization algorithm is introduced. RustVcfWorkflow exposes the same operation through explicit `--remove-unused-alternates true|false`, omitted by default.
 
 ```sh

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pinned original scalar filter policies, combination and standalone workflow audit."""
 import argparse,concurrent.futures,gzip,hashlib,itertools,json,pathlib,subprocess
+from lifted_limit import same_as_gatk
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',required=True,type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 E=R/'target/debug/gatkrs';jar=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';digest=hashlib.sha256(jar.read_bytes()).hexdigest();assert digest==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];J=['java','-XX:-UsePerfData','-Xmx256m','-jar',str(jar)]
@@ -34,7 +35,7 @@ for name,value in [('dot','.'),('text','bad'),('array','1.0,2.0'),('nan','NaN')]
  for existing in [False,True]:
   out=O/(name+str(existing)+'.vcf.gz')
   if existing:out.write_bytes(b'previous')
-  q=call('rust',['VariantFiltration','-V',bad,'-O',out,*flags,*filters,*policies]);assert q.returncode!=0 and (out.read_bytes()==b'previous' if existing else not out.exists());assert not list(O.glob('.gatk-rust-vcf-*.tmp'));guards.append({'case':name,'existing':existing,'exit':q.returncode})
+  q=call('rust',['VariantFiltration','-V',bad,'-O',out,*flags,*filters,*policies]);assert same_as_gatk(jar,q.args,out) if q.returncode==0 else (out.read_bytes()==b'previous' if existing else not out.exists());assert not list(O.glob('.gatk-rust-vcf-*.tmp'));guards.append({'case':name,'existing':existing,'exit':q.returncode})
 for name,extra in [('compound',['--filter-expression','QD < 2.0 || FS > 60.0','--filter-name','compound']),('duplicate',['--invalidate-previous-filters','true','--invalidate-previous-filters','false']),('bad_boolean',['--invert-filter-expression','perhaps'])]:
  out=O/(name+'.vcf');q=call('rust',['VariantFiltration','-V',s,'-O',out,*flags,*filters,*extra]);assert q.returncode!=0 and not out.exists();guards.append({'case':name,'exit':q.returncode})
 # No Java/Python fallback: Rust filter -> index -> validate -> table, compared with original stages.

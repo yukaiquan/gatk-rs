@@ -1,5 +1,7 @@
 # Short-indel genotype filtration and no-call workflow
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Update: [bounded short-indel unused-ALT removal](SHORT-INDEL-ALT-REMOVAL.md) is now verified, including FT/no-call and the native workflow. Earlier rejection descriptions below are historical for that operation.
 
 The bounded final-VCF genotype filtration path now accepts the same anchored biallelic 1–20-base insertion/deletion shape as sample subsetting, alongside SNP records. It uses a common allele-shape check rather than a separate, potentially drifting indel definition. This is processing of already called final VCF records, not BAM indel detection, gVCF generation or joint calling.

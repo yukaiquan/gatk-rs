@@ -1,5 +1,7 @@
 # SelectVariants: indel-size bounds
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Based on private main `569ffce`. Previously the ordinary Rust CLI rejected both GATK parameters as unsupported (exit1), while original4.7.0.0 accepted them. The existing command now performs the selection entirely in Rust, preserving complete selected records and using the established atomic VCF/BGZF publication layer.
 
 ```sh

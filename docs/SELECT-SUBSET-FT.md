@@ -1,5 +1,7 @@
 # SelectVariants: filtered genotype statistics and FORMAT/FT
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Current update: [FT/no-call/ALT-removal combinations](SELECT-SUBSET-COMBINATIONS.md) supersede the earlier one-ALT, FT-combination and missing-GT removal restrictions below. Historical evidence is retained.
 
 Update: bounded no-call conversion is now implemented separately; see [current contract](SELECT-SUBSET-NOCALL.md). Earlier refusal evidence below is historical; conversion-plus-removal remains refused.

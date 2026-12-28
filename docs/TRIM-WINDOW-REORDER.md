@@ -1,5 +1,7 @@
 # Bounded-window reordering for final VCFs
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 This increment replaces the whole-output 100,000-record sorting cap in SelectVariants when unused ALT trimming changes POS. It does not change allele projection, ordinary no-shift output, or BAM/gVCF/joint calling.
 
 ## Contract and proof
