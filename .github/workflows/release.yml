@@ -6,9 +6,13 @@
 # with "Publish" ticked, which also creates the tag, or push the tag yourself:
 #     git tag v0.1.0 && git push origin v0.1.0
 # "Run workflow" without the tick builds and checks only; the downloads are
-# then under the run's artifacts. So does a pull request that touches the
-# files listed below; others start nothing, to save minutes (macOS minutes
-# cost about ten times Linux ones).
+# then under the run's artifacts.
+#
+# Nothing else starts a build: no pull request and no push to a branch does.
+# Before a merge, run the checks on your own machine:
+#     cargo test --release --locked
+#     cargo build --release --locked
+#     python3 scripts/general/release_check.py target/release/gatkrs
 name: Release
 
 on:
@@ -20,25 +24,12 @@ on:
         description: Publish a Release for the version in Cargo.toml
         type: boolean
         default: false
-  pull_request:
-    paths:
-      - .github/workflows/release.yml
-      - scripts/release/**
-      - scripts/general/release_check.py
-      - scripts/general/rare_cases.py
-      - scripts/general/mark_duplicates_cases.py
-      - scripts/general/compare_duplicates.py
-      - scripts/general/duplicates_edge_cases.py
-      - tests/fixtures/release-check/**
-      - tests/fixtures/rare-cases/**
-      - tests/fixtures/mark-duplicates/**
 
 permissions:
   contents: read
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
