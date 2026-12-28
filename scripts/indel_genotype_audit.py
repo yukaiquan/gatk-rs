@@ -2,7 +2,6 @@
 """Short-indel FT/no-call and native workflow, pinned complete-output differential."""
 import argparse,concurrent.futures,gzip,hashlib,json,pathlib,subprocess
 from bam_fixtures import bgzf
-from lifted_limit import same_as_gatk
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);E=R/'target/debug/gatkrs';jar=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';digest=hashlib.sha256(jar.read_bytes()).hexdigest();assert digest==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];J=['java','-XX:-UsePerfData','-Xmx256m','-jar',str(jar)]
 def call(engine,args):return subprocess.run((J if engine=='original' else [str(E)])+list(map(str,args)),capture_output=True,text=True,timeout=120,**({} if engine=='original' else {'env':{'PATH':''}}))
 def ok(engine,args):
@@ -49,7 +48,7 @@ for name,badtext in [('ad-length',s.read_text().replace('3,2:5','3,2,0:5')),('pl
  for existing in [False,True]:
   out=O/(name+str(existing)+'.vcf')
   if existing:out.write_text('previous')
-  q=call('rust',['VariantFiltration','-V',f,'-O',out,*flags,*both]);assert same_as_gatk(jar,q.args,out) if q.returncode==0 else (out.read_text()=='previous' if existing else not out.exists());guards.append({'case':name,'existing':existing,'exit':q.returncode})
+  q=call('rust',['VariantFiltration','-V',f,'-O',out,*flags,*both]);assert q.returncode!=0 and (out.read_text()=='previous' if existing else not out.exists());guards.append({'case':name,'existing':existing,'exit':q.returncode})
 for name,source,extra in [('array-expression',w,gp([('AD < 10','bad')])),('missing-name',w,['--genotype-filter-expression','DP < 10']),('nocall-alone',w,['--set-filtered-gt-to-nocall','true']),('validation-no-alt',s,[*both,'--set-filtered-gt-to-nocall','true'])]:
  out=O/(name+'-result');q=call('rust',['RustVcfWorkflow','-V',source,'-O',out,'--sample','A','--sample','C',*extra]);assert q.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':name,'exit':q.returncode,'stderr':q.stderr})
 assert 'ValidateVariants' in next(x['stderr'] for x in guards if x['case']=='validation-no-alt')
