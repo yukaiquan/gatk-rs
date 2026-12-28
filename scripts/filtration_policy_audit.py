@@ -36,7 +36,7 @@ for name,value in [('dot','.'),('text','bad'),('array','1.0,2.0'),('nan','NaN')]
   out=O/(name+str(existing)+'.vcf.gz')
   if existing:out.write_bytes(b'previous')
   q=call('rust',['VariantFiltration','-V',bad,'-O',out,*flags,*filters,*policies]);assert same_as_gatk(jar,q.args,out) if q.returncode==0 else (out.read_bytes()==b'previous' if existing else not out.exists());assert not list(O.glob('.gatk-rust-vcf-*.tmp'));guards.append({'case':name,'existing':existing,'exit':q.returncode})
-for name,extra in [('compound',['--filter-expression','QD < 2.0 || FS > 60.0','--filter-name','compound']),('duplicate',['--invalidate-previous-filters','true','--invalidate-previous-filters','false']),('bad_boolean',['--invert-filter-expression','perhaps'])]:
+for name,extra in [('two-fields',['--filter-expression','QD < 2.0 || FS > QD','--filter-name','two-fields']),('duplicate',['--invalidate-previous-filters','true','--invalidate-previous-filters','false']),('bad_boolean',['--invert-filter-expression','perhaps'])]:
  out=O/(name+'.vcf');q=call('rust',['VariantFiltration','-V',s,'-O',out,*flags,*filters,*extra]);assert q.returncode!=0 and not out.exists();guards.append({'case':name,'exit':q.returncode})
 # No Java/Python fallback: Rust filter -> index -> validate -> table, compared with original stages.
 tables=[]

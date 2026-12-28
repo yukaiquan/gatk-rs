@@ -31,7 +31,7 @@ For everything in this table, the output of `gatkrs` was compared with GATK 4.7.
 | ✅ | `CombineGVCFs` | 2 to 1,000 samples; ploidy 2, 4, 6 and 10, and mixed; combined GVCFs combined again; `-L` | Real and simulated samples |
 | ✅ | `GenotypeGVCFs` | Joint calling of the same cohorts, and of a single sample; `-L`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity | Real and simulated samples |
 | ✅ | `SelectVariants` | **Sites:** `-select-type`, `--restrict-alleles-to`, `--exclude-filtered`, `--exclude-non-variants`, indel length, IDs, `-L`, `-XL`<br>**Samples and alleles:** `-sn`, `--remove-unused-alternates`, `--set-filtered-gt-to-nocall`, `--keep-original-ac`, `--keep-original-dp` | Simulated joint VCFs, small test files |
-| ✅ | `VariantFiltration` | **Site filters, one field each:** QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum, DP<br>**Genotype filters:** DP, GQ, `isHet`, `--set-filtered-genotype-to-no-call` | Simulated joint VCFs, small test files |
+| ✅ | `VariantFiltration` | **Site filters:** QUAL and INFO fields compared with numbers, joined with `&&`, `\|\|`, `!` and parentheses<br>**Genotype filters:** the same with DP, GQ, `isHet` and others; `--set-filtered-genotype-to-no-call` | Simulated joint VCFs, small test files |
 | ✅ | `VariantsToTable` | `-F`, `-GF`, `-SMA`, `-ASGF AD`, `--moltenize`, `-L` | Small test files |
 | ✅ | `GatherVcfs` | Joining the parts of a VCF or GVCF, in order | Small test files |
 | ✅ | `MarkDuplicates` | BAM and CRAM input, by coordinate or read name; marking or removing PCR and optical duplicates; all three scoring strategies; the metrics file | Public human reads, simulated reads |
@@ -47,7 +47,7 @@ For everything in this table, the output of `gatkrs` was compared with GATK 4.7.
 Options and tools that are not in the table are under [Limits](#limits). How it was compared, and on how much data: [Same records as GATK](#same-records-as-gatk).
 
 > [!NOTE]
-> `MarkDuplicates` needs a version after 0.1.4, and so do `SelectVariants -sn` and genotype filters on any joint VCF, and `VariantFiltration` output over 64 MiB. Until it is on the [Releases](https://github.com/yukaiquan/gatk-rs/releases) page, build it yourself with `cargo build --release --locked`.
+> `MarkDuplicates` needs a version after 0.1.4, and so do `SelectVariants -sn` and genotype filters on any joint VCF, `VariantFiltration` output over 64 MiB, and `&&` and `||` in filter expressions. Until it is on the [Releases](https://github.com/yukaiquan/gatk-rs/releases) page, build it yourself with `cargo build --release --locked`.
 >
 > Up to version 0.1.4, `SelectVariants` and `VariantFiltration` also need `-OVI false --add-output-vcf-command-line false`, and `IndexFeatureFile` on each of their outputs. Versions before 0.1.2 need `--rust-mode general` on the three calling steps. Newer versions accept it too, but it is no longer needed.
 
@@ -237,7 +237,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 
 - **Processor:** identity was checked on x86-64 Linux, with GATK on the same machine. ARM builds use other math functions; they matched on a small test set only ([details](docs/DOWNLOADS.md)).
 - **Large files:** `VariantsToTable`, `GatherVcfs` and `Pileup` stop with an error when their output passes 64 MiB uncompressed. On Linux, `--rust-stream-output true` lifts this for `VariantsToTable`. `SelectVariants` and `VariantFiltration` have no such limit.
-- **Filter expressions:** one `--filter-expression` compares one field with one decimal number, such as `QD < 2.0`. `||` and `&&` are not supported. The parts of a `||` can be filters of their own; do not split `&&`, because that marks every site where just one part holds. [This page](docs/JOINT-VCF-FILTERING.md#combined-conditions) has the details.
+- **Filter expressions:** fields are compared with numbers and the comparisons joined with `&&`, `||`, `!` and parentheses. Text, arithmetic and functions such as `vc.getGenotype(...)` are not supported. As in GATK, `QD < 2` stops with an error; write `QD < 2.0`. [This page](docs/JOINT-VCF-FILTERING.md#filter-expressions) has the details, also on missing fields.
 - **Checking a VCF:** `ValidateVariants` does not accept GenotypeGVCFs output yet.
 - **HaplotypeCaller:** one sample per BAM. `--bam-output`, `--alleles`, `--dbsnp` and non-default assembly or PairHMM options are not supported.
 - **Splitting CombineGVCFs over jobs:** give each job one whole contig (`-L chr1`). Its records are GATK's for any intervals, but when one run has intervals that cut records on several contigs, GATK carries the cut records into the next contig, and GenotypeGVCFs may then refuse the file; gatkrs warns about it ([details](docs/GENERAL-PIPELINE.md#combinegvcfs)).

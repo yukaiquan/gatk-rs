@@ -234,11 +234,11 @@ Required:
 
 Site filters:
   -filter, --filter-expression EXPR, --filter-name NAME
-                        EXPR is FIELD OP NUMBER, with spaces. FIELD: QUAL, QD,
-                        FS, SOR, MQ, MQRankSum, ReadPosRankSum or DP.
-                        OP: <, <=, > or >=. NUMBER with a point: 2.0, not 2.
-                        No || or &&: the parts of || can be separate filters,
-                        but splitting && marks more sites than GATK does
+                        EXPR compares QUAL or INFO fields with numbers, joined
+                        by &&, ||, ! and parentheses:
+                        'QD < 2.0 || FS > 60.0 && !(MQ > 40.0)'
+                        Write 2.0, not 2, for fields that are not integers.
+                        As in GATK, a missing field ends the whole expression
   -invfilter, --invert-filter-expression
   --invalidate-previous-filters
   --missing-values-evaluate-as-failing
@@ -246,7 +246,8 @@ Site filters:
 Genotype filters, written to FT:
   -G-filter, --genotype-filter-expression EXPR
   -G-filter-name, --genotype-filter-name NAME
-                        EXPR compares DP or GQ, or is 'isHet == 1'
+                        The same with DP, GQ, isHet, isHom, isHomRef, isHomVar
+                        and fields of FORMAT: 'DP < 5 || isHet == 1 && GQ < 20'
   -invG-filter, --invert-genotype-filter-expression true|false
   --set-filtered-genotype-to-no-call
                         Genotypes with a filter become ./.; AC, AF and AN are

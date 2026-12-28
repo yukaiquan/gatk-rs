@@ -31,7 +31,7 @@
 | ✅ | `CombineGVCFs` | 2 到 1000 个样本；倍性 2、4、6、10 以及混合倍性；合并过的 GVCF 再次合并；`-L` | 真实样本和模拟样本 |
 | ✅ | `GenotypeGVCFs` | 对同样的群体联合分型，也可以只有一个样本；`-L`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 | 真实样本和模拟样本 |
 | ✅ | `SelectVariants` | **选位点：** `-select-type`、`--restrict-alleles-to`、`--exclude-filtered`、`--exclude-non-variants`、indel 长度、ID、`-L`、`-XL`<br>**选样本和等位基因：** `-sn`、`--remove-unused-alternates`、`--set-filtered-gt-to-nocall`、`--keep-original-ac`、`--keep-original-dp` | 模拟的联合 VCF、小测试文件 |
-| ✅ | `VariantFiltration` | **过滤位点，每个条件比较一个字段：** QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP<br>**过滤基因型：** DP、GQ、`isHet`、`--set-filtered-genotype-to-no-call` | 模拟的联合 VCF、小测试文件 |
+| ✅ | `VariantFiltration` | **过滤位点：** 把 QUAL 或 INFO 字段同数字比较，用 `&&`、`\|\|`、`!` 和括号连接<br>**过滤基因型：** 写法相同，可用 DP、GQ、`isHet` 等；`--set-filtered-genotype-to-no-call` | 模拟的联合 VCF、小测试文件 |
 | ✅ | `VariantsToTable` | `-F`、`-GF`、`-SMA`、`-ASGF AD`、`--moltenize`、`-L` | 小测试文件 |
 | ✅ | `GatherVcfs` | 按顺序拼接 VCF 或 GVCF 的各个部分 | 小测试文件 |
 | ✅ | `MarkDuplicates` | 输入 BAM 或 CRAM，按坐标或 read 名排序；标记或去除 PCR 重复和光学重复；三种打分方式；统计文件 | 公开的人类 reads、模拟 reads |
@@ -46,7 +46,7 @@
 
 表里没有的参数和工具见[使用限制](#使用限制)。怎么比的、比了多少数据，见[和 GATK 一模一样的结果](#和-gatk-一模一样的结果)。
 
-> **版本：** 这几项要用 0.1.4 之后的版本：`MarkDuplicates`；对任意联合 VCF 用 `SelectVariants -sn` 或过滤基因型；`VariantFiltration` 输出超过 64 MiB。[Release](https://github.com/yukaiquan/gatk-rs/releases) 页面还没有新版本时，请用 `cargo build --release --locked` 自己编译。
+> **版本：** 这几项要用 0.1.4 之后的版本：`MarkDuplicates`；对任意联合 VCF 用 `SelectVariants -sn` 或过滤基因型；`VariantFiltration` 输出超过 64 MiB，或在过滤条件里用 `&&` 和 `||`。[Release](https://github.com/yukaiquan/gatk-rs/releases) 页面还没有新版本时，请用 `cargo build --release --locked` 自己编译。
 >
 > 0.1.4 及更早的版本，`SelectVariants` 和 `VariantFiltration` 还要加 `-OVI false --add-output-vcf-command-line false`，输出再用 `IndexFeatureFile` 建索引。0.1.2 之前的版本，前三步要加 `--rust-mode general`。新版本不用加，写了也能照常运行。
 
@@ -235,7 +235,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 
 - **处理器：** 一致性是在 x86-64 Linux 上、和同一台机器上的 GATK 比对的。ARM 版用的是另一套数学函数，只在一小份测试数据上确认过一致（[说明](docs/DOWNLOADS.md)，英文）。
 - **大文件：** `VariantsToTable`、`GatherVcfs` 和 `Pileup` 的输出解压后超过 64 MiB 会报错退出。在 Linux 上，`VariantsToTable` 加 `--rust-stream-output true` 就没有这个限制。`SelectVariants` 和 `VariantFiltration` 不限大小。
-- **过滤条件：** 一个 `--filter-expression` 只能比较一个字段和一个带小数点的数（如 `QD < 2.0`），不支持 `||` 和 `&&`。`||` 可以拆成几个过滤条件；`&&` 不能拆，拆开后只满足其中一个条件的位点也会被标记。详见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md#组合条件)。
+- **过滤条件：** 把字段同数字比较，用 `&&`、`||`、`!` 和括号连接。不支持和文字比较、算术运算和 `vc.getGenotype(...)` 这类函数。和 GATK 一样，写 `QD < 2` 会报错退出，要写成 `QD < 2.0`。字段缺失时怎么算，详见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md#过滤条件)。
 - **检查 VCF：** `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。
 - **HaplotypeCaller：** 一个 BAM 只能有一个样本，不支持 `--bam-output`、`--alleles`、`--dbsnp`，也不支持改动组装和 PairHMM 的参数。
 - **拆分 CombineGVCFs：** 想拆成多个任务，请让每个任务跑一条完整的染色体（`-L chr1`）。任何区间的结果都和 GATK 相同，但一次运行的区间如果在几条染色体上都截断了记录，GATK 会把被截断的记录带到下一条染色体，GenotypeGVCFs 可能因此拒绝读这个文件，gatkrs 遇到时会给出警告（[说明](docs/GENERAL-PIPELINE.md#combinegvcfs)，英文）。

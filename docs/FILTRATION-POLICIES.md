@@ -1,6 +1,6 @@
 # VariantFiltration scalar policy batch
 
-> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+> Working record. The limits below on alleles, ploidy, fields, samples, expressions, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
 
 Update: the later [FILTER enumeration correction](FILTER-ENUMERATION.md) resolves the tested table tag-order differences. Historical evidence below remains unchanged.
 
