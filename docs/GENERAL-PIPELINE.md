@@ -115,12 +115,12 @@ algorithms:
   showed only at a 9-base reference allele). The multinomial coefficient is
   computed as GATK does, from commons-math `factorialLog`.
 - **Vectorized PairHMM.** The float PairHMM runs 16 columns at a time with
-  AVX-512, or 8 with AVX2, along anti-diagonals as GKL does. Each lane does
-  the same multiplies and FMAs in the same order as the scalar kernel, so
-  every cell has the same bits; a randomized test compares the three kernels
-  on 40,000 read and haplotype pairs. The double-precision fallback stays
-  scalar. Only each 16-column block's last column and the last row are
-  kept, which is all the next block and the result read.
+  AVX-512, or 8 with AVX2, along anti-diagonals as GKL does, and the
+  double-precision fallback 8 or 4. Each lane does the same multiplies and FMAs
+  in the same order as the scalar kernels, so every cell has the same bits; a
+  randomized test compares them on read and haplotype pairs (40,000 when the
+  kernels were written, 3,782 of which needed double precision). Only each block's last column and the last row
+  are kept, which is all the next block and the result read.
 - **Vectorized Smith-Waterman.** With AVX-512 the haplotype-to-reference
   fill runs 16 haplotype columns at a time in the same anti-diagonal way;
   the vertical gap state stays in its lane and the horizontal one passes to
@@ -192,6 +192,27 @@ deletions, reads without qualities and islands of up to 1,500x right beside
 bare stretches, at ploidy 1 to 4 and 6, with `BP_RESOLUTION`, `-L` and no
 downsampling: 706,930 records, none different from GATK 4.7.0.0 at 1 and 3
 threads.
+
+Two later changes, again with the same records. A read that is far from a
+haplotype, for example one with a long soft clip or many mismatches, underflows
+in single precision and is computed again in double precision. That second
+computation now uses vectors too and reuses shared haplotype prefixes. And the
+assembly graph keeps the edges and the k-mer of a vertex in place instead of
+allocating them one by one, which matters most where many small regions are
+assembled. One thread, simulated data, median of 3 to 7 runs:
+
+| Data | Before | Now |
+|---|---|---|
+| Unusual reads, up to 1,417x | 4.2 s | 0.65 s |
+| Unusual reads, up to 430x | 8.4 s | 3.4 s |
+| Unusual reads, many soft clips | 0.87 s | 0.38 s |
+| 60 Mb contig, 8,000 covered places | 6.8 s | 4.9 s |
+| bwa-aligned, 60x | 1.6 s | 1.25 s |
+| bwa-aligned, 200x | 1.8 s | 1.3 s |
+
+The 106 files above, 24 new ones and the two bwa-aligned cohorts (BAM to joint
+VCF) were compared with GATK 4.7.0.0 again at 1 and 3 threads, and the 106 also
+with the AVX2 kernels: 0 different.
 
 With `--threads N`, a genome or interval list too small to give every thread
 work is cut into windows of at least 10 kb. GATK carries the deletions it has
