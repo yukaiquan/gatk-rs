@@ -20,7 +20,19 @@ pub(super) struct Called {
 
 pub(super) enum Item {
     Ref(RefSite, u8),
+    /// Consecutive positions without reads: the first, and their bases.
+    Bare(i64, Vec<u8>),
     Var(VarRecord),
+}
+
+impl Item {
+    fn pos(&self) -> i64 {
+        match self {
+            Item::Ref(site, _) => site.pos,
+            Item::Bare(pos, _) => *pos,
+            Item::Var(v) => v.pos,
+        }
+    }
 }
 
 /// Call `regions[warm..]`; see [`Job::Call`](super::pool::Job::Call). `upstream`
@@ -86,7 +98,7 @@ impl Chunk<'_> {
         let Some((called, (from, to))) = called.and_then(|c| c.span.map(|span| (c, span))) else {
             let padded = (r.padded_start, r.padded_end);
             let sites = self.ref_sites(&passing(reads), (r.start, r.end), padded, &[]);
-            self.items.extend(sites);
+            sites.into_iter().for_each(|site| self.add(site));
             return;
         };
         self.flank(r, &reads, (r.start, from));
@@ -94,12 +106,10 @@ impl Chunk<'_> {
         let starts: Vec<i64> = called.records.iter().map(|v| v.pos).collect();
         let mut records = called.records.into_iter().peekable();
         for site in self.ref_sites(&called.reads, (from, to), called.window, &starts) {
-            if let Item::Ref(x, _) = &site {
-                while let Some(v) = records.next_if(|v| v.pos < x.pos) {
-                    self.items.push(Item::Var(v));
-                }
+            while let Some(v) = records.next_if(|v| v.pos < site.pos()) {
+                self.items.push(Item::Var(v));
             }
-            self.items.push(site);
+            self.add(site);
         }
         self.items.extend(records.map(Item::Var));
         self.flank(r, &reads, (to, r.end));
@@ -123,7 +133,19 @@ impl Chunk<'_> {
         }
         clipped.sort_by(caller::read_coordinate_cmp);
         let sites = self.ref_sites(&passing(clipped), (s, e), (from, to), &[]);
-        self.items.extend(sites);
+        sites.into_iter().for_each(|site| self.add(site));
+    }
+
+    /// Add a site, joining stretches without reads that follow each other.
+    fn add(&mut self, site: Item) {
+        match (self.items.last_mut(), site) {
+            (Some(Item::Bare(start, bases)), Item::Bare(pos, more))
+                if *start + bases.len() as i64 == pos =>
+            {
+                bases.extend(more);
+            }
+            (_, site) => self.items.push(site),
+        }
     }
 
     /// GATK `ReferenceConfidenceModel.calculateRefConfidence` over [from, to)
@@ -144,13 +166,28 @@ impl Chunk<'_> {
         let pile = Pileup::build(reads, from, to);
         let mut cache: Vec<Option<Vec<bool>>> = vec![None; reads.len()];
         let ploidy = self.cfg.ploidy;
-        (from..to)
-            .filter(|pos| !skip.contains(pos))
-            .map(|pos| {
-                let here = pile.at(pos);
+        let mut out = Vec::new();
+        // The positions [a, b), which have no reads.
+        let bare = |out: &mut Vec<Item>, mut a: i64, b: i64| {
+            while a < b {
+                let skipped = skip.iter().copied().filter(|s| (a..b).contains(s));
+                let end = skipped.min().unwrap_or(b);
+                if a < end {
+                    out.push(Item::Bare(a, self.refs[at(a)..at(end)].to_vec()));
+                }
+                a = end + 1;
+            }
+        };
+        let mut next = from;
+        for (pos, here) in pile.covered() {
+            bare(&mut out, next, pos);
+            next = pos + 1;
+            if !skip.contains(&pos) {
                 let site = pileup::ref_confidence(here, reads, hap, h0, pos, ploidy, &mut cache);
-                Item::Ref(site, self.refs[at(pos)])
-            })
-            .collect()
+                out.push(Item::Ref(site, self.refs[at(pos)]));
+            }
+        }
+        bare(&mut out, next, to);
+        out
     }
 }

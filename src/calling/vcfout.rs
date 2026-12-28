@@ -417,28 +417,28 @@ enum Depths {
 impl Depths {
     const LIST_MAX: usize = 4096;
 
-    fn push(&mut self, dp: u32) {
+    /// Add `sites` sites of depth `dp`.
+    fn push(&mut self, dp: u32, sites: usize) {
         match self {
-            Depths::List(v) if v.len() < Self::LIST_MAX => v.push(dp),
+            Depths::List(v) if v.len() + sites <= Self::LIST_MAX => {
+                v.resize(v.len() + sites, dp);
+            }
             Depths::List(v) => {
-                let mut counts = Vec::new();
-                for &d in v.iter().chain(std::iter::once(&dp)) {
-                    let d = d as usize;
-                    if d >= counts.len() {
-                        counts.resize(d + 1, 0);
-                    }
-                    counts[d] += 1;
-                }
-                let n = v.len() as u64 + 1;
+                let v = std::mem::take(v);
+                let (counts, n) = (Vec::new(), 0);
                 *self = Depths::Counts { counts, n };
+                for d in v {
+                    self.push(d, 1);
+                }
+                self.push(dp, sites);
             }
             Depths::Counts { counts, n } => {
                 let d = dp as usize;
                 if d >= counts.len() {
                     counts.resize(d + 1, 0);
                 }
-                counts[d] += 1;
-                *n += 1;
+                counts[d] += sites as u64;
+                *n += sites as u64;
             }
         }
     }
@@ -497,6 +497,8 @@ pub struct GvcfWriter {
     pub bp_resolution: bool,
     /// End (exclusive) of the last variant record, by contig.
     var_end: Option<(usize, i64)>,
+    /// What a position without reads gets.
+    bare: RefSite,
 }
 
 pub fn join<T: ToString>(v: &[T], sep: &str) -> String {
@@ -520,6 +522,7 @@ impl GvcfWriter {
             block: None,
             bp_resolution: false,
             var_end: None,
+            bare: RefSite::bare(ploidy),
         }
     }
     fn flush(&mut self) -> Result<(), Error> {
@@ -565,27 +568,67 @@ impl GvcfWriter {
         if self.var_end.is_some_and(|(t, e)| t == tid && site.pos < e) {
             return Ok(());
         }
+        self.add_sites(tid, site.pos, 1, site, ref_base)
+    }
+
+    /// Add positions without reads from `pos` on, one for each of `bases`.
+    pub fn add_bare(&mut self, tid: usize, mut pos: i64, bases: &[u8]) -> Result<(), Error> {
+        let mut site = self.bare.clone();
+        if self.bp_resolution {
+            for &base in bases {
+                site.pos = pos;
+                self.add_ref(tid, &site, base)?;
+                pos += 1;
+            }
+            return Ok(());
+        }
+        // As in `add_ref`, nothing under a variant record.
+        let under = match self.var_end {
+            Some((t, e)) if t == tid => (e - pos).max(0) as usize,
+            _ => 0,
+        };
+        match bases.get(under..) {
+            Some(bases @ &[first, ..]) => {
+                self.add_sites(tid, pos + under as i64, bases.len(), &site, first)
+            }
+            _ => Ok(()),
+        }
+    }
+
+    /// Add `n` positions from `pos` on that are all like `site`; the first has
+    /// the base `ref_base`.
+    fn add_sites(
+        &mut self,
+        tid: usize,
+        pos: i64,
+        n: usize,
+        site: &RefSite,
+        ref_base: u8,
+    ) -> Result<(), Error> {
+        let end = pos + n as i64 - 1;
         let bd = band(site.gq);
         if let Some(b) = self.block.as_mut()
             && b.tid == tid
-            && b.end + 1 == site.pos
+            && b.end + 1 == pos
             && b.band == bd
         {
-            b.end = site.pos;
-            b.dps.push(site.dp);
+            b.end = end;
+            b.dps.push(site.dp, n);
             for (x, &y) in b.pl.iter_mut().zip(&site.pl) {
                 *x = (*x).min(y);
             }
             return Ok(());
         }
         self.flush()?;
+        let mut dps = Depths::List(Vec::new());
+        dps.push(site.dp, n);
         self.block = Some(Block {
             tid,
-            start: site.pos,
-            end: site.pos,
+            start: pos,
+            end,
             ref_base,
             band: bd,
-            dps: Depths::List(vec![site.dp]),
+            dps,
             pl: site.pl.clone(),
         });
         Ok(())
@@ -699,14 +742,8 @@ mod tests {
         );
     }
 
-    /// GATK writes reference blocks again right after the last record, also
-    /// where an earlier, longer deletion still reaches.
-    #[test]
-    fn reference_blocks_resume_after_a_record_inside_a_deletion() {
-        let path = std::env::temp_dir().join(format!("gatkrs-blocks-{}.g.vcf", std::process::id()));
-        let out = VcfWriter::create(&path, "", &[Contig::new("c", 100)], true).unwrap();
-        let mut w = GvcfWriter::new(out, vec!["c".into()], 2);
-        let record = |pos: i64, r: &[u8], a: &[u8]| VarRecord {
+    fn record(pos: i64, r: &[u8], a: &[u8]) -> VarRecord {
+        VarRecord {
             pos,
             ref_allele: r.to_vec(),
             alts: vec![a.to_vec()],
@@ -719,7 +756,16 @@ mod tests {
             pl: vec![100, 0, 100, 110, 110, 200],
             sb: [3, 2, 3, 2],
             phase: None,
-        };
+        }
+    }
+
+    /// GATK writes reference blocks again right after the last record, also
+    /// where an earlier, longer deletion still reaches.
+    #[test]
+    fn reference_blocks_resume_after_a_record_inside_a_deletion() {
+        let path = std::env::temp_dir().join(format!("gatkrs-blocks-{}.g.vcf", std::process::id()));
+        let out = VcfWriter::create(&path, "", &[Contig::new("c", 100)], true).unwrap();
+        let mut w = GvcfWriter::new(out, vec!["c".into()], 2);
         let site = |pos: i64| RefSite {
             pos,
             dp: 10,
@@ -744,5 +790,37 @@ mod tests {
             .collect();
         assert_eq!(starts, ["11", "14", "15"]);
         assert!(text.contains("END=25\t"));
+    }
+
+    /// A stretch without reads added at once is written as position by position.
+    #[test]
+    fn a_bare_stretch_is_its_positions() {
+        let bases = b"ACGTACGTACGTACGTACGT".repeat(300);
+        let write = |name: &str, bp: bool, at_once: bool| {
+            let path =
+                std::env::temp_dir().join(format!("gatkrs-bare-{name}-{}.vcf", std::process::id()));
+            let contigs = [Contig::new("c", 10_000)];
+            let out = VcfWriter::create(&path, "", &contigs, false).unwrap();
+            let mut w = GvcfWriter::new(out, vec!["c".into()], 2);
+            w.bp_resolution = bp;
+            // The deletion hides the first positions of the stretch.
+            w.add_var(0, &record(10, b"ACGTACGTAC", b"A")).unwrap();
+            if at_once {
+                w.add_bare(0, 11, &bases[..4]).unwrap();
+                w.add_bare(0, 15, &bases[4..]).unwrap();
+            } else {
+                for (pos, &base) in (11..).zip(&bases) {
+                    let bare = RefSite::bare(2);
+                    w.add_ref(0, &RefSite { pos, ..bare }, base).unwrap();
+                }
+            }
+            w.finish().unwrap();
+            let text = std::fs::read_to_string(&path).unwrap();
+            std::fs::remove_file(&path).unwrap();
+            text
+        };
+        for bp in [false, true] {
+            assert_eq!(write("once", bp, true), write("each", bp, false));
+        }
     }
 }
