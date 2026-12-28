@@ -57,20 +57,33 @@ enum Kmer {
     Bytes(Box<[u8]>),
 }
 
+/// Three bits for each of A, C, G, T and N; 0 for any other byte.
+const CODE: [u8; 256] = {
+    let mut t = [0; 256];
+    t[b'A' as usize] = 1;
+    t[b'C' as usize] = 2;
+    t[b'G' as usize] = 3;
+    t[b'T' as usize] = 4;
+    t[b'N' as usize] = 5;
+    t
+};
+
 fn kmer_key(kmer: &[u8]) -> Kmer {
-    if kmer.len() <= 42 {
-        let mut x: u128 = 0;
-        for &b in kmer {
-            let c = match b {
-                b'A' => 1,
-                b'C' => 2,
-                b'G' => 3,
-                b'T' => 4,
-                b'N' => 5,
-                _ => return Kmer::Bytes(kmer.into()),
-            };
-            x = (x << 3) | c;
-        }
+    if kmer.len() > 42 {
+        return Kmer::Bytes(kmer.into());
+    }
+    // Up to 21 bases fit in one word.
+    let mut known = true;
+    let mut pack = |bases: &[u8]| {
+        bases.iter().fold(0u64, |x, &b| {
+            let c = CODE[usize::from(b)];
+            known &= c != 0;
+            (x << 3) | u64::from(c)
+        })
+    };
+    let (high, low) = kmer.split_at(kmer.len().saturating_sub(21));
+    let x = (u128::from(pack(high)) << 63) | u128::from(pack(low));
+    if known {
         Kmer::Packed(x)
     } else {
         Kmer::Bytes(kmer.into())
@@ -78,6 +91,7 @@ fn kmer_key(kmer: &[u8]) -> Kmer {
 }
 
 use super::align::Cigar;
+use super::few::Few;
 use super::gsw::{self, Overhang};
 use super::read::Op;
 
@@ -125,12 +139,16 @@ impl Edge {
     }
 }
 
+/// Bases of a vertex; k-mers of the usual sizes (10 and 25) are held in place.
+type Bases = Few<u8, 32>;
+
 #[derive(Clone, Debug)]
 struct Vertex {
-    seq: Vec<u8>,
+    seq: Bases,
     alive: bool,
-    out: Vec<usize>,
-    inn: Vec<usize>,
+    /// Edges, in the order they were added.
+    out: Few<usize, 4>,
+    inn: Few<usize, 4>,
 }
 
 /// Vertices split at their shared prefix and suffix, as a graph of its own.
@@ -153,12 +171,18 @@ struct Graph {
 }
 
 impl Graph {
-    fn add_vertex(&mut self, seq: Vec<u8>) -> usize {
+    fn with_capacity(n: usize) -> Self {
+        Self {
+            v: Vec::with_capacity(n),
+            e: Vec::with_capacity(n),
+        }
+    }
+    fn add_vertex(&mut self, seq: &[u8]) -> usize {
         self.v.push(Vertex {
-            seq,
+            seq: seq.into(),
             alive: true,
-            out: Vec::new(),
-            inn: Vec::new(),
+            out: Few::new(),
+            inn: Few::new(),
         });
         self.v.len() - 1
     }
@@ -345,26 +369,24 @@ impl Graph {
         }
         false
     }
-    /// BaseGraphIterator: depth-first from `start`, following the chosen
-    /// edge directions; returns the set of vertices reached.
-    fn reachable(&self, start: usize, incoming: bool, outgoing: bool) -> HashSet<usize> {
-        let mut visited = HashSet::new();
-        let mut to_visit = std::collections::VecDeque::new();
-        to_visit.push_back(start);
-        while let Some(v) = to_visit.pop_front() {
-            if visited.insert(v) {
-                // Deque.addAll appends at the end; pop takes from the front.
-                let mut add = Vec::new();
-                if incoming {
-                    add.extend(self.incoming_vertices(v));
+    /// Which vertices can be reached from `start` over `incoming` edges (back to
+    /// their source), `outgoing` ones or both. GATK's BaseGraphIterator, of
+    /// which only the set matters, not the order.
+    fn reachable(&self, start: usize, incoming: bool, outgoing: bool) -> Vec<bool> {
+        let mut visited = vec![false; self.v.len()];
+        visited[start] = true;
+        let mut to_visit = vec![start];
+        while let Some(v) = to_visit.pop() {
+            let mut visit = |next: usize| {
+                if !std::mem::replace(&mut visited[next], true) {
+                    to_visit.push(next);
                 }
-                if outgoing {
-                    add.extend(self.outgoing_vertices(v));
-                }
-                // LinkedList.pop removes the first element and addAll appends,
-                // but `pop` here is Deque.pop == removeFirst; GATK pushes all
-                // neighbours to the back.
-                to_visit.extend(add);
+            };
+            if incoming {
+                self.v[v].inn.iter().for_each(|&e| visit(self.e[e].src));
+            }
+            if outgoing {
+                self.v[v].out.iter().for_each(|&e| visit(self.e[e].tgt));
             }
         }
         visited
@@ -376,7 +398,7 @@ impl Graph {
         let from_src = self.reachable(src, false, true);
         let from_snk = self.reachable(snk, true, false);
         for v in self.vertices() {
-            if !(from_src.contains(&v) && from_snk.contains(&v)) {
+            if !(from_src[v] && from_snk[v]) {
                 self.remove_vertex(v);
             }
         }
@@ -461,7 +483,7 @@ impl RtGraph {
         *self.g.v[v].seq.last().unwrap()
     }
     fn create_vertex(&mut self, kmer: &[u8], key: Kmer) -> usize {
-        let v = self.g.add_vertex(kmer.to_vec());
+        let v = self.g.add_vertex(kmer);
         if !self.non_unique.contains(&key) {
             self.kmer_to_vertex.entry(key).or_insert(v);
         }
@@ -719,9 +741,7 @@ impl RtGraph {
         let mut out = Vec::new();
         for &v in path {
             if expand_source && self.g.in_deg(v) == 0 {
-                let mut s = self.g.v[v].seq.clone();
-                s.reverse();
-                out.extend(s);
+                out.extend(self.g.v[v].seq.iter().rev());
             } else {
                 out.push(self.suffix(v));
             }
@@ -881,8 +901,8 @@ impl RtGraph {
             return false;
         }
         let dangling_source = m.dangling_path.remove(last_dangling);
-        let ref_src_seq = self.g.v[m.reference_path[ref_node as usize]].seq.clone();
-        let mut seq: Vec<u8> = ref_src_seq[..n_ext].to_vec();
+        let ref_source = m.reference_path[ref_node as usize];
+        let mut seq: Vec<u8> = self.g.v[ref_source].seq[..n_ext].to_vec();
         seq.extend_from_slice(&self.g.v[dangling_source].seq);
         let Some(source_edge) = self.heaviest_outgoing(dangling_source) else {
             return false;
@@ -893,7 +913,7 @@ impl RtGraph {
             self.g.remove_edge(e);
         }
         for i in (1..=n_ext).rev() {
-            let nv = self.g.add_vertex(seq[i..i + self.k].to_vec());
+            let nv = self.g.add_vertex(&seq[i..i + self.k]);
             if let Some(ne) = self.g.add_edge(nv, prev, false, 1) {
                 self.g.e[ne].mult = source_mult;
             }
@@ -903,15 +923,14 @@ impl RtGraph {
         true
     }
     fn to_seq_graph(&self) -> Graph {
-        let mut sg = Graph::default();
+        let mut sg = Graph::with_capacity(self.g.v.len());
         let mut map = vec![usize::MAX; self.g.v.len()];
         for v in self.g.vertices() {
-            let seq = if self.g.in_deg(v) == 0 {
-                self.g.v[v].seq.clone()
+            map[v] = if self.g.in_deg(v) == 0 {
+                sg.add_vertex(&self.g.v[v].seq)
             } else {
-                vec![self.suffix(v)]
+                sg.add_vertex(&[self.suffix(v)])
             };
-            map[v] = sg.add_vertex(seq);
         }
         for e in self.g.edges() {
             let ed = &self.g.e[e];
@@ -959,10 +978,10 @@ impl Graph {
     fn remove_not_connected_to_ref_any_direction(&mut self) {
         let keep = match self.ref_source() {
             Some(r) => self.reachable(r, true, true),
-            None => HashSet::new(),
+            None => vec![false; self.v.len()],
         };
         for v in self.vertices() {
-            if !keep.contains(&v) {
+            if !keep[v] {
                 self.remove_vertex(v);
             }
         }
@@ -972,7 +991,7 @@ impl Graph {
             return;
         };
         // Order does not change which edges are removed.
-        let mut stack: Vec<usize> = self.v[src].inn.clone();
+        let mut stack: Vec<usize> = self.v[src].inn.to_vec();
         let mut seen = HashSet::new();
         while let Some(e) = stack.pop() {
             if !self.e[e].alive || !seen.insert(e) {
@@ -984,7 +1003,7 @@ impl Graph {
                 self.remove_edge(e);
             }
         }
-        let mut stack: Vec<usize> = self.v[snk].out.clone();
+        let mut stack: Vec<usize> = self.v[snk].out.to_vec();
         let mut seen = HashSet::new();
         while let Some(e) = stack.pop() {
             if !self.e[e].alive || !seen.insert(e) {
@@ -1012,6 +1031,7 @@ impl Graph {
             return false;
         }
         let mut merged = false;
+        let mut seq = Vec::new();
         for zs in starts {
             let mut chain = vec![zs];
             let mut last_ref = self.is_reference_node(zs);
@@ -1037,14 +1057,17 @@ impl Graph {
             }
             let first = chain[0];
             let lastv = *chain.last().unwrap();
-            let seq: Vec<u8> = chain.iter().flat_map(|&v| self.v[v].seq.clone()).collect();
-            let nv = self.add_vertex(seq);
-            for e in self.v[lastv].out.clone() {
+            seq.clear();
+            for &v in &chain {
+                seq.extend_from_slice(&self.v[v].seq);
+            }
+            let nv = self.add_vertex(&seq);
+            for &e in &self.v[lastv].out.clone() {
                 let t = self.e[e].tgt;
                 let ne = self.copy_edge(e, nv, t);
                 self.add_edge_obj(ne);
             }
-            for e in self.v[first].inn.clone() {
+            for &e in &self.v[first].inn.clone() {
                 let s = self.e[e].src;
                 let ne = self.copy_edge(e, s, nv);
                 self.add_edge_obj(ne);
@@ -1061,8 +1084,8 @@ impl Graph {
     /// the vertices `to_splits`, which share `prefix` and `suffix`.
     fn split(&self, to_splits: &[usize], prefix: &[u8], suffix: &[u8]) -> Split {
         let mut graph = Graph::default();
-        let first = graph.add_vertex(prefix.to_vec());
-        let last = graph.add_vertex(suffix.to_vec());
+        let first = graph.add_vertex(prefix);
+        let last = graph.add_vertex(suffix);
         let mut split = Split {
             graph,
             first,
@@ -1083,7 +1106,7 @@ impl Graph {
             let seq = &self.v[mid].seq;
             let graph = &mut split.graph;
             if seq.len() > prefix.len() + suffix.len() {
-                let rest = seq[prefix.len()..seq.len() - suffix.len()].to_vec();
+                let rest = &seq[prefix.len()..seq.len() - suffix.len()];
                 let r = graph.add_vertex(rest);
                 split.middles.push(r);
                 graph.add_edge(first, r, in_ref, in_mult);
@@ -1119,13 +1142,13 @@ impl Graph {
         // Where each vertex of the split graph is in this one.
         let mut place: HashMap<usize, usize> = HashMap::new();
         for &r in &split.middles {
-            place.insert(r, self.add_vertex(sg.v[r].seq.clone()));
+            place.insert(r, self.add_vertex(&sg.v[r].seq));
         }
         let joined = sg.get_edge(first, last).is_some() && sg.out_deg(first) == 1;
         let any_ref = |edges: &[usize]| edges.iter().any(|&e| sg.e[e].is_ref);
         let mut above = top;
         if !prefix.is_empty() || (top.is_none() && !joined) {
-            let p = self.add_vertex(prefix);
+            let p = self.add_vertex(&prefix);
             place.insert(first, p);
             if let Some(t) = top {
                 self.add_edge(t, p, any_ref(&sg.v[first].out), 1);
@@ -1134,7 +1157,7 @@ impl Graph {
         }
         let mut below = bot;
         if !suffix.is_empty() || (bot.is_none() && !joined) {
-            let s = self.add_vertex(suffix);
+            let s = self.add_vertex(&suffix);
             place.insert(last, s);
             if let Some(b) = bot {
                 self.add_edge(s, b, any_ref(&sg.v[last].inn), 1);
@@ -1260,13 +1283,14 @@ impl Graph {
         }
         let mut edges_to_remove = Vec::new();
         for &mid in &to_split {
-            let sv = self.add_vertex(suffix.clone());
+            let sv = self.add_vertex(&suffix);
             let out = self.v[mid].out[0];
             let prefix_len = self.v[mid].seq.len() - sl;
             let incoming_target = if prefix_len == 0 {
                 sv
             } else {
-                let pv = self.add_vertex(self.v[mid].seq[..prefix_len].to_vec());
+                let seq = self.v[mid].seq.clone();
+                let pv = self.add_vertex(&seq[..prefix_len]);
                 self.add_edge(pv, sv, self.e[out].is_ref, 1);
                 edges_to_remove.push(out);
                 pv
@@ -1274,7 +1298,7 @@ impl Graph {
             let ot = self.e[out].tgt;
             let ne = self.copy_edge(out, sv, ot);
             self.add_edge_obj(ne);
-            for e in self.v[mid].inn.clone() {
+            for &e in &self.v[mid].inn.clone() {
                 let s = self.e[e].src;
                 let ne = self.copy_edge(e, s, incoming_target);
                 self.add_edge_obj(ne);
@@ -1297,7 +1321,7 @@ impl Graph {
         }
         let first = prevs[0];
         for &p in &prevs {
-            if self.v[p].seq != self.v[first].seq {
+            if self.v[p].seq[..] != self.v[first].seq[..] {
                 return false;
             }
             let outs = self.outgoing_vertices(p);
@@ -1308,19 +1332,18 @@ impl Graph {
                 return false;
             }
         }
-        let mut seq = self.v[first].seq.clone();
-        seq.extend_from_slice(&self.v[v].seq.clone());
-        let nv = self.add_vertex(seq);
+        let seq = [&self.v[first].seq[..], &self.v[v].seq[..]].concat();
+        let nv = self.add_vertex(&seq);
         let mut edges_to_remove = Vec::new();
         for &p in &prevs {
-            for e in self.v[p].inn.clone() {
+            for &e in &self.v[p].inn.clone() {
                 let s = self.e[e].src;
                 let ne = self.copy_edge(e, s, nv);
                 self.add_edge_obj(ne);
                 edges_to_remove.push(e);
             }
         }
-        for e in self.v[v].out.clone() {
+        for &e in &self.v[v].out.clone() {
             let t = self.e[e].tgt;
             let ne = self.copy_edge(e, nv, t);
             self.add_edge_obj(ne);
@@ -1402,7 +1425,7 @@ fn graph_equals(a: &Graph, b: &Graph) -> bool {
     if !va.iter().all(|&v| sb.contains(&a.v[v].seq[..])) {
         return false;
     }
-    let key = |g: &Graph, e: usize| (g.v[g.e[e].src].seq.clone(), g.v[g.e[e].tgt].seq.clone());
+    let key = |g: &Graph, e: usize| (g.v[g.e[e].src].seq.to_vec(), g.v[g.e[e].tgt].seq.to_vec());
     let kb: HashSet<_> = eb.iter().map(|&e| key(b, e)).collect();
     let ka: HashSet<_> = ea.iter().map(|&e| key(a, e)).collect();
     ea.iter().all(|&e| kb.contains(&key(a, e))) && eb.iter().all(|&e| ka.contains(&key(b, e)))
@@ -1445,7 +1468,7 @@ fn k_best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<(Vec<u
     let mut heap = BinaryHeap::new();
     heap.push(PathState {
         score: 0.0,
-        bases: g.v[source].seq.clone(),
+        bases: g.v[source].seq.to_vec(),
         last: source,
     });
     let mut counts: HashMap<usize, usize> = HashMap::new();
@@ -1536,7 +1559,7 @@ fn create_graph(
         }
     }
     let mut rt = RtGraph {
-        g: Graph::default(),
+        g: Graph::with_capacity(2 * refh.len()),
         k,
         kmer_to_vertex: HashMap::default(),
         non_unique: HashSet::default(),
@@ -1588,7 +1611,7 @@ fn create_graph(
     sg.simplify();
     if sg.n_vertices() == 1 {
         let c = sg.vertices()[0];
-        let d = sg.add_vertex(Vec::new());
+        let d = sg.add_vertex(&[]);
         sg.add_edge(c, d, true, 0);
     }
     Some(Some(sg))
@@ -1697,6 +1720,26 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Keys are equal exactly when the k-mers are, on both sides of one word
+    /// (21 bases) and of the longest packed k-mer (42).
+    #[test]
+    fn kmer_keys_tell_kmers_apart() {
+        let all = b"ACGTNacgtXR";
+        for k in [1usize, 10, 20, 21, 22, 25, 41, 42, 43] {
+            let base: Vec<u8> = (0..k).map(|i| b"ACGTN"[(i * 7 + i / 3) % 5]).collect();
+            let mut kmers = vec![base.clone()];
+            for i in 0..k {
+                for &b in all.iter().filter(|&&b| b != base[i]) {
+                    kmers.push(base.clone());
+                    kmers.last_mut().unwrap()[i] = b;
+                }
+            }
+            let keys: HashSet<Kmer> = kmers.iter().map(|m| kmer_key(m)).collect();
+            assert_eq!(keys.len(), kmers.len());
+            assert!(kmer_key(&base) == kmer_key(&base.clone()));
+        }
+    }
 
     /// The integer-key path finds the same repeated k-mers, in the same
     /// order, as comparing byte slices.

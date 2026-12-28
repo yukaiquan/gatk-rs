@@ -419,535 +419,555 @@ impl<T: Num> Matrices<T> {
     }
 }
 
-/// AVX-512 float kernel: the same cells as `Matrices::fill`, 16 columns at
-/// a time. At step t, lane l holds row t-l of column j0+l; each lane does
-/// the same multiplies and FMAs, in the same order, as the scalar kernel,
-/// so every cell has the same bits (GKL's own kernel is also a vectorized
-/// anti-diagonal walk). Blocks of 16 columns start at fixed columns, and
-/// only what later work reads is kept: each block's last column (it feeds
-/// lane 0 of the next block) and the last row. A haplotype of the same
-/// length that shares a prefix with the previous one reuses the blocks
-/// inside the prefix.
+/// A vector kernel: the same cells as `Matrices::fill`, `W` columns at a time.
+/// At step t, lane l holds row t-l of column j0+l; each lane does the same
+/// multiplies and FMAs, in the same order, as the scalar kernel, so every cell
+/// has the same bits (GKL's own kernels are also vectorized anti-diagonal
+/// walks). Blocks of `W` columns start at fixed columns, and only what later
+/// work reads is kept: each block's last column (it feeds lane 0 of the next
+/// block) and the last row. A haplotype of the same length that shares a prefix
+/// with the previous one reuses the blocks inside the prefix.
+///
+/// `$lanes` is the module with the instructions, `$t` the number type and
+/// `$int` an integer of its size.
 #[cfg(target_arch = "x86_64")]
-#[derive(Default)]
-struct Avx512Matrices {
-    /// Per-read arrays reversed along the read and padded by `W` zeros on
-    /// both sides: row k sits at `rows - 1 - k + W`.
-    mm: Vec<f32>,
-    gapm: Vec<f32>,
-    mx: Vec<f32>,
-    xx: Vec<f32>,
-    my: Vec<f32>,
-    yy: Vec<f32>,
-    hit: Vec<f32>,
-    miss: Vec<f32>,
-    codes: Vec<i32>,
-    ready: bool,
-    /// Columns at block edges, `rows + 1` cells each: edge 0 is column 0,
-    /// edge b + 1 the last column of block b (columns `b * W + 1 ..= b * W + W`).
-    em: Vec<f32>,
-    ex: Vec<f32>,
-    ey: Vec<f32>,
-    /// Last row of M and X, by column.
-    lm: Vec<f32>,
-    lx: Vec<f32>,
-    hap: Vec<u8>,
-    valid: usize,
+macro_rules! vector_kernel {
+    ($name:ident, $lanes:ident, $t:ty, $int:ty, $features:literal) => {
+        #[derive(Default)]
+        struct $name {
+            /// Per-read arrays reversed along the read and padded by `W` zeros on
+            /// both sides: row k sits at `rows - 1 - k + W`.
+            mm: Vec<$t>,
+            gapm: Vec<$t>,
+            mx: Vec<$t>,
+            xx: Vec<$t>,
+            my: Vec<$t>,
+            yy: Vec<$t>,
+            hit: Vec<$t>,
+            miss: Vec<$t>,
+            codes: Vec<$int>,
+            ready: bool,
+            /// Columns at block edges, `rows + 1` cells each: edge 0 is column 0,
+            /// edge b + 1 the last column of block b (columns `b * W + 1 ..= b * W + W`).
+            em: Vec<$t>,
+            ex: Vec<$t>,
+            ey: Vec<$t>,
+            /// Last row of M and X, by column.
+            lm: Vec<$t>,
+            lx: Vec<$t>,
+            hap: Vec<u8>,
+            valid: usize,
+        }
+
+        impl $name {
+            const W: usize = $lanes::W;
+
+            fn reset(&mut self) {
+                self.ready = false;
+                self.hap.clear();
+                self.valid = 0;
+            }
+
+            fn prepare(&mut self, p: &ReadProbs<$t>, codes: &[u8]) {
+                let rows = codes.len();
+                let w = Self::W;
+                let rev = |v: &[$t], out: &mut Vec<$t>| {
+                    out.clear();
+                    out.resize(rows + 2 * w, 0.0);
+                    for k in 0..rows {
+                        out[rows - 1 - k + w] = v[k];
+                    }
+                };
+                rev(&p.mm[..rows], &mut self.mm);
+                rev(&p.gapm[..rows], &mut self.gapm);
+                rev(&p.mx[..rows], &mut self.mx);
+                rev(&p.xx[..rows], &mut self.xx);
+                rev(&p.my[..rows], &mut self.my);
+                rev(&p.yy[..rows], &mut self.yy);
+                rev(&p.hit[..rows], &mut self.hit);
+                rev(&p.miss[..rows], &mut self.miss);
+                self.codes.clear();
+                self.codes.resize(rows + 2 * w, 0);
+                for (k, &c) in codes.iter().enumerate() {
+                    self.codes[rows - 1 - k + w] = <$int>::from(base_bits(c));
+                }
+                self.ready = true;
+            }
+
+            /// Same result as `Matrices::fill` for the same read and haplotype.
+            ///
+            /// # Safety
+            /// The CPU must support the target features.
+            #[target_feature(enable = $features)]
+            unsafe fn run(
+                &mut self,
+                p: &ReadProbs<$t>,
+                codes: &[u8],
+                hap: &[u8],
+                init_y: $t,
+            ) -> $t {
+                use $lanes::*;
+                let _ftz = FlushToZero::on();
+                if !self.ready {
+                    self.prepare(p, codes);
+                }
+                let rows = codes.len();
+                let n = hap.len();
+                let stride = rows + 1;
+                let nb = n.div_ceil(W);
+                let shared = if self.hap.len() == n {
+                    self.hap
+                        .iter()
+                        .zip(hap)
+                        .take(self.valid)
+                        .take_while(|(a, b)| a == b)
+                        .count()
+                } else {
+                    0
+                };
+                if self.em.len() < (nb + 1) * stride {
+                    self.em.resize((nb + 1) * stride, 0.0);
+                    self.ex.resize((nb + 1) * stride, 0.0);
+                    self.ey.resize((nb + 1) * stride, 0.0);
+                }
+                if self.lm.len() < n + 1 + W {
+                    self.lm.resize(n + 1 + W, 0.0);
+                    self.lx.resize(n + 1 + W, 0.0);
+                }
+                // Blocks start at columns 1, W + 1, 2W + 1, ...; reuse whole blocks.
+                let b_start = shared / W;
+                if b_start == 0 {
+                    self.em[..stride].fill(0.0);
+                    self.ex[..stride].fill(0.0);
+                    self.ey[..stride].fill(0.0);
+                    self.ey[0] = init_y;
+                }
+                // Raw pointers, so the loop keeps them in registers (the masked
+                // stores below would otherwise make the compiler reload them).
+                let (pmm, pgapm, pmx, pxx) = (
+                    self.mm.as_ptr(),
+                    self.gapm.as_ptr(),
+                    self.mx.as_ptr(),
+                    self.xx.as_ptr(),
+                );
+                let (pmy, pyy, phit, pmiss) = (
+                    self.my.as_ptr(),
+                    self.yy.as_ptr(),
+                    self.hit.as_ptr(),
+                    self.miss.as_ptr(),
+                );
+                let pcodes = self.codes.as_ptr();
+                let (pem, pex, pey) = (
+                    self.em.as_mut_ptr(),
+                    self.ex.as_mut_ptr(),
+                    self.ey.as_mut_ptr(),
+                );
+                let (plm, plx) = (self.lm.as_mut_ptr(), self.lx.as_mut_ptr());
+                let zero = set1(0.0);
+                for b in b_start..nb {
+                    let j0 = b * W + 1;
+                    let w = W.min(n + 1 - j0);
+                    let ein = b * stride;
+                    let eout = (b + 1) * stride;
+                    if w == W {
+                        // SAFETY: `eout < (nb + 1) * stride`, the edge length.
+                        unsafe {
+                            *pem.add(eout) = 0.0;
+                            *pex.add(eout) = 0.0;
+                            *pey.add(eout) = init_y;
+                        }
+                    }
+                    let mut hc = [0; W];
+                    for l in 0..w {
+                        hc[l] = <$int>::from(base_bits(code(hap[j0 + l - 1])));
+                    }
+                    // SAFETY: `hc` holds W values.
+                    let hv = unsafe { load_bits(hc.as_ptr()) };
+                    let (mut m1, mut x1, mut y1) = (zero, zero, set1(init_y));
+                    let mut x2 = x1;
+                    // M and Y of the step before, already shifted: the shifted
+                    // diagonal t - 2 that step t needs is step t - 1's shifted t - 1.
+                    // SAFETY: row 0 of edge b.
+                    let (mut lm2, mut ly2) =
+                        unsafe { (shift(m1, *pem.add(ein)), shift(y1, *pey.add(ein))) };
+                    for t in 1..rows + w {
+                        let bb = rows + W - t;
+                        // SAFETY: `bb + W <= rows + 2W`, the padded array length;
+                        // edge reads stay inside edge b (rows 0..=rows).
+                        let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, px2) = unsafe {
+                            let (pm1, py1) = if t <= rows {
+                                (*pem.add(ein + t), *pey.add(ein + t))
+                            } else {
+                                (0.0, 0.0)
+                            };
+                            let px2 = if t - 1 <= rows {
+                                *pex.add(ein + t - 1)
+                            } else {
+                                0.0
+                            };
+                            (
+                                load(pmm.add(bb)),
+                                load(pgapm.add(bb)),
+                                load(pmx.add(bb)),
+                                load(pxx.add(bb)),
+                                load(pmy.add(bb)),
+                                load(pyy.add(bb)),
+                                load(phit.add(bb)),
+                                load(pmiss.add(bb)),
+                                load_bits(pcodes.add(bb)),
+                                pm1,
+                                py1,
+                                px2,
+                            )
+                        };
+                        let lm1 = shift(m1, pm1);
+                        let ly1 = shift(y1, py1);
+                        let lx2 = shift(x2, px2);
+                        let a = mul(lm2, mm);
+                        let a = fma(lx2, gapm, a);
+                        let a = fma(ly2, gapm, a);
+                        // A hit when the bases match or either is N (`base_bits`).
+                        let pri = emission(rc, hv, hit, miss);
+                        let mv = mul(a, pri);
+                        let xv = fma(x1, xx, mul(m1, mx));
+                        let yv = fma(ly1, yy, mul(lm1, my));
+                        let lo = t.saturating_sub(rows);
+                        let hi = w.min(t);
+                        // Lane W - 1 is the block's last column: keep it as edge b + 1.
+                        if w == W && t >= W && t - (W - 1) <= rows {
+                            let at = eout + t - (W - 1);
+                            // SAFETY: only lane W - 1 is written, at `at`, inside the edges.
+                            unsafe {
+                                store_lane(pem.wrapping_add(at).wrapping_sub(W - 1), W - 1, mv);
+                                store_lane(pex.wrapping_add(at).wrapping_sub(W - 1), W - 1, xv);
+                                store_lane(pey.wrapping_add(at).wrapping_sub(W - 1), W - 1, yv);
+                            }
+                        }
+                        // The lane at the last row: keep its M and X.
+                        if t >= rows && t - rows < w {
+                            let l = t - rows;
+                            // SAFETY: only lane l is written, at `j0 + l <= n`.
+                            unsafe {
+                                store_lane(plm.add(j0), l, mv);
+                                store_lane(plx.add(j0), l, xv);
+                            }
+                        }
+                        lm2 = lm1;
+                        ly2 = ly1;
+                        x2 = x1;
+                        if lo == 0 && hi == W {
+                            // Every lane is active (most steps).
+                            m1 = mv;
+                            x1 = xv;
+                            y1 = yv;
+                        } else {
+                            m1 = active(lo, hi, m1, mv);
+                            x1 = active(lo, hi, x1, xv);
+                            y1 = active(lo, hi, y1, yv);
+                        }
+                    }
+                }
+                self.hap.clear();
+                self.hap.extend_from_slice(hap);
+                self.valid = n;
+                let mut sm: $t = 0.0;
+                let mut sx: $t = 0.0;
+                for j in 1..=n {
+                    sm += self.lm[j];
+                    sx += self.lx[j];
+                }
+                sm + sx
+            }
+        }
+    };
 }
 
 #[cfg(target_arch = "x86_64")]
-impl Avx512Matrices {
-    const W: usize = 16;
+vector_kernel!(Avx512Float, avx512_f32, f32, i32, "avx512f");
+#[cfg(target_arch = "x86_64")]
+vector_kernel!(Avx512Double, avx512_f64, f64, i64, "avx512f");
+#[cfg(target_arch = "x86_64")]
+vector_kernel!(Avx2Float, avx2_f32, f32, i32, "avx2,fma");
+#[cfg(target_arch = "x86_64")]
+vector_kernel!(Avx2Double, avx2_f64, f64, i64, "avx2,fma");
 
-    fn reset(&mut self) {
-        self.ready = false;
-        self.hap.clear();
-        self.valid = 0;
-    }
+/// 16 lanes of `f32` with AVX-512.
+#[cfg(target_arch = "x86_64")]
+mod avx512_f32 {
+    use std::arch::x86_64::*;
 
-    fn prepare(&mut self, p: &ReadProbs<f32>, codes: &[u8]) {
-        let rows = codes.len();
-        let w = Self::W;
-        let rev = |v: &[f32], out: &mut Vec<f32>| {
-            out.clear();
-            out.resize(rows + 2 * w, 0.0);
-            for k in 0..rows {
-                out[rows - 1 - k + w] = v[k];
-            }
-        };
-        rev(&p.mm[..rows], &mut self.mm);
-        rev(&p.gapm[..rows], &mut self.gapm);
-        rev(&p.mx[..rows], &mut self.mx);
-        rev(&p.xx[..rows], &mut self.xx);
-        rev(&p.my[..rows], &mut self.my);
-        rev(&p.yy[..rows], &mut self.yy);
-        rev(&p.hit[..rows], &mut self.hit);
-        rev(&p.miss[..rows], &mut self.miss);
-        self.codes.clear();
-        self.codes.resize(rows + 2 * w, 0);
-        for (k, &c) in codes.iter().enumerate() {
-            self.codes[rows - 1 - k + w] = base_bits(c);
-        }
-        self.ready = true;
-    }
+    pub const W: usize = 16;
 
-    /// Same result as `Matrices::<f32>::fill` for the same read and haplotype.
-    ///
-    /// # Safety
-    /// The CPU must support AVX-512F.
+    #[inline]
     #[target_feature(enable = "avx512f")]
-    unsafe fn run(&mut self, p: &ReadProbs<f32>, codes: &[u8], hap: &[u8], init_y: f32) -> f32 {
-        use std::arch::x86_64::*;
-        const W: usize = Avx512Matrices::W;
-        let _ftz = FlushToZero::on();
-        if !self.ready {
-            self.prepare(p, codes);
-        }
-        let rows = codes.len();
-        let n = hap.len();
-        let stride = rows + 1;
-        let nb = n.div_ceil(W);
-        let shared = if self.hap.len() == n {
-            self.hap
-                .iter()
-                .zip(hap)
-                .take(self.valid)
-                .take_while(|(a, b)| a == b)
-                .count()
-        } else {
-            0
-        };
-        if self.em.len() < (nb + 1) * stride {
-            self.em.resize((nb + 1) * stride, 0.0);
-            self.ex.resize((nb + 1) * stride, 0.0);
-            self.ey.resize((nb + 1) * stride, 0.0);
-        }
-        if self.lm.len() < n + 1 + W {
-            self.lm.resize(n + 1 + W, 0.0);
-            self.lx.resize(n + 1 + W, 0.0);
-        }
-        // Blocks start at columns 1, W + 1, 2W + 1, ...; reuse whole blocks.
-        let b_start = shared / W;
-        if b_start == 0 {
-            self.em[..stride].fill(0.0);
-            self.ex[..stride].fill(0.0);
-            self.ey[..stride].fill(0.0);
-            self.ey[0] = init_y;
-        }
-        // Shift lanes up by one, lane 0 taking `s`.
-        #[inline]
-        #[target_feature(enable = "avx512f")]
-        fn shift(v: __m512, s: f32) -> __m512 {
-            _mm512_castsi512_ps(_mm512_alignr_epi32::<15>(
-                _mm512_castps_si512(v),
-                _mm512_castps_si512(_mm512_set1_ps(s)),
-            ))
-        }
-        // Raw pointers, so the loop keeps them in registers (the masked
-        // stores below would otherwise make the compiler reload them).
-        let (pmm, pgapm, pmx, pxx) = (
-            self.mm.as_ptr(),
-            self.gapm.as_ptr(),
-            self.mx.as_ptr(),
-            self.xx.as_ptr(),
-        );
-        let (pmy, pyy, phit, pmiss) = (
-            self.my.as_ptr(),
-            self.yy.as_ptr(),
-            self.hit.as_ptr(),
-            self.miss.as_ptr(),
-        );
-        let pcodes = self.codes.as_ptr();
-        let (pem, pex, pey) = (
-            self.em.as_mut_ptr(),
-            self.ex.as_mut_ptr(),
-            self.ey.as_mut_ptr(),
-        );
-        let (plm, plx) = (self.lm.as_mut_ptr(), self.lx.as_mut_ptr());
-        let zero = _mm512_setzero_ps();
-        for b in b_start..nb {
-            let j0 = b * W + 1;
-            let w = W.min(n + 1 - j0);
-            let ein = b * stride;
-            let eout = (b + 1) * stride;
-            if w == W {
-                // SAFETY: `eout < (nb + 1) * stride`, the edge length.
-                unsafe {
-                    *pem.add(eout) = 0.0;
-                    *pex.add(eout) = 0.0;
-                    *pey.add(eout) = init_y;
-                }
-            }
-            let mut hc = [0i32; W];
-            for l in 0..w {
-                hc[l] = base_bits(code(hap[j0 + l - 1]));
-            }
-            // SAFETY: `hc` holds W i32 values.
-            let hv = unsafe { _mm512_loadu_si512(hc.as_ptr().cast()) };
-            let (mut m1, mut x1, mut y1) = (zero, zero, _mm512_set1_ps(init_y));
-            let mut x2 = x1;
-            // M and Y of the step before, already shifted: the shifted
-            // diagonal t - 2 that step t needs is step t - 1's shifted t - 1.
-            // SAFETY: row 0 of edge b.
-            let (mut lm2, mut ly2) =
-                unsafe { (shift(m1, *pem.add(ein)), shift(y1, *pey.add(ein))) };
-            for t in 1..rows + w {
-                let bb = rows + W - t;
-                // SAFETY: `bb + W <= rows + 2W`, the padded array length;
-                // edge reads stay inside edge b (rows 0..=rows).
-                let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, px2) = unsafe {
-                    let (pm1, py1) = if t <= rows {
-                        (*pem.add(ein + t), *pey.add(ein + t))
-                    } else {
-                        (0.0, 0.0)
-                    };
-                    let px2 = if t - 1 <= rows {
-                        *pex.add(ein + t - 1)
-                    } else {
-                        0.0
-                    };
-                    (
-                        _mm512_loadu_ps(pmm.add(bb)),
-                        _mm512_loadu_ps(pgapm.add(bb)),
-                        _mm512_loadu_ps(pmx.add(bb)),
-                        _mm512_loadu_ps(pxx.add(bb)),
-                        _mm512_loadu_ps(pmy.add(bb)),
-                        _mm512_loadu_ps(pyy.add(bb)),
-                        _mm512_loadu_ps(phit.add(bb)),
-                        _mm512_loadu_ps(pmiss.add(bb)),
-                        _mm512_loadu_si512(pcodes.add(bb).cast()),
-                        pm1,
-                        py1,
-                        px2,
-                    )
-                };
-                let lm1 = shift(m1, pm1);
-                let ly1 = shift(y1, py1);
-                let lx2 = shift(x2, px2);
-                let a = _mm512_mul_ps(lm2, mm);
-                let a = _mm512_fmadd_ps(lx2, gapm, a);
-                let a = _mm512_fmadd_ps(ly2, gapm, a);
-                // A hit when the bases match or either is N (`base_bits`).
-                let hits = _mm512_test_epi32_mask(rc, hv);
-                let pri = _mm512_mask_blend_ps(hits, miss, hit);
-                let mv = _mm512_mul_ps(a, pri);
-                let xv = _mm512_fmadd_ps(x1, xx, _mm512_mul_ps(m1, mx));
-                let yv = _mm512_fmadd_ps(ly1, yy, _mm512_mul_ps(lm1, my));
-                let lo = t.saturating_sub(rows);
-                let hi = w.min(t);
-                let mask: __mmask16 = (((1u32 << hi) - 1) & !((1u32 << lo) - 1)) as u16;
-                // Lane W - 1 is the block's last column: keep it as edge b + 1.
-                if w == W && t >= W && t - (W - 1) <= rows {
-                    let at = eout + t - (W - 1);
-                    // SAFETY: only lane W - 1 is written, at `at`, inside the edges.
-                    unsafe {
-                        let k: __mmask16 = 1 << (W - 1);
-                        _mm512_mask_storeu_ps(pem.wrapping_add(at).wrapping_sub(W - 1), k, mv);
-                        _mm512_mask_storeu_ps(pex.wrapping_add(at).wrapping_sub(W - 1), k, xv);
-                        _mm512_mask_storeu_ps(pey.wrapping_add(at).wrapping_sub(W - 1), k, yv);
-                    }
-                }
-                // The lane at the last row: keep its M and X.
-                if t >= rows && t - rows < w {
-                    let l = t - rows;
-                    // SAFETY: only lane l is written, at `j0 + l <= n`.
-                    unsafe {
-                        let k: __mmask16 = 1 << l;
-                        _mm512_mask_storeu_ps(plm.add(j0), k, mv);
-                        _mm512_mask_storeu_ps(plx.add(j0), k, xv);
-                    }
-                }
-                lm2 = lm1;
-                ly2 = ly1;
-                x2 = x1;
-                if lo == 0 && hi == W {
-                    // Every lane is active (most steps).
-                    m1 = mv;
-                    x1 = xv;
-                    y1 = yv;
-                } else {
-                    m1 = _mm512_mask_mov_ps(m1, mask, mv);
-                    x1 = _mm512_mask_mov_ps(x1, mask, xv);
-                    y1 = _mm512_mask_mov_ps(y1, mask, yv);
-                }
-            }
-        }
-        self.hap.clear();
-        self.hap.extend_from_slice(hap);
-        self.valid = n;
-        let mut sm = 0f32;
-        let mut sx = 0f32;
-        for j in 1..=n {
-            sm += self.lm[j];
-            sx += self.lx[j];
-        }
-        sm + sx
+    pub fn set1(x: f32) -> __m512 {
+        _mm512_set1_ps(x)
+    }
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub unsafe fn load(p: *const f32) -> __m512 {
+        // SAFETY: the caller gives W readable values.
+        unsafe { _mm512_loadu_ps(p) }
+    }
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub unsafe fn load_bits(p: *const i32) -> __m512i {
+        // SAFETY: the caller gives W readable values.
+        unsafe { _mm512_loadu_si512(p.cast()) }
+    }
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn mul(a: __m512, b: __m512) -> __m512 {
+        _mm512_mul_ps(a, b)
+    }
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn fma(a: __m512, b: __m512, c: __m512) -> __m512 {
+        _mm512_fmadd_ps(a, b, c)
+    }
+    /// Lanes moved up by one, lane 0 taking `s`.
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn shift(v: __m512, s: f32) -> __m512 {
+        _mm512_castsi512_ps(_mm512_alignr_epi32::<15>(
+            _mm512_castps_si512(v),
+            _mm512_castps_si512(_mm512_set1_ps(s)),
+        ))
+    }
+    /// `hit` where the base bits share one, else `miss`.
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn emission(read: __m512i, hap: __m512i, hit: __m512, miss: __m512) -> __m512 {
+        _mm512_mask_blend_ps(_mm512_test_epi32_mask(read, hap), miss, hit)
+    }
+    /// `new` in the lanes lo <= l < hi, `old` in the others.
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn active(lo: usize, hi: usize, old: __m512, new: __m512) -> __m512 {
+        let mask = ((1u32 << hi) - 1) & !((1u32 << lo) - 1);
+        _mm512_mask_mov_ps(old, mask as u16, new)
+    }
+    /// Write lane `l` of `v` to `p + l`, and nothing else.
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub unsafe fn store_lane(p: *mut f32, l: usize, v: __m512) {
+        // SAFETY: the caller gives a writable `p + l`.
+        unsafe { _mm512_mask_storeu_ps(p, 1 << l, v) }
     }
 }
 
-/// AVX2 float kernel: as `Avx512Matrices`, 8 columns at a time, for CPUs
-/// without AVX-512.
+/// 8 lanes of `f64` with AVX-512.
 #[cfg(target_arch = "x86_64")]
-#[derive(Default)]
-struct Avx2Matrices {
-    /// Per-read arrays reversed along the read and padded by `W` zeros on
-    /// both sides: row k sits at `rows - 1 - k + W`.
-    mm: Vec<f32>,
-    gapm: Vec<f32>,
-    mx: Vec<f32>,
-    xx: Vec<f32>,
-    my: Vec<f32>,
-    yy: Vec<f32>,
-    hit: Vec<f32>,
-    miss: Vec<f32>,
-    codes: Vec<i32>,
-    ready: bool,
-    /// Columns at block edges, `rows + 1` cells each: edge 0 is column 0,
-    /// edge b + 1 the last column of block b (columns `b * W + 1 ..= b * W + W`).
-    em: Vec<f32>,
-    ex: Vec<f32>,
-    ey: Vec<f32>,
-    /// Last row of M and X, by column.
-    lm: Vec<f32>,
-    lx: Vec<f32>,
-    hap: Vec<u8>,
-    valid: usize,
+mod avx512_f64 {
+    use std::arch::x86_64::*;
+
+    pub const W: usize = 8;
+
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn set1(x: f64) -> __m512d {
+        _mm512_set1_pd(x)
+    }
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub unsafe fn load(p: *const f64) -> __m512d {
+        // SAFETY: the caller gives W readable values.
+        unsafe { _mm512_loadu_pd(p) }
+    }
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub unsafe fn load_bits(p: *const i64) -> __m512i {
+        // SAFETY: the caller gives W readable values.
+        unsafe { _mm512_loadu_si512(p.cast()) }
+    }
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn mul(a: __m512d, b: __m512d) -> __m512d {
+        _mm512_mul_pd(a, b)
+    }
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn fma(a: __m512d, b: __m512d, c: __m512d) -> __m512d {
+        _mm512_fmadd_pd(a, b, c)
+    }
+    /// Lanes moved up by one, lane 0 taking `s`.
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn shift(v: __m512d, s: f64) -> __m512d {
+        _mm512_castsi512_pd(_mm512_alignr_epi64::<7>(
+            _mm512_castpd_si512(v),
+            _mm512_castpd_si512(_mm512_set1_pd(s)),
+        ))
+    }
+    /// `hit` where the base bits share one, else `miss`.
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn emission(read: __m512i, hap: __m512i, hit: __m512d, miss: __m512d) -> __m512d {
+        _mm512_mask_blend_pd(_mm512_test_epi64_mask(read, hap), miss, hit)
+    }
+    /// `new` in the lanes lo <= l < hi, `old` in the others.
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub fn active(lo: usize, hi: usize, old: __m512d, new: __m512d) -> __m512d {
+        let mask = ((1u32 << hi) - 1) & !((1u32 << lo) - 1);
+        _mm512_mask_mov_pd(old, mask as u8, new)
+    }
+    /// Write lane `l` of `v` to `p + l`, and nothing else.
+    #[inline]
+    #[target_feature(enable = "avx512f")]
+    pub unsafe fn store_lane(p: *mut f64, l: usize, v: __m512d) {
+        // SAFETY: the caller gives a writable `p + l`.
+        unsafe { _mm512_mask_storeu_pd(p, 1 << l, v) }
+    }
 }
 
+/// 8 lanes of `f32` with AVX2 and FMA, for CPUs without AVX-512.
 #[cfg(target_arch = "x86_64")]
-impl Avx2Matrices {
-    const W: usize = 8;
+mod avx2_f32 {
+    use std::arch::x86_64::*;
 
-    fn reset(&mut self) {
-        self.ready = false;
-        self.hap.clear();
-        self.valid = 0;
-    }
+    pub const W: usize = 8;
 
-    fn prepare(&mut self, p: &ReadProbs<f32>, codes: &[u8]) {
-        let rows = codes.len();
-        let w = Self::W;
-        let rev = |v: &[f32], out: &mut Vec<f32>| {
-            out.clear();
-            out.resize(rows + 2 * w, 0.0);
-            for k in 0..rows {
-                out[rows - 1 - k + w] = v[k];
-            }
-        };
-        rev(&p.mm[..rows], &mut self.mm);
-        rev(&p.gapm[..rows], &mut self.gapm);
-        rev(&p.mx[..rows], &mut self.mx);
-        rev(&p.xx[..rows], &mut self.xx);
-        rev(&p.my[..rows], &mut self.my);
-        rev(&p.yy[..rows], &mut self.yy);
-        rev(&p.hit[..rows], &mut self.hit);
-        rev(&p.miss[..rows], &mut self.miss);
-        self.codes.clear();
-        self.codes.resize(rows + 2 * w, 0);
-        for (k, &c) in codes.iter().enumerate() {
-            self.codes[rows - 1 - k + w] = base_bits(c);
-        }
-        self.ready = true;
-    }
-
-    /// Same result as `Matrices::<f32>::fill` for the same read and haplotype.
-    ///
-    /// # Safety
-    /// The CPU must support AVX2 and FMA.
+    #[inline]
     #[target_feature(enable = "avx2,fma")]
-    unsafe fn run(&mut self, p: &ReadProbs<f32>, codes: &[u8], hap: &[u8], init_y: f32) -> f32 {
-        use std::arch::x86_64::*;
-        const W: usize = Avx2Matrices::W;
-        let _ftz = FlushToZero::on();
-        if !self.ready {
-            self.prepare(p, codes);
-        }
-        let rows = codes.len();
-        let n = hap.len();
-        let stride = rows + 1;
-        let nb = n.div_ceil(W);
-        let shared = if self.hap.len() == n {
-            self.hap
-                .iter()
-                .zip(hap)
-                .take(self.valid)
-                .take_while(|(a, b)| a == b)
-                .count()
-        } else {
-            0
-        };
-        if self.em.len() < (nb + 1) * stride {
-            self.em.resize((nb + 1) * stride, 0.0);
-            self.ex.resize((nb + 1) * stride, 0.0);
-            self.ey.resize((nb + 1) * stride, 0.0);
-        }
-        if self.lm.len() < n + 1 + W {
-            self.lm.resize(n + 1 + W, 0.0);
-            self.lx.resize(n + 1 + W, 0.0);
-        }
-        // Blocks start at columns 1, W + 1, 2W + 1, ...; reuse whole blocks.
-        let b_start = shared / W;
-        if b_start == 0 {
-            self.em[..stride].fill(0.0);
-            self.ex[..stride].fill(0.0);
-            self.ey[..stride].fill(0.0);
-            self.ey[0] = init_y;
-        }
-        // Shift lanes up by one, lane 0 taking `s`.
-        #[inline]
-        #[target_feature(enable = "avx2")]
-        fn shift(v: __m256, s: f32) -> __m256 {
-            let up = _mm256_permutevar8x32_ps(v, _mm256_setr_epi32(7, 0, 1, 2, 3, 4, 5, 6));
-            _mm256_blend_ps::<1>(up, _mm256_set1_ps(s))
-        }
-        let lanes = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
-        // Raw pointers, so the loop keeps them in registers (the masked
-        // stores below would otherwise make the compiler reload them).
-        let (pmm, pgapm, pmx, pxx) = (
-            self.mm.as_ptr(),
-            self.gapm.as_ptr(),
-            self.mx.as_ptr(),
-            self.xx.as_ptr(),
+    fn lanes() -> __m256i {
+        _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7)
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn set1(x: f32) -> __m256 {
+        _mm256_set1_ps(x)
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub unsafe fn load(p: *const f32) -> __m256 {
+        // SAFETY: the caller gives W readable values.
+        unsafe { _mm256_loadu_ps(p) }
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub unsafe fn load_bits(p: *const i32) -> __m256i {
+        // SAFETY: the caller gives W readable values.
+        unsafe { _mm256_loadu_si256(p.cast()) }
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn mul(a: __m256, b: __m256) -> __m256 {
+        _mm256_mul_ps(a, b)
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn fma(a: __m256, b: __m256, c: __m256) -> __m256 {
+        _mm256_fmadd_ps(a, b, c)
+    }
+    /// Lanes moved up by one, lane 0 taking `s`.
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn shift(v: __m256, s: f32) -> __m256 {
+        let up = _mm256_permutevar8x32_ps(v, _mm256_setr_epi32(7, 0, 1, 2, 3, 4, 5, 6));
+        _mm256_blend_ps::<1>(up, _mm256_set1_ps(s))
+    }
+    /// `hit` where the base bits share one, else `miss`.
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn emission(read: __m256i, hap: __m256i, hit: __m256, miss: __m256) -> __m256 {
+        let none = _mm256_cmpeq_epi32(_mm256_and_si256(read, hap), _mm256_setzero_si256());
+        _mm256_blendv_ps(hit, miss, _mm256_castsi256_ps(none))
+    }
+    /// `new` in the lanes lo <= l < hi, `old` in the others.
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn active(lo: usize, hi: usize, old: __m256, new: __m256) -> __m256 {
+        let mask = _mm256_and_si256(
+            _mm256_cmpgt_epi32(_mm256_set1_epi32(hi as i32), lanes()),
+            _mm256_cmpgt_epi32(lanes(), _mm256_set1_epi32(lo as i32 - 1)),
         );
-        let (pmy, pyy, phit, pmiss) = (
-            self.my.as_ptr(),
-            self.yy.as_ptr(),
-            self.hit.as_ptr(),
-            self.miss.as_ptr(),
-        );
-        let pcodes = self.codes.as_ptr();
-        let (pem, pex, pey) = (
-            self.em.as_mut_ptr(),
-            self.ex.as_mut_ptr(),
-            self.ey.as_mut_ptr(),
-        );
-        let (plm, plx) = (self.lm.as_mut_ptr(), self.lx.as_mut_ptr());
-        let zero = _mm256_setzero_ps();
-        for b in b_start..nb {
-            let j0 = b * W + 1;
-            let w = W.min(n + 1 - j0);
-            let ein = b * stride;
-            let eout = (b + 1) * stride;
-            if w == W {
-                // SAFETY: `eout < (nb + 1) * stride`, the edge length.
-                unsafe {
-                    *pem.add(eout) = 0.0;
-                    *pex.add(eout) = 0.0;
-                    *pey.add(eout) = init_y;
-                }
-            }
-            let mut hc = [0i32; W];
-            for l in 0..w {
-                hc[l] = base_bits(code(hap[j0 + l - 1]));
-            }
-            // SAFETY: `hc` holds W i32 values.
-            let hv = unsafe { _mm256_loadu_si256(hc.as_ptr().cast()) };
-            let (mut m1, mut x1, mut y1) = (zero, zero, _mm256_set1_ps(init_y));
-            let mut x2 = x1;
-            // M and Y of the step before, already shifted: the shifted
-            // diagonal t - 2 that step t needs is step t - 1's shifted t - 1.
-            // SAFETY: row 0 of edge b.
-            let (mut lm2, mut ly2) =
-                unsafe { (shift(m1, *pem.add(ein)), shift(y1, *pey.add(ein))) };
-            for t in 1..rows + w {
-                let bb = rows + W - t;
-                // SAFETY: `bb + W <= rows + 2W`, the padded array length;
-                // edge reads stay inside edge b (rows 0..=rows).
-                let (mm, gapm, mx, xx, my, yy, hit, miss, rc, pm1, py1, px2) = unsafe {
-                    let (pm1, py1) = if t <= rows {
-                        (*pem.add(ein + t), *pey.add(ein + t))
-                    } else {
-                        (0.0, 0.0)
-                    };
-                    let px2 = if t - 1 <= rows {
-                        *pex.add(ein + t - 1)
-                    } else {
-                        0.0
-                    };
-                    (
-                        _mm256_loadu_ps(pmm.add(bb)),
-                        _mm256_loadu_ps(pgapm.add(bb)),
-                        _mm256_loadu_ps(pmx.add(bb)),
-                        _mm256_loadu_ps(pxx.add(bb)),
-                        _mm256_loadu_ps(pmy.add(bb)),
-                        _mm256_loadu_ps(pyy.add(bb)),
-                        _mm256_loadu_ps(phit.add(bb)),
-                        _mm256_loadu_ps(pmiss.add(bb)),
-                        _mm256_loadu_si256(pcodes.add(bb).cast()),
-                        pm1,
-                        py1,
-                        px2,
-                    )
-                };
-                let lm1 = shift(m1, pm1);
-                let ly1 = shift(y1, py1);
-                let lx2 = shift(x2, px2);
-                let a = _mm256_mul_ps(lm2, mm);
-                let a = _mm256_fmadd_ps(lx2, gapm, a);
-                let a = _mm256_fmadd_ps(ly2, gapm, a);
-                // A hit when the bases match or either is N (`base_bits`).
-                let none = _mm256_cmpeq_epi32(_mm256_and_si256(rc, hv), _mm256_setzero_si256());
-                let pri = _mm256_blendv_ps(hit, miss, _mm256_castsi256_ps(none));
-                let mv = _mm256_mul_ps(a, pri);
-                let xv = _mm256_fmadd_ps(x1, xx, _mm256_mul_ps(m1, mx));
-                let yv = _mm256_fmadd_ps(ly1, yy, _mm256_mul_ps(lm1, my));
-                let lo = t.saturating_sub(rows);
-                let hi = w.min(t);
-                // Lane l is active when lo <= l < hi.
-                let mask = _mm256_castsi256_ps(_mm256_and_si256(
-                    _mm256_cmpgt_epi32(_mm256_set1_epi32(hi as i32), lanes),
-                    _mm256_cmpgt_epi32(lanes, _mm256_set1_epi32(lo as i32 - 1)),
-                ));
-                // Lane W - 1 is the block's last column: keep it as edge b + 1.
-                if w == W && t >= W && t - (W - 1) <= rows {
-                    let at = eout + t - (W - 1);
-                    // SAFETY: only lane W - 1 is written, at `at`, inside the edges.
-                    unsafe {
-                        let k = _mm256_cmpeq_epi32(lanes, _mm256_set1_epi32(W as i32 - 1));
-                        _mm256_maskstore_ps(pem.wrapping_add(at).wrapping_sub(W - 1), k, mv);
-                        _mm256_maskstore_ps(pex.wrapping_add(at).wrapping_sub(W - 1), k, xv);
-                        _mm256_maskstore_ps(pey.wrapping_add(at).wrapping_sub(W - 1), k, yv);
-                    }
-                }
-                // The lane at the last row: keep its M and X.
-                if t >= rows && t - rows < w {
-                    let l = t - rows;
-                    // SAFETY: only lane l is written, at `j0 + l <= n`.
-                    unsafe {
-                        let k = _mm256_cmpeq_epi32(lanes, _mm256_set1_epi32(l as i32));
-                        _mm256_maskstore_ps(plm.add(j0), k, mv);
-                        _mm256_maskstore_ps(plx.add(j0), k, xv);
-                    }
-                }
-                lm2 = lm1;
-                ly2 = ly1;
-                x2 = x1;
-                if lo == 0 && hi == W {
-                    // Every lane is active (most steps).
-                    m1 = mv;
-                    x1 = xv;
-                    y1 = yv;
-                } else {
-                    m1 = _mm256_blendv_ps(m1, mv, mask);
-                    x1 = _mm256_blendv_ps(x1, xv, mask);
-                    y1 = _mm256_blendv_ps(y1, yv, mask);
-                }
-            }
-        }
-        self.hap.clear();
-        self.hap.extend_from_slice(hap);
-        self.valid = n;
-        let mut sm = 0f32;
-        let mut sx = 0f32;
-        for j in 1..=n {
-            sm += self.lm[j];
-            sx += self.lx[j];
-        }
-        sm + sx
+        _mm256_blendv_ps(old, new, _mm256_castsi256_ps(mask))
+    }
+    /// Write lane `l` of `v` to `p + l`, and nothing else.
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub unsafe fn store_lane(p: *mut f32, l: usize, v: __m256) {
+        let k = _mm256_cmpeq_epi32(lanes(), _mm256_set1_epi32(l as i32));
+        // SAFETY: the caller gives a writable `p + l`.
+        unsafe { _mm256_maskstore_ps(p, k, v) }
     }
 }
 
-/// Which float kernel to use: the best the CPU has, or a narrower one
+/// 4 lanes of `f64` with AVX2 and FMA, for CPUs without AVX-512.
+#[cfg(target_arch = "x86_64")]
+mod avx2_f64 {
+    use std::arch::x86_64::*;
+
+    pub const W: usize = 4;
+
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    fn lanes() -> __m256i {
+        _mm256_setr_epi64x(0, 1, 2, 3)
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn set1(x: f64) -> __m256d {
+        _mm256_set1_pd(x)
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub unsafe fn load(p: *const f64) -> __m256d {
+        // SAFETY: the caller gives W readable values.
+        unsafe { _mm256_loadu_pd(p) }
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub unsafe fn load_bits(p: *const i64) -> __m256i {
+        // SAFETY: the caller gives W readable values.
+        unsafe { _mm256_loadu_si256(p.cast()) }
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn mul(a: __m256d, b: __m256d) -> __m256d {
+        _mm256_mul_pd(a, b)
+    }
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn fma(a: __m256d, b: __m256d, c: __m256d) -> __m256d {
+        _mm256_fmadd_pd(a, b, c)
+    }
+    /// Lanes moved up by one, lane 0 taking `s`.
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn shift(v: __m256d, s: f64) -> __m256d {
+        let up = _mm256_permute4x64_pd::<0b10_01_00_11>(v);
+        _mm256_blend_pd::<1>(up, _mm256_set1_pd(s))
+    }
+    /// `hit` where the base bits share one, else `miss`.
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn emission(read: __m256i, hap: __m256i, hit: __m256d, miss: __m256d) -> __m256d {
+        let none = _mm256_cmpeq_epi64(_mm256_and_si256(read, hap), _mm256_setzero_si256());
+        _mm256_blendv_pd(hit, miss, _mm256_castsi256_pd(none))
+    }
+    /// `new` in the lanes lo <= l < hi, `old` in the others.
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub fn active(lo: usize, hi: usize, old: __m256d, new: __m256d) -> __m256d {
+        let mask = _mm256_and_si256(
+            _mm256_cmpgt_epi64(_mm256_set1_epi64x(hi as i64), lanes()),
+            _mm256_cmpgt_epi64(lanes(), _mm256_set1_epi64x(lo as i64 - 1)),
+        );
+        _mm256_blendv_pd(old, new, _mm256_castsi256_pd(mask))
+    }
+    /// Write lane `l` of `v` to `p + l`, and nothing else.
+    #[inline]
+    #[target_feature(enable = "avx2,fma")]
+    pub unsafe fn store_lane(p: *mut f64, l: usize, v: __m256d) {
+        let k = _mm256_cmpeq_epi64(lanes(), _mm256_set1_epi64x(l as i64));
+        // SAFETY: the caller gives a writable `p + l`.
+        unsafe { _mm256_maskstore_pd(p, k, v) }
+    }
+}
+
+/// Which kernels to use: the best the CPU has, or a narrower one
 /// (for tests; all give the same bits).
 #[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
 enum Kernel {
@@ -956,6 +976,12 @@ enum Kernel {
     #[cfg_attr(not(test), allow(dead_code))]
     Avx2,
     Scalar,
+}
+
+#[cfg(target_arch = "x86_64")]
+enum Vectors {
+    Avx512,
+    Avx2,
 }
 
 /// GKL PairHMM for one read against many haplotypes.
@@ -967,9 +993,13 @@ pub struct GklPairHmm {
     mf: Matrices<f32>,
     md: Matrices<f64>,
     #[cfg(target_arch = "x86_64")]
-    simd: Avx512Matrices,
+    f512: Avx512Float,
     #[cfg(target_arch = "x86_64")]
-    simd2: Avx2Matrices,
+    d512: Avx512Double,
+    #[cfg(target_arch = "x86_64")]
+    f2: Avx2Float,
+    #[cfg(target_arch = "x86_64")]
+    d2: Avx2Double,
     /// Kernel choice; `Auto` outside tests.
     kernel: Kernel,
 }
@@ -1040,32 +1070,57 @@ impl GklPairHmm {
         self.md.hap.clear();
         #[cfg(target_arch = "x86_64")]
         {
-            self.simd.reset();
-            self.simd2.reset();
+            self.f512.reset();
+            self.d512.reset();
+            self.f2.reset();
+            self.d2.reset();
         }
     }
 
-    /// The float kernel: AVX-512 where the CPU has it, else scalar; both
-    /// give the same bits.
-    fn float_run(&mut self, hap: &[u8], init_f: f32) -> f32 {
-        #[cfg(target_arch = "x86_64")]
-        {
-            if self.kernel == Kernel::Auto
-                && std::arch::is_x86_feature_detected!("avx512f")
-                && std::arch::is_x86_feature_detected!("fma")
-            {
-                // SAFETY: the CPU supports AVX-512F.
-                return unsafe { self.simd.run(&self.pf, &self.codes, hap, init_f) };
-            }
-            if self.kernel != Kernel::Scalar
-                && std::arch::is_x86_feature_detected!("avx2")
-                && std::arch::is_x86_feature_detected!("fma")
-            {
-                // SAFETY: the CPU supports AVX2 and FMA.
-                return unsafe { self.simd2.run(&self.pf, &self.codes, hap, init_f) };
-            }
+    /// The vector instructions to use, `None` for the scalar kernels. All give
+    /// the same bits.
+    #[cfg(target_arch = "x86_64")]
+    fn vectors(&self) -> Option<Vectors> {
+        use std::arch::is_x86_feature_detected as has;
+        if self.kernel == Kernel::Auto && has!("avx512f") && has!("fma") {
+            return Some(Vectors::Avx512);
         }
-        self.mf.run(&self.pf, &self.codes, hap, init_f)
+        if self.kernel != Kernel::Scalar && has!("avx2") && has!("fma") {
+            return Some(Vectors::Avx2);
+        }
+        None
+    }
+
+    fn float_run(&mut self, hap: &[u8], init: f32) -> f32 {
+        #[cfg(target_arch = "x86_64")]
+        // SAFETY: `vectors` checked that the CPU has the instructions.
+        match self.vectors() {
+            Some(Vectors::Avx512) => {
+                return unsafe { self.f512.run(&self.pf, &self.codes, hap, init) };
+            }
+            Some(Vectors::Avx2) => {
+                return unsafe { self.f2.run(&self.pf, &self.codes, hap, init) };
+            }
+            None => {}
+        }
+        self.mf.run(&self.pf, &self.codes, hap, init)
+    }
+
+    /// Reads far from every haplotype need this for most of them. Each kernel
+    /// reuses the prefix shared with the last haplotype it ran itself.
+    fn double_run(&mut self, hap: &[u8], init: f64) -> f64 {
+        #[cfg(target_arch = "x86_64")]
+        // SAFETY: `vectors` checked that the CPU has the instructions.
+        match self.vectors() {
+            Some(Vectors::Avx512) => {
+                return unsafe { self.d512.run(&self.pd, &self.codes, hap, init) };
+            }
+            Some(Vectors::Avx2) => {
+                return unsafe { self.d2.run(&self.pd, &self.codes, hap, init) };
+            }
+            None => {}
+        }
+        self.md.run(&self.pd, &self.codes, hap, init)
     }
 
     /// log10 P(read | haplotype) as GATK's native PairHMM reports it.
@@ -1079,10 +1134,7 @@ impl GklPairHmm {
         if r < MIN_ACCEPTED {
             let td = double_tables();
             let init_d = td.initial / hap.len() as f64;
-            // The double matrices are not kept in step with the float ones.
-            self.md.valid = 0;
-            self.md.hap.clear();
-            let rd = self.md.run(&self.pd, &self.codes, hap, init_d);
+            let rd = self.double_run(hap, init_d);
             return rd.log10() - td.log10_initial;
         }
         f64::from(r.log10() - tf.log10_initial)
@@ -1094,7 +1146,7 @@ mod tests {
     use super::*;
 
     /// The AVX-512 and AVX2 kernels give the same bits as the scalar one, also when
-    /// it reuses the columns of a shared prefix.
+    /// it reuses the columns of a shared prefix, in float and in double precision.
     #[test]
     fn simd_matches_scalar() {
         #[cfg(target_arch = "x86_64")]
@@ -1115,7 +1167,7 @@ mod tests {
         slow.kernel = Kernel::Scalar;
         let mut mid = GklPairHmm::new();
         mid.kernel = Kernel::Avx2;
-        let mut checked = 0;
+        let (mut checked, mut doubles) = (0, 0);
         for _ in 0..200 {
             let hl = 20 + rnd(300) as usize;
             let base: Vec<u8> = (0..hl)
@@ -1132,11 +1184,17 @@ mod tests {
                 .take(rl)
                 .copied()
                 .collect();
-            for _ in 0..rnd(6) {
+            // A third of the reads is far from the haplotypes, so that the
+            // float result underflows and the double kernels run.
+            let far = rnd(3) == 0;
+            for _ in 0..if far { 10 + rnd(40) } else { rnd(6) } {
                 let k = rnd(read.len() as u64) as usize;
                 read[k] = b"ACGTN"[rnd(5) as usize];
             }
-            let q: Vec<u8> = (0..rl).map(|_| 2 + rnd(40) as u8).collect();
+            let low = if far { 25 } else { 2 };
+            let q: Vec<u8> = (0..rl)
+                .map(|_| low + rnd(16 + 24 * u64::from(!far)) as u8)
+                .collect();
             let ins: Vec<u8> = (0..rl).map(|_| 10 + rnd(40) as u8).collect();
             let del: Vec<u8> = (0..rl).map(|_| 10 + rnd(40) as u8).collect();
             let gcp = vec![10u8; rl];
@@ -1168,8 +1226,11 @@ mod tests {
                 let c = mid.log10_likelihood(h);
                 assert_eq!(c.to_bits(), b.to_bits(), "avx2 read {rl} hap {}", h.len());
                 checked += 1;
+                // Below MIN_ACCEPTED, less the 2^120 the matrices start from.
+                doubles += u32::from(b < -65.0);
             }
         }
         assert_eq!(checked, 1600);
+        assert!(doubles > 100, "{doubles} pairs in double precision");
     }
 }
