@@ -9,6 +9,7 @@ mod gather_vcfs;
 mod get_sample_name;
 mod index_feature_file;
 mod make_vcf_sample_name_map;
+mod mark_duplicates;
 mod pileup;
 mod rust_vcf_workflow;
 mod select_variants;
@@ -30,6 +31,7 @@ pub(crate) const TOOLS: &[(&str, Run)] = &[
     ("ValidateVariants", validate_variants::run),
     ("GatherVcfs", gather_vcfs::run),
     ("IndexFeatureFile", index_feature_file::run),
+    ("MarkDuplicates", mark_duplicates::run),
     ("CountReads", count_reads::run),
     ("Pileup", pileup::run),
     ("GetSampleName", get_sample_name::run),

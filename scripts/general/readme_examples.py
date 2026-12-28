@@ -11,11 +11,14 @@ The shell blocks are taken from README.md, between each "<!-- examples -->" and
 commands. Each tool runs all of them as one bash script (with samtools on the
 PATH) in a directory of its own, on its own earlier outputs. For GATK, "gatkrs"
 is a wrapper that calls it without the gatkrs-only options (--rust-*, --threads).
-VCF outputs are compared record by record (header lines differ), everything else
-byte for byte; indexes are used, not compared. Exits 1 on any difference.
+VCF outputs are compared record by record (header lines differ), BAM outputs
+record by record after decompression, metrics files without the command line
+and date, everything else byte for byte; indexes are used, not compared. Exits 1 on any difference.
 """
 import argparse, gzip, os, re, shlex, stat, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
+
+from compare_duplicates import comparable_header, metrics_body, read_bam
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
 WRAPPER = """#!/bin/bash
@@ -39,6 +42,12 @@ def script(name):
 
 
 def content(path):
+    if path.endswith(".bam"):
+        # The records after decompression; the compressed blocks differ.
+        text, refs, records = read_bam(path)
+        return [(comparable_header(text) + repr(refs)).encode("latin-1"), *records]
+    if path.endswith(".metrics.txt"):
+        return [line.encode("latin-1") for line in metrics_body(path)]
     opened = gzip.open if path.endswith(".gz") else open
     with opened(path, "rb") as f:
         lines = f.read().splitlines()
@@ -83,7 +92,8 @@ def main():
             x, y = content(os.path.join(theirs, out)), content(os.path.join(ours, out))
             n = sum(p != q for p, q in zip(x, y)) + abs(len(x) - len(y))
             bad += n
-            print(f"{out}: {len(x)} {'records' if '.vcf' in out else 'lines'}, {n} different")
+            kind = "records" if ".vcf" in out or out.endswith(".bam") else "lines"
+            print(f"{out}: {len(x)} {kind}, {n} different")
         commands = len(re.findall(r"^\s*gatkrs ", todo, re.M))
         print(f"{commands} gatkrs commands, {len(x_files)} outputs, {bad} different records or lines")
     sys.exit(1 if bad else 0)

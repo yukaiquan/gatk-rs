@@ -26,6 +26,7 @@ VCF files:
   MakeVcfSampleNameMap  List sample names with their files
 
 Reads and reference:
+  MarkDuplicates        Mark PCR and optical duplicates in a BAM or CRAM
   CountReads            Count the reads of a BAM
   Pileup                Bases and qualities at each position of a BAM
   GetSampleName         Sample name of a BAM or SAM
@@ -395,6 +396,66 @@ Required:
 
 Example:
   gatkrs MakeVcfSampleNameMap -I S1.g.vcf.gz -I S2.g.vcf.gz -O map.tsv",
+    ),
+    (
+        "MarkDuplicates",
+        "\
+MarkDuplicates - mark PCR and optical duplicate reads (Picard 3.5.0)
+
+Usage: gatkrs MarkDuplicates -I in.bam -O marked.bam -M metrics.txt [options]
+
+Writes the records and metrics file as GATK 4.7.0.0 does. The input is sorted
+by coordinate or by read name (queryname); the output is always BAM.
+
+Required:
+  -I, --INPUT FILE      BAM, or CRAM with -R; one input only
+  -O, --OUTPUT FILE     BAM with the duplicates marked
+  -M, --METRICS_FILE FILE
+                        Duplication metrics and histograms
+
+Options (GATK's names; a boolean takes true or false, or nothing for true):
+  -R, --REFERENCE_SEQUENCE FILE
+                        FASTA with .fai, needed for CRAM
+  --REMOVE_DUPLICATES   Leave the duplicates out             (false)
+  --REMOVE_SEQUENCING_DUPLICATES
+                        Leave the optical duplicates out     (false)
+  --TAGGING_POLICY P    DontTag, OpticalOnly or All: the DT tag  (DontTag)
+  --CLEAR_DT            Remove DT tags already in the input  (true)
+  --TAG_DUPLICATE_SET_MEMBERS
+                        Add DS and DI tags to duplicate sets (false)
+  --ADD_PG_TAG_TO_READS Set PG on each read to the new @PG    (true)
+  -DS, --DUPLICATE_SCORING_STRATEGY S
+                        SUM_OF_BASE_QUALITIES, TOTAL_MAPPED_REFERENCE_LENGTH
+                        or RANDOM                (SUM_OF_BASE_QUALITIES)
+  --READ_NAME_REGEX R   The default, or null to find no optical duplicates
+  --OPTICAL_DUPLICATE_PIXEL_DISTANCE N                       (100)
+  --MAX_OPTICAL_DUPLICATE_SET_SIZE N                         (300000)
+  -ASO, --ASSUME_SORT_ORDER O
+                        coordinate or queryname, whatever the header says
+  -AS, --ASSUME_SORTED  Same as -ASO coordinate              (false)
+  -PG, --PROGRAM_RECORD_ID ID                                (MarkDuplicates)
+  -PG_VERSION, -PG_COMMAND, -PG_NAME TEXT
+                        Fields of the new @PG line
+  -CO, --COMMENT TEXT   Add a @CO line; can be repeated
+  --COMPRESSION_LEVEL N 0 to 9                               (2)
+  --CREATE_INDEX        Also write out.bai (out.bam.csi for a reference
+                        longer than 512 Mb)                  (false)
+  --CREATE_MD5_FILE     Also write out.bam.md5               (false)
+  --VALIDATION_STRINGENCY V
+                        STRICT stops at a malformed read, LENIENT prints it
+                        and goes on, SILENT does not check   (STRICT)
+
+Accepted and without effect here: --TMP_DIR, --MAX_RECORDS_IN_RAM and the
+other memory and temporary-file settings, --VERBOSITY, --QUIET,
+--USE_JDK_DEFLATER, --USE_JDK_INFLATER.
+Not supported (stop with an error unless off): barcodes and UMIs
+(--BARCODE_TAG, --MOLECULAR_IDENTIFIER_TAG, --DUPLEX_UMI), --FLOW_MODE, a
+custom --READ_NAME_REGEX, several inputs, SAM input, SAM or CRAM output, and
+read groups with a DT (date) field.
+
+Example:
+  gatkrs MarkDuplicates -I S1.sorted.bam -O S1.markdup.bam \\
+    -M S1.markdup.metrics.txt --CREATE_INDEX true",
     ),
     (
         "CountReads",

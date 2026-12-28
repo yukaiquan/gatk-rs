@@ -107,6 +107,7 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 | `SelectVariants` | `-select-type`、`--restrict-alleles-to`、`--exclude-filtered` |
 | `VariantFiltration` | 按 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 过滤位点 |
 | `VariantsToTable` | `-F`、`-GF`、`-SMA`、`--moltenize` |
+| `MarkDuplicates` | BAM 和 CRAM，按坐标或 read 名排序：每条记录和统计文件（[详细](docs/MARK-DUPLICATES.zh-CN.md)） |
 | `CountVariants`、`CountReads`、`GetSampleName`、<br>`Pileup`、`FastaReferenceMaker`、<br>`MakeVcfSampleNameMap` | 输出的文本或 FASTA |
 
 0.1.2 之前的版本，前三步要加 `--rust-mode general`。新版本不用加，写了也能照常运行。
@@ -169,7 +170,7 @@ gatkrs VariantsToTable -V snps.pass.vcf.gz -O snps.tsv \
 </details>
 
 <details>
-<summary><b>小工具</b>：数变异和 reads、查样本名、列出碱基、截取参考序列</summary>
+<summary><b>小工具</b>：数变异和 reads、查样本名、列出碱基、截取参考序列、标记重复</summary>
 
 ```sh
 # 数一段区间里的变异记录
@@ -182,6 +183,8 @@ gatkrs GetSampleName -I S0.bam -O sample.txt
 gatkrs Pileup -I S0.bam -R ref.fa -O pileup.txt -L chr1:1000-2000
 # 从参考基因组里截取一段
 gatkrs FastaReferenceMaker -R ref.fa -O part.fa -L chr1:1001-3000
+# 标记 PCR 重复和光学重复
+gatkrs MarkDuplicates -I S0.bam -O S0.markdup.bam -M S0.markdup.metrics.txt
 ```
 
 </details>
