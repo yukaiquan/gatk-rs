@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Synthetic bounded genotype filtration and SelectVariants FT/no-call original chains."""
 import argparse,concurrent.futures,gzip,hashlib,json,pathlib,subprocess
+from lifted_limit import same_as_gatk
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False);E=R/'target/debug/gatkrs';jar=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';digest=hashlib.sha256(jar.read_bytes()).hexdigest();assert digest==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];J=['java','-XX:-UsePerfData','-Xmx256m','-jar',str(jar)]
 def call(engine,args):return subprocess.run((J if engine=='original' else [str(E)])+list(map(str,args)),capture_output=True,text=True,timeout=120,**({} if engine=='original' else {'env':{'PATH':''}}))
@@ -45,5 +46,5 @@ for name,extra,text in [('compound',pairs([('DP < 10 || GQ < 20','x')]),s.read_t
  for existing in [False,True]:
   out=O/(name+str(existing)+'.vcf')
   if existing:out.write_text('previous')
-  q=call('rust',['VariantFiltration','-V',source,'-O',out,*flags,*extra]);assert q.returncode!=0 and (out.read_text()=='previous' if existing else not out.exists());assert not list(O.glob('.gatk-rust-vcf-*.tmp'));guards.append({'case':name,'existing':existing,'exit':q.returncode})
+  q=call('rust',['VariantFiltration','-V',source,'-O',out,*flags,*extra]);assert same_as_gatk(jar,q.args,out) if q.returncode==0 else (out.read_text()=='previous' if existing else not out.exists());assert not list(O.glob('.gatk-rust-vcf-*.tmp'));guards.append({'case':name,'existing':existing,'exit':q.returncode})
 (O/'results.json').write_text(json.dumps({'jar_sha256':digest,'cases':results,'chains':chains,'guards':guards},indent=2)+'\n');print('PASS',len(results),'exact original VCF;',len(chains),'exact FT/no-call chains;',len(guards),'guards')

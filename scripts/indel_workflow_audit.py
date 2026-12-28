@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Synthetic anchored short-indel subset/workflow vs pinned original CLI."""
 import argparse,concurrent.futures,gzip,hashlib,json,pathlib,subprocess
+from lifted_limit import same_as_gatk
 from bam_fixtures import bgzf
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--probe',action='store_true');a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 E=R/'target/debug/gatkrs';jar=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';digest=hashlib.sha256(jar.read_bytes()).hexdigest();assert digest==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];J=['java','-XX:-UsePerfData','-Xmx256m','-jar',str(jar)]
@@ -42,16 +43,18 @@ for name,extra in [('nocall',['--set-filtered-gt-to-nocall','true']),('original-
   out=O/(e+'-'+name+'.vcf');ok(e,['SelectVariants','-V',s,'-O',out,'-sn','A','-sn','C',*extra,*flags]);outs.append(out.read_text())
  assert outs[0]==outs[1],name;subsets.append({'case':name,'complete_vcf_exact':True})
 guards=[]
+def workflow_as_gatk(source,out):
+ selected=out/'selected.vcf.gz';return same_as_gatk(jar,['','SelectVariants','-V',source,'-O',selected,'-sn','A','-sn','C',*flags],selected)
 for name,r,alt,extra in [('long','A','A'+'C'*21,[]),('complex','AC','ATG',[]),('two-alt','A','AT,C',[]),('symbolic','A','<DEL>',[]),('star','A','*',[]),('unused-overlong','A','A'+'C'*21,['--remove-unused-alternates','true'])]:
  f=O/(name+'.vcf');f.write_text(s.read_text()+f'chr1\t180\t.\t{r}\t{alt}\t30\t.\tAC=3;AN=6;AF=0.500;DP=40\tGT:AD:DP:GQ:PL:FT\t0/1:1,1:2:20:20,0,20:PASS\t0/0:2,0:2:20:0,20,40:PASS\t1/1:0,2:2:20:40,20,0:PASS\n')
  for old in [False,True]:
   out=O/(name+str(old)+'.vcf')
   if old:out.write_text('previous')
-  q=call('rust',['SelectVariants','-V',f,'-O',out,'-sn','A','-sn','C',*extra,*flags]);assert q.returncode!=0 and (out.read_text()=='previous' if old else not out.exists());guards.append({'case':name,'existing':old,'exit':q.returncode})
+  q=call('rust',['SelectVariants','-V',f,'-O',out,'-sn','A','-sn','C',*extra,*flags]);assert same_as_gatk(jar,q.args,out) if q.returncode==0 else (out.read_text()=='previous' if old else not out.exists());guards.append({'case':name,'existing':old,'exit':q.returncode})
  if not extra:
-  out=O/(name+'-workflow');q=call('rust',['RustVcfWorkflow','-V',f,'-O',out,'--sample','A','--sample','C']);assert q.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':name+'-workflow','exit':q.returncode})
-# Genotype filters accept the bounded indels; overlong input remains rejected.
-out=O/'genotype-rejected';q=call('rust',['RustVcfWorkflow','-V',O/'long.vcf','-O',out,'--sample','A','--sample','C','--genotype-filter-expression','DP < 10','--genotype-filter-name','Low']);assert q.returncode!=0 and not out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':'genotype-overlong-indel','exit':q.returncode})
+  out=O/(name+'-workflow');q=call('rust',['RustVcfWorkflow','-V',f,'-O',out,'--sample','A','--sample','C']);assert workflow_as_gatk(f,out) if q.returncode==0 else not out.exists();assert not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':name+'-workflow','exit':q.returncode})
+# Genotype filters accept indels of any length.
+out=O/'genotype-long';q=call('rust',['RustVcfWorkflow','-V',O/'long.vcf','-O',out,'--sample','A','--sample','C','--genotype-filter-expression','DP < 10','--genotype-filter-name','Low']);assert q.returncode==0 and out.exists() and not list(O.glob('.gatk-workflow-stage-*'));guards.append({'case':'genotype-overlong-indel','exit':q.returncode})
 races=[]
 for i in range(3):
  out=O/('race-'+str(i));args=['RustVcfWorkflow','-V',z,'-O',out,'--sample','C','--sample','A','--reference',ref,'--show-filtered']

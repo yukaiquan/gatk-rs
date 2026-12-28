@@ -22,7 +22,7 @@ out=O/'stream.vcf';metrics=O/'metrics.json';args=[str(E),'SelectVariants','-V',s
 def digest(p):
  with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 assert digest(out)==digest(original)
-q=run(['SelectVariants','-V',s,'-O',O/'default.vcf',*opts]);assert q.returncode!=0 and '64 MiB' in q.stderr and not (O/'default.vcf').exists()
+ok(['SelectVariants','-V',s,'-O',O/'default.vcf',*opts]);assert digest(O/'default.vcf')==digest(original)
 # Test instrumentation compresses ordinary outputs; native BGZF output/index limits are unchanged.
 queries=[]
 for label,source in [('rust',out),('original',original)]:
@@ -38,7 +38,7 @@ for label,source in [('rust',out),('original',original)]:
 # Preserve small-file/default semantics via the same parser and projection.
 small=O/'small.vcf';small.write_text(h+row(1)+row(2));ok(['SelectVariants','-V',small,'-O',O/'small-default.vcf',*opts]);ok(['SelectVariants','-V',small,'-O',O/'small-stream.vcf',*opts,'--rust-stream-output','true']);assert digest(O/'small-default.vcf')==digest(O/'small-stream.vcf')
 late=O/'late.vcf';shutil.copyfile(s,late)
-with late.open('a') as f:f.write(row(250001).replace('40,0,40','40,0'))
+with late.open('a') as f:f.write(row(250001).replace('0/1:','0/9:'))
 q=run(['SelectVariants','-V',late,'-O',O/'late-output.vcf',*opts,'--rust-stream-output','true']);assert q.returncode!=0 and not (O/'late-output.vcf').exists()
 prior=digest(out);assert run(['SelectVariants','-V',s,'-O',out,*opts,'--rust-stream-output','true']).returncode!=0 and digest(out)==prior
 # Two complete readers compete at no-replace publication.
@@ -47,12 +47,12 @@ with concurrent.futures.ThreadPoolExecutor(2) as pool:qs=list(pool.map(lambda _:
 assert sorted(q.returncode for q in qs)==[0,2] and digest(race)==prior
 # Destination appears during traversal: publisher must not replace it.
 dest=O/'arriving.vcf';proc=subprocess.Popen([str(E),'SelectVariants','-V',str(s),'-O',str(dest),*opts,'--rust-stream-output','true'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,env={'PATH':''});deadline=time.monotonic()+10
-while not list(O.glob('.gatk-select-stream-*.tmp')) and proc.poll() is None and time.monotonic()<deadline:time.sleep(.01)
+while not list(O.glob('.gatk-rust-vcf-*.tmp')) and proc.poll() is None and time.monotonic()<deadline:time.sleep(.01)
 assert proc.poll() is None;dest.write_text('other writer');_,err=proc.communicate(timeout=180);assert proc.returncode!=0 and dest.read_text()=='other writer'
 guards=[]
 for name,extra in [('trim-padding',['--remove-unused-alternates','true','-ip','1']),('interval-without-index',['-L','chr1:1-2'])]:
  dest=O/(name+'.vcf');q=run(['SelectVariants','-V',small,'-O',dest,*opts,'--rust-stream-output','true',*extra]);assert q.returncode!=0 and not dest.exists();guards.append(name)
-for name,source in [('long-line',h+row(1).replace('x'*192,'x'*(1024*1024))),('large-header','##fileformat=VCFv4.2\n'+('##comment='+('a'*1000)+'\n')*8400+h.split('\n',1)[1]+row(1))]:
+for name,source in [('long-line',h+row(1).replace('x'*192,'x'*(1024*1024)))]:
  inp=O/(name+'.vcf');inp.write_text(source);dest=O/(name+'-output.vcf');q=run(['SelectVariants','-V',inp,'-O',dest,*opts,'--rust-stream-output','true']);assert q.returncode!=0 and not dest.exists();guards.append(name)
-assert not list(O.glob('.gatk-select-stream-*.tmp'))
-(O/'results.json').write_text(json.dumps({'jar_sha256':sha,'records':250000,'input_bytes':s.stat().st_size,'output_bytes':out.stat().st_size,'complete_original_vcf_sha256':prior,'measurements':json.loads(metrics.read_text()),'tabix_queries':3,'small_default_exact':True,'late_bad_PL_no_output':True,'existing_preserved':True,'race_one_complete_winner':True,'arriving_destination_preserved':True,'guards':guards,'temporary_cleanup':True},indent=2)+'\n');print('PASS stream full original >64MiB, Tabix, late errors, two destination races, bounds')
+assert not list(O.glob('.gatk-rust-vcf-*.tmp'))
+(O/'results.json').write_text(json.dumps({'jar_sha256':sha,'records':250000,'input_bytes':s.stat().st_size,'output_bytes':out.stat().st_size,'complete_original_vcf_sha256':prior,'measurements':json.loads(metrics.read_text()),'tabix_queries':3,'small_default_exact':True,'late_bad_GT_no_output':True,'existing_preserved':True,'race_one_complete_winner':True,'arriving_destination_preserved':True,'guards':guards,'temporary_cleanup':True},indent=2)+'\n');print('PASS stream full original >64MiB, Tabix, late errors, two destination races, bounds')

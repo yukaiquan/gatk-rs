@@ -10,7 +10,8 @@ reads   reads without a read group, with BI/BD tags, unusual CIGARs, missing
 star    with one alternate allele allowed, a site keeps only `*`
 gvcf    GVCFs that HaplotypeCaller would not write: IDs, filters, many
         alleles, missing and extra fields, samples without likelihoods
-vcf     VCFs as other programs write them, and calls with GQ 0
+vcf     VCFs as other programs write them, and calls with GQ 0; cohort.vcf.gz is
+        a joint VCF of simulate_joint_vcf.py --records 150 --samples 5 --seed 5 --odd
 
 The whole output is compared, but for the command lines in the header.
 
@@ -48,6 +49,14 @@ CASES = [
     ("filter", "VariantFiltration", "vcf",
      ["-V", "{}/other.vcf.gz", "--filter-expression", "QUAL < 30.0", "--filter-name", "low",
       "--filter-expression", "SOR > 3.0", "--filter-name", "SOR3", *PLAIN], ".vcf"),
+    ("cohort-part", "SelectVariants", "vcf",
+     ["-V", "{}/cohort.vcf.gz", "-sn", "S1", "-sn", "S4", "--exclude-non-variants",
+      "--remove-unused-alternates", "--keep-original-ac", "--keep-original-dp", *PLAIN], ".vcf"),
+    ("cohort-filter", "VariantFiltration", "vcf",
+     ["-V", "{}/cohort.vcf.gz", "--filter-expression", "QD < 2.0", "--filter-name", "QD2",
+      "--genotype-filter-expression", "GQ < 20", "--genotype-filter-name", "GQ20",
+      "--genotype-filter-expression", "DP < 5", "--genotype-filter-name", "DP5",
+      "--set-filtered-genotype-to-no-call", *PLAIN], ".vcf"),
     ("gather", "GatherVcfs", "vcf",
      ["-I", "{}/other.vcf.gz", "--CREATE_INDEX", "false"], ".vcf"),
     ("table", "VariantsToTable", "vcf",

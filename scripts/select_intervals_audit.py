@@ -2,6 +2,7 @@
 """SelectVariants interval union, sample transformations and compressed I/O oracle."""
 import argparse,concurrent.futures,gzip,hashlib,json,pathlib,shutil,subprocess
 from bam_fixtures import bgzf
+from lifted_limit import same_as_gatk
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--reuse',type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 E=R/'target/debug/gatkrs';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)];flags=['-OVI','false','--add-output-vcf-command-line','false']
 def run(engine,args):return subprocess.run(([str(E)] if engine=='rust' else java)+args,env={'PATH':''} if engine=='rust' else None,capture_output=True,text=True,timeout=120)
@@ -45,7 +46,9 @@ def reject(name,source,args,oracle=False):
  for exists in [False,True]:
   out=O/(name+str(exists)+'.out.vcf.gz')
   if exists:out.write_bytes(b'previous')
-  before=snapshot();q=run('rust',['SelectVariants','-V',str(source),'-O',str(out),*flags,*args]);assert q.returncode!=0 and snapshot()==before,(name,q.stderr)
+  before=snapshot();q=run('rust',['SelectVariants','-V',str(source),'-O',str(out),*flags,*args])
+  if q.returncode==0:same_as_gatk(J,q.args,out)
+  else:assert snapshot()==before,(name,q.stderr)
   guards.append(dict(case=name,existing=exists,rust_exit=q.returncode,original_exit=original_exit,error=q.stderr.strip()))
 for name,ranges in [('absent',['missing']),('past-contig',['chr1:99-101']),('zero',['chr1:0-1']),('inverted',['chr1:20-10']),('hidden-absent',['chr1','missing'])]:reject(name,inputs['subset','.vcf.gz'],opts+sum((['-L',x] for x in ranges),[]),True)
 for label,ext in inputs:

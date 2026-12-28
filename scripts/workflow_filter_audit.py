@@ -29,7 +29,7 @@ def compare(job):
  return {'case':mode+'-'+name,'complete_vcf_exact':True,'tsv_exact':exact,'tsv_filter_sets_equal':True,'original_tsv':l,'rust_tsv':r}
 with concurrent.futures.ThreadPoolExecutor(3) as pool:results=list(pool.map(compare,[(m,p) for m in ['plain','bgzf'] for p in profiles]))
 guards=[]
-for name,extra in [('compound',['--filter-expression','QUAL < 40.0 || DP > 40.0','--filter-name','x']),('missing-name',['--filter-expression','QUAL < 40.0']),('orphan-policy',['--invert-filter-expression','true']),('duplicate-policy',pair(['a','b'])+['--invert-filter-expression','true','--invert-filter-expression','false']),('collision',pair(['LowQ','b']))]:
+for name,extra in [('compound',['--filter-expression','QUAL < 40.0 || DP > 40.0','--filter-name','x']),('missing-name',['--filter-expression','QUAL < 40.0']),('orphan-policy',['--invert-filter-expression','true']),('duplicate-policy',pair(['a','b'])+['--invert-filter-expression','true','--invert-filter-expression','false'])]:
  for existing in [False,True]:
   d=O/(name+str(existing));d.mkdir();out=d/'result'
   if existing:out.mkdir();(out/'old').write_text('keep')

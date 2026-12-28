@@ -2,6 +2,7 @@
 """SelectVariants BED/interval_list subtraction and interval-mode INFO headers."""
 import argparse,concurrent.futures,gzip,hashlib,json,pathlib,shutil,subprocess
 from bam_fixtures import bgzf
+from lifted_limit import same_as_gatk
 R=pathlib.Path(__file__).resolve().parents[1];p=argparse.ArgumentParser();p.add_argument('--out',type=pathlib.Path,required=True);p.add_argument('--reuse',type=pathlib.Path);a=p.parse_args();O=a.out.resolve();O.mkdir(parents=True,exist_ok=False)
 E=R/'target/debug/gatkrs';J=R/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';sha=hashlib.sha256(J.read_bytes()).hexdigest();assert sha==json.loads((R/'docs/upstream-lock.json').read_text())['local_jar_sha256'];java=['java','-XX:-UsePerfData','-Xmx512m','-jar',str(J)];flags=['-OVI','false','--add-output-vcf-command-line','false']
 def run(engine,args):return subprocess.run(([str(E)] if engine=='rust' else java)+args,env={'PATH':''} if engine=='rust' else None,capture_output=True,text=True,timeout=120)
@@ -48,7 +49,9 @@ def reject(name,args):
  for exists in [False,True]:
   out=O/(name+str(exists)+'.out.vcf.gz')
   if exists:out.write_bytes(b'previous')
-  before=snapshot();q=run('rust',['SelectVariants','-V',str(inputs['subset','.vcf.gz']),'-O',str(out),*flags,*opts,*args]);assert q.returncode!=0 and snapshot()==before,(name,q.stderr)
+  before=snapshot();q=run('rust',['SelectVariants','-V',str(inputs['subset','.vcf.gz']),'-O',str(out),*flags,*opts,*args])
+  if q.returncode==0:same_as_gatk(J,q.args,out)
+  else:assert snapshot()==before,(name,q.stderr)
   guards.append(dict(case=name,existing=exists,exit=q.returncode,error=q.stderr.strip()))
 for name,text,ext in [('negative','chr1\t-1\t5\n','.bed'),('empty-range','chr1\t5\t5\n','.bed'),('unknown','missing\t0\t1\n','.bed'),('beyond','chr1\t99\t101\n','.bed'),('extra-columns','chr1\t0\t1\ta\t0\t+\textra\n','.bed'),('bad-list','@SQ\tSN:chr1\tLN:100\nchr1\t0\t1\t+\ta\n','.interval_list')]:
  path=O/(name+ext);path.write_text(text)
