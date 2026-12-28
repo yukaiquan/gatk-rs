@@ -11,7 +11,7 @@ pub const BEFORE_INS: u8 = 8;
 pub const AFTER_INS: u8 = 16;
 pub const NEXT_SOFT: u8 = 32;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Elem {
     pub read: u32,
     /// Read offset of the base; for a deletion, of the base before it.
@@ -21,39 +21,71 @@ pub struct Elem {
     pub flags: u8,
 }
 
+/// The bases of the reads over each position that a read covers. Positions
+/// without reads take no room: they are most of a sparsely covered contig.
 pub struct Pileup {
-    pub lo: i64,
-    pub cols: Vec<Vec<Elem>>,
+    /// The covered stretches, in order and apart.
+    stretches: Vec<Stretch>,
+    /// Where the elements of each covered position start in `elems`, and how
+    /// many there are.
+    columns: Vec<(usize, u32)>,
+    elems: Vec<Elem>,
+}
+
+/// Covered positions [start, end), whose first is column `first`.
+struct Stretch {
+    start: i64,
+    end: i64,
+    first: usize,
+}
+
+impl Stretch {
+    fn column(&self, pos: i64) -> usize {
+        self.first + (pos - self.start) as usize
+    }
 }
 
 impl Pileup {
-    /// Columns for reference positions [lo, hi).
+    /// The pileup over reference positions [lo, hi).
     pub fn build(reads: &[Read], lo: i64, hi: i64) -> Self {
-        let n = (hi - lo).max(0) as usize;
-        // Size each column once: the reads whose span covers it bound its
-        // elements.
-        let mut depth = vec![0i32; n + 1];
-        let spans: Vec<(i64, i64)> = reads.iter().map(Read::pileup_span).collect();
-        for &(a, b) in &spans {
-            let (a, b) = (a.max(lo), b.min(hi));
-            if a < b {
-                depth[(a - lo) as usize] += 1;
-                depth[(b - lo) as usize] -= 1;
-            }
+        let clip = |(a, b): (i64, i64)| (a.max(lo), b.min(hi));
+        let spans: Vec<(i64, i64)> = reads.iter().map(|r| clip(r.pileup_span())).collect();
+        let stretches = join_spans(&spans);
+        let holder = |pos: i64| {
+            let i = stretches.partition_point(|s| s.end <= pos);
+            &stretches[i]
+        };
+        // Give each column its room at once: the reads whose span covers it
+        // bound its elements.
+        let covered = (stretches.last()).map_or(0, |s| s.column(s.end));
+        let mut depth = vec![0i32; covered + 1];
+        for &(a, b) in spans.iter().filter(|(a, b)| a < b) {
+            let s = holder(a);
+            depth[s.column(a)] += 1;
+            depth[s.column(b)] -= 1;
         }
-        let mut d = 0i32;
-        let mut cols: Vec<Vec<Elem>> = depth[..n]
+        let (mut d, mut total) = (0i32, 0usize);
+        let mut columns: Vec<(usize, u32)> = depth[..covered]
             .iter()
             .map(|&x| {
                 d += x;
-                Vec::with_capacity(d.max(0) as usize)
+                let start = total;
+                total += d as usize;
+                (start, 0)
             })
             .collect();
+        let mut elems = vec![Elem::default(); total];
+        let mut put = |column: usize, elem: Elem| {
+            let (start, n) = &mut columns[column];
+            elems[*start + *n as usize] = elem;
+            *n += 1;
+        };
         for (ri, r) in reads.iter().enumerate() {
-            let (lo_r, hi_r) = (spans[ri].0.max(lo), spans[ri].1.min(hi));
+            let (lo_r, hi_r) = spans[ri];
             if lo_r >= hi_r {
                 continue;
             }
+            let stretch = holder(lo_r);
             let ops: Vec<(Op, u32)> = r
                 .cigar
                 .iter()
@@ -89,13 +121,14 @@ impl Pileup {
                                         _ => {}
                                     }
                                 }
-                                cols[(p - lo) as usize].push(Elem {
+                                let elem = Elem {
                                     read: ri as u32,
                                     offset: (q + i) as u32,
                                     base: r.seq[q + i],
                                     qual: r.qual[q + i],
                                     flags: f,
-                                });
+                                };
+                                put(stretch.column(p), elem);
                             }
                         }
                         rp += l as i64;
@@ -105,13 +138,14 @@ impl Pileup {
                         for i in 0..l {
                             let p = rp + i as i64;
                             if p >= lo_r && p < hi_r {
-                                cols[(p - lo) as usize].push(Elem {
+                                let elem = Elem {
                                     read: ri as u32,
                                     offset: q.saturating_sub(1) as u32,
                                     base: b'D',
                                     qual: 0,
                                     flags: DEL,
-                                });
+                                };
+                                put(stretch.column(p), elem);
                             }
                         }
                         rp += l as i64;
@@ -122,16 +156,39 @@ impl Pileup {
                 }
             }
         }
-        Self { lo, cols }
-    }
-    pub fn at(&self, pos: i64) -> &[Elem] {
-        let i = pos - self.lo;
-        if i < 0 || i as usize >= self.cols.len() {
-            &[]
-        } else {
-            &self.cols[i as usize]
+        Self {
+            stretches,
+            columns,
+            elems,
         }
     }
+
+    /// The covered positions in order, each with its elements. A position that
+    /// reads only skip over has none.
+    pub fn covered(&self) -> impl Iterator<Item = (i64, &[Elem])> {
+        let positions = self.stretches.iter().flat_map(|s| s.start..s.end);
+        positions.zip(&self.columns).map(|(pos, &(start, n))| {
+            let elems = &self.elems[start..start + n as usize];
+            (pos, elems)
+        })
+    }
+}
+
+/// The stretches that these spans cover together; empty spans do not count.
+fn join_spans(spans: &[(i64, i64)]) -> Vec<Stretch> {
+    let mut spans: Vec<(i64, i64)> = spans.iter().copied().filter(|(a, b)| a < b).collect();
+    spans.sort_unstable();
+    let mut out: Vec<Stretch> = Vec::new();
+    for (start, end) in spans {
+        match out.last_mut() {
+            Some(last) if start <= last.end => last.end = last.end.max(end),
+            last => {
+                let first = last.map_or(0, |s| s.column(s.end));
+                out.push(Stretch { start, end, first });
+            }
+        }
+    }
+    out
 }
 
 /// GATK approximateLog10SumLog10 (1e-4 grid).
@@ -584,6 +641,7 @@ fn indel_bits(r: &Read, read_start: usize, refs: &[u8], ref_start: usize, max: u
     bits
 }
 
+#[derive(Clone)]
 pub struct RefSite {
     pub pos: i64,
     pub dp: u32,
@@ -591,6 +649,13 @@ pub struct RefSite {
     pub gq: i32,
     /// Reads matching the reference base and reads that do not.
     pub ad: (u32, u32),
+}
+
+impl RefSite {
+    /// The site of a position without reads; only `pos` differs between them.
+    pub fn bare(ploidy: usize) -> Self {
+        ref_confidence(&[], &[], b"N", 0, 0, ploidy, &mut [])
+    }
 }
 
 /// Reference confidence at `pos` (GATK ReferenceConfidenceModel).
@@ -695,7 +760,35 @@ mod tests {
             })
             .collect();
         let pile = Pileup::build(&reads, 100, 110);
-        let (_, copies) = activity_at(pile.at(100), &reads, b'A', 2, 10, AfPriors::default());
+        let (_, first) = pile.covered().next().unwrap();
+        let (_, copies) = activity_at(first, &reads, b'A', 2, 10, AfPriors::default());
         assert_eq!(copies, 2 * 15 + 1);
+    }
+
+    /// Only covered positions are there, with the elements of all their reads.
+    #[test]
+    fn a_pileup_holds_the_covered_positions() {
+        let read = |start, cigar: &[(Op, u32)]| Read {
+            start,
+            cigar: cigar.to_vec(),
+            seq: vec![b'C'; 10],
+            qual: vec![37; 10],
+            ..Read::default()
+        };
+        let reads = [
+            read(95, &[(Op::M, 10)]),
+            read(103, &[(Op::M, 5), (Op::N, 2), (Op::M, 5)]),
+            read(140, &[(Op::M, 5), (Op::D, 1), (Op::M, 5)]),
+            read(500, &[(Op::M, 10)]),
+        ];
+        let pile = Pileup::build(&reads, 100, 145);
+        let depths: Vec<(i64, usize)> = pile.covered().map(|(p, e)| (p, e.len())).collect();
+        let expected = (100..115).chain(140..145).map(|p| match p {
+            103 | 104 => (p, 2),
+            108 | 109 => (p, 0),
+            _ => (p, 1),
+        });
+        assert_eq!(depths, expected.collect::<Vec<_>>());
+        assert_eq!(Pileup::build(&[], 0, 10).covered().count(), 0);
     }
 }

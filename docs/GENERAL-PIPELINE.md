@@ -174,6 +174,19 @@ caps) are computed once, and the assembly graph keys k-mers by packed
 integers. Now about 80% of a dense sample's time is in the two kernels, whose
 multiplies and adds are fixed by GATK's arithmetic.
 
+On a long contig that reads cover only here and there, most positions have no
+read, and they all get the same reference confidence. The pileup leaves them
+out, and the GVCF writer takes a whole uncovered stretch at once. Simulated
+reads, one thread each for gatkrs and GATK's PairHMM:
+
+| Contig | Covered places | Reads | Before | Now | GATK 4.7 |
+|---|---|---|---|---|---|
+| 100 Mb | 2,500 | 17,340 | 48.9 s | 3.1 s | 60 s |
+| 60 Mb | 8,000 | 119,232 | 35.8 s | 6.8 s | 49 s |
+
+Records are identical to GATK's in both, and a densely covered sample takes as
+long as before.
+
 With `--threads N`, a genome or interval list too small to give every thread
 work is cut into windows of at least 10 kb. GATK carries the deletions it has
 emitted from one region to the next, so each chunk first calls the active
