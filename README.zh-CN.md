@@ -4,6 +4,7 @@
 </picture>
 
 <p align="center">
+  <a href="#已和-gatk-严格对齐的子功能">已对齐的子功能</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="#和-gatk-一模一样的结果">和 GATK 一模一样</a> ·
   <a href="#速度">速度</a> ·
@@ -19,6 +20,35 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline-zh-dark.svg">
   <img src="docs/images/pipeline-zh-light.svg" alt="HaplotypeCaller 逐个检测 BAM，CombineGVCFs 合并 GVCF，GenotypeGVCFs 输出 cohort.vcf.gz。" width="100%">
 </picture>
+
+## 已和 GATK 严格对齐的子功能
+
+表里的功能，`gatkrs` 的输出都和 GATK 4.7.0.0 逐条比过。途中发现的差异都已修好，修好后的比对没有一条记录或一行不同。有些命令会拒绝 GATK 能接受的少见输入，这时会报错退出。
+
+| | 命令 | 已对齐的子功能 | 比对用的数据 |
+|:-:|---|---|---|
+| ✅ | `HaplotypeCaller` | 输入 BAM 或 CRAM；`-ERC GVCF` 和 `BP_RESOLUTION`；倍性 1 到 4、6、8、10、12、20；`-L`；1 到 4 个线程；改动杂合率、比对质量、降采样和 `--max-alternate-alleles` | 真实样本和模拟样本 |
+| ✅ | `CombineGVCFs` | 2 到 1000 个样本；倍性 2、4、6、10 以及混合倍性；合并过的 GVCF 再次合并；`-L` | 真实样本和模拟样本 |
+| ✅ | `GenotypeGVCFs` | 对同样的群体联合分型，也可以只有一个样本；`-L`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 | 真实样本和模拟样本 |
+| ✅ | `SelectVariants` | **选位点：** `-select-type`、`--restrict-alleles-to`、`--exclude-filtered`、`--exclude-non-variants`、indel 长度、ID、`-L`、`-XL`<br>**选样本和等位基因：** `-sn`、`--remove-unused-alternates`、`--set-filtered-gt-to-nocall`、`--keep-original-ac`、`--keep-original-dp` | 模拟的联合 VCF、小测试文件 |
+| ✅ | `VariantFiltration` | **过滤位点，每个条件比较一个字段：** QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP<br>**过滤基因型：** DP、GQ、`isHet`、`--set-filtered-genotype-to-no-call` | 模拟的联合 VCF、小测试文件 |
+| ✅ | `VariantsToTable` | `-F`、`-GF`、`-SMA`、`-ASGF AD`、`--moltenize`、`-L` | 小测试文件 |
+| ✅ | `GatherVcfs` | 按顺序拼接 VCF 或 GVCF 的各个部分 | 小测试文件 |
+| ✅ | `MarkDuplicates` | 输入 BAM 或 CRAM，按坐标或 read 名排序；标记或去除 PCR 重复和光学重复；三种打分方式；统计文件 | 公开的人类 reads、模拟 reads |
+| ✅ | `CountVariants`、`CountReads`、`Pileup` | 整个文件，或用 `-L` 指定区间 | 小测试文件 |
+| ✅ | `GetSampleName`、`FastaReferenceMaker`、`MakeVcfSampleNameMap` | 输出的文本或 FASTA | 小测试文件 |
+
+**接近，但还不算严格对齐：**
+
+- **`IndexFeatureFile`：** 用它的索引查到的记录和 GATK 相同，但索引文件的字节不同。
+- **`ValidateVariants`：** 测试文件通过与否和 GATK 一致，但还不能处理 GenotypeGVCFs 输出的 VCF。
+- **`MarkDuplicates` 输入 CRAM：** 个别 read 对的 TLEN 正负号可能不同，只在一个模拟文件里出现过（[说明](docs/MARK-DUPLICATES.zh-CN.md#和-gatk-不一样的地方)）。
+
+表里没有的参数和工具见[使用限制](#使用限制)。怎么比的、比了多少数据，见[和 GATK 一模一样的结果](#和-gatk-一模一样的结果)。
+
+> **版本：** 这几项要用 0.1.4 之后的版本：`MarkDuplicates`；对任意联合 VCF 用 `SelectVariants -sn` 或过滤基因型；`VariantFiltration` 输出超过 64 MiB。[Release](https://github.com/yukaiquan/gatk-rs/releases) 页面还没有新版本时，请用 `cargo build --release --locked` 自己编译。
+>
+> 0.1.4 及更早的版本，`SelectVariants` 和 `VariantFiltration` 还要加 `-OVI false --add-output-vcf-command-line false`，输出再用 `IndexFeatureFile` 建索引。0.1.2 之前的版本，前三步要加 `--rust-mode general`。新版本不用加，写了也能照常运行。
 
 ## 快速上手
 
@@ -93,24 +123,13 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 |---|--:|--:|
 | **8 个真实植物样本**，21 段各 100 kb，从 BAM 到联合 VCF | 2,815,717 | **0** |
 | **公开的人类、拟南芥、水稻和玉米样本**，共 337 Mb，1.5x 到 32x | 1,939 万 | **0** |
+| **38 个真实植物样本**，21 段各 50 kb，从 BAM 和 CRAM 到联合 VCF | 5,729,786 | **0** |
+| **21 个真实植物样本**，覆盖度很低的整条染色体，`HaplotypeCaller`（对照 GATK 4.6.2.0） | 22,145,342 | **0** |
 | **72 个模拟样本**，倍性 2、4、6，3x 到 30x，从 BAM 到联合 VCF | 1,024,155 | **0** |
 
-> **还没有比过的：** 在真实数据上，150 Mb 以上的染色体还没有从头到尾比过，同源多倍体样本和不支持 AVX-512 的处理器也还没有比过。建议先拿自己数据的一段对一下：`scripts/general/compare_regions.py` 会用两个程序各跑一遍并比较。
+> **还没有比过的：** 在真实数据上，正常覆盖度下 150 Mb 以上的染色体还没有从头到尾比过，同源多倍体样本和不支持 AVX-512 的处理器也还没有比过。建议先拿自己数据的一段对一下：`scripts/general/compare_regions.py` 会用两个程序各跑一遍并比较。
 
-数据、方法、全部数字和还没覆盖的部分，见[完整比对](docs/CONCORDANCE.zh-CN.md)。
-
-| 命令 | 和 GATK 比对过的内容 |
-|---|---|
-| `HaplotypeCaller` | BAM 或 CRAM 到 GVCF：`-ERC GVCF` 和 `BP_RESOLUTION`；倍性 1 到 4、6、8、10、12、20；深度 1.5x 到 60x；`-L`；改动杂合率、比对质量和降采样参数 |
-| `CombineGVCFs` | 2 到 1000 个样本，倍性 2、4、6、10 以及混合倍性；`-L` |
-| `GenotypeGVCFs` | 同样的群体；`-L`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 |
-| `SelectVariants` | `-select-type`、`--restrict-alleles-to`、`--exclude-filtered`、`-sn`、`--exclude-non-variants`、`--remove-unused-alternates`（[详细](docs/JOINT-VCF-FILTERING.zh-CN.md)） |
-| `VariantFiltration` | 按 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 过滤位点，按 DP、GQ、`isHet` 过滤基因型（[详细](docs/JOINT-VCF-FILTERING.zh-CN.md)） |
-| `VariantsToTable` | `-F`、`-GF`、`-SMA`、`--moltenize` |
-| `MarkDuplicates` | BAM 和 CRAM，按坐标或 read 名排序：每条记录和统计文件（[详细](docs/MARK-DUPLICATES.zh-CN.md)） |
-| `CountVariants`、`CountReads`、`GetSampleName`、<br>`Pileup`、`FastaReferenceMaker`、<br>`MakeVcfSampleNameMap` | 输出的文本或 FASTA |
-
-0.1.4 及更早的版本，`SelectVariants` 和 `VariantFiltration` 还要加 `-OVI false --add-output-vcf-command-line false`，输出再用 `IndexFeatureFile` 建索引。0.1.2 之前的版本，前三步要加 `--rust-mode general`。新版本不用加，写了也能照常运行。
+数据、方法、全部数字和还没覆盖的部分，见[完整比对](docs/CONCORDANCE.zh-CN.md)。涉及的命令和参数[列在开头](#已和-gatk-严格对齐的子功能)，两个过滤工具另有[单独的说明](docs/JOINT-VCF-FILTERING.zh-CN.md)。
 
 ## 速度
 

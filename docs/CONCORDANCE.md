@@ -48,6 +48,17 @@ Other checks behind these results:
 
 **Real reads.** The cohorts above have clean reads. The first comparison on a real plant sample showed 229 different records of 27,937, from how reads with soft clips, adapter or a distant mate are handled. All were fixed, and the four stretches are now identical at 1 and 4 threads, as are six simulated data sets with the features of real libraries (29 diploid, tetraploid and hexaploid samples, 6x to 60x) from GVCF to joint VCF ([causes and numbers](GENERAL-PIPELINE.md#real-reads)). GVCFs of real samples made with builds up to main `b8454dc` have these differences; make them again. Public samples of other species then showed two rarer ones, fixed after main `657b2af`: 106 of 2.1 million records in one pile-up of a 32x human sample, and `DP=0` written by CombineGVCFs at a few sites without reads, which left the joint VCF unchanged. After these fixes, eight real plant samples were identical on 21 random windows of 100 kb, at every step to the joint VCF, to GATK 4.7.0.0 and to 4.6.2.0 ([numbers](GENERAL-PIPELINE.md#eight-plant-samples)).
 
+Two larger checks on real plant samples followed, both on AMD EPYC with AVX-512, called as diploid:
+
+| Samples | gatkrs | GATK | Compared | Records | Different |
+|---|---|---|---|---|---|
+| 38, on 21 random windows of 50 kb | 0.1.2 | 4.7.0.0 | Per-sample GVCFs, from BAM and straight from CRAM | 4,909,065 | 0 |
+| | | | Combined GVCF | 810,403 | 0 |
+| | | | Joint VCF | 10,318 | 0 |
+| 21 at very low coverage, whole chromosomes | 0.1.4 | 4.6.2.0 | Per-sample GVCFs, 780,971 of the records with a variant | 22,145,342 | 0 |
+
+GATK read the 38 samples from BAMs cut around the windows; gatkrs read those and the CRAMs, with the same result. Of the 21 samples, 20 ran with 1 and with 2 threads and one with 1 thread. Their GVCFs from GATK existed already, so this check is against 4.6.2.0 only. A sample can be in more than one of the checks on real plants, so the numbers of samples do not add up.
+
 **Speed and memory** of general-mode HaplotypeCaller per sample, on a 4-core Intel Xeon VM with AVX-512 (Sapphire Rapids feature set) and 15 GB RAM. One thread runs 4 samples at a time; four threads run one sample at a time:
 
 | Cohort | 1 thread | 4 threads | Peak memory, 1 / 4 threads | GATK 4.7.0.0 |
@@ -92,8 +103,8 @@ done
 
 **Not covered yet:**
 
-- On real reads, no chromosome over 150 Mb has been compared from end to end, no autopolyploid sample, and nothing on a processor without AVX-512.
+- On real reads, no chromosome over 150 Mb has been compared from end to end at normal coverage, no autopolyploid sample, and nothing on a processor without AVX-512.
 - The 600 Mb chromosome was compared with GATK only on a 60 kb interval: GATK 4.7.0.0 ran out of a 13 GB heap on the whole chromosome. GATK also fails to write a `.tbi` for chromosomes over 512 Mb, so run it with `--create-output-variant-index false` there.
-- Multi-threading was checked on whole chromosomes of up to 63 Mb, not on a longer one.
+- At normal coverage, multi-threading was checked on whole chromosomes of up to 63 Mb, not on a longer one.
 - CombineGVCFs and GenotypeGVCFs have not been compared on a chromosome over 19 Mb, and no step with more than 4 threads.
 - GATK's output was taken on an AVX-512 machine. The AVX2 path was checked against gatkrs's own scalar kernel with random inputs, and on AVX2-only processors against those GATK records with the small release test set. GATK itself has not been run on an AVX2-only CPU for comparison.

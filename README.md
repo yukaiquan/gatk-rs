@@ -4,6 +4,7 @@
 </picture>
 
 <p align="center">
+  <a href="#strictly-aligned-with-gatk">Aligned functions</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#same-records-as-gatk">Same records as GATK</a> ·
   <a href="#speed">Speed</a> ·
@@ -19,6 +20,36 @@
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pipeline-en-dark.svg">
   <img src="docs/images/pipeline-en-light.svg" alt="HaplotypeCaller calls each BAM, CombineGVCFs merges the GVCFs, GenotypeGVCFs writes cohort.vcf.gz." width="100%">
 </picture>
+
+## Strictly aligned with GATK
+
+For everything in this table, the output of `gatkrs` was compared with GATK 4.7.0.0 line by line. Differences found on the way are fixed, and since then no record or line differs. Some of these commands refuse unusual input that GATK accepts; they then stop with an error.
+
+| | Command | Aligned functions | Compared on |
+|:-:|---|---|---|
+| ✅ | `HaplotypeCaller` | BAM and CRAM input; `-ERC GVCF` and `BP_RESOLUTION`; ploidy 1 to 4, 6, 8, 10, 12 and 20; `-L`; 1 to 4 threads; other heterozygosity, mapping-quality, downsampling and `--max-alternate-alleles` settings | Real and simulated samples |
+| ✅ | `CombineGVCFs` | 2 to 1,000 samples; ploidy 2, 4, 6 and 10, and mixed; combined GVCFs combined again; `-L` | Real and simulated samples |
+| ✅ | `GenotypeGVCFs` | Joint calling of the same cohorts, and of a single sample; `-L`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity | Real and simulated samples |
+| ✅ | `SelectVariants` | **Sites:** `-select-type`, `--restrict-alleles-to`, `--exclude-filtered`, `--exclude-non-variants`, indel length, IDs, `-L`, `-XL`<br>**Samples and alleles:** `-sn`, `--remove-unused-alternates`, `--set-filtered-gt-to-nocall`, `--keep-original-ac`, `--keep-original-dp` | Simulated joint VCFs, small test files |
+| ✅ | `VariantFiltration` | **Site filters, one field each:** QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum, DP<br>**Genotype filters:** DP, GQ, `isHet`, `--set-filtered-genotype-to-no-call` | Simulated joint VCFs, small test files |
+| ✅ | `VariantsToTable` | `-F`, `-GF`, `-SMA`, `-ASGF AD`, `--moltenize`, `-L` | Small test files |
+| ✅ | `GatherVcfs` | Joining the parts of a VCF or GVCF, in order | Small test files |
+| ✅ | `MarkDuplicates` | BAM and CRAM input, by coordinate or read name; marking or removing PCR and optical duplicates; all three scoring strategies; the metrics file | Public human reads, simulated reads |
+| ✅ | `CountVariants`, `CountReads`, `Pileup` | The whole file, or regions with `-L` | Small test files |
+| ✅ | `GetSampleName`, `FastaReferenceMaker`, `MakeVcfSampleNameMap` | Their text or FASTA output | Small test files |
+
+**Close, but not strictly aligned:**
+
+- **`IndexFeatureFile`:** its index finds the same records as GATK's, but the bytes of the file differ.
+- **`ValidateVariants`:** it passed and refused the same test files as GATK, but does not accept GenotypeGVCFs output yet.
+- **`MarkDuplicates` on CRAM:** the sign of TLEN can differ for some pairs, seen in one simulated file ([details](docs/MARK-DUPLICATES.md#where-the-output-differs-from-gatk)).
+
+Options and tools that are not in the table are under [Limits](#limits). How it was compared, and on how much data: [Same records as GATK](#same-records-as-gatk).
+
+> [!NOTE]
+> `MarkDuplicates` needs a version after 0.1.4, and so do `SelectVariants -sn` and genotype filters on any joint VCF, and `VariantFiltration` output over 64 MiB. Until it is on the [Releases](https://github.com/yukaiquan/gatk-rs/releases) page, build it yourself with `cargo build --release --locked`.
+>
+> Up to version 0.1.4, `SelectVariants` and `VariantFiltration` also need `-OVI false --add-output-vcf-command-line false`, and `IndexFeatureFile` on each of their outputs. Versions before 0.1.2 need `--rust-mode general` on the three calling steps. Newer versions accept it too, but it is no longer needed.
 
 ## Quick start
 
@@ -93,25 +124,14 @@ With the same options on the same machine, every record line is identical, in al
 |---|--:|--:|
 | **Eight real plant samples**, 21 windows of 100 kb, BAM to joint VCF | 2,815,717 | **0** |
 | **Public human, *Arabidopsis*, rice and maize samples**, 337 Mb at 1.5x to 32x | 19.4 million | **0** |
+| **38 real plant samples**, 21 windows of 50 kb, BAM and CRAM to joint VCF | 5,729,786 | **0** |
+| **21 real plant samples**, whole chromosomes at very low coverage, `HaplotypeCaller` (against GATK 4.6.2.0) | 22,145,342 | **0** |
 | **72 simulated samples**, ploidy 2, 4 and 6, 3x to 30x, BAM to joint VCF | 1,024,155 | **0** |
 
 > [!IMPORTANT]
-> Chromosomes over 150 Mb from end to end, real autopolyploid samples and processors without AVX-512 have not been compared on real data yet. Check a region of your own data first: `scripts/general/compare_regions.py` runs both programs on it.
+> On real data, chromosomes over 150 Mb from end to end at normal coverage, autopolyploid samples and processors without AVX-512 have not been compared yet. Check a region of your own data first: `scripts/general/compare_regions.py` runs both programs on it.
 
-The [full comparison](docs/CONCORDANCE.md) has the data, the method, every number and what is still open.
-
-| Command | What was compared with GATK |
-|---|---|
-| `HaplotypeCaller` | BAM or CRAM to GVCF: `-ERC GVCF` and `BP_RESOLUTION`; ploidy 1 to 4, 6, 8, 10, 12 and 20; 1.5x to 60x; `-L`; other heterozygosity, mapping-quality and downsampling settings |
-| `CombineGVCFs` | 2 to 1,000 samples, ploidy 2, 4, 6 and 10, and mixed; `-L` |
-| `GenotypeGVCFs` | The same cohorts; `-L`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity |
-| `SelectVariants` | `-select-type`, `--restrict-alleles-to`, `--exclude-filtered`, `-sn`, `--exclude-non-variants`, `--remove-unused-alternates` ([details](docs/JOINT-VCF-FILTERING.md)) |
-| `VariantFiltration` | Site filters on QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum, DP; genotype filters on DP, GQ and `isHet` ([details](docs/JOINT-VCF-FILTERING.md)) |
-| `VariantsToTable` | `-F`, `-GF`, `-SMA`, `--moltenize` |
-| `MarkDuplicates` | BAM and CRAM, coordinate or queryname order: every record and the metrics file ([details](docs/MARK-DUPLICATES.md)) |
-| `CountVariants`, `CountReads`, `GetSampleName`,<br>`Pileup`, `FastaReferenceMaker`, `MakeVcfSampleNameMap` | Their text or FASTA output |
-
-Up to version 0.1.4, `SelectVariants` and `VariantFiltration` also need `-OVI false --add-output-vcf-command-line false`, and `IndexFeatureFile` on each of their outputs. Versions before 0.1.2 need `--rust-mode general` on the three calling steps. Newer versions accept it too, but it is no longer needed.
+The [full comparison](docs/CONCORDANCE.md) has the data, the method, every number and what is still open. The commands and options it covers are [listed at the top](#strictly-aligned-with-gatk), and the filtering tools have [a page of their own](docs/JOINT-VCF-FILTERING.md).
 
 ## Speed
 
