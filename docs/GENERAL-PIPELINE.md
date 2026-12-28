@@ -540,8 +540,11 @@ The three steps together took 98 seconds with one thread, and GATK 276 (4.7.0.0)
 and 271 (4.6.2.0). One of the samples on 21 other windows (97,918 GVCF records)
 was identical too.
 
-Not compared yet: a whole chromosome longer than 150 Mb, real autopolyploid
-samples, and real reads on a CPU without AVX-512.
+Later checks on 38 and on 21 real plant samples are in
+[the comparison with GATK](CONCORDANCE.md).
+
+Not compared yet: a whole chromosome longer than 150 Mb at normal coverage, real
+autopolyploid samples, and real reads on a CPU without AVX-512.
 
 ## End-to-end concordance
 
