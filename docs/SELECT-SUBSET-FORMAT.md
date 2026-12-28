@@ -1,5 +1,7 @@
 # Selected-sample AD, GQ and PL encoding
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Current cohort extension: [2–128 input samples and arbitrary input/request order](SELECT-SUBSET-COHORT.md) supersedes the historical 2–3/sorted-input bounds below; other field/allele limits remain.
 
 Baseline private main `3045655`. The existing formal SelectVariants `-sn` path now accepts GT plus declared AD, DP, GQ and PL, in any unique order after GT, within its unchanged plain-VCF, 2–3 input samples, proper-subset, diploid biallelic SNP contract.

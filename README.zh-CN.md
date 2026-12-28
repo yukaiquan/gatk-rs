@@ -104,13 +104,13 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 | `HaplotypeCaller` | BAM 或 CRAM 到 GVCF：`-ERC GVCF` 和 `BP_RESOLUTION`；倍性 1 到 4、6、8、10、12、20；深度 1.5x 到 60x；`-L`；改动杂合率、比对质量和降采样参数 |
 | `CombineGVCFs` | 2 到 1000 个样本，倍性 2、4、6、10 以及混合倍性；`-L` |
 | `GenotypeGVCFs` | 同样的群体；`-L`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 |
-| `SelectVariants` | `-select-type`、`--restrict-alleles-to`、`--exclude-filtered` |
-| `VariantFiltration` | 按 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 过滤位点 |
+| `SelectVariants` | `-select-type`、`--restrict-alleles-to`、`--exclude-filtered`、`-sn`、`--exclude-non-variants`、`--remove-unused-alternates`（[详细](docs/JOINT-VCF-FILTERING.zh-CN.md)） |
+| `VariantFiltration` | 按 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 过滤位点，按 DP、GQ、`isHet` 过滤基因型（[详细](docs/JOINT-VCF-FILTERING.zh-CN.md)） |
 | `VariantsToTable` | `-F`、`-GF`、`-SMA`、`--moltenize` |
 | `MarkDuplicates` | BAM 和 CRAM，按坐标或 read 名排序：每条记录和统计文件（[详细](docs/MARK-DUPLICATES.zh-CN.md)） |
 | `CountVariants`、`CountReads`、`GetSampleName`、<br>`Pileup`、`FastaReferenceMaker`、<br>`MakeVcfSampleNameMap` | 输出的文本或 FASTA |
 
-0.1.2 之前的版本，前三步要加 `--rust-mode general`。新版本不用加，写了也能照常运行。
+0.1.4 及更早的版本，`SelectVariants` 和 `VariantFiltration` 还要加 `-OVI false --add-output-vcf-command-line false`，输出再用 `IndexFeatureFile` 建索引。0.1.2 之前的版本，前三步要加 `--rust-mode general`。新版本不用加，写了也能照常运行。
 
 ## 速度
 
@@ -130,12 +130,9 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 <summary><b>硬过滤</b>：按 GATK 建议的阈值标记不合格的 SNP，留下合格的</summary>
 
 ```sh
-# SNP 和 indel 分开，下一步要读的文件先建索引
-gatkrs SelectVariants -V cohort.vcf.gz -O snps.vcf.gz -select-type SNP \
-  -OVI false --add-output-vcf-command-line false
-gatkrs SelectVariants -V cohort.vcf.gz -O indels.vcf.gz -select-type INDEL \
-  -OVI false --add-output-vcf-command-line false
-gatkrs IndexFeatureFile -I snps.vcf.gz
+# SNP 和 indel 分开
+gatkrs SelectVariants -V cohort.vcf.gz -O snps.vcf.gz -select-type SNP
+gatkrs SelectVariants -V cohort.vcf.gz -O indels.vcf.gz -select-type INDEL
 
 # 按 GATK 建议的阈值标记不合格的 SNP
 gatkrs VariantFiltration -V snps.vcf.gz -O snps.marked.vcf.gz \
@@ -145,15 +142,28 @@ gatkrs VariantFiltration -V snps.vcf.gz -O snps.marked.vcf.gz \
   --filter-expression 'FS > 60.0' --filter-name FS60 \
   --filter-expression 'MQ < 40.0' --filter-name MQ40 \
   --filter-expression 'MQRankSum < -12.5' --filter-name MQRankSum-12.5 \
-  --filter-expression 'ReadPosRankSum < -8.0' --filter-name ReadPosRankSum-8 \
-  -OVI false --add-output-vcf-command-line false
-gatkrs IndexFeatureFile -I snps.marked.vcf.gz
+  --filter-expression 'ReadPosRankSum < -8.0' --filter-name ReadPosRankSum-8
 
 # 只留下通过过滤的双等位 SNP
 gatkrs SelectVariants -V snps.marked.vcf.gz -O snps.pass.vcf.gz \
-  --exclude-filtered --restrict-alleles-to BIALLELIC \
-  -OVI false --add-output-vcf-command-line false
-gatkrs IndexFeatureFile -I snps.pass.vcf.gz
+  --exclude-filtered --restrict-alleles-to BIALLELIC
+```
+
+</details>
+
+<details>
+<summary><b>过滤基因型、挑出部分样本</b>：深度或质量太低的基因型改成缺失，再取出要用的样本</summary>
+
+```sh
+# 深度低于 5 或 GQ 低于 20 的基因型改成 ./.
+gatkrs VariantFiltration -V cohort.vcf.gz -O cohort.genotypes.vcf.gz \
+  --genotype-filter-expression 'DP < 5' --genotype-filter-name DP5 \
+  --genotype-filter-expression 'GQ < 20' --genotype-filter-name GQ20 \
+  --set-filtered-genotype-to-no-call
+
+# 取两个样本，去掉它们都没有变异的位点和没用到的等位基因
+gatkrs SelectVariants -V cohort.genotypes.vcf.gz -O subset.vcf.gz \
+  -sn S0 -sn S2 --exclude-non-variants --remove-unused-alternates
 ```
 
 </details>
@@ -205,8 +215,9 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 ## 使用限制
 
 - **处理器：** 一致性是在 x86-64 Linux 上、和同一台机器上的 GATK 比对的。ARM 版用的是另一套数学函数，只在一小份测试数据上确认过一致（[说明](docs/DOWNLOADS.md)，英文）。
-- **大文件：** `SelectVariants`、`VariantFiltration`、`VariantsToTable` 和 `Pileup` 的输出解压后超过 64 MiB 会报错退出。在 Linux 上，`SelectVariants` 和 `VariantsToTable` 加 `--rust-stream-output true` 就没有这个限制。`VariantFiltration` 请先用 `GenotypeGVCFs -L` 分区间出 VCF，再逐个过滤。
-- **样本：** `SelectVariants -sn` 和 `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。
+- **大文件：** `VariantsToTable`、`GatherVcfs` 和 `Pileup` 的输出解压后超过 64 MiB 会报错退出。在 Linux 上，`VariantsToTable` 加 `--rust-stream-output true` 就没有这个限制。`SelectVariants` 和 `VariantFiltration` 不限大小。
+- **过滤条件：** 一个 `--filter-expression` 只能比较一个字段和一个带小数点的数（如 `QD < 2.0`），`||`、`&&` 请拆成几个条件。能用的参数见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md)。
+- **检查 VCF：** `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。
 - **HaplotypeCaller：** 一个 BAM 只能有一个样本，不支持 `--bam-output`、`--alleles`、`--dbsnp`，也不支持改动组装和 PairHMM 的参数。
 - **拆分 CombineGVCFs：** 想拆成多个任务，请让每个任务跑一条完整的染色体（`-L chr1`）。任何区间的结果都和 GATK 相同，但一次运行的区间如果在几条染色体上都截断了记录，GATK 会把被截断的记录带到下一条染色体，GenotypeGVCFs 可能因此拒绝读这个文件，gatkrs 遇到时会给出警告（[说明](docs/GENERAL-PIPELINE.md#combinegvcfs)，英文）。
 - **GATK 的其他功能**（BQSR、Mutect2、GenomicsDB、VQSR 等）都没有实现。

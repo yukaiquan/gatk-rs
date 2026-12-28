@@ -1,5 +1,7 @@
 # SelectVariants: filtered GT to no-call
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Current update: [FT/no-call/ALT-removal combinations](SELECT-SUBSET-COMBINATIONS.md) supersede the earlier one-ALT, FT-combination and missing-GT removal restrictions below. Historical evidence is retained.
 
 Baseline private main `56a54df`. The formal `SelectVariants` command supports `--set-filtered-gt-to-nocall [true|false]` in the existing proper-sample-subset path. Default false preserves previous behavior. This increment concerns existing VCF records only; pending BAM/joint integrations are unchanged.

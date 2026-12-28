@@ -40,7 +40,7 @@ A release is published only when every download, run on its own platform, gives 
 
 ## Commands that need Linux
 
-These stop with an error on macOS and Windows: `RustVcfWorkflow`, `--rust-stream-output true`, `--rust-output-bundle` and `--rust-split-types`. Everything else works everywhere.
+These stop with an error on macOS and Windows: `RustVcfWorkflow`, `--rust-stream-output true`, `--rust-output-bundle` and `--rust-split-types`. Everything else works everywhere, and `SelectVariants` and `VariantFiltration` need none of these for a large file.
 
 ## macOS and Windows warnings
 

@@ -1,5 +1,7 @@
 # Full-scan intervals in explicit streaming VCF processing
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Update: [bounded streaming ALT trimming](STREAM-TRIMMING.md) now supports the existing verified allele projection with stable coordinate windows. Earlier trimming rejection below is historical; filtration/known-sites remain excluded.
 
 Linux `SelectVariants --rust-stream-output true` now reuses its existing interval parser/resolver and record selector for repeated `-L`/`--intervals` and `-XL`/`--exclude-intervals`. Input may be plain VCF with a supported `.idx` or standard BGZF with a structurally valid `.tbi`. The existing indexing requirement is preserved; this is **full-file scanning, not input-index random access**.

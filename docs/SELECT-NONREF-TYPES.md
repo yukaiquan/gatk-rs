@@ -1,5 +1,7 @@
 # SelectVariants: ignore NON_REF only in type selection
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Baseline: private main `26c2ca2`; original GATK 4.7.0.0. This extends the existing formal SelectVariants command, not a caller example.
 
 ```sh

@@ -14,6 +14,8 @@ Input is local plain VCF or standard BGZF under the existing single-sidecar TBI/
 
 Both files, and optional indices, are completed in a private sibling directory before Linux no-replace directory publication. Ordinary errors clean the stage; existing directories, files and symlinks are never replaced. Concurrent same-target processes produce one winner. Abrupt process termination can leave a private stage; atomic visibility is not a claim of crash durability or cleanup after SIGKILL. Use a trusted destination parent.
 
+> Since [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) an ordinary SelectVariants run with `-R` reads only the `.fai` and `.dict`, not the whole FASTA, so the audit counts below are those of the time of writing. The split still checks the whole reference once. Lines can be longer and samples more than stated above.
+
 ## Actual verification
 
 `select-pair-results.json` records ten complete decompressed-byte comparisons:

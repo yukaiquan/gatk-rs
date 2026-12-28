@@ -1,5 +1,7 @@
 # Bounded coordinate reordering after VCF allele trimming
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 **Update:** the historical whole-file record cap below is superseded by [bounded-window reordering](TRIM-WINDOW-REORDER.md); the original evidence remains unchanged.
 
 The reproduced crossing-record gap is now supported for the existing short-indel subset contract. SelectVariants reorders emitted records after an actual trimming-induced POS change; RustVcfWorkflow automatically uses it with `--remove-unused-alternates true`. No new command or normalization mode is introduced. The default without trimming is unchanged.

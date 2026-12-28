@@ -1,5 +1,7 @@
 # Streaming BGZF SelectVariants output
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 From `0cc6d41`, `SelectVariants --rust-stream-output true` accepts a new `.vcf.gz` destination. Input remains ordinary uncompressed `.vcf`, without intervals or ALT removal. Existing default behavior, input validation and limits remain unchanged.
 
 ```sh

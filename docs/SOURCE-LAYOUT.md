@@ -46,12 +46,12 @@ Shared by them:
 
 ## The other tools
 
-`src/vcf/canonical.rs` writes header lines and records as HTSJDK does, for SelectVariants, VariantFiltration and GatherVcfs.
+Three files in `src/vcf/` serve SelectVariants and VariantFiltration, and in part GatherVcfs: `canonical.rs` writes header lines and records as HTSJDK does, `genotypes.rs` reads the sample columns and writes them anew after a change, `output.rs` writes the file and its index.
 
 | Tool | Files in `src/tools/` |
 |---|---|
-| SelectVariants | `select_variants/`: `criteria.rs` (which records), `ids.rs`, `subset.rs` (samples), `split.rs` and `trim.rs` (alleles) |
-| VariantFiltration | `variant_filtration/`: `expression.rs`, `genotype.rs` |
+| SelectVariants | `select_variants/`: `criteria.rs` (which records), `ids.rs`, `subset.rs` (samples and alleles), `pending.rs` (the order after alleles are trimmed), `split.rs`; [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) |
+| VariantFiltration | `variant_filtration/`: `expression.rs`, `genotype.rs`; [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) |
 | VariantsToTable | `variants_to_table/`: `schema.rs` (columns), `rows.rs` |
 | ValidateVariants | `validate_variants/`: `known_sites.rs` |
 | MarkDuplicates | `mark_duplicates/`: `ends.rs` (read ends and duplicate sets), `optical.rs`, `metrics.rs`, `record.rs` (records as HTSJDK writes them), `header.rs`, `source.rs` (BAM and CRAM input), `write.rs`, `java.rs`; [MARK-DUPLICATES.md](MARK-DUPLICATES.md) |
@@ -72,5 +72,7 @@ python3 scripts/general/release_check.py -- target/release/gatkrs
 A change to the calling pipeline also needs a comparison with GATK itself, on simulated cohorts (`scripts/general/simulate_cohort.py`, then `scripts/general/identical.py`) and on a region of real reads (`scripts/general/compare_regions.py`). [CONCORDANCE.md](CONCORDANCE.md) lists the cohorts used so far. `scripts/general/readme_examples.py` runs every command of the README with both programs.
 
 A change to MarkDuplicates is checked with `scripts/general/mark_duplicates_cases.py` (stored GATK results, also part of the release check) and against GATK with `scripts/general/compare_duplicates.py` on inputs from `scripts/general/simulate_duplicates.py` and `scripts/general/duplicates_edge_cases.py` (unusual input).
+
+A change to SelectVariants or VariantFiltration is compared with GATK by `scripts/general/compare_vcf_tools.py`, on VCFs from `scripts/general/simulate_joint_vcf.py`.
 
 The other scripts in `scripts/` compare one feature of a VCF or BAM tool with GATK each. They expect GATK 4.7.0.0 in `upstream/`; [tests/README.md](../tests/README.md) describes them.

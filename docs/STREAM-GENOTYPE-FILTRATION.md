@@ -1,5 +1,7 @@
 # Bounded genotype filtration in the Linux streaming workflow
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Explicit `--rust-stream-output true` now supports the existing DP/GQ genotype comparisons in VariantFiltration and RustVcfWorkflow. The evaluator and record renderer are shared with the default path; default behavior and its 64 MiB output budget are unchanged.
 
 ```sh

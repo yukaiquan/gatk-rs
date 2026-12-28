@@ -1,5 +1,7 @@
 # Two-ALT short-indel final-VCF subsets
 
+> Working record. The limits below on alleles, ploidy, fields, samples, combined options and file size no longer hold for `SelectVariants` and `VariantFiltration`: [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) has the current ones.
+
 Update: [bounded two-ALT indel trimming](TWO-ALT-INDEL-TRIMMING.md) now supports the measured suffix/prefix/POS transformation. Historical trimming refusal below is superseded within that scope; genotype filtration remains unsupported.
 
 SelectVariants now supports a bounded two-ALT final record containing at least one short indel, with **all ALT retained**. The existing RustVcfWorkflow composes this with native indexing, optional reference validation, optional scalar site filters and per-ALT TSV export. No new caller, gVCF producer or joint-genotyping functionality is enabled.
