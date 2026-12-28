@@ -1,35 +1,33 @@
 //! SelectVariants: choose sites, samples and intervals of a VCF.
 mod criteria;
 mod ids;
+mod pending;
 mod split;
 mod subset;
-mod trim;
 
 use crate::{
     Failure,
     interval::{self, IntervalSet},
     options::{boolean, once},
-    reference::Reference,
+    reference,
     vcf::{
         self,
         canonical::{Canonical, merge_metadata, plain_contigs},
+        output::{COUNTS, Output, add_metadata, info_line, order_metadata, provenance},
         properties::Properties,
-        scan::{VcfEvent, visit_vcf},
-        stage::{Lines, Stage},
+        scan::{VcfEvent, record_end, visit_vcf},
+        stage::Lines,
     },
 };
 use criteria::{Criteria, TYPES};
 use ids::IdSet;
+use pending::Pending;
 use std::{
-    borrow::Cow,
     collections::{HashMap, HashSet},
     io::{BufReader, Cursor, Read},
     path::PathBuf,
 };
 use subset::Subset;
-
-const LIMIT: usize = 64 * 1024 * 1024;
-const STREAM_LIMIT: usize = 8 * 1024 * 1024;
 
 #[cfg(test)]
 thread_local! { static SCANS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
@@ -53,26 +51,30 @@ const FLAGS: &[&str] = &[
     "--rust-stream-output",
     "--set-filtered-gt-to-nocall",
 ];
-const VALUED_FLAGS: &[&str] = &[
-    "-OVI",
-    "--create-output-variant-index",
-    "--add-output-vcf-command-line",
-];
+const VALUED_FLAGS: &[&str] = &[INDEX, "--create-output-variant-index", PROVENANCE];
+const INDEX: &str = "-OVI";
+const PROVENANCE: &str = "--add-output-vcf-command-line";
 
 struct Options {
     input: PathBuf,
     output: PathBuf,
-    /// The opened reference and its absolute path.
-    reference: Option<(Reference, PathBuf)>,
+    /// The absolute path of the reference, whose contigs go into the header.
+    reference: Option<PathBuf>,
     region: Option<IntervalSet>,
     samples: HashSet<String>,
     criteria: Criteria,
     sites_only: bool,
+    /// `--exclude-non-variants`
+    variants_only: bool,
     keep_ac: bool,
     keep_dp: bool,
     remove_unused: bool,
     filtered_nocall: bool,
     stream: bool,
+    /// Write an index beside a compressed output.
+    index: bool,
+    /// The header lines that name this command, unless they are not wanted.
+    provenance: Vec<String>,
 }
 
 impl Options {
@@ -82,7 +84,7 @@ impl Options {
         let (mut regions, mut exclusions) = (Vec::new(), Vec::new());
         let (mut keep_ids, mut remove_ids) = (IdSet::default(), IdSet::default());
         let (mut min_indel, mut max_indel) = (None, None);
-        let mut samples = HashSet::new();
+        let mut samples = IdSet::default();
         let mut alleles = None;
         let mut flags = HashMap::new();
         let mut i = 0;
@@ -124,9 +126,7 @@ impl Options {
                 "-XL" | "--exclude-intervals" => {
                     exclusions.extend(interval::from_argument(value)?);
                 }
-                "-sn" | "--sample-name" => {
-                    samples.insert(value.to_owned());
-                }
+                "-sn" | "--sample-name" => samples.add_argument(value)?,
                 "-ids" | "--keep-ids" => keep_ids.add_argument(value)?,
                 "-xl-ids" | "--exclude-ids" => remove_ids.add_argument(value)?,
                 "-select-type" | "--select-type-to-include" => {
@@ -157,25 +157,11 @@ impl Options {
         }
         let on = |name: &str| flags.get(name) == Some(&true);
         let has_intervals = !regions.is_empty() || !exclusions.is_empty();
-        check_combination(
-            &flags,
-            !samples.is_empty(),
-            reference.is_some(),
-            has_intervals,
-        )?;
         let reference = reference
-            .map(|path| Ok::<_, Failure>((Reference::open(&path)?, plain_path(&path)?)))
+            .map(|path: PathBuf| plain_path(&path))
             .transpose()?;
         let input = input.ok_or_else(|| Failure::cli("missing -V"))?;
         let output = output.ok_or_else(|| Failure::cli("missing -O"))?;
-        if ["-OVI", "--add-output-vcf-command-line"]
-            .iter()
-            .any(|name| flags.get(name) != Some(&false))
-        {
-            return Err(Failure::cli(
-                "this slice requires -OVI false --add-output-vcf-command-line false",
-            ));
-        }
         if include.is_empty() {
             include.extend(TYPES.iter().map(|s| (*s).to_owned()));
         }
@@ -185,7 +171,7 @@ impl Options {
             output,
             reference,
             region: has_intervals.then(|| IntervalSet::new(regions).with_exclusions(exclusions, 0)),
-            samples,
+            samples: samples.into_values(),
             criteria: Criteria {
                 kinds: include,
                 ignore_non_ref: on("--ignore-non-ref-in-types"),
@@ -193,30 +179,26 @@ impl Options {
                 keep_ids,
                 remove_ids,
                 exclude_filtered: on("--exclude-filtered"),
-                exclude_non_variants: on("--exclude-non-variants"),
                 alleles,
             },
             sites_only: on("--sites-only-vcf-output"),
+            variants_only: on("--exclude-non-variants"),
             keep_ac: on("--keep-original-ac"),
             keep_dp: on("--keep-original-dp"),
             remove_unused: on("--remove-unused-alternates"),
             filtered_nocall: on("--set-filtered-gt-to-nocall"),
             stream: on("--rust-stream-output"),
+            index: flags.get(INDEX) != Some(&false),
+            provenance: match flags.get(PROVENANCE) {
+                Some(false) => Vec::new(),
+                _ => provenance("SelectVariants", args).into(),
+            },
         })
     }
 
     /// Checks that need the file system.
     fn check_paths(&self) -> Result<(), Failure> {
-        vcf::output::validate(&self.input, &self.output)?;
-        let name = self.input.file_name().and_then(|s| s.to_str());
-        if !self.samples.is_empty()
-            && !name.is_some_and(|s| s.ends_with(".vcf") || s.ends_with(".vcf.gz"))
-        {
-            return Err(Failure::cli(
-                "sample subset input must end in .vcf or .vcf.gz",
-            ));
-        }
-        Ok(())
+        vcf::output::validate_paths(&self.input, &self.output, self.index)
     }
 }
 
@@ -256,56 +238,12 @@ fn variant_type(value: &str) -> Result<String, Failure> {
     }
 }
 
-/// Refuse options that do not work together yet.
-fn check_combination(
-    flags: &HashMap<&str, bool>,
-    samples: bool,
-    reference: bool,
-    intervals: bool,
-) -> Result<(), Failure> {
-    let sites_only = flags.get("--sites-only-vcf-output") == Some(&true);
-    let variants_only = flags.get("--exclude-non-variants") == Some(&true);
-    if variants_only && !sites_only {
-        return Err(Failure::cli(
-            "--exclude-non-variants currently requires --sites-only-vcf-output true; genotype re-encoding is unsupported",
-        ));
-    }
-    let subset_flags = [
-        "--keep-original-ac",
-        "--keep-original-dp",
-        "--remove-unused-alternates",
-        "--set-filtered-gt-to-nocall",
-    ];
-    if !samples && subset_flags.iter().any(|name| flags.contains_key(name)) {
-        return Err(Failure::cli(
-            "subset annotation/conversion flags require -sn in this slice",
-        ));
-    }
-    if samples && sites_only {
-        return Err(Failure::cli(
-            "sample subset cannot yet combine with sites-only or nonvariant exclusion",
-        ));
-    }
-    if reference && (samples || intervals) {
-        return Err(Failure::cli(
-            "-R currently supports whole-file site selection only; no subset or interval combinations",
-        ));
-    }
-    Ok(())
-}
-
 /// Run one selection. `indels` also receives the header and every INDEL record of the input.
-fn select(args: &[String], mut indels: Option<&mut Stage>) -> Result<(), Failure> {
+fn select(args: &[String], mut indels: Option<&mut Output>) -> Result<(), Failure> {
     let options = Options::parse(args)?;
     options.check_paths()?;
     let mut selection = Selection::new(&options);
-    let mut stage = options
-        .stream
-        .then(|| Stage::new(&options.output))
-        .transpose()?;
-    let trims = options.remove_unused && !options.samples.is_empty();
-    let mut window = (stage.is_some() && trims).then(trim::Window::default);
-    let mut projection = trim::Projection::default();
+    let mut out = Output::create(&options.output, options.stream)?;
     let mut prepared = if options.stream {
         let mut prepared =
             vcf::input::prepare_stream_scan(&options.input, options.region.is_some())?;
@@ -321,75 +259,53 @@ fn select(args: &[String], mut indels: Option<&mut Stage>) -> Result<(), Failure
         .reader
         .read_line(&mut first)
         .map_err(|e| Failure::malformed(e.to_string()))?;
-    let mut result = format!("{}\n", first.trim_end_matches(['\r', '\n']));
+    let mut header = format!("{}\n", first.trim_end_matches(['\r', '\n']));
     let reader = BufReader::new(Cursor::new(first).chain(prepared.reader));
-    visit_vcf(reader, None, prepared.plain_counts.as_ref(), |event| {
-        let flush = !matches!(event, VcfEvent::Metadata(_));
-        let header = matches!(event, VcfEvent::Header(_));
-        match event {
-            VcfEvent::Metadata(line) => {
-                if let Some(window) = &mut window {
-                    window.metadata(line)?;
+    let mut pending = Pending::default();
+    visit_vcf(
+        reader,
+        None,
+        prepared.plain_counts.as_ref(),
+        |event| match event {
+            VcfEvent::Metadata(line) => selection.metadata(line, &mut header),
+            VcfEvent::Header(cols) => {
+                selection.header(cols, &mut header)?;
+                if let Some(other) = &mut indels {
+                    other.header(&header, false)?;
                 }
-                if let Some(line) = selection.metadata(line)? {
-                    result.push_str(&line);
-                    result.push('\n');
-                }
+                out.header(&header, options.index)
             }
-            VcfEvent::Header(cols) => selection.header(cols, &mut result)?,
             VcfEvent::Record(cols) => {
-                if let (Some(window), Some(stage)) = (&mut window, &mut stage) {
-                    window.source(cols, stage)?;
+                if let Some(other) = &mut indels {
+                    selection.copy_indel(cols, other)?;
                 }
-                if trims {
-                    projection.source(cols)?;
-                }
-                let row = selection.record(cols)?;
-                if let Some(stage) = &mut indels {
-                    selection.copy_indel(cols, stage)?;
-                }
-                let Some(row) = row else {
+                if !selection.chooses(cols)? {
                     return Ok(());
-                };
-                if trims {
-                    projection.target(&row)?;
                 }
-                if let (Some(window), Some(stage)) = (&mut window, &mut stage) {
-                    window.push(row, stage)?;
-                } else {
-                    result.push_str(&row);
-                    result.push('\n');
+                pending.arrive(cols[0], position(cols)?, &mut out)?;
+                let mut line = pending.buffer();
+                match selection.record(cols, &mut line)? {
+                    Some((start, end)) => pending.push(start, end, line),
+                    None => pending.recycle(line),
                 }
+                Ok(())
             }
-        }
-        if let Some(stage) = &mut stage {
-            if result.len() > STREAM_LIMIT {
-                return Err("stream header/record buffer exceeds 8 MiB".into());
-            }
-            if flush {
-                if header && let Some(other) = &mut indels {
-                    other.write(result.as_bytes())?;
-                }
-                stage.write(result.as_bytes())?;
-                result.clear();
-            }
-        } else if result.len() > LIMIT {
-            return Err(Failure::from("selected VCF exceeds 64 MiB output limit"));
-        }
-        Ok(())
-    })?;
-    if let Some(mut stage) = stage {
-        if let Some(window) = &mut window {
-            window.finish(&mut stage)?;
-        }
-        return stage.finish(&options.input, &options.output);
-    }
-    vcf::output::publish(&options.output, &projection.reorder(result)?)
+        },
+    )?;
+    pending.finish(&mut out)?;
+    out.finish(&options.input)
+}
+
+fn position(cols: &[&str]) -> Result<i32, Failure> {
+    cols[1]
+        .parse()
+        .map_err(|_| Failure::malformed("invalid position"))
 }
 
 /// What to do with each line of the input.
 struct Selection<'a> {
     options: &'a Options,
+    /// Known after the header.
     subset: Option<Subset>,
     /// Contig lengths from the header, with intervals or a reference.
     dictionary: HashMap<String, i32>,
@@ -401,15 +317,15 @@ impl<'a> Selection<'a> {
     fn new(options: &'a Options) -> Self {
         Self {
             options,
-            subset: (!options.samples.is_empty()).then(|| Subset::new(options)),
+            subset: None,
             dictionary: HashMap::new(),
             region: None,
             canonical: Canonical::default(),
         }
     }
 
-    /// The line as it goes to the output, or nothing if it is left out.
-    fn metadata<'b>(&mut self, line: &'b str) -> Result<Option<Cow<'b, str>>, Failure> {
+    /// Add a metadata line to the header unless it is written anew.
+    fn metadata(&mut self, line: &str, header: &mut String) -> Result<(), Failure> {
         let located = self.options.region.is_some() || self.options.reference.is_some();
         if located && line.starts_with("##contig=") {
             interval::add_contig(line, &mut self.dictionary)?;
@@ -417,84 +333,69 @@ impl<'a> Selection<'a> {
         if self.options.reference.is_some()
             && (line.starts_with("##contig=") || line.starts_with("##reference="))
         {
-            return Ok(None);
+            return Ok(());
         }
         let line = self.canonical.metadata(line);
-        let stays = match &mut self.subset {
-            Some(subset) => subset.metadata(&line)?,
-            None => !subset::count_header_fields()
-                .iter()
-                .any(|(key, _, _, _)| line.starts_with(&format!("##INFO=<ID={key},"))),
-        };
-        Ok(stays.then_some(line))
+        let anew = |key: &&str| line.starts_with(&format!("##INFO=<ID={key},"));
+        if !["AC", "AF", "AN", "DP"].iter().any(anew) {
+            header.push_str(&line);
+            header.push('\n');
+        }
+        Ok(())
     }
 
     /// Complete the header in `text`, which holds the metadata lines so far.
     fn header(&mut self, cols: &[&str], text: &mut String) -> Result<(), Failure> {
+        let options = self.options;
         plain_contigs(text);
-        if let Some((reference, path)) = &self.options.reference {
-            text.push_str(&reference_metadata(reference, path, &self.dictionary)?);
+        if let Some(path) = &options.reference {
+            text.push_str(&reference_metadata(path, &self.dictionary)?);
         }
-        if let Some(region) = &self.options.region {
+        if let Some(region) = &options.region {
             self.region = Some(region.resolve(&self.dictionary)?);
         }
-        if let Some(subset) = &mut self.subset {
-            text.push_str(&subset.header(cols)?);
-        } else {
-            for (key, number, ty, description) in subset::count_header_fields() {
-                text.push_str(&format!(
-                    "##INFO=<ID={key},Number={number},Type={ty},Description=\"{description}\">\n"
-                ));
-            }
-            vcf::output::samples(cols)?;
-            text.push_str(&self.columns(cols));
-        }
+        let subset = Subset::new(options, cols)?;
+        text.push_str(&subset.header(cols));
         text.push('\n');
-        vcf::output::order_metadata(text);
+        self.subset = Some(subset);
+        order_metadata(text);
         merge_metadata(text);
+        let mut added = options.provenance.clone();
+        for [key, number, kind, description] in COUNTS {
+            let line = |key: &str, description: &str| info_line([key, number, kind, description]);
+            added.push(line(key, description));
+            if (key == "DP" && options.keep_dp) || (key != "DP" && options.keep_ac) {
+                added.push(line(&format!("{key}_Orig"), &format!("Original {key}")));
+            }
+        }
+        add_metadata(text, &added);
         Ok(())
     }
 
-    /// The record as it goes to the output, or nothing if it is not selected.
-    fn record(&self, cols: &[&str]) -> Result<Option<String>, Failure> {
-        // Every record is checked, selected or not.
-        let subset = self.subset.as_ref().map(|s| s.record(cols)).transpose()?;
+    /// Whether the record is in the regions and of the kind that are asked for.
+    fn chooses(&self, cols: &[&str]) -> Result<bool, Failure> {
         let in_region = match &self.region {
             Some(region) => interval_match(cols, region, &self.dictionary)?,
             None => true,
         };
-        let chosen = self.options.criteria.matches(cols)?;
-        if !(in_region && chosen) {
-            return Ok(None);
-        }
-        if subset.is_some() {
-            return Ok(subset);
-        }
-        let row = self.canonical.record(cols)?;
-        let row: Vec<&str> = row.iter().map(|c| &**c).collect();
-        Ok(Some(self.columns(&row)))
+        Ok(self.options.criteria.matches(cols)? && in_region)
     }
 
-    /// Write a record to `stage` if it is an INDEL.
-    fn copy_indel(&self, cols: &[&str], stage: &mut Stage) -> Result<(), Failure> {
+    /// Append the record as it goes to the output to `line` and return its first and last
+    /// position, or nothing if it is dropped after all.
+    fn record(&self, cols: &[&str], line: &mut Vec<u8>) -> Result<Option<(i32, i32)>, Failure> {
+        let subset = self.subset.as_ref().expect("records follow the header");
+        subset.record(&self.canonical, cols, line)
+    }
+
+    /// Write a record to `out` if it is an INDEL.
+    fn copy_indel(&self, cols: &[&str], out: &mut Output) -> Result<(), Failure> {
         if Properties::from_alleles(cols[3], cols[4])?.kind != "INDEL" {
             return Ok(());
         }
-        let row = self.canonical.record(cols)?.join("\t");
-        if row.len() + 1 > STREAM_LIMIT {
-            return Err("stream header/record buffer exceeds 8 MiB".into());
-        }
-        stage.write(row.as_bytes())?;
-        stage.write(b"\n")
-    }
-
-    fn columns(&self, cols: &[&str]) -> String {
-        let end = if self.options.sites_only {
-            8
-        } else {
-            cols.len()
-        };
-        cols[..end].join("\t")
+        let row = self.canonical.record(cols)?.join("\t") + "\n";
+        let start = position(cols)?;
+        out.record(cols[0], start, record_end(cols, start)?, row.as_bytes())
     }
 }
 
@@ -515,27 +416,16 @@ fn plain_path(path: &std::path::Path) -> Result<PathBuf, Failure> {
 
 /// The `##contig` and `##reference` lines of `-R`.
 fn reference_metadata(
-    reference: &Reference,
     path: &std::path::Path,
     dictionary: &HashMap<String, i32>,
 ) -> Result<String, Failure> {
-    let known = |name: &String, length: i32| {
-        reference
-            .entries
-            .iter()
-            .any(|e| &e.name == name && e.length == length as u64)
-    };
-    if dictionary.is_empty() || dictionary.iter().any(|(name, n)| !known(name, *n)) {
-        return Err(Failure::from(
-            "VCF/reference dictionaries disagree or missing VCF dictionary",
-        ));
-    }
+    let contigs = reference::contigs_for(path, dictionary)?;
     let assembly = path
         .file_name()
         .and_then(|x| x.to_str())
         .ok_or_else(|| Failure::from("reference filename"))?;
     let mut text = String::new();
-    for e in &reference.entries {
+    for e in &contigs {
         text.push_str(&format!(
             "##contig=<ID={},length={},assembly={assembly}>\n",
             e.name, e.length
@@ -590,7 +480,6 @@ mod split_tests {
         let reference = std::env::var("GATK_SPLIT_REFERENCE").unwrap();
         let input = std::env::var("GATK_SPLIT_INPUT").unwrap();
         let target = std::env::var("GATK_SPLIT_OUTPUT").unwrap();
-        let before = crate::reference::AUDIT_RUNS.with(|n| n.get());
         let scans = SCANS.with(|n| n.get());
         run(&[
             "-R",
@@ -604,10 +493,8 @@ mod split_tests {
         ]
         .map(str::to_owned))
         .unwrap();
-        assert_eq!(crate::reference::AUDIT_RUNS.with(|n| n.get()) - before, 1);
         assert_eq!(SCANS.with(|n| n.get()) - scans, 1);
-        println!("actual reference audits=1; actual VCF visits=1");
-        let baseline_audits = crate::reference::AUDIT_RUNS.with(|n| n.get());
+        println!("actual VCF visits=1");
         let baseline_scans = SCANS.with(|n| n.get());
         for kind in ["SNP", "INDEL"] {
             let output = format!("{target}/baseline-{kind}.vcf.gz");
@@ -630,11 +517,7 @@ mod split_tests {
             .map(str::to_owned))
             .unwrap();
         }
-        assert_eq!(
-            crate::reference::AUDIT_RUNS.with(|n| n.get()) - baseline_audits,
-            2
-        );
         assert_eq!(SCANS.with(|n| n.get()) - baseline_scans, 2);
-        println!("two old invocations: actual reference audits=2; actual VCF visits=2");
+        println!("two old invocations: actual VCF visits=2");
     }
 }

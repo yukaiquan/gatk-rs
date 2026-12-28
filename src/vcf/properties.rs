@@ -75,23 +75,6 @@ impl Properties {
     }
 }
 
-/// Common bounded final-VCF allele contract for subsetting and FT annotation.
-/// This validates the shape; it neither normalizes nor calls variants.
-pub(crate) fn supported_short_indel(reference: &str, alternate: &str) -> bool {
-    let reference = reference.as_bytes();
-    let alternate = alternate.as_bytes();
-    !reference.is_empty()
-        && !alternate.is_empty()
-        && reference.len().max(alternate.len()) <= 21
-        && reference.len().min(alternate.len()) == 1
-        && reference.len() != alternate.len()
-        && reference[0] == alternate[0]
-        && reference
-            .iter()
-            .chain(alternate)
-            .all(|b| b"ACGT".contains(b))
-}
-
 #[cfg(test)]
 mod tests {
     use super::Properties;

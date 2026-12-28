@@ -1,9 +1,8 @@
 //! Plain FASTA/FAI random access with an up-front streaming layout audit.
 pub mod fai_access;
-thread_local! { pub(crate) static AUDIT_RUNS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 use crate::Failure;
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     fs::File,
     io::{BufRead, BufReader, Read},
     path::{Path, PathBuf},
@@ -54,15 +53,35 @@ fn number(s: &str) -> Result<u64, Failure> {
     }
     s.parse().map_err(|_| "FAI integer overflow".into())
 }
+
+/// The sequences that the `.fai` and `.dict` of a FASTA agree on, and their checksums.
+fn indexed(path: &Path) -> Result<(Vec<Entry>, Vec<Option<String>>), Failure> {
+    let dict = metadata(&dict_path(path)?)?;
+    let entries = parse_index(&metadata(&fai_path(path))?)?;
+    let checksums = parse_dictionary(&dict, &entries)?;
+    Ok((entries, checksums))
+}
+
+/// The sequences of a reference, for tools that need their lengths and no bases. The FASTA
+/// itself is not read. Fails if a contig of the VCF header is not among them.
+pub fn contigs_for(path: &Path, header: &HashMap<String, i32>) -> Result<Vec<Entry>, Failure> {
+    File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let (entries, _) = indexed(path)?;
+    let lengths: HashMap<&str, u64> =
+        (entries.iter().map(|e| (e.name.as_str(), e.length))).collect();
+    let same =
+        |(name, length): (&String, &i32)| lengths.get(name.as_str()) == Some(&(*length as u64));
+    if header.is_empty() || !header.iter().all(same) {
+        return Err("VCF/reference dictionaries disagree or missing VCF dictionary".into());
+    }
+    Ok(entries)
+}
+
 impl Reference {
     /// Open a FASTA and check all of it against its `.fai` and `.dict`.
     pub fn open(path: &Path) -> Result<Self, Failure> {
-        let dict = metadata(&dict_path(path)?)?;
-        let index = metadata(&fai_path(path))?;
-        let entries = parse_index(&index)?;
-        let expected_md5 = parse_dictionary(&dict, &entries)?;
+        let (entries, expected_md5) = indexed(path)?;
         let file = File::open(path).map_err(|e| e.to_string())?;
-        AUDIT_RUNS.with(|count| count.set(count.get() + 1));
         let mut reader = BufReader::new(file);
         audit(&mut reader, &entries, &expected_md5)?;
         Ok(Self {
