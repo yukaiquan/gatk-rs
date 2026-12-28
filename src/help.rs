@@ -236,7 +236,9 @@ Site filters:
   -filter, --filter-expression EXPR, --filter-name NAME
                         EXPR is FIELD OP NUMBER, with spaces. FIELD: QUAL, QD,
                         FS, SOR, MQ, MQRankSum, ReadPosRankSum or DP.
-                        OP: <, <=, > or >=. NUMBER with a point: 2.0, not 2
+                        OP: <, <=, > or >=. NUMBER with a point: 2.0, not 2.
+                        No || or &&: the parts of || can be separate filters,
+                        but splitting && marks more sites than GATK does
   -invfilter, --invert-filter-expression
   --invalidate-previous-filters
   --missing-values-evaluate-as-failing

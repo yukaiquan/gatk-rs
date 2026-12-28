@@ -33,7 +33,7 @@ impl Expression {
             || !["<", "<=", ">", ">="].contains(&tokens[1])
         {
             return Err(Failure::from(
-                "supported expression: QUAL/QD/FS/SOR/MQ/MQRankSum/ReadPosRankSum/DP <, <=, > or >= finite decimal; separate tokens with spaces",
+                "supported expression: QUAL/QD/FS/SOR/MQ/MQRankSum/ReadPosRankSum/DP <, <=, > or >= finite decimal; separate tokens with spaces. || and && are not supported; do not split && into several filters, that marks more sites",
             ));
         }
         let threshold = tokens[2]

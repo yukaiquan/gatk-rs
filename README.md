@@ -217,7 +217,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 
 - **Processor:** identity was checked on x86-64 Linux, with GATK on the same machine. ARM builds use other math functions; they matched on a small test set only ([details](docs/DOWNLOADS.md)).
 - **Large files:** `VariantsToTable`, `GatherVcfs` and `Pileup` stop with an error when their output passes 64 MiB uncompressed. On Linux, `--rust-stream-output true` lifts this for `VariantsToTable`. `SelectVariants` and `VariantFiltration` have no such limit.
-- **Filter expressions:** one `--filter-expression` compares one field with one decimal number, such as `QD < 2.0`. Give the parts of a `||` as filters of their own; there is no replacement for `&&` yet. [This page](docs/JOINT-VCF-FILTERING.md) lists what is supported.
+- **Filter expressions:** one `--filter-expression` compares one field with one decimal number, such as `QD < 2.0`. `||` and `&&` are not supported. The parts of a `||` can be filters of their own; do not split `&&`, because that marks every site where just one part holds. [This page](docs/JOINT-VCF-FILTERING.md#combined-conditions) has the details.
 - **Checking a VCF:** `ValidateVariants` does not accept GenotypeGVCFs output yet.
 - **HaplotypeCaller:** one sample per BAM. `--bam-output`, `--alleles`, `--dbsnp` and non-default assembly or PairHMM options are not supported.
 - **Splitting CombineGVCFs over jobs:** give each job one whole contig (`-L chr1`). Its records are GATK's for any intervals, but when one run has intervals that cut records on several contigs, GATK carries the cut records into the next contig, and GenotypeGVCFs may then refuse the file; gatkrs warns about it ([details](docs/GENERAL-PIPELINE.md#combinegvcfs)).

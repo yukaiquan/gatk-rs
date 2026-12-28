@@ -145,7 +145,7 @@ fn depth_of(site: &Site) -> Result<Option<i32>, Failure> {
 fn parse<'a>(expression: &'a str, name: &'a str) -> Result<Comparison<'a>, Failure> {
     let unsupported = || {
         Failure::from(
-            "genotype expressions: DP or GQ, then <, <=, > or >=, then a number, all with spaces between; or isHet == 1",
+            "genotype expressions: DP or GQ, then <, <=, > or >=, then a number, all with spaces between; or isHet == 1. || and && are not supported; do not split && into several filters, that marks more genotypes",
         )
     };
     let t: Vec<_> = expression.split_ascii_whitespace().collect();

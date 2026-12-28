@@ -26,12 +26,19 @@ Records are written while the input is read, to a temporary file beside the outp
 
 ## What still differs from GATK
 
-- **Site expressions** compare one of QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum and DP with a number that has a decimal point. `QD < 2`, `||`, `&&` and other JEXL stop with an error. Two filters do what `||` does.
+- **Site expressions** compare one of QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum and DP with a number that has a decimal point. `QD < 2`, `||`, `&&` and other JEXL stop with an error (see [below](#combined-conditions)).
 - **Genotype expressions** compare DP or GQ with a number, or are `isHet == 1`.
 - **Not there:** masks, SNP clusters and allele-specific filters in VariantFiltration; `-select` with JEXL, `--max-nocall-number`, `--concordance`, `--discordance`, `-se`, `-xl-sn` and `--preserve-alleles` in SelectVariants. An option that is not supported stops with an error.
 - **Refused fields:** FORMAT/GL when genotypes are written anew, and FORMAT/SAC when alleles are removed.
 - **A plain `.vcf` gets no `.idx`.**
 - `-L` reads the whole file instead of using the index.
+
+## Combined conditions
+
+`A || B` and `A && B` in one expression are not supported, for sites or genotypes. Several filters are several separate marks, so:
+
+- **`A || B`** can be split into two filters. The FILTER column then names the part that matched. The marked sites are those of the combined expression as long as the fields are there. If a field is missing (`MQRankSum` and `ReadPosRankSum` often are), GATK gives up on the whole combined expression when it reaches that field and marks nothing, while of two separate filters the other one still counts.
+- **`A && B`** must not be split. Two filters mark every site where only one of the conditions holds, which are far more sites than GATK marks.
 
 ## How it was compared
 

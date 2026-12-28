@@ -26,12 +26,19 @@ gatkrs SelectVariants -V marked.vcf.gz -O subset.vcf.gz -sn samples.list \
 
 ## 和 GATK 还有哪些不同
 
-- **位点条件**只能拿 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 中的一个和带小数点的数比较。`QD < 2`、`||`、`&&` 和其他 JEXL 写法会报错退出。`||` 可以拆成两个过滤条件。
+- **位点条件**只能拿 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 中的一个和带小数点的数比较。`QD < 2`、`||`、`&&` 和其他 JEXL 写法会报错退出（见[下文](#组合条件)）。
 - **基因型条件**只能拿 DP 或 GQ 和一个数比较，或者写 `isHet == 1`。
 - **没有做的：** VariantFiltration 的 mask、SNP 聚集和按等位基因过滤；SelectVariants 的 `-select`（JEXL）、`--max-nocall-number`、`--concordance`、`--discordance`、`-se`、`-xl-sn` 和 `--preserve-alleles`。遇到不支持的参数会报错退出。
 - **不接受的字段：** 需要重写基因型时不接受 FORMAT/GL，删等位基因时不接受 FORMAT/SAC。
 - **输出不压缩的 `.vcf` 时，不写 `.idx` 索引。**
 - `-L` 会读完整个文件，不用索引跳转。
+
+## 组合条件
+
+位点和基因型过滤都不支持在一个条件里写 `A || B` 或 `A && B`。几个过滤条件是各自标记的，所以：
+
+- **`A || B`** 可以拆成两个过滤条件，FILTER 列会写出是哪个条件不合格。字段齐全时，标记的位点和合在一起写相同。有字段缺失时（`MQRankSum` 和 `ReadPosRankSum` 经常没有）会不同：合在一起写，GATK 算到缺失的字段就放弃整个条件，不标记；拆开写，另一个条件照常起作用。
+- **`A && B`** 不能拆。拆开后，只满足其中一个条件的位点也会被标记，比 GATK 标记的多得多。
 
 ## 怎么比的
 

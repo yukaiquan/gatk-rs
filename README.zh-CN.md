@@ -216,7 +216,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 
 - **处理器：** 一致性是在 x86-64 Linux 上、和同一台机器上的 GATK 比对的。ARM 版用的是另一套数学函数，只在一小份测试数据上确认过一致（[说明](docs/DOWNLOADS.md)，英文）。
 - **大文件：** `VariantsToTable`、`GatherVcfs` 和 `Pileup` 的输出解压后超过 64 MiB 会报错退出。在 Linux 上，`VariantsToTable` 加 `--rust-stream-output true` 就没有这个限制。`SelectVariants` 和 `VariantFiltration` 不限大小。
-- **过滤条件：** 一个 `--filter-expression` 只能比较一个字段和一个带小数点的数（如 `QD < 2.0`），用 `||` 连接的条件请拆成几个，`&&` 目前没有替代写法。能用的参数见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md)。
+- **过滤条件：** 一个 `--filter-expression` 只能比较一个字段和一个带小数点的数（如 `QD < 2.0`），不支持 `||` 和 `&&`。`||` 可以拆成几个过滤条件；`&&` 不能拆，拆开后只满足其中一个条件的位点也会被标记。详见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md#组合条件)。
 - **检查 VCF：** `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。
 - **HaplotypeCaller：** 一个 BAM 只能有一个样本，不支持 `--bam-output`、`--alleles`、`--dbsnp`，也不支持改动组装和 PairHMM 的参数。
 - **拆分 CombineGVCFs：** 想拆成多个任务，请让每个任务跑一条完整的染色体（`-L chr1`）。任何区间的结果都和 GATK 相同，但一次运行的区间如果在几条染色体上都截断了记录，GATK 会把被截断的记录带到下一条染色体，GenotypeGVCFs 可能因此拒绝读这个文件，gatkrs 遇到时会给出警告（[说明](docs/GENERAL-PIPELINE.md#combinegvcfs)，英文）。
