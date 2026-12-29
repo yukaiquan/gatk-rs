@@ -51,7 +51,7 @@ Three files in `src/vcf/` serve SelectVariants and VariantFiltration, and in par
 | Tool | Files in `src/tools/` |
 |---|---|
 | SelectVariants | `select_variants/`: `criteria.rs` (which records), `ids.rs`, `subset.rs` (samples and alleles), `pending.rs` (the order after alleles are trimmed), `split.rs`; [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) |
-| VariantFiltration | `variant_filtration/`: `expression.rs`, `genotype.rs`; [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) |
+| VariantFiltration | `variant_filtration/`: `expression.rs` (what an expression means), `site.rs` and `genotype.rs` (the values it sees); [JOINT-VCF-FILTERING.md](JOINT-VCF-FILTERING.md) |
 | VariantsToTable | `variants_to_table/`: `schema.rs` (columns), `rows.rs` |
 | ValidateVariants | `validate_variants/`: `known_sites.rs` |
 | MarkDuplicates | `mark_duplicates/`: `ends.rs` (read ends and duplicate sets), `optical.rs`, `metrics.rs`, `record.rs` (records as HTSJDK writes them), `header.rs`, `source.rs` (BAM and CRAM input), `write.rs`, `java.rs`; [MARK-DUPLICATES.md](MARK-DUPLICATES.md) |

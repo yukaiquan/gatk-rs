@@ -26,25 +26,42 @@ gatkrs SelectVariants -V marked.vcf.gz -O subset.vcf.gz -sn samples.list \
 
 ## 和 GATK 还有哪些不同
 
-- **位点条件**只能拿 QUAL、QD、FS、SOR、MQ、MQRankSum、ReadPosRankSum、DP 中的一个和带小数点的数比较。`QD < 2`、`||`、`&&` 和其他 JEXL 写法会报错退出（见[下文](#组合条件)）。
-- **基因型条件**只能拿 DP 或 GQ 和一个数比较，或者写 `isHet == 1`。
+- **过滤条件**可以把字段同数字比较，再用 `&&`、`||`、`!` 和括号连起来。JEXL 的其他写法会报错退出（见[下文](#过滤条件)）。
 - **没有做的：** VariantFiltration 的 mask、SNP 聚集和按等位基因过滤；SelectVariants 的 `-select`（JEXL）、`--max-nocall-number`、`--concordance`、`--discordance`、`-se`、`-xl-sn` 和 `--preserve-alleles`。遇到不支持的参数会报错退出。
 - **不接受的字段：** 需要重写基因型时不接受 FORMAT/GL，删等位基因时不接受 FORMAT/SAC。
 - **输出不压缩的 `.vcf` 时，不写 `.idx` 索引。**
 - `-L` 会读完整个文件，不用索引跳转。
 
-## 组合条件
+## 过滤条件
 
-位点和基因型过滤都不支持在一个条件里写 `A || B` 或 `A && B`。几个过滤条件是各自标记的，所以：
+```sh
+gatkrs VariantFiltration -V snps.vcf.gz -O snps.marked.vcf.gz \
+  --filter-expression 'QD < 2.0 || FS > 60.0 || MQ < 40.0' --filter-name hard \
+  --filter-expression 'ExcessHet > 54.69 && !(QUAL > 1000.0)' --filter-name het \
+  --genotype-filter-expression 'DP < 5 || isHet == 1 && GQ < 20' --genotype-filter-name shallow
+```
 
-- **`A || B`** 可以拆成两个过滤条件，FILTER 列会写出是哪个条件不合格。字段齐全时，标记的位点和合在一起写相同。有字段缺失时（`MQRankSum` 和 `ReadPosRankSum` 经常没有）会不同：合在一起写，GATK 算到缺失的字段就放弃整个条件，不标记；拆开写，另一个条件照常起作用。
-- **`A && B`** 不能拆。拆开后，只满足其中一个条件的位点也会被标记，比 GATK 标记的多得多。
+- **比较：** 一个字段和一个数，谁在前都行，可用 `<`、`<=`、`>`、`>=`、`==`、`!=`。
+- **连接：** `&&`、`||`、`!( )` 和括号，`&&` 比 `||` 先算。也可以写小写的 `and`、`or`、`not`、`lt`、`le`、`gt`、`ge`、`eq`、`ne`；符号两边可以不加空格。
+- **位点的字段：** QUAL 和任意 INFO 字段，flag 类型的字段算 1。
+- **基因型的字段：** DP、GQ、`isHet`、`isHom`、`isHomRef`、`isHomVar`（值为 1 或 0），其他只有一个值的 FORMAT 字段，然后是位点的字段。和 GATK 一样，样本没有 DP 时用 INFO/DP，没有 GQ 时算 -1。
+
+GATK 有几条规则容易让人意外，gatkrs 和它一致：
+
+- **碰到缺失的字段，整个条件就不算了。** 结果是不标记；加了 `--missing-values-evaluate-as-failing` 则标记。条件从左往右算，已经能定结果就不再往后看。所以对没有 MQRankSum 的位点，`QD < 2.0 || MQRankSum < -12.5` 在 QD 小于 2 时会标记，而 `MQRankSum < -12.5 || QD < 2.0` 从不标记。分成几个过滤条件就没有这个问题。
+- **有多个值的字段算缺失**，比如有两个变异等位基因的位点的 AF。
+- **不带小数点的数只能和整数比。** `DP < 10` 没问题，`QD < 2` 碰到 6.5 这样的 QD 就会报错退出，要写成 `QD < 2.0`。
+- **`A && B` 不等于两个过滤条件。** 拆成两个后，只满足其中一个条件的位点也会被标记。
+
+下面这些写法一开始就会报错退出：字段和字段比、和文字比（`TYPE == 'SNP'`）、算术运算、`vc.getGenotype("S1")` 这样的函数、单独一个字段（请写成 `isHet == 1` 或 `DB == 1`），以及基因型条件里的 AD、PL、GT 和 FT。其中有些 GATK 能用。
 
 ## 怎么比的
 
-`scripts/general/compare_vcf_tools.py` 对每个 VCF 用 38 组参数分别跑两个程序，比较包括头部在内的全部输出，只排除记录命令的那几行。另外让 GATK 通过 gatkrs 写的索引去数几段区间里的记录。
+`scripts/general/compare_vcf_tools.py` 对每个 VCF 用 44 组参数分别跑两个程序，比较包括头部在内的全部输出，只排除记录命令的那几行。另外让 GATK 通过 gatkrs 写的索引去数几段区间里的记录。
 
-一共 13 个 VCF：8 个由 `scripts/general/simulate_joint_vcf.py` 生成（倍性 1、2、4、6，最多 6 个变异等位基因，部分带混合倍性、半缺失的基因型、FT 和缺失的字段），5 个来自仓库里的测试文件，由 GenotypeGVCFs 写出或模仿其他程序的写法。**共运行 494 次，比较 421,205 行，0 处不同。**
+一共 13 个 VCF：8 个由 `scripts/general/simulate_joint_vcf.py` 生成（倍性 1、2、4、6，最多 6 个变异等位基因，部分带混合倍性、半缺失的基因型、FT 和缺失的字段），5 个来自仓库里的测试文件，由 GenotypeGVCFs 写出或模仿其他程序的写法。**共运行 572 次，比较 501,579 行，0 处不同。**
+
+过滤条件另外用 26,165 个随机条件比过：位点和基因型的条件都有，用 `&&`、`||`、`!` 和括号连接；VCF 也是随机生成的小文件，字段经常缺失或有多个值；加和不加 `--missing-values-evaluate-as-failing`、两种取反参数都试了。输出全部相同。有些值会让 GATK 报错退出，比如拿 6.5 和 `2` 比，gatkrs 也同样退出。
 
 另外用一个大一些的文件（38 个样本，50,000 条记录，解压后 80 MB，`.vcf.gz` 25 MB）跑了下面四种情况，解压后的内容和 GATK 逐字节相同。输入输出都是压缩的，1 个线程，4 核 Xeon 虚拟机，每个时间是一次运行：
 

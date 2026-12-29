@@ -216,6 +216,24 @@ impl<'a> Genotypes<'a> {
         alleles.iter().all(Option::is_some) && alleles.windows(2).any(|w| w[0] != w[1])
     }
 
+    /// The allele that a sample has only copies of.
+    pub fn is_hom(&self, sample: usize) -> Option<u16> {
+        let alleles = self.alleles(sample);
+        let first = (*alleles.first()?)?;
+        alleles.iter().all(|a| *a == Some(first)).then_some(first)
+    }
+
+    /// The place of a field that is kept as text among the fields of FORMAT.
+    pub fn place(&self, name: &str) -> Option<usize> {
+        let found = |k: &Key| k.name == name && k.kind == Kind::Text;
+        self.keys.iter().position(found)
+    }
+
+    /// The value of the field at `place`.
+    pub fn text(&self, sample: usize, place: usize) -> Option<&str> {
+        self.get(sample, Some(place))
+    }
+
     fn get(&self, sample: usize, at: Option<usize>) -> Option<&str> {
         self.values[sample * self.keys.len() + at?].as_deref()
     }

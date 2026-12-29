@@ -1,6 +1,7 @@
 //! VariantFiltration: name the filters that sites and genotypes fail.
 mod expression;
 mod genotype;
+mod site;
 
 use crate::{
     Failure, interval,
@@ -15,7 +16,8 @@ use crate::{
         stage::Lines,
     },
 };
-use expression::Expression;
+use expression::{Expression, Fields};
+use site::Site;
 use std::{
     collections::{HashMap, HashSet},
     io::{BufReader, Cursor, Read},
@@ -25,15 +27,12 @@ use std::{
 struct Options {
     input: PathBuf,
     output: PathBuf,
-    /// The site filters: name and expression.
-    filters: Vec<(String, Expression)>,
-    genotype: genotype::Filters,
+    filters: Filters,
+    genotype: Filters,
     /// `--invalidate-previous-filters`
     invalidate: bool,
     /// `--missing-values-evaluate-as-failing`
     missing_fails: bool,
-    /// `--invert-filter-expression`
-    invert: bool,
     /// `--set-filtered-genotype-to-no-call`
     uncall: bool,
     /// Only its contigs are looked at, as in GATK.
@@ -52,7 +51,7 @@ impl Options {
         let (mut invalidate, mut missing_fails, mut invert) = (None, None, None);
         let (mut uncall, mut reference) = (None, None);
         let (mut expressions, mut names) = (Vec::new(), Vec::new());
-        let mut genotype = genotype::Filters::default();
+        let (mut genotype_expressions, mut genotype_names) = (Vec::new(), Vec::new());
         let mut genotype_invert = None;
         let mut i = 0;
         while i < args.len() {
@@ -111,13 +110,11 @@ impl Options {
                 }
                 "-V" | "--variant" => once(&mut input, PathBuf::from(value), "duplicate path")?,
                 "-O" | "--output" => once(&mut output, PathBuf::from(value), "duplicate path")?,
-                "-filter" | "--filter-expression" => expressions.push(Expression::parse(value)?),
+                "-filter" | "--filter-expression" => expressions.push(value),
                 "--filter-name" => names.push(filter_name(value)?),
-                "-G-filter" | "--genotype-filter-expression" => {
-                    genotype.expressions.push(value.to_owned())
-                }
+                "-G-filter" | "--genotype-filter-expression" => genotype_expressions.push(value),
                 "-G-filter-name" | "--genotype-filter-name" => {
-                    genotype.names.push(value.to_owned())
+                    genotype_names.push(genotype::filter_name(value)?)
                 }
                 "-invG-filter" | "--invert-genotype-filter-expression" => {
                     if genotype_invert.is_some() {
@@ -142,33 +139,40 @@ impl Options {
                 return Err(Failure::from("at most 128 filters are supported"));
             }
         }
-        genotype.invert = genotype_invert.unwrap_or(false);
-        genotype.validate()?;
-        let nothing = expressions.is_empty() && genotype.expressions.is_empty();
+        if genotype_expressions.len() != genotype_names.len() || genotype_names.len() > 128 {
+            return Err("genotype expressions/names must pair, maximum 128".into());
+        }
+        let nothing = expressions.is_empty() && genotype_expressions.is_empty();
         if (nothing && uncall != Some(true)) || expressions.len() != names.len() {
             return Err(Failure::from(
                 "provide equally many filter expressions and names (at least one)",
             ));
         }
-        if names.iter().collect::<HashSet<_>>().len() != names.len() {
-            return Err(Failure::from("duplicate filter names are unsupported"));
-        }
-        if genotype_invert.is_some() && genotype.expressions.is_empty() {
+        if genotype_invert.is_some() && genotype_expressions.is_empty() {
             return Err(Failure::cli(
                 "genotype inversion requires genotype expressions",
             ));
         }
-        if genotype.names.iter().any(|n| names.contains(n)) {
-            return Err("site and genotype filter names must differ".into());
+        let mut unique = HashSet::new();
+        if !names
+            .iter()
+            .chain(&genotype_names)
+            .all(|n| unique.insert(n))
+        {
+            return Err("all filter names must differ".into());
         }
         Ok(Self {
             input: input.ok_or_else(|| Failure::cli("missing -V"))?,
             output: output.ok_or_else(|| Failure::cli("missing -O"))?,
-            filters: names.into_iter().zip(expressions).collect(),
-            genotype,
+            filters: Filters::new(names, &expressions, invert, site::check_name)?,
+            genotype: Filters::new(
+                genotype_names,
+                &genotype_expressions,
+                genotype_invert,
+                genotype::check_name,
+            )?,
             invalidate: invalidate.unwrap_or(false),
             missing_fails: missing_fails.unwrap_or(false),
-            invert: invert.unwrap_or(false),
             uncall: uncall.unwrap_or(false),
             reference,
             stream: stream.unwrap_or(false),
@@ -177,6 +181,37 @@ impl Options {
                 Some(false) => Vec::new(),
                 _ => provenance("VariantFiltration", args).into(),
             },
+        })
+    }
+}
+
+/// The filters for sites or for genotypes.
+struct Filters {
+    /// Name and expression.
+    list: Vec<(String, Expression)>,
+    /// The fields in the expressions.
+    fields: Fields,
+    /// Whether what does not fit an expression is marked.
+    invert: bool,
+}
+
+impl Filters {
+    fn new(
+        names: Vec<String>,
+        expressions: &[&str],
+        invert: Option<bool>,
+        check_name: impl Fn(&str) -> Result<(), Failure>,
+    ) -> Result<Self, Failure> {
+        let mut fields = Fields::default();
+        let mut list = Vec::new();
+        for (name, expression) in names.into_iter().zip(expressions) {
+            list.push((name, Expression::parse(expression, &mut fields)?));
+        }
+        fields.names().iter().try_for_each(|n| check_name(n))?;
+        Ok(Self {
+            list,
+            fields,
+            invert: invert.unwrap_or(false),
         })
     }
 }
@@ -274,7 +309,7 @@ impl<'a> Filtration<'a> {
     }
 
     fn filters_genotypes(&self) -> bool {
-        !self.options.genotype.expressions.is_empty()
+        !self.options.genotype.list.is_empty()
     }
 
     /// Note a declaration.
@@ -308,25 +343,21 @@ impl<'a> Filtration<'a> {
         // HTSJDK also reads all genotypes if the samples are not in order.
         self.rewrite = !self.samples.is_empty()
             && (self.filters_genotypes() || self.options.uncall || !cols[9..].is_sorted());
-        if self.filters_genotypes() && !self.declared("DP", &["Integer"]) {
-            return Err("genotype fallback INFO/DP requires Number=1 Type=Integer".into());
-        }
-        let note = if self.options.invert {
+        // GATK words it by the inversion of the site filters for both kinds.
+        let note = if self.options.filters.invert {
             "Inverse of: "
         } else {
             ""
         };
-        for (name, expr) in &self.options.filters {
-            if expr.field != "QUAL" && !self.declared(&expr.field, &["Float", "Integer"]) {
-                return Err(Failure::from(
-                    "filtered INFO must declare Number=1, Type=Float or Integer",
-                ));
+        let mut declare = |filters: &Filters| {
+            for (name, expression) in &filters.list {
+                let source = &expression.source;
+                let line = format!("##FILTER=<ID={name},Description=\"{note}{source}\">\n");
+                text.push_str(&line);
             }
-            text.push_str(&format!(
-                "##FILTER=<ID={name},Description=\"{note}{}\">\n",
-                expr.source
-            ));
-        }
+        };
+        declare(&self.options.filters);
+        declare(&self.options.genotype);
         if self.options.uncall {
             // The new counts: AC, AF and AN.
             for field in &COUNTS[..3] {
@@ -339,10 +370,6 @@ impl<'a> Filtration<'a> {
             text.push_str(
                 "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">\n",
             );
-            let genotype = &self.options.genotype;
-            for (e, n) in genotype.expressions.iter().zip(&genotype.names) {
-                text.push_str(&format!("##FILTER=<ID={n},Description=\"{note}{e}\">\n"));
-            }
         }
         for line in &self.options.provenance {
             text.push_str(line);
@@ -354,32 +381,22 @@ impl<'a> Filtration<'a> {
         Ok(())
     }
 
-    /// Whether an INFO field is a single value of one of `kinds`.
-    /// GATK treats a field without a declaration as missing, so that is fine too.
-    fn declared(&self, field: &str, kinds: &[&str]) -> bool {
-        self.info.get(field).is_none_or(|(number, kind)| {
-            number.as_deref() == Some("1")
-                && kind.as_deref().is_some_and(|kind| kinds.contains(&kind))
-        })
+    /// Whether an INFO field is a flag, if it is declared.
+    fn is_flag(&self, field: &str) -> Option<bool> {
+        let (_, kind) = self.info.get(field)?;
+        Some(kind.as_deref() == Some("Flag"))
     }
 
     /// Append the record with its filters to `out` as a line.
     fn record(&self, cols: &[&str], out: &mut Vec<u8>) -> Result<(), Failure> {
-        let present = |field: &str| {
-            cols[7]
-                .split(';')
-                .any(|item| item.split('=').next() == Some(field))
-        };
         let before = self.previous_filters(cols[6])?;
         let mut failed = before.clone();
-        for (name, expr) in &self.options.filters {
-            if expr.field != "QUAL" && !self.info.contains_key(&expr.field) && present(&expr.field)
-            {
-                return Err(Failure::from(
-                    "filtered annotation is present without a declaration",
-                ));
-            }
-            if expr.matches(cols, &before, self.options.missing_fails)? != self.options.invert {
+        let is_flag = |field: &str| self.is_flag(field);
+        let filters = &self.options.filters;
+        let site = Site::new(cols, &before, filters.fields.names(), &is_flag);
+        for (name, expression) in &filters.list {
+            let holds = expression.matches(&mut |field| site.value(field))?;
+            if holds.unwrap_or(self.options.missing_fails) != filters.invert {
                 failed.push(name);
             }
         }
@@ -430,12 +447,10 @@ impl<'a> Filtration<'a> {
         };
         let mut genotypes = Genotypes::read(cols, &self.samples, allele_count)?;
         if self.filters_genotypes() {
-            let site = genotype::Site {
-                info: cols[7],
-                filters,
-            };
-            let expressions = &self.options.genotype;
-            expressions.apply(&mut genotypes, &site, self.options.missing_fails)?;
+            let own = &self.options.genotype;
+            let is_flag = |field: &str| self.is_flag(field);
+            let site = Site::new(cols, filters, own.fields.names(), &is_flag);
+            genotype::apply(own, &mut genotypes, &site, self.options.missing_fails)?;
         }
         if self.options.uncall {
             let mut info = Annotations::new(info);

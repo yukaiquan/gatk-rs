@@ -26,25 +26,42 @@ Records are written while the input is read, to a temporary file beside the outp
 
 ## What still differs from GATK
 
-- **Site expressions** compare one of QUAL, QD, FS, SOR, MQ, MQRankSum, ReadPosRankSum and DP with a number that has a decimal point. `QD < 2`, `||`, `&&` and other JEXL stop with an error (see [below](#combined-conditions)).
-- **Genotype expressions** compare DP or GQ with a number, or are `isHet == 1`.
+- **Filter expressions** compare fields with numbers and join the comparisons with `&&`, `||`, `!` and parentheses. The rest of JEXL stops with an error (see [below](#filter-expressions)).
 - **Not there:** masks, SNP clusters and allele-specific filters in VariantFiltration; `-select` with JEXL, `--max-nocall-number`, `--concordance`, `--discordance`, `-se`, `-xl-sn` and `--preserve-alleles` in SelectVariants. An option that is not supported stops with an error.
 - **Refused fields:** FORMAT/GL when genotypes are written anew, and FORMAT/SAC when alleles are removed.
 - **A plain `.vcf` gets no `.idx`.**
 - `-L` reads the whole file instead of using the index.
 
-## Combined conditions
+## Filter expressions
 
-`A || B` and `A && B` in one expression are not supported, for sites or genotypes. Several filters are several separate marks, so:
+```sh
+gatkrs VariantFiltration -V snps.vcf.gz -O snps.marked.vcf.gz \
+  --filter-expression 'QD < 2.0 || FS > 60.0 || MQ < 40.0' --filter-name hard \
+  --filter-expression 'ExcessHet > 54.69 && !(QUAL > 1000.0)' --filter-name het \
+  --genotype-filter-expression 'DP < 5 || isHet == 1 && GQ < 20' --genotype-filter-name shallow
+```
 
-- **`A || B`** can be split into two filters. The FILTER column then names the part that matched. The marked sites are those of the combined expression as long as the fields are there. If a field is missing (`MQRankSum` and `ReadPosRankSum` often are), GATK gives up on the whole combined expression when it reaches that field and marks nothing, while of two separate filters the other one still counts.
-- **`A && B`** must not be split. Two filters mark every site where only one of the conditions holds, which are far more sites than GATK marks.
+- **Comparisons:** a field and a number, either one first, with `<`, `<=`, `>`, `>=`, `==` or `!=`.
+- **Joining them:** `&&`, `||`, `!( )` and parentheses. `&&` binds more than `||`. The words `and`, `or`, `not`, `lt`, `le`, `gt`, `ge`, `eq` and `ne` work too, in lower case; spaces around symbols are optional.
+- **Fields of a site:** QUAL and every INFO field, a flag counting as 1.
+- **Fields of a genotype:** DP, GQ, `isHet`, `isHom`, `isHomRef`, `isHomVar` (1 or 0), other FORMAT fields with one value, then the fields of the site. As in GATK, a missing sample DP is replaced by INFO/DP, and a missing GQ is -1.
+
+Some of GATK's own rules are easy to trip over, and gatkrs follows them:
+
+- **A missing field ends the whole expression.** It then counts as not matching, or as matching with `--missing-values-evaluate-as-failing`. The parts are read from left to right and only as far as needed: `QD < 2.0 || MQRankSum < -12.5` marks a site without MQRankSum if QD is below 2, but `MQRankSum < -12.5 || QD < 2.0` never does. Separate filters do not have this effect.
+- **A field with several values counts as missing**, such as AF at a site with two alternate alleles.
+- **A number without a decimal point needs integer values.** `DP < 10` is fine, but `QD < 2` stops at the first QD of 6.5. Write `QD < 2.0`.
+- **`A && B` is not two filters.** Two filters also mark the sites where only one of the conditions holds.
+
+These stop with an error before anything is read: a field compared with another field or with text (`TYPE == 'SNP'`), arithmetic, functions such as `vc.getGenotype("S1")`, a field on its own (write `isHet == 1` or `DB == 1`), and AD, PL, GT and FT in genotype expressions. GATK can use some of them.
 
 ## How it was compared
 
-`scripts/general/compare_vcf_tools.py` runs both programs with 38 sets of options on each VCF and compares the whole output, header included, but for the lines that name the command. GATK also counts records of some regions through the index that gatkrs wrote.
+`scripts/general/compare_vcf_tools.py` runs both programs with 44 sets of options on each VCF and compares the whole output, header included, but for the lines that name the command. GATK also counts records of some regions through the index that gatkrs wrote.
 
-The 13 VCFs were 8 synthetic ones from `scripts/general/simulate_joint_vcf.py` (ploidy 1, 2, 4 and 6, up to six alternate alleles, some with mixed ploidy, half-missing genotypes, FT and missing fields) and 5 written by GenotypeGVCFs or like other programs write them, from the test files of this repository. **494 runs, 421,205 lines, 0 different.**
+The 13 VCFs were 8 synthetic ones from `scripts/general/simulate_joint_vcf.py` (ploidy 1, 2, 4 and 6, up to six alternate alleles, some with mixed ploidy, half-missing genotypes, FT and missing fields) and 5 written by GenotypeGVCFs or like other programs write them, from the test files of this repository. **572 runs, 501,579 lines, 0 different.**
+
+The filter expressions were also compared on 26,165 random ones: site and genotype expressions joined with `&&`, `||`, `!` and parentheses, on small random VCFs in which fields are often missing or have several values, with and without `--missing-values-evaluate-as-failing` and the two inversions. Every output was the same. Where a value makes GATK stop, such as 6.5 compared with `2`, gatkrs stops too.
 
 A larger file (38 samples, 50,000 records, 80 MB uncompressed, 25 MB as `.vcf.gz`) gave the same bytes after decompression in all four cases below. Compressed input and output, one thread, 4-core Xeon VM; each time is one run:
 

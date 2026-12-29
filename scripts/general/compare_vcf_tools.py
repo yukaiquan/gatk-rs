@@ -18,6 +18,14 @@ HARD = [x for e, n in [("QD < 2.0", "QD2"), ("FS > 60.0", "FS60"), ("MQ < 40.0",
                        ("ReadPosRankSum < -2.0", "RPRS")]
         for x in ("--filter-expression", e, "--filter-name", n)]
 G = ["-G-filter", "GQ < 20", "-G-filter-name", "lowGQ2"]
+JOINED = [x for e, n in [("QD < 5.0 || MQRankSum < -1.0 && FS > 3.0", "A"),
+                         ("!(DP > 100 || ReadPosRankSum >= -0.5)", "B"),
+                         ("QUAL<100&&SOR>1.0", "C"), ("AF < 0.05 or not (2.0 ge MQRankSum)", "D")]
+          for x in ("--filter-expression", e, "--filter-name", n)]
+GJOINED = [x for e, n in [("DP < 10 || GQ < 20 && isHet == 1", "gA"),
+                          ("isHomVar == 1 and (GQ lt 30 or DP le 8)", "gB"),
+                          ("!(DP > 5) && MQRankSum < 0.5", "gC")]
+           for x in ("-G-filter", e, "-G-filter-name", n)]
 
 
 def cases(names, regions, listed):
@@ -42,7 +50,11 @@ def cases(names, regions, listed):
                [*HARD, *G, "--missing-values-evaluate-as-failing"],
                [*HARD, *G, "--invert-filter-expression"],
                ["-G-filter", "DP >= 10.0", "-G-filter-name", "DP10", *G],
-               [*G, taken_back], [taken_back], [*HARD, *G, "-invG-filter", "true", taken_back]]
+               [*G, taken_back], [taken_back], [*HARD, *G, "-invG-filter", "true", taken_back],
+               JOINED, [*JOINED, "--missing-values-evaluate-as-failing"],
+               [*JOINED, "--invert-filter-expression"], GJOINED,
+               [*GJOINED, "-invG-filter", "true", "--missing-values-evaluate-as-failing"],
+               [*JOINED, *GJOINED, taken_back]]
     return [("SelectVariants", a) for a in select] + [("VariantFiltration", a) for a in filters]
 
 

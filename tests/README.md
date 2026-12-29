@@ -157,10 +157,10 @@ Sorted-sample selection: run select_samples_differential.py (32 plain/BGZF compa
 
 ## Filtering and splitting joint VCFs
 
-`python scripts/general/compare_vcf_tools.py --gatk upstream/gatk-4.7.0.0/gatk joint.vcf.gz` runs SelectVariants and VariantFiltration with 38 sets of options, with both programs, on VCFs from `scripts/general/simulate_joint_vcf.py`, and compares the whole output ([results](../docs/JOINT-VCF-FILTERING.md)).
+`python scripts/general/compare_vcf_tools.py --gatk upstream/gatk-4.7.0.0/gatk joint.vcf.gz` runs SelectVariants and VariantFiltration with 44 sets of options, with both programs, on VCFs from `scripts/general/simulate_joint_vcf.py`, and compares the whole output ([results](../docs/JOINT-VCF-FILTERING.md)).
 
 Many of the older audits of the two tools list input that was refused when they were written. Where such a command works now, `scripts/lifted_limit.py` compares its output with GATK's instead.
 
 ## Rare cases
 
-`python scripts/general/rare_cases.py target/release/gatkrs` runs 13 commands on small made-up files (`fixtures/rare-cases`) with things that ordinary data does not have: reads without a read group, base qualities for insertions and deletions in the reads, contigs in another order than the reference, records that GATK writes anew, a joint VCF with up to six alternate alleles. The outputs are compared, header included, with stored ones of GATK 4.7.0.0. `scripts/general/release_check.py` runs it too.
+`python scripts/general/rare_cases.py target/release/gatkrs` runs 14 commands on small made-up files (`fixtures/rare-cases`) with things that ordinary data does not have: reads without a read group, base qualities for insertions and deletions in the reads, contigs in another order than the reference, records that GATK writes anew, a joint VCF with up to six alternate alleles. The outputs are compared, header included, with stored ones of GATK 4.7.0.0. `scripts/general/release_check.py` runs it too.
