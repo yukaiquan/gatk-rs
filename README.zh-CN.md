@@ -261,6 +261,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 | [和 GATK 的比对](docs/CONCORDANCE.zh-CN.md) | 数据、记录数、耗时、内存、还没覆盖的部分 |
 | [算法讲解](docs/ALGORITHMS.zh-CN.md) | 从 BAM 到联合 VCF 每一步的原理、公式、默认参数和源码位置 |
 | [变异检测流程](docs/GENERAL-PIPELINE.md)（英文） | 每一步怎么做，遵循哪些规则 |
+| [GATK 的参数](docs/ARGUMENTS.md)（英文） | GATK 每个命令的全部参数，以及在 gatkrs 里的情况 |
 | [支持的参数](docs/COMPATIBILITY.md)（英文） | 按命令列出 |
 | [VCF 和 BAM 工具说明](docs/TOOLS.md)（英文） | 每个功能一页：参数、限制、怎么验证的 |
 | [源码结构](docs/SOURCE-LAYOUT.md)（英文） | 每个文件做什么，改完怎么测试 |

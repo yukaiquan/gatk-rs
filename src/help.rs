@@ -75,24 +75,39 @@ Required:
   -O, --output FILE     .g.vcf.gz (its index is written too) or .g.vcf
   -ERC MODE             GVCF, or BP_RESOLUTION for one record per position
 
-Options:
+Options (GATK's names and defaults):
   -L, --intervals REGION
-                        chr1 or chr1:1-10000000; can be repeated
+                        chr1, chr1:1-10000000, or a .bed, .interval_list or
+                        .list file; can be repeated. Also -XL, -ip, -ixp, -isr
   -ploidy, --sample-ploidy N
                         Ploidy of the sample, 1 to 20 (default 2). Keep 2 for
                         an allopolyploid such as bread wheat, whose subgenomes
                         are separate chromosomes in the reference
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
-  --minimum-mapping-quality N
+  -mmq, --minimum-mapping-quality N
                         Ignore reads below this mapping quality (default 20)
+  -mbq, --min-base-quality-score N
+                        Lowest base quality used (default 10)
   --max-reads-per-alignment-start N
                         Reads kept per start position, 0 for all (default 50)
+  --kmer-size N         Assembly k-mer sizes, repeated (default 10 and 25)
+  --min-pruning N       Lowest k-mer count kept in the graph (default 2)
+  --pcr-indel-model M   NONE, HOSTILE, AGGRESSIVE or CONSERVATIVE (default)
+  -GQB, --gvcf-gq-bands N
+                        Upper bounds of the GQ bands, repeated (default 1 to
+                        60, 70, 80, 90, 99)
   --max-alternate-alleles N
                         Alternate alleles kept per site (default 6)
   --heterozygosity X    Prior for SNPs (default 0.001)
   --indel-heterozygosity X
                         Prior for indels (default 0.000125)
+
+About 50 more of GATK's options, from --active-probability-threshold to the
+--smith-waterman-* scores, are listed in docs/ARGUMENTS.md with what each
+does here. Options that change nothing in GATK's output (--tmp-dir,
+--verbosity, --java-options and others) are taken and left alone. Options
+gatkrs does not have yet are taken only at GATK's default value.
 
 Example:
   gatkrs HaplotypeCaller -R ref.fa -I S1.bam \\
@@ -113,13 +128,18 @@ Required:
                         line
   -O, --output FILE     .g.vcf.gz (its index is written too) or .g.vcf
 
-Options:
+Options (GATK's names and defaults):
   -L, --intervals REGION
-                        chr1 or chr1:1-10000000; can be repeated
+                        chr1, chr1:1-10000000, or a .bed, .interval_list or
+                        .list file; can be repeated. Also -XL, -ip, -ixp, -isr
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
+  -OVM true             Also write out.g.vcf.gz.md5
+  --add-output-vcf-command-line false
+                        Leave the command line out of the header
 
-Samples are written in the order of their names.
+Samples are written in the order of their names. docs/ARGUMENTS.md lists
+all of GATK's options and what each does here.
 
 Example:
   gatkrs CombineGVCFs -R ref.fa -V gvcfs.list \\
@@ -138,9 +158,10 @@ Required:
   -V, --variant FILE    One GVCF, of CombineGVCFs or of a single sample
   -O, --output FILE     .vcf.gz (its index is written too) or .vcf
 
-Options:
+Options (GATK's names and defaults):
   -L, --intervals REGION
-                        chr1 or chr1:1-10000000; can be repeated
+                        chr1, chr1:1-10000000, or a .bed, .interval_list or
+                        .list file; can be repeated. Also -XL, -ip, -ixp, -isr
   -stand-call-conf X    Lowest QUAL to report a site (default 30)
   --max-alternate-alleles N
                         Alternate alleles kept per site (default 6)
@@ -151,8 +172,12 @@ Options:
                         Standard deviation of the priors (default 0.01)
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
+  -OVM true             Also write out.vcf.gz.md5
+  --add-output-vcf-command-line false
+                        Leave the command line out of the header
 
-The ploidy is read from the GVCF.
+The ploidy is read from the GVCF. docs/ARGUMENTS.md lists all of GATK's
+options and what each does here.
 
 Example:
   gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz \\

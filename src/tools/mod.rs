@@ -40,9 +40,25 @@ pub(crate) const TOOLS: &[(&str, Run)] = &[
     ("RustVcfWorkflow", rust_vcf_workflow::run),
 ];
 
+/// The commands of GATK's engine that leave its options for logging, memory
+/// and cloud access to [`crate::options::without_no_effect`].
+const ENGINE: &[&str] = &[
+    "SelectVariants",
+    "VariantFiltration",
+    "VariantsToTable",
+    "CountVariants",
+    "ValidateVariants",
+    "IndexFeatureFile",
+    "CountReads",
+    "Pileup",
+    "GetSampleName",
+    "FastaReferenceMaker",
+];
+
 /// Run the command `name`.
 pub(crate) fn run(name: &str, args: &[String]) -> Result<(), Failure> {
     match TOOLS.iter().find(|(tool, _)| *tool == name) {
+        Some((_, run)) if ENGINE.contains(&name) => run(&crate::options::without_no_effect(args)),
         Some((_, run)) => run(args),
         None => Err(Failure::cli(format!(
             "unsupported tool: {name}; gatkrs --help lists the tools"

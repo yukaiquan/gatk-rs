@@ -99,3 +99,89 @@ impl IntervalOptions {
         )
     }
 }
+
+/// Options that change nothing in what GATK writes: logging, memory,
+/// temporary files, cloud access and the Java runtime. Each takes a value.
+pub(crate) const NO_EFFECT: &[&str] = &[
+    "--tmp-dir",
+    "--verbosity",
+    "--seconds-between-progress-updates",
+    "--cloud-prefetch-buffer",
+    "-CPB",
+    "--cloud-index-prefetch-buffer",
+    "-CIPB",
+    "--gcs-max-retries",
+    "-gcs-retries",
+    "--gcs-project-for-requester-pays",
+    "--java-options",
+];
+
+/// Boolean options that change nothing in what GATK writes.
+pub(crate) const NO_EFFECT_FLAGS: &[&str] = &[
+    "--QUIET",
+    "--use-jdk-deflater",
+    "-jdk-deflater",
+    "--use-jdk-inflater",
+    "-jdk-inflater",
+    "--disable-bam-index-caching",
+    "-DBIC",
+    // Settings of a BAM, CRAM or SAM output, which none of the commands that
+    // take them writes (HaplotypeCaller only with --bam-output, which gatkrs
+    // does not have).
+    "--add-output-sam-program-record",
+    "--create-output-bam-index",
+    "-OBI",
+    "--create-output-bam-md5",
+    "-OBM",
+];
+
+/// The arguments without the options of [`NO_EFFECT`] and [`NO_EFFECT_FLAGS`],
+/// for the commands of GATK's engine that do not read them themselves.
+pub(crate) fn without_no_effect(args: &[String]) -> Vec<String> {
+    let mut kept = Vec::with_capacity(args.len());
+    let mut i = 0;
+    while i < args.len() {
+        let key = args[i].as_str();
+        if NO_EFFECT.contains(&key) {
+            i += 2;
+        } else if NO_EFFECT_FLAGS.contains(&key) {
+            i += 1;
+            if args
+                .get(i)
+                .is_some_and(|v| v.eq_ignore_ascii_case("true") || v.eq_ignore_ascii_case("false"))
+            {
+                i += 1;
+            }
+        } else {
+            kept.push(args[i].clone());
+            i += 1;
+        }
+    }
+    kept
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn options_without_effect_are_left_out() {
+        let args: Vec<String> = [
+            "-V",
+            "a.vcf",
+            "--tmp-dir",
+            "/t",
+            "--QUIET",
+            "-O",
+            "b",
+            "-jdk-deflater",
+            "true",
+            "--verbosity",
+            "ERROR",
+            "--use-jdk-inflater",
+        ]
+        .map(String::from)
+        .to_vec();
+        assert_eq!(without_no_effect(&args), ["-V", "a.vcf", "-O", "b"]);
+    }
+}

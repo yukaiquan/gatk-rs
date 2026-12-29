@@ -2,6 +2,24 @@
 
 The section of a version goes to the top of its [Release](https://github.com/yukaiquan/gatk-rs/releases) page.
 
+## 0.1.7
+
+GVCFs and joint VCFs made with 0.1.6, 0.1.5 or 0.1.4 stay valid: with the default options the records are the same.
+
+- **GATK's options in `HaplotypeCaller`, `CombineGVCFs` and `GenotypeGVCFs`.** Values that were fixed in the code can now be changed with GATK's own option names, and the defaults stay GATK's: assembly regions (`--active-probability-threshold`, `--min-assembly-region-size`, `--assembly-region-padding` ...), base and mapping qualities (`-mbq`, `--base-quality-score-threshold`, `--mapping-quality-threshold-for-genotyping`), the assembler (`--kmer-size`, `--min-pruning`, `--min-dangling-branch-length` ...), the PairHMM (`--pcr-indel-model`, `--phred-scaled-global-read-mismapping-rate` ...), the reference model and GQ bands (`-GQB`, `--floor-blocks`), the Smith-Waterman scores and `--do-not-run-physical-phasing`. 64 runs with changed values gave the same records as GATK 4.7.0.0 ([every option](https://github.com/yukaiquan/gatk-rs/blob/main/docs/ARGUMENTS.md)).
+- **Intervals as in GATK.** `-L` takes `.bed`, `.interval_list` and `.list` files, and `-XL`, `-ip`, `-ixp` and `-isr INTERSECTION` work in all three commands.
+- **GATK's command lines run unchanged.** Options that change nothing in GATK's output (`--java-options`, `--tmp-dir`, `--verbosity` and others) are taken, also by the VCF and BAM tools. Options that gatkrs does not have yet are taken at GATK's default value and stop with a clear error otherwise, instead of being ignored.
+- `-OVM` writes the `.md5` of the output, and `--add-output-vcf-command-line false` leaves the command line out of the header.
+
+### 中文
+
+用 0.1.6、0.1.5 或 0.1.4 做的 GVCF 和联合 VCF 都可以继续用：默认参数下记录不变。
+
+- **`HaplotypeCaller`、`CombineGVCFs` 和 `GenotypeGVCFs` 使用 GATK 的参数：** 原来写死在代码里的值，现在可以用 GATK 原来的参数名修改，默认值和 GATK 一致。包括组装区段（`--active-probability-threshold`、`--min-assembly-region-size`、`--assembly-region-padding` 等）、碱基和比对质量（`-mbq`、`--base-quality-score-threshold`、`--mapping-quality-threshold-for-genotyping`）、组装（`--kmer-size`、`--min-pruning`、`--min-dangling-branch-length` 等）、PairHMM（`--pcr-indel-model`、`--phred-scaled-global-read-mismapping-rate` 等）、参考模型和 GQ 分段（`-GQB`、`--floor-blocks`）、Smith-Waterman 打分和 `--do-not-run-physical-phasing`。改动参数的 64 次运行，记录和 GATK 4.7.0.0 完全相同（[全部参数](https://github.com/yukaiquan/gatk-rs/blob/main/docs/ARGUMENTS.md)）。
+- **区间用法和 GATK 一样：** `-L` 可以接 `.bed`、`.interval_list` 和 `.list` 文件，三个命令都支持 `-XL`、`-ip`、`-ixp` 和 `-isr INTERSECTION`。
+- **GATK 的命令行可以直接用：** 不影响 GATK 结果的参数（`--java-options`、`--tmp-dir`、`--verbosity` 等）会被接受，VCF 和 BAM 工具也一样。gatkrs 还没有的参数，写成 GATK 的默认值可以运行，写成其他值会明确报错，不会被悄悄忽略。
+- `-OVM` 会写出输出文件的 `.md5`，`--add-output-vcf-command-line false` 不在文件头里写命令行。
+
 ## 0.1.6
 
 GVCFs and joint VCFs made with 0.1.5 or 0.1.4 stay valid.

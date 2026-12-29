@@ -5,6 +5,7 @@
 //! taken with any value. Those that gatkrs does not have yet are taken only
 //! at GATK's default value, so that a command line that spells out the
 //! defaults still runs, and any other value stops with an error.
+use crate::options::{NO_EFFECT, NO_EFFECT_FLAGS};
 use crate::{Failure, interval};
 use gatk_rust::calling::combine::{self, CombineConfig};
 use gatk_rust::calling::genotype::AfPriors;
@@ -71,40 +72,6 @@ impl<'a> Cli<'a> {
         }
     }
 }
-
-/// Options that change nothing in what GATK writes: logging, memory,
-/// temporary files, cloud access and the Java runtime. Each takes a value.
-const NO_EFFECT: &[&str] = &[
-    "--tmp-dir",
-    "--verbosity",
-    "--seconds-between-progress-updates",
-    "--cloud-prefetch-buffer",
-    "-CPB",
-    "--cloud-index-prefetch-buffer",
-    "-CIPB",
-    "--gcs-max-retries",
-    "-gcs-retries",
-    "--gcs-project-for-requester-pays",
-    "--java-options",
-];
-
-/// Boolean options that change nothing in what GATK writes.
-const NO_EFFECT_FLAGS: &[&str] = &[
-    "--QUIET",
-    "--use-jdk-deflater",
-    "-jdk-deflater",
-    "--use-jdk-inflater",
-    "-jdk-inflater",
-    "--disable-bam-index-caching",
-    "-DBIC",
-    // Settings of a BAM, CRAM or SAM output, which these commands do not
-    // write without --bam-output.
-    "--add-output-sam-program-record",
-    "--create-output-bam-index",
-    "-OBI",
-    "--create-output-bam-md5",
-    "-OBM",
-];
 
 /// Options of GATK that gatkrs does not have yet, with GATK's default value:
 /// given with that value they change nothing. A boolean's default is false.
@@ -543,6 +510,13 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
             "--padding-around-snps" => call.trim_padding.snp = cli.num(key)?,
             "--padding-around-indels" => call.trim_padding.indel = cli.num(key)?,
             "--padding-around-strs" => call.trim_padding.str = cli.num(key)?,
+            // GATK uses these only with --adaptive-pruning, which gatkrs does not have.
+            "--adaptive-pruning-initial-error-rate"
+            | "--pruning-lod-threshold"
+            | "--pruning-seeding-lod-threshold"
+            | "--max-unpruned-variants" => {
+                cli.num::<f64>(key)?;
+            }
             // GATK 4.7.0.0 has this option but never passes it to its assembler.
             "--do-not-recover-dangling-branches" => {
                 cli.flag();
@@ -925,7 +899,7 @@ mod tests {
             all.extend_from_slice(args);
             haplotype_caller(&all)
         };
-        let runs: [fn(&[String]) -> Result<(), Failure>; 3] = [hc, combine_gvcfs, genotype_gvcfs];
+        let runs: [super::super::Run; 3] = [hc, combine_gvcfs, genotype_gvcfs];
         for run in runs {
             // These are taken; the run then stops for the missing -R.
             let taken = [

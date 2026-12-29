@@ -29,6 +29,12 @@ gatkrs HaplotypeCaller -R ref.fa -I sample.bam -O sample.g.vcf.gz -ERC GVCF \
 `-ERC BP_RESOLUTION` writes one reference record per position, which is the
 easiest way to compare the reference model with GATK position by position.
 
+The three commands take GATK's own options for the assembly regions, base and
+mapping qualities, the assembler, the PairHMM, the reference model, the GQ
+bands and the Smith-Waterman scores, with GATK's defaults, and interval files,
+`-XL`, `-ip` and `-isr`. [ARGUMENTS.md](ARGUMENTS.md) lists every option of
+GATK and what each does in gatkrs.
+
 Input is a coordinate-sorted, indexed BAM (`.bai` or `.csi`) or CRAM (`.crai`)
 with one sample, and an indexed FASTA.
 
@@ -234,7 +240,7 @@ out of a 13 GB heap on that chromosome's long uncovered stretch.
 
 ### Not yet supported
 
-- Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, non-default assembly or PairHMM options.
+- Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, adaptive pruning, other annotations and read filters; [ARGUMENTS.md](ARGUMENTS.md) has the full list.
 
 ## CombineGVCFs
 
