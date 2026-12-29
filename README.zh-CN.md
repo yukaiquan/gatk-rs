@@ -256,6 +256,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 
 | 文档 | 内容 |
 |---|---|
+| [更新记录](CHANGELOG.md) | 每个版本的主要改进 |
 | [选哪个下载文件](docs/DOWNLOADS.md)（英文） | 平台、校验码、macOS 和 Windows 的安全提示 |
 | [和 GATK 的比对](docs/CONCORDANCE.zh-CN.md) | 数据、记录数、耗时、内存、还没覆盖的部分 |
 | [算法讲解](docs/ALGORITHMS.zh-CN.md) | 从 BAM 到联合 VCF 每一步的原理、公式、默认参数和源码位置 |

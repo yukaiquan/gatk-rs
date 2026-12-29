@@ -1,0 +1,23 @@
+# Changes
+
+The section of a version goes to the top of its [Release](https://github.com/yukaiquan/gatk-rs/releases) page.
+
+## 0.1.5
+
+GVCFs that 0.1.4 made from diploid samples stay valid, and so do the joint VCFs made from them with `CombineGVCFs` and `GenotypeGVCFs`.
+
+- **New: `MarkDuplicates`.** Marks duplicates in a BAM or CRAM with the same records and metrics as GATK 4.7.0.0, in little memory ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/MARK-DUPLICATES.md)).
+- **Filtering joint VCFs of any size.** `SelectVariants` and `VariantFiltration` take what `GenotypeGVCFs` writes: files over 64 MiB, any number of samples and alternate alleles, any ploidy ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/JOINT-VCF-FILTERING.md)).
+- **Combined filters.** `--filter-expression 'QD < 2.0 || FS > 60.0'` works, with `&&`, `||`, `!`, parentheses and any INFO field.
+- **Faster `HaplotypeCaller`.** On simulated data with one thread, 1.3 times as fast on ordinary 60x and 200x samples, and 2 to 6 times on sparse data and on reads that are hard to align. The records are the same.
+- **`CombineGVCFs` and `GenotypeGVCFs` match GATK on more unusual input:** haploid no-calls, GVCFs genotyped without `CombineGVCFs`, and headers that differ between the inputs. Files that are not valid GVCFs of the reference are refused with a clear message ([what still differs](https://github.com/yukaiquan/gatk-rs/blob/main/docs/ALGORITHMS.zh-CN.md#已知还不一样的地方), in Chinese).
+
+### 中文
+
+用 0.1.4 做的二倍体 GVCF，以及用 `CombineGVCFs` 和 `GenotypeGVCFs` 从它们得到的联合 VCF，都可以继续用。
+
+- **新增 `MarkDuplicates`：** 标记 BAM 或 CRAM 里的重复 reads，记录和统计结果与 GATK 4.7.0.0 相同，占用内存很少（[说明](https://github.com/yukaiquan/gatk-rs/blob/main/docs/MARK-DUPLICATES.zh-CN.md)）。
+- **能过滤任意大小的联合 VCF：** `SelectVariants` 和 `VariantFiltration` 可以直接处理 `GenotypeGVCFs` 的输出，不再受 64 MiB 限制，样本数、ALT 数和倍性也不限（[说明](https://github.com/yukaiquan/gatk-rs/blob/main/docs/JOINT-VCF-FILTERING.zh-CN.md)）。
+- **过滤条件可以组合：** 支持 `--filter-expression 'QD < 2.0 || FS > 60.0'` 这样的写法，可用 `&&`、`||`、`!`、括号和任意 INFO 字段。
+- **`HaplotypeCaller` 更快：** 模拟数据、单线程下，普通的 60x 和 200x 样本约为原来的 1.3 倍，稀疏的数据和难比对的 reads 约为 2 到 6 倍。结果不变。
+- **`CombineGVCFs` 和 `GenotypeGVCFs` 在更多少见输入上和 GATK 一致：** 单倍体的缺失基因型、不经合并直接分型的 GVCF、文件头写法不同的输入。不合规范的 GVCF 会报错并说明原因（[还不一样的地方](https://github.com/yukaiquan/gatk-rs/blob/main/docs/ALGORITHMS.zh-CN.md#已知还不一样的地方)）。
