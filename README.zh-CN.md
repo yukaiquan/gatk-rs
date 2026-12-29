@@ -46,7 +46,7 @@
 
 表里没有的参数和工具见[使用限制](#使用限制)。怎么比的、比了多少数据，见[和 GATK 一模一样的结果](#和-gatk-一模一样的结果)。
 
-> **版本：** 这几项要用 0.1.4 之后的版本：`MarkDuplicates`；对任意联合 VCF 用 `SelectVariants -sn` 或过滤基因型；`VariantFiltration` 输出超过 64 MiB，或在过滤条件里用 `&&` 和 `||`。[Release](https://github.com/yukaiquan/gatk-rs/releases) 页面还没有新版本时，请用 `cargo build --release --locked` 自己编译。
+> **版本：** 这几项要用 0.1.5 或更新的版本：`MarkDuplicates`；对任意联合 VCF 用 `SelectVariants -sn` 或过滤基因型；`VariantFiltration` 输出超过 64 MiB，或在过滤条件里用 `&&` 和 `||`。用 `gatkrs --version` 可以查看手头的版本。
 >
 > 0.1.4 及更早的版本，`SelectVariants` 和 `VariantFiltration` 还要加 `-OVI false --add-output-vcf-command-line false`，输出再用 `IndexFeatureFile` 建索引。0.1.2 之前的版本，前三步要加 `--rust-mode general`。新版本不用加，写了也能照常运行。
 

@@ -47,7 +47,7 @@ For everything in this table, the output of `gatkrs` was compared with GATK 4.7.
 Options and tools that are not in the table are under [Limits](#limits). How it was compared, and on how much data: [Same records as GATK](#same-records-as-gatk).
 
 > [!NOTE]
-> `MarkDuplicates` needs a version after 0.1.4, and so do `SelectVariants -sn` and genotype filters on any joint VCF, `VariantFiltration` output over 64 MiB, and `&&` and `||` in filter expressions. Until it is on the [Releases](https://github.com/yukaiquan/gatk-rs/releases) page, build it yourself with `cargo build --release --locked`.
+> These need version 0.1.5 or later: `MarkDuplicates`; `SelectVariants -sn` and genotype filters on any joint VCF; `VariantFiltration` output over 64 MiB; `&&` and `||` in filter expressions. `gatkrs --version` tells which one you have.
 >
 > Up to version 0.1.4, `SelectVariants` and `VariantFiltration` also need `-OVI false --add-output-vcf-command-line false`, and `IndexFeatureFile` on each of their outputs. Versions before 0.1.2 need `--rust-mode general` on the three calling steps. Newer versions accept it too, but it is no longer needed.
 
