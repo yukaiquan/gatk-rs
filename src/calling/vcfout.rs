@@ -357,11 +357,13 @@ impl VcfWriter {
     /// Write the records of a closed segment.
     pub fn append(&mut self, segment: &Segment) -> Result<(), Error> {
         let bytes = segment.bytes.inner.as_slice();
-        if let (Some(b), Some(ix)) = (&mut self.bgzf, &mut self.indexer) {
+        if let Some(b) = &mut self.bgzf {
             b.flush_block()?;
-            let base = b.coffset << 16;
-            for &(tid, beg, end, from, to) in &segment.entries {
-                ix.add(tid, beg, end, base + from, base + to);
+            if let Some(ix) = &mut self.indexer {
+                let base = b.coffset << 16;
+                for &(tid, beg, end, from, to) in &segment.entries {
+                    ix.add(tid, beg, end, base + from, base + to);
+                }
             }
             b.inner.write_all(bytes)?;
             b.coffset += bytes.len() as u64;
@@ -822,5 +824,42 @@ mod tests {
         for bp in [false, true] {
             assert_eq!(write("once", bp, true), write("each", bp, false));
         }
+    }
+
+    /// A compressed file without an index gets the records of every
+    /// segment. In 0.1.5 it got only the header.
+    #[test]
+    fn segments_go_into_a_compressed_file_without_an_index() {
+        use std::io::Read;
+        let dir = std::env::temp_dir().join(format!("gatkrs-noindex-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for index in [true, false] {
+            for (name, level) in [("x.vcf.gz", Some(3)), ("x.vcf", None)] {
+                let path = dir.join(format!("{index}-{name}"));
+                let contigs = [Contig::new("c", 100)];
+                let mut out = VcfWriter::create(&path, "#h\n", &contigs, index).unwrap();
+                for pos in [10, 20] {
+                    let mut seg = Segment::new(level);
+                    let line = format!("c\t{pos}\n");
+                    seg.record(0, pos - 1, pos, line.as_bytes()).unwrap();
+                    seg.close().unwrap();
+                    out.append(&seg).unwrap();
+                }
+                out.finish().unwrap();
+                let bytes = std::fs::read(&path).unwrap();
+                let mut text = String::new();
+                if level.is_some() {
+                    flate2::read::MultiGzDecoder::new(bytes.as_slice())
+                        .read_to_string(&mut text)
+                        .unwrap();
+                } else {
+                    text = String::from_utf8(bytes).unwrap();
+                }
+                assert_eq!(text, "#h\nc\t10\nc\t20\n", "{index} {name}");
+                let tbi = index_path(&path, false).exists();
+                assert_eq!(tbi, index && level.is_some(), "{index} {name}");
+            }
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -28,6 +28,10 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 | `macos-x86_64.tar.gz` | Intel Macs |
 | `windows-x86_64.zip` | 64-bit Windows 10 or later, Windows Server 2016 or later |
 
+## New in 0.1.6
+
+- **`CombineGVCFs`** writes all records to a compressed output with the index switched off (`-OVI false`); 0.1.5 wrote only the header there.
+
 ## New in 0.1.5
 
 - **`MarkDuplicates`** marks or removes PCR and optical duplicates in a BAM or CRAM, with the metrics file ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/MARK-DUPLICATES.md)).
