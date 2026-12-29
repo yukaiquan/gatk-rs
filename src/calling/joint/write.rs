@@ -1,13 +1,14 @@
 //! The output line of a site: genotypes, INFO and trimmed alleles.
-use super::samples::{Likelihoods, Sample, normalize_pl, other_keys};
+use super::samples::{Alleles, Likelihoods, Sample, hom_ref, normalize_pl, other_keys};
 use super::strand::{fisher_strand, strand_odds_ratio};
 use super::{Site, Worker};
 use crate::calling::genotype::{excess_het, genotype_index, genotypes};
-use crate::calling::gvcf::{Rec, drop_empty_format, parse_float, parse_int, push_int};
+use crate::calling::gvcf::{MAX_GQ, Rec, drop_empty_format, parse_float, parse_int, push_int};
 use crate::calling::info::{FormatFields, InfoTypes, Numbers};
 use crate::calling::jmath;
 use crate::calling::number::{format_vcf_double, java_fixed};
 use crate::calling::vcfout::format_qual;
+use std::borrow::Cow;
 
 /// INFO keys that the output does not take over from the input: GATK leaves
 /// them out when it merges records or when it finishes the annotations.
@@ -73,8 +74,17 @@ impl Site<'_> {
         let depths = self.depths.chunks_exact(self.all_alleles);
         for (s, depths) in self.samples.iter().zip(depths) {
             let call = s.likelihoods.map(|l| &calls[l]);
-            tally.add(s, call, depths, &kept_of_all);
-            seen |= push_sample(&mut columns, s, call, depths, &kept_of_all, any_phase);
+            let mut result = Outcome::new(s, call, &kept_of_all);
+            tally.add(s, call, &mut result, depths, &kept_of_all);
+            seen |= push_sample(
+                &mut columns,
+                s,
+                call,
+                &result,
+                depths,
+                &kept_of_all,
+                any_phase,
+            );
         }
         if tally.ac[1..].iter().all(|&c| c == 0) {
             return None;
@@ -121,6 +131,9 @@ impl Site<'_> {
         if other_keys(rec.format()).next().is_some() {
             self.add_other_keys(&mut line, rec, &kept_of_all, &w.formats);
         }
+        if let Some(order) = &w.order {
+            sort_samples(&mut line, order);
+        }
         line.push(b'\n');
         Some(Line {
             text: line,
@@ -128,6 +141,18 @@ impl Site<'_> {
             ref_len: (alleles[0].len() - trim).max(1) as i64,
         })
     }
+}
+
+/// Put the sample columns, which end the line, in this order.
+fn sort_samples(line: &mut [u8], order: &[usize]) {
+    let mut tabs = line.iter().enumerate().filter(|x| *x.1 == b'\t');
+    let Some((start, _)) = tabs.nth(8) else {
+        return;
+    };
+    let columns: Vec<&[u8]> = line[start + 1..].split(|&b| b == b'\t').collect();
+    let sorted: Vec<&[u8]> = order.iter().map(|&i| columns[i]).collect();
+    let sorted = sorted.join(&b'\t');
+    line[start + 1..].copy_from_slice(&sorted);
 }
 
 impl Site<'_> {
@@ -163,6 +188,8 @@ impl Site<'_> {
             let mut end = rest.len();
             for (i, &(key, place)) in keys.iter().enumerate() {
                 let v = match place {
+                    // GT, which can be `.`.
+                    Ok(0) => column.split(|&b| b == b':').next().map(<[u8]>::to_vec),
                     Ok(i) => value(column, i),
                     Err(_) if s.dropped => None,
                     Err(i) => value(text, i).map(|v| f.subset(key, &v, kept)),
@@ -173,7 +200,7 @@ impl Site<'_> {
                 match v {
                     Some(v) => {
                         rest.extend_from_slice(&v);
-                        if v != b"." {
+                        if i == 0 || v != b"." {
                             end = rest.len();
                         }
                     }
@@ -220,11 +247,12 @@ fn push_sample(
     out: &mut Vec<u8>,
     s: &Sample,
     call: Option<&Call>,
+    result: &Outcome,
     depths: &[i64],
     kept: &[usize],
     any_phase: bool,
 ) -> Seen {
-    let gt = called(s, call);
+    let gt = result.called.as_deref();
     out.push(b'\t');
     push_gt(out, gt, s);
     let mut keep = out.len();
@@ -254,12 +282,8 @@ fn push_sample(
         }
     };
     value(s.dp);
-    value(match call {
-        // Likelihoods that say nothing leave the GQ as the record has it.
-        Some(c) if c.uninformative && !s.has_gq => None,
-        Some(c) => Some(&c.gq),
-        None => s.gq,
-    });
+    let gq = result.gq.map(|gq| gq.min(MAX_GQ).to_string());
+    value(gq.as_deref().map(str::as_bytes));
     if any_phase {
         value(pgt(gt, s));
         value(s.pid);
@@ -272,11 +296,33 @@ fn push_sample(
     seen
 }
 
-/// The alleles a sample is called with, `None` for a no-call.
-fn called<'a>(s: &Sample, call: Option<&'a Call>) -> Option<&'a [usize]> {
-    match call {
-        Some(c) => c.genotype.as_deref(),
-        None => s.ref_quality.map(|_| &[0, 0][..]),
+/// The genotype of a sample in the output (GATK `makeGenotypeCall` with
+/// `PREFER_PLS`).
+struct Outcome<'a> {
+    /// Over the kept alleles; `None` for a no-call.
+    called: Option<Cow<'a, [Option<usize>]>>,
+    gq: Option<i64>,
+}
+
+impl<'a> Outcome<'a> {
+    /// The likelihoods decide if they say something. Otherwise the sample
+    /// keeps its call, with REF for an allele that is gone.
+    fn new(s: &Sample, call: Option<&'a Call>, kept: &[usize]) -> Self {
+        match call {
+            Some(c) if !c.uninformative => Self {
+                called: c.genotype.as_deref().map(Cow::Borrowed),
+                gq: Some(c.gq),
+            },
+            _ => {
+                let place = |a: usize| kept.iter().position(|&k| k == a).unwrap_or(0);
+                let called = s.called.as_deref();
+                let called = called.map(|g| g.iter().map(|a| a.map(place)).collect::<Alleles>());
+                Self {
+                    called: called.map(Cow::Owned),
+                    gq: s.gq.map(|gq| call.map_or(gq, |c| c.gq)),
+                }
+            }
+        }
     }
 }
 
@@ -285,6 +331,8 @@ struct Tally {
     /// Called alleles, REF included.
     ac: Vec<usize>,
     an: usize,
+    /// `an` with the calls that [`Tally::add`] takes back.
+    an_before: usize,
     /// GATK getTableFromSamples: FS adds a sample's table only when its total
     /// is above 2, SOR when it is above 0. `None` without any SB.
     strand: Option<[[i64; 4]; 2]>,
@@ -305,6 +353,7 @@ impl Tally {
         Self {
             ac: vec![0; alleles],
             an: 0,
+            an_before: 0,
             strand: None,
             alt_depth: 0,
             supported_depth: 0,
@@ -315,7 +364,14 @@ impl Tally {
         }
     }
 
-    fn add(&mut self, s: &Sample, call: Option<&Call>, depths: &[i64], kept: &[usize]) {
+    fn add(
+        &mut self,
+        s: &Sample,
+        call: Option<&Call>,
+        result: &mut Outcome,
+        depths: &[i64],
+        kept: &[usize],
+    ) {
         if let Some(sb) = s.sb {
             let total: i64 = sb.iter().sum();
             let tables = self.strand.get_or_insert_default();
@@ -327,13 +383,21 @@ impl Tally {
                 }
             }
         }
-        let gt = called(s, call);
+        let count = |g: &[Option<usize>]| g.iter().flatten().count();
+        self.an_before += result.called.as_deref().map_or(0, count);
+        // GATK `excludeFromAnnotations`: a hom-ref call without reads and
+        // confidence is none.
+        let reads = s.record_dp.and_then(parse_int).unwrap_or(0) != 0;
+        if !reads && result.gq == Some(0) && result.called.as_deref().is_some_and(hom_ref) {
+            result.called = None;
+        }
+        let gt = result.called.as_deref();
         if let Some(g) = gt {
-            self.an += g.len();
-            for &a in g {
+            self.an += count(g);
+            for &a in g.iter().flatten() {
                 self.ac[a] += 1;
             }
-            if g.iter().any(|&a| a != 0) {
+            if !hom_ref(g) && !g.contains(&None) {
                 let depth: i64 = kept.iter().map(|&a| depths[a]).sum();
                 if s.has_ad && depth > 0 {
                     self.alt_depth += depth;
@@ -349,8 +413,7 @@ impl Tally {
             self.diploid += 1;
             self.diploid_calls |= gt.is_some();
             self.add_classes(classes.as_ref());
-        }
-        if let Some(gq) = s.ref_quality {
+        } else if let Some(gq) = s.ref_quality() {
             self.diploid += 1;
             self.diploid_calls = true;
             self.rounded[0] += 1;
@@ -399,7 +462,8 @@ impl Tally {
         push("AF", join(ac.iter().map(share).map(format_vcf_double)));
         push("AN", self.an.to_string());
         push("MLEAC", join(mle.iter().map(usize::to_string)));
-        let mleaf = mle.iter().map(|c| share(c).min(1.0));
+        let before = |&c: &usize| (c as f64 / self.an_before as f64).min(1.0);
+        let mleaf = mle.iter().map(before);
         push("MLEAF", join(mleaf.map(format_vcf_double)));
         if let Some(v) = rec.info(b"RAW_MQandDP") {
             let x: Vec<f64> = v.split(|&b| b == b',').filter_map(parse_float).collect();
@@ -502,9 +566,9 @@ fn join(it: impl Iterator<Item = String>) -> String {
 /// What a sample's likelihoods say about it, over the output alleles.
 struct Call {
     /// `None` for a no-call.
-    genotype: Option<Vec<usize>>,
-    /// GQ and PL as written.
-    gq: Vec<u8>,
+    genotype: Option<Alleles>,
+    gq: i64,
+    /// PL as written.
     pl: Vec<u8>,
     /// Whether the PLs say next to nothing (GATK `isInformative`).
     uninformative: bool,
@@ -515,6 +579,7 @@ struct Call {
 impl Call {
     fn new(mut l: Likelihoods, n: usize) -> Self {
         let (genotype, gq) = call_genotype(&l.pl, l.ploidy, n);
+        let uninformative = !informative(&l.pl);
         normalize_pl(&mut l.pl);
         let mut text = Vec::with_capacity(l.pl.len() * 4);
         for (i, &x) in l.pl.iter().enumerate() {
@@ -524,10 +589,10 @@ impl Call {
             push_int(&mut text, x);
         }
         Self {
-            genotype,
-            gq: gq.to_string().into_bytes(),
+            genotype: genotype.map(|g| g.into_iter().map(Some).collect()),
+            gq,
             pl: text,
-            uninformative: !informative(&l.pl),
+            uninformative,
             classes: (l.ploidy == 2).then(|| het_classes(&l.pl, n)),
         }
     }
@@ -554,7 +619,7 @@ pub(super) fn call_genotype(pl: &[i64], ploidy: usize, n: usize) -> (Option<Vec<
     if second == i64::MAX {
         second = pl[best];
     }
-    let gq = (second - pl[best]).min(99);
+    let gq = second - pl[best];
     let gl = |pl: i64| pl as f64 / -10.0;
     if !informative(pl) || (best == 0 && gl(second) - gl(pl[best]) > -0.1) {
         return (None, gq);
@@ -562,7 +627,8 @@ pub(super) fn call_genotype(pl: &[i64], ploidy: usize, n: usize) -> (Option<Vec<
     (Some(genotypes(ploidy, n)[best].clone()), gq)
 }
 
-/// Whether the log10 likelihoods add up to less than -0.1.
+/// Whether the log10 likelihoods add up to less than -0.1. The PLs must be as
+/// they were before their minimum is made 0: it changes the rounding.
 fn informative(pl: &[i64]) -> bool {
     let gl = |pl: i64| pl as f64 / -10.0;
     let max = gl(pl.iter().copied().min().unwrap_or(0));
@@ -571,14 +637,14 @@ fn informative(pl: &[i64]) -> bool {
 
 /// GATK GenotypeGVCFs: the new genotype keeps the input's phased flag
 /// (GenotypeBuilder copies it) with its alleles in ascending order.
-fn push_gt(out: &mut Vec<u8>, gt: Option<&[usize]>, s: &Sample) {
+fn push_gt(out: &mut Vec<u8>, gt: Option<&[Option<usize>]>, s: &Sample) {
     let sep = if s.phased { b'|' } else { b'/' };
-    for i in 0..gt.map_or(s.ploidy, <[usize]>::len) {
+    for i in 0..gt.map_or(s.ploidy, <[_]>::len) {
         if i > 0 {
             out.push(sep);
         }
-        match gt {
-            Some(g) => push_int(out, g[i] as i64),
+        match gt.and_then(|g| g[i]) {
+            Some(a) => push_int(out, a as i64),
             None => out.push(b'.'),
         }
     }
@@ -586,8 +652,8 @@ fn push_gt(out: &mut Vec<u8>, gt: Option<&[usize]>, s: &Sample) {
 
 /// PGT, PID and PS pass through unchanged, except that a hom-var call gets
 /// PGT "1|1" (cleanupGenotypeAnnotations).
-fn pgt<'a>(gt: Option<&[usize]>, s: &Sample<'a>) -> Option<&'a [u8]> {
-    let hom_var = gt.is_some_and(|g| g[0] != 0 && g.iter().all(|&a| a == g[0]));
+fn pgt<'a>(gt: Option<&[Option<usize>]>, s: &Sample<'a>) -> Option<&'a [u8]> {
+    let hom_var = gt.is_some_and(|g| g[0].is_some_and(|a| a != 0) && g.iter().all(|a| *a == g[0]));
     match s.pgt {
         Some(_) if hom_var => Some(b"1|1"),
         p => p,
@@ -697,6 +763,9 @@ mod tests {
             (Some(vec![0, 0, 0, 0, 1, 1]), 0)
         );
         assert_eq!(call_genotype(&[30, 0, 200], 2, 2), (Some(vec![0, 1]), 30));
-        assert_eq!(call_genotype(&[1000, 200, 0], 2, 2), (Some(vec![1, 1]), 99));
+        assert_eq!(
+            call_genotype(&[1000, 200, 0], 2, 2),
+            (Some(vec![1, 1]), 200)
+        );
     }
 }

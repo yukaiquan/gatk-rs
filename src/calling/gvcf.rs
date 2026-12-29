@@ -8,13 +8,15 @@ use super::io::{Contig, Error, Interval, Reference};
 use noodles::bgzf;
 use noodles::bgzf::io::Seek as _;
 use noodles::csi::BinningIndex;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::Path;
 use std::sync::Arc;
 
 pub const NON_REF: &[u8] = b"<NON_REF>";
+/// What GATK wrote for `*` before version 3.5.
+pub const OLD_SPAN_DEL: &[u8] = b"<*:DEL>";
 
 /// A column or value of a record: byte offsets into its line.
 type Span = (u32, u32);
@@ -124,10 +126,24 @@ impl Rec {
         }
         Err(format!(
             "the record at {} has no <NON_REF> allele. The input must be a GVCF, as HaplotypeCaller \
-             writes it with -ERC GVCF or BP_RESOLUTION; GATK stops here too",
+             writes it with -ERC GVCF or BP_RESOLUTION",
             place()
         )
         .into())
+    }
+
+    /// An allele that htsjdk does not read, if there is one.
+    fn bad_allele(&self) -> Option<&[u8]> {
+        let bases = |a: &[u8]| {
+            !a.is_empty()
+                && a.iter()
+                    .all(|b| matches!(b, b'A' | b'C' | b'G' | b'T' | b'N'))
+        };
+        let plain = |a: &&[u8]| bases(a) || *a == b"*" || a.first() == Some(&b'<');
+        if !bases(self.ref_allele()) {
+            return Some(self.ref_allele());
+        }
+        self.alts().find(|a| !plain(a))
     }
 
     /// GATK `isUnmixedMnpIgnoringNonRef`: REF and every ALT have the same
@@ -202,6 +218,18 @@ pub fn parse_float(v: &[u8]) -> Option<f64> {
     std::str::from_utf8(v).ok()?.parse().ok()
 }
 
+/// htsjdk writes no higher GQ.
+pub const MAX_GQ: i64 = 99;
+
+/// GQ as htsjdk reads it: rounded, and missing when it is -1.
+pub fn parse_gq(text: &[u8]) -> Option<i64> {
+    match parse_int(text) {
+        Some(-1) => None,
+        Some(gq) => Some(gq),
+        None => Some((parse_float(text)? + 0.5).floor() as i64),
+    }
+}
+
 /// Append an integer in decimal.
 pub fn push_int(out: &mut Vec<u8>, v: i64) {
     let mut buf = [0u8; 20];
@@ -224,17 +252,25 @@ pub fn push_int(out: &mut Vec<u8>, v: i64) {
 /// Contig names shared by the readers of one run.
 struct Contigs {
     names: Vec<String>,
+    /// Their lengths, `None` where the reference has no sequence.
+    lengths: Vec<Option<i64>>,
     by_name: HashMap<Vec<u8>, usize>,
 }
 
 impl Contigs {
-    fn new(contigs: &[Contig]) -> Arc<Self> {
+    fn new(contigs: &[Contig], own: &HashSet<&[u8]>) -> Arc<Self> {
+        let length = |c: &Contig| own.contains(c.name.as_bytes()).then_some(c.len);
+        let lengths = contigs.iter().map(length).collect();
         let names: Vec<String> = contigs.iter().map(|c| c.name.clone()).collect();
         let mut by_name = HashMap::with_capacity(names.len());
         for (i, n) in names.iter().enumerate() {
             by_name.entry(n.as_bytes().to_vec()).or_insert(i);
         }
-        Arc::new(Self { names, by_name })
+        Arc::new(Self {
+            names,
+            lengths,
+            by_name,
+        })
     }
 }
 
@@ -387,30 +423,32 @@ impl GvcfReader {
         let mut lines = open_lines(path, threads)?;
         let mut meta = Vec::new();
         let mut buf = Vec::new();
-        let samples = loop {
+        let samples: Vec<String> = loop {
             if !lines.read(&mut buf)? {
                 return Err(format!("{}: no #CHROM header line", path.display()).into());
             }
-            let l = std::str::from_utf8(&buf)
-                .map_err(|_| format!("{}: header is not UTF-8", path.display()))?;
+            let l = String::from_utf8_lossy(&buf);
             if l.starts_with("##") {
-                meta.push(l.to_string());
+                meta.extend(super::header::as_read(&l));
             } else if l.starts_with("#CHROM") {
-                break l
-                    .split('\t')
-                    .skip(9)
-                    .map(str::to_string)
-                    .collect::<Vec<_>>();
+                break l.split('\t').skip(9).map(str::to_string).collect();
             } else {
                 return Err(format!("{}: malformed header line", path.display()).into());
             }
         };
+        if samples.is_empty() {
+            return Err(format!("{}: no samples", path.display()).into());
+        }
+        let mut seen = HashSet::new();
+        if let Some(twice) = samples.iter().find(|s| !seen.insert(s.as_str())) {
+            return Err(format!("{}: two columns of sample {twice}", path.display()).into());
+        }
         Ok(Self {
             path: path.display().to_string(),
             lines,
             meta,
             samples,
-            contigs: Contigs::new(&[]),
+            contigs: Contigs::new(&[], &HashSet::new()),
             peeked: None,
             buf,
             last: (0, -1),
@@ -455,7 +493,7 @@ impl GvcfReader {
         let input = Path::new(readers.first().map_or("", |r| &r.path));
         let given = intervals.unwrap_or_default();
         let found = reference.follow(contigs, input, given)?;
-        let contigs = Contigs::new(&reference.contigs);
+        let contigs = Contigs::new(&reference.contigs, &reference.own());
         for reader in readers {
             reader.contigs = contigs.clone();
         }
@@ -600,12 +638,40 @@ impl GvcfReader {
         };
         rec.line.extend_from_slice(l);
         rec.line[ref_allele.0 as usize..ref_allele.1 as usize].make_ascii_uppercase();
+        if !rec.block {
+            for a in rec.line[alt.0 as usize..alt.1 as usize].split_mut(|&b| b == b',') {
+                if a.first() != Some(&b'<') {
+                    a.make_ascii_uppercase();
+                }
+            }
+        }
+        if let Some(a) = rec.bad_allele() {
+            let what = format!(
+                "the allele {} is not made of the bases A, C, G, T and N",
+                String::from_utf8_lossy(a)
+            );
+            return Err(self.bad(&what));
+        }
+        if rec.sample_count() != self.samples.len() {
+            return Err(self.bad(&format!(
+                "{} sample columns instead of {}",
+                rec.sample_count(),
+                self.samples.len()
+            )));
+        }
         rec.end = match rec.info(b"END") {
             Some(e) => parse_int(e).ok_or_else(|| self.bad("bad END"))? - 1,
             None => pos + rec.ref_allele().len().max(1) as i64 - 1,
         };
         if rec.end < pos {
             return Err(self.bad("END before POS"));
+        }
+        match self.contigs.lengths[tid] {
+            None => return Err(self.bad("contig not in the reference")),
+            Some(len) if pos < 0 || rec.end >= len => {
+                return Err(self.bad(&format!("not within the {len} bases of the contig")));
+            }
+            Some(_) => {}
         }
         Ok(rec)
     }

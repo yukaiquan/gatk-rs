@@ -279,6 +279,11 @@ bgzipped input with a `.tbi` or `.csi` beside it is then read only around them.
   `RAW_MQandDP` is summed; other numeric annotations take the median; `AC`,
   `AF`, `AN`, `MLEAC` and `MLEAF` are dropped.
 - Samples are written in name order. A sample name in two inputs is an error.
+- One input keeps its header lines. Of several inputs, the first line of a key,
+  or of an ID in INFO, FORMAT, FILTER and ALT, counts; a field with different
+  numbers of values gets `Number=.`, and one that is a number in one input and
+  text in another is an error. In both steps, standard fields such as `AD`
+  with another number or type get htsjdk's definition.
 
 ### Concordance with GATK 4.7.0.0
 
@@ -342,9 +347,11 @@ reads only that part of an indexed file. `--threads` does not change the output.
 - When alleles are dropped, last bases that all remaining alleles share are
   trimmed (`TTGGCTA` to `TGTAGATCTGGCTA` becomes `T` to `TGTAGATC`).
 - PLs are subset to the kept alleles. GT is the most likely genotype. It
-  becomes a no-call when the call would be hom-ref with GQ 0, or when the
+  becomes a no-call when the call would be hom-ref with GQ 0. When the
   likelihoods say next to nothing (their log10 values add up to -0.1 or more,
-  like a haploid `1,0`). GQ is capped at 99.
+  like a haploid `1,0`), the call of the input stays: a no-call in a combined
+  GVCF, the caller's genotype in one straight from HaplotypeCaller. GQ is
+  capped at 99.
   Reference-block samples get `AD` = (MIN_DP, 0, ...) and `DP` = MIN_DP, but no
   `AD` when MIN_DP is 0. A sample with DP 0 and GQ 0 keeps nothing but its
   no-call (`./.`).
@@ -360,7 +367,9 @@ reads only that part of an indexed file. `--threads` does not change the output.
   more diploid samples that have likelihoods) follow GATK's diploid genotype
   counts, so a site of polyploid samples gets neither. `DP` is carried over, and
   so are the rank-sum annotations, formatted anew.
-- `SB`, `MIN_DP` and the GVCF block header lines are dropped.
+- `SB`, `MIN_DP` and the GVCF block header lines are dropped. Samples are
+  written in name order.
+- A GVCF with `RAW_MQ` but no `RAW_MQandDP`, from a GATK before 4.1, is refused.
 
 ### Concordance with GATK 4.7.0.0
 

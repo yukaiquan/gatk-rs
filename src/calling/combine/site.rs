@@ -1,7 +1,7 @@
 //! The alleles of a merged variant record.
 use super::sample::IntList;
 use crate::calling::genotype::genotype_count;
-use crate::calling::gvcf::{NON_REF, Rec, parse_int};
+use crate::calling::gvcf::{NON_REF, OLD_SPAN_DEL, Rec, parse_int};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Kind {
@@ -32,6 +32,10 @@ impl SiteAlleles {
         Self {
             alleles: vec![ref_allele, NON_REF.to_vec()],
         }
+    }
+
+    fn is(&self, a: usize, allele: &[u8]) -> bool {
+        self.alleles.get(a).is_some_and(|x| x == allele)
     }
 
     pub fn bytes(&self, a: usize) -> &[u8] {
@@ -104,8 +108,9 @@ impl SiteAlleles {
         }
         // A variant from upstream always brings `*`, even without a deletion:
         // GATK asks for a spanning record of mixed type, which one with an
-        // ALT and <NON_REF> is.
-        if order.iter().any(|v| v.kind == Kind::Span) {
+        // ALT and <NON_REF> is. So does the way GATK 3 wrote `*`.
+        let old_star = |v: &Variant| v.alleles.iter().any(|&a| self.is(a, OLD_SPAN_DEL));
+        if order.iter().any(|v| v.kind == Kind::Span || old_star(v)) {
             let star = self.index(b"*", 0..0);
             if !merged.contains(&star) {
                 merged.push(star);
@@ -128,7 +133,7 @@ impl SiteAlleles {
         ploidy: usize,
         map: &mut Vec<usize>,
     ) {
-        let star = |a: usize| self.alleles.get(a).is_some_and(|x| x == b"*");
+        let star = |a: usize| self.is(a, b"*");
         let nr = remapped
             .iter()
             .position(|&a| a == Self::NON_REF)

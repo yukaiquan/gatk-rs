@@ -65,7 +65,12 @@ pub fn run(cfg: &CombineConfig, command: &str) -> Result<(), Error> {
     columns.sort_by(|a, b| a.name.cmp(&b.name));
     for w in columns.windows(2) {
         if w[0].name == w[1].name {
-            return Err(format!("sample {} appears in more than one input", w[0].name).into());
+            return Err(format!(
+                "sample {} appears in more than one input. If its GVCF is split by contig, \
+                 combine the files of one contig at a time",
+                w[0].name
+            )
+            .into());
         }
     }
     let contigs = &reference.contigs;
@@ -74,7 +79,7 @@ pub fn run(cfg: &CombineConfig, command: &str) -> Result<(), Error> {
         contigs,
         columns.iter().map(|c| c.name.as_str()),
         command,
-    );
+    )?;
     let inputs: Vec<usize> = readers.iter().map(|r| r.samples.len()).collect();
     let mut out = VcfWriter::create(&cfg.output, &header, contigs, cfg.index)?;
     let level = out.compressed().then_some(COMPRESSION);

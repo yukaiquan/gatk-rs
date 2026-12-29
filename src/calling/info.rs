@@ -16,8 +16,8 @@ enum Type {
 pub struct InfoTypes(Vec<(Vec<u8>, Type)>);
 
 impl InfoTypes {
-    /// Read the header lines of all inputs. A field that is Integer in one and
-    /// Float in another is Float.
+    /// Read the header lines of all inputs. The first definition of a field
+    /// counts, as in the header of the output.
     pub fn read<'a>(headers: impl Iterator<Item = &'a String>) -> Self {
         let mut types: Vec<(Vec<u8>, Type)> = Vec::new();
         for line in headers {
@@ -38,10 +38,8 @@ impl InfoTypes {
             } else {
                 Type::Other
             };
-            match types.iter_mut().find(|(k, _)| k == id.as_bytes()) {
-                Some((_, old)) if *old == Type::Integer && t == Type::Float => *old = t,
-                Some(_) => {}
-                None => types.push((id.as_bytes().to_vec(), t)),
+            if !types.iter().any(|(k, _)| k == id.as_bytes()) {
+                types.push((id.as_bytes().to_vec(), t));
             }
         }
         Self(types)

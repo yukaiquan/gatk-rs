@@ -10,6 +10,10 @@ reads   reads without a read group, with BI/BD tags, unusual CIGARs, missing
 star    with one alternate allele allowed, a site keeps only `*`
 gvcf    GVCFs that HaplotypeCaller would not write: IDs, filters, many
         alleles, missing and extra fields, samples without likelihoods
+headers GVCFs whose headers differ in wording, number of values and extra lines
+fields  GVCFs with haploid and diploid samples, samples in no order and lowercase
+        alleles. GenotypeGVCFs also takes a GVCF of this and the last one
+        directly, with the calls that are in it
 vcf     VCFs as other programs write them, and calls with GQ 0; cohort.vcf.gz is
         a joint VCF of simulate_joint_vcf.py --records 150 --samples 5 --seed 5 --odd
 
@@ -42,6 +46,20 @@ CASES = [
      ["-R", "{}/ref.fa", "-V", "{}/S0.g.vcf.gz"], ".vcf"),
     ("joint", "GenotypeGVCFs", "gvcf",
      ["-R", "{}/ref.fa", "-V", "{}/combined.g.vcf.gz"], ".vcf"),
+    ("headers-combined", "CombineGVCFs", "headers",
+     ["-R", "{}/ref.fa", "-V", "{}/S0.g.vcf.gz", "-V", "{}/S1.g.vcf.gz", "-V", "{}/S2.g.vcf.gz"], ".g.vcf"),
+    ("headers-again", "CombineGVCFs", "headers",
+     ["-R", "{}/ref.fa", "-V", "{}/headers-combined.g.vcf.gz"], ".g.vcf"),
+    ("headers-joint", "GenotypeGVCFs", "headers",
+     ["-R", "{}/ref.fa", "-V", "{}/headers-combined.g.vcf.gz"], ".vcf"),
+    ("headers-called", "GenotypeGVCFs", "headers",
+     ["-R", "{}/ref.fa", "-V", "{}/S0.g.vcf.gz", "-stand-call-conf", "0"], ".vcf"),
+    ("fields-combined", "CombineGVCFs", "fields",
+     ["-R", "{}/ref.fa", "-V", "{}/S0.g.vcf.gz", "-V", "{}/S1.g.vcf.gz", "-V", "{}/S2.g.vcf.gz", "-V", "{}/S3.g.vcf.gz"], ".g.vcf"),
+    ("fields-joint", "GenotypeGVCFs", "fields",
+     ["-R", "{}/ref.fa", "-V", "{}/fields-combined.g.vcf.gz"], ".vcf"),
+    ("fields-called", "GenotypeGVCFs", "fields",
+     ["-R", "{}/ref.fa", "-V", "{}/S3.g.vcf.gz", "-stand-call-conf", "0"], ".vcf"),
     ("select-snp", "SelectVariants", "vcf",
      ["-V", "{}/other.vcf.gz", "-select-type", "SNP", *PLAIN], ".vcf"),
     ("select-sample", "SelectVariants", "vcf",
@@ -125,7 +143,7 @@ def update(gatk, fixture, work):
         stored = f"{fixture}/{directory}/{name}{ending}.gz"
         with open(stored, "wb") as f:
             f.write(bgzip(text))
-        if name == "combined":
+        if name.endswith("combined"):
             subprocess.run([gatk, "IndexFeatureFile", "-I", stored], check=True)
 
 
