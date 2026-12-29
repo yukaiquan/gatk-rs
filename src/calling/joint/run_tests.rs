@@ -315,3 +315,69 @@ fn contigs_go_in_the_order_of_the_input() {
     let error = combine::run(&cfg, "").unwrap_err().to_string();
     assert!(error.contains("contig c1 has 1999 bases there and 2000 in the reference"));
 }
+
+#[test]
+fn a_call_stays_when_the_likelihoods_of_the_kept_alleles_say_nothing() {
+    let d = Dir::new("called");
+    let format = "GT:AD:DP:GQ:PL";
+    // S2 before S1, and a sample whose PLs differ only in alleles that go.
+    let p = d.write(
+        "in.g.vcf",
+        "S2\tS1\tS3",
+        &format!(
+            "c1\t101\t.\tA\tC,G,<NON_REF>\t.\t.\tDP=40\t{format}\t\
+             0/1:5,5,0,0:10:3:0,0,0,3,3,3,3,3,3,3\t\
+             1/1:0,20,0,0:20:60:700,60,0,700,60,700,700,60,700,700\t\
+             ./.:5,5,0,0:10:3:0,0,0,3,3,3,3,3,3,3\n"
+        ),
+    );
+    let out = d.genotype(p, 30.0, 1);
+    let f: Vec<&str> = out[0].split('\t').collect();
+    assert_eq!(f[4], "C");
+    assert!(f[7].starts_with("AC=3;AF=0.750;AN=4;"), "{}", f[7]);
+    let calls: Vec<&str> = f[9..].iter().map(|s| &s[..3]).collect();
+    // GATK writes the samples in the order of their names.
+    assert_eq!(calls, ["1/1", "0/1", "./."]);
+}
+
+#[test]
+fn haploid_no_calls_stay_haploid() {
+    let d = Dir::new("haploid");
+    let block = "c1\t1\t.\tA\t<NON_REF>\t.\t.\tEND=9\tGT:DP:GQ\t.:3:9\t0:2:6\n";
+    let p = d.write("in.g.vcf", "S1\tS2", block);
+    let out = d.combine(&[p], "out.g.vcf", 1, None);
+    assert!(out[0].ends_with("\t.:3:9\t.:2:6"), "{}", out[0]);
+}
+
+#[test]
+fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
+    let d = Dir::new("refused");
+    let site = |at: &str, allele: &str, info: &str, samples: &str| {
+        format!("c1\t{at}\t.\tA\t{allele},<NON_REF>\t50\t.\tDP=9{info}\tGT:DP:GQ:PL\t{samples}\n")
+    };
+    let call = "0/1:9:50:50,0,50,60,60,70";
+    let error = |samples: &str, records: String| {
+        let cfg = JointConfig {
+            reference: d.0.join("ref.fa"),
+            input: d.write("in.g.vcf", samples, &records),
+            output: d.0.join("joint.vcf"),
+            intervals: None,
+            call_conf: 0.0,
+            max_alt_alleles: 6,
+            priors: AfPriors::default(),
+            threads: 1,
+            index: false,
+        };
+        run(&cfg, "").unwrap_err().to_string()
+    };
+    let twice = error("S1\tS1", site("101", "C", "", &[call; 2].join("\t")));
+    assert!(twice.contains("two columns of sample S1"));
+    let short = error("S1\tS2", site("101", "C", "", call));
+    assert!(short.contains("1 sample columns instead of 2"));
+    let code = error("S1", site("101", "R", "", call));
+    assert!(code.contains("the allele R is not made of"));
+    let past = error("S1", site("2001", "C", "", call));
+    assert!(past.contains("not within the 2000 bases of the contig"));
+    let old = error("S1", site("101", "C", ";RAW_MQ=32400.00", call));
+    assert!(old.contains("RAW_MQ in INFO and no RAW_MQandDP"));
+}

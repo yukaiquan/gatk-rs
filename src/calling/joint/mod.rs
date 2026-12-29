@@ -23,12 +23,12 @@ mod write;
 
 use super::combine::sample_depth;
 use super::genotype::{self, AfPriors, AlleleKind, PlPlans, allele_counts, genotypes};
-use super::gvcf::{GvcfReader, NON_REF, Rec, parse_int};
+use super::gvcf::{GvcfReader, NON_REF, OLD_SPAN_DEL, Rec, parse_int};
 use super::info::{FormatFields, InfoTypes};
 use super::io::{Error, Reference};
 use super::jmath::{GATK_SEED, JavaRandom};
 use super::vcfout::VcfWriter;
-use samples::{Inputs, Likelihoods, Sample, normalize_pl};
+use samples::{Inputs, Likelihoods, Sample, hom_ref, normalize_pl};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -55,7 +55,13 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
     let inputs = std::slice::from_mut(&mut reader);
     let intervals = GvcfReader::agree(inputs, &mut reference, cfg.intervals.as_deref())?;
     let contigs = &reference.contigs;
-    let header = super::header::genotype_gvcfs(&reader, contigs, command);
+    // GATK writes the samples in the order of their names.
+    let names = &reader.samples;
+    let mut order: Vec<usize> = (0..names.len()).collect();
+    order.sort_by_key(|&i| &names[i]);
+    let samples = order.iter().map(|&i| names[i].as_str());
+    let header = super::header::genotype_gvcfs(&reader.meta, contigs, samples, command);
+    let order: Option<Arc<[usize]>> = (!order.is_sorted()).then(|| order.into());
     let mut out = VcfWriter::create(&cfg.output, &header, contigs, cfg.index)?;
     // As GATK: a record is genotyped when its REF span overlaps an interval.
     if let Some(iv) = &intervals {
@@ -70,6 +76,7 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
         plans: PlPlans::default(),
         types: types.clone(),
         formats: formats.clone(),
+        order: order.clone(),
     };
     let mut workers: Vec<Worker> = (0..threads).map(worker).collect();
     let batch_len = if threads == 1 {
@@ -115,6 +122,14 @@ pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
             if let Some(site) = site
                 && let Some(kept) = site.kept_alleles(rec, cfg, &mut dels)
             {
+                if rec.info(b"RAW_MQ").is_some() && rec.info(b"RAW_MQandDP").is_none() {
+                    let at = format!("{}:{}", contigs[rec.tid].name, rec.pos + 1);
+                    return Err(format!(
+                        "{at} has RAW_MQ in INFO and no RAW_MQandDP, as from a GATK older than 4.1. \
+                         GATK refuses such a GVCF too. Make it again with HaplotypeCaller."
+                    )
+                    .into());
+                }
                 called.push((rec, site, kept));
             }
         }
@@ -140,6 +155,8 @@ struct Worker {
     plans: PlPlans,
     types: Arc<InfoTypes>,
     formats: Arc<FormatFields>,
+    /// The samples as they are written, unless in the order of the input.
+    order: Option<Arc<[usize]>>,
 }
 
 /// `f` of every item, in order, computed on one thread per worker.
@@ -240,25 +257,17 @@ impl<'a> Site<'a> {
             mut samples,
             likelihoods,
             depths,
-            gqs,
-            unsupported_call,
         } = Inputs::read(rec, full.len(), &all, &mut w.plans);
-        // GATK `cannotBeGenotyped`.
-        if likelihoods.is_empty() || unsupported_call {
+        if cannot_be_genotyped(&samples) {
             return None;
         }
-        // A sample without reads whose PLs say something is dropped before the
-        // calculation; one with nothing but zeros takes part in it.
-        let mut of: Vec<usize> = Vec::with_capacity(samples.len());
-        for (s, gq) in samples.iter_mut().zip(gqs) {
-            let before = s.likelihoods;
-            s.drop_if_empty(gq);
-            of.extend(before.filter(|&l| s.likelihoods.is_some() || !likelihoods[l].informative));
-        }
+        let places =
+            |v: &[Sample]| -> Vec<usize> { v.iter().filter_map(|s| s.likelihoods).collect() };
+        let mut of = places(&samples);
         let mut site_alleles: Vec<usize> = (0..all.len()).collect();
         // Past the most alleles allowed, only the likeliest go into the
-        // calculation, without the samples dropped above and with normalized
-        // PLs. The calls are made from the PLs as they were.
+        // calculation, without the samples that turn out empty and with
+        // normalized PLs. The calls are made from the PLs as they were.
         let mut fewer: Vec<Likelihoods> = Vec::new();
         if all.len() - 1 > cfg.max_alt_alleles {
             site_alleles = most_likely_alleles(&likelihoods, &of, all.len(), cfg.max_alt_alleles);
@@ -267,7 +276,8 @@ impl<'a> Site<'a> {
                 normalize_pl(&mut l.pl);
                 fewer.push(l);
             }
-            of = samples.iter().filter_map(|s| s.likelihoods).collect();
+            samples.iter_mut().for_each(Sample::drop_if_empty);
+            of = places(&samples);
         }
         let used = if fewer.is_empty() {
             &likelihoods
@@ -288,21 +298,14 @@ impl<'a> Site<'a> {
             .collect();
         // Hom-ref calls without PLs take part with what their GQ stands for.
         let mut from_gq: Vec<Vec<f64>> = Vec::new();
-        if samples.iter().any(|s| s.ref_quality.is_some()) {
-            from_gq.extend(
-                samples
-                    .iter()
-                    .filter_map(|s| Some(ref_call_likelihoods(s.ref_quality?, kinds.len()))),
-            );
-            let mut rest = 0;
-            let mut kept = std::mem::take(&mut of).into_iter();
+        if samples.iter().any(|s| s.ref_quality().is_some()) {
+            let qualities = samples.iter().filter_map(Sample::ref_quality);
+            from_gq.extend(qualities.map(|gq| ref_call_likelihoods(gq, kinds.len())));
+            let mut next = distinct.len()..;
+            of.clear();
             for s in &samples {
-                if s.ref_quality.is_some() {
-                    of.push(distinct.len() + rest);
-                    rest += 1;
-                } else if s.likelihoods.is_some() {
-                    of.extend(kept.next());
-                }
+                let own = s.ref_quality().and_then(|_| next.next());
+                of.extend(own.or(s.likelihoods));
             }
             distinct.extend(from_gq.iter().map(|g| (2, g.as_slice())));
         }
@@ -310,6 +313,7 @@ impl<'a> Site<'a> {
         if af.qual() < cfg.call_conf {
             return None;
         }
+        samples.iter_mut().for_each(Sample::drop_if_empty);
         Some(Self {
             samples,
             likelihoods,
@@ -337,22 +341,18 @@ impl<'a> Site<'a> {
         let covered = dels
             .iter()
             .any(|&(t, s, e)| t == rec.tid && s < rec.pos && rec.pos <= e);
+        let full = alleles(rec);
+        let spans = |a: usize| matches!(full[self.alleles[a]], b"*" | OLD_SPAN_DEL);
         let mut kept: Vec<usize> = vec![0];
-        for (a, kind) in self.kinds.iter().enumerate().skip(1) {
-            if self.af.log10_p_ref_by_allele[a] + 1e-10 < allele_floor
-                && (*kind != AlleleKind::SpanDel || covered)
-            {
+        for a in 1..self.kinds.len() {
+            if self.af.log10_p_ref_by_allele[a] + 1e-10 < allele_floor && (!spans(a) || covered) {
                 kept.push(a);
             }
         }
-        if !kept[1..]
-            .iter()
-            .any(|&a| self.kinds[a] != AlleleKind::SpanDel)
-        {
+        if kept[1..].iter().all(|&a| spans(a)) {
             return None;
         }
         dels.retain(|&(t, _, e)| t == rec.tid && e >= rec.pos);
-        let full = alleles(rec);
         let ref_len = full[0].len();
         for &a in &kept[1..] {
             // As GATK, a kept `*` counts as an allele one base long.
@@ -363,6 +363,16 @@ impl<'a> Site<'a> {
         }
         Some(kept)
     }
+}
+
+/// GATK `cannotBeGenotyped`: no sample has likelihoods, or one is called with
+/// an alt allele but has none.
+fn cannot_be_genotyped(samples: &[Sample]) -> bool {
+    let lacks = |s: &Sample| {
+        let called = s.called.as_deref().is_some_and(|c| !hom_ref(c));
+        called && s.likelihoods.is_none()
+    };
+    samples.iter().all(|s| s.likelihoods.is_none()) || samples.iter().any(lacks)
 }
 
 /// GATK `makeApproximateDiploidLog10LikelihoodsFromGQ`: the likelihoods over
@@ -437,11 +447,7 @@ mod tests {
         (tied[6], tied[7]) = (0, 0);
         let mut other = vec![20; 10];
         other[3] = 0;
-        let l = [tied, other].map(|pl| Likelihoods {
-            ploidy: 2,
-            pl,
-            informative: true,
-        });
+        let l = [tied, other].map(|pl| Likelihoods { ploidy: 2, pl });
         assert_eq!(most_likely_alleles(&l, &[0, 1], 4, 1), [0, 3]);
         assert_eq!(most_likely_alleles(&l, &[0, 1], 4, 2), [0, 2, 3]);
     }

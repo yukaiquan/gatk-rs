@@ -108,10 +108,15 @@ impl Reference {
         Ok(intervals)
     }
 
+    /// The names of the contigs that the reference has a sequence of.
+    pub fn own(&self) -> HashSet<&[u8]> {
+        let index = self.reader.index().as_ref();
+        index.iter().map(|r| r.name().as_ref()).collect()
+    }
+
     /// The first contig that the reference has no sequence of.
     pub fn absent(&self) -> Option<&Contig> {
-        let index = self.reader.index().as_ref();
-        let own: HashSet<&[u8]> = index.iter().map(|r| r.name().as_ref()).collect();
+        let own = self.own();
         self.contigs
             .iter()
             .find(|c| !own.contains(c.name.as_bytes()))

@@ -3,7 +3,7 @@ use super::Place;
 use super::format::Formats;
 use super::info::{Info, sample_depth};
 use super::pieces::{Merged, Piece};
-use super::sample::{Given, SampleText, Scratch, push_no_call};
+use super::sample::{Given, SampleText, Scratch, push_as_is, push_no_call};
 use super::site::{Kind, SiteAlleles, Variant};
 use super::walk::Step;
 use crate::calling::genotype::PlPlans;
@@ -234,9 +234,8 @@ impl Merger {
                 };
                 let s = SampleText::new(&a.rec, c.col, set.index[a.format].as_ref().unwrap());
                 s.push_gt(&mut c.text, s.gt_ploidy().unwrap_or(2));
-                c.given = s.push_values(&mut c.text, set.keys.len(), |out, _, v| {
-                    out.extend_from_slice(v);
-                    true
+                c.given = s.push_values(&mut c.text, set.keys.len(), |out, k, v| {
+                    push_as_is(out, &set.keys[k], v)
                 });
             }
             line.extend_from_slice(&c.text);

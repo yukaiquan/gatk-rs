@@ -1,7 +1,8 @@
 //! The VCF headers of HaplotypeCaller, CombineGVCFs and GenotypeGVCFs.
 use super::gvcf::GvcfReader;
-use super::io::Contig;
-use std::collections::BTreeSet;
+use super::io::{Contig, Error};
+use std::collections::btree_map::Entry;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Every field, filter and allele that one of the headers declares, as GATK words it.
 const DEFINITIONS: &[&str] = &[
@@ -36,6 +37,65 @@ const DEFINITIONS: &[&str] = &[
     "##INFO=<ID=ReadPosRankSum,Number=1,Type=Float,Description=\"Z-score from Wilcoxon rank sum test of Alt vs. Ref read position bias\">",
     "##INFO=<ID=SOR,Number=1,Type=Float,Description=\"Symmetric Odds Ratio of 2x2 contingency table to detect strand bias\">",
 ];
+
+/// Definitions that htsjdk corrects on reading, beside those of `AC`, `AF`,
+/// `AN`, `DP`, `END` and `MQ` in INFO and of `AD`, `DP`, `GQ`, `GT`, `PL` and
+/// `PS` in FORMAT.
+const MORE_STANDARD: &[&str] = &[
+    "##FORMAT=<ID=FT,Number=.,Type=String,Description=\"Genotype-level filter\">",
+    "##FORMAT=<ID=PQ,Number=1,Type=Float,Description=\"Read-backed phasing quality\">",
+    "##INFO=<ID=DB,Number=0,Type=Flag,Description=\"dbSNP Membership\">",
+    "##INFO=<ID=MQ0,Number=1,Type=Integer,Description=\"Total Mapping Quality Zero Reads\">",
+    "##INFO=<ID=SB,Number=1,Type=Float,Description=\"Strand Bias\">",
+    "##INFO=<ID=SOMATIC,Number=0,Type=Flag,Description=\"Somatic event\">",
+];
+
+/// The standard definition of the same field, if htsjdk has one.
+fn standard(line: &str) -> Option<&'static str> {
+    const NAMES: [&str; 12] = [
+        "INFO=<ID=AC",
+        "INFO=<ID=AF",
+        "INFO=<ID=AN",
+        "INFO=<ID=DP",
+        "INFO=<ID=END",
+        "INFO=<ID=MQ",
+        "FORMAT=<ID=AD",
+        "FORMAT=<ID=DP",
+        "FORMAT=<ID=GQ",
+        "FORMAT=<ID=GT",
+        "FORMAT=<ID=PL",
+        "FORMAT=<ID=PS",
+    ];
+    let id = line.split(',').next()?;
+    if NAMES.contains(&id.strip_prefix("##")?) {
+        return Some(definition(&id[2..]));
+    }
+    let mut more = MORE_STANDARD.iter();
+    more.find(|x| x.split(',').next() == Some(id)).copied()
+}
+
+/// The value of a field of an INFO or FORMAT definition. The fields before the
+/// description hold no commas.
+fn field<'a>(line: &'a str, name: &str) -> &'a str {
+    let mut fields = line.split(',').skip(1);
+    let value = fields.find_map(|f| f.strip_prefix(name)?.strip_prefix('='));
+    value.unwrap_or_default()
+}
+
+/// The header line `line` as htsjdk takes it: the standard definition of a
+/// field instead of one with another number or type. `None` for a line that is
+/// left out.
+pub fn as_read(line: &str) -> Option<String> {
+    let differs = |x: &&str| {
+        ["Number", "Type"]
+            .iter()
+            .any(|f| field(x, f) != field(line, f))
+    };
+    match standard(line).filter(differs) {
+        Some(x) => Some(x.to_owned()),
+        None => line.contains('=').then(|| line.to_owned()),
+    }
+}
 
 /// The definition of a `KIND=<ID=NAME`.
 fn definition(id: &str) -> &'static str {
@@ -105,82 +165,124 @@ pub fn combine_gvcfs<'a>(
     contigs: &[Contig],
     samples: impl Iterator<Item = &'a str>,
     command: &str,
-) -> String {
+) -> Result<String, Error> {
     let mut header = Header::default();
-    for reader in inputs {
-        header.merge(&reader.meta);
+    match inputs {
+        // GATK merges headers only when there are several.
+        [one] => header.lines.extend(inherited(&one.meta).cloned()),
+        _ => {
+            let metas: Vec<&[String]> = inputs.iter().map(|x| x.meta.as_slice()).collect();
+            header.lines.extend(merged(&metas)?);
+        }
     }
-    header.declare(&["ALT=<ID=NON_REF", "FORMAT=<ID=MIN_DP"]);
-    header.declare(&["INFO=<ID=DP", "INFO=<ID=END"]);
-    // Standard annotations that joint genotyping fills in later.
-    header.declare(&["INFO=<ID=AC", "INFO=<ID=AF", "INFO=<ID=AN", "INFO=<ID=FS"]);
-    header.declare(&["INFO=<ID=MQ", "INFO=<ID=QD", "INFO=<ID=SOR"]);
+    for id in ["ALT=<ID=NON_REF", "FORMAT=<ID=MIN_DP", "INFO=<ID=END"] {
+        header.declare_missing(id);
+    }
+    header.declare(&["FORMAT=<ID=AD"]);
+    for name in STANDARD_ANNOTATIONS {
+        header.declare(&[&format!("INFO=<ID={name}")]);
+    }
     let own = "##gatkrsCommandLine=<ID=CombineGVCFs,";
     header.lines.retain(|l| !l.starts_with(own));
-    header.finish("CombineGVCFs", command, contigs, samples)
+    Ok(header.finish("CombineGVCFs", command, contigs, samples))
 }
 
 /// The header of GenotypeGVCFs: the lines of the input and what the output adds.
-pub fn genotype_gvcfs(input: &GvcfReader, contigs: &[Contig], command: &str) -> String {
+pub fn genotype_gvcfs<'a>(
+    input: &[String],
+    contigs: &[Contig],
+    samples: impl Iterator<Item = &'a str>,
+    command: &str,
+) -> String {
     let mut header = Header::default();
     let skip = ["##GVCFBlock", "##gatkrsCommandLine=<ID=GenotypeGVCFs,"];
-    for line in inherited(&input.meta) {
+    for line in inherited(input) {
         if !skip.iter().any(|s| line.starts_with(s)) {
             header.lines.insert(line.clone());
         }
     }
     header.declare(&["FILTER=<ID=LowQual", "FORMAT=<ID=AD", "FORMAT=<ID=RGQ"]);
     for name in ["DP", "GQ", "GT", "PL"] {
-        let name = format!("FORMAT=<ID={name}");
-        if !input
-            .meta
-            .iter()
-            .any(|l| l[2..].starts_with(&format!("{name},")))
-        {
-            header.declare(&[&name]);
-        }
+        header.declare_missing(&format!("FORMAT=<ID={name}"));
     }
-    for name in [
-        "AC",
-        "AF",
-        "AN",
-        "BaseQRankSum",
-        "DP",
-        "ExcessHet",
-        "FS",
-        "InbreedingCoeff",
-        "MLEAC",
-        "MLEAF",
-        "MQ",
-        "MQRankSum",
-        "QD",
-        "ReadPosRankSum",
-        "SOR",
-    ] {
+    for name in STANDARD_ANNOTATIONS.iter().chain(&["MLEAC", "MLEAF"]) {
         header.declare(&[&format!("INFO=<ID={name}")]);
     }
-    let samples = input.samples.iter().map(String::as_str);
     header.finish("GenotypeGVCFs", command, contigs, samples)
+}
+
+/// INFO fields that GATK's standard annotations declare, filled in or not.
+const STANDARD_ANNOTATIONS: [&str; 13] = [
+    "AC",
+    "AF",
+    "AN",
+    "BaseQRankSum",
+    "DP",
+    "ExcessHet",
+    "FS",
+    "InbreedingCoeff",
+    "MQ",
+    "MQRankSum",
+    "QD",
+    "ReadPosRankSum",
+    "SOR",
+];
+
+/// The lines of several inputs. Of those with the same key, and ID in a
+/// definition, the first counts (htsjdk `VCFUtils.smartMergeHeaders`). A field
+/// with different numbers of values gets `Number=.`.
+fn merged(inputs: &[&[String]]) -> Result<Vec<String>, Error> {
+    let mut lines: BTreeMap<String, String> = BTreeMap::new();
+    for input in inputs {
+        let mut own: Vec<&String> = inherited(input).collect();
+        own.sort_unstable();
+        for line in own {
+            let old = match lines.entry(key(line)) {
+                Entry::Vacant(e) => {
+                    e.insert(line.clone());
+                    continue;
+                }
+                Entry::Occupied(e) => e.into_mut(),
+            };
+            let compound = line.starts_with("##INFO=<") || line.starts_with("##FORMAT=<");
+            if !compound {
+                continue;
+            }
+            let (kind, old_kind) = (field(line, "Type"), field(old, "Type"));
+            if kind != old_kind {
+                let numeric = |x| matches!(x, "Integer" | "Float");
+                if !numeric(kind) || !numeric(old_kind) {
+                    return Err(format!(
+                        "the inputs define a field as {old_kind} and as {kind}, which GATK does \
+                         not merge either:\n{old}\n{line}"
+                    )
+                    .into());
+                }
+            } else if field(line, "Number") != field(old, "Number") {
+                *old = old.replacen(
+                    &format!(",Number={},", field(old, "Number")),
+                    ",Number=.,",
+                    1,
+                );
+            }
+        }
+    }
+    Ok(lines.into_values().collect())
 }
 
 /// Header lines in GATK's order.
 #[derive(Default)]
 struct Header {
     lines: BTreeSet<String>,
-    /// What the lines merged so far say something about.
-    keys: BTreeSet<String>,
 }
 
 impl Header {
-    /// Take over the lines `meta` of an input. Of the lines with the same key, and
-    /// ID in a definition, the first counts (`VCFUtils.smartMergeHeaders`).
-    fn merge(&mut self, meta: &[String]) {
-        let mut lines: Vec<&String> = inherited(meta).collect();
-        lines.sort_unstable();
-        for line in lines {
-            if self.keys.insert(key(line)) {
-                self.lines.insert(line.clone());
-            }
+    /// Add this definition unless the input has one.
+    fn declare_missing(&mut self, id: &str) {
+        let line = definition(id);
+        let key = key(line);
+        if !self.lines.iter().any(|l| self::key(l) == key) {
+            self.lines.insert(line.to_owned());
         }
     }
 
@@ -264,24 +366,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_first_line_of_a_key_counts() {
-        let meta = [
-            "##fileformat=VCFv4.2",
+    fn definitions_of_the_tool_stay_beside_others() {
+        let own = [
             "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"mine\">",
-            "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"other\">",
-            "##contig=<ID=old,length=1>",
             "##reference=x",
-            "##reference=y",
-        ]
-        .map(str::to_owned);
-        let mut header = Header::default();
-        header.merge(&meta);
+        ];
+        let mut header = Header {
+            lines: own.map(str::to_owned).into(),
+        };
         header.declare(&["INFO=<ID=DP", "INFO=<ID=AN"]);
+        header.declare_missing("INFO=<ID=DP");
         let text = header.finish("T", "a \"b\"", &[Contig::new("c1", 9)], ["s"].into_iter());
         let lines: Vec<_> = text.lines().collect();
         assert_eq!(lines[0], "##fileformat=VCFv4.2");
         assert!(lines[1].starts_with("##INFO=<ID=AN,"));
-        // The definition of the tool stays beside another one.
         assert!(lines[2].contains("\"Approximate read depth;"));
         assert!(lines[3].contains("\"mine\""));
         assert_eq!(lines[4], "##contig=<ID=c1,length=9>");
@@ -289,5 +387,45 @@ mod tests {
         assert_eq!(lines[6], "##reference=x");
         assert_eq!(lines[7], "##source=T");
         assert!(lines[8].ends_with("\tFORMAT\ts") && lines.len() == 9);
+    }
+
+    #[test]
+    fn several_headers_become_one() {
+        let info = |id, number, kind, text| {
+            format!("##INFO=<ID={id},Number={number},Type={kind},Description=\"{text}\">")
+        };
+        let first = [
+            "##fileformat=VCFv4.2".to_owned(),
+            info("A", "1", "Integer", "first"),
+            info("B", "1", "Integer", "first"),
+            "##contig=<ID=old,length=1>".to_owned(),
+            "##reference=y".to_owned(),
+            "##reference=x".to_owned(),
+        ];
+        let second = [
+            info("A", "2", "Integer", "second"),
+            info("B", "1", "Float", "second"),
+            info("C", "1", "Flag", "second"),
+        ];
+        let expected = [
+            info("A", ".", "Integer", "first"),
+            info("B", "1", "Integer", "first"),
+            info("C", "1", "Flag", "second"),
+            "##reference=x".to_owned(),
+        ];
+        assert_eq!(merged(&[&first, &second]).unwrap(), expected);
+        let other = [info("A", "1", "String", "third")];
+        assert!(merged(&[&first, &other]).is_err());
+    }
+
+    #[test]
+    fn standard_fields_are_corrected() {
+        let ad =
+            |number| format!("##FORMAT=<ID=AD,Number={number},Type=Integer,Description=\"d\">");
+        assert_eq!(as_read(&ad("R")), Some(ad("R")));
+        assert_eq!(as_read(&ad(".")).unwrap(), definition("FORMAT=<ID=AD"));
+        let own = "##INFO=<ID=XY,Number=.,Type=String,Description=\"d\">";
+        assert_eq!(as_read(own).unwrap(), own);
+        assert_eq!(as_read("##no value"), None);
     }
 }

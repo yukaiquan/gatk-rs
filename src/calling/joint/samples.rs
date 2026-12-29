@@ -1,13 +1,19 @@
 //! The samples of a combined record: calls, depths and likelihoods.
 use crate::calling::genotype::{self, PlPlans};
-use crate::calling::gvcf::{Rec, gt_ploidy, parse_int};
+use crate::calling::gvcf::{Rec, gt_ploidy, parse_gq, parse_int};
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 
-/// One sample's values at a site.
+/// A genotype's alleles, `None` for a missing one; a no-call has none.
+pub(super) type Alleles = Vec<Option<usize>>;
+
+/// One sample's values at a site, after GATK has taken them over from the record.
 pub(super) struct Sample<'a> {
     pub ploidy: usize,
     pub phased: bool,
+    /// The alleles it is called with, as indices into the record's alleles
+    /// without `<NON_REF>`. `None` for a no-call, as CombineGVCFs writes them.
+    pub called: Option<Alleles>,
     /// Its likelihoods in `Site::likelihoods`, if it has any.
     pub likelihoods: Option<usize>,
     /// Whether its record gives AD. Otherwise the depth all supports REF.
@@ -19,13 +25,8 @@ pub(super) struct Sample<'a> {
     pub pgt: Option<&'a [u8]>,
     pub pid: Option<&'a [u8]>,
     pub ps: Option<&'a [u8]>,
-    /// Whether the record gives GQ.
-    pub has_gq: bool,
-    /// GQ of a sample without PLs, which keeps it.
-    pub gq: Option<&'a [u8]>,
-    /// A diploid hom-ref call that has a GQ and no PLs.
-    pub ref_quality: Option<i64>,
-    /// Whether [`Sample::drop_if_empty`] left nothing of it.
+    pub gq: Option<i64>,
+    /// Whether [`Sample::drop_values`] left nothing of it.
     pub dropped: bool,
 }
 
@@ -36,8 +37,6 @@ pub(super) struct Sample<'a> {
 pub(super) struct Likelihoods {
     pub ploidy: usize,
     pub pl: Vec<i64>,
-    /// Whether a PL of the record, `<NON_REF>` included, is not 0.
-    pub informative: bool,
 }
 
 impl Likelihoods {
@@ -47,31 +46,52 @@ impl Likelihoods {
         Self {
             ploidy: self.ploidy,
             pl: plan.iter().map(|&i| self.pl[i as usize]).collect(),
-            informative: self.informative,
         }
     }
 }
 
+/// Whether all alleles are REF.
+pub(super) fn hom_ref(alleles: &[Option<usize>]) -> bool {
+    alleles.iter().all(|a| *a == Some(0))
+}
+
 impl Sample<'_> {
-    /// GATK `makeGenotypeCall` leaves nothing but a no-call of a sample
-    /// without reads: not called non-ref in its record, GQ 0 and DP 0.
-    pub fn drop_if_empty(&mut self, gq: Option<i64>) {
-        if gq == Some(0) && self.record_dp.and_then(parse_int) == Some(0) {
-            *self = Sample {
-                likelihoods: None,
-                has_ad: false,
-                dp: None,
-                record_dp: None,
-                sb: None,
-                pgt: None,
-                pid: None,
-                ps: None,
-                gq: None,
-                ref_quality: None,
-                dropped: true,
-                ..*self
-            };
+    /// Whether it is a no-call or called hom-ref, without any confidence.
+    pub fn is_unsure(&self) -> bool {
+        self.gq == Some(0) && self.called.as_deref().is_none_or(hom_ref)
+    }
+
+    /// GATK `makeGenotypeCall` leaves nothing but a no-call of a sample that
+    /// is unsure and has no reads.
+    pub fn drop_if_empty(&mut self) {
+        if self.is_unsure() && self.record_dp.and_then(parse_int) == Some(0) {
+            self.drop_values();
         }
+    }
+
+    fn drop_values(&mut self) {
+        *self = Sample {
+            called: None,
+            likelihoods: None,
+            has_ad: false,
+            dp: None,
+            record_dp: None,
+            sb: None,
+            pgt: None,
+            pid: None,
+            ps: None,
+            gq: None,
+            dropped: true,
+            ..*self
+        };
+    }
+
+    /// The GQ of a diploid hom-ref call without likelihoods. GATK takes the
+    /// likelihoods from it.
+    pub fn ref_quality(&self) -> Option<i64> {
+        let called = self.called.as_deref()?;
+        let usable = self.likelihoods.is_none() && self.ploidy == 2 && hom_ref(called);
+        self.gq.filter(|_| usable)
     }
 }
 
@@ -95,12 +115,13 @@ impl Places {
         Self { key_at }
     }
 
-    /// The values of `KEYS` in `text`, leaving out missing ones.
+    /// The values of `KEYS` in `text`, leaving out missing ones. A GT of `.`
+    /// is that of a haploid sample.
     fn values<'a>(&self, text: &'a [u8]) -> [Option<&'a [u8]>; 10] {
         let mut v = [None; 10];
         for (x, k) in text.split(|&b| b == b':').zip(&self.key_at) {
             if let Some(k) = k
-                && x != b"."
+                && (x != b"." || *k == 0)
             {
                 v[*k] = Some(x);
             }
@@ -151,13 +172,34 @@ pub(super) struct Inputs<'a> {
     pub likelihoods: Vec<Likelihoods>,
     /// Allelic depths, sample after sample.
     pub depths: Vec<i64>,
-    /// GQ of the samples their records do not call non-ref.
-    pub gqs: Vec<Option<i64>>,
-    /// Whether a sample is called non-ref, with a GQ, but has no PLs.
-    pub unsupported_call: bool,
 }
 
-type Shared<'a> = HashMap<(&'a [u8], usize), Option<usize>, BuildHasherDefault<TextHasher>>;
+/// Likelihoods that samples with one PL text and ploidy share, by their place,
+/// and what the text says before `<NON_REF>` is left out.
+#[derive(Clone, Copy)]
+struct SharedPl {
+    place: usize,
+    /// Whether a PL is not 0.
+    informative: bool,
+    /// The PL of hom-ref.
+    hom_ref: i64,
+}
+
+type Shared<'a> = HashMap<(&'a [u8], usize), Option<SharedPl>, BuildHasherDefault<TextHasher>>;
+
+/// A list of integers. As in htsjdk, one entry that is none spoils it.
+fn int_list(text: &[u8]) -> Option<Vec<i64>> {
+    text.split(|&b| b == b',').map(parse_int).collect()
+}
+
+/// The alleles of a GT, `None` for a no-call.
+fn gt_alleles(gt: &[u8]) -> Option<Alleles> {
+    if gt.iter().all(|b| matches!(b, b'.' | b'/' | b'|')) {
+        return None;
+    }
+    let one = |a: &[u8]| parse_int(a).and_then(|a| usize::try_from(a).ok());
+    Some(gt.split(|b| matches!(b, b'/' | b'|')).map(one).collect())
+}
 
 impl<'a> Inputs<'a> {
     /// `all` lists the alleles without `<NON_REF>`, out of the `n` of the record.
@@ -168,8 +210,6 @@ impl<'a> Inputs<'a> {
             samples: Vec::with_capacity(count),
             likelihoods: Vec::new(),
             depths: Vec::with_capacity(count * all.len()),
-            gqs: Vec::with_capacity(count),
-            unsupported_call: false,
         };
         let mut shared = Shared::default();
         for text in rec.sample_texts() {
@@ -192,22 +232,21 @@ impl<'a> Inputs<'a> {
         let ploidy = gt
             .map(gt_ploidy)
             .or_else(|| {
-                let count = pl?.split(|&b| b == b',').filter_map(parse_int).count();
+                let count = int_list(pl?)?.len();
                 (1..=20).find(|&p| genotype::genotype_count(p, n) == count)
             })
             .unwrap_or(2);
-        let likelihoods = pl.and_then(|text| {
+        let pl = pl.and_then(|text| {
             *shared.entry((text, ploidy)).or_insert_with(|| {
-                let pl: Vec<i64> = text.split(|&b| b == b',').filter_map(parse_int).collect();
-                let informative = pl.iter().any(|&x| x != 0);
+                let pl = int_list(text)?;
                 let plan = plans.get(all, ploidy).iter();
-                let pl: Option<_> = plan.map(|&i| pl.get(i as usize).copied()).collect();
-                self.likelihoods.push(Likelihoods {
-                    ploidy,
-                    pl: pl?,
-                    informative,
-                });
-                Some(self.likelihoods.len() - 1)
+                let over: Option<_> = plan.map(|&i| pl.get(i as usize).copied()).collect();
+                self.likelihoods.push(Likelihoods { ploidy, pl: over? });
+                Some(SharedPl {
+                    place: self.likelihoods.len() - 1,
+                    informative: pl.iter().any(|&x| x != 0),
+                    hom_ref: pl[0],
+                })
             })
         });
         // GATK cleanupGenotypeAnnotations: MIN_DP becomes DP.
@@ -215,6 +254,7 @@ impl<'a> Inputs<'a> {
         let start = self.depths.len();
         self.depths.resize(start + all.len(), 0);
         let depths = &mut self.depths[start..];
+        let ad = ad.filter(|ad| ad.split(|&b| b == b',').all(|x| parse_int(x).is_some()));
         match ad {
             Some(ad) => {
                 let mut wanted = all.iter().zip(depths).peekable();
@@ -227,18 +267,11 @@ impl<'a> Inputs<'a> {
             // Reference block: the block's minimum depth all supports REF.
             None => depths[0] = dp.and_then(parse_int).unwrap_or(0),
         }
-        // Without PLs, a call with a GQ above 0 stands as the record has it.
-        let quality = gq.and_then(parse_int).filter(|&q| q > 0);
-        let quality = quality.filter(|_| likelihoods.is_none());
-        let called = |with: fn(&[u8]) -> bool| {
-            gt.is_some_and(|g| g.split(|&b| b == b'/' || b == b'|').all(with))
-        };
-        self.unsupported_call |=
-            quality.is_some() && called(|a| a != b".") && !called(|a| a == b"0");
-        self.samples.push(Sample {
+        let mut sample = Sample {
             ploidy,
             phased: gt.is_some_and(|g| g.contains(&b'|')),
-            likelihoods,
+            called: gt.and_then(gt_alleles),
+            likelihoods: pl.map(|x| x.place),
             has_ad: ad.is_some(),
             dp,
             record_dp,
@@ -246,16 +279,24 @@ impl<'a> Inputs<'a> {
             pgt,
             pid,
             ps,
-            has_gq: gq.is_some(),
-            gq: gq.filter(|_| likelihoods.is_none()),
+            gq: gq.and_then(parse_gq),
             dropped: false,
-            ref_quality: quality.filter(|_| ploidy == 2 && called(|a| a == b"0")),
-        });
-        let uncalled = gt.is_none_or(|g| {
-            g.split(|&b| b == b'/' || b == b'|')
-                .all(|a| a == b"." || a == b"0")
-        });
-        self.gqs.push(gq.filter(|_| uncalled).and_then(parse_int));
+        };
+        // GATK `mergeRefConfidenceGenotypes`: a sample whose record says
+        // anything keeps its call. One with GQ 0 must have a hom-ref PL above 0.
+        if pl.is_some_and(|x| x.informative) || sample.gq.is_some_and(|gq| gq > 0) {
+            sample.drop_if_empty();
+            if sample.gq == Some(0) && pl.is_none_or(|x| x.hom_ref == 0) {
+                sample.called = None;
+            }
+            for a in sample.called.iter_mut().flatten().flatten() {
+                // An allele that is left out, `<NON_REF>`, counts as REF.
+                *a = all.iter().position(|x| x == a).unwrap_or(0);
+            }
+        } else {
+            sample.called = None;
+        }
+        self.samples.push(sample);
     }
 }
 

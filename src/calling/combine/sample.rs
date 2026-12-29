@@ -1,7 +1,7 @@
 //! One sample's column of a merged record.
 use super::format::KeyIndex;
 use crate::calling::genotype::{PlPlans, genotype_count};
-use crate::calling::gvcf::{Rec, gt_ploidy, parse_int, push_int};
+use crate::calling::gvcf::{MAX_GQ, Rec, gt_ploidy, parse_gq, parse_int, push_int};
 
 /// A comma-separated list of integers, kept as text. Entries that are not
 /// integers are left out.
@@ -92,8 +92,10 @@ impl<'a> SampleText<'a> {
             .filter(|v| *v != b".")
     }
 
+    /// The ploidy of the GT; `.` is a haploid sample's.
     pub fn gt_ploidy(&self) -> Option<usize> {
-        self.value(self.index.gt).map(gt_ploidy)
+        let gt = self.text.split(|&b| b == b':').nth(self.index.gt?);
+        gt.map(gt_ploidy)
     }
 
     /// Tab and no-call genotype; phased (`.|.`) when the input genotype was phased.
@@ -158,18 +160,19 @@ impl<'a> SampleText<'a> {
             let start = out.len();
             let ok = match keys[k].as_slice() {
                 b"PL" => push_remapped_pl(out, pl, plans.get(map, ploidy)),
-                b"AD" => map.iter().enumerate().all(|(i, &j)| {
-                    let x = v.split(|&b| b == b',').nth(j);
-                    if i > 0 {
-                        out.push(b',');
+                b"AD" => {
+                    let plain = is_int_list(v);
+                    for (i, &j) in map.iter().enumerate().filter(|_| plain) {
+                        if i > 0 {
+                            out.push(b',');
+                        }
+                        // GATK fills up a list that is too short.
+                        let x = v.split(|&b| b == b',').nth(j);
+                        out.extend_from_slice(x.unwrap_or(b"0"));
                     }
-                    out.extend_from_slice(x.unwrap_or(b""));
-                    x.is_some()
-                }),
-                _ => {
-                    out.extend_from_slice(v);
-                    true
+                    plain
                 }
+                key => push_as_is(out, key, v),
             };
             // A computed value can come out missing.
             let ok = ok && &out[start..] != b".";
@@ -179,6 +182,30 @@ impl<'a> SampleText<'a> {
             ok
         })
     }
+}
+
+/// Whether htsjdk reads `v` as a list of integers. If not, the value of an AD
+/// or PL counts as missing.
+fn is_int_list(v: &[u8]) -> bool {
+    v.split(|&b| b == b',').all(|x| parse_int(x).is_some())
+}
+
+/// A value that the merge does not change, but for a GQ that htsjdk would
+/// write in another way. False if it counts as missing.
+pub(super) fn push_as_is(out: &mut Vec<u8>, key: &[u8], v: &[u8]) -> bool {
+    if matches!(key, b"AD" | b"PL") && !is_int_list(v) {
+        return false;
+    }
+    let plain = v.len() <= 2 && v.iter().all(u8::is_ascii_digit);
+    if key != b"GQ" || plain {
+        out.extend_from_slice(v);
+        return true;
+    }
+    let gq = parse_gq(v);
+    if let Some(gq) = gq {
+        push_int(out, gq.min(MAX_GQ));
+    }
+    gq.is_some()
 }
 
 /// PL over the merged alleles: each merged genotype takes the PL of the
