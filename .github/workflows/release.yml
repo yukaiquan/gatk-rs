@@ -1,9 +1,10 @@
 # Builds gatkrs for every supported platform, checks each download against
 # stored GATK 4.7.0.0 records, and publishes a Release for a version tag.
 #
-# To release: set `version` in Cargo.toml (and Cargo.lock) through a pull
-# request. After the merge, either press "Run workflow" on the Actions page
-# with "Publish" ticked, which also creates the tag, or push the tag yourself:
+# To release: set `version` in Cargo.toml (and Cargo.lock) and describe it in
+# CHANGELOG.md, which the Release page starts with, through a pull request.
+# After the merge, either press "Run workflow" on the Actions page with
+# "Publish" ticked, which also creates the tag, or push the tag yourself:
 #     git tag v0.1.0 && git push origin v0.1.0
 # "Run workflow" without the tick builds and checks only; the downloads are
 # then under the run's artifacts.
@@ -212,6 +213,7 @@ jobs:
           (cd out && sha256sum gatkrs-* | tee SHA256SUMS)
           test "$(ls out/gatkrs-* | wc -l)" = 5
           {
+            python3 scripts/release/changes.py "$VERSION"
             cat docs/DOWNLOADS.md
             printf '\n## Checks of this release\n\n'
             printf 'Each download ran on its platform before publishing; its records were compared with the stored GATK 4.7.0.0 records (small simulated cohorts, diploid and hexaploid, 1 and 4 threads).\n\n'

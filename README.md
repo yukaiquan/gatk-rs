@@ -258,6 +258,7 @@ These are the references the GATK team asks for ([how to cite GATK](https://gatk
 
 | Page | What it has |
 |---|---|
+| [Changes](CHANGELOG.md) | What is new in each version |
 | [Which file to download](docs/DOWNLOADS.md) | Platforms, checksums, macOS and Windows warnings |
 | [Comparison with GATK](docs/CONCORDANCE.md) | Cohorts, record counts, timings, memory, what is not covered |
 | [The calling pipeline](docs/GENERAL-PIPELINE.md) | How each step works, and its rules |
