@@ -28,6 +28,13 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 | `macos-x86_64.tar.gz` | Intel Macs |
 | `windows-x86_64.zip` | 64-bit Windows 10 or later, Windows Server 2016 or later |
 
+## New in 0.1.5
+
+- **`MarkDuplicates`** marks or removes PCR and optical duplicates in a BAM or CRAM, with the metrics file ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/MARK-DUPLICATES.md)).
+- **`SelectVariants` and `VariantFiltration`** work on a joint VCF of any size, ploidy and number of alleles. They write the index themselves, so `IndexFeatureFile` is no longer needed after them ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/JOINT-VCF-FILTERING.md)).
+- **Filter expressions** can be joined with `&&`, `||`, `!` and parentheses, for sites and for genotypes, and use any INFO field.
+- **`HaplotypeCaller`** is faster on sparse data and on reads that are hard to align. Its records are the same as those of 0.1.4, so GVCFs made with that version stay valid.
+
 ## Are the results the same as GATK's?
 
 **Take `linux-x86_64` when the records must equal GATK 4.7.0.0's.** HaplotypeCaller, CombineGVCFs and GenotypeGVCFs had their full comparison there: every record of the simulated cohorts was identical on x86-64 Linux with AVX-512. On real reads, eight plant samples (2.1 Mb of each, to the joint VCF) and public human, *Arabidopsis*, rice and maize samples are identical too, four of the public ones over a whole chromosome ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#real-reads)). The [full comparison](https://github.com/yukaiquan/gatk-rs/blob/main/docs/CONCORDANCE.md) lists the cohorts and what is not covered.
