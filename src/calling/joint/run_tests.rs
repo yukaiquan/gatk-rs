@@ -54,7 +54,7 @@ impl Dir {
             threads,
             index: true,
         };
-        combine::run(&cfg, "CombineGVCFs").unwrap();
+        combine::run(&cfg, Some("CombineGVCFs")).unwrap();
         self.records(output)
     }
     fn genotype(&self, input: PathBuf, call_conf: f64, threads: usize) -> Vec<String> {
@@ -69,7 +69,7 @@ impl Dir {
             threads,
             index: true,
         };
-        run(&cfg, "GenotypeGVCFs").unwrap();
+        run(&cfg, Some("GenotypeGVCFs")).unwrap();
         self.records("joint.vcf")
     }
 }
@@ -312,7 +312,7 @@ fn contigs_go_in_the_order_of_the_input() {
         threads: 1,
         index: true,
     };
-    let error = combine::run(&cfg, "").unwrap_err().to_string();
+    let error = combine::run(&cfg, Some("")).unwrap_err().to_string();
     assert!(error.contains("contig c1 has 1999 bases there and 2000 in the reference"));
 }
 
@@ -368,7 +368,7 @@ fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
             threads: 1,
             index: false,
         };
-        run(&cfg, "").unwrap_err().to_string()
+        run(&cfg, Some("")).unwrap_err().to_string()
     };
     let twice = error("S1\tS1", site("101", "C", "", &[call; 2].join("\t")));
     assert!(twice.contains("two columns of sample S1"));

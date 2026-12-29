@@ -1,6 +1,7 @@
 //! Realignment of reads to the reference through their best haplotype
 //! (GATK `AlignmentUtils.createReadAlignedToRef`).
 use super::align::Cigar;
+use super::gsw;
 use super::read::{Op, Read};
 
 /// GATK `AlignmentUtils.applyCigarToCigar`.
@@ -72,8 +73,15 @@ fn read_start_on_ref_hap(hap_vs_ref: &Cigar, read_start_on_hap: usize) -> usize 
 /// GATK `AlignmentUtils.createReadAlignedToRef`: realign `read` to the
 /// reference through `hap`, whose CIGAR against `tref` (the trimmed
 /// reference haplotype starting at `tw0`) is `hap_cigar`.
-pub fn realign(read: &Read, hap: &[u8], hap_cigar: &Cigar, tref: &[u8], tw0: i64) -> Read {
-    use super::gsw::{self, CigarBuilder, Overhang};
+pub fn realign(
+    read: &Read,
+    hap: &[u8],
+    hap_cigar: &Cigar,
+    tref: &[u8],
+    tw0: i64,
+    sw: gsw::SwParams,
+) -> Read {
+    use super::gsw::{CigarBuilder, Overhang};
     let lead_s = match read.cigar.first() {
         Some(&(Op::S, n)) => n as usize,
         _ => 0,
@@ -86,7 +94,7 @@ pub fn realign(read: &Read, hap: &[u8], hap_cigar: &Cigar, tref: &[u8], tw0: i64
     if bases.is_empty() {
         return read.clone();
     }
-    let (sw, off) = gsw::sw_align(hap, bases, gsw::READ_TO_HAP, Overhang::SoftClip);
+    let (sw, off) = gsw::sw_align(hap, bases, sw, Overhang::SoftClip);
     let mut b = CigarBuilder::new();
     for &(o, n) in &sw {
         b.add(o, n);
@@ -147,7 +155,7 @@ mod tests {
             hard_right: 0,
             indel_qual: None,
         };
-        let r = realign(&read, hap, &hc, tref, 100);
+        let r = realign(&read, hap, &hc, tref, 100, gsw::READ_TO_HAP);
         assert_eq!(r.start, 101);
         let total_m: u32 = r.cigar.iter().filter(|x| x.0 == Op::M).map(|x| x.1).sum();
         assert_eq!(total_m, 12);

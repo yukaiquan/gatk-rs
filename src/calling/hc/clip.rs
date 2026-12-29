@@ -22,13 +22,14 @@ pub(super) fn finalize(reads: Vec<Read>, cfg: &HcConfig) -> Vec<Finalized> {
     let mut out = Vec::with_capacity(reads.len());
     for mut r in reads {
         let (start, end) = (r.start, r.end());
-        let ok = if r.well_defined_fragment() {
+        let ok = if cfg.use_soft_clips && r.well_defined_fragment() {
             r.revert_soft_clips()
         } else {
             r.hard_clip_soft_clips()
         };
+        let tail = cfg.min_tail_qual;
         if ok
-            && r.clip_low_qual_ends(cfg.min_tail_qual)
+            && (tail < 0 || r.clip_low_qual_ends(tail as u8))
             && r.ref_len() > 0
             && r.clip_adaptor()
             && !r.seq.is_empty()
@@ -43,7 +44,7 @@ pub(super) fn finalize(reads: Vec<Read>, cfg: &HcConfig) -> Vec<Finalized> {
     out
 }
 
-pub(super) fn region_reads(reads: &[Finalized], r: &Region) -> Vec<Read> {
+pub(super) fn region_reads(reads: &[Finalized], r: &Region, cfg: &HcConfig) -> Vec<Read> {
     let mut v = Vec::new();
     for x in reads {
         if x.start >= r.padded_end {
@@ -59,18 +60,21 @@ pub(super) fn region_reads(reads: &[Finalized], r: &Region) -> Vec<Read> {
     }
     // GATK corrects overlapping mates after clipping them to the region.
     v.sort_by(caller::read_coordinate_cmp);
-    correct_overlaps(&mut v);
+    if cfg.correct_overlaps {
+        correct_overlaps(&mut v);
+    }
     v
 }
 
 /// GATK `filterNonPassingReads`: drop reads shorter than 10 bases without
-/// soft clips, below mapping quality 20, or whose mate maps to another contig.
-pub(super) fn passing(reads: Vec<Read>) -> Vec<Read> {
+/// soft clips, below `--mapping-quality-threshold-for-genotyping` (20), or
+/// whose mate maps to another contig.
+pub(super) fn passing(reads: Vec<Read>, mapq: u8) -> Vec<Read> {
     reads
         .into_iter()
         .filter(|c| {
             c.seq.len() - c.leading_soft_clip() - c.trailing_soft_clip() >= 10
-                && c.mapq >= 20
+                && c.mapq >= mapq
                 && !c.mate_elsewhere()
         })
         .collect()

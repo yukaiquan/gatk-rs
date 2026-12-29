@@ -46,7 +46,7 @@ pub struct CombineConfig {
     pub index: bool,
 }
 
-pub fn run(cfg: &CombineConfig, command: &str) -> Result<(), Error> {
+pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
     let mut reference = Reference::open(&cfg.reference)?;
     let open = |p: &PathBuf| GvcfReader::open(p, 1);
     let mut readers: Vec<GvcfReader> = cfg.inputs.iter().map(open).collect::<Result<_, _>>()?;
@@ -168,7 +168,7 @@ mod tests {
             threads: 1,
             index: true,
         };
-        run(&cfg, "test").unwrap();
+        run(&cfg, Some("test")).unwrap();
         let out = std::fs::read_to_string(&cfg.output).unwrap();
         std::fs::remove_dir_all(&dir).unwrap();
         let info: Vec<_> = out

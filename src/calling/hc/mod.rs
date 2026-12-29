@@ -14,7 +14,7 @@ mod pool;
 
 use super::caller::CallConfig;
 use super::io::{Error, Interval};
-use super::pileup::{Partitioner, Region};
+use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
 use super::vcfout::{GvcfWriter, VcfWriter};
 use activity::Loci;
 use chunk::{Called, Item, Upstream, call_chunk};
@@ -27,8 +27,27 @@ pub struct HcConfig {
     pub ploidy: usize,
     pub min_mapq: u8,
     pub max_reads_per_start: usize,
-    pub min_tail_qual: u8,
+    /// Read ends at or below this base quality are cut off (GATK: one below
+    /// `--min-base-quality-score`); negative cuts nothing.
+    pub min_tail_qual: i16,
+    /// `--min-base-quality-score` for the activity of a locus.
     pub min_activity_bq: u8,
+    pub region: RegionArgs,
+    /// Soft clips of reads with a well-defined fragment are used
+    /// (`--dont-use-soft-clipped-bases` off).
+    pub use_soft_clips: bool,
+    /// Overlapping mates get their base qualities corrected
+    /// (`--do-not-correct-overlapping-quality` off).
+    pub correct_overlaps: bool,
+    /// `--sample-name`: the name written in place of the read group's.
+    pub sample_name: Option<String>,
+    /// `--add-output-vcf-command-line`.
+    pub command_line: bool,
+    /// `--gvcf-gq-bands`, in increasing order.
+    pub gq_bands: Vec<i32>,
+    /// `--floor-blocks`.
+    pub floor_blocks: bool,
+    pub ref_model: RefModelArgs,
     pub threads: usize,
     pub window: i64,
     pub call: CallConfig,
@@ -48,6 +67,14 @@ impl Default for HcConfig {
             max_reads_per_start: 50,
             min_tail_qual: 9,
             min_activity_bq: 10,
+            region: RegionArgs::default(),
+            use_soft_clips: true,
+            correct_overlaps: true,
+            sample_name: None,
+            command_line: true,
+            gq_bands: default_gq_bands(),
+            floor_blocks: false,
+            ref_model: RefModelArgs::default(),
             threads: 1,
             window: 200_000,
             call: CallConfig::default(),
@@ -58,8 +85,10 @@ impl Default for HcConfig {
     }
 }
 
-/// How far beyond its intervals GATK reads (`--assembly-region-padding`).
-const PADDING: i64 = 100;
+/// GATK's `--gvcf-gq-bands`: 1 to 60, then 70, 80, 90 and 99.
+pub fn default_gq_bands() -> Vec<i32> {
+    (1..=60).chain([70, 80, 90, 99]).collect()
+}
 
 /// Smallest window when a small input is cut finer for several threads.
 const MIN_WINDOW: i64 = 10_000;
@@ -84,15 +113,28 @@ pub fn run(
         let (name, input) = (&contig.name, input.display());
         return Err(format!("contig {name} of {input} is not in the reference").into());
     }
-    let phasing = cfg.ploidy == 2;
-    let header = super::header::haplotype_caller(&contigs, &reads.sample, command, phasing);
+    if let Some(name) = &cfg.sample_name
+        && *name != reads.sample
+    {
+        return Err(format!(
+            "--sample-name {name}: specified name does not exist in input bam files, which have {}",
+            reads.sample
+        )
+        .into());
+    }
+    let phasing = cfg.ploidy == 2 && cfg.call.phasing;
+    let command = cfg.command_line.then_some(command);
+    let bands = super::vcfout::gq_bands(&cfg.gq_bands);
+    let header = super::header::haplotype_caller(&contigs, &reads.sample, command, phasing, &bands);
     let writer = VcfWriter::create(output, &header, &contigs, cfg.index)?;
     let names = contigs.iter().map(|c| c.name.clone()).collect();
     let mut gvcf = GvcfWriter::new(writer, names, cfg.ploidy);
     gvcf.bp_resolution = cfg.bp_resolution;
+    gvcf.floor_blocks = cfg.floor_blocks;
+    gvcf.set_bands(&cfg.gq_bands);
 
     let intervals = given.map(|_| intervals);
-    let shared = Shared::new(intervals.as_deref(), contigs.len());
+    let shared = Shared::new(intervals.as_deref(), contigs.len(), cfg.region.padding);
     let whole = || (0..contigs.len()).map(|i| (i, 0, contigs[i].len)).collect();
     let spans: Vec<Interval> = intervals.unwrap_or_else(whole);
     let threads = cfg.threads.max(1);
@@ -100,6 +142,8 @@ pub fn run(
         pool: Pool::start(reference, input, cfg, &shared, threads),
         batch: threads * 4,
         window: window(cfg, threads, &spans),
+        padding: cfg.region.padding,
+        region: cfg.region,
         thinner: Thinner::new(shared.clone(), cfg),
         chunks: ChunkWriter {
             reopen: Box::new(|| Ctx::open(reference, input, shared.clone())),
@@ -137,6 +181,9 @@ struct Driver<'a> {
     /// Windows partitioned at a time.
     batch: usize,
     window: i64,
+    /// `--assembly-region-padding`: how far reads are read beyond the end.
+    padding: i64,
+    region: RegionArgs,
     thinner: Thinner,
     chunks: ChunkWriter<'a>,
 }
@@ -157,13 +204,13 @@ impl Driver<'_> {
                 tid,
                 lo,
                 hi,
-                last: if hi == end { hi + PADDING } else { hi },
+                last: if hi == end { hi + self.padding } else { hi },
             });
             lo = hi;
         }
         // Windows are partitioned in order, a few at a time, so only those are
         // held in memory.
-        let mut part = Partitioner::new(contig_len);
+        let mut part = Partitioner::new(contig_len, self.region);
         let (mut raw, mut copies) = (Vec::new(), Vec::new());
         for batch in windows.chunks(self.batch) {
             for (loci, job) in self.activity(batch)?.into_iter().zip(batch) {

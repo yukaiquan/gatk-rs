@@ -112,7 +112,13 @@ pub fn command_line(tool: &str, command: &str) -> String {
 }
 
 /// The header of HaplotypeCaller's GVCF, in the order GATK writes it.
-pub fn haplotype_caller(contigs: &[Contig], sample: &str, command: &str, phasing: bool) -> String {
+pub fn haplotype_caller(
+    contigs: &[Contig],
+    sample: &str,
+    command: Option<&str>,
+    phasing: bool,
+    bands: &[(i32, i32)],
+) -> String {
     let fields = |kind: &str, names: &[&str]| -> Vec<String> {
         let unused = |name: &&&str| phasing || !matches!(**name, "PGT" | "PID" | "PS");
         let ids = names.iter().filter(unused);
@@ -128,11 +134,8 @@ pub fn haplotype_caller(contigs: &[Contig], sample: &str, command: &str, phasing
             "AD", "DP", "GQ", "GT", "MIN_DP", "PGT", "PID", "PL", "PS", "SB",
         ],
     ));
-    let bands =
-        (0..60)
-            .map(|i| (i, i + 1))
-            .chain([(60, 70), (70, 80), (80, 90), (90, 99), (99, 100)]);
     let mut bands: Vec<String> = bands
+        .iter()
         .map(|(a, b)| format!("##GVCFBlock{a}-{b}=minGQ={a}(inclusive),maxGQ={b}(exclusive)"))
         .collect();
     bands.sort();
@@ -153,7 +156,7 @@ pub fn haplotype_caller(contigs: &[Contig], sample: &str, command: &str, phasing
         ],
     ));
     lines.extend(contigs.iter().map(contig));
-    lines.push(command_line("HaplotypeCaller", command));
+    lines.extend(command.map(|c| command_line("HaplotypeCaller", c)));
     lines.push("##source=HaplotypeCaller".to_owned());
     lines.push(columns([sample].into_iter()));
     lines.join("\n") + "\n"
@@ -164,7 +167,7 @@ pub fn combine_gvcfs<'a>(
     inputs: &[GvcfReader],
     contigs: &[Contig],
     samples: impl Iterator<Item = &'a str>,
-    command: &str,
+    command: Option<&str>,
 ) -> Result<String, Error> {
     let mut header = Header::default();
     match inputs {
@@ -192,7 +195,7 @@ pub fn genotype_gvcfs<'a>(
     input: &[String],
     contigs: &[Contig],
     samples: impl Iterator<Item = &'a str>,
-    command: &str,
+    command: Option<&str>,
 ) -> String {
     let mut header = Header::default();
     let skip = ["##GVCFBlock", "##gatkrsCommandLine=<ID=GenotypeGVCFs,"];
@@ -297,11 +300,13 @@ impl Header {
     fn finish<'a>(
         mut self,
         tool: &str,
-        command: &str,
+        command: Option<&str>,
         contigs: &[Contig],
         samples: impl Iterator<Item = &'a str>,
     ) -> String {
-        self.lines.insert(command_line(tool, command));
+        if let Some(command) = command {
+            self.lines.insert(command_line(tool, command));
+        }
         self.lines.insert(format!("##source={tool}"));
         let after = self.lines.split_off("##contig");
         let mut lines = vec!["##fileformat=VCFv4.2".to_owned()];
@@ -376,7 +381,12 @@ mod tests {
         };
         header.declare(&["INFO=<ID=DP", "INFO=<ID=AN"]);
         header.declare_missing("INFO=<ID=DP");
-        let text = header.finish("T", "a \"b\"", &[Contig::new("c1", 9)], ["s"].into_iter());
+        let text = header.finish(
+            "T",
+            Some("a \"b\""),
+            &[Contig::new("c1", 9)],
+            ["s"].into_iter(),
+        );
         let lines: Vec<_> = text.lines().collect();
         assert_eq!(lines[0], "##fileformat=VCFv4.2");
         assert!(lines[1].starts_with("##INFO=<ID=AN,"));

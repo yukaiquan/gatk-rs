@@ -386,16 +386,31 @@ impl VcfWriter {
     }
 }
 
-fn band(gq: i32) -> i32 {
-    let g = gq.clamp(0, 99);
-    match g {
-        0..=59 => g,
-        60..=69 => 60,
-        70..=79 => 70,
-        80..=89 => 80,
-        90..=98 => 90,
-        _ => 99,
+/// GATK `GVCFBlockCombiner.parsePartitions`: the GQ bands [lower, upper)
+/// that `--gvcf-gq-bands` (increasing upper bounds, at most 100) makes,
+/// the last one up to 100.
+pub fn gq_bands(upper: &[i32]) -> Vec<(i32, i32)> {
+    let mut bands = Vec::new();
+    let mut last = 0;
+    for &u in upper {
+        bands.push((last, u));
+        last = u;
     }
+    if last <= 99 {
+        bands.push((last, 100));
+    }
+    bands
+}
+
+/// The lower bound of the band of each GQ from 0 to 99.
+fn band_table(upper: &[i32]) -> [i32; 100] {
+    let mut table = [0; 100];
+    for (lo, hi) in gq_bands(upper) {
+        for x in &mut table[lo.max(0) as usize..hi.min(100) as usize] {
+            *x = lo;
+        }
+    }
+    table
 }
 
 struct Block {
@@ -497,6 +512,11 @@ pub struct GvcfWriter {
     ploidy: usize,
     block: Option<Block>,
     pub bp_resolution: bool,
+    /// The band of each GQ (`--gvcf-gq-bands`).
+    bands: [i32; 100],
+    /// `--floor-blocks`: a block gets the lower bound of its band as GQ, and
+    /// neither PL nor MIN_DP.
+    pub floor_blocks: bool,
     /// End (exclusive) of the last variant record, by contig.
     var_end: Option<(usize, i64)>,
     /// What a position without reads gets.
@@ -523,9 +543,15 @@ impl GvcfWriter {
             ploidy,
             block: None,
             bp_resolution: false,
+            bands: band_table(&crate::calling::hc::default_gq_bands()),
+            floor_blocks: false,
             var_end: None,
             bare: RefSite::bare(ploidy),
         }
+    }
+    /// Use the bands of `--gvcf-gq-bands` (their upper bounds).
+    pub fn set_bands(&mut self, upper: &[i32]) {
+        self.bands = band_table(upper);
     }
     fn flush(&mut self) -> Result<(), Error> {
         let Some(b) = self.block.take() else {
@@ -534,6 +560,19 @@ impl GvcfWriter {
         let (dp, min_dp) = b.dps.median_min();
         let gq = b.pl[1..].iter().copied().min().unwrap_or(0).min(99);
         let gt = vec!["0"; self.ploidy].join("/");
+        if self.floor_blocks {
+            let line = format!(
+                "{}\t{}\t.\t{}\t<NON_REF>\t.\t.\tEND={}\tGT:DP:GQ\t{}:{}:{}\n",
+                self.names[b.tid],
+                b.start + 1,
+                b.ref_base as char,
+                b.end + 1,
+                gt,
+                dp,
+                b.band,
+            );
+            return self.out.record(b.tid, b.start, b.end + 1, line.as_bytes());
+        }
         let line = format!(
             "{}\t{}\t.\t{}\t<NON_REF>\t.\t.\tEND={}\tGT:DP:GQ:MIN_DP:PL\t{}:{}:{}:{}:{}\n",
             self.names[b.tid],
@@ -608,7 +647,7 @@ impl GvcfWriter {
         ref_base: u8,
     ) -> Result<(), Error> {
         let end = pos + n as i64 - 1;
-        let bd = band(site.gq);
+        let bd = self.bands[site.gq.clamp(0, 99) as usize];
         if let Some(b) = self.block.as_mut()
             && b.tid == tid
             && b.end + 1 == pos
