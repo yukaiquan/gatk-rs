@@ -5,7 +5,7 @@
 //! taken with any value. Those that gatkrs does not have yet are taken only
 //! at GATK's default value, so that a command line that spells out the
 //! defaults still runs, and any other value stops with an error.
-use crate::options::{NO_EFFECT, NO_EFFECT_FLAGS};
+use crate::options::{NO_EFFECT, NO_EFFECT_FLAGS, same_value};
 use crate::{Failure, interval};
 use gatk_rust::calling::combine::{self, CombineConfig};
 use gatk_rust::calling::genotype::AfPriors;
@@ -232,32 +232,8 @@ impl Common {
         if !self.md5 {
             return Ok(());
         }
-        use std::io::Read;
-        let fail = |p: &Path, e: std::io::Error| Failure::from(format!("{}: {e}", p.display()));
-        let mut file = std::fs::File::open(output).map_err(|e| fail(output, e))?;
-        let (mut digest, mut buf) = (md5::Context::new(), vec![0u8; 1 << 20]);
-        loop {
-            let n = file.read(&mut buf).map_err(|e| fail(output, e))?;
-            if n == 0 {
-                break;
-            }
-            digest.consume(&buf[..n]);
-        }
-        let mut path = output.as_os_str().to_owned();
-        path.push(".md5");
-        let path = PathBuf::from(path);
-        std::fs::write(&path, format!("{:x}", digest.finalize())).map_err(|e| fail(&path, e))
+        crate::vcf::output::write_md5(output)
     }
-}
-
-/// Whether `given` is GATK's default `default`: the same text, or for a
-/// number the same number.
-fn same_value(given: &str, default: &str) -> bool {
-    given.eq_ignore_ascii_case(default)
-        || matches!(
-            (given.parse::<f64>(), default.parse::<f64>()),
-            (Ok(a), Ok(b)) if a == b
-        )
 }
 
 fn not_yet(key: &str, value: &str, default: &str) -> Failure {

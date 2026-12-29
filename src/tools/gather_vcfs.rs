@@ -33,11 +33,37 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
 struct Options {
     inputs: Vec<PathBuf>,
     output: PathBuf,
+    /// `COMPRESSION_LEVEL`
+    level: u32,
+    /// `REORDER_INPUT_BY_FIRST_VARIANT`
+    reorder: bool,
 }
+
+/// Picard options that change nothing in the gathered VCF: logging, memory,
+/// temporary files, the Java runtime, SAM validation, and three that
+/// GatherVcfs takes but does not use for a VCF (it writes no MD5 file and no
+/// comment, and reads no reference).
+const NO_EFFECT: &[&str] = &[
+    "TMP_DIR",
+    "VERBOSITY",
+    "QUIET",
+    "MAX_RECORDS_IN_RAM",
+    "USE_JDK_DEFLATER",
+    "use_jdk_deflater",
+    "USE_JDK_INFLATER",
+    "use_jdk_inflater",
+    "VALIDATION_STRINGENCY",
+    "CREATE_MD5_FILE",
+    "COMMENT",
+    "CO",
+    "REFERENCE_SEQUENCE",
+    "R",
+];
 
 impl Options {
     fn parse(args: &[String]) -> Result<Self, Failure> {
         let (mut inputs, mut output, mut index) = (Vec::new(), None, None);
+        let (mut level, mut reorder) = (None, None);
         // Picard's old syntax is KEY=value, the new one --KEY value.
         let legacy = args
             .first()
@@ -66,6 +92,30 @@ impl Options {
                         return Err(picard("duplicate CREATE_INDEX"));
                     }
                 }
+                "--COMPRESSION_LEVEL" | "COMPRESSION_LEVEL" => {
+                    let n: u32 = (value.parse().ok().filter(|n| *n <= 9))
+                        .ok_or_else(|| picard("COMPRESSION_LEVEL must be 0 to 9"))?;
+                    if level.replace(n).is_some() {
+                        return Err(picard("duplicate COMPRESSION_LEVEL"));
+                    }
+                }
+                "--REORDER_INPUT_BY_FIRST_VARIANT"
+                | "REORDER_INPUT_BY_FIRST_VARIANT"
+                | "-RI"
+                | "RI" => {
+                    let flag = boolean(value).map_err(|_| picard("invalid boolean"))?;
+                    if reorder.replace(flag).is_some() {
+                        return Err(picard("duplicate REORDER_INPUT_BY_FIRST_VARIANT"));
+                    }
+                }
+                _ if NO_EFFECT.contains(&key.trim_start_matches('-')) => {
+                    let boolean_option = ["QUIET", "USE_JDK", "use_jdk", "CREATE_MD5"]
+                        .iter()
+                        .any(|p| key.trim_start_matches('-').starts_with(p));
+                    if boolean_option && boolean(value).is_err() {
+                        return Err(picard(format!("{key}: invalid boolean")));
+                    }
+                }
                 _ => return Err(picard(format!("unsupported GatherVcfs option: {key}"))),
             }
         }
@@ -75,14 +125,22 @@ impl Options {
         if inputs.len() > 1024 {
             return Err(Failure::from("at most 1024 shards are supported"));
         }
-        if index != Some(false) {
+        let output = output.ok_or_else(|| picard("missing output"))?;
+        // Picard copies the blocks of compressed shards into a compressed output and
+        // writes no index then, whatever CREATE_INDEX says.
+        let compressed = |p: &PathBuf| p.extension().is_some_and(|e| e == "gz");
+        let copied = inputs.iter().all(compressed) && compressed(&output);
+        if index != Some(false) && !copied {
             return Err(Failure::from(
-                "explicitly disable CREATE_INDEX (modern syntax: --CREATE_INDEX false)",
+                "with a plain VCF among the shards or as output, Picard writes an index, \
+                 which gatkrs does not yet: add --CREATE_INDEX false",
             ));
         }
         Ok(Self {
             inputs,
-            output: output.ok_or_else(|| picard("missing output"))?,
+            output,
+            level: level.unwrap_or(2),
+            reorder: reorder.unwrap_or(false),
         })
     }
 }
@@ -104,10 +162,54 @@ fn gather(args: &[String]) -> Result<(), Failure> {
         rewrite: !(options.inputs.iter().all(compressed) && compressed(&options.output)),
         ..Gathered::default()
     };
-    for input in &options.inputs {
+    let inputs = match options.reorder {
+        true => by_first_record(&options.inputs)?,
+        false => options.inputs.clone(),
+    };
+    for input in &inputs {
         gathered.add(open(input)?)?;
     }
-    vcf::output::publish(&options.output, &gathered.text)
+    vcf::output::publish_level(&options.output, &gathered.text, options.level)
+}
+
+/// The shards in the order of their first record, by the contigs of the first shard;
+/// shards without records go last (`REORDER_INPUT_BY_FIRST_VARIANT`).
+fn by_first_record(inputs: &[PathBuf]) -> Result<Vec<PathBuf>, Failure> {
+    let mut contigs: Vec<String> = Vec::new();
+    let mut keyed = Vec::with_capacity(inputs.len());
+    for (n, input) in inputs.iter().enumerate() {
+        let mut reader = open(input)?;
+        let mut line = String::new();
+        let mut first = None;
+        loop {
+            line.clear();
+            let read = reader
+                .read_line(&mut line)
+                .map_err(|e| picard(e.to_string()))?;
+            if read == 0 {
+                break;
+            }
+            if n == 0 && line.starts_with("##contig=") {
+                let mut single = HashMap::new();
+                interval::add_contig(line.trim_end(), &mut single)?;
+                contigs.extend(single.into_keys());
+            }
+            if !line.starts_with('#') {
+                let mut cols = line.trim_end_matches(['\r', '\n']).split('\t');
+                let contig = cols.next().unwrap_or("");
+                let position: i64 = (cols.next().and_then(|p| p.parse().ok()))
+                    .ok_or_else(|| Failure::malformed("invalid position"))?;
+                let rank = (contigs.iter().position(|c| c == contig))
+                    .ok_or_else(|| picard(format!("contig {contig} is not in the first shard")))?;
+                first = Some((rank, position));
+                break;
+            }
+        }
+        // `None` sorts after every record.
+        keyed.push((first.is_none(), first, input.clone()));
+    }
+    keyed.sort_by_key(|(empty, first, _)| (*empty, *first));
+    Ok(keyed.into_iter().map(|(_, _, input)| input).collect())
 }
 
 /// Open a shard. An index is optional, but one that exists is checked.

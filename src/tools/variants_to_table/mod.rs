@@ -50,6 +50,9 @@ impl Options {
         let mut allele_depth_fields = Vec::new();
         let (mut show_filtered, mut error_missing) = (false, false);
         let (mut split_multi, mut moltenize, mut stream) = (false, false, false);
+        // Options for a VCF output, which a table is not: GATK takes them and
+        // writes the same table.
+        let mut no_effect = false;
         let mut intervals = IntervalOptions::default();
         let mut i = 0;
         while i < args.len() {
@@ -64,6 +67,12 @@ impl Options {
                 "--split-multi-allelic" | "-SMA" => Some(&mut split_multi),
                 "--moltenize" | "-moltenize" => Some(&mut moltenize),
                 "--error-if-missing-data" | "-EMD" => Some(&mut error_missing),
+                "-OVI"
+                | "--create-output-variant-index"
+                | "-OVM"
+                | "--create-output-variant-md5"
+                | "--add-output-vcf-command-line"
+                | "--sites-only-vcf-output" => Some(&mut no_effect),
                 _ => None,
             };
             if let Some(flag) = flag {
@@ -85,6 +94,8 @@ impl Options {
                     | "--genotype-fields"
                     | "-ASGF"
                     | "--asGenotypeFieldsToTake"
+                    | "-R"
+                    | "--reference"
             ) {
                 return Err(Failure::cli(format!(
                     "unsupported VariantsToTable argument: {option}"
@@ -100,6 +111,12 @@ impl Options {
             match option {
                 "-V" | "--variant" => once(&mut input, value, &duplicate)?,
                 "-O" | "--output" => once(&mut output, value, &duplicate)?,
+                // GATK opens the reference, but the table does not show it.
+                "-R" | "--reference" => {
+                    if !Path::new(&value).is_file() {
+                        return Err(Failure::cli(format!("reference not found: {value}")));
+                    }
+                }
                 "-ASGF" | "--asGenotypeFieldsToTake" => {
                     if value != "AD" {
                         return Err(Failure::cli(

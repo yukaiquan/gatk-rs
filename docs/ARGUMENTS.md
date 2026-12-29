@@ -9,7 +9,7 @@ For HaplotypeCaller, CombineGVCFs and GenotypeGVCFs:
 - **Default only:** not in gatkrs yet. Given with GATK's default it is taken, so that a command line that spells out the defaults runs; any other value stops with an error. The reason says what the option is for.
 - **Not yet:** gatkrs stops with an error.
 
-For the other commands the table says whether gatkrs takes the option at GATK's default. Their own pages, listed in [TOOLS.md](TOOLS.md), say which values they support.
+For the other commands, **Yes, compared** means that a run with a value other than the default gave the same output as GATK 4.7.0.0, **Taken** that gatkrs takes the option at GATK's default, and **Not taken** that it stops with an error. Their own pages, listed in [TOOLS.md](TOOLS.md), say which values they support.
 
 ## HaplotypeCaller
 
@@ -413,9 +413,9 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--dirichlet-prior-pseudo-count` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--disable-bam-index-caching` `-DBIC` | false | No effect |
 | `--disable-read-filter` `-DF` | - | Not yet: Read filters other than the default ones |
-| `--disable-sequence-dictionary-validation` | false | Default only: Other inputs |
+| `--disable-sequence-dictionary-validation` | false | Yes |
 | `--disable-tool-default-annotations` | false | Default only: Annotations other than the standard ones |
-| `--disable-tool-default-read-filters` | false | Default only: Read filters other than the default ones |
+| `--disable-tool-default-read-filters` | false | Yes |
 | `--dont-require-soft-clips-both-ends` | false | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--dont-use-dragstr-priors` | false | No effect: without --dragstr-params-path there are no DRAGstr priors |
 | `--enable-all-annotations` | false | Default only: Annotations other than the standard ones |
@@ -449,7 +449,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--keep-read-group` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--keep-reverse-strand-only` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--keep-specific-combined-raw-annotation` `-keep-specific-combined` | - | Not yet: Annotations other than the standard ones |
-| `--lenient` `-LE` | false | Default only |
+| `--lenient` `-LE` | false | Yes |
 | `--library` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--mate-too-distant-length` | 1000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--max-alternate-alleles` | 6 | Yes, compared |
@@ -467,7 +467,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--minimum-mapping-quality` | 10 | Yes, compared |
 | `--num-reference-samples-if-no-call` | 0 | Default only: A population callset as prior |
 | `--only-output-calls-starting-in-intervals` | false | Default only |
-| `--output-cram-version` | 3.1 | Default only |
+| `--output-cram-version` | 3.1 | Yes |
 | `--pedigree` `-ped` | - | Not yet: Pedigree |
 | `--platform-filter-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--population-callset` `-population` | - | Not yet: A population callset as prior |
@@ -482,7 +482,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--read-group-black-list` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--read-index` | - | Not yet: Other inputs |
 | `--read-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-validation-stringency` `-VS` | SILENT | Default only |
+| `--read-validation-stringency` `-VS` | SILENT | Yes |
 | `--sample` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--sample-ploidy` `-ploidy` | 2 | Default only: other ploidies are read from the GVCF |
 | `--seconds-between-progress-updates` | 10.0 | No effect |
@@ -499,7 +499,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--variant-output-filtering` | - | Not yet |
 | `--verbosity` | INFO | Yes, compared |
 
-In all: 50 not yet, 23 no effect, 18 default only, 10 yes, 10 yes, compared.
+In all: 50 not yet, 23 no effect, 15 yes, 13 default only, 10 yes, compared.
 
 ## SelectVariants
 
@@ -507,121 +507,121 @@ In all: 50 not yet, 23 no effect, 18 default only, 10 yes, 10 yes, compared.
 |---|---|---|
 | `--add-output-sam-program-record` | true | Taken |
 | `--add-output-vcf-command-line` | true | Taken |
-| `--ambig-filter-bases` | - | Not taken |
-| `--ambig-filter-frac` | 0.05 | Not taken |
-| `--apply-jexl-filters-first` `-jexl-first` | false | Not taken |
-| `--black-listed-lanes` | - | Not taken |
+| `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--apply-jexl-filters-first` `-jexl-first` | false | Not taken: Selection by expression; VariantFiltration has the expressions |
+| `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--call-genotypes` | false | Not taken |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | Taken |
-| `--concordance` `-conc` | - | Not taken |
+| `--concordance` `-conc` | - | Not taken: Comparison tracks |
 | `--create-output-bam-index` `-OBI` | true | Taken |
 | `--create-output-bam-md5` `-OBM` | false | Taken |
 | `--create-output-variant-index` `-OVI` | true | Taken |
-| `--create-output-variant-md5` `-OVM` | false | Not taken |
+| `--create-output-variant-md5` `-OVM` | false | Yes, compared |
 | `--disable-bam-index-caching` `-DBIC` | false | Taken |
-| `--disable-read-filter` `-DF` | - | Not taken |
-| `--disable-sequence-dictionary-validation` | false | Not taken |
-| `--disable-tool-default-read-filters` | false | Not taken |
-| `--discordance` `-disc` | - | Not taken |
-| `--dont-require-soft-clips-both-ends` | false | Not taken |
-| `--drop-genotype-annotation` `-DGA` | - | Not taken |
-| `--drop-info-annotation` `-DA` | - | Not taken |
-| `--exclude-filtered` | false | Taken |
+| `--disable-read-filter` `-DF` | - | Not taken: Read filters other than the default ones |
+| `--disable-sequence-dictionary-validation` | false | Taken |
+| `--disable-tool-default-read-filters` | false | Yes, compared |
+| `--discordance` `-disc` | - | Not taken: Comparison tracks |
+| `--dont-require-soft-clips-both-ends` | false | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--drop-genotype-annotation` `-DGA` | - | Yes, compared |
+| `--drop-info-annotation` `-DA` | - | Yes, compared |
+| `--exclude-filtered` | false | Yes, compared |
 | `--exclude-ids` `-xl-ids` | - | Taken |
-| `--exclude-intervals` `-XL` | - | Not taken |
-| `--exclude-non-variants` | false | Taken |
-| `--exclude-sample-expressions` `-xl-se` | - | Not taken |
-| `--exclude-sample-name` `-xl-sn` | - | Not taken |
-| `--filter-too-short` | 30 | Not taken |
-| `--gatk-config-file` | - | Not taken |
+| `--exclude-intervals` `-XL` | - | Yes, compared |
+| `--exclude-non-variants` | false | Yes, compared |
+| `--exclude-sample-expressions` `-xl-se` | - | Not taken: Sample names by regular expression |
+| `--exclude-sample-name` `-xl-sn` | - | Yes, compared |
+| `--filter-too-short` | 30 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--genomicsdb-max-alternate-alleles` | 50 | Not taken |
-| `--genomicsdb-shared-posixfs-optimizations` | false | Not taken |
-| `--genomicsdb-use-bcf-codec` | false | Not taken |
-| `--genomicsdb-use-gcs-hdfs-connector` | false | Not taken |
+| `--genomicsdb-max-alternate-alleles` | 50 | Yes, compared |
+| `--genomicsdb-shared-posixfs-optimizations` | false | Taken |
+| `--genomicsdb-use-bcf-codec` | false | Yes, compared |
+| `--genomicsdb-use-gcs-hdfs-connector` | false | Taken |
 | `--ignore-non-ref-in-types` | false | Taken |
-| `--input` `-I` | - | Not taken |
-| `--interval-exclusion-padding` `-ixp` | 0 | Not taken |
-| `--interval-merging-rule` `-imr` | ALL | Not taken |
-| `--interval-padding` `-ip` | 0 | Not taken |
-| `--interval-set-rule` `-isr` | UNION | Not taken |
-| `--intervals` `-L` | - | Not taken |
-| `--invert-mendelian-violation` | false | Not taken |
-| `--inverted-read-filter` `-XRF` | - | Not taken |
-| `--invertSelect` `-invert-select` | false | Not taken |
+| `--input` `-I` | - | Not taken: Other inputs |
+| `--interval-exclusion-padding` `-ixp` | 0 | Yes, compared |
+| `--interval-merging-rule` `-imr` | ALL | Yes, compared |
+| `--interval-padding` `-ip` | 0 | Yes, compared |
+| `--interval-set-rule` `-isr` | UNION | Yes, compared |
+| `--intervals` `-L` | - | Yes, compared |
+| `--invert-mendelian-violation` | false | Not taken: Pedigree |
+| `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
+| `--invertSelect` `-invert-select` | false | Not taken: Selection by expression; VariantFiltration has the expressions |
 | `--keep-ids` `-ids` | - | Taken |
-| `--keep-intervals` | - | Not taken |
-| `--keep-original-ac` | false | Taken |
-| `--keep-original-dp` | false | Taken |
-| `--keep-read-group` | - | Not taken |
-| `--keep-reverse-strand-only` | - | Not taken |
-| `--lenient` `-LE` | false | Not taken |
-| `--library` | - | Not taken |
-| `--mate-too-distant-length` | 1000 | Not taken |
-| `--max-clipped-bases` | 1000 | Not taken |
-| `--max-filtered-genotypes` | 2147483647 | Not taken |
-| `--max-fraction-filtered-genotypes` | 1.0 | Not taken |
-| `--max-fragment-length` | 1000000 | Not taken |
+| `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-original-ac` | false | Yes, compared |
+| `--keep-original-dp` | false | Yes, compared |
+| `--keep-read-group` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-reverse-strand-only` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Yes, compared |
+| `--library` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--mate-too-distant-length` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-filtered-genotypes` | 2147483647 | Yes, compared |
+| `--max-fraction-filtered-genotypes` | 1.0 | Yes, compared |
+| `--max-fragment-length` | 1000000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--max-indel-size` | 2147483647 | Taken |
-| `--max-nocall-fraction` | 1.0 | Not taken |
-| `--max-nocall-number` | 2147483647 | Not taken |
-| `--max-read-length` | - | Not taken |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken |
-| `--max-soft-clipped-ratio` | - | Not taken |
-| `--max-variants-per-shard` | 0 | Not taken |
-| `--maximum-mapping-quality` | - | Not taken |
-| `--mendelian-violation` | false | Not taken |
-| `--mendelian-violation-qual-threshold` | 0.0 | Not taken |
-| `--min-filtered-genotypes` | 0 | Not taken |
-| `--min-fraction-filtered-genotypes` | 0.0 | Not taken |
-| `--min-fragment-length` | 0 | Not taken |
+| `--max-nocall-fraction` | 1.0 | Yes, compared |
+| `--max-nocall-number` | 2147483647 | Yes, compared |
+| `--max-read-length` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-variants-per-shard` | 0 | Yes, compared |
+| `--maximum-mapping-quality` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--mendelian-violation` | false | Not taken: Pedigree |
+| `--mendelian-violation-qual-threshold` | 0.0 | Not taken: Pedigree |
+| `--min-filtered-genotypes` | 0 | Yes, compared |
+| `--min-fraction-filtered-genotypes` | 0.0 | Yes, compared |
+| `--min-fragment-length` | 0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--min-indel-size` | 0 | Taken |
-| `--min-read-length` | 1 | Not taken |
-| `--minimum-mapping-quality` | 10 | Not taken |
-| `--output-cram-version` | 3.1 | Not taken |
-| `--pedigree` `-ped` | - | Not taken |
-| `--platform-filter-name` | - | Not taken |
-| `--preserve-alleles` | false | Not taken |
+| `--min-read-length` | 1 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--minimum-mapping-quality` | 10 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--output-cram-version` | 3.1 | Taken |
+| `--pedigree` `-ped` | - | Not taken: Pedigree |
+| `--platform-filter-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--preserve-alleles` | false | Yes, compared |
 | `--QUIET` | false | Taken |
-| `--read-filter` `-RF` | - | Not taken |
-| `--read-filter-expression` | - | Not taken |
-| `--read-filter-max-hmer` | 12 | Not taken |
-| `--read-filter-tag` | - | Not taken |
-| `--read-filter-tag-comp` | 0.0 | Not taken |
-| `--read-filter-tag-op` | EQUAL | Not taken |
-| `--read-group-black-list` | - | Not taken |
-| `--read-index` | - | Not taken |
-| `--read-name` | - | Not taken |
-| `--read-validation-stringency` `-VS` | SILENT | Not taken |
-| `--reference` `-R` | - | Not taken |
-| `--remove-fraction-genotypes` | 0.0 | Not taken |
-| `--remove-unused-alternates` | false | Taken |
-| `--restrict-alleles-to` | ALL | Taken |
-| `--sample` | - | Not taken |
-| `--sample-expressions` `-se` | - | Not taken |
-| `--sample-name` `-sn` | - | Not taken |
+| `--read-filter` `-RF` | - | Not taken: Read filters other than the default ones |
+| `--read-filter-expression` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-max-hmer` | 12 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-comp` | 0.0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-op` | EQUAL | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-group-black-list` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-index` | - | Not taken: Other inputs |
+| `--read-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-validation-stringency` `-VS` | SILENT | Yes, compared |
+| `--reference` `-R` | - | Yes, compared |
+| `--remove-fraction-genotypes` | 0.0 | Not taken: Random in GATK: its own output changes from run to run |
+| `--remove-unused-alternates` | false | Yes, compared |
+| `--restrict-alleles-to` | ALL | Yes, compared |
+| `--sample` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--sample-expressions` `-se` | - | Not taken: Sample names by regular expression |
+| `--sample-name` `-sn` | - | Yes, compared |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--select` | - | Not taken |
-| `--select-genotype-expressions` `-select-genotype` | - | Not taken |
-| `--select-random-fraction` `-fraction` | 1.0 | Not taken |
-| `--select-type-to-exclude` `-xl-select-type` | - | Not taken |
-| `--select-type-to-include` `-select-type` | - | Not taken |
-| `--sequence-dictionary` | - | Not taken |
-| `--set-filtered-gt-to-nocall` | false | Taken |
-| `--sites-only-vcf-output` | false | Taken |
+| `--select` | - | Not taken: Selection by expression; VariantFiltration has the expressions |
+| `--select-genotype-expressions` `-select-genotype` | - | Not taken: Selection by expression; VariantFiltration has the expressions |
+| `--select-random-fraction` `-fraction` | 1.0 | Yes, compared |
+| `--select-type-to-exclude` `-xl-select-type` | - | Taken |
+| `--select-type-to-include` `-select-type` | - | Yes, compared |
+| `--sequence-dictionary` | - | Not taken: Other inputs |
+| `--set-filtered-gt-to-nocall` | false | Yes, compared |
+| `--sites-only-vcf-output` | false | Yes, compared |
 | `--tmp-dir` | - | Taken |
 | `--use-jdk-deflater` `-jdk-deflater` | false | Taken |
 | `--use-jdk-inflater` `-jdk-inflater` | false | Taken |
 | `--variant-output-filtering` | - | Not taken |
 | `--verbosity` | INFO | Taken |
-| `--allow-nonoverlapping-command-line-samples` | false | Not taken (hidden in GATK) |
-| `--fail-on-unsorted-genotype` | false | Not taken (hidden in GATK) |
+| `--allow-nonoverlapping-command-line-samples` | false | Yes, compared (hidden in GATK) |
+| `--fail-on-unsorted-genotype` | false | Yes, compared (hidden in GATK) |
 | `--fully-decode` | false | Not taken (hidden in GATK) |
-| `--suppress-reference-path` | false | Not taken (hidden in GATK) |
+| `--suppress-reference-path` | false | Yes, compared (hidden in GATK) |
 
-In all: 86 not taken, 29 taken.
+In all: 51 not taken, 38 yes, compared, 26 taken.
 
 ## VariantFiltration
 
@@ -629,164 +629,164 @@ In all: 86 not taken, 29 taken.
 |---|---|---|
 | `--add-output-sam-program-record` | true | Taken |
 | `--add-output-vcf-command-line` | true | Taken |
-| `--ambig-filter-bases` | - | Not taken |
-| `--ambig-filter-frac` | 0.05 | Not taken |
-| `--apply-allele-specific-filters` | false | Not taken |
-| `--black-listed-lanes` | - | Not taken |
+| `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--apply-allele-specific-filters` | false | Not taken: Allele-specific fields |
+| `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | Taken |
-| `--cluster-size` `-cluster` | 3 | Not taken |
-| `--cluster-window-size` `-window` | 0 | Not taken |
+| `--cluster-size` `-cluster` | 3 | Yes, compared |
+| `--cluster-window-size` `-window` | 0 | Yes, compared |
 | `--create-output-bam-index` `-OBI` | true | Taken |
 | `--create-output-bam-md5` `-OBM` | false | Taken |
 | `--create-output-variant-index` `-OVI` | true | Taken |
-| `--create-output-variant-md5` `-OVM` | false | Not taken |
+| `--create-output-variant-md5` `-OVM` | false | Yes, compared |
 | `--disable-bam-index-caching` `-DBIC` | false | Taken |
-| `--disable-read-filter` `-DF` | - | Not taken |
-| `--disable-sequence-dictionary-validation` | false | Not taken |
-| `--disable-tool-default-read-filters` | false | Not taken |
-| `--dont-require-soft-clips-both-ends` | false | Not taken |
-| `--exclude-intervals` `-XL` | - | Not taken |
-| `--filter-expression` `-filter` | - | Not taken |
-| `--filter-name` | - | Not taken |
-| `--filter-not-in-mask` | false | Not taken |
-| `--filter-too-short` | 30 | Not taken |
-| `--gatk-config-file` | - | Not taken |
+| `--disable-read-filter` `-DF` | - | Not taken: Read filters other than the default ones |
+| `--disable-sequence-dictionary-validation` | false | Taken |
+| `--disable-tool-default-read-filters` | false | Taken |
+| `--dont-require-soft-clips-both-ends` | false | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--exclude-intervals` `-XL` | - | Yes, compared |
+| `--filter-expression` `-filter` | - | Yes, compared |
+| `--filter-name` | - | Yes, compared |
+| `--filter-not-in-mask` | false | Not taken: A mask file |
+| `--filter-too-short` | 30 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--genotype-filter-expression` `-G-filter` | - | Not taken |
-| `--genotype-filter-name` `-G-filter-name` | - | Not taken |
-| `--input` `-I` | - | Not taken |
-| `--interval-exclusion-padding` `-ixp` | 0 | Not taken |
-| `--interval-merging-rule` `-imr` | ALL | Not taken |
-| `--interval-padding` `-ip` | 0 | Not taken |
-| `--interval-set-rule` `-isr` | UNION | Not taken |
-| `--intervals` `-L` | - | Not taken |
-| `--invalidate-previous-filters` | false | Taken |
+| `--genotype-filter-expression` `-G-filter` | - | Yes, compared |
+| `--genotype-filter-name` `-G-filter-name` | - | Yes, compared |
+| `--input` `-I` | - | Not taken: Other inputs |
+| `--interval-exclusion-padding` `-ixp` | 0 | Yes, compared |
+| `--interval-merging-rule` `-imr` | ALL | Yes, compared |
+| `--interval-padding` `-ip` | 0 | Yes, compared |
+| `--interval-set-rule` `-isr` | UNION | Yes, compared |
+| `--intervals` `-L` | - | Yes, compared |
+| `--invalidate-previous-filters` | false | Yes, compared |
 | `--invert-filter-expression` `-invfilter` | false | Taken |
-| `--invert-genotype-filter-expression` `-invG-filter` | false | Not taken |
-| `--inverted-read-filter` `-XRF` | - | Not taken |
-| `--keep-intervals` | - | Not taken |
-| `--keep-read-group` | - | Not taken |
-| `--keep-reverse-strand-only` | - | Not taken |
-| `--lenient` `-LE` | false | Not taken |
-| `--library` | - | Not taken |
-| `--mask` | - | Not taken |
-| `--mask-description` | - | Not taken |
-| `--mask-extension` | 0 | Not taken |
-| `--mask-name` | Mask | Not taken |
-| `--mate-too-distant-length` | 1000 | Not taken |
-| `--max-clipped-bases` | 1000 | Not taken |
-| `--max-fragment-length` | 1000000 | Not taken |
-| `--max-read-length` | - | Not taken |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken |
-| `--max-soft-clipped-ratio` | - | Not taken |
-| `--max-variants-per-shard` | 0 | Not taken |
-| `--maximum-mapping-quality` | - | Not taken |
-| `--min-fragment-length` | 0 | Not taken |
-| `--min-read-length` | 1 | Not taken |
-| `--minimum-mapping-quality` | 10 | Not taken |
+| `--invert-genotype-filter-expression` `-invG-filter` | false | Taken |
+| `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
+| `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-read-group` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-reverse-strand-only` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Taken |
+| `--library` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--mask` | - | Not taken: A mask file |
+| `--mask-description` | - | Not taken: A mask file |
+| `--mask-extension` | 0 | Not taken: A mask file |
+| `--mask-name` | Mask | Not taken: A mask file |
+| `--mate-too-distant-length` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-fragment-length` | 1000000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-variants-per-shard` | 0 | Taken |
+| `--maximum-mapping-quality` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-fragment-length` | 0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-read-length` | 1 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--minimum-mapping-quality` | 10 | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--missing-values-evaluate-as-failing` | false | Taken |
-| `--output-cram-version` | 3.1 | Not taken |
-| `--platform-filter-name` | - | Not taken |
+| `--output-cram-version` | 3.1 | Taken |
+| `--platform-filter-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--QUIET` | false | Taken |
-| `--read-filter` `-RF` | - | Not taken |
-| `--read-filter-expression` | - | Not taken |
-| `--read-filter-max-hmer` | 12 | Not taken |
-| `--read-filter-tag` | - | Not taken |
-| `--read-filter-tag-comp` | 0.0 | Not taken |
-| `--read-filter-tag-op` | EQUAL | Not taken |
-| `--read-group-black-list` | - | Not taken |
-| `--read-index` | - | Not taken |
-| `--read-name` | - | Not taken |
-| `--read-validation-stringency` `-VS` | SILENT | Not taken |
-| `--reference` `-R` | - | Not taken |
-| `--sample` | - | Not taken |
+| `--read-filter` `-RF` | - | Not taken: Read filters other than the default ones |
+| `--read-filter-expression` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-max-hmer` | 12 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-comp` | 0.0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-op` | EQUAL | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-group-black-list` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-index` | - | Not taken: Other inputs |
+| `--read-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-validation-stringency` `-VS` | SILENT | Taken |
+| `--reference` `-R` | - | Taken |
+| `--sample` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--sequence-dictionary` | - | Not taken |
-| `--set-filtered-genotype-to-no-call` | false | Taken |
-| `--sites-only-vcf-output` | false | Not taken |
+| `--sequence-dictionary` | - | Not taken: Other inputs |
+| `--set-filtered-genotype-to-no-call` | false | Yes, compared |
+| `--sites-only-vcf-output` | false | Yes, compared |
 | `--tmp-dir` | - | Taken |
 | `--use-jdk-deflater` `-jdk-deflater` | false | Taken |
 | `--use-jdk-inflater` `-jdk-inflater` | false | Taken |
 | `--variant-output-filtering` | - | Not taken |
 | `--verbosity` | INFO | Taken |
 
-In all: 64 not taken, 20 taken.
+In all: 42 not taken, 26 taken, 16 yes, compared.
 
 ## VariantsToTable
 
 | GATK option | Default | gatkrs |
 |---|---|---|
 | `--add-output-sam-program-record` | true | Taken |
-| `--add-output-vcf-command-line` | true | Not taken |
-| `--ambig-filter-bases` | - | Not taken |
-| `--ambig-filter-frac` | 0.05 | Not taken |
-| `--asFieldsToTake` `-ASF` | - | Not taken |
-| `--asGenotypeFieldsToTake` `-ASGF` | - | Not taken |
-| `--black-listed-lanes` | - | Not taken |
+| `--add-output-vcf-command-line` | true | Yes, compared |
+| `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--asFieldsToTake` `-ASF` | - | Not taken: Allele-specific fields |
+| `--asGenotypeFieldsToTake` `-ASGF` | - | Taken |
+| `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | Taken |
 | `--create-output-bam-index` `-OBI` | true | Taken |
 | `--create-output-bam-md5` `-OBM` | false | Taken |
-| `--create-output-variant-index` `-OVI` | true | Not taken |
-| `--create-output-variant-md5` `-OVM` | false | Not taken |
+| `--create-output-variant-index` `-OVI` | true | Yes, compared |
+| `--create-output-variant-md5` `-OVM` | false | Yes, compared |
 | `--disable-bam-index-caching` `-DBIC` | false | Taken |
-| `--disable-read-filter` `-DF` | - | Not taken |
-| `--disable-sequence-dictionary-validation` | false | Not taken |
-| `--disable-tool-default-read-filters` | false | Not taken |
-| `--dont-require-soft-clips-both-ends` | false | Not taken |
+| `--disable-read-filter` `-DF` | - | Not taken: Read filters other than the default ones |
+| `--disable-sequence-dictionary-validation` | false | Taken |
+| `--disable-tool-default-read-filters` | false | Taken |
+| `--dont-require-soft-clips-both-ends` | false | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--error-if-missing-data` `-EMD` | false | Taken |
-| `--exclude-intervals` `-XL` | - | Not taken |
-| `--fields` `-F` | - | Taken |
-| `--filter-too-short` | 30 | Not taken |
-| `--gatk-config-file` | - | Not taken |
+| `--exclude-intervals` `-XL` | - | Taken |
+| `--fields` `-F` | - | Yes, compared |
+| `--filter-too-short` | 30 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--genotype-fields` `-GF` | - | Taken |
-| `--input` `-I` | - | Not taken |
+| `--genotype-fields` `-GF` | - | Yes, compared |
+| `--input` `-I` | - | Not taken: Other inputs |
 | `--interval-exclusion-padding` `-ixp` | 0 | Taken |
-| `--interval-merging-rule` `-imr` | ALL | Not taken |
+| `--interval-merging-rule` `-imr` | ALL | Taken |
 | `--interval-padding` `-ip` | 0 | Taken |
 | `--interval-set-rule` `-isr` | UNION | Taken |
-| `--intervals` `-L` | - | Not taken |
-| `--inverted-read-filter` `-XRF` | - | Not taken |
-| `--keep-intervals` | - | Not taken |
-| `--keep-read-group` | - | Not taken |
-| `--keep-reverse-strand-only` | - | Not taken |
-| `--lenient` `-LE` | false | Not taken |
-| `--library` | - | Not taken |
-| `--mate-too-distant-length` | 1000 | Not taken |
-| `--max-clipped-bases` | 1000 | Not taken |
-| `--max-fragment-length` | 1000000 | Not taken |
-| `--max-read-length` | - | Not taken |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken |
-| `--max-soft-clipped-ratio` | - | Not taken |
-| `--max-variants-per-shard` | 0 | Not taken |
-| `--maximum-mapping-quality` | - | Not taken |
-| `--min-fragment-length` | 0 | Not taken |
-| `--min-read-length` | 1 | Not taken |
-| `--minimum-mapping-quality` | 10 | Not taken |
+| `--intervals` `-L` | - | Taken |
+| `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
+| `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-read-group` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-reverse-strand-only` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Taken |
+| `--library` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--mate-too-distant-length` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-fragment-length` | 1000000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-variants-per-shard` | 0 | Taken |
+| `--maximum-mapping-quality` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-fragment-length` | 0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-read-length` | 1 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--minimum-mapping-quality` | 10 | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--moltenize` | false | Taken |
-| `--output-cram-version` | 3.1 | Not taken |
-| `--platform-filter-name` | - | Not taken |
+| `--output-cram-version` | 3.1 | Taken |
+| `--platform-filter-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--QUIET` | false | Taken |
-| `--read-filter` `-RF` | - | Not taken |
-| `--read-filter-expression` | - | Not taken |
-| `--read-filter-max-hmer` | 12 | Not taken |
-| `--read-filter-tag` | - | Not taken |
-| `--read-filter-tag-comp` | 0.0 | Not taken |
-| `--read-filter-tag-op` | EQUAL | Not taken |
-| `--read-group-black-list` | - | Not taken |
-| `--read-index` | - | Not taken |
-| `--read-name` | - | Not taken |
-| `--read-validation-stringency` `-VS` | SILENT | Not taken |
-| `--reference` `-R` | - | Not taken |
-| `--sample` | - | Not taken |
+| `--read-filter` `-RF` | - | Not taken: Read filters other than the default ones |
+| `--read-filter-expression` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-max-hmer` | 12 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-comp` | 0.0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-op` | EQUAL | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-group-black-list` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-index` | - | Not taken: Other inputs |
+| `--read-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-validation-stringency` `-VS` | SILENT | Taken |
+| `--reference` `-R` | - | Yes, compared |
+| `--sample` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--sequence-dictionary` | - | Not taken |
+| `--sequence-dictionary` | - | Not taken: Other inputs |
 | `--show-filtered` `-raw` | false | Taken |
-| `--sites-only-vcf-output` | false | Not taken |
+| `--sites-only-vcf-output` | false | Yes, compared |
 | `--split-multi-allelic` `-SMA` | false | Taken |
 | `--tmp-dir` | - | Taken |
 | `--use-jdk-deflater` `-jdk-deflater` | false | Taken |
@@ -794,36 +794,36 @@ In all: 64 not taken, 20 taken.
 | `--variant-output-filtering` | - | Not taken |
 | `--verbosity` | INFO | Taken |
 
-In all: 52 not taken, 23 taken.
+In all: 37 not taken, 31 taken, 7 yes, compared.
 
 ## GatherVcfs
 
 | GATK option | Default | gatkrs |
 |---|---|---|
-| `--COMMENT` `-CO` | - | Not taken |
-| `--COMPRESSION_LEVEL` | 2 | Not taken |
-| `--CREATE_INDEX` | true | Not taken |
-| `--CREATE_MD5_FILE` | false | Not taken |
-| `--MAX_RECORDS_IN_RAM` | 500000 | Not taken |
-| `--QUIET` | false | Not taken |
-| `--REFERENCE_SEQUENCE` `-R` | - | Not taken |
-| `--REORDER_INPUT_BY_FIRST_VARIANT` `-RI` | false | Not taken |
-| `--TMP_DIR` | - | Not taken |
-| `--USE_JDK_DEFLATER` `-use_jdk_deflater` | false | Not taken |
-| `--USE_JDK_INFLATER` `-use_jdk_inflater` | false | Not taken |
-| `--VALIDATION_STRINGENCY` | STRICT | Not taken |
-| `--VERBOSITY` | INFO | Not taken |
+| `--COMMENT` `-CO` | - | Yes, compared |
+| `--COMPRESSION_LEVEL` | 2 | Yes, compared |
+| `--CREATE_INDEX` | true | Yes, compared |
+| `--CREATE_MD5_FILE` | false | Yes, compared |
+| `--MAX_RECORDS_IN_RAM` | 500000 | Yes, compared |
+| `--QUIET` | false | Yes, compared |
+| `--REFERENCE_SEQUENCE` `-R` | - | Yes, compared |
+| `--REORDER_INPUT_BY_FIRST_VARIANT` `-RI` | false | Yes, compared |
+| `--TMP_DIR` | - | Yes, compared |
+| `--USE_JDK_DEFLATER` `-use_jdk_deflater` | false | Yes, compared |
+| `--USE_JDK_INFLATER` `-use_jdk_inflater` | false | Taken |
+| `--VALIDATION_STRINGENCY` | STRICT | Yes, compared |
+| `--VERBOSITY` | INFO | Yes, compared |
 
-In all: 13 not taken.
+In all: 12 yes, compared, 1 taken.
 
 ## MarkDuplicates
 
 | GATK option | Default | gatkrs |
 |---|---|---|
 | `--ADD_PG_TAG_TO_READS` | true | Taken |
-| `--ASSUME_SORT_ORDER` `-ASO` | - | Not taken |
+| `--ASSUME_SORT_ORDER` `-ASO` | - | Taken |
 | `--ASSUME_SORTED` `-AS` | false | Taken |
-| `--BARCODE_TAG` | - | Not taken |
+| `--BARCODE_TAG` | - | Not taken: Barcodes, UMIs and flow-based reads |
 | `--CLEAR_DT` | true | Taken |
 | `--COMMENT` `-CO` | - | Taken |
 | `--COMPRESSION_LEVEL` | 2 | Taken |
@@ -831,20 +831,20 @@ In all: 13 not taken.
 | `--CREATE_MD5_FILE` | false | Taken |
 | `--DUPLEX_UMI` | false | Taken |
 | `--DUPLICATE_SCORING_STRATEGY` `-DS` | SUM_OF_BASE_QUALITIES | Taken |
-| `--FLOW_DUP_STRATEGY` | FLOW_QUALITY_SUM_STRATEGY | Not taken |
-| `--FLOW_EFFECTIVE_QUALITY_THRESHOLD` | 15 | Not taken |
+| `--FLOW_DUP_STRATEGY` | FLOW_QUALITY_SUM_STRATEGY | Not taken: Barcodes, UMIs and flow-based reads |
+| `--FLOW_EFFECTIVE_QUALITY_THRESHOLD` | 15 | Not taken: Barcodes, UMIs and flow-based reads |
 | `--FLOW_MODE` | false | Taken |
 | `--FLOW_Q_IS_KNOWN_END` | false | Taken |
-| `--FLOW_SKIP_FIRST_N_FLOWS` | 0 | Not taken |
-| `--FLOW_UNPAIRED_END_UNCERTAINTY` | 0 | Not taken |
-| `--FLOW_UNPAIRED_START_UNCERTAINTY` | 0 | Not taken |
+| `--FLOW_SKIP_FIRST_N_FLOWS` | 0 | Not taken: Barcodes, UMIs and flow-based reads |
+| `--FLOW_UNPAIRED_END_UNCERTAINTY` | 0 | Not taken: Barcodes, UMIs and flow-based reads |
+| `--FLOW_UNPAIRED_START_UNCERTAINTY` | 0 | Not taken: Barcodes, UMIs and flow-based reads |
 | `--FLOW_USE_END_IN_UNPAIRED_READS` | false | Taken |
 | `--FLOW_USE_UNPAIRED_CLIPPED_END` | false | Taken |
 | `--MAX_FILE_HANDLES_FOR_READ_ENDS_MAP` `-MAX_FILE_HANDLES` | 8000 | Taken |
 | `--MAX_OPTICAL_DUPLICATE_SET_SIZE` | 300000 | Taken |
 | `--MAX_RECORDS_IN_RAM` | 500000 | Taken |
 | `--MAX_SEQUENCES_FOR_DISK_READ_ENDS_MAP` `-MAX_SEQS` | 50000 | Taken |
-| `--MOLECULAR_IDENTIFIER_TAG` | - | Not taken |
+| `--MOLECULAR_IDENTIFIER_TAG` | - | Not taken: Barcodes, UMIs and flow-based reads |
 | `--OPTICAL_DUPLICATE_PIXEL_DISTANCE` | 100 | Taken |
 | `--PROGRAM_GROUP_COMMAND_LINE` `-PG_COMMAND` | - | Taken |
 | `--PROGRAM_GROUP_NAME` `-PG_NAME` | MarkDuplicates | Taken |
@@ -852,8 +852,8 @@ In all: 13 not taken.
 | `--PROGRAM_RECORD_ID` `-PG` | MarkDuplicates | Taken |
 | `--QUIET` | false | Taken |
 | `--READ_NAME_REGEX` | <optimized capture of last ... | Taken |
-| `--READ_ONE_BARCODE_TAG` | - | Not taken |
-| `--READ_TWO_BARCODE_TAG` | - | Not taken |
+| `--READ_ONE_BARCODE_TAG` | - | Not taken: Barcodes, UMIs and flow-based reads |
+| `--READ_TWO_BARCODE_TAG` | - | Not taken: Barcodes, UMIs and flow-based reads |
 | `--REFERENCE_SEQUENCE` `-R` | - | Taken |
 | `--REMOVE_DUPLICATES` | false | Taken |
 | `--REMOVE_SEQUENCING_DUPLICATES` | false | Taken |
@@ -866,7 +866,7 @@ In all: 13 not taken.
 | `--VALIDATION_STRINGENCY` | STRICT | Taken |
 | `--VERBOSITY` | INFO | Taken |
 
-In all: 35 taken, 10 not taken.
+In all: 36 taken, 9 not taken.
 
 ## CountVariants
 
@@ -874,66 +874,66 @@ In all: 35 taken, 10 not taken.
 |---|---|---|
 | `--add-output-sam-program-record` | true | Taken |
 | `--add-output-vcf-command-line` | true | Not taken |
-| `--ambig-filter-bases` | - | Not taken |
-| `--ambig-filter-frac` | 0.05 | Not taken |
-| `--black-listed-lanes` | - | Not taken |
+| `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | Taken |
 | `--create-output-bam-index` `-OBI` | true | Taken |
 | `--create-output-bam-md5` `-OBM` | false | Taken |
 | `--create-output-variant-index` `-OVI` | true | Not taken |
-| `--create-output-variant-md5` `-OVM` | false | Not taken |
+| `--create-output-variant-md5` `-OVM` | false | Taken |
 | `--disable-bam-index-caching` `-DBIC` | false | Taken |
-| `--disable-read-filter` `-DF` | - | Not taken |
-| `--disable-sequence-dictionary-validation` | false | Not taken |
-| `--disable-tool-default-read-filters` | false | Not taken |
-| `--dont-require-soft-clips-both-ends` | false | Not taken |
-| `--exclude-intervals` `-XL` | - | Not taken |
-| `--filter-too-short` | 30 | Not taken |
-| `--gatk-config-file` | - | Not taken |
+| `--disable-read-filter` `-DF` | - | Not taken: Read filters other than the default ones |
+| `--disable-sequence-dictionary-validation` | false | Taken |
+| `--disable-tool-default-read-filters` | false | Taken |
+| `--dont-require-soft-clips-both-ends` | false | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--exclude-intervals` `-XL` | - | Taken |
+| `--filter-too-short` | 30 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--input` `-I` | - | Not taken |
+| `--input` `-I` | - | Not taken: Other inputs |
 | `--interval-exclusion-padding` `-ixp` | 0 | Taken |
-| `--interval-merging-rule` `-imr` | ALL | Not taken |
+| `--interval-merging-rule` `-imr` | ALL | Taken |
 | `--interval-padding` `-ip` | 0 | Taken |
 | `--interval-set-rule` `-isr` | UNION | Taken |
-| `--intervals` `-L` | - | Not taken |
-| `--inverted-read-filter` `-XRF` | - | Not taken |
-| `--keep-intervals` | - | Not taken |
-| `--keep-read-group` | - | Not taken |
-| `--keep-reverse-strand-only` | - | Not taken |
-| `--lenient` `-LE` | false | Not taken |
-| `--library` | - | Not taken |
-| `--mate-too-distant-length` | 1000 | Not taken |
-| `--max-clipped-bases` | 1000 | Not taken |
-| `--max-fragment-length` | 1000000 | Not taken |
-| `--max-read-length` | - | Not taken |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken |
-| `--max-soft-clipped-ratio` | - | Not taken |
-| `--max-variants-per-shard` | 0 | Not taken |
-| `--maximum-mapping-quality` | - | Not taken |
-| `--min-fragment-length` | 0 | Not taken |
-| `--min-read-length` | 1 | Not taken |
-| `--minimum-mapping-quality` | 10 | Not taken |
-| `--output` `-O` | - | Not taken |
-| `--output-cram-version` | 3.1 | Not taken |
-| `--platform-filter-name` | - | Not taken |
+| `--intervals` `-L` | - | Taken |
+| `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
+| `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-read-group` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-reverse-strand-only` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Taken |
+| `--library` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--mate-too-distant-length` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-fragment-length` | 1000000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-variants-per-shard` | 0 | Taken |
+| `--maximum-mapping-quality` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-fragment-length` | 0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-read-length` | 1 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--minimum-mapping-quality` | 10 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--output` `-O` | - | Taken |
+| `--output-cram-version` | 3.1 | Taken |
+| `--platform-filter-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--QUIET` | false | Taken |
-| `--read-filter` `-RF` | - | Not taken |
-| `--read-filter-expression` | - | Not taken |
-| `--read-filter-max-hmer` | 12 | Not taken |
-| `--read-filter-tag` | - | Not taken |
-| `--read-filter-tag-comp` | 0.0 | Not taken |
-| `--read-filter-tag-op` | EQUAL | Not taken |
-| `--read-group-black-list` | - | Not taken |
-| `--read-index` | - | Not taken |
-| `--read-name` | - | Not taken |
-| `--read-validation-stringency` `-VS` | SILENT | Not taken |
+| `--read-filter` `-RF` | - | Not taken: Read filters other than the default ones |
+| `--read-filter-expression` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-max-hmer` | 12 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-comp` | 0.0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-op` | EQUAL | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-group-black-list` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-index` | - | Not taken: Other inputs |
+| `--read-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-validation-stringency` `-VS` | SILENT | Taken |
 | `--reference` `-R` | - | Not taken |
-| `--sample` | - | Not taken |
+| `--sample` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--sequence-dictionary` | - | Not taken |
+| `--sequence-dictionary` | - | Not taken: Other inputs |
 | `--sites-only-vcf-output` | false | Not taken |
 | `--tmp-dir` | - | Taken |
 | `--use-jdk-deflater` `-jdk-deflater` | false | Taken |
@@ -941,7 +941,7 @@ In all: 35 taken, 10 not taken.
 | `--variant-output-filtering` | - | Not taken |
 | `--verbosity` | INFO | Taken |
 
-In all: 51 not taken, 17 taken.
+In all: 40 not taken, 28 taken.
 
 ## CountReads
 
@@ -949,72 +949,72 @@ In all: 51 not taken, 17 taken.
 |---|---|---|
 | `--add-output-sam-program-record` | true | Taken |
 | `--add-output-vcf-command-line` | true | Not taken |
-| `--ambig-filter-bases` | - | Not taken |
-| `--ambig-filter-frac` | 0.05 | Not taken |
-| `--black-listed-lanes` | - | Not taken |
+| `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | Taken |
 | `--create-output-bam-index` `-OBI` | true | Taken |
 | `--create-output-bam-md5` `-OBM` | false | Taken |
 | `--create-output-variant-index` `-OVI` | true | Not taken |
-| `--create-output-variant-md5` `-OVM` | false | Not taken |
+| `--create-output-variant-md5` `-OVM` | false | Taken |
 | `--disable-bam-index-caching` `-DBIC` | false | Taken |
-| `--disable-read-filter` `-DF` | - | Not taken |
-| `--disable-sequence-dictionary-validation` | false | Not taken |
-| `--disable-tool-default-read-filters` | false | Not taken |
-| `--dont-require-soft-clips-both-ends` | false | Not taken |
+| `--disable-read-filter` `-DF` | - | Not taken: Read filters other than the default ones |
+| `--disable-sequence-dictionary-validation` | false | Taken |
+| `--disable-tool-default-read-filters` | false | Taken |
+| `--dont-require-soft-clips-both-ends` | false | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--exclude-intervals` `-XL` | - | Not taken |
-| `--filter-too-short` | 30 | Not taken |
-| `--gatk-config-file` | - | Not taken |
+| `--filter-too-short` | 30 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--interval-exclusion-padding` `-ixp` | 0 | Not taken |
-| `--interval-merging-rule` `-imr` | ALL | Not taken |
-| `--interval-padding` `-ip` | 0 | Not taken |
-| `--interval-set-rule` `-isr` | UNION | Not taken |
-| `--intervals` `-L` | - | Not taken |
-| `--inverted-read-filter` `-XRF` | - | Not taken |
-| `--keep-intervals` | - | Not taken |
-| `--keep-read-group` | - | Not taken |
-| `--keep-reverse-strand-only` | - | Not taken |
-| `--lenient` `-LE` | false | Not taken |
-| `--library` | - | Not taken |
-| `--mate-too-distant-length` | 1000 | Not taken |
-| `--max-clipped-bases` | 1000 | Not taken |
-| `--max-fragment-length` | 1000000 | Not taken |
-| `--max-read-length` | - | Not taken |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken |
-| `--max-soft-clipped-ratio` | - | Not taken |
-| `--max-variants-per-shard` | 0 | Not taken |
-| `--maximum-mapping-quality` | - | Not taken |
-| `--min-fragment-length` | 0 | Not taken |
-| `--min-read-length` | 1 | Not taken |
-| `--minimum-mapping-quality` | 10 | Not taken |
-| `--output` `-O` | - | Not taken |
-| `--output-cram-version` | 3.1 | Not taken |
-| `--platform-filter-name` | - | Not taken |
+| `--interval-exclusion-padding` `-ixp` | 0 | Taken |
+| `--interval-merging-rule` `-imr` | ALL | Taken |
+| `--interval-padding` `-ip` | 0 | Taken |
+| `--interval-set-rule` `-isr` | UNION | Taken |
+| `--intervals` `-L` | - | Taken |
+| `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
+| `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-read-group` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-reverse-strand-only` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Taken |
+| `--library` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--mate-too-distant-length` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-fragment-length` | 1000000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Taken |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-variants-per-shard` | 0 | Taken |
+| `--maximum-mapping-quality` | - | Taken |
+| `--min-fragment-length` | 0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-read-length` | 1 | Taken |
+| `--minimum-mapping-quality` | 10 | Taken |
+| `--output` `-O` | - | Taken |
+| `--output-cram-version` | 3.1 | Taken |
+| `--platform-filter-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--QUIET` | false | Taken |
-| `--read-filter` `-RF` | - | Not taken |
-| `--read-filter-expression` | - | Not taken |
-| `--read-filter-max-hmer` | 12 | Not taken |
-| `--read-filter-tag` | - | Not taken |
-| `--read-filter-tag-comp` | 0.0 | Not taken |
-| `--read-filter-tag-op` | EQUAL | Not taken |
-| `--read-group-black-list` | - | Not taken |
-| `--read-index` | - | Not taken |
-| `--read-name` | - | Not taken |
-| `--read-validation-stringency` `-VS` | SILENT | Not taken |
+| `--read-filter` `-RF` | - | Not taken: Read filters other than the default ones |
+| `--read-filter-expression` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-max-hmer` | 12 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-comp` | 0.0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-op` | EQUAL | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-group-black-list` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-index` | - | Not taken: Other inputs |
+| `--read-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-validation-stringency` `-VS` | SILENT | Taken |
 | `--reference` `-R` | - | Not taken |
-| `--sample` | - | Not taken |
+| `--sample` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--sequence-dictionary` | - | Not taken |
+| `--sequence-dictionary` | - | Not taken: Other inputs |
 | `--sites-only-vcf-output` | false | Not taken |
 | `--tmp-dir` | - | Taken |
 | `--use-jdk-deflater` `-jdk-deflater` | false | Taken |
 | `--use-jdk-inflater` `-jdk-inflater` | false | Taken |
 | `--verbosity` | INFO | Taken |
 
-In all: 52 not taken, 14 taken.
+In all: 35 not taken, 31 taken.
 
 ## Pileup
 
@@ -1022,67 +1022,67 @@ In all: 52 not taken, 14 taken.
 |---|---|---|
 | `--add-output-sam-program-record` | true | Taken |
 | `--add-output-vcf-command-line` | true | Not taken |
-| `--ambig-filter-bases` | - | Not taken |
-| `--ambig-filter-frac` | 0.05 | Not taken |
-| `--black-listed-lanes` | - | Not taken |
+| `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | Taken |
 | `--create-output-bam-index` `-OBI` | true | Taken |
 | `--create-output-bam-md5` `-OBM` | false | Taken |
 | `--create-output-variant-index` `-OVI` | true | Not taken |
-| `--create-output-variant-md5` `-OVM` | false | Not taken |
+| `--create-output-variant-md5` `-OVM` | false | Taken |
 | `--disable-bam-index-caching` `-DBIC` | false | Taken |
-| `--disable-read-filter` `-DF` | - | Not taken |
-| `--disable-sequence-dictionary-validation` | false | Not taken |
-| `--disable-tool-default-read-filters` | false | Not taken |
-| `--dont-require-soft-clips-both-ends` | false | Not taken |
+| `--disable-read-filter` `-DF` | - | Not taken: Read filters other than the default ones |
+| `--disable-sequence-dictionary-validation` | false | Taken |
+| `--disable-tool-default-read-filters` | false | Taken |
+| `--dont-require-soft-clips-both-ends` | false | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--exclude-intervals` `-XL` | - | Not taken |
-| `--filter-too-short` | 30 | Not taken |
-| `--gatk-config-file` | - | Not taken |
+| `--filter-too-short` | 30 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--interval-exclusion-padding` `-ixp` | 0 | Not taken |
-| `--interval-merging-rule` `-imr` | ALL | Not taken |
-| `--interval-padding` `-ip` | 0 | Not taken |
-| `--interval-set-rule` `-isr` | UNION | Not taken |
-| `--intervals` `-L` | - | Not taken |
-| `--inverted-read-filter` `-XRF` | - | Not taken |
-| `--keep-intervals` | - | Not taken |
-| `--keep-read-group` | - | Not taken |
-| `--keep-reverse-strand-only` | - | Not taken |
-| `--lenient` `-LE` | false | Not taken |
-| `--library` | - | Not taken |
-| `--mate-too-distant-length` | 1000 | Not taken |
-| `--max-clipped-bases` | 1000 | Not taken |
+| `--interval-exclusion-padding` `-ixp` | 0 | Taken |
+| `--interval-merging-rule` `-imr` | ALL | Taken |
+| `--interval-padding` `-ip` | 0 | Taken |
+| `--interval-set-rule` `-isr` | UNION | Taken |
+| `--intervals` `-L` | - | Taken |
+| `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
+| `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-read-group` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-reverse-strand-only` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Taken |
+| `--library` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--mate-too-distant-length` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--max-depth-per-sample` | 0 | Not taken |
-| `--max-fragment-length` | 1000000 | Not taken |
-| `--max-read-length` | - | Not taken |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken |
-| `--max-soft-clipped-ratio` | - | Not taken |
-| `--max-variants-per-shard` | 0 | Not taken |
-| `--maximum-mapping-quality` | - | Not taken |
+| `--max-fragment-length` | 1000000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Taken |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-variants-per-shard` | 0 | Taken |
+| `--maximum-mapping-quality` | - | Taken |
 | `--metadata` | - | Not taken |
-| `--min-fragment-length` | 0 | Not taken |
-| `--min-read-length` | 1 | Not taken |
-| `--minimum-mapping-quality` | 10 | Not taken |
-| `--output-cram-version` | 3.1 | Not taken |
+| `--min-fragment-length` | 0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-read-length` | 1 | Taken |
+| `--minimum-mapping-quality` | 10 | Taken |
+| `--output-cram-version` | 3.1 | Taken |
 | `--output-insert-length` | false | Not taken |
-| `--platform-filter-name` | - | Not taken |
+| `--platform-filter-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--QUIET` | false | Taken |
-| `--read-filter` `-RF` | - | Not taken |
-| `--read-filter-expression` | - | Not taken |
-| `--read-filter-max-hmer` | 12 | Not taken |
-| `--read-filter-tag` | - | Not taken |
-| `--read-filter-tag-comp` | 0.0 | Not taken |
-| `--read-filter-tag-op` | EQUAL | Not taken |
-| `--read-group-black-list` | - | Not taken |
-| `--read-index` | - | Not taken |
-| `--read-name` | - | Not taken |
-| `--read-validation-stringency` `-VS` | SILENT | Not taken |
-| `--reference` `-R` | - | Not taken |
-| `--sample` | - | Not taken |
+| `--read-filter` `-RF` | - | Not taken: Read filters other than the default ones |
+| `--read-filter-expression` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-max-hmer` | 12 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-comp` | 0.0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-op` | EQUAL | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-group-black-list` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-index` | - | Not taken: Other inputs |
+| `--read-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-validation-stringency` `-VS` | SILENT | Taken |
+| `--reference` `-R` | - | Taken |
+| `--sample` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--sequence-dictionary` | - | Not taken |
+| `--sequence-dictionary` | - | Not taken: Other inputs |
 | `--show-verbose` `-verbose` | false | Not taken |
 | `--sites-only-vcf-output` | false | Not taken |
 | `--tmp-dir` | - | Taken |
@@ -1090,7 +1090,7 @@ In all: 52 not taken, 14 taken.
 | `--use-jdk-inflater` `-jdk-inflater` | false | Taken |
 | `--verbosity` | INFO | Taken |
 
-In all: 55 not taken, 14 taken.
+In all: 38 not taken, 31 taken.
 
 ## GetSampleName
 
@@ -1098,64 +1098,64 @@ In all: 55 not taken, 14 taken.
 |---|---|---|
 | `--add-output-sam-program-record` | true | Taken |
 | `--add-output-vcf-command-line` | true | Not taken |
-| `--ambig-filter-bases` | - | Not taken |
-| `--ambig-filter-frac` | 0.05 | Not taken |
-| `--black-listed-lanes` | - | Not taken |
+| `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | Taken |
 | `--create-output-bam-index` `-OBI` | true | Taken |
 | `--create-output-bam-md5` `-OBM` | false | Taken |
 | `--create-output-variant-index` `-OVI` | true | Not taken |
-| `--create-output-variant-md5` `-OVM` | false | Not taken |
+| `--create-output-variant-md5` `-OVM` | false | Taken |
 | `--disable-bam-index-caching` `-DBIC` | false | Taken |
-| `--disable-read-filter` `-DF` | - | Not taken |
-| `--disable-sequence-dictionary-validation` | false | Not taken |
-| `--disable-tool-default-read-filters` | false | Not taken |
-| `--dont-require-soft-clips-both-ends` | false | Not taken |
+| `--disable-read-filter` `-DF` | - | Not taken: Read filters other than the default ones |
+| `--disable-sequence-dictionary-validation` | false | Taken |
+| `--disable-tool-default-read-filters` | false | Taken |
+| `--dont-require-soft-clips-both-ends` | false | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--exclude-intervals` `-XL` | - | Not taken |
-| `--filter-too-short` | 30 | Not taken |
-| `--gatk-config-file` | - | Not taken |
+| `--filter-too-short` | 30 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--interval-exclusion-padding` `-ixp` | 0 | Not taken |
-| `--interval-merging-rule` `-imr` | ALL | Not taken |
-| `--interval-padding` `-ip` | 0 | Not taken |
-| `--interval-set-rule` `-isr` | UNION | Not taken |
+| `--interval-exclusion-padding` `-ixp` | 0 | Taken |
+| `--interval-merging-rule` `-imr` | ALL | Taken |
+| `--interval-padding` `-ip` | 0 | Taken |
+| `--interval-set-rule` `-isr` | UNION | Taken |
 | `--intervals` `-L` | - | Not taken |
-| `--inverted-read-filter` `-XRF` | - | Not taken |
-| `--keep-intervals` | - | Not taken |
-| `--keep-read-group` | - | Not taken |
-| `--keep-reverse-strand-only` | - | Not taken |
-| `--lenient` `-LE` | false | Not taken |
-| `--library` | - | Not taken |
-| `--mate-too-distant-length` | 1000 | Not taken |
-| `--max-clipped-bases` | 1000 | Not taken |
-| `--max-fragment-length` | 1000000 | Not taken |
-| `--max-read-length` | - | Not taken |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken |
-| `--max-soft-clipped-ratio` | - | Not taken |
-| `--max-variants-per-shard` | 0 | Not taken |
-| `--maximum-mapping-quality` | - | Not taken |
-| `--min-fragment-length` | 0 | Not taken |
-| `--min-read-length` | 1 | Not taken |
-| `--minimum-mapping-quality` | 10 | Not taken |
-| `--output-cram-version` | 3.1 | Not taken |
-| `--platform-filter-name` | - | Not taken |
+| `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
+| `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-read-group` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-reverse-strand-only` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Taken |
+| `--library` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--mate-too-distant-length` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-fragment-length` | 1000000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-variants-per-shard` | 0 | Taken |
+| `--maximum-mapping-quality` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-fragment-length` | 0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-read-length` | 1 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--minimum-mapping-quality` | 10 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--output-cram-version` | 3.1 | Taken |
+| `--platform-filter-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--QUIET` | false | Taken |
-| `--read-filter` `-RF` | - | Not taken |
-| `--read-filter-expression` | - | Not taken |
-| `--read-filter-max-hmer` | 12 | Not taken |
-| `--read-filter-tag` | - | Not taken |
-| `--read-filter-tag-comp` | 0.0 | Not taken |
-| `--read-filter-tag-op` | EQUAL | Not taken |
-| `--read-group-black-list` | - | Not taken |
-| `--read-index` | - | Not taken |
-| `--read-name` | - | Not taken |
-| `--read-validation-stringency` `-VS` | SILENT | Not taken |
+| `--read-filter` `-RF` | - | Not taken: Read filters other than the default ones |
+| `--read-filter-expression` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-max-hmer` | 12 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-comp` | 0.0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-op` | EQUAL | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-group-black-list` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-index` | - | Not taken: Other inputs |
+| `--read-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-validation-stringency` `-VS` | SILENT | Taken |
 | `--reference` `-R` | - | Not taken |
-| `--sample` | - | Not taken |
+| `--sample` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--sequence-dictionary` | - | Not taken |
+| `--sequence-dictionary` | - | Not taken: Other inputs |
 | `--sites-only-vcf-output` | false | Not taken |
 | `--tmp-dir` | - | Taken |
 | `--use-jdk-deflater` `-jdk-deflater` | false | Taken |
@@ -1163,7 +1163,7 @@ In all: 55 not taken, 14 taken.
 | `--use-url-encoding` `-encode` | false | Taken |
 | `--verbosity` | INFO | Taken |
 
-In all: 51 not taken, 15 taken.
+In all: 40 not taken, 26 taken.
 
 ## FastaReferenceMaker
 
@@ -1171,88 +1171,88 @@ In all: 51 not taken, 15 taken.
 |---|---|---|
 | `--add-output-sam-program-record` | true | Taken |
 | `--add-output-vcf-command-line` | true | Not taken |
-| `--ambig-filter-bases` | - | Not taken |
-| `--ambig-filter-frac` | 0.05 | Not taken |
-| `--black-listed-lanes` | - | Not taken |
+| `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | Taken |
 | `--create-output-bam-index` `-OBI` | true | Taken |
 | `--create-output-bam-md5` `-OBM` | false | Taken |
 | `--create-output-variant-index` `-OVI` | true | Not taken |
-| `--create-output-variant-md5` `-OVM` | false | Not taken |
+| `--create-output-variant-md5` `-OVM` | false | Taken |
 | `--disable-bam-index-caching` `-DBIC` | false | Taken |
-| `--disable-read-filter` `-DF` | - | Not taken |
-| `--disable-sequence-dictionary-validation` | false | Not taken |
-| `--disable-tool-default-read-filters` | false | Not taken |
-| `--dont-require-soft-clips-both-ends` | false | Not taken |
+| `--disable-read-filter` `-DF` | - | Not taken: Read filters other than the default ones |
+| `--disable-sequence-dictionary-validation` | false | Taken |
+| `--disable-tool-default-read-filters` | false | Taken |
+| `--dont-require-soft-clips-both-ends` | false | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--exclude-intervals` `-XL` | - | Not taken |
-| `--filter-too-short` | 30 | Not taken |
-| `--gatk-config-file` | - | Not taken |
+| `--filter-too-short` | 30 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--input` `-I` | - | Not taken |
-| `--interval-exclusion-padding` `-ixp` | 0 | Not taken |
-| `--interval-merging-rule` `-imr` | ALL | Not taken |
-| `--interval-padding` `-ip` | 0 | Not taken |
-| `--interval-set-rule` `-isr` | UNION | Not taken |
-| `--intervals` `-L` | - | Not taken |
-| `--inverted-read-filter` `-XRF` | - | Not taken |
-| `--keep-intervals` | - | Not taken |
-| `--keep-read-group` | - | Not taken |
-| `--keep-reverse-strand-only` | - | Not taken |
-| `--lenient` `-LE` | false | Not taken |
-| `--library` | - | Not taken |
+| `--input` `-I` | - | Not taken: Other inputs |
+| `--interval-exclusion-padding` `-ixp` | 0 | Taken |
+| `--interval-merging-rule` `-imr` | ALL | Taken |
+| `--interval-padding` `-ip` | 0 | Taken |
+| `--interval-set-rule` `-isr` | UNION | Taken |
+| `--intervals` `-L` | - | Taken |
+| `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
+| `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-read-group` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-reverse-strand-only` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Taken |
+| `--library` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--line-width` | 60 | Taken |
-| `--mate-too-distant-length` | 1000 | Not taken |
-| `--max-clipped-bases` | 1000 | Not taken |
-| `--max-fragment-length` | 1000000 | Not taken |
-| `--max-read-length` | - | Not taken |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken |
-| `--max-soft-clipped-ratio` | - | Not taken |
-| `--max-variants-per-shard` | 0 | Not taken |
-| `--maximum-mapping-quality` | - | Not taken |
-| `--min-fragment-length` | 0 | Not taken |
-| `--min-read-length` | 1 | Not taken |
-| `--minimum-mapping-quality` | 10 | Not taken |
-| `--output-cram-version` | 3.1 | Not taken |
-| `--platform-filter-name` | - | Not taken |
+| `--mate-too-distant-length` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-fragment-length` | 1000000 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-ratio` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--max-variants-per-shard` | 0 | Taken |
+| `--maximum-mapping-quality` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-fragment-length` | 0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--min-read-length` | 1 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--minimum-mapping-quality` | 10 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--output-cram-version` | 3.1 | Taken |
+| `--platform-filter-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--QUIET` | false | Taken |
-| `--read-filter` `-RF` | - | Not taken |
-| `--read-filter-expression` | - | Not taken |
-| `--read-filter-max-hmer` | 12 | Not taken |
-| `--read-filter-tag` | - | Not taken |
-| `--read-filter-tag-comp` | 0.0 | Not taken |
-| `--read-filter-tag-op` | EQUAL | Not taken |
-| `--read-group-black-list` | - | Not taken |
-| `--read-index` | - | Not taken |
-| `--read-name` | - | Not taken |
-| `--read-validation-stringency` `-VS` | SILENT | Not taken |
-| `--sample` | - | Not taken |
+| `--read-filter` `-RF` | - | Not taken: Read filters other than the default ones |
+| `--read-filter-expression` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-max-hmer` | 12 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-comp` | 0.0 | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter-tag-op` | EQUAL | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-group-black-list` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-index` | - | Not taken: Other inputs |
+| `--read-name` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
+| `--read-validation-stringency` `-VS` | SILENT | Taken |
+| `--sample` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--sequence-dictionary` | - | Not taken |
+| `--sequence-dictionary` | - | Not taken: Other inputs |
 | `--sites-only-vcf-output` | false | Not taken |
 | `--tmp-dir` | - | Taken |
 | `--use-jdk-deflater` `-jdk-deflater` | false | Taken |
 | `--use-jdk-inflater` `-jdk-inflater` | false | Taken |
 | `--verbosity` | INFO | Taken |
 
-In all: 51 not taken, 15 taken.
+In all: 39 not taken, 27 taken.
 
 ## IndexFeatureFile
 
 | GATK option | Default | gatkrs |
 |---|---|---|
-| `--gatk-config-file` | - | Not taken |
+| `--gatk-config-file` | - | Not taken: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | Taken |
 | `--gcs-project-for-requester-pays` | - | Taken |
-| `--output` `-O` | - | Not taken |
+| `--output` `-O` | - | Taken |
 | `--QUIET` | false | Taken |
 | `--tmp-dir` | - | Taken |
 | `--use-jdk-deflater` `-jdk-deflater` | false | Taken |
 | `--use-jdk-inflater` `-jdk-inflater` | false | Taken |
 | `--verbosity` | INFO | Taken |
 
-In all: 7 taken, 2 not taken.
+In all: 8 taken, 1 not taken.
 
 ## ValidateVariants
 
@@ -1263,5 +1263,7 @@ Not checked here: the joint VCF used for the other commands is not one that gatk
 GATK's lists come from `gatk <Tool> --help` and, for the hidden options, `gatk <Tool> --help --showHidden` of GATK 4.7.0.0. Whether gatkrs takes an option comes from running it with that option at GATK's default, or with a sample value where the default is empty.
 
 The options marked **Yes, compared** were run with GATK 4.7.0.0 and gatkrs on the same simulated reads, at a value other than the default, and every record was the same: 64 runs of HaplotypeCaller (three samples of a 90 kb genome at 24x, with SNPs, insertions and deletions, low-quality ends, soft clips, duplicates and low mapping qualities), and 14 runs of CombineGVCFs and GenotypeGVCFs on their GVCFs. Each run changed one option or a few related ones, for example `--min-pruning 1`, `--kmer-size 21 --kmer-size 11 --kmer-size 31`, `--pcr-indel-model HOSTILE`, `-GQB 5 -GQB 30 -GQB 100`, `--assembly-region-padding 250`, `-L chr1 -XL chr1:12000-13000 -ixp 10` or `-ploidy 4 --max-genotype-count 5`. Real reads were not part of this check, and options were not combined beyond these runs.
+
+For SelectVariants, VariantFiltration, VariantsToTable and GatherVcfs, the options marked **Yes, compared** were run with GATK 4.7.0.0 and gatkrs on the joint VCF of those three samples (264 records), on a copy with genotype filters, and on one with missing genotypes, and the output was the same, header included: 46 runs of SelectVariants, 15 of VariantFiltration, 11 of GatherVcfs and one of VariantsToTable, some with several options together. Where GATK stops with an error, gatkrs stops too.
 
 `--max-genotype-count` decides how many alleles stay through a formula with logarithms in GATK; for ploidy 1 to 20 and every count up to 200,000 it gives the same number as the exact count that gatkrs uses.

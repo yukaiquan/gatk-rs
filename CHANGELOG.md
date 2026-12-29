@@ -10,6 +10,10 @@ GVCFs and joint VCFs made with 0.1.6, 0.1.5 or 0.1.4 stay valid: with the defaul
 - **Intervals as in GATK.** `-L` takes `.bed`, `.interval_list` and `.list` files, and `-XL`, `-ip`, `-ixp` and `-isr INTERSECTION` work in all three commands.
 - **GATK's command lines run unchanged.** Options that change nothing in GATK's output (`--java-options`, `--tmp-dir`, `--verbosity` and others) are taken, also by the VCF and BAM tools. Options that gatkrs does not have yet are taken at GATK's default value and stop with a clear error otherwise, instead of being ignored.
 - `-OVM` writes the `.md5` of the output, and `--add-output-vcf-command-line false` leaves the command line out of the header.
+- **More of GATK's options in the VCF tools**, each compared with GATK 4.7.0.0 on the same input:
+  - `SelectVariants`: `-xl-sn`, `--allow-nonoverlapping-command-line-samples`, `--max-nocall-number`/`-fraction`, the four bounds on filtered genotypes, `--select-random-fraction` (the same sites as GATK), `-DA`, `-DGA`, `--preserve-alleles`, `--suppress-reference-path`, `--fail-on-unsorted-genotype`, `-ip`, `-ixp`, `-isr` and `-imr`.
+  - `VariantFiltration`: `-L` and `-XL` with their padding, `--cluster-window-size` and `--cluster-size` (SnpCluster), `--sites-only-vcf-output`, and no filter at all.
+  - `GatherVcfs`: `--CREATE_INDEX false` is needed only when a part or the output is a plain `.vcf`; `--REORDER_INPUT_BY_FIRST_VARIANT` and `--COMPRESSION_LEVEL` work.
 
 ### 中文
 
@@ -19,6 +23,10 @@ GVCFs and joint VCFs made with 0.1.6, 0.1.5 or 0.1.4 stay valid: with the defaul
 - **区间用法和 GATK 一样：** `-L` 可以接 `.bed`、`.interval_list` 和 `.list` 文件，三个命令都支持 `-XL`、`-ip`、`-ixp` 和 `-isr INTERSECTION`。
 - **GATK 的命令行可以直接用：** 不影响 GATK 结果的参数（`--java-options`、`--tmp-dir`、`--verbosity` 等）会被接受，VCF 和 BAM 工具也一样。gatkrs 还没有的参数，写成 GATK 的默认值可以运行，写成其他值会明确报错，不会被悄悄忽略。
 - `-OVM` 会写出输出文件的 `.md5`，`--add-output-vcf-command-line false` 不在文件头里写命令行。
+- **VCF 工具支持更多 GATK 参数**，每个都在同样的输入上和 GATK 4.7.0.0 对比过：
+  - `SelectVariants`：`-xl-sn`、`--allow-nonoverlapping-command-line-samples`、`--max-nocall-number`/`-fraction`、四个按过滤基因型数目筛选的参数、`--select-random-fraction`（抽到的位点和 GATK 相同）、`-DA`、`-DGA`、`--preserve-alleles`、`--suppress-reference-path`、`--fail-on-unsorted-genotype`、`-ip`、`-ixp`、`-isr` 和 `-imr`。
+  - `VariantFiltration`：`-L`、`-XL` 及其扩展、`--cluster-window-size` 和 `--cluster-size`（SnpCluster）、`--sites-only-vcf-output`，也可以不写任何过滤条件。
+  - `GatherVcfs`：只有某一部分或输出是未压缩的 `.vcf` 时才需要 `--CREATE_INDEX false`；支持 `--REORDER_INPUT_BY_FIRST_VARIANT` 和 `--COMPRESSION_LEVEL`。
 
 ## 0.1.6
 

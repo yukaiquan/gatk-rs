@@ -8,7 +8,7 @@ mod subset;
 use crate::{
     Failure,
     interval::{self, IntervalSet},
-    options::{boolean, once},
+    options::{IntervalOptions, boolean, once},
     reference,
     vcf::{
         self,
@@ -50,8 +50,19 @@ const FLAGS: &[&str] = &[
     "--remove-unused-alternates",
     "--rust-stream-output",
     "--set-filtered-gt-to-nocall",
+    "--preserve-alleles",
+    "--allow-nonoverlapping-command-line-samples",
+    "--suppress-reference-path",
+    "--fail-on-unsorted-genotype",
+    MD5,
+    "--create-output-variant-md5",
+    // They act only on GenomicsDB input, which gatkrs does not read.
+    "--genomicsdb-shared-posixfs-optimizations",
+    "--genomicsdb-use-gcs-hdfs-connector",
+    "--genomicsdb-use-bcf-codec",
 ];
 const VALUED_FLAGS: &[&str] = &[INDEX, "--create-output-variant-index", PROVENANCE];
+const MD5: &str = "-OVM";
 const INDEX: &str = "-OVI";
 const PROVENANCE: &str = "--add-output-vcf-command-line";
 
@@ -75,13 +86,45 @@ struct Options {
     index: bool,
     /// The header lines that name this command, unless they are not wanted.
     provenance: Vec<String>,
+    /// Write `output.md5`.
+    md5: bool,
+    /// `--exclude-sample-name`
+    excluded: HashSet<String>,
+    /// Leave out the samples of `-sn` that the VCF does not have.
+    allow_absent: bool,
+    /// `--preserve-alleles`: no trimming of the alleles after subsetting.
+    preserve_alleles: bool,
+    suppress_reference_path: bool,
+    fail_on_unsorted: bool,
+    /// `--max-nocall-number` and `--max-nocall-fraction`, if one is not GATK's default.
+    nocalls: Option<(i32, f64)>,
+    /// `--max-filtered-genotypes`, `--min-filtered-genotypes` and their fractions, if one is
+    /// not GATK's default.
+    filtered: Option<Bounds>,
+    /// `--drop-info-annotation` and `--drop-genotype-annotation`.
+    drop_info: Vec<String>,
+    drop_format: Vec<String>,
+    /// `--select-random-fraction`, if below 1.
+    fraction: Option<f64>,
+}
+
+/// How many genotypes with a filter a record may have.
+#[derive(Clone, Copy)]
+struct Bounds {
+    max: i32,
+    min: i32,
+    max_fraction: f64,
+    min_fraction: f64,
 }
 
 impl Options {
     fn parse(args: &[String]) -> Result<Self, Failure> {
         let (mut input, mut output, mut reference) = (None, None, None);
         let (mut include, mut exclude) = (HashSet::new(), HashSet::new());
-        let (mut regions, mut exclusions) = (Vec::new(), Vec::new());
+        let mut intervals = IntervalOptions::default();
+        let mut excluded = IdSet::default();
+        let (mut drop_info, mut drop_format) = (Vec::new(), Vec::new());
+        let mut numbers: HashMap<&str, f64> = HashMap::new();
         let (mut keep_ids, mut remove_ids) = (IdSet::default(), IdSet::default());
         let (mut min_indel, mut max_indel) = (None, None);
         let mut samples = IdSet::default();
@@ -89,6 +132,9 @@ impl Options {
         let mut flags = HashMap::new();
         let mut i = 0;
         while i < args.len() {
+            if intervals.take(args, &mut i)? {
+                continue;
+            }
             let key = args[i].as_str();
             i += 1;
             let is_flag = FLAGS.contains(&key) || VALUED_FLAGS.contains(&key);
@@ -106,10 +152,10 @@ impl Options {
                     .ok_or_else(|| Failure::cli("missing selection argument"))?
             };
             if is_flag {
-                let name = if key == "--create-output-variant-index" {
-                    "-OVI"
-                } else {
-                    key
+                let name = match key {
+                    "--create-output-variant-index" => INDEX,
+                    "--create-output-variant-md5" => MD5,
+                    _ => key,
                 };
                 if flags.insert(name, boolean(value)?).is_some() {
                     return Err(Failure::cli("duplicate boolean option"));
@@ -122,11 +168,40 @@ impl Options {
                 }
                 "-V" | "--variant" => once(&mut input, PathBuf::from(value), "duplicate path")?,
                 "-O" | "--output" => once(&mut output, PathBuf::from(value), "duplicate path")?,
-                "-L" | "--intervals" => regions.extend(interval::from_argument(value)?),
-                "-XL" | "--exclude-intervals" => {
-                    exclusions.extend(interval::from_argument(value)?);
-                }
                 "-sn" | "--sample-name" => samples.add_argument(value)?,
+                "-xl-sn" | "--exclude-sample-name" => excluded.add_argument(value)?,
+                "-DA" | "--drop-info-annotation" => drop_info.push(value.to_owned()),
+                "-DGA" | "--drop-genotype-annotation" => drop_format.push(value.to_owned()),
+                "--genomicsdb-max-alternate-alleles" => {
+                    value.parse::<i32>().map_err(|_| {
+                        Failure::cli(format!("{key} must be a signed 32-bit integer"))
+                    })?;
+                }
+                "--max-nocall-number" | "--max-filtered-genotypes" | "--min-filtered-genotypes" => {
+                    let n: i32 = value.parse().map_err(|_| {
+                        Failure::cli(format!("{key} must be a signed 32-bit integer"))
+                    })?;
+                    if numbers.insert(key, f64::from(n)).is_some() {
+                        return Err(Failure::cli(format!("duplicate {key}")));
+                    }
+                }
+                "--max-nocall-fraction"
+                | "-fraction"
+                | "--select-random-fraction"
+                | "--max-fraction-filtered-genotypes"
+                | "--min-fraction-filtered-genotypes" => {
+                    let n: f64 = value
+                        .parse()
+                        .map_err(|_| Failure::cli(format!("{key} must be a number")))?;
+                    let key = if key == "--select-random-fraction" {
+                        "-fraction"
+                    } else {
+                        key
+                    };
+                    if numbers.insert(key, n).is_some() {
+                        return Err(Failure::cli(format!("duplicate {key}")));
+                    }
+                }
                 "-ids" | "--keep-ids" => keep_ids.add_argument(value)?,
                 "-xl-ids" | "--exclude-ids" => remove_ids.add_argument(value)?,
                 "-select-type" | "--select-type-to-include" => {
@@ -156,7 +231,22 @@ impl Options {
             }
         }
         let on = |name: &str| flags.get(name) == Some(&true);
-        let has_intervals = !regions.is_empty() || !exclusions.is_empty();
+        let number = |key: &str, default: f64| numbers.get(key).copied().unwrap_or(default);
+        let max = f64::from(i32::MAX);
+        let nocalls = (
+            number("--max-nocall-number", max),
+            number("--max-nocall-fraction", 1.0),
+        );
+        let filtered = Bounds {
+            max: number("--max-filtered-genotypes", max) as i32,
+            min: number("--min-filtered-genotypes", 0.0) as i32,
+            max_fraction: number("--max-fraction-filtered-genotypes", 1.0),
+            min_fraction: number("--min-fraction-filtered-genotypes", 0.0),
+        };
+        let filtered_default = filtered.max == i32::MAX
+            && filtered.min == 0
+            && filtered.max_fraction == 1.0
+            && filtered.min_fraction == 0.0;
         let reference = reference
             .map(|path: PathBuf| plain_path(&path))
             .transpose()?;
@@ -170,7 +260,7 @@ impl Options {
             input,
             output,
             reference,
-            region: has_intervals.then(|| IntervalSet::new(regions).with_exclusions(exclusions, 0)),
+            region: intervals.finish(),
             samples: samples.into_values(),
             criteria: Criteria {
                 kinds: include,
@@ -193,6 +283,17 @@ impl Options {
                 Some(false) => Vec::new(),
                 _ => provenance("SelectVariants", args).into(),
             },
+            md5: on(MD5),
+            excluded: excluded.into_values(),
+            allow_absent: on("--allow-nonoverlapping-command-line-samples"),
+            preserve_alleles: on("--preserve-alleles"),
+            suppress_reference_path: on("--suppress-reference-path"),
+            fail_on_unsorted: on("--fail-on-unsorted-genotype"),
+            nocalls: (nocalls != (max, 1.0)).then_some((nocalls.0 as i32, nocalls.1)),
+            filtered: (!filtered_default).then_some(filtered),
+            drop_info,
+            drop_format,
+            fraction: Some(number("-fraction", 1.0)).filter(|f| *f < 1.0),
         })
     }
 
@@ -216,10 +317,21 @@ fn takes_value(key: &str) -> bool {
             | "--select-type-to-exclude"
             | "-sn"
             | "--sample-name"
-            | "-L"
-            | "--intervals"
-            | "-XL"
-            | "--exclude-intervals"
+            | "-xl-sn"
+            | "--exclude-sample-name"
+            | "-DA"
+            | "--drop-info-annotation"
+            | "-DGA"
+            | "--drop-genotype-annotation"
+            | "--genomicsdb-max-alternate-alleles"
+            | "--max-nocall-number"
+            | "--max-nocall-fraction"
+            | "-fraction"
+            | "--select-random-fraction"
+            | "--max-filtered-genotypes"
+            | "--min-filtered-genotypes"
+            | "--max-fraction-filtered-genotypes"
+            | "--min-fraction-filtered-genotypes"
             | "--restrict-alleles-to"
             | "--min-indel-size"
             | "--max-indel-size"
@@ -293,7 +405,11 @@ fn select(args: &[String], mut indels: Option<&mut Output>) -> Result<(), Failur
         },
     )?;
     pending.finish(&mut out)?;
-    out.finish(&options.input)
+    out.finish(&options.input)?;
+    if options.md5 {
+        vcf::output::write_md5(&options.output)?;
+    }
+    Ok(())
 }
 
 fn position(cols: &[&str]) -> Result<i32, Failure> {
@@ -311,6 +427,36 @@ struct Selection<'a> {
     dictionary: HashMap<String, i32>,
     region: Option<IntervalSet>,
     canonical: Canonical,
+    /// GATK's random numbers, for `--select-random-fraction`.
+    random: JavaRandom,
+}
+
+/// `java.util.Random` with the seed that GATK gives every tool
+/// (`Utils.getRandomGenerator`).
+struct JavaRandom(std::cell::Cell<u64>);
+
+impl JavaRandom {
+    const MASK: u64 = (1 << 48) - 1;
+    const MULTIPLIER: u64 = 0x5_DEEC_E66D;
+
+    fn new(seed: u64) -> Self {
+        Self(std::cell::Cell::new((seed ^ Self::MULTIPLIER) & Self::MASK))
+    }
+
+    fn next(&self, bits: u32) -> u64 {
+        let seed = (self
+            .0
+            .get()
+            .wrapping_mul(Self::MULTIPLIER)
+            .wrapping_add(0xB))
+            & Self::MASK;
+        self.0.set(seed);
+        seed >> (48 - bits)
+    }
+
+    fn next_double(&self) -> f64 {
+        ((self.next(26) << 27) + self.next(27)) as f64 * (1.0 / (1u64 << 53) as f64)
+    }
 }
 
 impl<'a> Selection<'a> {
@@ -321,6 +467,7 @@ impl<'a> Selection<'a> {
             dictionary: HashMap::new(),
             region: None,
             canonical: Canonical::default(),
+            random: JavaRandom::new(47_382_911),
         }
     }
 
@@ -337,6 +484,13 @@ impl<'a> Selection<'a> {
         }
         let line = self.canonical.metadata(line);
         let anew = |key: &&str| line.starts_with(&format!("##INFO=<ID={key},"));
+        let dropped = |kind: &str, keys: &[String]| {
+            (keys.iter()).any(|key| line.starts_with(&format!("##{kind}=<ID={key},")))
+        };
+        if dropped("INFO", &self.options.drop_info) || dropped("FORMAT", &self.options.drop_format)
+        {
+            return Ok(());
+        }
         if !["AC", "AF", "AN", "DP"].iter().any(anew) {
             header.push_str(&line);
             header.push('\n');
@@ -349,7 +503,19 @@ impl<'a> Selection<'a> {
         let options = self.options;
         plain_contigs(text);
         if let Some(path) = &options.reference {
-            text.push_str(&reference_metadata(path, &self.dictionary)?);
+            let metadata = reference_metadata(path, &self.dictionary)?;
+            for line in metadata.lines() {
+                match line.starts_with("##reference=") && options.suppress_reference_path {
+                    // The file name without its last extension, as GATK writes it.
+                    true => {
+                        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+                        let stem = name.rsplit_once('.').map_or(name, |(stem, _)| stem);
+                        text.push_str(&format!("##reference={stem}"));
+                    }
+                    false => text.push_str(line),
+                }
+                text.push('\n');
+            }
         }
         if let Some(region) = &options.region {
             self.region = Some(region.resolve(&self.dictionary)?);
@@ -363,7 +529,9 @@ impl<'a> Selection<'a> {
         let mut added = options.provenance.clone();
         for [key, number, kind, description] in COUNTS {
             let line = |key: &str, description: &str| info_line([key, number, kind, description]);
-            added.push(line(key, description));
+            if !options.drop_info.iter().any(|k| k == key) {
+                added.push(line(key, description));
+            }
             if (key == "DP" && options.keep_dp) || (key != "DP" && options.keep_ac) {
                 added.push(line(&format!("{key}_Orig"), &format!("Original {key}")));
             }
@@ -378,7 +546,17 @@ impl<'a> Selection<'a> {
             Some(region) => interval_match(cols, region, &self.dictionary)?,
             None => true,
         };
-        Ok(self.options.criteria.matches(cols)? && in_region)
+        let criteria = &self.options.criteria;
+        let engine = criteria.engine(cols)?;
+        if !in_region || !engine || criteria.filtered_out(cols) {
+            return Ok(false);
+        }
+        if let Some(fraction) = self.options.fraction
+            && self.random.next_double() >= fraction
+        {
+            return Ok(false);
+        }
+        criteria.rest(cols)
     }
 
     /// Append the record as it goes to the output to `line` and return its first and last
@@ -436,7 +614,7 @@ fn reference_metadata(
 }
 
 /// Selection runs after validation so excluded records cannot hide damaged input.
-fn interval_match(
+pub(super) fn interval_match(
     cols: &[&str],
     region: &IntervalSet,
     dictionary: &HashMap<String, i32>,
@@ -469,6 +647,20 @@ fn interval_match(
         return Err(Failure::malformed("record outside contig bounds"));
     }
     Ok(region.overlaps(cols[0], start, end))
+}
+
+#[cfg(test)]
+mod random_tests {
+    /// The first numbers of `new java.util.Random(47382911).nextDouble()`.
+    #[test]
+    fn same_numbers_as_java() {
+        let random = super::JavaRandom::new(47_382_911);
+        let numbers: Vec<f64> = (0..3).map(|_| random.next_double()).collect();
+        assert_eq!(
+            numbers,
+            [0.246167269299285, 0.4305006942747409, 0.6310035941856119]
+        );
+    }
 }
 
 #[cfg(test)]

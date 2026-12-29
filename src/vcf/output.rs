@@ -123,7 +123,9 @@ pub(crate) fn provenance(tool: &str, args: &[String]) -> [String; 2] {
     ]
 }
 
-pub fn publish(output: &Path, result: &str) -> Result<(), Failure> {
+/// Write `result` to `output`, compressed with `level`, 0 to 9, if its name ends
+/// with `.vcf.gz`, and put it in its place when it is complete.
+pub fn publish_level(output: &Path, result: &str, level: u32) -> Result<(), Failure> {
     let parent = output
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -136,7 +138,7 @@ pub fn publish(output: &Path, result: &str) -> Result<(), Failure> {
         .map_err(|e| Failure::from(e.to_string()))?;
     let publish = (|| {
         if compressed(output) {
-            crate::bgzf::write(&mut file, result.as_bytes())?;
+            crate::bgzf::write_level(&mut file, result.as_bytes(), level)?;
         } else {
             file.write_all(result.as_bytes())?;
         }
@@ -363,6 +365,26 @@ pub(crate) const COUNTS: [[&str; 4]; 4] = [
 ];
 
 /// The header line of an INFO field with this ID, Number, Type and Description.
+/// Write `output.md5` with the MD5 digest of `output` in hexadecimal and no
+/// newline, as GATK does for `-OVM true`.
+pub(crate) fn write_md5(output: &Path) -> Result<(), Failure> {
+    use std::io::Read;
+    let fail = |p: &Path, e: std::io::Error| Failure::from(format!("{}: {e}", p.display()));
+    let mut file = File::open(output).map_err(|e| fail(output, e))?;
+    let (mut digest, mut buf) = (md5::Context::new(), vec![0u8; 1 << 20]);
+    loop {
+        let n = file.read(&mut buf).map_err(|e| fail(output, e))?;
+        if n == 0 {
+            break;
+        }
+        digest.consume(&buf[..n]);
+    }
+    let mut path = output.as_os_str().to_owned();
+    path.push(".md5");
+    let path = PathBuf::from(path);
+    fs::write(&path, format!("{:x}", digest.finalize())).map_err(|e| fail(&path, e))
+}
+
 pub(crate) fn info_line([id, number, kind, description]: [&str; 4]) -> String {
     format!("##INFO=<ID={id},Number={number},Type={kind},Description=\"{description}\">")
 }

@@ -58,7 +58,13 @@ const ENGINE: &[&str] = &[
 /// Run the command `name`.
 pub(crate) fn run(name: &str, args: &[String]) -> Result<(), Failure> {
     match TOOLS.iter().find(|(tool, _)| *tool == name) {
-        Some((_, run)) if ENGINE.contains(&name) => run(&crate::options::without_no_effect(args)),
+        Some((_, run)) if ENGINE.contains(&name) => {
+            let args = crate::options::without_no_effect(args);
+            match name {
+                "IndexFeatureFile" => run(&args),
+                _ => run(&crate::options::without_defaults(&args)),
+            }
+        }
         Some((_, run)) => run(args),
         None => Err(Failure::cli(format!(
             "unsupported tool: {name}; gatkrs --help lists the tools"

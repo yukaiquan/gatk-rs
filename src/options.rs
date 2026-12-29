@@ -59,6 +59,16 @@ impl IntervalOptions {
                 self.regions.extend(regions);
             }
             "-XL" | "--exclude-intervals" => self.exclusions.extend(Self::regions(value)?),
+            // GATK merges no intervals that only touch with OVERLAPPING_ONLY, but a
+            // VCF record that spans both is still visited once, so the output is the same.
+            "-imr" | "--interval-merging-rule" => match value {
+                Some("ALL" | "OVERLAPPING_ONLY") => {}
+                _ => {
+                    return Err(Failure::cli(
+                        "interval merging rule must be ALL or OVERLAPPING_ONLY",
+                    ));
+                }
+            },
             "-ip" | "--interval-padding" => Self::pad(&mut self.padding, value)?,
             "-ixp" | "--interval-exclusion-padding" => {
                 Self::pad(&mut self.exclusion_padding, value)?;
@@ -135,6 +145,55 @@ pub(crate) const NO_EFFECT_FLAGS: &[&str] = &[
     "-OBM",
 ];
 
+/// Options of GATK's engine that the commands reading VCF files and BAM files
+/// have, with GATK's default. Given with that value they change nothing and are
+/// left out; with another value the command itself decides, and refuses those
+/// it does not have.
+pub(crate) const ENGINE_DEFAULTS: &[(&[&str], &str)] = &[
+    (&["--read-validation-stringency", "-VS"], "SILENT"),
+    (&["--interval-merging-rule", "-imr"], "ALL"),
+    (&["--max-variants-per-shard"], "0"),
+    (&["--output-cram-version"], "3.1"),
+    (&["--interval-padding", "-ip"], "0"),
+    (&["--interval-exclusion-padding", "-ixp"], "0"),
+    (&["--interval-set-rule", "-isr"], "UNION"),
+    (&["--create-output-variant-md5", "-OVM"], "false"),
+    (&["--lenient", "-LE"], "false"),
+    (&["--disable-sequence-dictionary-validation"], "false"),
+    (&["--disable-tool-default-read-filters"], "false"),
+];
+
+/// The arguments without the options of [`ENGINE_DEFAULTS`] that are given
+/// with GATK's default value.
+pub(crate) fn without_defaults(args: &[String]) -> Vec<String> {
+    let mut kept = Vec::with_capacity(args.len());
+    let mut i = 0;
+    while i < args.len() {
+        let key = args[i].as_str();
+        let default = ENGINE_DEFAULTS
+            .iter()
+            .find(|(names, _)| names.contains(&key));
+        match (default, args.get(i + 1)) {
+            (Some((_, default)), Some(value)) if same_value(value, default) => i += 2,
+            _ => {
+                kept.push(args[i].clone());
+                i += 1;
+            }
+        }
+    }
+    kept
+}
+
+/// Whether `given` is GATK's default `default`: the same text, or for a
+/// number the same number.
+pub(crate) fn same_value(given: &str, default: &str) -> bool {
+    given.eq_ignore_ascii_case(default)
+        || matches!(
+            (given.parse::<f64>(), default.parse::<f64>()),
+            (Ok(a), Ok(b)) if a == b
+        )
+}
+
 /// The arguments without the options of [`NO_EFFECT`] and [`NO_EFFECT_FLAGS`],
 /// for the commands of GATK's engine that do not read them themselves.
 pub(crate) fn without_no_effect(args: &[String]) -> Vec<String> {
@@ -183,5 +242,28 @@ mod tests {
         .map(String::from)
         .to_vec();
         assert_eq!(without_no_effect(&args), ["-V", "a.vcf", "-O", "b"]);
+    }
+
+    #[test]
+    fn options_at_their_default_are_left_out() {
+        let args: Vec<String> = [
+            "-V",
+            "a.vcf",
+            "-ip",
+            "0",
+            "-imr",
+            "ALL",
+            "--lenient",
+            "false",
+            "-ixp",
+            "10",
+            "-LE",
+        ]
+        .map(String::from)
+        .to_vec();
+        assert_eq!(
+            without_defaults(&args),
+            ["-V", "a.vcf", "-ixp", "10", "-LE"]
+        );
     }
 }

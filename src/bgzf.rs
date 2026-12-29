@@ -8,13 +8,20 @@ const EOF: [u8; 28] = [
     31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0, 27, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
 /// Write `input` as one complete BGZF file.
-pub fn write(mut output: impl Write, input: &[u8]) -> io::Result<()> {
-    write_blocks(&mut output, input)?;
+pub fn write(output: impl Write, input: &[u8]) -> io::Result<()> {
+    write_level(output, input, 2)
+}
+/// Write `input` as one complete BGZF file with compression `level`, 0 to 9.
+pub fn write_level(mut output: impl Write, input: &[u8], level: u32) -> io::Result<()> {
+    write_blocks_level(&mut output, input, level)?;
     output.write_all(&EOF)
 }
-fn write_blocks(mut output: impl Write, input: &[u8]) -> io::Result<()> {
+fn write_blocks(output: impl Write, input: &[u8]) -> io::Result<()> {
+    write_blocks_level(output, input, 2)
+}
+fn write_blocks_level(mut output: impl Write, input: &[u8], level: u32) -> io::Result<()> {
     for chunk in input.chunks(CHUNK) {
-        let mut encoder = DeflateEncoder::new(Vec::new(), Compression::new(2));
+        let mut encoder = DeflateEncoder::new(Vec::new(), Compression::new(level));
         encoder.write_all(chunk)?;
         let compressed = encoder.finish()?;
         let size = compressed.len() + 26;
