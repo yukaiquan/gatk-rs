@@ -78,6 +78,86 @@ fn tandem_unchecked(read: &[u8], offset: usize) -> (&[u8], usize) {
     }
     (best, count.min(20))
 }
+/// The longest repeat unit looked for.
+const UNIT: usize = 8;
+
+/// Call `done` with the count of `tandem_unchecked` at each offset but the last.
+///
+/// A unit of `s` bases is repeated as long as each base is the one `s` places
+/// before it. The lengths of these runs, for all `s` side by side, answer every
+/// question that comparing units would.
+fn repeat_counts(read: &[u8], mut done: impl FnMut(usize, usize)) {
+    type Runs = [u16; UNIT];
+    thread_local! {
+        static RUNS: std::cell::RefCell<Vec<Runs>> = const { std::cell::RefCell::new(Vec::new()) };
+    }
+    let n = read.len();
+    if n < 2 {
+        return;
+    }
+    RUNS.with(|runs| {
+        // runs[i][s - 1]: how many bases up to i are the one s places before.
+        let runs = &mut *runs.borrow_mut();
+        runs.clear();
+        let mut run: Runs = [0; UNIT];
+        for i in 0..n {
+            let mut earlier = [0; UNIT];
+            if i >= UNIT {
+                earlier.copy_from_slice(&read[i - UNIT..i]);
+                earlier.reverse();
+            } else {
+                for s in 1..=i {
+                    earlier[s - 1] = read[i - s];
+                }
+            }
+            for (length, before) in run.iter_mut().zip(earlier) {
+                *length = if before == read[i] { *length + 1 } else { 0 };
+            }
+            runs.push(run);
+        }
+        // The shortest unit that is there more than once, and how often.
+        let shortest = |run: &Runs| {
+            let mut found = 0u32;
+            for (k, &length) in run.iter().enumerate() {
+                found |= u32::from(usize::from(length) > k) << k;
+            }
+            (found != 0).then(|| {
+                let s = found.trailing_zeros() as usize + 1;
+                (s, 1 + usize::from(run[s - 1]) / s)
+            })
+        };
+        // How many of the bases from i on are the one s places after, for i = n - 1.
+        let mut ahead: Runs = [0; UNIT];
+        let mut counts = [0u8; 4096];
+        for i in (1..n).rev() {
+            let mut later = [0; UNIT];
+            if i + UNIT < n {
+                later.copy_from_slice(&read[i + 1..=i + UNIT]);
+            } else {
+                later[..n - 1 - i].copy_from_slice(&read[i + 1..]);
+            }
+            for (length, after) in ahead.iter_mut().zip(later) {
+                *length = if after == read[i] { *length + 1 } else { 0 };
+            }
+            // The boundary before base i.
+            let offset = i - 1;
+            let (back, backward) = shortest(&runs[offset]).unwrap_or((1, 1));
+            let (front, forward) = shortest(&ahead).unwrap_or((1, 1));
+            let same = front == back && read[i..i + front] == read[i - back..i];
+            let count = if same {
+                backward + forward
+            } else {
+                // Copies of the unit ahead that end at the boundary.
+                forward + usize::from(runs[offset + front][front - 1]) / front
+            };
+            counts[offset] = count.min(20) as u8;
+        }
+        for (offset, &count) in counts[..n - 1].iter().enumerate() {
+            done(offset, usize::from(count));
+        }
+    });
+}
+
 /// Work on a copy; both opening-quality arrays are capped at offsets 0..len-2.
 /// The last base, substitution qualities and gap continuation are not modified.
 /// Apply after aligned clipping, before general quality capping. No DRAGstr mode.
@@ -87,17 +167,27 @@ pub fn adjust(
     del: &[u8],
     model: Model,
 ) -> Result<(Vec<u8>, Vec<u8>), &'static str> {
+    let (mut i, mut d) = (ins.to_vec(), del.to_vec());
+    adjust_in_place(read, &mut i, &mut d, model)?;
+    Ok((i, d))
+}
+
+/// `adjust` on the qualities themselves, which an error leaves as they are.
+pub fn adjust_in_place(
+    read: &[u8],
+    ins: &mut [u8],
+    del: &mut [u8],
+    model: Model,
+) -> Result<(), &'static str> {
     if read.is_empty()
         || read.len() > 4096
         || ins.len() != read.len()
         || del.len() != read.len()
         || read.iter().any(|b| !b"ACGTN".contains(b))
-        || ins.iter().chain(del).any(|q| *q > 127)
+        || ins.iter().chain(&*del).any(|q| *q > 127)
     {
         return Err("PCR input requires bounded ACGTN and matching gap qualities 0..127");
     }
-    let mut i = ins.to_vec();
-    let mut d = del.to_vec();
     if model != Model::None {
         // The capped quality for each repeat count, computed once per model.
         static CACHES: [std::sync::OnceLock<[u8; 21]>; 3] =
@@ -116,17 +206,46 @@ pub fn adjust(
             }
             c
         });
-        for pos in 0..read.len() - 1 {
-            let (_, count) = tandem_unchecked(read, pos);
-            i[pos] = i[pos].min(cache[count]);
-            d[pos] = d[pos].min(cache[count]);
-        }
+        repeat_counts(read, |pos, count| {
+            ins[pos] = ins[pos].min(cache[count]);
+            del[pos] = del[pos].min(cache[count]);
+        });
     }
-    Ok((i, d))
+    Ok(())
 }
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Reads with many repeats, and none.
+    #[test]
+    fn run_lengths_count_the_same_repeats() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rnd = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        for round in 0..3000 {
+            let alphabet: &[u8] = [&b"ACGTN"[..], b"AC", b"AAAAAAC"][round % 3];
+            let mut read = Vec::new();
+            for _ in 0..1 + rnd(5) {
+                let unit: Vec<u8> = (0..1 + rnd(10))
+                    .map(|_| alphabet[rnd(alphabet.len())])
+                    .collect();
+                for _ in 0..1 + rnd(30) {
+                    read.extend_from_slice(&unit);
+                }
+                read.truncate(4096);
+            }
+            let mut counts = Vec::new();
+            repeat_counts(&read, |offset, count| counts.push((offset, count)));
+            let wanted = (0..read.len() - 1).map(|i| (i, tandem_unchecked(&read, i).1));
+            assert_eq!(counts, wanted.collect::<Vec<_>>());
+        }
+    }
+
     #[test]
     fn final_base_and_quality_floor_are_separate() {
         let (i, d) = adjust(

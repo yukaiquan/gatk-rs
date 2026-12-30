@@ -6,6 +6,7 @@
 //! Modified translation of GATK 4.7.0.0, Copyright 2021 Broad Institute, Inc.,
 //! under the Apache License 2.0; see NOTICE.
 use super::align::Cigar;
+use super::band::with_band;
 use super::read::Op;
 
 /// Smith-Waterman scoring (match, mismatch, gap open, gap extend).
@@ -97,36 +98,46 @@ pub struct SwAligner {
 impl SwAligner {
     pub fn new(reference: &[u8], p: SwParams, ovh: Overhang) -> Self {
         assert!(!reference.is_empty());
-        let nrow = reference.len() + 1;
-        let mut a = Self {
+        Self {
             reference: reference.to_vec(),
             p,
             ovh,
             alt: Vec::new(),
             valid: 0,
-            sw: vec![0; nrow],
-            bt: vec![0; nrow],
-            gap_h: vec![LOW; nrow],
-            gap_size_h: vec![0; nrow],
+            sw: Vec::new(),
+            bt: Vec::new(),
+            gap_h: Vec::new(),
+            gap_size_h: Vec::new(),
             #[cfg(target_arch = "x86_64")]
             simd: None,
             #[cfg(test)]
             scalar_only: false,
-        };
-        if matches!(ovh, Overhang::Indel | Overhang::LeadingIndel) && nrow > 1 {
+        }
+    }
+
+    /// Set the matrices up, with column 0. Most alignments need none.
+    fn prepare(&mut self) {
+        if !self.sw.is_empty() {
+            return;
+        }
+        let (p, nrow) = (self.p, self.reference.len() + 1);
+        self.sw = vec![0; nrow];
+        self.bt = vec![0; nrow];
+        self.gap_h = vec![LOW; nrow];
+        self.gap_size_h = vec![0; nrow];
+        if matches!(self.ovh, Overhang::Indel | Overhang::LeadingIndel) && nrow > 1 {
             // Column 0 below row 0: open, open + extend, ...
             let mut cur = p.open;
-            a.sw[1] = cur;
+            self.sw[1] = cur;
             for i in 2..nrow {
                 cur += p.extend;
-                a.sw[i] = cur;
+                self.sw[i] = cur;
             }
         }
         #[cfg(target_arch = "x86_64")]
         if std::arch::is_x86_feature_detected!("avx512f") {
-            a.simd = Some(SwAvx512::new(&a.reference, &a.sw[..nrow]));
+            self.simd = Some(SwAvx512::new(&self.reference, &self.sw[..nrow]));
         }
-        a
     }
 
     #[cfg(target_arch = "x86_64")]
@@ -235,6 +246,22 @@ impl SwAligner {
         {
             return (vec![(Op::M, alternate.len() as u32)], i);
         }
+        let (rows, columns) = (reference.len(), alternate.len());
+        let banded = with_band(reference, alternate, self.p, ovh, |band| {
+            trace_back(
+                (rows, columns),
+                ovh,
+                |i, j| band.end_score(i, j),
+                |i, j| band.back(i, j),
+            )
+        });
+        banded.unwrap_or_else(|| self.align_full(alternate))
+    }
+
+    /// `align` with the whole matrix.
+    fn align_full(&mut self, alternate: &[u8]) -> (Cigar, usize) {
+        self.prepare();
+        let ovh = self.ovh;
         #[cfg(target_arch = "x86_64")]
         let use_simd = self.simd.is_some() && !self.scalar_only();
         #[cfg(not(target_arch = "x86_64"))]
@@ -274,99 +301,107 @@ impl SwAligner {
             }
             self.bt[j * nrow + i]
         };
-        // Traceback.
-        let ref_len = nrow - 1;
-        let alt_len = ncol - 1;
-        let mut p1 = 0usize;
-        let p2_init = alt_len;
-        let mut p2 = p2_init;
-        let mut maxscore = i32::MIN;
-        let mut seg = 0usize;
-        if ovh == Overhang::Indel {
-            p1 = ref_len;
-            p2 = alt_len;
-        } else {
-            for i in 1..nrow {
-                let s = sw(i, alt_len);
-                if s >= maxscore {
-                    p1 = i;
-                    maxscore = s;
-                }
-            }
-            if ovh != Overhang::LeadingIndel {
-                for j in 1..ncol {
-                    let s = sw(ref_len, j);
-                    let closer = (ref_len as i64 - j as i64).abs() < (p1 as i64 - p2 as i64).abs();
-                    if s > maxscore || (s == maxscore && closer) {
-                        p1 = ref_len;
-                        p2 = j;
-                        maxscore = s;
-                        seg = alt_len - j;
-                    }
-                }
-            }
-        }
-        let mut lce: Vec<(Op, u32)> = Vec::new();
-        if seg > 0 && ovh == Overhang::SoftClip {
-            lce.push((Op::S, seg as u32));
-            seg = 0;
-        }
-        let mut state = Op::M;
-        loop {
-            let btr = bt(p1, p2);
-            let (new_state, step) = if btr > 0 {
-                (Op::D, btr as usize)
-            } else if btr < 0 {
-                (Op::I, (-btr) as usize)
-            } else {
-                (Op::M, 1)
-            };
-            match new_state {
-                Op::M => {
-                    p1 -= 1;
-                    p2 -= 1;
-                }
-                Op::I => p2 -= step,
-                _ => p1 -= step,
-            }
-            if new_state == state {
-                seg += step;
-            } else {
-                if seg > 0 {
-                    lce.push((state, seg as u32));
-                }
-                seg = step;
-                state = new_state;
-            }
-            if !(p1 > 0 && p2 > 0) {
-                break;
-            }
-        }
-        let offset = match ovh {
-            Overhang::SoftClip => {
-                lce.push((state, seg as u32));
-                if p2 > 0 {
-                    lce.push((Op::S, p2 as u32));
-                }
-                p1
-            }
-            Overhang::Ignore => {
-                lce.push((state, (seg + p2) as u32));
-                p1.wrapping_sub(p2)
-            }
-            _ => {
-                lce.push((state, seg as u32));
-                if p1 > 0 {
-                    lce.push((Op::D, p1 as u32));
-                } else if p2 > 0 {
-                    lce.push((Op::I, p2 as u32));
-                }
-                0
-            }
-        };
-        lce.reverse();
-        (lce, offset)
+        trace_back((nrow - 1, ncol - 1), ovh, sw, bt)
     }
+}
+
+/// The end of the best alignment and its CIGAR and offset, from the scores
+/// `sw(i, j)` of the last row and column and the traceback `bt(i, j)`.
+fn trace_back(
+    (ref_len, alt_len): (usize, usize),
+    ovh: Overhang,
+    sw: impl Fn(usize, usize) -> i32,
+    bt: impl Fn(usize, usize) -> i32,
+) -> (Cigar, usize) {
+    let mut p1 = 0usize;
+    let p2_init = alt_len;
+    let mut p2 = p2_init;
+    let mut maxscore = i32::MIN;
+    let mut seg = 0usize;
+    if ovh == Overhang::Indel {
+        p1 = ref_len;
+        p2 = alt_len;
+    } else {
+        for i in 1..=ref_len {
+            let s = sw(i, alt_len);
+            if s >= maxscore {
+                p1 = i;
+                maxscore = s;
+            }
+        }
+        if ovh != Overhang::LeadingIndel {
+            for j in 1..=alt_len {
+                let s = sw(ref_len, j);
+                let closer = (ref_len as i64 - j as i64).abs() < (p1 as i64 - p2 as i64).abs();
+                if s > maxscore || (s == maxscore && closer) {
+                    p1 = ref_len;
+                    p2 = j;
+                    maxscore = s;
+                    seg = alt_len - j;
+                }
+            }
+        }
+    }
+    let mut lce: Vec<(Op, u32)> = Vec::new();
+    if seg > 0 && ovh == Overhang::SoftClip {
+        lce.push((Op::S, seg as u32));
+        seg = 0;
+    }
+    let mut state = Op::M;
+    loop {
+        let btr = bt(p1, p2);
+        let (new_state, step) = if btr > 0 {
+            (Op::D, btr as usize)
+        } else if btr < 0 {
+            (Op::I, (-btr) as usize)
+        } else {
+            (Op::M, 1)
+        };
+        match new_state {
+            Op::M => {
+                p1 -= 1;
+                p2 -= 1;
+            }
+            Op::I => p2 -= step,
+            _ => p1 -= step,
+        }
+        if new_state == state {
+            seg += step;
+        } else {
+            if seg > 0 {
+                lce.push((state, seg as u32));
+            }
+            seg = step;
+            state = new_state;
+        }
+        if !(p1 > 0 && p2 > 0) {
+            break;
+        }
+    }
+    let offset = match ovh {
+        Overhang::SoftClip => {
+            lce.push((state, seg as u32));
+            if p2 > 0 {
+                lce.push((Op::S, p2 as u32));
+            }
+            p1
+        }
+        Overhang::Ignore => {
+            lce.push((state, (seg + p2) as u32));
+            p1.wrapping_sub(p2)
+        }
+        _ => {
+            lce.push((state, seg as u32));
+            if p1 > 0 {
+                lce.push((Op::D, p1 as u32));
+            } else if p2 > 0 {
+                lce.push((Op::I, p2 as u32));
+            }
+            0
+        }
+    };
+    lce.reverse();
+    (lce, offset)
 }
 
 /// AVX-512 fill for `SwAligner`: the same cells, 16 alternate columns at a
@@ -1236,9 +1271,91 @@ mod tests {
             for a in &alts {
                 let want = sw_align_rowwise(&reference, a, p, ovh);
                 assert_eq!(al.align(a), want);
-                assert_eq!(scalar.align(a), want);
+                if last_index_of(&reference, a).is_none() {
+                    assert_eq!(al.align_full(a), want);
+                    assert_eq!(scalar.align_full(a), want);
+                }
             }
         }
+    }
+
+    /// Alternates that are a few or many changes away from the reference, or only
+    /// a part of it, with repeats that make many alignments equally good. The
+    /// band must give the full matrix's choice among them, or leave it to that.
+    #[test]
+    fn banded_alignments_are_those_of_the_full_matrix() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rnd = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        let mut in_band = [0; 3];
+        for round in 0..6000 {
+            let alphabet: &[u8] = [&b"ACGT"[..], b"ACGTN", b"AC", b"AAAAAC"][rnd(4)];
+            let longest = [6, 200, 200][rnd(3)];
+            let unit = 1 + rnd(longest);
+            let unit: Vec<u8> = (0..unit).map(|_| alphabet[rnd(alphabet.len())]).collect();
+            let n = 1 + rnd(300);
+            let mut reference: Vec<u8> = unit.iter().cycle().take(n).copied().collect();
+            for _ in 0..rnd(1 + n / 10) {
+                reference[rnd(n)] = alphabet[rnd(alphabet.len())];
+            }
+            let mut a = reference.clone();
+            let most = [3, 6, 40][rnd(3)];
+            for _ in 0..rnd(most) {
+                let k = rnd(a.len());
+                let longest = [2, 12, 40][rnd(3)];
+                let len = 1 + rnd(longest);
+                match rnd(4) {
+                    0 | 1 => a[k] = alphabet[rnd(alphabet.len())],
+                    2 => {
+                        let new: Vec<u8> =
+                            (0..len).map(|_| alphabet[rnd(alphabet.len())]).collect();
+                        a.splice(k..k, new);
+                    }
+                    _ if a.len() > len => {
+                        a.drain(k..(k + len).min(a.len()));
+                    }
+                    _ => {}
+                }
+                if a.is_empty() {
+                    a.push(b'A');
+                }
+            }
+            if rnd(4) == 0 {
+                a.truncate(1 + rnd(a.len()));
+            }
+            let p = match rnd(4) {
+                3 => SwParams {
+                    m: 1 + rnd(30) as i32,
+                    x: 1 - rnd(40) as i32,
+                    open: -(rnd(60) as i32),
+                    extend: -(rnd(20) as i32),
+                },
+                k => [HAP_TO_REF, STANDARD_NGS, READ_TO_HAP][k],
+            };
+            let k = round % 3;
+            let ovh = [Overhang::SoftClip, Overhang::LeadingIndel, Overhang::Ignore][k];
+            let ends = (reference.len(), a.len());
+            super::super::band::tests::PORTABLE.set(rnd(3) == 0);
+            let banded = with_band(&reference, &a, p, ovh, |band| {
+                trace_back(
+                    ends,
+                    ovh,
+                    |i, j| band.end_score(i, j),
+                    |i, j| band.back(i, j),
+                )
+            });
+            if let Some(got) = banded {
+                in_band[k] += 1;
+                let mut full = SwAligner::new(&reference, p, ovh);
+                full.scalar_only = true;
+                assert_eq!(got, full.align_full(&a), "{p:?} {ovh:?}");
+            }
+        }
+        assert!(in_band.iter().all(|&n| n > 500), "{in_band:?}");
     }
 
     fn s(c: &Cigar) -> String {

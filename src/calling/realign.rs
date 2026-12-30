@@ -125,7 +125,7 @@ pub fn realign(
     if trail_s > 0 {
         cigar.push((Op::S, trail_s as u32));
     }
-    r.cigar = cigar;
+    r.cigar = cigar.into();
     r
 }
 
@@ -140,14 +140,14 @@ mod tests {
         let hap = b"ACGTACGTGCATGCAAAAACCCCGGGG";
         let hc = gsw::calculate_cigar(tref, hap, gsw::HAP_TO_REF, Overhang::SoftClip).unwrap();
         let read = Read {
-            name: b"r".to_vec(),
+            name: b"r".to_vec().into(),
             flags: 0,
             tid: 0,
             start: 100,
             mapq: 60,
-            cigar: vec![(Op::M, 12)],
-            seq: b"CGTACGTGCATG".to_vec(),
-            qual: vec![30; 12],
+            cigar: vec![(Op::M, 12)].into(),
+            seq: b"CGTACGTGCATG".to_vec().into(),
+            qual: vec![30; 12].into(),
             mate_tid: None,
             mate_start: -1,
             tlen: 0,

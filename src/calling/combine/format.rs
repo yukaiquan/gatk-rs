@@ -1,11 +1,10 @@
 //! The FORMAT columns of the inputs and the merged ones.
 use std::collections::BTreeSet;
 
-/// The FORMAT columns seen so far and, for each set of them that met at one
-/// position, the merged keys (sorted, without GT).
+/// For each set of FORMAT columns that met at one position, the merged keys
+/// (sorted, without GT). The columns go by their numbers.
 #[derive(Default)]
 pub(super) struct Formats {
-    columns: Vec<Vec<u8>>,
     pub sets: Vec<KeySet>,
     /// Members of the set being looked up, as a bit set.
     want: Vec<u64>,
@@ -24,23 +23,15 @@ pub(super) struct KeySet {
 pub(super) struct KeyIndex {
     pub gt: Option<usize>,
     pub keys: Vec<Option<usize>>,
+    /// Whether the column is GT and then exactly the merged keys.
+    pub same: bool,
 }
 
 impl Formats {
-    pub fn id(&mut self, format: &[u8]) -> usize {
-        match self.columns.iter().position(|f| f == format) {
-            Some(i) => i,
-            None => {
-                self.columns.push(format.to_vec());
-                self.columns.len() - 1
-            }
-        }
-    }
-
-    /// The key set for the FORMAT columns `ids`.
-    pub fn key_set(&mut self, ids: impl Iterator<Item = usize>) -> usize {
+    /// The key set for the FORMAT columns `ids` of `columns`.
+    pub fn key_set(&mut self, columns: &[Vec<u8>], ids: impl Iterator<Item = usize>) -> usize {
         self.want.clear();
-        self.want.resize(self.columns.len().div_ceil(64), 0);
+        self.want.resize(columns.len().div_ceil(64), 0);
         for i in ids {
             self.want[i / 64] |= 1 << (i % 64);
         }
@@ -56,21 +47,25 @@ impl Formats {
                 .map(<[u8]>::to_vec)
                 .collect()
         };
-        let mut index = vec![None; self.columns.len()];
+        let mut index = vec![None; columns.len()];
         let mut keys: BTreeSet<Vec<u8>> = BTreeSet::new();
         let members: Vec<usize> = (0..self.want.len() * 64)
             .filter(|&i| self.want[i / 64] >> (i % 64) & 1 == 1)
             .collect();
         for &m in &members {
-            keys.extend(split(&self.columns[m]).into_iter().filter(|k| k != b"GT"));
+            keys.extend(split(&columns[m]).into_iter().filter(|k| k != b"GT"));
         }
         let keys: Vec<Vec<u8>> = keys.into_iter().collect();
         for &m in &members {
-            let f = split(&self.columns[m]);
+            let f = split(&columns[m]);
             let find = |k: &[u8]| f.iter().position(|x| x == k);
+            let places: Vec<Option<usize>> = keys.iter().map(|k| find(k)).collect();
             index[m] = Some(KeyIndex {
                 gt: find(b"GT"),
-                keys: keys.iter().map(|k| find(k)).collect(),
+                same: f.len() == keys.len() + 1
+                    && f[0] == b"GT"
+                    && places.iter().enumerate().all(|(i, p)| *p == Some(i + 1)),
+                keys: places,
             });
         }
         let mut text = b"GT".to_vec();

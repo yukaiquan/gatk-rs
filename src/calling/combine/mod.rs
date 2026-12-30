@@ -18,6 +18,7 @@ mod info;
 mod merger;
 mod pieces;
 mod queue;
+pub(super) mod record;
 mod sample;
 mod site;
 mod walk;
@@ -26,7 +27,6 @@ use super::gvcf::{GvcfReader, merge_intervals};
 use super::info::InfoTypes;
 use super::io::{Error, Interval, Reference};
 use super::vcfout::VcfWriter;
-pub(super) use info::sample_depth;
 use merger::{Column, Merger};
 use pieces::Cutter;
 use std::path::{Path, PathBuf};
@@ -80,7 +80,6 @@ pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
         columns.iter().map(|c| c.name.as_str()),
         command,
     )?;
-    let inputs: Vec<usize> = readers.iter().map(|r| r.samples.len()).collect();
     let mut out = VcfWriter::create(&cfg.output, &header, contigs, cfg.index)?;
     let level = out.compressed().then_some(COMPRESSION);
     let types = Arc::new(InfoTypes::read(readers.iter().flat_map(|r| &r.meta)));
@@ -91,14 +90,14 @@ pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
             reference,
             contigs,
             level,
-            &inputs,
+            readers.len(),
             &columns,
             types.clone(),
         ));
     }
     let records = (SEGMENT_COLUMNS / columns.len().max(1))
         .clamp(256, 8192)
-        .max(4 * inputs.len());
+        .max(16 * readers.len());
     let mut cutter = Cutter::new(readers, intervals, records)?;
     pieces::run_pieces(&mut cutter, &mut mergers, &mut out)?;
     if cutter.crossed() {
@@ -113,7 +112,7 @@ pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
 
 /// Compression level of the output. At this level a cohort GVCF is still
 /// smaller than GATK's, and compressing no longer takes most of the time.
-const COMPRESSION: u32 = 3;
+const COMPRESSION: u32 = 2;
 
 /// About how many sample columns one piece of the merge holds. With many
 /// inputs it holds more, since each piece repeats a record of every input.

@@ -4,6 +4,7 @@
 //! look up only the INFO and FORMAT values they need. With intervals, an
 //! indexed file is read only around them.
 
+use super::combine::record::{Names, Record, SHORT};
 use super::io::{Contig, Error, Interval, Reference};
 use noodles::bgzf;
 use noodles::bgzf::io::Seek as _;
@@ -295,6 +296,23 @@ impl Lines {
         Ok(n > 0)
     }
 
+    /// What is at hand of the file; empty at its end.
+    fn fill_buf(&mut self) -> std::io::Result<&[u8]> {
+        match self {
+            Lines::Bgzf(r) => r.fill_buf(),
+            Lines::Threaded(r) => r.fill_buf(),
+            Lines::Other(r) => r.fill_buf(),
+        }
+    }
+
+    fn consume(&mut self, n: usize) {
+        match self {
+            Lines::Bgzf(r) => r.consume(n),
+            Lines::Threaded(r) => r.consume(n),
+            Lines::Other(r) => r.consume(n),
+        }
+    }
+
     fn seek(&mut self, to: bgzf::VirtualPosition) -> std::io::Result<()> {
         match self {
             Lines::Bgzf(r) => r.seek_to_virtual_position(to)?,
@@ -405,7 +423,6 @@ pub struct GvcfReader {
     pub meta: Vec<String>,
     pub samples: Vec<String>,
     contigs: Arc<Contigs>,
-    peeked: Option<Rec>,
     buf: Vec<u8>,
     last: (usize, i64),
     /// Sorted, disjoint intervals to read, the one being read, and their places in the file.
@@ -413,6 +430,8 @@ pub struct GvcfReader {
     current: usize,
     seeker: Option<Seeker>,
     sites_only: bool,
+    /// The FORMAT column of the last record, and its number in a merge.
+    format: (Vec<u8>, u32),
     /// A buffer for the next record's line.
     spare: Vec<u8>,
 }
@@ -449,7 +468,7 @@ impl GvcfReader {
             meta,
             samples,
             contigs: Contigs::new(&[], &HashSet::new()),
-            peeked: None,
+            format: (Vec::new(), 0),
             buf,
             last: (0, -1),
             intervals: None,
@@ -692,9 +711,6 @@ impl GvcfReader {
 
     /// Next record, or None at end of file. Checks coordinate order against reference order.
     pub fn next_rec(&mut self) -> Result<Option<Rec>, Error> {
-        if let Some(r) = self.peeked.take() {
-            return Ok(Some(r));
-        }
         loop {
             if let Some(iv) = &self.intervals
                 && self.current >= iv.len()
@@ -747,12 +763,97 @@ impl GvcfReader {
         }
     }
 
-    pub fn peek(&mut self) -> Result<Option<&Rec>, Error> {
-        if self.peeked.is_none() {
-            self.peeked = self.next_rec()?;
+    /// Next record of a merge. A plain reference block of a single-sample
+    /// GVCF is read where it lies, without a copy of its line.
+    pub fn next_in_merge(&mut self, names: &mut Names) -> Result<Option<Record>, Error> {
+        if self.samples.len() == 1 && !self.sites_only {
+            while let Some((block, len)) = self.plain_block()? {
+                let (tid, pos, end) = (block.tid(), block.pos(), block.end());
+                if let Some(iv) = &self.intervals {
+                    match iv.get(self.current) {
+                        Some(x) if (x.0, x.2) > (tid, pos) => {
+                            if (tid, end) < (x.0, x.1) {
+                                self.lines.consume(len);
+                                self.last = (tid, pos);
+                                continue;
+                            }
+                        }
+                        _ => break,
+                    }
+                }
+                self.lines.consume(len);
+                self.last = (tid, pos);
+                return Ok(Some(block));
+            }
         }
-        Ok(self.peeked.as_ref())
+        let Some(rec) = self.next_rec()? else {
+            return Ok(None);
+        };
+        let format = names.number(rec.format());
+        if self.format.0 != rec.format() {
+            self.format = (rec.format().to_vec(), format);
+        }
+        Ok(Some(Record::Full(Box::new(rec), format)))
     }
+
+    /// The next line, if it is all in the buffer and a reference block with
+    /// nothing unusual about it, and how many bytes it takes. Anything else is
+    /// left to [`Self::next_rec`].
+    fn plain_block(&mut self) -> Result<Option<(Record, usize)>, Error> {
+        let l = self.lines.fill_buf()?;
+        Ok(plain_block(l, &self.contigs, self.last, &self.format))
+    }
+}
+
+/// See [`GvcfReader::plain_block`]. `last` is where the line before it starts,
+/// and `format` its FORMAT column.
+fn plain_block(
+    line: &[u8],
+    contigs: &Contigs,
+    last: (usize, i64),
+    format: &(Vec<u8>, u32),
+) -> Option<(Record, usize)> {
+    let tid = last.0;
+    let l = line.strip_prefix(contigs.names.get(tid)?.as_bytes())?;
+    let (pos, l) = digits(l.strip_prefix(b"\t")?)?;
+    let l = l.strip_prefix(b"\t.\t")?;
+    let (base, l) = l.split_first()?;
+    if !matches!(base, b'A' | b'C' | b'G' | b'T' | b'N') {
+        return None;
+    }
+    let l = l.strip_prefix(b"\t<NON_REF>\t.\t.\t")?;
+    let (end, l) = match l.strip_prefix(b"END=") {
+        Some(l) => digits(l)?,
+        None => (pos, l.strip_prefix(b".")?),
+    };
+    let l = l.strip_prefix(b"\t")?.strip_prefix(format.0.as_slice())?;
+    let l = l.strip_prefix(b"\t")?;
+    let len = l.iter().take(SHORT + 1).position(|&b| b < b' ')?;
+    let known = contigs.lengths[tid].is_some_and(|n| end <= n);
+    if l[len] != b'\n' || format.0.is_empty() || !known || pos < 1 || pos <= last.1 || end < pos {
+        return None;
+    }
+    let mut text = [0; SHORT];
+    text[..len].copy_from_slice(&l[..len]);
+    let block = Record::Block {
+        pos: pos - 1,
+        end: end - 1,
+        seq: 0,
+        tid: tid as u32,
+        format: format.1,
+        len: len as u8,
+        text,
+    };
+    Some((block, line.len() - l.len() + len + 1))
+}
+
+/// The number that `l` starts with, and the rest.
+fn digits(l: &[u8]) -> Option<(i64, &[u8])> {
+    let n = l.iter().take(19).position(|b| !b.is_ascii_digit())?;
+    (n > 0).then(|| {
+        let number = l[..n].iter().fold(0, |a, &b| a * 10 + (b - b'0') as i64);
+        (number, &l[n..])
+    })
 }
 
 /// Reference bases with a small sliding cache (for block REF bases).

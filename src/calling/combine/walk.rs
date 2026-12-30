@@ -36,6 +36,8 @@ pub(super) struct Walk {
     pub held: Vec<Held>,
     /// Whether an input's samples are taking part (GATK `samples`).
     present: Vec<bool>,
+    /// Which inputs have a record in the group that joins.
+    arriving: Vec<bool>,
     /// The end of the last line, and where the REF of a block after it comes from.
     last: Option<Place>,
     after: Place,
@@ -54,6 +56,7 @@ impl Walk {
         Self {
             held: Vec::new(),
             present: vec![false; inputs],
+            arriving: vec![false; inputs],
             last: None,
             after: (0, 0),
             tid: 0,
@@ -170,9 +173,10 @@ impl Walk {
             };
         }
         let new = new.unwrap_or_default();
-        let present = &mut self.present;
+        new.iter().for_each(|x| self.arriving[x.input] = true);
+        let (present, arriving) = (&mut self.present, &self.arriving);
         self.held.retain(|x| {
-            let leaves = x.end == at.1 || new.iter().any(|n| n.input == x.input);
+            let leaves = x.end == at.1 || arriving[x.input];
             if leaves {
                 let (input, seq) = (x.input, x.seq);
                 steps.push(Step::Leave { input, seq });
@@ -180,6 +184,7 @@ impl Walk {
             }
             !leaves
         });
+        new.iter().for_each(|x| self.arriving[x.input] = false);
     }
 }
 

@@ -1,6 +1,6 @@
 //! Reading the input: filters, crowded starts and what every worker knows of them.
 use super::HcConfig;
-use crate::calling::io::{Alignments, Error, Interval, Reference};
+use crate::calling::io::{Alignments, Error, Interval, Keep, ReadCache, Reference};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
 use crate::calling::read::{self, Read};
 use std::collections::HashMap;
@@ -22,12 +22,15 @@ pub(super) struct Shared {
     /// Filled position by position in reference order: GATK draws from one
     /// random generator for the whole run.
     pub kept: Arc<RwLock<Kept>>,
-    /// Padded intervals by contig, sorted and joined; `None` for all reads.
-    shards: Option<Arc<Shards>>,
+    /// The reads that GATK sees and its filters let through.
+    keep: Keep,
+    pub cache: Arc<ReadCache>,
 }
 
 impl Shared {
-    pub fn new(intervals: Option<&[Interval]>, contigs: usize, padding: i64) -> Self {
+    pub fn new(intervals: Option<&[Interval]>, contigs: usize, cfg: &HcConfig) -> Self {
+        let padding = cfg.region.padding;
+        // Padded intervals by contig, sorted and joined; `None` for all reads.
         let shards = intervals.map(|intervals| {
             let mut by_contig: Shards = vec![Vec::new(); contigs];
             for &(tid, s, e) in intervals {
@@ -37,23 +40,25 @@ impl Shared {
                     _ => by_contig[tid].push((s, e)),
                 }
             }
-            Arc::new(by_contig)
+            by_contig
         });
+        let min_mapq = cfg.min_mapq;
         Self {
             kept: Arc::default(),
-            shards,
+            keep: Arc::new(move |r| r.passes_default_filters(min_mapq) && sees(&shards, r)),
+            cache: Arc::default(),
         }
     }
+}
 
-    /// Whether GATK, reading only its padded intervals, sees the read.
-    fn sees(&self, r: &Read) -> bool {
-        let Some(shards) = &self.shards else {
-            return true;
-        };
-        let v = &shards[r.tid];
-        let i = v.partition_point(|&(_, e)| e <= r.start);
-        v.get(i).is_some_and(|&(s, _)| s < r.end())
-    }
+/// Whether GATK, reading only its padded intervals, sees the read.
+fn sees(shards: &Option<Shards>, r: &Read) -> bool {
+    let Some(shards) = shards else {
+        return true;
+    };
+    let v = &shards[r.tid];
+    let i = v.partition_point(|&(_, e)| e <= r.start);
+    v.get(i).is_some_and(|&(s, _)| s < r.end())
 }
 
 /// Decides which reads stay at the crowded starts. GATK draws them from one
@@ -128,10 +133,9 @@ impl Ctx {
     }
 
     /// Reads overlapping [lo, hi) that pass the filters, in file order.
-    fn fetch(&mut self, cfg: &HcConfig, tid: usize, lo: i64, hi: i64) -> Result<Vec<Read>, Error> {
-        let mut reads = self.alignments.fetch(tid, lo, hi)?;
-        reads.retain(|r| r.passes_default_filters(cfg.min_mapq) && self.shared.sees(r));
-        Ok(reads)
+    fn fetch(&mut self, tid: usize, lo: i64, hi: i64) -> Result<Vec<Arc<Read>>, Error> {
+        let Shared { keep, cache, .. } = &self.shared;
+        self.alignments.fetch((tid, lo, hi), keep, cache)
     }
 }
 
@@ -139,7 +143,7 @@ impl Ctx {
 /// more reads start than may stay. Those are thinned out as `Shared::kept`
 /// says; `undecided` is set when that does not hold one of them yet.
 pub(super) struct Loaded {
-    pub reads: Vec<Read>,
+    pub reads: Vec<Arc<Read>>,
     pub crowded: Vec<(i64, u32)>,
     pub undecided: bool,
 }
@@ -153,7 +157,7 @@ pub(super) fn load_reads(
     last: i64,
 ) -> Result<Loaded, Error> {
     let from = lo - READ_MARGIN;
-    let mut raw = ctx.fetch(cfg, tid, from, last)?;
+    let mut raw = ctx.fetch(tid, from, last)?;
     let max = cfg.max_reads_per_start;
     let mut out = Loaded {
         reads: Vec::new(),
@@ -167,7 +171,7 @@ pub(super) fn load_reads(
         starts.dedup();
         starts.retain(|&s| s < from);
         let rest = raw.split_off(raw.partition_point(|r| r.start < from));
-        raw = ctx.fetch(cfg, tid, starts[0], from)?;
+        raw = ctx.fetch(tid, starts[0], from)?;
         raw.retain(|r| starts.binary_search(&r.start).is_ok());
         raw.extend(rest);
     }
@@ -178,11 +182,8 @@ pub(super) fn load_reads(
         let n = raw[i..].iter().take_while(|r| r.start == start).count();
         let wanted = |r: &Read| r.end() > lo && r.start < hi;
         if max == 0 || n <= max {
-            for r in &mut raw[i..i + n] {
-                if wanted(r) {
-                    out.reads.push(std::mem::take(r));
-                }
-            }
+            let group = raw[i..i + n].iter().filter(|r| wanted(r));
+            out.reads.extend(group.cloned());
         } else {
             out.crowded.push((start, n as u32));
             match kept.get(&(tid, start)) {

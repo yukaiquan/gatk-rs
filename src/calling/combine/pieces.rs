@@ -1,20 +1,25 @@
 //! Cuts the merge into pieces, so that several threads can work on it.
 use super::merger::Merger;
 use super::queue::MergeQueue;
+use super::record::{Names, Record};
 use super::walk::{Held, Step, Walk};
-use crate::calling::gvcf::{GvcfReader, Rec};
+use crate::calling::gvcf::GvcfReader;
 use crate::calling::io::Error;
 use crate::calling::vcfout::{Segment, VcfWriter};
 use std::collections::{BTreeMap, VecDeque};
 use std::panic::AssertUnwindSafe;
-use std::sync::{Condvar, Mutex, mpsc};
+use std::sync::{Arc, Condvar, Mutex, mpsc};
 
 /// A stretch of the merge that can be written on its own.
 pub(super) struct Piece {
+    /// Its place among the pieces.
+    pub number: usize,
     /// Records from before that still take part, in merge order.
-    pub live: Vec<(usize, Rec)>,
+    pub live: Vec<(usize, Record)>,
     /// The records that start in it, in merge order.
-    pub records: VecDeque<(usize, Rec)>,
+    pub records: VecDeque<(usize, Record)>,
+    /// The FORMAT columns up to here.
+    pub names: Arc<Names>,
     pub steps: Vec<Step>,
 }
 
@@ -30,7 +35,12 @@ pub(super) struct Cutter {
     records: usize,
     walk: Walk,
     /// The records `walk` holds.
-    live: Vec<(usize, Rec)>,
+    live: Vec<(usize, Record)>,
+    names: Names,
+    /// `names` as the last piece got it.
+    shared: Arc<Names>,
+    /// How many pieces there have been.
+    cut: usize,
     done: bool,
 }
 
@@ -40,13 +50,17 @@ impl Cutter {
         intervals: Option<Vec<(usize, i64, i64)>>,
         records: usize,
     ) -> Result<Self, Error> {
+        let mut names = Names::default();
         Ok(Self {
-            queue: MergeQueue::new(&mut readers)?,
+            queue: MergeQueue::new(&mut readers, &mut names)?,
             walk: Walk::new(readers.len(), intervals),
             readers,
             spare: Vec::new(),
             records,
             live: Vec::new(),
+            names,
+            shared: Arc::default(),
+            cut: 0,
             done: false,
         })
     }
@@ -79,14 +93,16 @@ impl Cutter {
             };
             new.clear();
             while self.queue.head() == Some(place) {
-                let next = self.queue.pop(&mut self.readers, &mut self.spare)?;
+                let next = self
+                    .queue
+                    .pop(&mut self.readers, &mut self.names, &mut self.spare)?;
                 let (input, x) = next.expect("a record is queued");
                 new.push(Held {
                     input,
-                    seq: x.seq,
-                    tid: x.tid,
-                    pos: x.pos,
-                    end: x.end,
+                    seq: x.seq(),
+                    tid: x.tid(),
+                    pos: x.pos(),
+                    end: x.end(),
                     block: x.is_block(),
                 });
                 records.push_back((input, x));
@@ -104,18 +120,24 @@ impl Cutter {
         if !self.done {
             // What the walk still holds goes on into the next piece.
             let mut old = live.iter();
-            let start = records.front().map_or(0, |x| x.1.seq);
+            let start = records.front().map_or(0, |x| x.1.seq());
             for x in &self.walk.held {
                 let from = match x.seq.checked_sub(start) {
                     Some(i) => &records[i as usize],
-                    None => old.find(|o| o.1.seq == x.seq).expect("a held record"),
+                    None => old.find(|o| o.1.seq() == x.seq).expect("a held record"),
                 };
                 self.live.push(from.clone());
             }
         }
+        if self.shared.list.len() != self.names.list.len() {
+            self.shared = Arc::new(self.names.clone());
+        }
+        self.cut += 1;
         Ok(Some(Piece {
+            number: self.cut,
             live,
             records,
+            names: self.shared.clone(),
             steps,
         }))
     }

@@ -1,4 +1,5 @@
 //! INFO of a merged variant record.
+use super::record::depth;
 use super::site::Kind;
 use crate::calling::gvcf::{Rec, parse_float, parse_int};
 use crate::calling::info::{InfoTypes, Numbers};
@@ -39,12 +40,12 @@ impl<'a> Info<'a> {
         }
     }
 
-    /// Add a variant record with this many samples.
-    pub fn add(&mut self, rec: &'a Rec, kind: Kind, samples: usize) {
+    /// Add a variant record.
+    pub fn add(&mut self, rec: &'a Rec, kind: Kind) {
         // GATK calculateVCDepth.
         self.dp += match rec.info(b"DP") {
             Some(v) => parse_int(v).unwrap_or(0),
-            None => sample_depth(rec, samples),
+            None => depth(rec.format(), rec.sample_texts()),
         };
         if kind == Kind::Span {
             return;
@@ -119,17 +120,6 @@ impl<'a> Info<'a> {
             }
         }
     }
-}
-
-/// What a record without INFO DP adds to it: each sample's MIN_DP, or DP without one.
-pub fn sample_depth(r: &Rec, samples: usize) -> i64 {
-    (0..samples)
-        .filter_map(|s| {
-            r.fmt(s, b"MIN_DP")
-                .or_else(|| r.fmt(s, b"DP"))
-                .and_then(parse_int)
-        })
-        .sum()
 }
 
 fn fmt_num(x: f64) -> String {

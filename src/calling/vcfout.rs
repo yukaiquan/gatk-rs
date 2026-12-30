@@ -2,7 +2,7 @@
 //! the GVCF reference-block combiner.
 use super::caller::VarRecord;
 use super::io::{Contig, Error};
-use super::pileup::RefSite;
+use super::pileup::{RefSite, bare_site};
 use flate2::{Compression, Crc, write::DeflateEncoder};
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -10,6 +10,9 @@ use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 const BLOCK: usize = 0xff00;
+/// Compression level: a GVCF is a few thousandths larger than at level 6 and
+/// takes a quarter less time to compress.
+const LEVEL: u32 = 5;
 const EOF: [u8; 28] = [
     31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0, 27, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
@@ -51,7 +54,7 @@ impl<W: Write> Bgzf<W> {
             inner,
             buf: Vec::with_capacity(BLOCK),
             coffset: 0,
-            level: 6,
+            level: LEVEL,
         }
     }
     pub fn with_level(inner: W, level: u32) -> Self {
@@ -275,14 +278,18 @@ impl Segment {
             entries: Vec::new(),
         }
     }
-    /// As [`VcfWriter::record`].
-    pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
+    /// As [`VcfWriter::record`], with the line in `parts`.
+    pub fn record(&mut self, tid: usize, beg: i64, end: i64, parts: &[&[u8]]) -> Result<(), Error> {
         if self.plain {
-            self.bytes.inner.extend_from_slice(line);
+            for part in parts {
+                self.bytes.inner.extend_from_slice(part);
+            }
             return Ok(());
         }
         let from = self.bytes.virtual_offset();
-        self.bytes.write_all(line)?;
+        for part in parts {
+            self.bytes.write_all(part)?;
+        }
         self.entries
             .push((tid, beg, end, from, self.bytes.virtual_offset()));
         Ok(())
@@ -460,12 +467,12 @@ impl Depths {
         }
     }
 
-    /// The median depth, as GATK rounds it, and the smallest depth.
-    fn median_min(&self) -> (u32, u32) {
+    /// The median depth, as GATK rounds it, and the smallest depth. Puts the
+    /// depths in order.
+    fn median_min(&mut self) -> (u32, u32) {
         let n = self.len();
         match self {
-            Depths::List(v) => {
-                let mut d = v.clone();
+            Depths::List(d) => {
                 d.sort_unstable();
                 ((d[(n - 1) / 2] + d[n / 2]).div_ceil(2), d[0])
             }
@@ -511,6 +518,10 @@ pub struct GvcfWriter {
     names: Vec<String>,
     ploidy: usize,
     block: Option<Block>,
+    /// The last block written, for its room.
+    spare: Option<Block>,
+    /// The line being written.
+    line: Vec<u8>,
     pub bp_resolution: bool,
     /// The band of each GQ (`--gvcf-gq-bands`).
     bands: [i32; 100],
@@ -520,7 +531,25 @@ pub struct GvcfWriter {
     /// End (exclusive) of the last variant record, by contig.
     var_end: Option<(usize, i64)>,
     /// What a position without reads gets.
-    bare: RefSite,
+    bare: (RefSite, Vec<i32>),
+}
+
+/// Append `x` in decimal.
+fn push_number(out: &mut Vec<u8>, x: i64) {
+    let mut digits = [0u8; 20];
+    let (mut at, mut rest) = (digits.len(), x.unsigned_abs());
+    loop {
+        at -= 1;
+        digits[at] = b'0' + (rest % 10) as u8;
+        rest /= 10;
+        if rest == 0 {
+            break;
+        }
+    }
+    if x < 0 {
+        out.push(b'-');
+    }
+    out.extend_from_slice(&digits[at..]);
 }
 
 pub fn join<T: ToString>(v: &[T], sep: &str) -> String {
@@ -542,11 +571,13 @@ impl GvcfWriter {
             names,
             ploidy,
             block: None,
+            spare: None,
+            line: Vec::new(),
             bp_resolution: false,
             bands: band_table(&crate::calling::hc::default_gq_bands()),
             floor_blocks: false,
             var_end: None,
-            bare: RefSite::bare(ploidy),
+            bare: bare_site(ploidy),
         }
     }
     /// Use the bands of `--gvcf-gq-bands` (their upper bounds).
@@ -554,40 +585,55 @@ impl GvcfWriter {
         self.bands = band_table(upper);
     }
     fn flush(&mut self) -> Result<(), Error> {
-        let Some(b) = self.block.take() else {
+        let Some(mut b) = self.block.take() else {
             return Ok(());
         };
         let (dp, min_dp) = b.dps.median_min();
         let gq = b.pl[1..].iter().copied().min().unwrap_or(0).min(99);
-        let gt = vec!["0"; self.ploidy].join("/");
-        if self.floor_blocks {
-            let line = format!(
-                "{}\t{}\t.\t{}\t<NON_REF>\t.\t.\tEND={}\tGT:DP:GQ\t{}:{}:{}\n",
-                self.names[b.tid],
-                b.start + 1,
-                b.ref_base as char,
-                b.end + 1,
-                gt,
-                dp,
-                b.band,
-            );
-            return self.out.record(b.tid, b.start, b.end + 1, line.as_bytes());
+        let line = &mut self.line;
+        line.clear();
+        line.extend_from_slice(self.names[b.tid].as_bytes());
+        line.push(b'\t');
+        push_number(line, b.start + 1);
+        line.extend_from_slice(b"\t.\t");
+        line.push(b.ref_base);
+        line.extend_from_slice(b"\t<NON_REF>\t.\t.\tEND=");
+        push_number(line, b.end + 1);
+        let floor = self.floor_blocks;
+        line.extend_from_slice(if floor {
+            b"\tGT:DP:GQ\t"
+        } else {
+            b"\tGT:DP:GQ:MIN_DP:PL\t"
+        });
+        for i in 0..self.ploidy {
+            line.extend_from_slice(if i == 0 { b"0" } else { b"/0" });
         }
-        let line = format!(
-            "{}\t{}\t.\t{}\t<NON_REF>\t.\t.\tEND={}\tGT:DP:GQ:MIN_DP:PL\t{}:{}:{}:{}:{}\n",
-            self.names[b.tid],
-            b.start + 1,
-            b.ref_base as char,
-            b.end + 1,
-            gt,
-            dp,
-            gq,
-            min_dp,
-            join(&b.pl, ",")
-        );
-        self.out.record(b.tid, b.start, b.end + 1, line.as_bytes())
+        line.push(b':');
+        push_number(line, dp.into());
+        line.push(b':');
+        push_number(line, if floor { b.band } else { gq }.into());
+        if !floor {
+            line.push(b':');
+            push_number(line, min_dp.into());
+            for (i, &pl) in b.pl.iter().enumerate() {
+                line.push(if i == 0 { b':' } else { b',' });
+                push_number(line, pl.into());
+            }
+        }
+        line.push(b'\n');
+        self.out.record(b.tid, b.start, b.end + 1, line)?;
+        // The next block takes its place.
+        self.spare = Some(b);
+        Ok(())
     }
-    pub fn add_ref(&mut self, tid: usize, site: &RefSite, ref_base: u8) -> Result<(), Error> {
+    /// Add a reference site with the PLs `pl`.
+    pub fn add_ref(
+        &mut self,
+        tid: usize,
+        site: &RefSite,
+        pl: &[i32],
+        ref_base: u8,
+    ) -> Result<(), Error> {
         if self.bp_resolution {
             let line = format!(
                 "{}\t{}\t.\t{}\t<NON_REF>\t.\t.\t.\tGT:AD:DP:GQ:PL\t{}:{},{}:{}:{}:{}\n",
@@ -599,7 +645,7 @@ impl GvcfWriter {
                 site.ad.1,
                 site.dp,
                 site.gq.min(99),
-                join(&site.pl, ",")
+                join(pl, ",")
             );
             return self
                 .out
@@ -609,16 +655,16 @@ impl GvcfWriter {
         if self.var_end.is_some_and(|(t, e)| t == tid && site.pos < e) {
             return Ok(());
         }
-        self.add_sites(tid, site.pos, 1, site, ref_base)
+        self.add_sites(tid, site.pos, 1, (site, pl), ref_base)
     }
 
     /// Add positions without reads from `pos` on, one for each of `bases`.
     pub fn add_bare(&mut self, tid: usize, mut pos: i64, bases: &[u8]) -> Result<(), Error> {
-        let mut site = self.bare.clone();
+        let (mut site, pl) = self.bare.clone();
         if self.bp_resolution {
             for &base in bases {
                 site.pos = pos;
-                self.add_ref(tid, &site, base)?;
+                self.add_ref(tid, &site, &pl, base)?;
                 pos += 1;
             }
             return Ok(());
@@ -630,7 +676,7 @@ impl GvcfWriter {
         };
         match bases.get(under..) {
             Some(bases @ &[first, ..]) => {
-                self.add_sites(tid, pos + under as i64, bases.len(), &site, first)
+                self.add_sites(tid, pos + under as i64, bases.len(), (&site, &pl), first)
             }
             _ => Ok(()),
         }
@@ -643,7 +689,7 @@ impl GvcfWriter {
         tid: usize,
         pos: i64,
         n: usize,
-        site: &RefSite,
+        (site, pl): (&RefSite, &[i32]),
         ref_base: u8,
     ) -> Result<(), Error> {
         let end = pos + n as i64 - 1;
@@ -655,13 +701,23 @@ impl GvcfWriter {
         {
             b.end = end;
             b.dps.push(site.dp, n);
-            for (x, &y) in b.pl.iter_mut().zip(&site.pl) {
+            for (x, &y) in b.pl.iter_mut().zip(pl) {
                 *x = (*x).min(y);
             }
             return Ok(());
         }
         self.flush()?;
-        let mut dps = Depths::List(Vec::new());
+        let (mut depths, mut pls) = (Vec::new(), Vec::new());
+        if let Some(Block { dps, pl, .. }) = self.spare.take() {
+            pls = pl;
+            if let Depths::List(list) = dps {
+                depths = list;
+            }
+        }
+        depths.clear();
+        pls.clear();
+        pls.extend_from_slice(pl);
+        let mut dps = Depths::List(depths);
         dps.push(site.dp, n);
         self.block = Some(Block {
             tid,
@@ -670,7 +726,7 @@ impl GvcfWriter {
             ref_base,
             band: bd,
             dps,
-            pl: site.pl.clone(),
+            pl: pls,
         });
         Ok(())
     }
@@ -810,17 +866,16 @@ mod tests {
         let site = |pos: i64| RefSite {
             pos,
             dp: 10,
-            pl: vec![0, 30, 300],
             gq: 30,
             ad: (10, 0),
         };
         w.add_var(0, &record(10, b"ACGTACGTAC", b"A")).unwrap();
         for pos in 11..13 {
-            w.add_ref(0, &site(pos), b'A').unwrap();
+            w.add_ref(0, &site(pos), &[0, 30, 300], b'A').unwrap();
         }
         w.add_var(0, &record(13, b"T", b"G")).unwrap();
         for pos in 14..25 {
-            w.add_ref(0, &site(pos), b'A').unwrap();
+            w.add_ref(0, &site(pos), &[0, 30, 300], b'A').unwrap();
         }
         w.finish().unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
@@ -851,8 +906,9 @@ mod tests {
                 w.add_bare(0, 15, &bases[4..]).unwrap();
             } else {
                 for (pos, &base) in (11..).zip(&bases) {
-                    let bare = RefSite::bare(2);
-                    w.add_ref(0, &RefSite { pos, ..bare }, base).unwrap();
+                    let (bare, pl) = bare_site(2);
+                    let site = RefSite { pos, ..bare };
+                    w.add_ref(0, &site, &pl, base).unwrap();
                 }
             }
             w.finish().unwrap();
@@ -880,7 +936,7 @@ mod tests {
                 for pos in [10, 20] {
                     let mut seg = Segment::new(level);
                     let line = format!("c\t{pos}\n");
-                    seg.record(0, pos - 1, pos, line.as_bytes()).unwrap();
+                    seg.record(0, pos - 1, pos, &[line.as_bytes()]).unwrap();
                     seg.close().unwrap();
                     out.append(&seg).unwrap();
                 }

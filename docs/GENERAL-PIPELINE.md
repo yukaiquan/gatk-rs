@@ -220,8 +220,39 @@ The 106 files above, 24 new ones and the two bwa-aligned cohorts (BAM to joint
 VCF) were compared with GATK 4.7.0.0 again at 1 and 3 threads, and the 106 also
 with the AVX2 kernels: 0 different.
 
+The version after that saves most where reads come from CRAM. One thread, wall
+time, best of three runs, simulated data; the records are the same as before in
+every row:
+
+| Data | BAM before | BAM now | CRAM before | CRAM now |
+|---|---|---|---|---|
+| 600 kb, 30x | 5.4 s | 3.0 s | 7.7 s | 3.8 s |
+| 2 Mb, 8x | 7.3 s | 3.2 s | 10.9 s | 4.1 s |
+| 30 Mb, few covered places | 2.8 s | 1.4 s | 10.8 s | 1.6 s |
+| 60 kb, 60x, dense variants | 8.5 s | 7.3 s | 8.9 s | 7.6 s |
+
+With four threads the 8x CRAM went from 7.1 to 1.6 seconds, and peak memory with
+one thread from 96 to 53 MB. GATK took 40 seconds for the 8x BAM.
+
+- **Reads are decoded once.** A CRAM container holds 10,000 reads, which at low
+  depth is far more than a window, and each window used to decode its
+  containers again, once per pass, and check them against the reference. Now
+  both passes go along the genome together and take the reads from a cache:
+  whole containers for CRAM, tiles of 50 kb for BAM. A read's name, bases and
+  qualities lie in one buffer that clipped copies share.
+- **Smith-Waterman near the diagonal.** A haplotype differs from the reference
+  in a few places, so its best path stays close to the diagonal. Only a band
+  is filled, and a bound on the score of any path that leaves it shows whether
+  the full matrix could have given another result; if it could, the matrix is
+  filled as before. Tests compare both on 6,000 random pairs.
+- **The reference model goes read by read.** Each read adds its terms to the
+  sites it covers in one sweep, in the order in which GATK adds them, and the
+  sums that need only counts are kept as counts.
+- **Fewer allocations** in the assembly graph, the PCR model and the writer.
+  Repeat lengths are found once per sequence, not once per base.
+
 With `--threads N`, a genome or interval list too small to give every thread
-work is cut into windows of at least 10 kb. GATK carries the deletions it has
+work is cut into smaller windows than the usual 50 kb. GATK carries the deletions it has
 emitted from one region to the next, so each chunk first calls the active
 regions just before it to rebuild them; the writer checks that state against
 the previous chunk's and calls the chunk again from the exact state when they
@@ -459,10 +490,8 @@ and 0.01 s now, because only that part of the file is read.
 - In GenotypeGVCFs, samples with the same PLs share their posteriors and calls.
   The sums over samples still run in GATK's order, because their rounding
   depends on it. Terms too small to change a sum are skipped.
-- CombineGVCFs writes at compression level 3 instead of 6, because compressing
-  had become most of the time. Its files grow by a fifth to a third. They are
-  still 12% to 24% smaller than GATK's up to 100 samples, and 6% larger with
-  1,000.
+- CombineGVCFs wrote at compression level 3 instead of 6 here, because
+  compressing had become most of the time.
 - With `--threads`, CombineGVCFs reads the inputs on one thread, because the
   order of records that start together decides the ALT order and depends on all
   records before. It cuts the merge into pieces that the threads merge and
@@ -470,6 +499,23 @@ and 0.01 s now, because only that part of the file is read.
   the two things that depend on earlier sites: deletions that let a `*` stay,
   and the random QD values.
 - Memory no longer includes a megabyte of buffers per input.
+
+A later version goes further with many samples. A reference block of a
+single-sample GVCF is read where it lies in the decompressed text and kept in
+64 bytes, without a copy of its line. A merged block line is made from the one
+before by writing only the columns of the inputs that have another record. And
+the output is compressed at level 2, as GATK's own is by default. One thread,
+wall time, best of three runs, with the records unchanged:
+
+| Cohort | Lines | Before | Now |
+|---|---|---|---|
+| 540 samples, 40 kb, every block boundary at its own place | 40,018 | 5.4 s | 3.0 s |
+| 540 samples, 100 kb, 48 different ones | 99,909 | 9.3 s | 5.5 s |
+| 48 samples, 100 kb | 99,919 | 1.04 s | 0.72 s |
+
+GATK took 72 seconds for the first. The output is as large as GATK's, within 5%
+either way. Memory did not change. GenotypeGVCFs takes as long as before: most of
+its time goes into decompressing the merged file.
 
 ## Real reads
 

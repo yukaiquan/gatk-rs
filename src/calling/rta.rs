@@ -46,6 +46,9 @@ impl Hasher for KmerHasher {
 }
 
 type KmerBuild = BuildHasherDefault<KmerHasher>;
+/// Sets and maps of vertices and edges, which are only looked up too.
+type Indices = HashSet<usize, KmerBuild>;
+type ByIndex = HashMap<usize, usize, KmerBuild>;
 
 /// A k-mer as a map key: up to 42 bases of A, C, G, T and N packed 3 bits a
 /// base, else the bytes. A k-mer always maps to the same key, and two keys
@@ -229,6 +232,8 @@ struct Split {
 struct Graph {
     v: Vec<Vertex>,
     e: Vec<Edge>,
+    /// Vertices that are alive.
+    n: usize,
 }
 
 impl Graph {
@@ -236,6 +241,7 @@ impl Graph {
         Self {
             v: Vec::with_capacity(n),
             e: Vec::with_capacity(n),
+            n: 0,
         }
     }
     fn add_vertex(&mut self, seq: &[u8]) -> usize {
@@ -245,13 +251,19 @@ impl Graph {
             out: Few::new(),
             inn: Few::new(),
         });
+        self.n += 1;
         self.v.len() - 1
     }
     fn vertices(&self) -> Vec<usize> {
-        (0..self.v.len()).filter(|&i| self.v[i].alive).collect()
+        let mut out = Vec::with_capacity(self.n);
+        out.extend(self.alive());
+        out
+    }
+    fn alive(&self) -> impl Iterator<Item = usize> {
+        (0..self.v.len()).filter(|&i| self.v[i].alive)
     }
     fn n_vertices(&self) -> usize {
-        self.v.iter().filter(|x| x.alive).count()
+        self.n
     }
     fn edges(&self) -> Vec<usize> {
         (0..self.e.len()).filter(|&i| self.e[i].alive).collect()
@@ -299,6 +311,7 @@ impl Graph {
             self.remove_edge(e);
         }
         self.v[v].alive = false;
+        self.n -= 1;
     }
     fn in_deg(&self, v: usize) -> usize {
         self.v[v].inn.len()
@@ -353,16 +366,13 @@ impl Graph {
         self.n_vertices() == 1
     }
     fn ref_source(&self) -> Option<usize> {
-        self.vertices().into_iter().find(|&v| self.is_ref_source(v))
+        self.alive().find(|&v| self.is_ref_source(v))
     }
     fn ref_sink(&self) -> Option<usize> {
-        self.vertices().into_iter().find(|&v| self.is_ref_sink(v))
+        self.alive().find(|&v| self.is_ref_sink(v))
     }
     fn sources(&self) -> Vec<usize> {
-        self.vertices()
-            .into_iter()
-            .filter(|&v| self.in_deg(v) == 0)
-            .collect()
+        self.alive().filter(|&v| self.in_deg(v) == 0).collect()
     }
     fn next_reference_vertex(
         &self,
@@ -405,7 +415,7 @@ impl Graph {
         // Iterative three-colour DFS over all vertices.
         let n = self.v.len();
         let mut color = vec![0u8; n];
-        for s in self.vertices() {
+        for s in self.alive() {
             if color[s] != 0 {
                 continue;
             }
@@ -452,6 +462,24 @@ impl Graph {
         }
         visited
     }
+    /// The graph without what was removed, in the same order. After chains of
+    /// k-mers became single vertices, that is most of it.
+    fn compact(&self) -> Self {
+        let mut out = Self::with_capacity(self.n);
+        let mut place = vec![usize::MAX; self.v.len()];
+        for v in self.alive() {
+            place[v] = out.add_vertex(&self.v[v].seq);
+        }
+        for e in self.e.iter().filter(|e| e.alive) {
+            let (src, tgt) = (place[e.src], place[e.tgt]);
+            out.add_edge_obj(Edge {
+                src,
+                tgt,
+                ..e.clone()
+            });
+        }
+        out
+    }
     fn remove_paths_not_connected_to_ref(&mut self) {
         let (Some(src), Some(snk)) = (self.ref_source(), self.ref_sink()) else {
             return;
@@ -486,46 +514,71 @@ struct RtGraph<'a> {
 }
 
 fn determine_non_unique_kmers(s: &SeqForKmers, k: usize) -> Vec<Vec<u8>> {
-    non_unique_kmers_with(s, k, &mut HashSet::default())
+    non_unique_kmers_with(s, k, &mut Repeats::default())
 }
 
-/// `determine_non_unique_kmers` with a set to reuse between sequences.
-fn non_unique_kmers_with(
-    s: &SeqForKmers,
-    k: usize,
-    all: &mut HashSet<u128, KmerBuild>,
-) -> Vec<Vec<u8>> {
+/// `determine_non_unique_kmers` with a table to reuse between sequences.
+fn non_unique_kmers_with(s: &SeqForKmers, k: usize, all: &mut Repeats) -> Vec<Vec<u8>> {
     let mut nu = Vec::new();
     if s.stop < k {
         return nu;
     }
     // Fast path: k-mers of A, C, G, T and N, 3 bits a base, rolled into one
     // integer key (the same k-mers compare equal as with byte slices).
-    let code = |b: u8| -> Option<u128> {
-        match b {
-            b'A' => Some(1),
-            b'C' => Some(2),
-            b'G' => Some(3),
-            b'T' => Some(4),
-            b'N' => Some(5),
-            _ => None,
-        }
-    };
     let span = &s.seq[..s.stop];
-    if k <= 42 && span.iter().all(|&b| code(b).is_some()) {
-        let mask: u128 = (1u128 << (3 * k)) - 1;
-        all.clear();
-        all.reserve(span.len());
-        let mut key: u128 = 0;
-        for (i, &b) in span.iter().enumerate() {
-            key = ((key << 3) | code(b).unwrap()) & mask;
-            if i + 1 >= k && !all.insert(key) {
-                nu.push(span[i + 1 - k..=i].to_vec());
-            }
-        }
-        return nu;
+    if k > 42 || span.iter().any(|&b| CODE[usize::from(b)] == 0) {
+        return non_unique_slices(span, k);
     }
-    non_unique_slices(span, k)
+    all.clear(span.len());
+    let mask: u128 = (1u128 << (3 * k)) - 1;
+    let mut key: u128 = 0;
+    for (i, &b) in span.iter().enumerate() {
+        key = ((key << 3) | u128::from(CODE[usize::from(b)])) & mask;
+        if i + 1 >= k && !all.insert(key) {
+            nu.push(span[i + 1 - k..=i].to_vec());
+        }
+    }
+    nu
+}
+
+/// A set of k-mer keys that is emptied at no cost: a slot counts only when it was
+/// filled in the current round.
+#[derive(Default)]
+struct Repeats {
+    /// Key and round of each slot; the number of slots is a power of 2.
+    slots: Vec<(u128, u32)>,
+    round: u32,
+}
+
+impl Repeats {
+    /// Empty the set and make room for `n` keys.
+    fn clear(&mut self, n: usize) {
+        let size = (2 * n).next_power_of_two();
+        self.round = self.round.wrapping_add(1);
+        if self.slots.len() < size || self.round == 0 {
+            let size = size.max(self.slots.len());
+            (self.slots, self.round) = (vec![(0, 0); size], 1);
+        }
+    }
+
+    /// Returns whether the key is new.
+    fn insert(&mut self, key: u128) -> bool {
+        const K: u64 = 0x9e37_79b9_7f4a_7c15;
+        let mixed = (key as u64 ^ ((key >> 64) as u64).rotate_left(29)).wrapping_mul(K);
+        let last = self.slots.len() - 1;
+        let mut i = (mixed >> 32) as usize & last;
+        loop {
+            let slot = &mut self.slots[i];
+            if slot.1 != self.round {
+                *slot = (key, self.round);
+                return true;
+            }
+            if slot.0 == key {
+                return false;
+            }
+            i = (i + 1) & last;
+        }
+    }
 }
 
 /// Every repeat of a k-mer of `span`, compared as byte slices.
@@ -658,7 +711,7 @@ impl RtGraph<'_> {
 
 fn find_all_chains(g: &Graph) -> Vec<Vec<usize>> {
     let mut starts: std::collections::VecDeque<usize> = g.sources().into();
-    let mut seen: HashSet<usize> = starts.iter().copied().collect();
+    let mut seen: Indices = starts.iter().copied().collect();
     let mut chains = Vec::new();
     while let Some(cs) = starts.pop_front() {
         for &oe in &g.v[cs].out {
@@ -764,7 +817,7 @@ impl RtGraph<'_> {
             }
         };
         let mut path: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
-        let mut visited: HashSet<usize> = HashSet::new();
+        let mut visited: Indices = Indices::default();
         let mut v = vertex;
         while !done(v) {
             let e = if up { g.v[v].inn[0] } else { g.v[v].out[0] };
@@ -820,8 +873,7 @@ impl RtGraph<'_> {
     fn recover_dangling_heads(&mut self) {
         let heads: Vec<usize> = self
             .g
-            .vertices()
-            .into_iter()
+            .alive()
             .filter(|&v| self.g.in_deg(v) == 0 && !self.g.is_ref_source(v))
             .collect();
         for v in heads {
@@ -987,15 +1039,14 @@ impl RtGraph<'_> {
     fn to_seq_graph(&self) -> Graph {
         let mut sg = Graph::with_capacity(self.g.v.len());
         let mut map = vec![usize::MAX; self.g.v.len()];
-        for v in self.g.vertices() {
+        for v in self.g.alive() {
             map[v] = if self.g.in_deg(v) == 0 {
                 sg.add_vertex(&self.g.v[v].seq)
             } else {
                 sg.add_vertex(&[self.suffix(v)])
             };
         }
-        for e in self.g.edges() {
-            let ed = &self.g.e[e];
+        for ed in self.g.e.iter().filter(|e| e.alive) {
             sg.add_edge(map[ed.src], map[ed.tgt], ed.is_ref, ed.mult);
         }
         sg
@@ -1054,7 +1105,7 @@ impl Graph {
         };
         // Order does not change which edges are removed.
         let mut stack: Vec<usize> = self.v[src].inn.to_vec();
-        let mut seen = HashSet::new();
+        let mut seen = Indices::default();
         while let Some(e) = stack.pop() {
             if !self.e[e].alive || !seen.insert(e) {
                 continue;
@@ -1066,7 +1117,7 @@ impl Graph {
             }
         }
         let mut stack: Vec<usize> = self.v[snk].out.to_vec();
-        let mut seen = HashSet::new();
+        let mut seen = Indices::default();
         while let Some(e) = stack.pop() {
             if !self.e[e].alive || !seen.insert(e) {
                 continue;
@@ -1081,12 +1132,11 @@ impl Graph {
     }
     fn is_linear_chain_start(&self, v: usize) -> bool {
         self.out_deg(v) == 1
-            && (self.in_deg(v) != 1 || self.out_deg(self.incoming_vertices(v)[0]) > 1)
+            && (self.in_deg(v) != 1 || self.out_deg(self.e[self.v[v].inn[0]].src) > 1)
     }
     fn zip_linear_chains(&mut self) -> bool {
         let starts: Vec<usize> = self
-            .vertices()
-            .into_iter()
+            .alive()
             .filter(|&v| self.is_linear_chain_start(v))
             .collect();
         if starts.is_empty() {
@@ -1202,7 +1252,7 @@ impl Graph {
             self.remove_edge(e);
         }
         // Where each vertex of the split graph is in this one.
-        let mut place: HashMap<usize, usize> = HashMap::new();
+        let mut place: ByIndex = ByIndex::default();
         for &r in &split.middles {
             place.insert(r, self.add_vertex(&sg.v[r].seq));
         }
@@ -1227,7 +1277,7 @@ impl Graph {
             below = Some(s);
         }
         // Each edge of the split graph can be added to this one once.
-        let mut used: HashSet<usize> = HashSet::new();
+        let mut used: Indices = Indices::default();
         if let Some(above) = above {
             for &e in &sg.v[first].out {
                 let x = &sg.e[e];
@@ -1316,7 +1366,7 @@ impl Graph {
             return false;
         }
         // safeToSplit
-        let out_of_bot: HashSet<usize> = self.outgoing_vertices(v).into_iter().collect();
+        let out_of_bot: Indices = self.outgoing_vertices(v).into_iter().collect();
         for &m in &to_split {
             if m == v || self.out_deg(m) != 1 || !self.outgoing_vertices(m).contains(&v) {
                 return false;
@@ -1421,10 +1471,11 @@ impl Graph {
     }
     fn transform_until_complete(&mut self, kind: u8) -> bool {
         let mut did = false;
-        let mut already_split: HashSet<usize> = HashSet::new();
+        let mut already_split: Indices = Indices::default();
         loop {
             let mut found = false;
-            for v in self.vertices() {
+            // Every change starts over, so none is made under the loop.
+            for v in 0..self.v.len() {
                 if !self.v[v].alive {
                     continue;
                 }
@@ -1533,7 +1584,7 @@ fn k_best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<(Vec<u
         bases: g.v[source].seq.to_vec(),
         last: source,
     });
-    let mut counts: HashMap<usize, usize> = HashMap::new();
+    let mut counts: ByIndex = ByIndex::default();
     while let Some(p) = heap.pop() {
         if result.len() >= max {
             break;
@@ -1578,16 +1629,38 @@ pub struct AsmHap {
     pub score: f64,
 }
 
+/// The parts of the reads that are usable: no N, base quality `min_bq` or more.
+fn usable_segments<'a>(reads: &[(&'a [u8], &[u8])], min_bq: u8) -> Vec<SeqForKmers<'a>> {
+    let mut segments = Vec::with_capacity(reads.len());
+    for &(seq, qual) in reads {
+        let bad = |(&b, &q): (&u8, &u8)| b == b'N' || q < min_bq;
+        let mut start = 0;
+        while start < seq.len() {
+            let rest = seq[start..].iter().zip(&qual[start..]);
+            let n = rest.clone().position(bad).unwrap_or(seq.len() - start);
+            if n > 0 {
+                segments.push(SeqForKmers {
+                    seq,
+                    start,
+                    stop: start + n,
+                    is_ref: false,
+                });
+            }
+            start += n + 1;
+        }
+    }
+    segments
+}
+
 /// Seq graph for one kmer size, or `None` when that size is rejected.
 fn create_graph(
     refh: &[u8],
-    reads: &[(&[u8], &[u8])],
+    segments: &[SeqForKmers],
     k: usize,
     allow_low_complexity: bool,
     allow_non_unique_ref: bool,
     args: &AssemblyArgs,
 ) -> Option<Option<Graph>> {
-    let min_bq = args.min_bq;
     if refh.len() < k {
         return Some(None);
     }
@@ -1600,37 +1673,17 @@ fn create_graph(
     if !allow_non_unique_ref && !determine_non_unique_kmers(&ref_seq, k).is_empty() {
         return None;
     }
-    // Usable read segments (no N, base quality >= min_bq) of at least k bases.
-    let mut segs: Vec<SeqForKmers> = Vec::new();
-    for &(seq, qual) in reads {
-        let mut last_good: isize = -1;
-        for end in 0..=seq.len() {
-            if end == seq.len() || seq[end] == b'N' || qual[end] < min_bq {
-                let start = last_good;
-                if start != -1 && end - start as usize >= k {
-                    segs.push(SeqForKmers {
-                        seq,
-                        start: start as usize,
-                        stop: end,
-                        is_ref: false,
-                    });
-                }
-                last_good = -1;
-            } else if last_good == -1 {
-                last_good = end as isize;
-            }
-        }
-    }
+    let segs = || segments.iter().filter(|s| s.stop - s.start >= k);
     let mut rt = RtGraph {
         g: Graph::with_capacity(2 * refh.len()),
         k,
         args,
-        kmer_to_vertex: HashMap::default(),
+        kmer_to_vertex: HashMap::with_capacity_and_hasher(2 * refh.len(), KmerBuild::default()),
         non_unique: HashSet::default(),
         ref_source: None,
     };
-    let mut seen = HashSet::default();
-    for s in std::iter::once(&ref_seq).chain(segs.iter()) {
+    let mut seen = Repeats::default();
+    for s in std::iter::once(&ref_seq).chain(segs()) {
         rt.non_unique.extend(
             non_unique_kmers_with(s, k, &mut seen)
                 .iter()
@@ -1644,7 +1697,7 @@ fn create_graph(
             e.flush(args.pruning_samples);
         }
     }
-    for s in &segs {
+    for s in segs() {
         rt.thread(s);
     }
     for e in rt.g.e.iter_mut() {
@@ -1665,6 +1718,7 @@ fn create_graph(
     let mut sg = rt.to_seq_graph();
     sg.clean_non_ref_paths();
     sg.zip_linear_chains();
+    let mut sg = sg.compact();
     sg.remove_singleton_orphans();
     sg.remove_not_connected_to_ref_any_direction();
     sg.simplify();
@@ -1686,11 +1740,12 @@ fn create_graph(
 /// reference haplotype is included (last, as GATK re-adds it).
 pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], args: &AssemblyArgs) -> Vec<AsmHap> {
     let kmer_sizes = &args.kmer_sizes;
+    let segments = usable_segments(reads, args.min_bq);
     let mut graphs: Vec<Graph> = Vec::new();
     let mut any = false;
     let (fixed, non_unique) = (args.dont_increase_kmers, args.allow_non_unique_ref);
     for &k in kmer_sizes {
-        if let Some(r) = create_graph(refh, reads, k, fixed, non_unique, args) {
+        if let Some(r) = create_graph(refh, &segments, k, fixed, non_unique, args) {
             any = true;
             if let Some(g) = r {
                 graphs.push(g);
@@ -1701,7 +1756,7 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], args: &AssemblyArgs) -> V
         let mut k = kmer_sizes.iter().max().copied().unwrap_or(0) + KMER_SIZE_ITERATION_INCREASE;
         for it in 1..=MAX_KMER_ITERATIONS_TO_ATTEMPT {
             let last = it == MAX_KMER_ITERATIONS_TO_ATTEMPT;
-            if let Some(r) = create_graph(refh, reads, k, last, last, args) {
+            if let Some(r) = create_graph(refh, &segments, k, last, last, args) {
                 if let Some(g) = r {
                     graphs.push(g);
                 }

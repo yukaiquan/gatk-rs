@@ -6,10 +6,12 @@ use std::ops::Deref;
 #[derive(Clone, Debug)]
 pub struct Few<T, const N: usize> {
     /// Values in `few`; unused once `more` holds the list.
-    len: usize,
+    len: u32,
     few: [T; N],
-    /// All the values when there are more than `N`, else empty.
-    more: Vec<T>,
+    /// All the values once there are more than `N`. Behind a pointer, because
+    /// it is rarely there and lists are kept by the thousand.
+    #[allow(clippy::box_collection)]
+    more: Option<Box<Vec<T>>>,
 }
 
 impl<T: Copy + Default, const N: usize> Few<T, N> {
@@ -17,48 +19,64 @@ impl<T: Copy + Default, const N: usize> Few<T, N> {
         Self {
             len: 0,
             few: [T::default(); N],
-            more: Vec::new(),
+            more: None,
         }
     }
 
     pub fn push(&mut self, x: T) {
-        if !self.more.is_empty() {
-            self.more.push(x);
-        } else if self.len < N {
-            self.few[self.len] = x;
+        if let Some(more) = &mut self.more {
+            more.push(x);
+        } else if (self.len as usize) < N {
+            self.few[self.len as usize] = x;
             self.len += 1;
         } else {
-            self.more.reserve(N + 1);
-            self.more.extend_from_slice(&self.few);
-            self.more.push(x);
-            // `more` may become empty again, and the list with it.
-            self.len = 0;
+            let mut more = Vec::with_capacity(2 * N + 1);
+            more.extend_from_slice(&self.few);
+            more.push(x);
+            self.more = Some(Box::new(more));
         }
     }
 
     pub fn retain(&mut self, keep: impl Fn(&T) -> bool) {
-        if !self.more.is_empty() {
-            self.more.retain(keep);
+        if let Some(more) = &mut self.more {
+            more.retain(keep);
             return;
         }
         let mut kept = 0;
-        for i in 0..self.len {
+        for i in 0..self.len as usize {
             if keep(&self.few[i]) {
                 self.few[kept] = self.few[i];
                 kept += 1;
             }
         }
-        self.len = kept;
+        self.len = kept as u32;
     }
 }
 
 impl<T, const N: usize> Deref for Few<T, N> {
     type Target = [T];
     fn deref(&self) -> &[T] {
-        if self.more.is_empty() {
-            &self.few[..self.len]
-        } else {
-            &self.more
+        match &self.more {
+            None => &self.few[..self.len as usize],
+            Some(more) => more,
+        }
+    }
+}
+
+impl<T: Copy + Default, const N: usize> Default for Few<T, N> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<T: Copy + Default, const N: usize> From<Vec<T>> for Few<T, N> {
+    fn from(xs: Vec<T>) -> Self {
+        if xs.len() <= N {
+            return Self::from(&xs[..]);
+        }
+        Self {
+            more: Some(Box::new(xs)),
+            ..Self::new()
         }
     }
 }
@@ -76,9 +94,9 @@ impl<T: Copy + Default, const N: usize> From<&[T]> for Few<T, N> {
         let mut list = Self::new();
         if xs.len() <= N {
             list.few[..xs.len()].copy_from_slice(xs);
-            list.len = xs.len();
+            list.len = xs.len() as u32;
         } else {
-            list.more = xs.to_vec();
+            list.more = Some(Box::new(xs.to_vec()));
         }
         list
     }
