@@ -21,7 +21,7 @@ mod samples;
 mod strand;
 mod write;
 
-use super::combine::sample_depth;
+use super::combine::record::depth;
 use super::genotype::{self, AfPriors, AlleleKind, PlPlans, allele_counts, genotypes};
 use super::gvcf::{GvcfReader, NON_REF, OLD_SPAN_DEL, Rec, parse_int};
 use super::info::{FormatFields, InfoTypes};
@@ -225,7 +225,7 @@ fn alleles(rec: &Rec) -> Vec<&[u8]> {
 fn site_depth(rec: &Rec) -> i64 {
     match rec.info(b"DP") {
         Some(v) => parse_int(v).unwrap_or(0),
-        None => sample_depth(rec, rec.sample_count()),
+        None => depth(rec.format(), rec.sample_texts()),
     }
 }
 

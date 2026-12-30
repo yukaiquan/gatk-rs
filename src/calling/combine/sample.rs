@@ -1,7 +1,8 @@
 //! One sample's column of a merged record.
 use super::format::KeyIndex;
+use super::record::Record;
 use crate::calling::genotype::{PlPlans, genotype_count};
-use crate::calling::gvcf::{MAX_GQ, Rec, gt_ploidy, parse_gq, parse_int, push_int};
+use crate::calling::gvcf::{MAX_GQ, gt_ploidy, parse_gq, parse_int, push_int};
 
 /// A comma-separated list of integers, kept as text. Entries that are not
 /// integers are left out.
@@ -53,6 +54,10 @@ pub(super) struct Scratch {
 pub(super) struct Given(u64);
 
 impl Given {
+    /// The first `keys` keys.
+    fn first(keys: usize) -> Self {
+        Self(if keys < 64 { (1 << keys) - 1 } else { !0 })
+    }
     fn add(&mut self, key: usize) {
         if key < 64 {
             self.0 |= 1 << key;
@@ -77,7 +82,7 @@ pub(super) struct SampleText<'a> {
 }
 
 impl<'a> SampleText<'a> {
-    pub fn new(rec: &'a Rec, col: usize, index: &'a KeyIndex) -> Self {
+    pub fn new(rec: &'a Record, col: usize, index: &'a KeyIndex) -> Self {
         Self {
             text: rec.sample(col).unwrap_or(b""),
             index,
@@ -184,6 +189,63 @@ impl<'a> SampleText<'a> {
     }
 }
 
+/// Append a sample's column of a merged reference block, which keeps the values
+/// of the record. Returns the keys that have a value.
+pub(super) fn push_block(
+    out: &mut Vec<u8>,
+    text: &[u8],
+    index: &KeyIndex,
+    keys: &[Vec<u8>],
+) -> Given {
+    if index.same && is_plain(text, keys) {
+        out.extend_from_slice(b"\t./.");
+        out.extend_from_slice(&text[3..]);
+        return Given::first(keys.len());
+    }
+    let s = SampleText { text, index };
+    s.push_gt(out, s.gt_ploidy().unwrap_or(2));
+    s.push_values(out, keys.len(), |out, k, v| push_as_is(out, &keys[k], v))
+}
+
+/// Whether a column with a GT and a value for each of `keys` is a diploid
+/// one without phase whose values are written just as they are.
+fn is_plain(text: &[u8], keys: &[Vec<u8>]) -> bool {
+    let [_, b'/', _, rest @ ..] = text else {
+        return false;
+    };
+    let mut rest = rest;
+    for key in keys {
+        let [b':', value @ ..] = rest else {
+            return false;
+        };
+        let digits = matches!(key.as_slice(), b"GQ" | b"PL" | b"AD");
+        let list = digits && key != b"GQ";
+        // Digits since the last comma.
+        let (mut n, mut len) = (0, 0);
+        for &b in value.iter().take_while(|b| **b != b':') {
+            len += 1;
+            if b.is_ascii_digit() {
+                n += 1;
+            } else if digits {
+                if !(list && b == b',' && (1..=18).contains(&n)) {
+                    return false;
+                }
+                n = 0;
+            }
+        }
+        let good = match (digits, list) {
+            (true, true) => (1..=18).contains(&n),
+            (true, false) => (1..=2).contains(&n),
+            _ => len > 0 && value[0] != b'.',
+        };
+        if !good {
+            return false;
+        }
+        rest = &value[len..];
+    }
+    rest.is_empty()
+}
+
 /// Whether htsjdk reads `v` as a list of integers. If not, the value of an AD
 /// or PL counts as missing.
 fn is_int_list(v: &[u8]) -> bool {
@@ -192,7 +254,7 @@ fn is_int_list(v: &[u8]) -> bool {
 
 /// A value that the merge does not change, but for a GQ that htsjdk would
 /// write in another way. False if it counts as missing.
-pub(super) fn push_as_is(out: &mut Vec<u8>, key: &[u8], v: &[u8]) -> bool {
+fn push_as_is(out: &mut Vec<u8>, key: &[u8], v: &[u8]) -> bool {
     if matches!(key, b"AD" | b"PL") && !is_int_list(v) {
         return false;
     }

@@ -1,9 +1,10 @@
 //! Writes the merged lines.
 use super::Place;
 use super::format::Formats;
-use super::info::{Info, sample_depth};
+use super::info::Info;
 use super::pieces::{Merged, Piece};
-use super::sample::{Given, SampleText, Scratch, push_as_is, push_no_call};
+use super::record::{Active, Names, Record};
+use super::sample::{Given, SampleText, Scratch, push_block, push_no_call};
 use super::site::{Kind, SiteAlleles, Variant};
 use super::walk::Step;
 use crate::calling::genotype::PlPlans;
@@ -20,30 +21,76 @@ pub(super) struct Merger {
     contigs: Vec<Contig>,
     /// Compression level, or `None` for plain text.
     level: Option<u32>,
-    active: Vec<Vec<Active>>,
-    /// The `seq` of each input's first record in `active`, kept flat: most
-    /// lines change one input out of many.
-    first_seq: Vec<u64>,
+    /// The records of each input that take part.
+    active: Vec<Active>,
+    /// The number of the last piece, whose end `active` stands at.
+    piece: usize,
+    names: Arc<Names>,
     /// Active records by FORMAT column.
     by_format: Vec<usize>,
     /// The key set of all active records, until `by_format` gains or loses a column.
     block_keys: Option<usize>,
-    /// Samples in each input.
-    samples: Vec<usize>,
     columns: Vec<Column>,
+    /// The places in `columns` of each input's samples.
+    places: Vec<Vec<u32>>,
+    blocks: Blocks,
     formats: Formats,
     types: Arc<InfoTypes>,
     plans: PlPlans,
     line: Vec<u8>,
 }
 
-/// A record taking part in the merge.
-struct Active {
-    rec: Rec,
-    /// Its FORMAT column in [`Formats`].
-    format: usize,
-    /// For a reference block, once needed: the depth it adds to INFO DP.
-    dp: Option<i64>,
+/// The sample columns of the last block line. Most of them are the same in
+/// the next one, which copies whatever lies between the columns of the inputs
+/// that have another record.
+#[derive(Default)]
+struct Blocks {
+    text: Vec<u8>,
+    /// Where each column ends.
+    ends: Vec<u32>,
+    /// The keys the columns were written for, or `None` if they are of no use.
+    keys: Option<usize>,
+    /// The columns to write anew, one bit each.
+    stale: Vec<u64>,
+    /// The last `text`, for its buffer.
+    old: Vec<u8>,
+}
+
+impl Blocks {
+    fn set_stale(&mut self, places: &[u32]) {
+        for &c in places {
+            self.stale[c as usize / 64] |= 1 << (c % 64);
+        }
+    }
+
+    /// Write the stale columns with `write` and move the others.
+    fn renew(&mut self, mut write: impl FnMut(&mut Vec<u8>, usize)) {
+        std::mem::swap(&mut self.text, &mut self.old);
+        let (text, old, ends) = (&mut self.text, &self.old, &mut self.ends);
+        text.clear();
+        text.reserve(old.len() + 1024);
+        // The first column not dealt with yet, and where it started.
+        let (mut next, mut start) = (0, 0);
+        let keep = |text: &mut Vec<u8>, ends: &mut [u32], start: usize| {
+            if let Some(&end) = ends.last() {
+                let shift = (text.len() as u32).wrapping_sub(start as u32);
+                text.extend_from_slice(&old[start..end as usize]);
+                ends.iter_mut().for_each(|x| *x = x.wrapping_add(shift));
+            }
+        };
+        for (w, stale) in self.stale.iter_mut().enumerate() {
+            while *stale != 0 {
+                let c = 64 * w + stale.trailing_zeros() as usize;
+                *stale &= *stale - 1;
+                let end = ends[c] as usize;
+                keep(text, &mut ends[next..c], start);
+                write(text, c);
+                ends[c] = text.len() as u32;
+                (next, start) = (c + 1, end);
+            }
+        }
+        keep(text, &mut ends[next..], start);
+    }
 }
 
 #[derive(Clone)]
@@ -51,10 +98,12 @@ pub(super) struct Column {
     input: usize,
     col: usize,
     pub name: String,
-    /// The last text written for this sample's reference block, and what it was written for.
+    /// The keys that the last block line has a value for.
+    in_block: Given,
+    /// The last text written for this sample's reference block in a variant's
+    /// line, what it was written for and the keys that it has a value for.
     text: Vec<u8>,
     text_key: TextKey,
-    /// The keys that `text` has a value for.
     given: Given,
 }
 
@@ -64,6 +113,7 @@ impl Column {
             input,
             col,
             name,
+            in_block: Given::default(),
             text: Vec::new(),
             text_key: NO_TEXT,
             given: Given::default(),
@@ -72,7 +122,7 @@ impl Column {
 }
 
 /// A reference block's text depends only on the record, the output's FORMAT
-/// keys and its number of alleles (0 for a block line, which keeps the PLs).
+/// keys and its number of alleles.
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct TextKey {
     seq: u64,
@@ -87,26 +137,35 @@ const NO_TEXT: TextKey = TextKey {
 };
 
 impl Merger {
-    /// `samples` has the number of samples in each input.
     pub fn new(
         reference: Reference,
         contigs: &[Contig],
         level: Option<u32>,
-        samples: &[usize],
+        inputs: usize,
         columns: &[Column],
         types: Arc<InfoTypes>,
     ) -> Self {
+        let mut places = vec![Vec::new(); inputs];
+        for (i, c) in columns.iter().enumerate() {
+            places[c.input].push(i as u32);
+        }
         Self {
             reference,
             refc: RefCache::default(),
             contigs: contigs.to_vec(),
             level,
-            active: samples.iter().map(|_| Vec::new()).collect(),
-            first_seq: vec![NO_TEXT.seq; samples.len()],
+            active: (0..inputs).map(|_| Active::default()).collect(),
+            piece: 0,
+            names: Arc::default(),
             by_format: Vec::new(),
             block_keys: None,
-            samples: samples.to_vec(),
             columns: columns.to_vec(),
+            places,
+            blocks: Blocks {
+                ends: vec![0; columns.len()],
+                stale: vec![0; columns.len().div_ceil(64)],
+                ..Blocks::default()
+            },
             formats: Formats::default(),
             types,
             plans: PlPlans::default(),
@@ -116,46 +175,52 @@ impl Merger {
 
     /// Write the merged records of a piece.
     pub fn merge(&mut self, piece: Piece) -> Result<Merged, Error> {
-        let Piece {
-            live,
-            mut records,
-            steps,
-        } = piece;
-        let mut spent = Vec::with_capacity(records.len() + live.len());
-        for (i, x) in live {
-            self.activate(i, x);
+        let mut spent = Vec::new();
+        // Right after the piece before, its records are still here.
+        let follows = self.piece > 0 && self.piece + 1 == piece.number;
+        self.piece = piece.number;
+        self.names = piece.names;
+        if !follows {
+            for i in 0..self.active.len() {
+                while let Some(seq) = self.active[i].first.as_ref().map(Record::seq) {
+                    self.retire(i, seq, &mut spent);
+                }
+            }
+            for (i, x) in piece.live {
+                self.activate(i, x);
+            }
         }
+        let mut records = piece.records;
         let mut out = Segment::new(self.level);
-        for step in steps {
+        for step in piece.steps {
             match step {
                 Step::Join => {
                     let (i, x) = records.pop_front().expect("a record for each join");
                     self.activate(i, x);
                 }
-                Step::Leave { input, seq } => self.retire(input, |x| x.seq == seq, &mut spent),
+                Step::Leave { input, seq } => self.retire(input, seq, &mut spent),
                 Step::Block { from, end, base } => {
-                    self.block_line(from, end, base)?;
+                    let whole = self.block_line(from, end, base)?;
                     let past = (end + 1).max(from.1 + 1);
-                    out.record(from.0, from.1, past, &self.line)?;
+                    let columns: &[u8] = if whole { b"" } else { &self.blocks.text };
+                    let end_of_line: &[u8] = if whole { b"" } else { b"\n" };
+                    out.record(from.0, from.1, past, &[&self.line, columns, end_of_line])?;
                 }
                 Step::Variant { at, base } => {
                     let len = self.variant_line(at, base)?;
-                    out.record(at.0, at.1, at.1 + len, &self.line)?;
+                    out.record(at.0, at.1, at.1 + len, &[&self.line])?;
                 }
             }
         }
         out.close()?;
-        for i in 0..self.active.len() {
-            self.retire(i, |_| true, &mut spent);
-        }
         Ok(Merged {
             segment: out,
             spent,
         })
     }
 
-    fn activate(&mut self, input: usize, rec: Rec) {
-        let format = self.formats.id(rec.format());
+    fn activate(&mut self, input: usize, rec: Record) {
+        let format = rec.format();
         if format >= self.by_format.len() {
             self.by_format.resize(format + 1, 0);
         }
@@ -163,45 +228,39 @@ impl Merger {
         if self.by_format[format] == 1 {
             self.block_keys = None;
         }
-        if self.active[input].is_empty() {
-            self.first_seq[input] = rec.seq;
-        }
-        self.active[input].push(Active {
-            rec,
-            format,
-            dp: None,
-        });
+        self.blocks.set_stale(&self.places[input]);
+        self.active[input].push(rec);
     }
 
-    /// Take the records for which `ended` holds out of the merge.
-    fn retire(&mut self, input: usize, ended: impl Fn(&Rec) -> bool, spent: &mut Vec<Vec<u8>>) {
-        let active = &mut self.active[input];
-        for x in active.extract_if(.., |x| ended(&x.rec)) {
-            self.by_format[x.format] -= 1;
-            if self.by_format[x.format] == 0 {
-                self.block_keys = None;
-            }
-            spent.push(x.rec.into_line());
+    /// Take a record that has ended out of the merge.
+    fn retire(&mut self, input: usize, seq: u64, spent: &mut Vec<Vec<u8>>) {
+        let Some(x) = self.active[input].take(seq) else {
+            return;
+        };
+        self.blocks.set_stale(&self.places[input]);
+        self.by_format[x.format()] -= 1;
+        if self.by_format[x.format()] == 0 {
+            self.block_keys = None;
         }
-        self.first_seq[input] = active.first().map_or(NO_TEXT.seq, |x| x.rec.seq);
+        if let Record::Full(x, _) = x {
+            spent.push(x.into_line());
+        }
     }
 
-    /// Merged reference block from `(tid, s)` to `e`, written to `self.line`.
-    fn block_line(&mut self, (tid, s): Place, e: i64, base: Place) -> Result<(), Error> {
+    /// Merged reference block from `(tid, s)` to `e`: its first columns, up to
+    /// FORMAT, go to `self.line` and the samples' to `self.blocks`. Returns
+    /// whether `self.line` has the whole line instead.
+    fn block_line(&mut self, (tid, s): Place, e: i64, base: Place) -> Result<bool, Error> {
         let base = self.refc.base(&mut self.reference, base.0, base.1)?;
         let ks = match self.block_keys {
             Some(ks) => ks,
             None => {
                 let present = self.by_format.iter().enumerate();
-                self.formats
-                    .key_set(present.filter(|(_, n)| **n > 0).map(|(f, _)| f))
+                let present = present.filter(|(_, n)| **n > 0).map(|(f, _)| f);
+                self.formats.key_set(&self.names.list, present)
             }
         };
         self.block_keys = Some(ks);
-        let max_ploidy = match self.active.iter().any(Vec::is_empty) {
-            true => highest_ploidy(self.active.iter().filter_map(|a| Some(&a.first()?.rec))),
-            false => 0,
-        };
         let set = &self.formats.sets[ks];
         let line = &mut self.line;
         start_line(line, &self.contigs[tid].name, s);
@@ -216,36 +275,50 @@ impl Merger {
         }
         line.push(b'\t');
         line.extend_from_slice(&set.text);
-        let mut given = Given::default();
-        for c in &mut self.columns {
-            let key = TextKey {
-                seq: self.first_seq[c.input],
-                keys: ks,
-                alleles: 0,
-            };
-            if c.text_key != key {
-                c.text_key = key;
-                c.text.clear();
-                let Some(a) = self.active[c.input].first() else {
-                    // Without a record there is no text to keep.
-                    c.text_key = NO_TEXT;
-                    absent(line, max_ploidy);
-                    continue;
-                };
-                let s = SampleText::new(&a.rec, c.col, set.index[a.format].as_ref().unwrap());
-                s.push_gt(&mut c.text, s.gt_ploidy().unwrap_or(2));
-                c.given = s.push_values(&mut c.text, set.keys.len(), |out, k, v| {
-                    push_as_is(out, &set.keys[k], v)
-                });
+        if self.blocks.keys != Some(ks) {
+            self.blocks.keys = Some(ks);
+            self.blocks.stale.fill(!0);
+            let past = self.columns.len() % 64;
+            if past > 0 {
+                *self.blocks.stale.last_mut().unwrap() = (1 << past) - 1;
             }
-            line.extend_from_slice(&c.text);
-            given |= c.given;
         }
-        if !given.all(set.keys.len()) {
-            drop_empty_format(line);
+        // The text of a sample without a record depends on the others', so
+        // it is not kept.
+        let mut absences = None;
+        let (active, columns) = (&self.active, &mut self.columns);
+        self.blocks.renew(|text, c| {
+            let c = &mut columns[c];
+            c.in_block = match &active[c.input].first {
+                Some(a) => {
+                    let index = set.index[a.format()].as_ref().unwrap();
+                    push_block(text, a.sample(c.col).unwrap_or(b""), index, &set.keys)
+                }
+                None => {
+                    let ploidy = absences.get_or_insert_with(|| {
+                        highest_ploidy(active.iter().filter_map(|a| a.first.as_ref()), &self.names)
+                    });
+                    absent(text, *ploidy);
+                    Given::default()
+                }
+            };
+        });
+        if absences.is_some() {
+            self.blocks.keys = None;
         }
+        let all = |x: Given| x.all(set.keys.len());
+        if self.columns.iter().any(|c| all(c.in_block)) {
+            return Ok(false);
+        }
+        let mut given = Given::default();
+        self.columns.iter().for_each(|c| given |= c.in_block);
+        if all(given) {
+            return Ok(false);
+        }
+        line.extend_from_slice(&self.blocks.text);
+        drop_empty_format(line);
         line.push(b'\n');
-        Ok(())
+        Ok(true)
     }
 
     /// Merged record at `at`, written to `self.line`. Returns the length of its
@@ -255,7 +328,7 @@ impl Merger {
             self.active.iter().map(|a| choose(a, at.1)).collect();
         for (c, a) in chosen.iter().zip(&self.active) {
             if let Some((k, Kind::Start | Kind::Span)) = *c {
-                self.check(&a[k].rec)?;
+                self.check(a.get(k).full())?;
             }
         }
         let ref_allele = self.longest_ref(&chosen, at, base)?;
@@ -264,11 +337,11 @@ impl Merger {
         let mut info = Info::new(&self.types, block_depth);
         let mut site = SiteAlleles::new(ref_allele);
         let mut variants: Vec<Option<Variant>> = Vec::with_capacity(chosen.len());
-        for ((c, a), &samples) in chosen.iter().zip(&self.active).zip(&self.samples) {
+        for (c, a) in chosen.iter().zip(&self.active) {
             variants.push(match *c {
                 Some((k, kind @ (Kind::Start | Kind::Span))) => {
-                    let rec = &a[k].rec;
-                    info.add(rec, kind, samples);
+                    let rec = a.get(k).full();
+                    info.add(rec, kind);
                     let alleles = site.remap(rec, kind);
                     Some(Variant { rec, kind, alleles })
                 }
@@ -278,12 +351,13 @@ impl Merger {
         let merged = site.merge(&variants);
         let records = || {
             let of_input = chosen.iter().zip(&self.active);
-            of_input.filter_map(|(c, a)| Some(&a[(*c)?.0]))
+            of_input.filter_map(|(c, a)| Some(a.get((*c)?.0)))
         };
-        let ks = self.formats.key_set(records().map(|a| a.format));
+        let formats = records().map(Record::format);
+        let ks = self.formats.key_set(&self.names.list, formats);
         let set = &self.formats.sets[ks];
         let max_ploidy = match chosen.iter().any(Option::is_none) {
-            true => highest_ploidy(records().map(|a| &a.rec)),
+            true => highest_ploidy(records(), &self.names),
             false => 0,
         };
 
@@ -315,8 +389,8 @@ impl Merger {
                 absent(line, max_ploidy);
                 continue;
             };
-            let a = &self.active[c.input][k];
-            let sample = || SampleText::new(&a.rec, c.col, set.index[a.format].as_ref().unwrap());
+            let a = self.active[c.input].get(k);
+            let sample = || SampleText::new(a, c.col, set.index[a.format()].as_ref().unwrap());
             if let Some(Variant { alleles, .. }) = &variants[c.input] {
                 given |= sample().push_remapped(
                     line,
@@ -329,7 +403,7 @@ impl Merger {
                 continue;
             }
             let key = TextKey {
-                seq: a.rec.seq,
+                seq: a.seq(),
                 keys: ks,
                 alleles: merged.len(),
             };
@@ -382,38 +456,40 @@ impl Merger {
             .iter()
             .zip(&self.active)
             .filter_map(|(c, a)| match c {
-                Some((k, Kind::Start)) if a[*k].rec.tid == at.0 => Some(a[*k].rec.ref_allele()),
+                Some((k, Kind::Start)) if a.get(*k).tid() == at.0 => {
+                    Some(a.get(*k).full().ref_allele())
+                }
                 _ => None,
             })
             .max_by_key(|r| r.len());
         if let Some(r) = longest {
             return Ok(r.to_vec());
         }
-        let starts = |x: &Active| (x.rec.tid, x.rec.pos) == at;
-        let own = self.active.iter().flatten().any(starts);
+        let starts = |x: &Record| (x.tid(), x.pos()) == at;
+        let own = self.active.iter().any(|a| a.iter().any(starts));
         let (tid, p) = if own { at } else { base };
         Ok(vec![self.refc.base(&mut self.reference, tid, p)?])
     }
 
     /// The depth the reference blocks add to INFO DP.
-    fn block_depth(&mut self, chosen: &[Option<(usize, Kind)>]) -> i64 {
-        let mut dp = 0;
-        for ((c, a), &samples) in chosen.iter().zip(&mut self.active).zip(&self.samples) {
-            if let Some((_, Kind::Block)) = c {
-                let a = &mut a[0];
-                let rec = &a.rec;
-                dp += *a.dp.get_or_insert_with(|| sample_depth(rec, samples));
-            }
-        }
-        dp
+    fn block_depth(&self, chosen: &[Option<(usize, Kind)>]) -> i64 {
+        let blocks = chosen.iter().zip(&self.active);
+        blocks
+            .filter(|(c, _)| matches!(c, Some((_, Kind::Block))))
+            .map(|(_, a)| {
+                let rec = a.get(0);
+                rec.depth(&self.names.list[rec.format()])
+            })
+            .sum()
     }
 }
 
 /// The highest ploidy among the samples of the records merged at a position.
-fn highest_ploidy<'a>(records: impl Iterator<Item = &'a Rec>) -> usize {
+fn highest_ploidy<'a>(records: impl Iterator<Item = &'a Record>, names: &Names) -> usize {
     records
         .flat_map(|r| {
-            let gt = r.format().split(|&b| b == b':').position(|k| k == b"GT");
+            let format = &names.list[r.format()];
+            let gt = format.split(|&b| b == b':').position(|k| k == b"GT");
             r.sample_texts().filter_map(move |s| {
                 let gt = s.split(|&b| b == b':').nth(gt?)?;
                 Some(gt_ploidy(gt))
@@ -432,17 +508,18 @@ fn absent(out: &mut Vec<u8>, ploidy: usize) {
 
 /// The record that stands for an input at `p`: a variant starting there, else a
 /// spanning variant, else a block.
-fn choose(active: &[Active], p: i64) -> Option<(usize, Kind)> {
+fn choose(active: &Active, p: i64) -> Option<(usize, Kind)> {
+    let first = active.first.as_ref()?;
     let mut span = None;
-    for (k, r) in active.iter().enumerate() {
-        if !r.rec.is_block() {
-            if r.rec.pos == p {
+    if !first.is_block() || active.iter().nth(1).is_some() {
+        for (k, r) in active.iter().enumerate().filter(|(_, r)| !r.is_block()) {
+            if r.pos() == p {
                 return Some((k, Kind::Start));
             }
             span = span.or(Some((k, Kind::Span)));
         }
     }
-    span.or((!active.is_empty()).then_some((0, Kind::Block)))
+    Some(span.unwrap_or((0, Kind::Block)))
 }
 
 /// The distinct IDs of the records that start here, in GATK's order of the

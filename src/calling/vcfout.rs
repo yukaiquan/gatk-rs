@@ -10,6 +10,9 @@ use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 const BLOCK: usize = 0xff00;
+/// Compression level: a GVCF is a few thousandths larger than at level 6 and
+/// takes a quarter less time to compress.
+const LEVEL: u32 = 5;
 const EOF: [u8; 28] = [
     31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0, 27, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];
@@ -51,7 +54,7 @@ impl<W: Write> Bgzf<W> {
             inner,
             buf: Vec::with_capacity(BLOCK),
             coffset: 0,
-            level: 6,
+            level: LEVEL,
         }
     }
     pub fn with_level(inner: W, level: u32) -> Self {
@@ -275,14 +278,18 @@ impl Segment {
             entries: Vec::new(),
         }
     }
-    /// As [`VcfWriter::record`].
-    pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
+    /// As [`VcfWriter::record`], with the line in `parts`.
+    pub fn record(&mut self, tid: usize, beg: i64, end: i64, parts: &[&[u8]]) -> Result<(), Error> {
         if self.plain {
-            self.bytes.inner.extend_from_slice(line);
+            for part in parts {
+                self.bytes.inner.extend_from_slice(part);
+            }
             return Ok(());
         }
         let from = self.bytes.virtual_offset();
-        self.bytes.write_all(line)?;
+        for part in parts {
+            self.bytes.write_all(part)?;
+        }
         self.entries
             .push((tid, beg, end, from, self.bytes.virtual_offset()));
         Ok(())
@@ -929,7 +936,7 @@ mod tests {
                 for pos in [10, 20] {
                     let mut seg = Segment::new(level);
                     let line = format!("c\t{pos}\n");
-                    seg.record(0, pos - 1, pos, line.as_bytes()).unwrap();
+                    seg.record(0, pos - 1, pos, &[line.as_bytes()]).unwrap();
                     seg.close().unwrap();
                     out.append(&seg).unwrap();
                 }
