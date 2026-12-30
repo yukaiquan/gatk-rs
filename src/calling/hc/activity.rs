@@ -2,7 +2,7 @@
 use super::HcConfig;
 use super::input::{Ctx, Loaded, load_reads};
 use crate::calling::io::Error;
-use crate::calling::pileup::{self, Pileup};
+use crate::calling::pileup;
 
 /// Position, probability and copies of the loci that are not all zero.
 pub(super) type Loci = Vec<(i64, f64, u32)>;
@@ -32,25 +32,15 @@ pub(super) fn activity_job(
             crowded,
         });
     }
-    let refs = ctx.reference.fetch(tid, lo, hi)?;
-    let pile = Pileup::build(&reads, lo, hi);
-    let mut out = Vec::new();
-    for (pos, e) in pile.covered() {
-        if e.is_empty() {
-            continue;
-        }
-        let p = pileup::activity_at(
-            e,
-            &reads,
-            refs[(pos - lo) as usize],
-            cfg.ploidy,
-            cfg.min_activity_bq,
-            cfg.call.priors,
-        );
-        if p.0 > 0.0 || p.1 > 1 {
-            out.push((pos, p.0, p.1));
-        }
+    if reads.is_empty() {
+        return Ok(Activity {
+            loci: Some(Vec::new()),
+            crowded,
+        });
     }
+    let refs = ctx.reference.fetch(tid, lo, hi)?;
+    let (min_bq, priors) = (cfg.min_activity_bq, cfg.call.priors);
+    let out = pileup::activity(&reads, (lo, hi), &refs, cfg.ploidy, min_bq, priors);
     Ok(Activity {
         loci: Some(out),
         crowded,

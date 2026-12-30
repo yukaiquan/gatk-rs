@@ -5,6 +5,9 @@
 //!    into assembly regions sequentially;
 //! 2. regions grouped into chunks, each chunk called independently, results
 //!    written in order through the GVCF block writer.
+//!
+//! The second pass follows close behind the first, so that both use the same
+//! decoded reads and only the stretch between them is held in memory.
 
 mod activity;
 mod chunk;
@@ -16,10 +19,11 @@ use super::caller::CallConfig;
 use super::io::{Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
 use super::vcfout::{GvcfWriter, VcfWriter};
-use activity::Loci;
+use activity::Activity;
 use chunk::{Called, Item, Upstream, call_chunk};
 use input::{Ctx, Shared, Thinner, open_reads};
-use pool::{Job, Out, Pool};
+use pool::{Job, Out, Pool, Queue};
+use std::collections::VecDeque;
 use std::path::Path;
 
 #[derive(Clone)]
@@ -76,7 +80,7 @@ impl Default for HcConfig {
             floor_blocks: false,
             ref_model: RefModelArgs::default(),
             threads: 1,
-            window: 200_000,
+            window: 50_000,
             call: CallConfig::default(),
             intervals: None,
             bp_resolution: false,
@@ -96,6 +100,10 @@ const MIN_WINDOW: i64 = 10_000;
 /// A chunk rebuilds the upstream deletions from the previous chunk's active
 /// regions that end within this distance of it.
 const WARM_UP: i64 = 500;
+
+/// Reads this far before a chunk may still be asked for: its warm-up regions,
+/// `READ_MARGIN` and the length of a read. Only speed depends on it.
+const REACH: i64 = 4_000;
 
 pub fn run(
     reference: &Path,
@@ -134,17 +142,18 @@ pub fn run(
     gvcf.set_bands(&cfg.gq_bands);
 
     let intervals = given.map(|_| intervals);
-    let shared = Shared::new(intervals.as_deref(), contigs.len(), cfg.region.padding);
+    let shared = Shared::new(intervals.as_deref(), contigs.len(), cfg);
     let whole = || (0..contigs.len()).map(|i| (i, 0, contigs[i].len)).collect();
     let spans: Vec<Interval> = intervals.unwrap_or_else(whole);
     let threads = cfg.threads.max(1);
     let mut driver = Driver {
         pool: Pool::start(reference, input, cfg, &shared, threads),
-        batch: threads * 4,
+        ahead: threads * 4,
         window: window(cfg, threads, &spans),
         padding: cfg.region.padding,
         region: cfg.region,
         thinner: Thinner::new(shared.clone(), cfg),
+        shared: shared.clone(),
         chunks: ChunkWriter {
             reopen: Box::new(|| Ctx::open(reference, input, shared.clone())),
             cfg,
@@ -154,10 +163,9 @@ pub fn run(
             gvcf,
         },
     };
-    let result = spans.iter().try_for_each(|&(tid, start, end)| {
-        let regions = driver.regions(tid, (start, end), contigs[tid].len)?;
-        driver.call(tid, regions)
-    });
+    let result = spans
+        .iter()
+        .try_for_each(|&(tid, start, end)| driver.span((tid, start, end), contigs[tid].len));
     let ended = driver.pool.finish();
     result?;
     ended?;
@@ -178,113 +186,165 @@ fn window(cfg: &HcConfig, threads: usize, spans: &[(usize, i64, i64)]) -> i64 {
 /// Runs both passes over one span after the other.
 struct Driver<'a> {
     pool: Pool,
-    /// Windows partitioned at a time.
-    batch: usize,
+    /// Chunks that may wait for an earlier one before no more windows start.
+    ahead: usize,
     window: i64,
     /// `--assembly-region-padding`: how far reads are read beyond the end.
     padding: i64,
     region: RegionArgs,
+    shared: Shared,
     thinner: Thinner,
     chunks: ChunkWriter<'a>,
 }
 
 impl Driver<'_> {
-    /// Pass 1: the regions of [start, end), from the activity of every locus.
-    fn regions(
-        &mut self,
-        tid: usize,
-        (start, end): (i64, i64),
-        contig_len: i64,
-    ) -> Result<Vec<Region>, Error> {
+    fn span(&mut self, (tid, start, end): Interval, contig_len: i64) -> Result<(), Error> {
+        let (from, to) = (start - REACH, end + REACH);
+        let reach = (tid, from.max(0), to.min(contig_len));
+        self.shared.cache.begin(reach);
         let mut windows = Vec::new();
         let mut lo = start;
         while lo < end {
             let hi = (lo + self.window).min(end);
-            windows.push(Job::Activity {
-                tid,
-                lo,
-                hi,
-                last: if hi == end { hi + self.padding } else { hi },
-            });
+            let last = if hi == end { hi + self.padding } else { hi };
+            windows.push(Job::Activity { tid, lo, hi, last });
             lo = hi;
         }
-        // Windows are partitioned in order, a few at a time, so only those are
-        // held in memory.
-        let mut part = Partitioner::new(contig_len, self.region);
-        let (mut raw, mut copies) = (Vec::new(), Vec::new());
-        for batch in windows.chunks(self.batch) {
-            for (loci, job) in self.activity(batch)?.into_iter().zip(batch) {
-                let (Some(loci), &Job::Activity { lo, hi, .. }) = (loci, job) else {
-                    return Err("a window's reads were not downsampled".into());
-                };
-                let n = (hi - lo) as usize;
-                raw.clear();
-                raw.resize(n, 0.0f64);
-                copies.clear();
-                copies.resize(n, 1u32);
-                for (pos, p, m) in loci {
-                    raw[(pos - lo) as usize] = p;
-                    copies[(pos - lo) as usize] = m;
+        let mut windows = windows.into_iter();
+        let mut finder = RegionFinder {
+            partitioner: Some(Partitioner::new(contig_len, self.region)),
+            end,
+            raw: Vec::new(),
+            copies: Vec::new(),
+        };
+        let mut chunks = Chunks::new(tid, self.window);
+        let mut active: Queue<Activity> = Queue::new();
+        let mut called: Queue<Called> = Queue::new();
+        loop {
+            // Calls first: writing them frees the reads that are held.
+            while !self.pool.busy() {
+                if let Some(job) = chunks.ready.pop_front() {
+                    called.push(self.pool.send(job.clone())?, job);
+                } else if called.len() < self.ahead
+                    && let Some(job) = windows.next()
+                {
+                    active.push(self.pool.send(job.clone())?, job);
+                } else {
+                    break;
                 }
-                part.feed(&raw, &copies, lo);
+            }
+            if active.len() + called.len() == 0 {
+                return Ok(());
+            }
+            match self.pool.receive()? {
+                (i, Out::Activity(x)) => active.put(i, x),
+                (i, Out::Call(x)) => called.put(i, x),
+            }
+            while let Some((job, found)) = active.next() {
+                let Job::Activity { lo, hi, .. } = job else {
+                    break;
+                };
+                self.thinner.decide(tid, found.crowded);
+                let Some(loci) = found.loci else {
+                    // Its crowded starts are decided only now, in reference order.
+                    active.again(self.pool.send(job.clone())?, job);
+                    break;
+                };
+                chunks.add(finder.feed(&loci, (lo, hi)));
+                if hi == end {
+                    chunks.close();
+                }
+            }
+            while let Some((job, out)) = called.next() {
+                if let Job::Call { regions, warm, .. } = job {
+                    self.chunks.write(tid, out, &regions[warm..])?;
+                    let done = regions.last().map_or(0, |r| r.end);
+                    self.shared.cache.release(tid, done - REACH);
+                }
             }
         }
-        Ok(part.finish())
+    }
+}
+
+/// Pass 1 after its windows: the regions of a span, from the activity of every
+/// locus.
+struct RegionFinder {
+    /// `None` once the span has ended.
+    partitioner: Option<Partitioner>,
+    end: i64,
+    raw: Vec<f64>,
+    copies: Vec<u32>,
+}
+
+impl RegionFinder {
+    /// Add the window [lo, hi). Returns the regions that can be called: every
+    /// start in their reach is decided.
+    fn feed(&mut self, loci: &activity::Loci, (lo, hi): (i64, i64)) -> Vec<Region> {
+        let Some(mut partitioner) = self.partitioner.take() else {
+            return Vec::new();
+        };
+        let n = (hi - lo) as usize;
+        self.raw.clear();
+        self.raw.resize(n, 0.0f64);
+        self.copies.clear();
+        self.copies.resize(n, 1u32);
+        for &(pos, p, m) in loci {
+            self.raw[(pos - lo) as usize] = p;
+            self.copies[(pos - lo) as usize] = m;
+        }
+        partitioner.feed(&self.raw, &self.copies, lo);
+        if hi == self.end {
+            return partitioner.finish();
+        }
+        let regions = partitioner.take(hi);
+        self.partitioner = Some(partitioner);
+        regions
+    }
+}
+
+/// Groups consecutive regions into the jobs of pass 2. A chunk starts with the
+/// active regions of the previous one that end near it, so that it rebuilds the
+/// upstream deletions.
+struct Chunks {
+    tid: usize,
+    window: i64,
+    current: Vec<Region>,
+    warm: usize,
+    ready: VecDeque<Job>,
+}
+
+impl Chunks {
+    fn new(tid: usize, window: i64) -> Self {
+        Self {
+            tid,
+            window,
+            current: Vec::new(),
+            warm: 0,
+            ready: VecDeque::new(),
+        }
     }
 
-    /// The active loci of these windows. A window with crowded starts comes back
-    /// empty; it is done again once the starts of its batch are decided, in
-    /// reference order.
-    fn activity(&mut self, windows: &[Job]) -> Result<Vec<Option<Loci>>, Error> {
-        let mut loci = Vec::with_capacity(windows.len());
-        let Self { pool, thinner, .. } = self;
-        pool.run_ordered(windows.to_vec(), |out, job| {
-            if let (Out::Activity(a), Job::Activity { tid, .. }) = (out, job) {
-                thinner.decide(tid, a.crowded);
-                loci.push(a.loci);
-            }
-            Ok(())
-        })?;
-        let again: Vec<usize> = (0..loci.len()).filter(|&i| loci[i].is_none()).collect();
-        let mut next = again.iter();
-        let jobs = again.iter().map(|&i| windows[i].clone()).collect();
-        pool.run_ordered(jobs, |out, _| {
-            if let (Out::Activity(a), Some(&i)) = (out, next.next()) {
-                loci[i] = a.loci;
-            }
-            Ok(())
-        })?;
-        Ok(loci)
-    }
-
-    /// Pass 2: call the regions, in chunks of consecutive ones. A chunk starts
-    /// with the active regions of the previous one that end near it, so that it
-    /// rebuilds the upstream deletions.
-    fn call(&mut self, tid: usize, regions: Vec<Region>) -> Result<(), Error> {
-        let mut jobs = Vec::new();
-        let chunk = |regions, warm| Job::Call { tid, regions, warm };
-        let mut current: Vec<Region> = Vec::new();
-        let mut warm = 0;
+    fn add(&mut self, regions: Vec<Region>) {
         for r in regions {
-            if current.len() > warm && r.end - current[warm].start > self.window {
+            let own = &self.current[self.warm..];
+            if own.first().is_some_and(|x| r.end - x.start > self.window) {
                 let near = |p: &&Region| p.active && p.padded_end + WARM_UP >= r.padded_start;
-                let lead: Vec<Region> = current[warm..].iter().filter(near).copied().collect();
-                let next_warm = lead.len();
-                jobs.push(chunk(std::mem::replace(&mut current, lead), warm));
-                warm = next_warm;
+                let lead: Vec<Region> = own.iter().filter(near).copied().collect();
+                self.close();
+                self.warm = lead.len();
+                self.current = lead;
             }
-            current.push(r);
+            self.current.push(r);
         }
-        if current.len() > warm {
-            jobs.push(chunk(current, warm));
+    }
+
+    /// Make a job of the regions so far.
+    fn close(&mut self) {
+        let regions = std::mem::take(&mut self.current);
+        let (tid, warm) = (self.tid, std::mem::take(&mut self.warm));
+        if regions.len() > warm {
+            self.ready.push_back(Job::Call { tid, regions, warm });
         }
-        let chunks = &mut self.chunks;
-        self.pool.run_ordered(jobs, |out, job| match (out, job) {
-            (Out::Call(called), Job::Call { regions, warm, .. }) => {
-                chunks.write(tid, called, &regions[warm..])
-            }
-            _ => Ok(()),
-        })
     }
 }
 
@@ -325,9 +385,13 @@ impl ChunkWriter<'_> {
             called = call_chunk(ctx, self.cfg, tid, regions, 0, upstream)?;
         }
         self.upstream = called.after;
+        let mut pls = called.pls.chunks_exact(self.cfg.ploidy + 1);
         for item in called.items {
             match item {
-                Item::Ref(site, base) => self.gvcf.add_ref(tid, &site, base)?,
+                Item::Ref(site, base) => {
+                    let pl = pls.next().ok_or("a reference site has no PLs")?;
+                    self.gvcf.add_ref(tid, &site, pl, base)?;
+                }
                 Item::Bare(pos, bases) => self.gvcf.add_bare(tid, pos, &bases)?,
                 Item::Var(v) => self.gvcf.add_var(tid, &v)?,
             }

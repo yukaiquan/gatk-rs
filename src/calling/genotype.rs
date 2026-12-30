@@ -192,17 +192,29 @@ pub fn normalize_log10(v: &mut [f64]) {
 
 /// Phred-scaled likelihoods normalized to the best genotype (GATK rounding).
 pub fn to_pls(gl: &[f64]) -> Vec<i32> {
+    let mut out = Vec::with_capacity(gl.len());
+    to_pls_into(gl, &mut out);
+    out
+}
+
+/// `to_pls`, in the place of what `out` held.
+pub fn to_pls_into(gl: &[f64], out: &mut Vec<i32>) {
     let max = gl.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
-    gl.iter()
-        .map(|&g| {
-            let v = (-10.0 * (g - max)).round();
-            if v.is_finite() {
-                v.min(i32::MAX as f64) as i32
-            } else {
-                i32::MAX
-            }
-        })
-        .collect()
+    out.clear();
+    out.extend(gl.iter().map(|&g| {
+        let v = -10.0 * (g - max);
+        if (0.0..1e9).contains(&v) {
+            // The usual case, without a call to `round`.
+            let whole = v as i32;
+            return whole + i32::from(v - f64::from(whole) >= 0.5);
+        }
+        let v = v.round();
+        if v.is_finite() {
+            v.min(i32::MAX as f64) as i32
+        } else {
+            i32::MAX
+        }
+    }));
 }
 
 /// htsjdk `GenotypeLikelihoods.getGQLog10FromLikelihoods`.

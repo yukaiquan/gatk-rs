@@ -12,6 +12,7 @@ use super::pileup::Region;
 use super::read::{DEFAULT_INDEL_QUAL, Read, flag};
 use super::{gsw, pcr_error, realign, rta};
 use site::Evidence;
+use std::cell::RefCell;
 
 #[derive(Clone)]
 pub struct CallConfig {
@@ -338,13 +339,31 @@ fn score_reads(
     ref_idx: usize,
     args: &LikelihoodArgs,
 ) -> (Vec<Read>, Vec<Vec<f64>>) {
-    let mut hmm = GklPairHmm::new();
+    thread_local! {
+        /// Kept from region to region for its buffers.
+        static HMM: RefCell<(GklPairHmm, HmmInput)> = RefCell::default();
+    }
+    HMM.with(|hmm| score_reads_with(&mut hmm.borrow_mut(), reads, haps, ref_idx, args))
+}
+
+fn score_reads_with(
+    (hmm, input): &mut (GklPairHmm, HmmInput),
+    reads: Vec<Read>,
+    haps: &[Hap],
+    ref_idx: usize,
+    args: &LikelihoodArgs,
+) -> (Vec<Read>, Vec<Vec<f64>>) {
     let mut kept = Vec::with_capacity(reads.len());
     let mut likelihoods = Vec::with_capacity(reads.len());
     for r in reads {
-        let (bases, quals, ins, del) = hmm_inputs(&r, args);
-        let gcp = vec![args.gap_continuation; bases.len()];
-        hmm.load_read(&bases, &quals, &ins, &del, &gcp);
+        input.load(&r, args);
+        hmm.load_read(
+            &input.bases,
+            &input.quals,
+            &input.ins,
+            &input.del,
+            &input.gcp,
+        );
         let mut row: Vec<f64> = haps.iter().map(|h| hmm.log10_likelihood(&h.seq)).collect();
         // GATK normalizeLikelihoods: no likelihood more than the mismapping
         // rate below the best one, which may be the reference haplotype
@@ -379,40 +398,55 @@ fn score_reads(
 }
 
 /// Bases, base qualities and gap penalties as GATK gives them to the PairHMM.
-fn hmm_inputs(r: &Read, args: &LikelihoodArgs) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
-    let bases: Vec<u8> = r
-        .seq
-        .iter()
-        .map(|&b| match b.to_ascii_uppercase() {
+#[derive(Default)]
+struct HmmInput {
+    bases: Vec<u8>,
+    quals: Vec<u8>,
+    ins: Vec<u8>,
+    del: Vec<u8>,
+    gcp: Vec<u8>,
+}
+
+impl HmmInput {
+    fn load(&mut self, r: &Read, args: &LikelihoodArgs) {
+        let Self {
+            bases,
+            quals,
+            ins,
+            del,
+            gcp,
+        } = self;
+        for v in [&mut *bases, quals, ins, del, gcp] {
+            v.clear();
+        }
+        let n = r.seq.len();
+        bases.extend(r.seq.iter().map(|&b| match b.to_ascii_uppercase() {
             x @ (b'A' | b'C' | b'G' | b'T') => x,
             _ => b'N',
-        })
-        .collect();
-    let quals: Vec<u8> = r
-        .qual
-        .iter()
-        .map(|&q| {
-            let q = if args.cap_to_mapq { q.min(r.mapq) } else { q };
-            if q < args.base_quality_threshold {
-                6
-            } else {
-                q
+        }));
+        let cap = if args.cap_to_mapq { r.mapq } else { u8::MAX };
+        quals.extend(r.qual.iter().map(|&q| match q.min(cap) {
+            q if q < args.base_quality_threshold => 6,
+            q => q,
+        }));
+        match &r.indel_qual {
+            Some(q) => {
+                ins.extend_from_slice(&q.insertion);
+                del.extend_from_slice(&q.deletion);
             }
-        })
-        .collect();
-    let (ins, del) = match &r.indel_qual {
-        Some(q) => (q.insertion.clone(), q.deletion.clone()),
-        None => {
-            let default = vec![DEFAULT_INDEL_QUAL; bases.len()];
-            (default.clone(), default)
+            None => {
+                ins.resize(n, DEFAULT_INDEL_QUAL);
+                del.resize(n, DEFAULT_INDEL_QUAL);
+            }
         }
-    };
-    let (mut ins, mut del) = pcr_error::adjust(&bases, &ins, &del, args.pcr).unwrap_or((ins, del));
-    // GATK `capMinimumReadQualities`.
-    for q in ins.iter_mut().chain(&mut del) {
-        *q = (*q).max(6);
+        gcp.resize(n, args.gap_continuation);
+        // A read that the model does not take keeps its qualities.
+        let _ = pcr_error::adjust_in_place(bases, ins, del, args.pcr);
+        // GATK `capMinimumReadQualities`.
+        for q in ins.iter_mut().chain(del) {
+            *q = (*q).max(6);
+        }
     }
-    (bases, quals, ins, del)
 }
 
 /// GATK `AlleleLikelihoods.searchBestAllele` with tie-breaking priorities

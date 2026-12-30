@@ -1,10 +1,10 @@
 //! Pass 2: the records of a chunk of regions.
 use super::HcConfig;
-use super::clip::{finalize, passing, region_reads};
+use super::clip::{finalize, longest, passing, region_reads};
 use super::input::{Ctx, READ_MARGIN, load_reads};
 use crate::calling::caller::{self, VarRecord};
 use crate::calling::io::Error;
-use crate::calling::pileup::{self, Pileup, RefSite, Region};
+use crate::calling::pileup::{self, RefSite, Region};
 use crate::calling::read::Read;
 
 /// Upstream deletions (GATK keeps them from one region to the next).
@@ -14,6 +14,8 @@ pub(super) type Upstream = Vec<(i64, i64)>;
 /// first region and the ones it leaves behind.
 pub(super) struct Called {
     pub items: Vec<Item>,
+    /// The PLs of the reference sites, one after the other.
+    pub pls: Vec<i32>,
     pub assumed: Upstream,
     pub after: Upstream,
 }
@@ -51,7 +53,8 @@ pub(super) fn call_chunk(
     if loaded.undecided {
         return Err("reads were called before they were downsampled".into());
     }
-    let reads = finalize(loaded.reads, cfg);
+    let reads = finalize(&loaded.reads, cfg);
+    let reads = (&reads[..], longest(&reads));
     let contig_len = ctx.reference.contigs[tid].len;
     let ref_lo = (lo - READ_MARGIN).max(0);
     let ref_hi = (hi + READ_MARGIN).min(contig_len);
@@ -61,18 +64,20 @@ pub(super) fn call_chunk(
         ref_lo,
         contig_len,
         items: Vec::new(),
+        pls: Vec::new(),
     };
     let (lead, regions) = regions.split_at(warm);
     // Only the upstream deletions of these matter.
     for r in lead.iter().filter(|r| r.active) {
-        chunk.variants(r, &region_reads(&reads, r, cfg), &mut upstream);
+        chunk.variants(r, &region_reads(reads, r, cfg), &mut upstream);
     }
     let assumed = upstream.clone();
     for r in regions {
-        chunk.region(r, region_reads(&reads, r, cfg), &mut upstream);
+        chunk.region(r, region_reads(reads, r, cfg), &mut upstream);
     }
     Ok(Called {
         items: chunk.items,
+        pls: chunk.pls,
         assumed,
         after: upstream,
     })
@@ -86,6 +91,7 @@ struct Chunk<'a> {
     ref_lo: i64,
     contig_len: i64,
     items: Vec<Item>,
+    pls: Vec<i32>,
 }
 
 impl Chunk<'_> {
@@ -161,9 +167,9 @@ impl Chunk<'_> {
 
     /// GATK `ReferenceConfidenceModel.calculateRefConfidence` over [from, to)
     /// with the reference haplotype spanning [h0, h1), without the positions in
-    /// `skip`; the indel informativeness cache lives for one call, as in GATK.
+    /// `skip`.
     fn ref_sites(
-        &self,
+        &mut self,
         reads: &[Read],
         (from, to): (i64, i64),
         (h0, h1): (i64, i64),
@@ -173,11 +179,11 @@ impl Chunk<'_> {
             return Vec::new();
         }
         let at = |pos: i64| (pos - self.ref_lo) as usize;
-        let hap = &self.refs[at(h0)..at(h1)];
-        let pile = Pileup::build(reads, from, to);
-        let mut cache: Vec<Option<Vec<bool>>> = vec![None; reads.len()];
-        let ploidy = self.cfg.ploidy;
-        let mut out = Vec::new();
+        let hap = (&self.refs[at(h0)..at(h1)], h0);
+        let (ploidy, args) = (self.cfg.ploidy, &self.cfg.ref_model);
+        let pls = &mut self.pls;
+        let sites = pileup::ref_confidence(reads, (from, to), hap, ploidy, args, skip, pls);
+        let mut out = Vec::with_capacity(sites.len() + 1);
         // The positions [a, b), which have no reads.
         let bare = |out: &mut Vec<Item>, mut a: i64, b: i64| {
             while a < b {
@@ -190,15 +196,10 @@ impl Chunk<'_> {
             }
         };
         let mut next = from;
-        for (pos, here) in pile.covered() {
-            bare(&mut out, next, pos);
-            next = pos + 1;
-            if !skip.contains(&pos) {
-                let args = &self.cfg.ref_model;
-                let site =
-                    pileup::ref_confidence(here, reads, (hap, h0), pos, ploidy, args, &mut cache);
-                out.push(Item::Ref(site, self.refs[at(pos)]));
-            }
+        for site in sites {
+            bare(&mut out, next, site.pos);
+            next = site.pos + 1;
+            out.push(Item::Ref(site, self.refs[at(site.pos)]));
         }
         bare(&mut out, next, to);
         out

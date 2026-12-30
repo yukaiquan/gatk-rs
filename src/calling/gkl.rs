@@ -249,6 +249,35 @@ struct ReadProbs<T> {
     miss: Vec<T>,
 }
 
+impl<T> ReadProbs<T>
+where
+    T: Copy + std::ops::Sub<Output = T> + std::ops::Div<Output = T> + From<u8>,
+{
+    /// From the base, insertion, deletion and gap continuation qualities.
+    fn fill(&mut self, t: &Tables<T>, [quals, ins, del, gcp]: &[Vec<u8>; 4]) {
+        let one = T::from(1u8);
+        let three = T::from(3u8);
+        let of = |q: u8| t.ph2pr[usize::from(q & 127)];
+        let set = |v: &mut Vec<T>, qualities: &[u8], f: &dyn Fn(T) -> T| {
+            v.clear();
+            v.extend(qualities.iter().map(|&q| f(of(q))));
+        };
+        self.mm.clear();
+        self.mm.extend(ins.iter().zip(del).map(|(&i, &d)| {
+            let (i, d) = (usize::from(i & 127), usize::from(d & 127));
+            let (lo, hi) = (i.min(d), i.max(d));
+            t.mm[((hi * (hi + 1)) >> 1) + lo]
+        }));
+        set(&mut self.gapm, gcp, &|c| one - c);
+        set(&mut self.mx, ins, &|i| i);
+        set(&mut self.xx, gcp, &|c| c);
+        set(&mut self.my, del, &|d| d);
+        set(&mut self.yy, gcp, &|c| c);
+        set(&mut self.hit, quals, &|e| one - e);
+        set(&mut self.miss, quals, &|e| e / three);
+    }
+}
+
 /// Column-cached matrices for one precision.
 #[derive(Default)]
 struct Matrices<T> {
@@ -988,8 +1017,12 @@ enum Vectors {
 #[derive(Default)]
 pub struct GklPairHmm {
     codes: Vec<u8>,
+    /// Base, insertion, deletion and gap continuation qualities.
+    quals: [Vec<u8>; 4],
     pf: ReadProbs<f32>,
+    /// Filled only for a read that needs double precision (`double_ready`).
     pd: ReadProbs<f64>,
+    double_ready: bool,
     mf: Matrices<f32>,
     md: Matrices<f64>,
     #[cfg(target_arch = "x86_64")]
@@ -1011,51 +1044,14 @@ impl GklPairHmm {
 
     /// Precompute the read's transition and emission probabilities.
     pub fn load_read(&mut self, bases: &[u8], quals: &[u8], ins: &[u8], del: &[u8], gcp: &[u8]) {
-        let tf = float_tables();
-        let td = double_tables();
-        self.codes = bases.iter().map(|&b| code(b)).collect();
-        fn fill<T: Copy + std::ops::Sub<Output = T> + std::ops::Div<Output = T> + From<u8>>(
-            p: &mut ReadProbs<T>,
-            t: &Tables<T>,
-            quals: &[u8],
-            ins: &[u8],
-            del: &[u8],
-            gcp: &[u8],
-        ) {
-            for v in [
-                &mut p.mm,
-                &mut p.gapm,
-                &mut p.mx,
-                &mut p.xx,
-                &mut p.my,
-                &mut p.yy,
-                &mut p.hit,
-                &mut p.miss,
-            ] {
-                v.clear();
-            }
-            let one = T::from(1u8);
-            let three = T::from(3u8);
-            for k in 0..quals.len() {
-                let (i, d, c) = (
-                    (ins[k] & 127) as usize,
-                    (del[k] & 127) as usize,
-                    (gcp[k] & 127) as usize,
-                );
-                let (lo, hi) = if i <= d { (i, d) } else { (d, i) };
-                p.mm.push(t.mm[((hi * (hi + 1)) >> 1) + lo]);
-                p.gapm.push(one - t.ph2pr[c]);
-                p.mx.push(t.ph2pr[i]);
-                p.xx.push(t.ph2pr[c]);
-                p.my.push(t.ph2pr[d]);
-                p.yy.push(t.ph2pr[c]);
-                let e = t.ph2pr[(quals[k] & 127) as usize];
-                p.hit.push(one - e);
-                p.miss.push(e / three);
-            }
+        self.codes.clear();
+        self.codes.extend(bases.iter().map(|&b| code(b)));
+        for (own, given) in self.quals.iter_mut().zip([quals, ins, del, gcp]) {
+            own.clear();
+            own.extend_from_slice(given);
         }
-        fill(&mut self.pf, tf, quals, ins, del, gcp);
-        fill(&mut self.pd, td, quals, ins, del, gcp);
+        self.pf.fill(float_tables(), &self.quals);
+        self.double_ready = false;
         for m in [&mut self.mf.prior] {
             for v in m.iter_mut() {
                 v.clear();
@@ -1109,6 +1105,10 @@ impl GklPairHmm {
     /// Reads far from every haplotype need this for most of them. Each kernel
     /// reuses the prefix shared with the last haplotype it ran itself.
     fn double_run(&mut self, hap: &[u8], init: f64) -> f64 {
+        if !self.double_ready {
+            self.pd.fill(double_tables(), &self.quals);
+            self.double_ready = true;
+        }
         #[cfg(target_arch = "x86_64")]
         // SAFETY: `vectors` checked that the CPU has the instructions.
         match self.vectors() {

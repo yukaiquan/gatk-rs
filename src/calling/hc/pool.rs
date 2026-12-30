@@ -5,7 +5,7 @@ use super::chunk::{Called, call_chunk};
 use super::input::{Ctx, Shared};
 use crate::calling::io::Error;
 use crate::calling::pileup::Region;
-use std::collections::BTreeMap;
+use std::collections::VecDeque;
 use std::path::Path;
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread::JoinHandle;
@@ -35,11 +35,14 @@ pub(super) enum Out {
 }
 
 type Answer = (usize, Result<Out, Error>);
-type Task = (usize, Job, mpsc::Sender<Answer>);
 
 pub(super) struct Pool {
-    tasks: mpsc::Sender<Task>,
+    tasks: mpsc::Sender<(usize, Job)>,
+    done: mpsc::Receiver<Answer>,
     workers: Vec<JoinHandle<Result<(), Error>>>,
+    /// Jobs sent so far, which numbers them, and those not received yet.
+    sent: usize,
+    running: usize,
 }
 
 impl Pool {
@@ -50,59 +53,51 @@ impl Pool {
         shared: &Shared,
         threads: usize,
     ) -> Self {
-        let (tasks, waiting) = mpsc::channel::<Task>();
+        let (tasks, waiting) = mpsc::channel::<(usize, Job)>();
+        let (send, done) = mpsc::channel::<Answer>();
         let waiting = Arc::new(Mutex::new(waiting));
         let worker = |_| {
-            let waiting = Arc::clone(&waiting);
+            let (waiting, send) = (Arc::clone(&waiting), send.clone());
             let (cfg, shared) = (cfg.clone(), shared.clone());
             let (reference, input) = (reference.to_path_buf(), input.to_path_buf());
             std::thread::spawn(move || {
                 let mut ctx = Ctx::open(&reference, &input, shared)?;
                 loop {
                     let task = waiting.lock().unwrap().recv();
-                    let Ok((i, job, back)) = task else {
+                    let Ok((i, job)) = task else {
                         return Ok(());
                     };
-                    let _ = back.send((i, job.run(&mut ctx, &cfg)));
+                    let _ = send.send((i, job.run(&mut ctx, &cfg)));
                 }
             })
         };
         Self {
             workers: (0..threads).map(worker).collect(),
             tasks,
+            done,
+            sent: 0,
+            running: 0,
         }
     }
 
-    /// Run `jobs` on the pool and hand results to `sink` in job order.
-    pub fn run_ordered(
-        &self,
-        jobs: Vec<Job>,
-        mut sink: impl FnMut(Out, Job) -> Result<(), Error>,
-    ) -> Result<(), Error> {
-        let n = jobs.len();
-        let mut kept: Vec<Option<Job>> = jobs.iter().map(|j| Some(j.clone())).collect();
-        let (send, done) = mpsc::channel::<Answer>();
-        let mut pending: BTreeMap<usize, Out> = BTreeMap::new();
-        let mut next = 0usize;
-        let mut sent = 0usize;
-        let mut jobs = jobs.into_iter().enumerate();
-        let max_in_flight = self.workers.len() * 3;
-        while next < n {
-            while sent < n && sent - next < max_in_flight {
-                let (i, job) = jobs.next().unwrap();
-                self.tasks
-                    .send((i, job, send.clone()))
-                    .map_err(|_| "worker pool stopped")?;
-                sent += 1;
-            }
-            let (i, r) = done.recv().map_err(|_| "worker pool stopped")?;
-            pending.insert(i, r?);
-            while let Some(out) = pending.remove(&next) {
-                sink(out, kept[next].take().unwrap())?;
-                next += 1;
-            }
-        }
-        Ok(())
+    /// Whether every worker has a job, and one more waits for each.
+    pub fn busy(&self) -> bool {
+        self.running >= 2 * self.workers.len()
+    }
+
+    /// Give a job to the workers. Returns its number.
+    pub fn send(&mut self, job: Job) -> Result<usize, Error> {
+        (self.tasks.send((self.sent, job))).map_err(|_| "worker pool stopped")?;
+        self.sent += 1;
+        self.running += 1;
+        Ok(self.sent - 1)
+    }
+
+    /// The next finished job: its number and result.
+    pub fn receive(&mut self) -> Result<(usize, Out), Error> {
+        let (i, out) = self.done.recv().map_err(|_| "worker pool stopped")?;
+        self.running -= 1;
+        Ok((i, out?))
     }
 
     /// Let the workers end, and return the first error one of them met.
@@ -116,6 +111,40 @@ impl Pool {
             result = result.and(ended);
         }
         result
+    }
+}
+
+/// Jobs of one kind that were sent, in order, with the results that came.
+pub(super) struct Queue<T> {
+    jobs: VecDeque<(usize, Job, Option<T>)>,
+}
+
+impl<T> Queue<T> {
+    pub fn new() -> Self {
+        let jobs = VecDeque::new();
+        Self { jobs }
+    }
+    pub fn len(&self) -> usize {
+        self.jobs.len()
+    }
+    pub fn push(&mut self, number: usize, job: Job) {
+        self.jobs.push_back((number, job, None));
+    }
+    /// Keep a result until those before it have come.
+    pub fn put(&mut self, number: usize, out: T) {
+        if let Some(entry) = self.jobs.iter_mut().find(|x| x.0 == number) {
+            entry.2 = Some(out);
+        }
+    }
+    /// The oldest job, if its result has come.
+    pub fn next(&mut self) -> Option<(Job, T)> {
+        self.jobs.front()?.2.as_ref()?;
+        let (_, job, out) = self.jobs.pop_front()?;
+        Some((job, out?))
+    }
+    /// Wait for the oldest job once more.
+    pub fn again(&mut self, number: usize, job: Job) {
+        self.jobs.push_front((number, job, None));
     }
 }
 

@@ -9,10 +9,12 @@
 
 pub mod activity;
 pub mod align;
+mod band;
+pub mod bytes;
 pub mod caller;
 pub mod cmath;
 pub mod combine;
-mod few;
+pub mod few;
 pub mod genotype;
 pub mod gkl;
 pub mod gsw;

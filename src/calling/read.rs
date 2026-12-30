@@ -2,10 +2,13 @@
 //! clipping, its default HaplotypeCaller read filters and its reservoir for
 //! positions where many reads start.
 
+use super::bytes::Bytes;
+use super::few::Few;
 use super::jmath::JavaRandom;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Op {
+    #[default]
     M,
     I,
     D,
@@ -59,15 +62,15 @@ pub mod flag {
 
 #[derive(Clone, Debug, Default)]
 pub struct Read {
-    pub name: Vec<u8>,
+    pub name: Bytes,
     pub flags: u16,
     pub tid: usize,
     /// 0-based reference position of the first reference-consuming base.
     pub start: i64,
     pub mapq: u8,
-    pub cigar: Vec<(Op, u32)>,
-    pub seq: Vec<u8>,
-    pub qual: Vec<u8>,
+    pub cigar: Few<(Op, u32), 4>,
+    pub seq: Bytes,
+    pub qual: Bytes,
     pub mate_tid: Option<usize>,
     pub mate_start: i64,
     pub tlen: i64,
@@ -186,7 +189,7 @@ impl Read {
                 _ => ops.push((o, l)),
             }
         }
-        self.cigar = ops;
+        self.cigar = ops.into();
         let start = self.start - lead as i64;
         if start < 0 {
             self.start = 0;
@@ -375,8 +378,8 @@ impl Read {
         if clip_left {
             self.start += alignment_start_shift(&self.cigar, stop + 1);
             self.hard_left += (stop + 1) as u32;
-            self.seq.drain(..=stop);
-            self.qual.drain(..=stop);
+            self.seq.skip(stop + 1);
+            self.qual.skip(stop + 1);
             if let Some(q) = &mut self.indel_qual {
                 q.insertion.drain(..=stop);
                 q.deletion.drain(..=stop);
@@ -391,7 +394,7 @@ impl Read {
             }
         }
         let _ = (lead_h, trail_h);
-        self.cigar = cigar;
+        self.cigar = cigar.into();
         !self.seq.is_empty() && !self.cigar.is_empty()
     }
     /// GATK `ReadClipper.hardClipLowQualEnds`: bases of quality `min_q` or
@@ -592,9 +595,9 @@ mod tests {
             flags: flags | flag::PAIRED,
             start,
             mapq: 60,
-            cigar: cigar.to_vec(),
-            seq: vec![b'A'; n as usize],
-            qual: vec![30; n as usize],
+            cigar: cigar.into(),
+            seq: vec![b'A'; n as usize].into(),
+            qual: vec![30; n as usize].into(),
             mate_tid: Some(0),
             mate_start,
             tlen,
@@ -664,7 +667,7 @@ mod tests {
         let mut r = read(1000, &c, FORWARD, 1000, 90);
         assert!(r.revert_soft_clips());
         assert_eq!((r.start, r.end()), (990, 1090));
-        assert_eq!(r.cigar, [(Op::M, 100)]);
+        assert_eq!(r.cigar[..], [(Op::M, 100)]);
         let mut r = read(4, &c, FORWARD, 4, 90);
         assert!(r.revert_soft_clips());
         assert_eq!((r.start, r.end(), r.seq.len()), (0, 94, 94));
@@ -677,11 +680,11 @@ mod tests {
     fn low_quality_ends_go_and_low_quality_middles_stay() {
         let mut r = read(1000, &[(Op::M, 20)], FORWARD, 1000, 20);
         for i in [0, 1, 10, 19] {
-            r.qual[i] = 2;
+            r.qual.to_mut()[i] = 2;
         }
         assert!(r.clip_low_qual_ends(9));
         assert_eq!((r.start, r.end(), r.seq.len()), (1002, 1019, 17));
-        r.qual.fill(2);
+        r.qual.to_mut().fill(2);
         assert!(!r.clip_low_qual_ends(9));
     }
 
@@ -708,7 +711,7 @@ mod tests {
         );
         assert!(!spliced.passes_default_filters(20));
         let bare = Read {
-            qual: Vec::new(),
+            qual: Bytes::default(),
             ..plain
         };
         assert!(!bare.passes_default_filters(20));
