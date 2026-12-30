@@ -16,22 +16,22 @@ To add a command, write it in `src/tools/`, add it to the table in `src/tools/mo
 
 `src/tools/calling.rs` reads the options of the three commands and hands over to `src/calling`. All paths below are in that directory. [ALGORITHMS.zh-CN.md](ALGORITHMS.zh-CN.md) (Chinese) explains the formulas behind each step.
 
-**HaplotypeCaller** starts in `hc/mod.rs` and makes two passes over each stretch of the genome, both on several threads.
+**HaplotypeCaller** starts in `hc/mod.rs` and makes two passes over each stretch of the genome, a window at a time and both on the same threads (`hc/pool.rs`), so that they share the reads in memory.
 
 | Step | Files |
 |---|---|
-| Read and filter the reads, thin out crowded starts | `hc/input.rs`, `io.rs`, `read.rs` |
+| Read and filter the reads, thin out crowded starts | `hc/input.rs`, `io.rs` (with the cache of reads), `read.rs`, `bytes.rs` (stretches of a shared buffer) |
 | Pass 1: find the regions to assemble | `hc/activity.rs`, `pileup.rs`, `activity.rs` |
 | Pass 2: write the records of a chunk of regions | `hc/chunk.rs`, `hc/clip.rs` |
 | Call one region | `caller/mod.rs`, with `caller/trim.rs` (trimming), `caller/site.rs` (the record of a site), `caller/phase.rs`, `caller/rank_sum.rs` |
-| Assembly, alignment | `rta.rs`; `align.rs`, `gsw.rs`, `realign.rs` |
+| Assembly, alignment | `rta.rs`; `align.rs`, `gsw.rs`, `band.rs` (only the cells near the diagonal, with a proof that the rest cannot matter), `realign.rs` |
 | Read likelihoods (PairHMM) | `gkl.rs`, `pcr_error.rs` |
 
 **CombineGVCFs** starts in `combine/mod.rs`.
 
 | Step | Files |
 |---|---|
-| Hand out the records of all inputs in GATK's order | `combine/queue.rs` |
+| Hand out the records of all inputs in GATK's order | `combine/queue.rs`, `combine/record.rs` (a record in 64 bytes) |
 | Decide which lines there are and which records are in each | `combine/walk.rs` |
 | Cut the work into pieces for the threads | `combine/pieces.rs` |
 | Write the lines | `combine/merger.rs`, with `site.rs` (alleles), `info.rs`, `format.rs` and `sample.rs` in the same directory |
