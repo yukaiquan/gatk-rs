@@ -5,13 +5,15 @@ mod site;
 
 use crate::{
     Failure, interval,
-    options::{boolean, once},
+    interval::IntervalSet,
+    options::{IntervalOptions, boolean, once},
     reference,
     vcf::{
         self, attributes,
         canonical::{Annotations, Canonical},
         genotypes::Genotypes,
         output::{COUNTS, Output, info_line, provenance, sample_names},
+        properties::Properties,
         scan::{VcfEvent, record_end, visit_vcf},
         stage::Lines,
     },
@@ -19,7 +21,7 @@ use crate::{
 use expression::{Expression, Fields};
 use site::Site;
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{HashMap, HashSet, VecDeque},
     io::{BufReader, Cursor, Read},
     path::PathBuf,
 };
@@ -42,6 +44,11 @@ struct Options {
     index: bool,
     /// The header lines that name this command, unless they are not wanted.
     provenance: Vec<String>,
+    region: Option<IntervalSet>,
+    md5: bool,
+    sites_only: bool,
+    /// `--cluster-size` and `--cluster-window-size`, if the window is at least 1.
+    cluster: Option<(usize, i32)>,
 }
 
 impl Options {
@@ -53,8 +60,14 @@ impl Options {
         let (mut expressions, mut names) = (Vec::new(), Vec::new());
         let (mut genotype_expressions, mut genotype_names) = (Vec::new(), Vec::new());
         let mut genotype_invert = None;
+        let mut intervals = IntervalOptions::default();
+        let (mut md5, mut sites_only) = (None, None);
+        let (mut cluster_size, mut cluster_window) = (None, None);
         let mut i = 0;
         while i < args.len() {
+            if intervals.take(args, &mut i)? {
+                continue;
+            }
             let key = args[i].as_str();
             let value = args.get(i + 1).map(String::as_str);
             i += 2;
@@ -63,6 +76,8 @@ impl Options {
                 "--missing-values-evaluate-as-failing" => Some(&mut missing_fails),
                 "-invfilter" | "--invert-filter-expression" => Some(&mut invert),
                 "--set-filtered-genotype-to-no-call" => Some(&mut uncall),
+                "-OVM" | "--create-output-variant-md5" => Some(&mut md5),
+                "--sites-only-vcf-output" => Some(&mut sites_only),
                 _ => None,
             };
             if let Some(slot) = policy {
@@ -96,7 +111,11 @@ impl Options {
                 | "--filter-name"
                 | "-OVI"
                 | "--create-output-variant-index"
-                | "--add-output-vcf-command-line" => "missing argument",
+                | "--add-output-vcf-command-line"
+                | "-cluster"
+                | "--cluster-size"
+                | "-window"
+                | "--cluster-window-size" => "missing argument",
                 _ => {
                     return Err(Failure::cli(format!(
                         "unsupported VariantFiltration option: {key}"
@@ -122,6 +141,16 @@ impl Options {
                     }
                     genotype_invert = Some(strict_boolean(value, "expected boolean")?);
                 }
+                "-cluster" | "--cluster-size" | "-window" | "--cluster-window-size" => {
+                    let n: i32 = value.parse().map_err(|_| {
+                        Failure::cli(format!("{key} must be a signed 32-bit integer"))
+                    })?;
+                    let slot = match key {
+                        "-cluster" | "--cluster-size" => &mut cluster_size,
+                        _ => &mut cluster_window,
+                    };
+                    once(slot, n, "duplicate cluster option")?;
+                }
                 "--rust-stream-output" => {
                     let flag = strict_boolean(value, missing)?;
                     once(&mut stream, flag, "duplicate stream output option")?;
@@ -142,10 +171,10 @@ impl Options {
         if genotype_expressions.len() != genotype_names.len() || genotype_names.len() > 128 {
             return Err("genotype expressions/names must pair, maximum 128".into());
         }
-        let nothing = expressions.is_empty() && genotype_expressions.is_empty();
-        if (nothing && uncall != Some(true)) || expressions.len() != names.len() {
+        // As in GATK, no filter at all is allowed too: the records are copied.
+        if expressions.len() != names.len() {
             return Err(Failure::from(
-                "provide equally many filter expressions and names (at least one)",
+                "provide equally many filter expressions and names",
             ));
         }
         if genotype_invert.is_some() && genotype_expressions.is_empty() {
@@ -153,6 +182,13 @@ impl Options {
                 "genotype inversion requires genotype expressions",
             ));
         }
+        let cluster_size = cluster_size.unwrap_or(3);
+        if cluster_size <= 1 {
+            return Err(Failure::cli(
+                "--cluster-size: values lower than 2 are not allowed",
+            ));
+        }
+        let cluster_window = cluster_window.unwrap_or(0);
         let mut unique = HashSet::new();
         if !names
             .iter()
@@ -181,6 +217,10 @@ impl Options {
                 Some(false) => Vec::new(),
                 _ => provenance("VariantFiltration", args).into(),
             },
+            region: intervals.finish(),
+            md5: md5.unwrap_or(false),
+            sites_only: sites_only.unwrap_or(false),
+            cluster: (cluster_window >= 1).then_some((cluster_size as usize, cluster_window)),
         })
     }
 }
@@ -243,12 +283,13 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let options = Options::parse(args)?;
     vcf::output::validate_paths(&options.input, &options.output, options.index)?;
     let mut out = Output::create(&options.output, options.stream)?;
+    let located = options.region.is_some();
     let mut prepared = if options.stream {
-        let mut prepared = vcf::input::prepare_stream_scan(&options.input, false)?;
+        let mut prepared = vcf::input::prepare_stream_scan(&options.input, located)?;
         prepared.reader = Box::new(Lines::new(prepared.reader));
         prepared
     } else {
-        vcf::input::prepare(&options.input, false, false)?
+        vcf::input::prepare(&options.input, located, false)?
     };
     let mut first = String::new();
     prepared
@@ -258,26 +299,154 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     let mut header = format!("{}\n", first.trim_end_matches(['\r', '\n']));
     let reader = BufReader::new(Cursor::new(first).chain(prepared.reader));
     let mut filtration = Filtration::new(&options);
+    let mut clusters = options
+        .cluster
+        .map(|(size, window)| Clusters::new(size, window));
     let mut line = Vec::new();
-    visit_vcf(reader, None, None, |event| match event {
-        VcfEvent::Metadata(text) => {
-            let text = filtration.canonical.metadata(text);
-            header.push_str(&text);
-            header.push('\n');
-            filtration.metadata(&text)
+    visit_vcf(
+        reader,
+        None,
+        prepared.plain_counts.as_ref(),
+        |event| match event {
+            VcfEvent::Metadata(text) => {
+                let text = filtration.canonical.metadata(text);
+                header.push_str(&text);
+                header.push('\n');
+                filtration.metadata(&text)
+            }
+            VcfEvent::Header(cols) => {
+                filtration.header(cols, &mut header)?;
+                out.header(&header, options.index)
+            }
+            VcfEvent::Record(cols) => {
+                let chosen = match &filtration.region {
+                    Some(region) => super::select_variants::interval_match(
+                        cols,
+                        region,
+                        &filtration.dictionary,
+                    )?,
+                    None => true,
+                };
+                match &mut clusters {
+                    None if chosen => filtration.write(cols, false, &mut line, &mut out),
+                    None => Ok(()),
+                    Some(clusters) => {
+                        clusters.arrive(cols, chosen, &filtration, &mut line, &mut out)
+                    }
+                }
+            }
+        },
+    )?;
+    if let Some(clusters) = &mut clusters {
+        clusters.flush(None, &filtration, &mut line, &mut out)?;
+    }
+    out.finish(&options.input)?;
+    if options.md5 {
+        vcf::output::write_md5(&options.output)?;
+    }
+    Ok(())
+}
+
+/// The records that wait until the SNPs on their right are known, for
+/// `--cluster-window-size` (`VariantFiltration.areClusteredSNPs`).
+struct Clusters {
+    size: usize,
+    window: i32,
+    contig: String,
+    /// The records still to write, with their position and whether they are SNPs.
+    pending: VecDeque<(String, i32, bool)>,
+    /// The positions of the SNPs of the contig that a pending record may need, also
+    /// those outside the intervals.
+    snps: VecDeque<i32>,
+}
+
+impl Clusters {
+    fn new(size: usize, window: i32) -> Self {
+        Self {
+            size,
+            window,
+            contig: String::new(),
+            pending: VecDeque::new(),
+            snps: VecDeque::new(),
         }
-        VcfEvent::Header(cols) => {
-            filtration.header(cols, &mut header)?;
-            out.header(&header, options.index)
+    }
+
+    fn arrive(
+        &mut self,
+        cols: &[&str],
+        chosen: bool,
+        filtration: &Filtration,
+        line: &mut Vec<u8>,
+        out: &mut Output,
+    ) -> Result<(), Failure> {
+        let position: i32 =
+            (cols[1].parse()).map_err(|_| Failure::malformed("invalid position"))?;
+        if cols[0] != self.contig {
+            self.flush(None, filtration, line, out)?;
+            self.snps.clear();
+            self.contig = cols[0].to_owned();
         }
-        VcfEvent::Record(cols) => {
-            line.clear();
-            filtration.record(cols, &mut line)?;
-            let start = (cols[1].parse()).map_err(|_| Failure::malformed("invalid position"))?;
-            out.record(cols[0], start, record_end(cols, start)?, &line)
+        self.flush(Some(position), filtration, line, out)?;
+        let snp = Properties::from_alleles(cols[3], cols[4])?.kind == "SNP";
+        if snp {
+            self.snps.push_back(position);
         }
-    })?;
-    out.finish(&options.input)
+        if chosen {
+            self.pending.push_back((cols.join("\t"), position, snp));
+        }
+        let oldest = self.pending.front().map_or(position, |p| p.1);
+        while self
+            .snps
+            .front()
+            .is_some_and(|&p| i64::from(p) < i64::from(oldest) - i64::from(self.window))
+        {
+            self.snps.pop_front();
+        }
+        Ok(())
+    }
+
+    /// Write the pending records that no record from `position` on can change, or all.
+    fn flush(
+        &mut self,
+        position: Option<i32>,
+        filtration: &Filtration,
+        line: &mut Vec<u8>,
+        out: &mut Output,
+    ) -> Result<(), Failure> {
+        let window = i64::from(self.window);
+        while let Some((text, at, snp)) = self.pending.front() {
+            if position.is_some_and(|p| i64::from(*at) + window >= i64::from(p)) {
+                break;
+            }
+            let clustered = *snp && self.clustered(*at);
+            let cols: Vec<&str> = text.split('\t').collect();
+            filtration.write(&cols, clustered, line, out)?;
+            self.pending.pop_front();
+        }
+        Ok(())
+    }
+
+    /// Whether `size` SNPs within `window` of the one at `current` lie closer together than
+    /// the window, the first of them not after `current`.
+    fn clustered(&self, current: i32) -> bool {
+        let (current, window) = (i64::from(current), i64::from(self.window));
+        let near: Vec<i64> = (self.snps.iter())
+            .map(|&p| i64::from(p))
+            .filter(|&p| p >= current - window && p <= current + window)
+            .collect();
+        if near.len() < self.size {
+            return false;
+        }
+        let n = self.size - 1;
+        let mut first = 0;
+        while near[first] <= current && first + n < near.len() {
+            if near[first + n] - near[first] < window {
+                return true;
+            }
+            first += 1;
+        }
+        false
+    }
 }
 
 /// What the header has declared so far.
@@ -293,11 +462,14 @@ struct Filtration<'a> {
     dictionary: HashMap<String, i32>,
     /// Whether the genotypes are read and written anew instead of copied.
     rewrite: bool,
+    /// The intervals, on the contigs of the header.
+    region: Option<IntervalSet>,
 }
 
 impl<'a> Filtration<'a> {
     fn new(options: &'a Options) -> Self {
         Self {
+            region: None,
             options,
             info: HashMap::new(),
             filters: HashSet::new(),
@@ -327,7 +499,9 @@ impl<'a> Filtration<'a> {
                 .remove("ID")
                 .ok_or_else(|| Failure::from("FILTER header missing ID"))?;
             self.filters.insert(id);
-        } else if self.options.reference.is_some() && line.starts_with("##contig=") {
+        } else if (self.options.reference.is_some() || self.options.region.is_some())
+            && line.starts_with("##contig=")
+        {
             interval::add_contig(line, &mut self.dictionary)?;
         }
         Ok(())
@@ -339,6 +513,9 @@ impl<'a> Filtration<'a> {
         if let Some(path) = &self.options.reference {
             reference::contigs_for(path, &self.dictionary)?;
         }
+        if let Some(region) = &self.options.region {
+            self.region = Some(region.resolve(&self.dictionary)?);
+        }
         self.samples = (9..cols.len()).collect();
         // HTSJDK also reads all genotypes if the samples are not in order.
         self.rewrite = !self.samples.is_empty()
@@ -349,6 +526,9 @@ impl<'a> Filtration<'a> {
         } else {
             ""
         };
+        if self.options.cluster.is_some() {
+            text.push_str("##FILTER=<ID=SnpCluster,Description=\"SNPs found in clusters\">\n");
+        }
         let mut declare = |filters: &Filters| {
             for (name, expression) in &filters.list {
                 let source = &expression.source;
@@ -375,7 +555,12 @@ impl<'a> Filtration<'a> {
             text.push_str(line);
             text.push('\n');
         }
-        text.push_str(&cols.join("\t"));
+        let shown = if self.options.sites_only {
+            &cols[..8]
+        } else {
+            cols
+        };
+        text.push_str(&shown.join("\t"));
         text.push('\n');
         vcf::output::order_metadata(text);
         Ok(())
@@ -387,10 +572,33 @@ impl<'a> Filtration<'a> {
         Some(kind.as_deref() == Some("Flag"))
     }
 
+    /// Write the record to `out`; `clustered` adds the filter of SNP clusters.
+    fn write(
+        &self,
+        cols: &[&str],
+        clustered: bool,
+        line: &mut Vec<u8>,
+        out: &mut Output,
+    ) -> Result<(), Failure> {
+        line.clear();
+        self.record(cols, clustered, line)?;
+        if self.options.sites_only
+            && let Some(at) = line.iter().enumerate().filter(|(_, b)| **b == b'\t').nth(7)
+        {
+            line.truncate(at.0);
+            line.push(b'\n');
+        }
+        let start = (cols[1].parse()).map_err(|_| Failure::malformed("invalid position"))?;
+        out.record(cols[0], start, record_end(cols, start)?, line)
+    }
+
     /// Append the record with its filters to `out` as a line.
-    fn record(&self, cols: &[&str], out: &mut Vec<u8>) -> Result<(), Failure> {
+    fn record(&self, cols: &[&str], clustered: bool, out: &mut Vec<u8>) -> Result<(), Failure> {
         let before = self.previous_filters(cols[6])?;
         let mut failed = before.clone();
+        if clustered {
+            failed.push("SnpCluster");
+        }
         let is_flag = |field: &str| self.is_flag(field);
         let filters = &self.options.filters;
         let site = Site::new(cols, &before, filters.fields.names(), &is_flag);
@@ -498,6 +706,28 @@ fn parse_attributes(line: &str) -> Result<HashMap<String, String>, Failure> {
         }
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod cluster_tests {
+    use super::Clusters;
+
+    fn clusters(size: usize, window: i32, snps: &[i32]) -> Clusters {
+        let mut c = Clusters::new(size, window);
+        c.snps.extend(snps);
+        c
+    }
+
+    /// As GATK's `areClusteredSNPs`: a run that starts at or before the SNP counts,
+    /// even if it ends before it.
+    #[test]
+    fn snps_close_together() {
+        assert!(clusters(3, 10, &[91, 92, 93, 100]).clustered(100));
+        assert!(!clusters(3, 10, &[80, 90, 100]).clustered(100));
+        assert!(clusters(2, 10, &[100, 109]).clustered(100));
+        assert!(!clusters(2, 10, &[100, 110]).clustered(100));
+        assert!(!clusters(3, 10, &[100, 101]).clustered(100));
+    }
 }
 
 #[cfg(test)]

@@ -341,6 +341,33 @@ fn kernel(radius: usize, sigma: f64) -> Vec<f64> {
     k.into_iter().map(|x| x / s).collect()
 }
 
+/// How GATK cuts a contig into assembly regions, with its defaults.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RegionArgs {
+    /// `--active-probability-threshold`.
+    pub threshold: f64,
+    /// `--min-assembly-region-size`.
+    pub min_size: usize,
+    /// `--max-assembly-region-size`.
+    pub max_size: usize,
+    /// `--assembly-region-padding`.
+    pub padding: i64,
+    /// `--max-prob-propagation-distance`.
+    pub propagation: usize,
+}
+
+impl Default for RegionArgs {
+    fn default() -> Self {
+        Self {
+            threshold: 0.002,
+            min_size: 50,
+            max_size: 300,
+            padding: 100,
+            propagation: 50,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Region {
     pub start: i64,
@@ -351,8 +378,8 @@ pub struct Region {
 }
 
 /// GATK `AssemblyRegionIterator` with a `BandPassActivityProfile`
-/// (threshold 0.002, region sizes 50..300, padding 100, propagation 50 plus
-/// the filter size). Loci are added one at a time and
+/// (by default threshold 0.002, region sizes 50..300, padding 100,
+/// propagation 50 plus the filter size). Loci are added one at a time and
 /// regions are popped before each locus is added, exactly when GATK pops
 /// them, so a cut can see probability that later loci would still change.
 ///
@@ -361,6 +388,7 @@ pub struct Region {
 /// activity need not be held in memory at once.
 pub struct Partitioner {
     contig_len: i64,
+    args: RegionArgs,
     k: Vec<f64>,
     r: usize,
     propagation: usize,
@@ -371,12 +399,7 @@ pub struct Partitioner {
 }
 
 impl Partitioner {
-    const THRESHOLD: f64 = 0.002;
-    const MIN_SIZE: usize = 50;
-    const MAX_SIZE: usize = 300;
-    const PADDING: i64 = 100;
-
-    pub fn new(contig_len: i64) -> Self {
+    pub fn new(contig_len: i64, args: RegionArgs) -> Self {
         let (max_r, sigma) = (50usize, 17.0);
         let full = kernel(max_r, sigma);
         let mut fe = max_r;
@@ -386,9 +409,10 @@ impl Partitioner {
         let r = max_r - fe;
         Self {
             contig_len,
+            args,
             k: kernel(r, sigma),
             r,
-            propagation: 50 + r,
+            propagation: args.propagation + r,
             out: Vec::new(),
             list: std::collections::VecDeque::new(),
             start: 0,
@@ -397,7 +421,12 @@ impl Partitioner {
     }
 
     fn pop(&mut self, force: bool) {
-        let (threshold, min_size, max_size) = (Self::THRESHOLD, Self::MIN_SIZE, Self::MAX_SIZE);
+        let RegionArgs {
+            threshold,
+            min_size,
+            max_size,
+            ..
+        } = self.args;
         let list = &mut self.list;
         loop {
             if list.is_empty() {
@@ -433,8 +462,8 @@ impl Partitioner {
             self.out.push(Region {
                 start: s,
                 end: en,
-                padded_start: (s - Self::PADDING).max(0),
-                padded_end: (en + Self::PADDING).min(self.contig_len),
+                padded_start: (s - self.args.padding).max(0),
+                padded_end: (en + self.args.padding).min(self.contig_len),
                 active,
             });
             list.drain(..e);
@@ -463,7 +492,7 @@ impl Partitioner {
             if v == 0.0 && mult[idx] <= 1 {
                 // A run without activity adds zeros. `pop` cuts nothing before
                 // the list is this long, so go there in one step.
-                let full = Self::MAX_SIZE + self.propagation;
+                let full = self.args.max_size + self.propagation;
                 let room = (self.start + full as i64 - x).max(1) as usize;
                 let run = (p[idx..].iter().zip(&mult[idx..]).take(room))
                     .take_while(|&(&v, &m)| v == 0.0 && m <= 1)
@@ -676,7 +705,26 @@ pub struct RefSite {
 impl RefSite {
     /// The site of a position without reads; only `pos` differs between them.
     pub fn bare(ploidy: usize) -> Self {
-        ref_confidence(&[], &[], b"N", 0, 0, ploidy, &mut [])
+        let args = RefModelArgs::default();
+        ref_confidence(&[], &[], (b"N", 0), 0, ploidy, &args, &mut [])
+    }
+}
+
+/// The options of GATK's reference model, with its defaults.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RefModelArgs {
+    /// `--indel-size-to-eliminate-in-ref-model`.
+    pub indel_size: usize,
+    /// `--reference-model-deletion-quality`.
+    pub deletion_qual: u8,
+}
+
+impl Default for RefModelArgs {
+    fn default() -> Self {
+        Self {
+            indel_size: 10,
+            deletion_qual: 30,
+        }
     }
 }
 
@@ -685,10 +733,10 @@ impl RefSite {
 pub fn ref_confidence(
     elems: &[Elem],
     reads: &[Read],
-    refs: &[u8],
-    ref_lo: i64,
+    (refs, ref_lo): (&[u8], i64),
     pos: i64,
     ploidy: usize,
+    args: &RefModelArgs,
     cache: &mut [Option<Vec<bool>>],
 ) -> RefSite {
     let fs = (pos - ref_lo) as usize;
@@ -701,7 +749,7 @@ pub fn ref_confidence(
         let alt = del || e.base != ref_base;
         // Bases at or below the minimum quality are left out of DP and AD.
         alts += u32::from(alt && (del || e.qual > 6));
-        (alt, if del { 30 } else { e.qual }, del)
+        (alt, if del { args.deletion_qual } else { e.qual }, del)
     });
     let (mut snp, used) = ref_vs_any(obs, ploidy, 6);
     for i in 1..snp.len() {
@@ -717,7 +765,7 @@ pub fn ref_confidence(
         let r = &reads[ri];
         // getCigarModifiedOffset: soft clips and reference-consuming bases.
         let off = (pos - (r.start - r.leading_soft_clip() as i64)) as usize;
-        let bits = cache[ri].get_or_insert_with(|| indel_bits(r, off, refs, fs, 10));
+        let bits = cache[ri].get_or_insert_with(|| indel_bits(r, off, refs, fs, args.indel_size));
         if bits.get(off).copied().unwrap_or(false) {
             ni += 1;
             if ni > 40 {
@@ -791,7 +839,10 @@ mod tests {
             let half = rnd(len as u64) as usize;
             let place = |i: usize| s0 + i as i64 + if i < half { 0 } else { gap };
             let contig = s0 + gap + len as i64 + rnd(200) as i64;
-            let (mut runs, mut single) = (Partitioner::new(contig), Partitioner::new(contig));
+            let (mut runs, mut single) = (
+                Partitioner::new(contig, RegionArgs::default()),
+                Partitioner::new(contig, RegionArgs::default()),
+            );
             runs.feed(&p[..half], &copies[..half], place(0));
             runs.feed(&p[half..], &copies[half..], place(half));
             for i in 0..len {

@@ -95,12 +95,51 @@ use super::few::Few;
 use super::gsw::{self, Overhang};
 use super::read::Op;
 
-const NUM_PATHS_PER_GRAPH: usize = 128;
 const KMER_SIZE_ITERATION_INCREASE: usize = 10;
 const MAX_KMER_ITERATIONS_TO_ATTEMPT: usize = 6;
 const MIN_HAPLOTYPE_REFERENCE_LENGTH: usize = 30;
-const PRUNE_FACTOR: i32 = 2;
-const MIN_DANGLING_BRANCH_LENGTH: usize = 4;
+
+/// The options of GATK's assembler, with its defaults.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AssemblyArgs {
+    /// `--kmer-size`, in increasing order.
+    pub kmer_sizes: Vec<usize>,
+    /// `--dont-increase-kmer-sizes-for-cycles`.
+    pub dont_increase_kmers: bool,
+    /// `--allow-non-unique-kmers-in-ref`.
+    pub allow_non_unique_ref: bool,
+    /// `--min-pruning`.
+    pub prune_factor: i32,
+    /// `--min-dangling-branch-length`.
+    pub min_dangling: usize,
+    /// `--max-num-haplotypes-in-population`.
+    pub max_paths: usize,
+    /// `--num-pruning-samples`.
+    pub pruning_samples: usize,
+    /// `--min-base-quality-score`: bases below it are left out.
+    pub min_bq: u8,
+    /// `--smith-waterman-haplotype-to-reference-*`.
+    pub hap_to_ref: gsw::SwParams,
+    /// `--smith-waterman-dangling-end-*`.
+    pub dangling_end: gsw::SwParams,
+}
+
+impl Default for AssemblyArgs {
+    fn default() -> Self {
+        Self {
+            kmer_sizes: vec![10, 25],
+            dont_increase_kmers: false,
+            allow_non_unique_ref: false,
+            prune_factor: 2,
+            min_dangling: 4,
+            max_paths: 128,
+            pruning_samples: 1,
+            min_bq: 10,
+            hap_to_ref: gsw::HAP_TO_REF,
+            dangling_end: gsw::STANDARD_NGS,
+        }
+    }
+}
 const MAX_CIGAR_COMPLEXITY: usize = 3;
 const MIN_COMMON_SEQUENCE_TO_MERGE_SOURCE_SINK_VERTICES: usize = 10;
 
@@ -110,10 +149,16 @@ struct Edge {
     tgt: usize,
     mult: i32,
     is_ref: bool,
-    /// MultiSampleEdge with one pruning sample: the kept per-sample maximum.
+    /// GATK `MultiSampleEdge.getPruningMultiplicity`: of the multiplicity it
+    /// was made with and that of each sample, the `--num-pruning-samples`-th
+    /// largest (or the smallest, when there are fewer).
     prune_q: i32,
     /// Multiplicity added in the current sample.
     cur: i32,
+    /// The multiplicities kept so far: the one it was made with, and that of
+    /// the first sample once it is flushed (`i32::MIN` before).
+    made: i32,
+    first: i32,
     alive: bool,
 }
 
@@ -126,6 +171,8 @@ impl Edge {
             is_ref,
             prune_q: mult,
             cur: mult,
+            made: mult,
+            first: i32::MIN,
             alive: true,
         }
     }
@@ -133,8 +180,22 @@ impl Edge {
         self.mult += n;
         self.cur += n;
     }
-    fn flush(&mut self) {
-        self.prune_q = self.prune_q.max(self.cur);
+    fn flush(&mut self, samples: usize) {
+        if samples == 1 {
+            self.prune_q = self.prune_q.max(self.cur);
+        } else {
+            let mut kept = [self.made, self.first, self.cur];
+            let n = if self.first == i32::MIN {
+                kept[1] = self.cur;
+                self.first = self.cur;
+                2
+            } else {
+                3
+            };
+            let kept = &mut kept[..n];
+            kept.sort_unstable_by(|a, b| b.cmp(a));
+            self.prune_q = kept[samples.min(n) - 1];
+        }
         self.cur = 0;
     }
 }
@@ -415,9 +476,10 @@ struct SeqForKmers<'a> {
     is_ref: bool,
 }
 
-struct RtGraph {
+struct RtGraph<'a> {
     g: Graph,
     k: usize,
+    args: &'a AssemblyArgs,
     kmer_to_vertex: HashMap<Kmer, usize, KmerBuild>,
     non_unique: HashSet<Kmer, KmerBuild>,
     ref_source: Option<Kmer>,
@@ -478,7 +540,7 @@ fn non_unique_slices(span: &[u8], k: usize) -> Vec<Vec<u8>> {
     nu
 }
 
-impl RtGraph {
+impl RtGraph<'_> {
     fn suffix(&self, v: usize) -> u8 {
         *self.g.v[v].seq.last().unwrap()
     }
@@ -579,7 +641,7 @@ impl RtGraph {
         for chain in chains {
             if chain
                 .iter()
-                .all(|&e| self.g.e[e].prune_q < PRUNE_FACTOR && !self.g.e[e].is_ref)
+                .all(|&e| self.g.e[e].prune_q < self.args.prune_factor && !self.g.e[e].is_ref)
             {
                 for e in chain {
                     self.g.remove_edge(e);
@@ -656,7 +718,7 @@ fn longest_suffix_match(seq: &[u8], kmer: &[u8], seq_start: isize) -> usize {
     kmer.len()
 }
 
-impl RtGraph {
+impl RtGraph<'_> {
     fn heaviest_incoming(&self, v: usize) -> Option<usize> {
         let inn = &self.g.v[v].inn;
         if inn.len() == 1 {
@@ -706,7 +768,7 @@ impl RtGraph {
         let mut v = vertex;
         while !done(v) {
             let e = if up { g.v[v].inn[0] } else { g.v[v].out[0] };
-            if g.e[e].prune_q < PRUNE_FACTOR {
+            if g.e[e].prune_q < self.args.prune_factor {
                 visited.extend(path.iter().copied());
                 path.clear();
             } else {
@@ -769,7 +831,7 @@ impl RtGraph {
         }
     }
     fn recover_dangling_tail(&mut self, v: usize) {
-        let min_tail = MIN_DANGLING_BRANCH_LENGTH.max(1);
+        let min_tail = self.args.min_dangling.max(1);
         let Some(alt_path) = self.find_path(v, true) else {
             return;
         };
@@ -783,7 +845,7 @@ impl RtGraph {
         let (c, _) = gsw::sw_align(
             &ref_bases,
             &alt_bases,
-            gsw::STANDARD_NGS,
+            self.args.dangling_end,
             Overhang::LeadingIndel,
         );
         let m = DanglingMerge {
@@ -833,7 +895,7 @@ impl RtGraph {
         let Some(alt_path) = self.find_path(v, false) else {
             return;
         };
-        if self.g.is_ref_sink(alt_path[0]) || alt_path.len() < MIN_DANGLING_BRANCH_LENGTH + 1 {
+        if self.g.is_ref_sink(alt_path[0]) || alt_path.len() < self.args.min_dangling + 1 {
             return;
         }
         let ref_path = self.reference_path(alt_path[0], false, None);
@@ -842,7 +904,7 @@ impl RtGraph {
         let (c, _) = gsw::sw_align(
             &ref_bases,
             &alt_bases,
-            gsw::STANDARD_NGS,
+            self.args.dangling_end,
             Overhang::LeadingIndel,
         );
         let mut m = DanglingMerge {
@@ -1523,8 +1585,9 @@ fn create_graph(
     k: usize,
     allow_low_complexity: bool,
     allow_non_unique_ref: bool,
-    min_bq: u8,
+    args: &AssemblyArgs,
 ) -> Option<Option<Graph>> {
+    let min_bq = args.min_bq;
     if refh.len() < k {
         return Some(None);
     }
@@ -1561,6 +1624,7 @@ fn create_graph(
     let mut rt = RtGraph {
         g: Graph::with_capacity(2 * refh.len()),
         k,
+        args,
         kmer_to_vertex: HashMap::default(),
         non_unique: HashSet::default(),
         ref_source: None,
@@ -1577,7 +1641,7 @@ fn create_graph(
     rt.thread(&ref_seq);
     for e in rt.g.e.iter_mut() {
         if e.alive {
-            e.flush();
+            e.flush(args.pruning_samples);
         }
     }
     for s in &segs {
@@ -1585,7 +1649,7 @@ fn create_graph(
     }
     for e in rt.g.e.iter_mut() {
         if e.alive {
-            e.flush();
+            e.flush(args.pruning_samples);
         }
     }
     rt.prune_low_weight_chains();
@@ -1620,23 +1684,24 @@ fn create_graph(
 /// Assemble `reads` (bases, qualities, in GATK's read order) against the
 /// reference haplotype `refh`. Returns the haplotypes in GATK's order; the
 /// reference haplotype is included (last, as GATK re-adds it).
-pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap> {
-    let kmer_sizes = [10usize, 25];
+pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], args: &AssemblyArgs) -> Vec<AsmHap> {
+    let kmer_sizes = &args.kmer_sizes;
     let mut graphs: Vec<Graph> = Vec::new();
     let mut any = false;
-    for &k in &kmer_sizes {
-        if let Some(r) = create_graph(refh, reads, k, false, false, min_bq) {
+    let (fixed, non_unique) = (args.dont_increase_kmers, args.allow_non_unique_ref);
+    for &k in kmer_sizes {
+        if let Some(r) = create_graph(refh, reads, k, fixed, non_unique, args) {
             any = true;
             if let Some(g) = r {
                 graphs.push(g);
             }
         }
     }
-    if !any {
-        let mut k = kmer_sizes[1] + KMER_SIZE_ITERATION_INCREASE;
+    if !any && !fixed {
+        let mut k = kmer_sizes.iter().max().copied().unwrap_or(0) + KMER_SIZE_ITERATION_INCREASE;
         for it in 1..=MAX_KMER_ITERATIONS_TO_ATTEMPT {
             let last = it == MAX_KMER_ITERATIONS_TO_ATTEMPT;
-            if let Some(r) = create_graph(refh, reads, k, last, last, min_bq) {
+            if let Some(r) = create_graph(refh, reads, k, last, last, args) {
                 if let Some(g) = r {
                     graphs.push(g);
                 }
@@ -1651,12 +1716,12 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], min_bq: u8) -> Vec<AsmHap
     let mut seen: HashSet<Vec<u8>> = HashSet::new();
     let mut have_ref = false;
     let mut ref_score = f64::NAN;
-    let mut calc = gsw::CigarCalculator::new(refh, gsw::HAP_TO_REF, Overhang::SoftClip);
+    let mut calc = gsw::CigarCalculator::new(refh, args.hap_to_ref, Overhang::SoftClip);
     for g in &graphs {
         let (Some(src), Some(snk)) = (g.ref_source(), g.ref_sink()) else {
             continue;
         };
-        let paths = k_best_paths(g, src, snk, NUM_PATHS_PER_GRAPH);
+        let paths = k_best_paths(g, src, snk, args.max_paths);
         // Each CIGAR depends only on its path, so they are computed in sorted
         // order, where neighbours share long prefixes, and used in path order.
         let mut order: Vec<usize> = (0..paths.len())

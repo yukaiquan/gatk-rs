@@ -263,6 +263,7 @@ These are the references the GATK team asks for ([how to cite GATK](https://gatk
 | [Comparison with GATK](docs/CONCORDANCE.md) | Cohorts, record counts, timings, memory, what is not covered |
 | [The calling pipeline](docs/GENERAL-PIPELINE.md) | How each step works, and its rules |
 | [The algorithms](docs/ALGORITHMS.zh-CN.md) (Chinese) | Principle, formulas, defaults and source files of every step from BAM to joint VCF |
+| [Options of GATK](docs/ARGUMENTS.md) | Every option of GATK, command by command, and what it does in gatkrs |
 | [Supported options](docs/COMPATIBILITY.md) | Command by command |
 | [Notes on the VCF and BAM tools](docs/TOOLS.md) | One page per feature: options, limits, how it was checked |
 | [Layout of the source](docs/SOURCE-LAYOUT.md) | Which file does what, and how to test a change |

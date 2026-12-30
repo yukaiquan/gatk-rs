@@ -49,7 +49,7 @@ pub struct JointConfig {
     pub index: bool,
 }
 
-pub fn run(cfg: &JointConfig, command: &str) -> Result<(), Error> {
+pub fn run(cfg: &JointConfig, command: Option<&str>) -> Result<(), Error> {
     let mut reference = Reference::open(&cfg.reference)?;
     let mut reader = GvcfReader::open(&cfg.input, cfg.threads)?;
     let inputs = std::slice::from_mut(&mut reader);

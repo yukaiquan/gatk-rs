@@ -28,6 +28,11 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 | `macos-x86_64.tar.gz` | Intel Macs |
 | `windows-x86_64.zip` | 64-bit Windows 10 or later, Windows Server 2016 or later |
 
+## New in 0.1.7
+
+- **`HaplotypeCaller`, `CombineGVCFs` and `GenotypeGVCFs`** take GATK's own options for what was fixed before, with GATK's defaults, and interval files, `-XL` and `-ip` ([every option](https://github.com/yukaiquan/gatk-rs/blob/main/docs/ARGUMENTS.md)).
+- **GATK's command lines run unchanged:** options without effect on the output, such as `--java-options` and `--tmp-dir`, are taken.
+
 ## New in 0.1.6
 
 - **`CombineGVCFs`** writes all records to a compressed output with the index switched off (`-OVI false`); 0.1.5 wrote only the header there.

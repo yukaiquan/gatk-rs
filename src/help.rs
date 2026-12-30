@@ -75,24 +75,39 @@ Required:
   -O, --output FILE     .g.vcf.gz (its index is written too) or .g.vcf
   -ERC MODE             GVCF, or BP_RESOLUTION for one record per position
 
-Options:
+Options (GATK's names and defaults):
   -L, --intervals REGION
-                        chr1 or chr1:1-10000000; can be repeated
+                        chr1, chr1:1-10000000, or a .bed, .interval_list or
+                        .list file; can be repeated. Also -XL, -ip, -ixp, -isr
   -ploidy, --sample-ploidy N
                         Ploidy of the sample, 1 to 20 (default 2). Keep 2 for
                         an allopolyploid such as bread wheat, whose subgenomes
                         are separate chromosomes in the reference
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
-  --minimum-mapping-quality N
+  -mmq, --minimum-mapping-quality N
                         Ignore reads below this mapping quality (default 20)
+  -mbq, --min-base-quality-score N
+                        Lowest base quality used (default 10)
   --max-reads-per-alignment-start N
                         Reads kept per start position, 0 for all (default 50)
+  --kmer-size N         Assembly k-mer sizes, repeated (default 10 and 25)
+  --min-pruning N       Lowest k-mer count kept in the graph (default 2)
+  --pcr-indel-model M   NONE, HOSTILE, AGGRESSIVE or CONSERVATIVE (default)
+  -GQB, --gvcf-gq-bands N
+                        Upper bounds of the GQ bands, repeated (default 1 to
+                        60, 70, 80, 90, 99)
   --max-alternate-alleles N
                         Alternate alleles kept per site (default 6)
   --heterozygosity X    Prior for SNPs (default 0.001)
   --indel-heterozygosity X
                         Prior for indels (default 0.000125)
+
+About 50 more of GATK's options, from --active-probability-threshold to the
+--smith-waterman-* scores, are listed in docs/ARGUMENTS.md with what each
+does here. Options that change nothing in GATK's output (--tmp-dir,
+--verbosity, --java-options and others) are taken and left alone. Options
+gatkrs does not have yet are taken only at GATK's default value.
 
 Example:
   gatkrs HaplotypeCaller -R ref.fa -I S1.bam \\
@@ -113,13 +128,18 @@ Required:
                         line
   -O, --output FILE     .g.vcf.gz (its index is written too) or .g.vcf
 
-Options:
+Options (GATK's names and defaults):
   -L, --intervals REGION
-                        chr1 or chr1:1-10000000; can be repeated
+                        chr1, chr1:1-10000000, or a .bed, .interval_list or
+                        .list file; can be repeated. Also -XL, -ip, -ixp, -isr
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
+  -OVM true             Also write out.g.vcf.gz.md5
+  --add-output-vcf-command-line false
+                        Leave the command line out of the header
 
-Samples are written in the order of their names.
+Samples are written in the order of their names. docs/ARGUMENTS.md lists
+all of GATK's options and what each does here.
 
 Example:
   gatkrs CombineGVCFs -R ref.fa -V gvcfs.list \\
@@ -138,9 +158,10 @@ Required:
   -V, --variant FILE    One GVCF, of CombineGVCFs or of a single sample
   -O, --output FILE     .vcf.gz (its index is written too) or .vcf
 
-Options:
+Options (GATK's names and defaults):
   -L, --intervals REGION
-                        chr1 or chr1:1-10000000; can be repeated
+                        chr1, chr1:1-10000000, or a .bed, .interval_list or
+                        .list file; can be repeated. Also -XL, -ip, -ixp, -isr
   -stand-call-conf X    Lowest QUAL to report a site (default 30)
   --max-alternate-alleles N
                         Alternate alleles kept per site (default 6)
@@ -151,8 +172,12 @@ Options:
                         Standard deviation of the priors (default 0.01)
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
+  -OVM true             Also write out.vcf.gz.md5
+  --add-output-vcf-command-line false
+                        Leave the command line out of the header
 
-The ploidy is read from the GVCF.
+The ploidy is read from the GVCF. docs/ARGUMENTS.md lists all of GATK's
+options and what each does here.
 
 Example:
   gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz \\
@@ -184,6 +209,17 @@ Which sites:
   -L, --intervals REGION
                         chr1, chr1:1-1000, or a .bed or .interval_list file
   -XL, --exclude-intervals REGION
+  -ip N, -ixp N         Padding around the regions of -L and of -XL
+  -isr UNION|INTERSECTION
+                        How several -L combine (default UNION)
+  -fraction, --select-random-fraction F
+                        Keep about this share of the sites, the same ones as
+                        GATK picks
+  --max-nocall-number N, --max-nocall-fraction F
+                        Drop sites with more ./. among the chosen samples
+  --max-filtered-genotypes N, --min-filtered-genotypes N,
+  --max-fraction-filtered-genotypes F, --min-fraction-filtered-genotypes F
+                        Bounds on the genotypes with a filter in FT
   --ignore-non-ref-in-types
                         Ignore <NON_REF> when telling the type
   --exclude-non-variants
@@ -193,6 +229,10 @@ Which samples and alleles:
   -sn, --sample-name NAME
                         Keep this sample (or those of a .list file); can be
                         repeated. AC, AF, AN and DP are counted anew
+  -xl-sn, --exclude-sample-name NAME
+                        Leave this sample out (or those of a .list file)
+  --allow-nonoverlapping-command-line-samples
+                        Skip names of -sn that the VCF does not have
   --remove-unused-alternates
                         Drop alternate alleles that none of the samples has
   --set-filtered-gt-to-nocall
@@ -200,11 +240,20 @@ Which samples and alleles:
   --keep-original-ac, --keep-original-dp
                         Keep the old counts as AC_Orig, AF_Orig, AN_Orig and
                         DP_Orig
+  --preserve-alleles    Keep the bases that the alleles share after subsetting
+  -DA, --drop-info-annotation KEY, -DGA, --drop-genotype-annotation KEY
+                        Leave out an INFO field or a FORMAT field
   --sites-only-vcf-output
                         Leave out the genotypes
 
 Other:
   -R, --reference FILE  Take the contigs of the header from its .fai and .dict
+  --suppress-reference-path
+                        Write only the name of the reference in the header
+  --fail-on-unsorted-genotype
+                        Stop if the samples are not in alphabetical order
+  -OVM, --create-output-variant-md5
+                        Also write the .md5 of the output
   -OVI, --create-output-variant-index false
                         Write no index
   --add-output-vcf-command-line false
@@ -253,7 +302,20 @@ Genotype filters, written to FT:
                         Genotypes with a filter become ./.; AC, AF and AN are
                         counted anew
 
+SNP clusters:
+  -window, --cluster-window-size N
+                        Mark SnpCluster where -cluster SNPs lie within N bases
+  -cluster, --cluster-size N
+                        At least 2; default 3
+
 Other:
+  -L, -XL, -ip, -ixp, -isr
+                        Write only the records in these regions, as in
+                        SelectVariants
+  --sites-only-vcf-output
+                        Leave out the genotypes
+  -OVM, --create-output-variant-md5
+                        Also write the .md5 of the output
   -R, --reference FILE  Only checked against the contigs of the VCF
   -OVI, --create-output-variant-index false
                         Write no index
@@ -300,6 +362,8 @@ Options:
   -ip N, -ixp N         Padding around the regions of -L and of -XL
   -isr UNION|INTERSECTION
                         How several -L combine (default UNION)
+  -R, -OVI, -OVM, --add-output-vcf-command-line, --sites-only-vcf-output
+                        Taken as in GATK; they do not change the table
   --rust-stream-output true
                         Linux: allow more than 64 MiB; -O must end in .tsv
 
@@ -365,18 +429,23 @@ Example:
         "\
 GatherVcfs - join the parts of one VCF
 
-Usage: gatkrs GatherVcfs -I part1.vcf.gz -I part2.vcf.gz ... -O whole.vcf.gz \\
-         --CREATE_INDEX false
+Usage: gatkrs GatherVcfs -I part1.vcf.gz -I part2.vcf.gz ... -O whole.vcf.gz
 
 Required:
   -I, --INPUT FILE      A part, .vcf or .vcf.gz; repeated in genome order. All
-                        parts need the same header; nothing is sorted
-  -O, --OUTPUT FILE     .vcf or .vcf.gz
-  --CREATE_INDEX false  No index is written; run IndexFeatureFile afterwards
+                        parts need the same header
+  -O, --OUTPUT FILE     .vcf or .vcf.gz. As in GATK, .vcf.gz parts joined into
+                        a .vcf.gz get no index; run IndexFeatureFile afterwards
+
+Options:
+  --CREATE_INDEX false  Needed if a part or the output is a plain .vcf, for
+                        which GATK would write an index
+  -RI, --REORDER_INPUT_BY_FIRST_VARIANT true
+                        Put the parts in the order of their first record
+  --COMPRESSION_LEVEL N 0 to 9 (default 2)
 
 Example:
-  gatkrs GatherVcfs -I chr1.vcf.gz -I chr2.vcf.gz -O all.vcf.gz \\
-    --CREATE_INDEX false",
+  gatkrs GatherVcfs -I chr1.vcf.gz -I chr2.vcf.gz -O all.vcf.gz",
     ),
     (
         "IndexFeatureFile",

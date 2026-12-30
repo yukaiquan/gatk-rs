@@ -18,29 +18,39 @@ pub(super) struct Criteria {
 }
 
 impl Criteria {
-    pub fn matches(&self, cols: &[&str]) -> Result<bool, Failure> {
+    /// The tests of GATK's engine, before the tool sees the record: type and IDs.
+    pub fn engine(&self, cols: &[&str]) -> Result<bool, Failure> {
         // The type is decided over all alleles; only the type predicate ignores NON_REF.
-        // Allele number, indel bounds, annotations and output still use the original site.
         let kind = Properties::from_alleles(cols[3], cols[4])?.kind;
         let selection_kind = if self.ignore_non_ref {
             type_without_non_ref(cols[3], cols[4])?
         } else {
             kind
         };
+        // The pinned engine installs no type predicate when the final set is empty.
+        Ok(
+            (self.kinds.is_empty() || self.kinds.contains(selection_kind))
+                && (self.keep_ids.is_empty() || self.keep_ids.matches(cols[2]))
+                && !self.remove_ids.matches(cols[2]),
+        )
+    }
+
+    /// `--exclude-filtered`, which SelectVariants tests first.
+    pub fn filtered_out(&self, cols: &[&str]) -> bool {
+        self.exclude_filtered && !matches!(cols[6], "PASS" | ".")
+    }
+
+    /// The tests that SelectVariants makes after `--select-random-fraction`: the number of
+    /// alleles and the indel sizes, both on the original site.
+    pub fn rest(&self, cols: &[&str]) -> Result<bool, Failure> {
+        let kind = Properties::from_alleles(cols[3], cols[4])?.kind;
         let biallelic = cols[4] != "." && !cols[4].contains(',');
         let (min, max) = self.indel_size;
-        // The pinned engine installs no type predicate when the final set is empty.
-        let chosen = (self.kinds.is_empty() || self.kinds.contains(selection_kind))
-            && indel_sizes_match(kind, cols[3], cols[4], min, max)
-            && (self.keep_ids.is_empty() || self.keep_ids.matches(cols[2]))
-            && !self.remove_ids.matches(cols[2])
-            && (!self.exclude_filtered || matches!(cols[6], "PASS" | "."))
-            && match self.alleles.as_deref() {
-                Some("BIALLELIC") => biallelic,
-                Some("MULTIALLELIC") => !biallelic,
-                _ => true,
-            };
-        Ok(chosen)
+        Ok(match self.alleles.as_deref() {
+            Some("BIALLELIC") => biallelic,
+            Some("MULTIALLELIC") => !biallelic,
+            _ => true,
+        } && indel_sizes_match(kind, cols[3], cols[4], min, max))
     }
 }
 

@@ -11,8 +11,33 @@ pub(super) struct Window {
     pub padded: (i64, i64),
 }
 
+/// How far a window reaches beyond its events: GATK's hidden options
+/// `--padding-around-snps`, `--padding-around-indels` and
+/// `--padding-around-strs`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TrimPadding {
+    pub snp: i64,
+    pub indel: i64,
+    pub str: i64,
+}
+
+impl Default for TrimPadding {
+    fn default() -> Self {
+        Self {
+            snp: 20,
+            indel: 75,
+            str: 75,
+        }
+    }
+}
+
 /// GATK `AssemblyRegionTrimmer.trim`. `wref` covers the padded region.
-pub(super) fn trim_span(region: &Region, wref: &[u8], haps: &[rta::AsmHap]) -> Option<Window> {
+pub(super) fn trim_span(
+    region: &Region,
+    wref: &[u8],
+    haps: &[rta::AsmHap],
+    padding: &TrimPadding,
+) -> Option<Window> {
     let (ps, pe) = (region.padded_start, region.padded_end);
     let mut evs: Vec<(i64, i64, Vec<u8>, Vec<u8>)> = Vec::new();
     for h in haps {
@@ -32,14 +57,14 @@ pub(super) fn trim_span(region: &Region, wref: &[u8], haps: &[rta::AsmHap]) -> O
     let vs0 = min_start.max(region.start);
     let vs1 = max_end.min(region.end - 1) + 1;
     for (s, end, r, a) in &evs {
-        let mut pad: i64 = 20;
+        let mut pad = padding.snp;
         if r.len() != a.len() {
-            pad = 75;
+            pad = padding.indel;
             let start_index = (s - ps + 1) as usize;
             if start_index <= wref.len()
                 && let Some((counts, unit)) = tandem_repeat_units(r, a, &wref[start_index..])
             {
-                pad = 75 + counts.iter().copied().max().unwrap_or(0) * unit as i64;
+                pad = padding.str + counts.iter().copied().max().unwrap_or(0) * unit as i64;
             }
         }
         min_start = min_start.min((s - pad).max(0));

@@ -1,5 +1,5 @@
 //! Reading the input: filters, crowded starts and what every worker knows of them.
-use super::{HcConfig, PADDING};
+use super::HcConfig;
 use crate::calling::io::{Alignments, Error, Interval, Reference};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
 use crate::calling::read::{self, Read};
@@ -27,11 +27,11 @@ pub(super) struct Shared {
 }
 
 impl Shared {
-    pub fn new(intervals: Option<&[Interval]>, contigs: usize) -> Self {
+    pub fn new(intervals: Option<&[Interval]>, contigs: usize, padding: i64) -> Self {
         let shards = intervals.map(|intervals| {
             let mut by_contig: Shards = vec![Vec::new(); contigs];
             for &(tid, s, e) in intervals {
-                let (s, e) = (s - PADDING, e + PADDING);
+                let (s, e) = (s - padding, e + padding);
                 match by_contig[tid].last_mut() {
                     Some(last) if s <= last.1 => last.1 = last.1.max(e),
                     _ => by_contig[tid].push((s, e)),

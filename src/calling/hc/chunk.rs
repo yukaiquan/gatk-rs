@@ -65,11 +65,11 @@ pub(super) fn call_chunk(
     let (lead, regions) = regions.split_at(warm);
     // Only the upstream deletions of these matter.
     for r in lead.iter().filter(|r| r.active) {
-        chunk.variants(r, &region_reads(&reads, r), &mut upstream);
+        chunk.variants(r, &region_reads(&reads, r, cfg), &mut upstream);
     }
     let assumed = upstream.clone();
     for r in regions {
-        chunk.region(r, region_reads(&reads, r), &mut upstream);
+        chunk.region(r, region_reads(&reads, r, cfg), &mut upstream);
     }
     Ok(Called {
         items: chunk.items,
@@ -97,7 +97,12 @@ impl Chunk<'_> {
         let called = r.active.then(|| self.variants(r, &reads, upstream));
         let Some((called, (from, to))) = called.and_then(|c| c.span.map(|span| (c, span))) else {
             let padded = (r.padded_start, r.padded_end);
-            let sites = self.ref_sites(&passing(reads), (r.start, r.end), padded, &[]);
+            let sites = self.ref_sites(
+                &passing(reads, self.cfg.call.genotyping_mapq),
+                (r.start, r.end),
+                padded,
+                &[],
+            );
             sites.into_iter().for_each(|site| self.add(site));
             return;
         };
@@ -116,14 +121,15 @@ impl Chunk<'_> {
     }
 
     /// GATK `referenceModelForNoVariation` on a flank [s, e) of region `r`
-    /// (`AssemblyRegion.trim(span, 100)`: reads clipped to the flank padded by
-    /// 100 within the region's padded span).
+    /// (`AssemblyRegion.trim(span, padding)`: reads clipped to the flank
+    /// padded by `--assembly-region-padding` within the region's padded span).
     fn flank(&mut self, r: &Region, reads: &[Read], (s, e): (i64, i64)) {
         if s >= e {
             return;
         }
-        let from = (s - 100).max(0).max(r.padded_start);
-        let to = (e + 100).min(self.contig_len).min(r.padded_end);
+        let pad = self.cfg.region.padding;
+        let from = (s - pad).max(0).max(r.padded_start);
+        let to = (e + pad).min(self.contig_len).min(r.padded_end);
         let mut clipped = Vec::new();
         for x in reads {
             let mut c = x.clone();
@@ -132,7 +138,12 @@ impl Chunk<'_> {
             }
         }
         clipped.sort_by(caller::read_coordinate_cmp);
-        let sites = self.ref_sites(&passing(clipped), (s, e), (from, to), &[]);
+        let sites = self.ref_sites(
+            &passing(clipped, self.cfg.call.genotyping_mapq),
+            (s, e),
+            (from, to),
+            &[],
+        );
         sites.into_iter().for_each(|site| self.add(site));
     }
 
@@ -183,7 +194,9 @@ impl Chunk<'_> {
             bare(&mut out, next, pos);
             next = pos + 1;
             if !skip.contains(&pos) {
-                let site = pileup::ref_confidence(here, reads, hap, h0, pos, ploidy, &mut cache);
+                let args = &self.cfg.ref_model;
+                let site =
+                    pileup::ref_confidence(here, reads, (hap, h0), pos, ploidy, args, &mut cache);
                 out.push(Item::Ref(site, self.refs[at(pos)]));
             }
         }

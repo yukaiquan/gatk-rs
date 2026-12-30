@@ -3,23 +3,33 @@
 mod phase;
 mod rank_sum;
 mod site;
-mod trim;
+pub mod trim;
 
 use super::align::{self, Event};
 use super::genotype::AfPriors;
 use super::gkl::GklPairHmm;
 use super::pileup::Region;
 use super::read::{DEFAULT_INDEL_QUAL, Read, flag};
-use super::{pcr_error, realign, rta};
+use super::{gsw, pcr_error, realign, rta};
 use site::Evidence;
 
 #[derive(Clone)]
 pub struct CallConfig {
     pub ploidy: usize,
     pub priors: AfPriors,
-    /// Bases below this quality are left out of the assembly.
-    pub min_base_quality: u8,
     pub max_alt_alleles: usize,
+    pub assembly: rta::AssemblyArgs,
+    pub likelihood: LikelihoodArgs,
+    /// `--mapping-quality-threshold-for-genotyping`: reads below it count
+    /// only for depth.
+    pub genotyping_mapq: u8,
+    /// Physical phasing of diploid calls (`--do-not-run-physical-phasing` off).
+    pub phasing: bool,
+    /// `--max-genotype-count`.
+    pub max_genotype_count: u64,
+    /// `--smith-waterman-read-to-haplotype-*`.
+    pub read_to_hap: gsw::SwParams,
+    pub trim_padding: trim::TrimPadding,
 }
 
 impl Default for CallConfig {
@@ -27,8 +37,51 @@ impl Default for CallConfig {
         Self {
             ploidy: 2,
             priors: AfPriors::default(),
-            min_base_quality: 10,
             max_alt_alleles: 6,
+            assembly: rta::AssemblyArgs::default(),
+            likelihood: LikelihoodArgs::default(),
+            genotyping_mapq: 20,
+            phasing: true,
+            max_genotype_count: 1024,
+            read_to_hap: gsw::READ_TO_HAP,
+            trim_padding: trim::TrimPadding::default(),
+        }
+    }
+}
+
+/// The options of GATK's PairHMM likelihoods, with its defaults.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LikelihoodArgs {
+    /// `--phred-scaled-global-read-mismapping-rate` as a log10 probability:
+    /// how far below its best haplotype a read's likelihood may fall.
+    /// `None` (a negative rate) leaves the likelihoods as they are.
+    pub mismapping: Option<f64>,
+    /// `--pair-hmm-gap-continuation-penalty`.
+    pub gap_continuation: u8,
+    /// `--pcr-indel-model`.
+    pub pcr: pcr_error::Model,
+    /// `--base-quality-score-threshold`: lower base qualities become 6.
+    pub base_quality_threshold: u8,
+    /// Base qualities capped at the mapping quality
+    /// (`--disable-cap-base-qualities-to-map-quality` off).
+    pub cap_to_mapq: bool,
+    /// The best haplotype may be the reference one when likelihoods are
+    /// capped (`--disable-symmetric-hmm-normalizing` off).
+    pub symmetric: bool,
+    /// `--expected-mismatch-rate-for-read-disqualification`.
+    pub expected_error_rate: f64,
+}
+
+impl Default for LikelihoodArgs {
+    fn default() -> Self {
+        Self {
+            mismapping: Some(45.0 * -0.1),
+            gap_continuation: 10,
+            pcr: pcr_error::Model::Conservative,
+            base_quality_threshold: 18,
+            cap_to_mapq: true,
+            symmetric: true,
+            expected_error_rate: 0.02,
         }
     }
 }
@@ -116,19 +169,19 @@ fn try_call(
     if assembled.len() < 2 {
         return None;
     }
-    let window = trim::trim_span(region, padded_ref, &assembled)?;
+    let window = trim::trim_span(region, padded_ref, &assembled, &cfg.trim_padding)?;
     let (start, end) = window.padded;
     let window_ref = bases(start, end);
     let (haps, ref_idx) = trimmed_haplotypes(&assembled, region.padded_start, &window, window_ref)?;
     if haps.len() < 2 {
         return None;
     }
-    let (reads, aside) = window_reads(reads, start, end);
+    let (reads, aside) = window_reads(reads, start, end, cfg.genotyping_mapq);
     // GATK stops here, before it writes any deletion down for later sites.
     if reads.is_empty() {
         return None;
     }
-    let (mut reads, likelihoods) = score_reads(reads, &haps);
+    let (mut reads, likelihoods) = score_reads(reads, &haps, ref_idx, &cfg.likelihood);
     // Realign reads to the reference through their best haplotype, breaking
     // near-ties by GATK's HAPLOTYPE_ALIGNMENT_TIEBREAKING_PRIORITY.
     let priority: Vec<f64> = (0..haps.len())
@@ -136,7 +189,14 @@ fn try_call(
         .collect();
     for (r, row) in reads.iter_mut().zip(&likelihoods) {
         let best = &haps[search_best_allele(row, &priority)];
-        *r = realign::realign(r, &best.seq, &best.cigar, window_ref, start);
+        *r = realign::realign(
+            r,
+            &best.seq,
+            &best.cigar,
+            window_ref,
+            start,
+            cfg.read_to_hap,
+        );
     }
     let mut sites: Vec<usize> = haps
         .iter()
@@ -163,7 +223,7 @@ fn try_call(
     if records.iter().all(|r: &VarRecord| r.gt.is_empty()) {
         return None;
     }
-    if cfg.ploidy == 2 {
+    if cfg.ploidy == 2 && cfg.phasing {
         phase::phase_calls(&mut records, &phase_haps);
     }
     // GATK re-sorts the realigned reads before building pileups.
@@ -204,7 +264,7 @@ fn assemble(reference: &[u8], reads: &[Read], cfg: &CallConfig) -> Vec<rta::AsmH
             (&r.seq[a..b], &r.qual[a..b])
         })
         .collect();
-    rta::assemble(reference, &clipped, cfg.min_base_quality)
+    rta::assemble(reference, &clipped, &cfg.assembly)
 }
 
 /// GATK `AssemblyResultSet.trimTo`: cut each haplotype (bases and CIGAR) to the
@@ -251,7 +311,7 @@ fn trimmed_haplotypes(
 
 /// The reads clipped to the window: those to genotype with, and those that
 /// only count for depth.
-fn window_reads(reads: Vec<Read>, start: i64, end: i64) -> (Vec<Read>, Vec<Read>) {
+fn window_reads(reads: Vec<Read>, start: i64, end: i64, mapq: u8) -> (Vec<Read>, Vec<Read>) {
     let (mut used, mut aside) = (Vec::new(), Vec::new());
     for mut r in reads {
         // GATK drops stubs shorter than 10 bases, and sets reads whose mate
@@ -259,7 +319,7 @@ fn window_reads(reads: Vec<Read>, start: i64, end: i64) -> (Vec<Read>, Vec<Read>
         if r.clip_to(start, end)
             && r.seq.len() - r.leading_soft_clip() - r.trailing_soft_clip() >= 10
         {
-            if r.mapq >= 20 && !r.mate_elsewhere() {
+            if r.mapq >= mapq && !r.mate_elsewhere() {
                 used.push(r);
             } else {
                 aside.push(r);
@@ -272,25 +332,45 @@ fn window_reads(reads: Vec<Read>, start: i64, end: i64) -> (Vec<Read>, Vec<Read>
 /// The log10 likelihood of each read given each haplotype. Reads that fit none of
 /// them are left out. `haps` is sorted, so that the PairHMM can reuse the columns
 /// of a shared prefix.
-fn score_reads(reads: Vec<Read>, haps: &[Hap]) -> (Vec<Read>, Vec<Vec<f64>>) {
+fn score_reads(
+    reads: Vec<Read>,
+    haps: &[Hap],
+    ref_idx: usize,
+    args: &LikelihoodArgs,
+) -> (Vec<Read>, Vec<Vec<f64>>) {
     let mut hmm = GklPairHmm::new();
     let mut kept = Vec::with_capacity(reads.len());
     let mut likelihoods = Vec::with_capacity(reads.len());
     for r in reads {
-        let (bases, quals, ins, del) = hmm_inputs(&r);
-        let gcp = vec![10u8; bases.len()];
+        let (bases, quals, ins, del) = hmm_inputs(&r, args);
+        let gcp = vec![args.gap_continuation; bases.len()];
         hmm.load_read(&bases, &quals, &ins, &del, &gcp);
         let mut row: Vec<f64> = haps.iter().map(|h| hmm.log10_likelihood(&h.seq)).collect();
+        // GATK normalizeLikelihoods: no likelihood more than the mismapping
+        // rate below the best one, which may be the reference haplotype
+        // unless the normalizing is not symmetric.
+        if let Some(cap) = args.mismapping {
+            let best = row
+                .iter()
+                .enumerate()
+                .filter(|&(h, _)| args.symmetric || h != ref_idx)
+                .map(|(_, &v)| v)
+                .fold(f64::NEG_INFINITY, f64::max);
+            let floor = best + cap;
+            for v in &mut row {
+                if *v < floor {
+                    *v = floor;
+                }
+            }
+        }
         let best = row.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         // GATK filterPoorlyModeledEvidence: at most 2 expected errors (capped).
-        let min_true = (r.seq.len() as f64 * 0.02).ceil().min(2.0) * -4.0;
+        let errors = (r.seq.len() as f64 * args.expected_error_rate)
+            .ceil()
+            .min(2.0);
+        let min_true = errors * -4.0;
         if best < min_true || best.is_nan() {
             continue;
-        }
-        for v in &mut row {
-            if *v < best - 4.5 {
-                *v = best - 4.5;
-            }
         }
         kept.push(r);
         likelihoods.push(row);
@@ -299,7 +379,7 @@ fn score_reads(reads: Vec<Read>, haps: &[Hap]) -> (Vec<Read>, Vec<Vec<f64>>) {
 }
 
 /// Bases, base qualities and gap penalties as GATK gives them to the PairHMM.
-fn hmm_inputs(r: &Read) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
+fn hmm_inputs(r: &Read, args: &LikelihoodArgs) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
     let bases: Vec<u8> = r
         .seq
         .iter()
@@ -312,8 +392,12 @@ fn hmm_inputs(r: &Read) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
         .qual
         .iter()
         .map(|&q| {
-            let q = q.min(r.mapq);
-            if q < 18 { 6 } else { q }
+            let q = if args.cap_to_mapq { q.min(r.mapq) } else { q };
+            if q < args.base_quality_threshold {
+                6
+            } else {
+                q
+            }
         })
         .collect();
     let (ins, del) = match &r.indel_qual {
@@ -323,8 +407,7 @@ fn hmm_inputs(r: &Read) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<u8>) {
             (default.clone(), default)
         }
     };
-    let (mut ins, mut del) =
-        pcr_error::adjust(&bases, &ins, &del, pcr_error::Model::Conservative).unwrap_or((ins, del));
+    let (mut ins, mut del) = pcr_error::adjust(&bases, &ins, &del, args.pcr).unwrap_or((ins, del));
     // GATK `capMinimumReadQualities`.
     for q in ins.iter_mut().chain(&mut del) {
         *q = (*q).max(6);

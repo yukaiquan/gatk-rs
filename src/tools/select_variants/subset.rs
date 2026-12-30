@@ -26,33 +26,62 @@ pub struct Subset {
     keep_ac: bool,
     keep_dp: bool,
     sites_only: bool,
+    preserve_alleles: bool,
+    nocalls: Option<(i32, f64)>,
+    filtered: Option<super::Bounds>,
+    drop_info: Vec<String>,
+    drop_format: Vec<String>,
     /// Whether the genotypes are read and written anew instead of copied.
     rewrite: bool,
 }
+
+/// FORMAT fields that HTSJDK keeps apart from the other attributes of a
+/// genotype: `--drop-genotype-annotation` cannot take them away.
+const INLINE: &[&str] = &["GT", "AD", "DP", "FT", "GQ", "PL"];
 
 impl Subset {
     /// `cols` is the `#CHROM` line.
     pub fn new(options: &Options, cols: &[&str]) -> Result<Self, Failure> {
         sample_names(cols)?;
         let names = cols.get(9..).unwrap_or_default();
-        let mut absent: Vec<&str> = (options.samples.iter())
+        // GATK's `createSampleNameInclusionList`.
+        let mut samples = options.samples.clone();
+        let mut absent: Vec<&str> = (samples.iter())
             .map(String::as_str)
             .filter(|name| !names.contains(name))
             .collect();
         if !absent.is_empty() {
-            absent.sort_unstable();
-            return Err(Failure::cli(format!(
-                "samples of -sn that are not in the VCF: {}",
-                absent.join(", ")
-            )));
+            if options.allow_absent {
+                let absent: Vec<String> = absent.iter().map(|s| (*s).to_owned()).collect();
+                samples.retain(|s| !absent.contains(s));
+            } else {
+                absent.sort_unstable();
+                return Err(Failure::cli(format!(
+                    "samples of -sn that are not in the VCF: {}; to leave them out, add \
+                     --allow-nonoverlapping-command-line-samples",
+                    absent.join(", ")
+                )));
+            }
         }
-        let by_name = !options.samples.is_empty();
+        let all = samples.is_empty();
+        let by_name = !all || !options.excluded.is_empty();
+        let mut columns: Vec<usize> = (9..cols.len())
+            .filter(|&i| all || samples.contains(cols[i]))
+            .filter(|&i| !options.excluded.contains(cols[i]))
+            .collect();
+        if by_name && columns.is_empty() {
+            return Err(Failure::cli(
+                "all samples requested to be included were also requested to be excluded",
+            ));
+        }
+        if options.fail_on_unsorted && !names.is_sorted() {
+            return Err(Failure::cli(
+                "input file genotypes are unsorted and --fail-on-unsorted-genotype is true",
+            ));
+        }
         if options.remove_unused && names.is_empty() {
             return Err("--remove-unused-alternates needs genotypes".into());
         }
-        let mut columns: Vec<usize> = (9..cols.len())
-            .filter(|&i| !by_name || options.samples.contains(cols[i]))
-            .collect();
         columns.sort_unstable_by_key(|&i| cols[i]);
         Ok(Self {
             total: names.len(),
@@ -63,12 +92,18 @@ impl Subset {
             keep_ac: options.keep_ac,
             keep_dp: options.keep_dp,
             sites_only: options.sites_only,
+            preserve_alleles: options.preserve_alleles,
+            nocalls: options.nocalls,
+            filtered: options.filtered,
+            drop_info: options.drop_info.clone(),
+            drop_format: options.drop_format.clone(),
             // HTSJDK reads all genotypes if it has to sort the samples.
             rewrite: !names.is_empty()
                 && (by_name
                     || options.remove_unused
                     || options.filtered_nocall
                     || options.variants_only
+                    || !options.drop_format.is_empty()
                     || !names.is_sorted()),
             columns,
         })
@@ -97,6 +132,9 @@ impl Subset {
     ) -> Result<Option<(i32, i32)>, Failure> {
         let row = canonical.record(cols)?;
         let start: i32 = (cols[1].parse()).map_err(|_| Failure::malformed("invalid position"))?;
+        if !self.counts_pass(cols)? {
+            return Ok(None);
+        }
         if !self.rewrite {
             // Without genotypes, a site with an alternate allele counts as variable.
             if self.variants_only && (cols[4] == "." || is_spanning(&row[4])) {
@@ -107,7 +145,13 @@ impl Subset {
                 if i > 0 {
                     out.push(b'\t');
                 }
-                out.extend_from_slice(column.as_bytes());
+                if i == 7 && !self.drop_info.is_empty() {
+                    let mut info = Annotations::new(column);
+                    self.drop_info.iter().for_each(|key| info.remove(key));
+                    info.write(out);
+                } else {
+                    out.extend_from_slice(column.as_bytes());
+                }
             }
             out.push(b'\n');
             return Ok(Some((start, record_end(cols, start)?)));
@@ -138,7 +182,9 @@ impl Subset {
                 }
                 let counts = genotypes.counts(alleles.len());
                 self.annotate(&mut info, &counts, fewer.then_some(&kept), depth)?;
-                shift = trim_alleles(&mut alleles);
+                if !self.preserve_alleles {
+                    shift = trim_alleles(&mut alleles);
+                }
             }
         }
         if self.filtered_nocall {
@@ -169,12 +215,79 @@ impl Subset {
             out.extend_from_slice(column.as_bytes());
             out.push(b'\t');
         }
+        self.drop_info.iter().for_each(|key| info.remove(key));
         info.write(out);
         if !self.sites_only {
+            for key in &self.drop_format {
+                if INLINE.contains(&key.as_str()) && cols[8].split(':').any(|k| k == key) {
+                    return Err(Failure::cli(format!(
+                        "{}:{}: FORMAT/{key} cannot be dropped: GATK stops here, because \
+                         the field stays in the genotypes while its header line is gone",
+                        cols[0], cols[1]
+                    )));
+                }
+                genotypes.drop_text(key);
+            }
             genotypes.write(out, |name| canonical.declares_format(name))?;
         }
         out.push(b'\n');
         Ok(Some((start, end)))
+    }
+
+    /// Whether the numbers of missing and filtered calls of the chosen samples are within
+    /// the bounds that are asked for (`SelectVariants.apply`).
+    fn counts_pass(&self, cols: &[&str]) -> Result<bool, Failure> {
+        if self.nocalls.is_none() && self.filtered.is_none() {
+            return Ok(true);
+        }
+        let alleles = match cols[4] {
+            "." => 1,
+            alternate => 1 + alternate.split(',').count(),
+        };
+        let (mut missing, mut filtered) = (0i32, 0i32);
+        if self.total > 0 {
+            let genotypes = Genotypes::read(cols, &self.columns, alleles)?;
+            for sample in 0..genotypes.samples() {
+                let calls = genotypes.alleles(sample);
+                if !calls.is_empty() && calls.iter().all(Option::is_none) {
+                    missing += 1;
+                }
+                if genotypes.filters(sample).is_some() {
+                    filtered += 1;
+                }
+            }
+        }
+        let samples = if self.total > 0 {
+            self.columns.len() as i32
+        } else {
+            0
+        };
+        if let Some(b) = self.filtered {
+            // GATK divides whole numbers here, so the fraction is 0 or 1.
+            let fraction = if samples == 0 {
+                0.0
+            } else {
+                f64::from(filtered / samples)
+            };
+            if filtered > b.max
+                || filtered < b.min
+                || fraction > b.max_fraction
+                || fraction < b.min_fraction
+            {
+                return Ok(false);
+            }
+        }
+        if let Some((max, max_fraction)) = self.nocalls {
+            let fraction = if samples == 0 {
+                0.0
+            } else {
+                f64::from(missing) / f64::from(samples)
+            };
+            if missing > max || fraction > max_fraction {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     /// Bring INFO in line with the samples and alleles that are left. `kept` has the old

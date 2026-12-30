@@ -12,7 +12,12 @@ mod vcf;
 
 use failure::Failure;
 
-fn run(args: &[String]) -> Result<(), Failure> {
+fn run(mut args: &[String]) -> Result<(), Failure> {
+    // GATK's own `gatk` script takes the Java runtime's options before the
+    // tool, which gatkrs has no use for.
+    while args.first().is_some_and(|a| a == "--java-options") {
+        args = args.get(2..).unwrap_or_default();
+    }
     let Some((name, rest)) = args.split_first() else {
         println!("{}", help::MAIN);
         return Ok(());

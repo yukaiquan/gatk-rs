@@ -48,7 +48,13 @@ impl Evidence<'_> {
         let ploidy = self.cfg.ploidy;
         let mut site = self.site_alleles(p)?;
         let merged_alleles = site.alleles.len();
-        prune_alleles(&mut site.alleles, &mut site.of_haplotype, self.haps, ploidy);
+        prune_alleles(
+            &mut site.alleles,
+            &mut site.of_haplotype,
+            self.haps,
+            ploidy,
+            self.cfg.max_genotype_count,
+        );
         let alleles = &site.alleles;
         let na = alleles.len();
         // GATK counts <NON_REF> here. Only a haploid sample can have this many
@@ -605,23 +611,25 @@ fn most_likely_alleles(gl_full: &[f64], na: usize, ploidy: usize, max: usize) ->
     alts
 }
 
-/// GATK `removeAltAllelesIfTooManyGenotypes`: with more than 1,024 genotypes
-/// the alleles of the haplotypes with the best assembly scores stay, and the
-/// haplotypes of the others no longer count at this site.
+/// GATK `removeAltAllelesIfTooManyGenotypes`: with more genotypes than
+/// `--max-genotype-count` (1,024) the alleles of the haplotypes with the best
+/// assembly scores stay, and the haplotypes of the others no longer count at
+/// this site.
 fn prune_alleles(
     alleles: &mut Vec<Vec<u8>>,
     hap_allele: &mut [Option<usize>],
     haps: &[Hap],
     ploidy: usize,
+    max_genotypes: u64,
 ) {
-    const MAX_GENOTYPE_COUNT: u64 = 1024;
+    let cap = max_genotypes.saturating_mul(1024).max(1);
     let genotypes = |n: usize| {
         (1..n as u64).fold(1u64, |c, i| {
-            (c * (ploidy as u64 + i) / i).min(MAX_GENOTYPE_COUNT * 1024)
+            (c.saturating_mul(ploidy as u64 + i) / i).min(cap)
         })
     };
     let mut most = alleles.len();
-    while genotypes(most) > MAX_GENOTYPE_COUNT {
+    while most > 1 && genotypes(most) > max_genotypes {
         most -= 1;
     }
     if most == alleles.len() {
@@ -803,9 +811,9 @@ mod tests {
         let names: Vec<Vec<u8>> = (1..=8).map(|n| vec![b'A'; n]).collect();
         let mut alleles = names.clone();
         let mut of: Vec<Option<usize>> = (0..8).map(Some).collect();
-        prune_alleles(&mut alleles, &mut of, &haps, 2);
+        prune_alleles(&mut alleles, &mut of, &haps, 2, 1024);
         assert_eq!(alleles, names);
-        prune_alleles(&mut alleles, &mut of, &haps, 6);
+        prune_alleles(&mut alleles, &mut of, &haps, 6, 1024);
         // The reference always stays, the weakest other one goes.
         assert_eq!(alleles.len(), 7);
         assert_eq!(alleles[0], names[0]);

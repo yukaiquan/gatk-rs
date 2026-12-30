@@ -9,7 +9,7 @@ use super::align::Cigar;
 use super::read::Op;
 
 /// Smith-Waterman scoring (match, mismatch, gap open, gap extend).
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SwParams {
     pub m: i32,
     pub x: i32,

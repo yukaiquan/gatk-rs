@@ -251,6 +251,16 @@ impl<'a> Genotypes<'a> {
         self.number(sample, self.gq)
     }
 
+    /// Take the field `name` out of every sample, if it is one kept as text.
+    pub fn drop_text(&mut self, name: &str) {
+        if let Some(at) = self.place(name) {
+            let width = self.keys.len();
+            for sample in 0..self.samples() {
+                self.values[sample * width + at] = None;
+            }
+        }
+    }
+
     /// The names of the filters that the sample failed, joined with `;`.
     pub fn filters(&self, sample: usize) -> Option<&str> {
         self.get(sample, Some(self.ft))
