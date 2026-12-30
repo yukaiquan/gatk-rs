@@ -2,6 +2,18 @@
 
 The section of a version goes to the top of its [Release](https://github.com/yukaiquan/gatk-rs/releases) page.
 
+## 0.1.6
+
+GVCFs and joint VCFs made with 0.1.5 or 0.1.4 stay valid.
+
+- **Fixed: `CombineGVCFs` with a compressed output and the index switched off.** With `-O x.g.vcf.gz` and `--create-output-variant-index false` (or `-OVI false`), 0.1.5 wrote only the header and ended without an error. The records are now all there. Runs with the index on, the default, and runs to an uncompressed `.g.vcf` were not affected, nor were the other commands.
+
+### 中文
+
+用 0.1.5 或 0.1.4 做的 GVCF 和联合 VCF 都可以继续用。
+
+- **修复：`CombineGVCFs` 输出压缩文件又关掉索引时为空。** 用 `-O x.g.vcf.gz` 加 `--create-output-variant-index false`（或 `-OVI false`）时，0.1.5 只写出文件头，也不报错。现在记录都会写出。默认打开索引，或输出未压缩的 `.g.vcf`，都不受影响，其他命令也不受影响。
+
 ## 0.1.5
 
 GVCFs that 0.1.4 made from diploid samples stay valid, and so do the joint VCFs made from them with `CombineGVCFs` and `GenotypeGVCFs`.
