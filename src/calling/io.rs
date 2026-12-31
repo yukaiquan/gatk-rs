@@ -6,8 +6,9 @@ use noodles::core::{Position, Region};
 use noodles::sam::alignment::record::cigar::op::Kind;
 use noodles::sam::alignment::record::data::field::Value;
 use noodles::sam::header::record::value::map::reference_sequence::tag;
-use noodles::{bam, cram, fasta, sam};
+use noodles::{bam, cram, csi, fasta, sam};
 use std::collections::{HashMap, HashSet};
+use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -263,15 +264,15 @@ impl Cram {
             .map_err(|e| format!("{}: {e}", reference.path().display()))?;
         let references =
             fasta::Repository::new(fasta::repository::adapters::IndexedReader::new(fasta));
+        let index = find_index(path, ".cram", &["crai"])
+            .ok_or_else(|| no_index(path, "CRAM", "for S.cram: S.crai or S.cram.crai"))?;
+        let index =
+            cram::crai::fs::read(&index).map_err(|e| format!("{}: {e}", index.display()))?;
         let reader = cram::io::indexed_reader::Builder::default()
             .set_reference_sequence_repository(references.clone())
+            .set_index(index)
             .build_from_path(path)
-            .map_err(|e| {
-                format!(
-                    "{}: cannot open indexed CRAM (needs .crai): {e}",
-                    path.display()
-                )
-            })?;
+            .map_err(|e| format!("{}: {e}", path.display()))?;
         let mut containers: HashMap<usize, Vec<(i64, i64, u64)>> = HashMap::new();
         for x in reader.index() {
             let (Some(tid), Some(start)) = (x.reference_sequence_id(), x.alignment_start()) else {
@@ -327,6 +328,33 @@ impl Cram {
     }
 }
 
+/// The index of an alignment file, found as htsjdk's `SamFiles.findIndex` finds
+/// it: `S.bai` or `S.csi` for `S.bam`, then `S.bam.bai` or `S.bam.csi`, and if
+/// `S.bam` is a symbolic link the same beside the file that it leads to.
+fn find_index(path: &Path, own: &str, kinds: &[&str]) -> Option<PathBuf> {
+    let beside = |path: &Path| {
+        let name = path.as_os_str();
+        let short = name.to_str().and_then(|n| n.strip_suffix(own));
+        [short.map(OsStr::new), Some(name)]
+            .into_iter()
+            .flatten()
+            .flat_map(|stem| kinds.iter().map(move |kind| (stem, kind)))
+            .map(|(stem, kind)| {
+                let mut index = stem.to_owned();
+                index.push(".");
+                index.push(kind);
+                PathBuf::from(index)
+            })
+            .find(|index| index.is_file())
+    };
+    beside(path).or_else(|| beside(&path.canonicalize().ok()?))
+}
+
+fn no_index(path: &Path, kind: &str, names: &str) -> Error {
+    let path = path.display();
+    format!("{path}: cannot find the index of this {kind} file ({names})").into()
+}
+
 impl Alignments {
     pub fn open(path: &Path, reference: &Reference) -> Result<Self, Error> {
         let name = path.to_string_lossy().to_ascii_lowercase();
@@ -335,14 +363,22 @@ impl Alignments {
             let header = cram.reader.read_header()?;
             (header, Inner::Cram(Box::new(cram)))
         } else {
-            let mut reader = bam::io::indexed_reader::Builder::default()
+            let index = find_index(path, ".bam", &["bai", "csi"]).ok_or_else(|| {
+                no_index(
+                    path,
+                    "BAM",
+                    "for S.bam: S.bai, S.bam.bai, S.csi or S.bam.csi",
+                )
+            })?;
+            let builder = bam::io::indexed_reader::Builder::default();
+            let builder = match index.extension().is_some_and(|e| e == "bai") {
+                true => bam::bai::fs::read(&index).map(|i| builder.set_index(i)),
+                false => csi::fs::read(&index).map(|i| builder.set_index(i)),
+            };
+            let mut reader = builder
+                .map_err(|e| format!("{}: {e}", index.display()))?
                 .build_from_path(path)
-                .map_err(|e| {
-                    format!(
-                        "{}: cannot open indexed BAM (needs .bai or .csi): {e}",
-                        path.display()
-                    )
-                })?;
+                .map_err(|e| format!("{}: {e}", path.display()))?;
             let header = reader.read_header()?;
             (header, Inner::Bam(Box::new(reader)))
         };
@@ -642,7 +678,7 @@ impl Tags {
 
 #[cfg(test)]
 mod tests {
-    use super::check_cram_version;
+    use super::{check_cram_version, find_index};
 
     fn with_magic(name: &str, magic: &[u8]) -> std::path::PathBuf {
         let p = std::env::temp_dir().join(format!("gatkrs-{}-{name}", std::process::id()));
@@ -662,5 +698,32 @@ mod tests {
             assert_eq!(check_cram_version(&p).is_ok(), ok, "{name}");
             std::fs::remove_file(p).unwrap();
         }
+    }
+
+    #[test]
+    fn an_index_is_found_under_the_names_gatk_knows() {
+        let root = std::env::temp_dir().join(format!("gatkrs-index-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("a.b")).unwrap();
+        let bam = root.join("a.b/S.1.bam");
+        let find = |path: &std::path::Path| {
+            let found = find_index(path, ".bam", &["bai", "csi"])?;
+            Some(found.file_name()?.to_str()?.to_owned())
+        };
+        assert_eq!(find(&bam), None);
+        // From the last choice to the first, as in GATK 4.7.0.0.
+        for name in ["S.1.bam.csi", "S.1.bam.bai", "S.1.csi", "S.1.bai"] {
+            std::fs::write(root.join("a.b").join(name), "").unwrap();
+            assert_eq!(find(&bam).as_deref(), Some(name));
+        }
+        #[cfg(unix)]
+        {
+            std::fs::write(&bam, "").unwrap();
+            let link = root.join("link.bam");
+            std::os::unix::fs::symlink(&bam, &link).unwrap();
+            assert_eq!(find(&link).as_deref(), Some("S.1.bai"));
+            std::fs::write(root.join("link.bam.csi"), "").unwrap();
+            assert_eq!(find(&link).as_deref(), Some("link.bam.csi"));
+        }
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }
