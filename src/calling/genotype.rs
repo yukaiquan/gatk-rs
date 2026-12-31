@@ -137,7 +137,7 @@ pub fn log10_sum_log10(values: &[f64]) -> f64 {
         if i == mi || v == f64::NEG_INFINITY || v - max < NEGLIGIBLE {
             continue;
         }
-        sum += jmath::pow(10.0, v - max);
+        sum += jmath::pow10(v - max);
     }
     max + if sum != 1.0 { jmath::log10(sum) } else { 0.0 }
 }
@@ -153,7 +153,7 @@ pub fn approx_log10_sum_log10(a: f64, b: f64) -> f64 {
     if diff < 8.0 {
         let t = TABLE.get_or_init(|| {
             (0..=(8.0f64 / 0.0001) as usize)
-                .map(|k| jmath::log10(1.0 + jmath::pow(10.0, -(k as f64) * 0.0001)))
+                .map(|k| jmath::log10(1.0 + jmath::pow10(-(k as f64) * 0.0001)))
                 .collect()
         });
         let d = diff * (1.0 / 0.0001);
@@ -180,7 +180,7 @@ pub fn log10_sum2(a: f64, b: f64) -> f64 {
         // 1 + 10^(lo - hi) rounds to 1.
         return hi + 0.0;
     }
-    hi + jmath::log10(1.0 + jmath::pow(10.0, lo - hi))
+    hi + jmath::log10(1.0 + jmath::pow10(lo - hi))
 }
 
 pub fn normalize_log10(v: &mut [f64]) {
@@ -229,7 +229,7 @@ pub fn gq_log10_from_likelihoods(chosen: usize, gl: &[f64]) -> f64 {
     if qual < 0.0 {
         // htsjdk GeneralUtils.normalizeFromLog10 (linear space)
         let m = gl.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-        let lin: Vec<f64> = gl.iter().map(|&x| jmath::pow(10.0, x - m)).collect();
+        let lin: Vec<f64> = gl.iter().map(|&x| jmath::pow10(x - m)).collect();
         let sum: f64 = lin.iter().sum();
         jmath::log10(1.0 - lin[chosen] / sum)
     } else {
@@ -541,7 +541,7 @@ impl<'a> Cohort<'a> {
                 start = end;
             }
         }
-        log10_counts.iter().map(|x| jmath::pow(10.0, *x)).collect()
+        log10_counts.iter().map(|x| jmath::pow10(*x)).collect()
     }
 
     /// log10 probability that every sample is homozygous for REF.
@@ -569,78 +569,66 @@ impl<'a> Cohort<'a> {
     }
 }
 
-/// Phred-scaled p-value of the exact excess heterozygosity test (diploid only),
-/// following GATK ExcessHet (Wigginton et al. HWE exact test).
+/// Phred-scaled p-value of the exact test for too many heterozygotes (diploid
+/// only), GATK `ExcessHet.calculateEH` (Wigginton et al.).
 pub fn excess_het(het: usize, hom_ref: usize, hom_var: usize) -> f64 {
-    let n = het + hom_ref + hom_var;
-    if n == 0 {
-        return 0.0;
-    }
     let p = excess_het_p(het, hom_ref, hom_var);
-    let phred = -10.0 * jmath::log10(p);
-    if phred.is_finite() && phred > 0.0 {
-        phred.min(3000.0)
-    } else {
-        0.0
+    if p < 1e-59 {
+        // GATK gives every p-value this small the same score.
+        return -10.0 * jmath::log10(LEAST_HET_PROBABILITY);
     }
+    -10.0 * jmath::log10(p) + 0.0
 }
 
+/// GATK leaves out numbers of heterozygotes that are less likely than this,
+/// compared with the likeliest one, and all beyond them.
+const LEAST_HET_PROBABILITY: f64 = 1e-16;
+
+/// GATK `ExcessHet.exactTest`: the probability of at least `het` heterozygotes.
 fn excess_het_p(het: usize, hom_ref: usize, hom_var: usize) -> f64 {
-    // Rare allele count
-    let n_ref = 2 * hom_ref + het;
-    let n_var = 2 * hom_var + het;
-    let rare = n_ref.min(n_var);
+    let rare = 2 * hom_ref.min(hom_var) + het;
     let n = hom_ref + het + hom_var;
-    if rare == 0 {
-        return 1.0;
-    }
-    let mut probs = vec![0.0f64; rare + 1];
-    // start at the mid point
-    let mut mid = rare * (2 * n - rare) / (2 * n);
-    if (mid % 2) != (rare % 2) {
+    // Close to the likeliest number of heterozygotes.
+    let (copies, total) = (rare as f64, n as f64);
+    let mut mid = (copies * (2.0 * total - copies) / (2.0 * total - 1.0)).floor() as usize;
+    if mid % 2 != rare % 2 {
         mid += 1;
     }
-    let mut curr_hets = mid;
-    let mut curr_homr = (rare - mid) / 2;
-    let mut curr_homc = n - curr_hets - curr_homr;
+    // Probabilities relative to that of `mid`.
+    let mut probs = vec![0.0f64; rare + 1];
     probs[mid] = 1.0;
     let mut sum = 1.0;
-    while curr_hets >= 2 {
-        let p = probs[curr_hets] * (curr_hets as f64) * ((curr_hets - 1) as f64)
-            / (4.0 * ((curr_homr + 1) as f64) * ((curr_homc + 1) as f64));
-        probs[curr_hets - 2] = p;
-        sum += p;
-        curr_hets -= 2;
-        curr_homr += 1;
-        curr_homc += 1;
-    }
-    curr_hets = mid;
-    curr_homr = (rare - mid) / 2;
-    curr_homc = n - curr_hets - curr_homr;
-    while curr_hets + 2 <= rare {
-        let p = probs[curr_hets] * 4.0 * (curr_homr as f64) * (curr_homc as f64)
-            / (((curr_hets + 2) as f64) * ((curr_hets + 1) as f64));
-        probs[curr_hets + 2] = p;
-        sum += p;
-        curr_hets += 2;
-        if curr_homr == 0 || curr_homc == 0 {
+    let homs = |hets: usize| {
+        let rare_homs = (rare - hets) / 2;
+        (rare_homs as f64, (n - hets - rare_homs) as f64)
+    };
+    let mut hets = mid;
+    while hets >= 2 {
+        let (rare_homs, common_homs) = homs(hets);
+        let h = hets as f64;
+        let p = probs[hets] * h * (h - 1.0) / (4.0 * (rare_homs + 1.0) * (common_homs + 1.0));
+        if p < LEAST_HET_PROBABILITY {
             break;
         }
-        curr_homr -= 1;
-        curr_homc -= 1;
+        hets -= 2;
+        probs[hets] = p;
+        sum += p;
     }
-    for p in probs.iter_mut() {
-        *p /= sum;
+    hets = mid;
+    while hets + 2 <= rare {
+        let (rare_homs, common_homs) = homs(hets);
+        let h = hets as f64;
+        let p = probs[hets] * 4.0 * rare_homs * common_homs / ((h + 2.0) * (h + 1.0));
+        if p < LEAST_HET_PROBABILITY {
+            break;
+        }
+        hets += 2;
+        probs[hets] = p;
+        sum += p;
     }
-    if het > rare {
-        return 0.0;
-    }
-    // p-value: probability of observing at least `het` heterozygotes (GATK ExcessHet)
-    let mut pval: f64 = 0.0;
-    for i in het..=rare {
-        pval += probs[i];
-    }
-    pval.min(1.0)
+    let more: f64 = probs[het + 1..].iter().sum();
+    let p = probs[het] / sum;
+    if het == rare { p } else { p + more / sum }.clamp(0.0, 1.0)
 }
 
 #[cfg(test)]
@@ -652,7 +640,7 @@ mod tests {
         assert_eq!(jmath::log10(1.0).to_bits(), 0.0f64.to_bits());
         for hi in [-1234.5678, -3.25, -1e-9, 0.0, 2.0] {
             for d in [16.0000001, 16.5, 17.0, 40.0, 400.0, 5000.0] {
-                let full: f64 = hi + jmath::log10(1.0 + jmath::pow(10.0, (hi - d) - hi));
+                let full: f64 = hi + jmath::log10(1.0 + jmath::pow10((hi - d) - hi));
                 assert_eq!(log10_sum2(hi, hi - d).to_bits(), full.to_bits());
                 assert_eq!(log10_sum2(hi - d, hi).to_bits(), full.to_bits());
                 assert_eq!(log10_sum_log10(&[hi - d, hi, hi - d]), hi);
@@ -678,6 +666,32 @@ mod tests {
         );
         assert_eq!(a.log10_p_ref_by_allele, b.log10_p_ref_by_allele);
         assert_eq!(a.mle_counts, b.mle_counts);
+    }
+    #[test]
+    fn excess_het_as_in_gatk() {
+        // het, hom-ref and hom-var samples, and what GATK 4.7.0.0's
+        // `ExcessHet.calculateEH` returns for them.
+        for (het, hom_ref, hom_var, want) in [
+            (1634, 1040, 326, 0x4065b1546cb24730u64),
+            (1144, 1795, 61, 0x4065315de20bb1f4u64),
+            (1118, 1827, 55, 0x40653475bc61ba30u64),
+            (2144, 428, 428, 0x4064000000000000u64),
+            (2735, 192, 73, 0x4064000000000000u64),
+            (2157, 777, 66, 0x4064000000000000u64),
+            (1020, 1927, 53, 0x405b06a6df60b3f6u64),
+            (101, 7, 16, 0x405f2f2727ac1444u64),
+            (98, 25, 1, 0x4061464b7b7a1fb0u64),
+            (103, 19, 2, 0x40636ed707a2195eu64),
+            (28, 1, 9, 0x403de6bbab4c081eu64),
+            (29, 1, 9, 0x403fc4491acb31ddu64),
+            (2, 2, 9, 0x3f761c8b781e7a27u64),
+            (3, 2, 9, 0x3f9e2e000482d36eu64),
+            (4, 2, 9, 0x3fb751cf9fe27db0u64),
+            (5, 2, 9, 0x3fcae655715aaf92u64),
+        ] {
+            assert_eq!(excess_het(het, hom_ref, hom_var).to_bits(), want);
+        }
+        assert_eq!(excess_het(0, 0, 0).to_bits(), 0);
     }
     #[test]
     fn diploid_order() {

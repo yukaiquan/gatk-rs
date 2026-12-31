@@ -172,10 +172,12 @@ dependencies = [
 
 [[package]]
 name = "gatk-rust"
-version = "0.1.7"
+version = "0.1.8"
 dependencies = [
+ "crc32fast",
  "flate2",
  "md5",
+ "memchr",
  "noodles",
 ]
 

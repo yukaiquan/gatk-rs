@@ -417,7 +417,7 @@ impl Tally {
             self.diploid += 1;
             self.diploid_calls = true;
             self.rounded[0] += 1;
-            let error = jmath::pow(10.0, gq as f64 / -10.0);
+            let error = jmath::pow10(gq as f64 / -10.0);
             self.soft[0] += 1.0 - error;
             self.soft[1] += 1.0 - (1.0 - error);
         }
@@ -682,7 +682,7 @@ fn het_classes(pl: &[i64], n: usize) -> Option<[f64; 3]> {
     let m = *pl.iter().min()?;
     let w: Vec<f64> = pl
         .iter()
-        .map(|&x| jmath::pow(10.0, -((x - m) as f64) / 10.0))
+        .map(|&x| jmath::pow10(-((x - m) as f64) / 10.0))
         .collect();
     let s: f64 = w.iter().sum();
     let lik: Vec<f64> = w.iter().map(|x| x / s).collect();

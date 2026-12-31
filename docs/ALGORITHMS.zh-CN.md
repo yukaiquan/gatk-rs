@@ -490,7 +490,7 @@ PL 只保留写出的等位基因，重新减去最小值，取 PL 最小的基�
 | `QD` | `QUAL / 有变异的样本的总深度`，优先只算非参考 reads 超过 1 条的样本。达到 35 时，改成均值 30、标准差 3 的正态随机数 |
 | `FS` | Fisher 精确检验的 Phred 值，只加总数大于 2 的样本。总数超过 400 时，整张表按比例缩到约 200 |
 | `SOR` | `ln(R + 1/R) + ln(min(a,b)/max(a,b)) - ln(min(c,d)/max(c,d))`，`R = ad/(bc)`，每格先加 1 |
-| `ExcessHet` | 杂合子是否多于 Hardy-Weinberg 平衡的预期，精确检验的 Phred 值，只算二倍体 |
+| `ExcessHet` | 杂合子是否多于 Hardy-Weinberg 平衡的预期，精确检验的 Phred 值，只算二倍体。GATK 舍去相对概率低于 1e-16 的情形，p 值小于 1e-59 时一律写 160 |
 | `InbreedingCoeff` | `1 - 杂合子数 / (2pq × 样本数)`，至少 10 个二倍体样本 |
 | `AC`、`AF`、`AN` | 由定出的基因型数出来 |
 | `MLEAC`、`MLEAF` | 来自 5.3 的计算器 |

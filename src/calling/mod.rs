@@ -21,6 +21,7 @@ pub mod gsw;
 pub mod gvcf;
 pub mod hc;
 pub mod header;
+mod inflate;
 mod info;
 #[cfg(target_arch = "x86_64")]
 mod intel_libm;

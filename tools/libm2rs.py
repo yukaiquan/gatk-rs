@@ -295,7 +295,9 @@ class Function:
             if self.static(table) not in "\n".join(out):
                 raise SystemExit(f"{self.name}: {table} is not used")
             rows = [", ".join(f"{w:#010x}" for w in words[i:i + 8]) for i in range(0, len(words), 8)]
-            out += ["#[rustfmt::skip]", f"static {self.static(table)}: [u32; {len(words)}] = [",
+            # `jmath::pow10` uses these two as well.
+            shared = "pub(super) " if self.static(table) in ("POW_T_EXP", "POW_E_COEFF") else ""
+            out += ["#[rustfmt::skip]", f"{shared}static {self.static(table)}: [u32; {len(words)}] = [",
                     *(f"    {r}," for r in rows), "];", ""]
         return "\n".join(out)
 

@@ -325,7 +325,7 @@ fn genotype_likelihoods(rl: &[Vec<f64>], nall: usize, ploidy: usize) -> Vec<f64>
         let sc: Vec<Vec<f64>> = rl
             .iter()
             .zip(&maxima)
-            .map(|(v, &m)| v[..nall].iter().map(|&x| jmath::pow(10.0, x - m)).collect())
+            .map(|(v, &m)| v[..nall].iter().map(|&x| jmath::pow10(x - m)).collect())
             .collect();
         (sc, sf)
     } else {

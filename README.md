@@ -236,7 +236,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 ## Limits
 
 - **Processor:** identity was checked on x86-64 Linux, with GATK on the same machine. ARM builds use other math functions; they matched on a small test set only ([details](docs/DOWNLOADS.md)).
-- **Large files:** `VariantsToTable`, `GatherVcfs` and `Pileup` stop with an error when their output passes 64 MiB uncompressed. On Linux, `--rust-stream-output true` lifts this for `VariantsToTable`. `SelectVariants` and `VariantFiltration` have no such limit.
+- **Large files:** `VariantsToTable` and `Pileup` stop with an error when their output passes 64 MiB uncompressed. On Linux, `--rust-stream-output true` lifts this for `VariantsToTable`. `SelectVariants` and `VariantFiltration` have no such limit, nor has `GatherVcfs` from version 0.1.8 on.
 - **Filter expressions:** fields are compared with numbers and the comparisons joined with `&&`, `||`, `!` and parentheses. Text, arithmetic and functions such as `vc.getGenotype(...)` are not supported. As in GATK, `QD < 2` stops with an error; write `QD < 2.0`. [This page](docs/JOINT-VCF-FILTERING.md#filter-expressions) has the details, also on missing fields.
 - **Checking a VCF:** `ValidateVariants` does not accept GenotypeGVCFs output yet.
 - **HaplotypeCaller:** one sample per BAM. `--bam-output`, `--alleles`, `--dbsnp` and non-default assembly or PairHMM options are not supported.

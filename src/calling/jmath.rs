@@ -69,6 +69,53 @@ pub fn pow(x: f64, y: f64) -> f64 {
     }
 }
 
+/// `Math.pow(10, y)`, the same as [`pow`] and faster for the exponents of
+/// likelihoods, from -64 to 0.
+#[inline]
+pub fn pow10(y: f64) -> f64 {
+    #[cfg(target_arch = "x86_64")]
+    if (-64.0..=-1e-9).contains(&y) {
+        return pow10_small(y);
+    }
+    pow(10.0, y)
+}
+
+/// The steps of Intel's `pow` for a base of 10. Those that depend only on the
+/// base make its log2, which is a constant here: Intel's code starts it from
+/// `rcpps`, but rounds that so that every processor gets the same for 10.
+#[cfg(target_arch = "x86_64")]
+#[inline]
+fn pow10_small(y: f64) -> f64 {
+    use super::intel_libm::{POW_E_COEFF, POW_T_EXP};
+    /// log2(10) in two parts.
+    const LOG2: [f64; 2] = [
+        f64::from_bits(0x400a934f_08000000),
+        f64::from_bits(0x3e479a37_15fc9258),
+    ];
+    const LN2: f64 = f64::from_bits(0x3fe62e42_fefa39ef);
+    /// Added to a number, it leaves the number in units of 1/256 in the low bits.
+    const SHIFTER: f64 = f64::from_bits(0x42b80000_00000000);
+    let double = |t: &[u32], i: usize| u64::from(t[i + 1]) << 32 | u64::from(t[i]);
+    let c = |i: usize| f64::from_bits(double(&POW_E_COEFF, 2 * i));
+    // y * log2(10) = n / 256 + z
+    let high = f64::from_bits(y.to_bits() & 0xffff_fff8_0000_0000);
+    let main = high * LOG2[0];
+    let shifted = SHIFTER + main;
+    let n = shifted.to_bits() as u32;
+    let rest = (main - (shifted - SHIFTER)) + (y - high) * LOG2[0];
+    let z = y * LOG2[1] + rest;
+    // 2^(n / 256), in two parts
+    let row = 4 * (n & 0xff) as usize;
+    let power = u64::from((n << 12) & 0xfff0_0000) << 32;
+    let t = f64::from_bits(double(&POW_T_EXP, row).wrapping_add(power));
+    let t_low = f64::from_bits(double(&POW_T_EXP, row + 2).wrapping_add(power));
+    // times 2^z
+    let z2 = z * z;
+    let odd = z2 * (c(3) + c(1) * z);
+    let even = (z2 * z2) * (c(2) + c(0) * z);
+    ((even * t + (LN2 * z * t + t_low)) + odd * t) + t
+}
+
 /// `StrictMath.log(x)`, which Java defines as the result of fdlibm's `log`.
 /// `java.util.Random.nextGaussian` uses it.
 ///
@@ -311,4 +358,35 @@ mod tests {
             ],
         );
     }
+
+    #[test]
+    fn pow10_is_pow() {
+        let same = |y: f64| assert_eq!(pow10(y).to_bits(), pow(10.0, y).to_bits(), "{y}");
+        let edges = [
+            0.0, -0.0, -1e-300, -1e-9, -0.5, -2.0, -16.0, -63.999, -64.0, -65.0, -400.0,
+        ];
+        edges
+            .into_iter()
+            .chain([0.5, 1.0, 2.0, 3.25, 400.0])
+            .for_each(same);
+        [f64::NAN, f64::INFINITY, f64::NEG_INFINITY]
+            .into_iter()
+            .for_each(same);
+        // PLs, and numbers of every size.
+        (0..700).for_each(|pl| same(f64::from(pl) / -10.0));
+        let mut state = 1u64;
+        for _ in 0..CASES {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            let part = state as f64 / u64::MAX as f64;
+            same(part * -64.0);
+            same(-(part * 40.0 - 30.0).exp2());
+        }
+    }
+    const CASES: usize = if cfg!(debug_assertions) {
+        100_000
+    } else {
+        10_000_000
+    };
 }

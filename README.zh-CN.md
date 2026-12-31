@@ -234,7 +234,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 ## 使用限制
 
 - **处理器：** 一致性是在 x86-64 Linux 上、和同一台机器上的 GATK 比对的。ARM 版用的是另一套数学函数，只在一小份测试数据上确认过一致（[说明](docs/DOWNLOADS.md)，英文）。
-- **大文件：** `VariantsToTable`、`GatherVcfs` 和 `Pileup` 的输出解压后超过 64 MiB 会报错退出。在 Linux 上，`VariantsToTable` 加 `--rust-stream-output true` 就没有这个限制。`SelectVariants` 和 `VariantFiltration` 不限大小。
+- **大文件：** `VariantsToTable` 和 `Pileup` 的输出解压后超过 64 MiB 会报错退出。在 Linux 上，`VariantsToTable` 加 `--rust-stream-output true` 就没有这个限制。`SelectVariants` 和 `VariantFiltration` 不限大小，`GatherVcfs` 从 0.1.8 起也不限。
 - **过滤条件：** 把字段同数字比较，用 `&&`、`||`、`!` 和括号连接。不支持和文字比较、算术运算和 `vc.getGenotype(...)` 这类函数。和 GATK 一样，写 `QD < 2` 会报错退出，要写成 `QD < 2.0`。字段缺失时怎么算，详见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md#过滤条件)。
 - **检查 VCF：** `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。
 - **HaplotypeCaller：** 一个 BAM 只能有一个样本，不支持 `--bam-output`、`--alleles`、`--dbsnp`，也不支持改动组装和 PairHMM 的参数。
