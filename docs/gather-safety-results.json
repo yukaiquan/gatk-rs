@@ -85,8 +85,8 @@
     "pass": true
   },
   {
-    "case": "output_limit",
-    "exit": 2,
+    "case": "past_former_output_limit",
+    "exit": 0,
     "pass": true
   },
   {

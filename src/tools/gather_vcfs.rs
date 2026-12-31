@@ -1,10 +1,12 @@
-//! Bounded ordered VCF shard gathering; no coordinate sorting or allele merging.
+//! Joins ordered VCF parts record by record; no coordinate sorting or allele merging.
+//! The memory it needs does not grow with the files.
 use crate::{
     Failure, interval,
     options::boolean,
     vcf::{
         self,
         canonical::Canonical,
+        output::Output,
         scan::{VcfEvent, visit_vcf},
     },
 };
@@ -13,7 +15,6 @@ use std::{
     io::{BufRead, BufReader, Cursor, Read},
     path::{Path, PathBuf},
 };
-const LIMIT: usize = 64 * 1024 * 1024;
 /// An error of the Picard part of GATK: exit status 4.
 fn picard(message: impl Into<String>) -> Failure {
     Failure {
@@ -158,18 +159,23 @@ fn gather(args: &[String]) -> Result<(), Failure> {
     }
     // Compressed parts are joined as they are; others are read and written.
     let compressed = |p: &PathBuf| p.extension().is_some_and(|e| e == "gz");
-    let mut gathered = Gathered {
-        rewrite: !(options.inputs.iter().all(compressed) && compressed(&options.output)),
-        ..Gathered::default()
-    };
+    let rewrite = !(options.inputs.iter().all(compressed) && compressed(&options.output));
     let inputs = match options.reorder {
         true => by_first_record(&options.inputs)?,
         false => options.inputs.clone(),
     };
+    let mut gathered = Gathered {
+        output: Output::create_level(&options.output, false, options.level)?,
+        text: String::new(),
+        header: None,
+        last: None,
+        rewrite,
+        canonical: Canonical::default(),
+    };
     for input in &inputs {
         gathered.add(open(input)?)?;
     }
-    vcf::output::publish_level(&options.output, &gathered.text, options.level)
+    gathered.output.finish(&options.inputs[0])
 }
 
 /// The shards in the order of their first record, by the contigs of the first shard;
@@ -241,8 +247,9 @@ fn open(input: &Path) -> Result<Box<dyn BufRead>, Failure> {
 }
 
 /// The shards joined so far.
-#[derive(Default)]
 struct Gathered {
+    output: Output,
+    /// The header until it is written, and then the record at hand.
     text: String,
     /// The header of the first shard, which the others must repeat.
     header: Option<Header>,
@@ -271,7 +278,7 @@ impl Gathered {
         let mut header = Header::default();
         let version = first.trim_end_matches(['\r', '\n']).to_owned();
         if is_first {
-            self.push(&version)?;
+            self.push(&version);
         }
         header.metadata.insert(version);
         let mut dictionary = HashMap::new();
@@ -288,11 +295,12 @@ impl Gathered {
                 match (is_first, self.rewrite) {
                     (true, true) => {
                         let line = self.canonical.metadata(line);
-                        self.push(&line)
+                        self.push(&line);
                     }
                     (true, false) => self.push(line),
-                    (false, _) => Ok(()),
+                    (false, _) => {}
                 }
+                Ok(())
             }
             VcfEvent::Header(cols) => {
                 vcf::output::samples(cols)?;
@@ -306,12 +314,12 @@ impl Gathered {
                 if let Some(expected) = &self.header {
                     return expected.check(&header);
                 }
-                self.push(&header.columns)?;
+                self.push(&header.columns);
                 if self.rewrite {
                     vcf::output::order_metadata(&mut self.text);
                 }
                 self.header = Some(header);
-                Ok(())
+                self.output.header(&self.text, false)
             }
             VcfEvent::Record(cols) => {
                 let position = place(cols, &dictionary)?;
@@ -325,25 +333,35 @@ impl Gathered {
                 }
                 started = true;
                 self.last = Some(position);
+                self.text.clear();
                 if self.rewrite {
-                    let row = self.canonical.record(cols)?;
-                    self.push(&row.join("\t"))
+                    join(&mut self.text, &self.canonical.record(cols)?);
                 } else {
-                    self.push(&cols.join("\t"))
+                    join(&mut self.text, cols);
                 }
+                // Without an index the place of the record does not matter.
+                self.output.record(cols[0], 0, 0, self.text.as_bytes())
             }
         })?;
         Ok(())
     }
 
-    fn push(&mut self, line: &str) -> Result<(), Failure> {
+    /// Add a line to the header.
+    fn push(&mut self, line: &str) {
         self.text.push_str(line);
         self.text.push('\n');
-        if self.text.len() > LIMIT {
-            return Err(Failure::from("gathered output exceeds 64 MiB limit"));
-        }
-        Ok(())
     }
+}
+
+/// Append the columns of a record as a line.
+fn join(line: &mut String, cols: &[impl AsRef<str>]) {
+    for (i, col) in cols.iter().enumerate() {
+        if i > 0 {
+            line.push('\t');
+        }
+        line.push_str(col.as_ref());
+    }
+    line.push('\n');
 }
 
 impl Header {
