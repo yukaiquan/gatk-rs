@@ -301,14 +301,15 @@ impl Graph {
         if !self.v[v].alive {
             return;
         }
-        let touching: Vec<usize> = self.v[v]
-            .inn
-            .iter()
-            .chain(self.v[v].out.iter())
-            .copied()
-            .collect();
-        for e in touching {
-            self.remove_edge(e);
+        for &e in &std::mem::take(&mut self.v[v].inn) {
+            self.e[e].alive = false;
+            let s = self.e[e].src;
+            self.v[s].out.retain(|&x| x != e);
+        }
+        for &e in &std::mem::take(&mut self.v[v].out) {
+            self.e[e].alive = false;
+            let t = self.e[e].tgt;
+            self.v[t].inn.retain(|&x| x != e);
         }
         self.v[v].alive = false;
         self.n -= 1;
@@ -511,10 +512,42 @@ struct RtGraph<'a> {
     kmer_to_vertex: HashMap<Kmer, usize, KmerBuild>,
     non_unique: HashSet<Kmer, KmerBuild>,
     ref_source: Option<Kmer>,
+    /// The reference haplotype.
+    reference: &'a [u8],
+    /// The number of its k-mers, when vertex i and the edge from it are the
+    /// i-th k-mer and the step to the next one; else 0.
+    in_order: usize,
+    /// How many more reads take each of these edges than the edge before, not
+    /// yet in the edges themselves.
+    taken: Vec<i32>,
 }
 
-fn determine_non_unique_kmers(s: &SeqForKmers, k: usize) -> Vec<Vec<u8>> {
-    non_unique_kmers_with(s, k, &mut Repeats::default())
+/// Which sequences repeat a k-mer. One that repeats none repeats no longer one
+/// either, so that it is not looked at again for a larger k.
+struct Repeated {
+    /// For each sequence a k of which it has no k-mer twice.
+    distinct: Vec<usize>,
+    seen: Repeats,
+}
+
+impl Repeated {
+    fn new(sequences: usize) -> Self {
+        Self {
+            distinct: vec![usize::MAX; sequences],
+            seen: Repeats::default(),
+        }
+    }
+    /// The repeats of `s`, the `i`-th sequence.
+    fn of(&mut self, i: usize, s: &SeqForKmers, k: usize) -> Vec<Vec<u8>> {
+        if self.distinct[i] <= k {
+            return Vec::new();
+        }
+        let found = non_unique_kmers_with(s, k, &mut self.seen);
+        if found.is_empty() {
+            self.distinct[i] = k;
+        }
+        found
+    }
 }
 
 /// `determine_non_unique_kmers` with a table to reuse between sequences.
@@ -530,6 +563,17 @@ fn non_unique_kmers_with(s: &SeqForKmers, k: usize, all: &mut Repeats) -> Vec<Ve
         return non_unique_slices(span, k);
     }
     all.clear(span.len());
+    if k <= Repeats::SHORT {
+        let mask: u64 = (1u64 << (3 * k)) - 1;
+        let mut key: u64 = 0;
+        for (i, &b) in span.iter().enumerate() {
+            key = ((key << 3) | u64::from(CODE[usize::from(b)])) & mask;
+            if i + 1 >= k && !all.insert_short(key) {
+                nu.push(span[i + 1 - k..=i].to_vec());
+            }
+        }
+        return nu;
+    }
     let mask: u128 = (1u128 << (3 * k)) - 1;
     let mut key: u128 = 0;
     for (i, &b) in span.iter().enumerate() {
@@ -547,18 +591,38 @@ fn non_unique_kmers_with(s: &SeqForKmers, k: usize, all: &mut Repeats) -> Vec<Ve
 struct Repeats {
     /// Key and round of each slot; the number of slots is a power of 2.
     slots: Vec<(u128, u32)>,
+    /// The same for keys of up to `SHORT` bases, with the round above the key.
+    short: Vec<u64>,
     round: u32,
 }
 
 impl Repeats {
+    const SHORT: usize = 13;
+
     /// Empty the set and make room for `n` keys.
     fn clear(&mut self, n: usize) {
         let size = (2 * n).next_power_of_two();
-        self.round = self.round.wrapping_add(1);
-        if self.slots.len() < size || self.round == 0 {
+        self.round += 1;
+        if self.slots.len() < size || self.round >> (64 - 3 * Self::SHORT) != 0 {
             let size = size.max(self.slots.len());
-            (self.slots, self.round) = (vec![(0, 0); size], 1);
+            (self.slots, self.short) = (vec![(0, 0); size], vec![0; size]);
+            self.round = 1;
         }
+    }
+
+    /// `insert` for a key of up to `SHORT` bases. One round has keys of one length.
+    fn insert_short(&mut self, key: u64) -> bool {
+        let slot = u64::from(self.round) << (3 * Self::SHORT) | key;
+        let last = self.short.len() - 1;
+        let mut i = (key.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 40) as usize & last;
+        while self.short[i] != slot {
+            if self.short[i] >> (3 * Self::SHORT) != u64::from(self.round) {
+                self.short[i] = slot;
+                return true;
+            }
+            i = (i + 1) & last;
+        }
+        false
     }
 
     /// Returns whether the key is new.
@@ -591,6 +655,19 @@ fn non_unique_slices(span: &[u8], k: usize) -> Vec<Vec<u8>> {
         }
     }
     nu
+}
+
+/// How many bases are the same from the start on.
+fn common_length(a: &[u8], b: &[u8]) -> usize {
+    let mut n = 0;
+    for (x, y) in a.as_chunks::<32>().0.iter().zip(b.as_chunks::<32>().0) {
+        if x != y {
+            break;
+        }
+        n += 32;
+    }
+    let rest = a[n..].iter().zip(&b[n..]);
+    n + rest.take_while(|(x, y)| x == y).count()
 }
 
 impl RtGraph<'_> {
@@ -681,8 +758,39 @@ impl RtGraph<'_> {
         let mut v = sv;
         let mut i = start + 1;
         while i + k <= s.stop {
+            if v < self.in_order {
+                // The edge along the reference is the first one of its vertex.
+                let n = common_length(&s.seq[i + k - 1..s.stop], &self.reference[v + k..]);
+                if n > 0 {
+                    self.taken[v] += 1;
+                    self.taken[v + n] -= 1;
+                    (v, i) = (v + n, i + n);
+                    continue;
+                }
+            }
             v = self.extend_chain_by_one(v, s.seq, i, s.is_ref);
             i += 1;
+        }
+    }
+    /// Thread the reference, which is the first sequence.
+    fn thread_reference(&mut self, s: &SeqForKmers) {
+        self.thread(s);
+        let n = s.seq.len() + 1 - self.k;
+        let step = |(i, e): (usize, &Edge)| (e.src, e.tgt) == (i, i + 1);
+        if (self.g.v.len(), self.g.e.len()) == (n, n - 1) && self.g.e.iter().enumerate().all(step) {
+            self.in_order = n;
+            self.taken = vec![0; n];
+        }
+    }
+    /// End a sample: what its reads took counts in the edges.
+    fn flush(&mut self) {
+        let mut reads = 0;
+        for (e, n) in self.g.e.iter_mut().zip(&mut self.taken) {
+            reads += std::mem::take(n);
+            e.inc(reads);
+        }
+        for e in self.g.e.iter_mut().filter(|e| e.alive) {
+            e.flush(self.args.pruning_samples);
         }
     }
     fn is_low_quality(&self) -> bool {
@@ -1174,6 +1282,18 @@ impl Graph {
                 seq.extend_from_slice(&self.v[v].seq);
             }
             let nv = self.add_vertex(&seq);
+            // Nothing but the chain itself has edges to what is in between.
+            for &v in &chain[..chain.len() - 1] {
+                let e = self.v[v].out[0];
+                self.e[e].alive = false;
+            }
+            for &v in &chain[1..chain.len() - 1] {
+                (self.v[v].inn, self.v[v].out) = (Few::new(), Few::new());
+                self.v[v].alive = false;
+            }
+            self.n -= chain.len() - 2;
+            self.v[first].out = Few::new();
+            self.v[lastv].inn = Few::new();
             for &e in &self.v[lastv].out.clone() {
                 let t = self.e[e].tgt;
                 let ne = self.copy_edge(e, nv, t);
@@ -1184,9 +1304,8 @@ impl Graph {
                 let ne = self.copy_edge(e, s, nv);
                 self.add_edge_obj(ne);
             }
-            for v in chain {
-                self.remove_vertex(v);
-            }
+            self.remove_vertex(first);
+            self.remove_vertex(lastv);
             merged = true;
         }
         merged
@@ -1660,6 +1779,7 @@ fn create_graph(
     allow_low_complexity: bool,
     allow_non_unique_ref: bool,
     args: &AssemblyArgs,
+    repeated: &mut Repeated,
 ) -> Option<Option<Graph>> {
     if refh.len() < k {
         return Some(None);
@@ -1670,41 +1790,34 @@ fn create_graph(
         stop: refh.len(),
         is_ref: true,
     };
-    if !allow_non_unique_ref && !determine_non_unique_kmers(&ref_seq, k).is_empty() {
+    // Of the reference (0) and of each segment.
+    let of_reference = repeated.of(0, &ref_seq, k);
+    if !allow_non_unique_ref && !of_reference.is_empty() {
         return None;
     }
-    let segs = || segments.iter().filter(|s| s.stop - s.start >= k);
+    let segs = || (1..).zip(segments).filter(|(_, s)| s.stop - s.start >= k);
     let mut rt = RtGraph {
         g: Graph::with_capacity(2 * refh.len()),
         k,
         args,
         kmer_to_vertex: HashMap::with_capacity_and_hasher(2 * refh.len(), KmerBuild::default()),
-        non_unique: HashSet::default(),
+        non_unique: of_reference.iter().map(|m| kmer_key(m)).collect(),
         ref_source: None,
+        reference: refh,
+        in_order: 0,
+        taken: Vec::new(),
     };
-    let mut seen = Repeats::default();
-    for s in std::iter::once(&ref_seq).chain(segs()) {
-        rt.non_unique.extend(
-            non_unique_kmers_with(s, k, &mut seen)
-                .iter()
-                .map(|m| kmer_key(m)),
-        );
+    for (i, s) in segs() {
+        let found = repeated.of(i, s, k);
+        rt.non_unique.extend(found.iter().map(|m| kmer_key(m)));
     }
     // Sample "XXX_UNNAMED_XXX" (the reference), then the read sample.
-    rt.thread(&ref_seq);
-    for e in rt.g.e.iter_mut() {
-        if e.alive {
-            e.flush(args.pruning_samples);
-        }
-    }
-    for s in segs() {
+    rt.thread_reference(&ref_seq);
+    rt.flush();
+    for (_, s) in segs() {
         rt.thread(s);
     }
-    for e in rt.g.e.iter_mut() {
-        if e.alive {
-            e.flush(args.pruning_samples);
-        }
-    }
+    rt.flush();
     rt.prune_low_weight_chains();
     if rt.g.has_cycles() {
         return None;
@@ -1744,8 +1857,9 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], args: &AssemblyArgs) -> V
     let mut graphs: Vec<Graph> = Vec::new();
     let mut any = false;
     let (fixed, non_unique) = (args.dont_increase_kmers, args.allow_non_unique_ref);
+    let mut repeated = Repeated::new(1 + segments.len());
     for &k in kmer_sizes {
-        if let Some(r) = create_graph(refh, &segments, k, fixed, non_unique, args) {
+        if let Some(r) = create_graph(refh, &segments, k, fixed, non_unique, args, &mut repeated) {
             any = true;
             if let Some(g) = r {
                 graphs.push(g);
@@ -1756,7 +1870,7 @@ pub fn assemble(refh: &[u8], reads: &[(&[u8], &[u8])], args: &AssemblyArgs) -> V
         let mut k = kmer_sizes.iter().max().copied().unwrap_or(0) + KMER_SIZE_ITERATION_INCREASE;
         for it in 1..=MAX_KMER_ITERATIONS_TO_ATTEMPT {
             let last = it == MAX_KMER_ITERATIONS_TO_ATTEMPT;
-            if let Some(r) = create_graph(refh, &segments, k, last, last, args) {
+            if let Some(r) = create_graph(refh, &segments, k, last, last, args, &mut repeated) {
                 if let Some(g) = r {
                     graphs.push(g);
                 }
@@ -1872,6 +1986,7 @@ mod tests {
             seed ^= seed << 17;
             seed % n
         };
+        let mut seen = Repeats::default();
         for _ in 0..2000 {
             let len = 1 + rnd(300) as usize;
             let alphabet: &[u8] = if rnd(4) == 0 { b"ACGTN" } else { b"AC" };
@@ -1890,8 +2005,89 @@ mod tests {
                 } else {
                     non_unique_slices(&seq, k)
                 };
-                assert_eq!(determine_non_unique_kmers(&s, k), want);
+                assert_eq!(non_unique_kmers_with(&s, k, &mut seen), want);
             }
         }
+    }
+
+    /// Reads that follow the reference count in the same edges as when they are
+    /// taken k-mer by k-mer.
+    #[test]
+    fn threading_along_the_reference() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rnd = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        for _ in 0..200 {
+            let refh: Vec<u8> = (0..60 + rnd(200)).map(|_| b"ACGT"[rnd(4)]).collect();
+            let k = [4, 10, 25][rnd(3)];
+            let reads: Vec<Vec<u8>> = (0..20)
+                .map(|_| {
+                    let from = rnd(refh.len() - k);
+                    let to = (from + k + rnd(100)).min(refh.len());
+                    let mut read = refh[from..to].to_vec();
+                    for _ in 0..rnd(3) {
+                        let at = rnd(read.len());
+                        read[at] = b"ACGT"[rnd(4)];
+                    }
+                    read
+                })
+                .collect();
+            let args = AssemblyArgs::default();
+            let of = |seq, is_ref| {
+                let stop = <[u8]>::len(seq);
+                SeqForKmers {
+                    seq,
+                    start: 0,
+                    stop,
+                    is_ref,
+                }
+            };
+            let graph = |along: bool| {
+                let mut rt = RtGraph {
+                    g: Graph::default(),
+                    k,
+                    args: &args,
+                    kmer_to_vertex: HashMap::default(),
+                    non_unique: HashSet::default(),
+                    ref_source: None,
+                    reference: &refh,
+                    in_order: 0,
+                    taken: Vec::new(),
+                };
+                rt.thread_reference(&of(&refh, true));
+                if !along {
+                    rt.in_order = 0;
+                }
+                rt.flush();
+                reads.iter().for_each(|x| rt.thread(&of(x, false)));
+                rt.flush();
+                let edges = rt.g.e.iter().map(|e| (e.src, e.tgt, e.mult, e.prune_q));
+                edges.collect::<Vec<_>>()
+            };
+            assert_eq!(graph(true), graph(false));
+        }
+    }
+
+    #[test]
+    fn a_chain_becomes_one_vertex() {
+        let mut g = Graph::default();
+        // a -> b -> c -> d, with a second way from a to d.
+        let v: Vec<usize> = [&b"AC"[..], b"G", b"T", b"A", b"CC"]
+            .iter()
+            .map(|x| g.add_vertex(x))
+            .collect();
+        for (from, to) in [(0, 1), (1, 2), (2, 3), (0, 4), (4, 3)] {
+            g.add_edge(v[from], v[to], false, 7);
+        }
+        assert!(g.zip_linear_chains());
+        let seqs: Vec<&[u8]> = g.alive().map(|v| &g.v[v].seq[..]).collect();
+        assert_eq!(seqs, [&b"AC"[..], b"A", b"CC", b"GT"]);
+        assert_eq!((g.n_vertices(), g.edges().len()), (4, 4));
+        assert_eq!((g.in_deg(v[3]), g.out_deg(v[0])), (2, 2));
+        assert!(!g.zip_linear_chains());
     }
 }

@@ -1,6 +1,6 @@
 //! Pileups, activity profile, assembly-region partition and the reference
 //! confidence model.
-use super::genotype::{AfPriors, to_pls_into};
+use super::genotype::{self, AfPriors, to_pls_into};
 use super::jmath;
 use super::read::{Op, Read};
 use std::borrow::Borrow;
@@ -201,7 +201,7 @@ fn join_spans(spans: &[(i64, i64)]) -> Vec<Stretch> {
 
 /// GATK approximateLog10SumLog10 (1e-4 grid).
 pub fn approx_sum(a: f64, b: f64) -> f64 {
-    super::genotype::approx_log10_sum_log10(a, b)
+    genotype::approx_log10_sum_log10(a, b)
 }
 
 /// What one observation adds to each reference-vs-any genotype likelihood (alt
@@ -866,88 +866,189 @@ fn mismatch_not_gap(read: u8, refb: u8) -> bool {
     READ[usize::from(read)] & REFERENCE[usize::from(refb)] == 0
 }
 
+/// Whether two bases differ, or are not both one of A, C, G and T: only then
+/// `mismatch_not_gap` has to be asked.
+fn unlike(read: u8, refb: u8) -> bool {
+    read != refb || !matches!(read, b'A' | b'C' | b'G' | b'T')
+}
+
+/// `indel_bits` in a list of its own.
+fn indel_bits(r: &Read, read_start: usize, refs: &[u8], ref_start: usize, max: usize) -> Vec<bool> {
+    let mut bits = IndelBits::default();
+    bits.fill(r, read_start, refs, ref_start, max);
+    bits.bits
+}
+
 /// GATK `ReferenceConfidenceModel.readHasNoPlausibleIdealsOfSize` bitset for
 /// one read, computed from the first site at which it is asked (the result
 /// is cached per read for the rest of the region).
-fn indel_bits(r: &Read, read_start: usize, refs: &[u8], ref_start: usize, max: usize) -> Vec<bool> {
-    let (rs, fs, mx) = (read_start as i64, ref_start as i64, max as i64);
-    let rlen = r.seq.len() as i64;
-    let mut bits = vec![false; r.seq.len().max(1) + max + 2];
-    if rlen - rs < mx || refs.len() as i64 - fs < mx {
-        return bits;
+#[derive(Default)]
+struct IndelBits {
+    bits: Vec<bool>,
+    /// Mismatching base qualities added up from each base to the end.
+    base: Vec<i64>,
+}
+
+impl IndelBits {
+    fn fill(&mut self, r: &Read, read_start: usize, refs: &[u8], ref_start: usize, max: usize) {
+        self.fill_with(r, read_start, (refs, ref_start), max, true);
     }
-    let secondary = rlen - mx;
-    let padded = gatk_one_to_one(r);
-    let (rb, rq) = match &padded {
-        Some((b, q)) => (&b[..], &q[..]),
-        None => (&r.seq[..], &r.qual[..]),
-    };
-    let rbl = rb.len() as i64;
-    if bits.len() < rb.len() + max + 2 {
-        bits.resize(rb.len() + max + 2, false);
-    }
-    if rbl - rs <= mx {
-        return bits;
-    }
-    let refl = refs.len() as i64;
-    let (last, ref_shorter) = if rbl < refl - fs + rs + 1 {
-        (rbl - mx, false)
-    } else {
-        (refl - fs + rs - mx + 1, true)
-    };
-    // Baseline mismatch sums.
-    let n = (rbl - rs).min(refl - fs) as usize;
-    let mut base = vec![0i64; n];
-    let mut sum = 0i64;
-    let (rb, rq, refs) = (&rb[read_start..], &rq[read_start..], &refs[ref_start..]);
-    let compared = rb[..n].iter().zip(&rq[..n]).zip(&refs[..n]);
-    for (out, ((&x, &q), &y)) in base.iter_mut().zip(compared).rev() {
-        if mismatch_not_gap(x, y) {
-            sum += i64::from(q);
+
+    /// `quick` allows a short way for reads that are like the reference.
+    fn fill_with(
+        &mut self,
+        r: &Read,
+        read_start: usize,
+        (refs, ref_start): (&[u8], usize),
+        max: usize,
+        quick: bool,
+    ) {
+        let Self { bits, base } = self;
+        let (rs, fs, mx) = (read_start as i64, ref_start as i64, max as i64);
+        let rlen = r.seq.len() as i64;
+        bits.clear();
+        bits.resize(r.seq.len().max(1) + max + 2, false);
+        if rlen - rs < mx || refs.len() as i64 - fs < mx {
+            return;
         }
-        *out = sum;
-    }
-    let global = base.first().copied().unwrap_or(0);
-    for size in 1..=mx {
-        for ins in [false, true] {
-            let il = if ins { size } else { 0 };
-            let dl = if ins { 0 } else { size };
+        let secondary = rlen - mx;
+        let padded = gatk_one_to_one(r);
+        let (rb, rq) = match &padded {
+            Some((b, q)) => (&b[..], &q[..]),
+            None => (&r.seq[..], &r.qual[..]),
+        };
+        let rbl = rb.len() as i64;
+        if bits.len() < rb.len() + max + 2 {
+            bits.resize(rb.len() + max + 2, false);
+        }
+        if rbl - rs <= mx {
+            return;
+        }
+        let refl = refs.len() as i64;
+        let (last, ref_shorter) = if rbl < refl - fs + rs + 1 {
+            (rbl - mx, false)
+        } else {
+            (refl - fs + rs - mx + 1, true)
+        };
+        let flip_to = if last <= secondary {
+            last
+        } else {
+            secondary + 1
+        };
+        let flip = |bits: &mut [bool]| {
+            for b in &mut bits[..flip_to.max(0) as usize] {
+                *b = !*b;
+            }
+            if last <= secondary && ref_shorter && last >= 1 {
+                bits[(last - 1) as usize] = false;
+            }
+        };
+        let n = (rbl - rs).min(refl - fs) as usize;
+        let (rb, rq, refs) = (&rb[read_start..], &rq[read_start..], &refs[ref_start..]);
+        // The end of the read and of the reference, with a gap of `size` in one.
+        let ends = |size: i64, ins: bool| {
+            let (il, dl) = if ins { (size, 0) } else { (0, size) };
             let nc = (rbl - rs - il).min(refl - fs - dl);
-            let mut ro = nc + il - 1;
-            let mut fo = nc + dl - 1;
-            let mut q = 0i64;
-            while ro >= 0 && fo >= 0 {
-                if mismatch_not_gap(rb[ro as usize], refs[fo as usize]) {
-                    q += i64::from(rq[ro as usize]);
-                    if q > global {
-                        break;
+            (nc, nc + il, nc + dl)
+        };
+        if quick && alike(rb, rq, refs, n, max) {
+            // Any mismatch rules an indel out: only the bases that are the same
+            // from the end on allow it.
+            for (size, ins) in (1..=mx).flat_map(|size| [(size, false), (size, true)]) {
+                let (nc, ro, fo) = ends(size, ins);
+                let n = common_end(&rb[..ro.max(0) as usize], &refs[..fo.max(0) as usize]) as i64;
+                let to = nc.min(last - rs).min(secondary - rs + 1);
+                let from = (nc - n).max(0);
+                if from < to {
+                    bits[(rs + from) as usize..(rs + to) as usize].fill(true);
+                }
+            }
+            flip(bits);
+            return;
+        }
+        // Baseline mismatch sums.
+        base.clear();
+        base.resize(n, 0);
+        let mut sum = 0i64;
+        // Most reads are like the reference all along.
+        let mut end = n;
+        while end > 0 {
+            let start = end.saturating_sub(32);
+            let bases = rb[start..end].iter().zip(&refs[start..end]);
+            let same = !bases.fold(false, |any, (&x, &y)| any | unlike(x, y));
+            if same {
+                base[start..end].fill(sum);
+            } else {
+                for i in (start..end).rev() {
+                    if mismatch_not_gap(rb[i], refs[i]) {
+                        sum += i64::from(rq[i]);
                     }
+                    base[i] = sum;
                 }
-                let site = ro.min(fo);
-                if rb[site as usize] != b'-'
-                    && rs + site < last
-                    && rs + site <= secondary
-                    && base[site as usize] >= q
-                {
-                    bits[(rs + site) as usize] = true;
+            }
+            end = start;
+        }
+        let global = sum;
+        for size in 1..=mx {
+            for ins in [false, true] {
+                let (_, ro, fo) = ends(size, ins);
+                let (mut ro, mut fo) = (ro - 1, fo - 1);
+                let mut q = 0i64;
+                while ro >= 0 && fo >= 0 {
+                    if mismatch_not_gap(rb[ro as usize], refs[fo as usize]) {
+                        q += i64::from(rq[ro as usize]);
+                        if q > global {
+                            break;
+                        }
+                    }
+                    let site = ro.min(fo);
+                    if rb[site as usize] != b'-'
+                        && rs + site < last
+                        && rs + site <= secondary
+                        && base[site as usize] >= q
+                    {
+                        bits[(rs + site) as usize] = true;
+                    }
+                    ro -= 1;
+                    fo -= 1;
                 }
-                ro -= 1;
-                fo -= 1;
             }
         }
+        flip(bits);
     }
-    let flip_to = if last <= secondary {
-        last
-    } else {
-        secondary + 1
+}
+
+/// Whether the first `n` bases of a read are those of the reference, while none
+/// has a quality of 0, and the reference has only A, C, G and T up to `max`
+/// bases further.
+fn alike(read: &[u8], quals: &[u8], refs: &[u8], n: usize, max: usize) -> bool {
+    let known = |refs: &[u8]| {
+        let odd = |b: u8| !matches!(b, b'A' | b'C' | b'G' | b'T');
+        !refs.iter().fold(false, |any, &b| any | odd(b))
     };
-    for b in bits.iter_mut().take(flip_to.max(0) as usize) {
-        *b = !*b;
+    read[..n] == refs[..n]
+        && known(&refs[..refs.len().min(n + max)])
+        && known(&read[n..])
+        && !quals.iter().fold(false, |any, &q| any | (q == 0))
+}
+
+/// How many bases are the same from the end back.
+fn common_end(a: &[u8], b: &[u8]) -> usize {
+    let (mut a, mut b) = (a, b);
+    let mut n = 0;
+    while let (Some((x, xs)), Some((y, ys))) = (
+        a.split_last_chunk::<8>().map(|(r, x)| (x, r)),
+        b.split_last_chunk::<8>().map(|(r, x)| (x, r)),
+    ) {
+        let differ = u64::from_le_bytes(*x) ^ u64::from_le_bytes(*y);
+        if differ != 0 {
+            return n + differ.leading_zeros() as usize / 8;
+        }
+        (a, b) = (xs, ys);
+        n += 8;
     }
-    if last <= secondary && ref_shorter && last >= 1 {
-        bits[(last - 1) as usize] = false;
-    }
-    bits
+    let rest = a.iter().rev().zip(b.iter().rev());
+    n + rest.take_while(|(x, y)| x == y).count()
 }
 
 /// The reference model at one position; its PLs are kept apart (`RefSites::pls`).
@@ -1008,6 +1109,27 @@ pub fn ref_confidence(
         if skip.contains(&pos) {
             continue;
         }
+        let (depth, alts) = (tally.depth[column], tally.alts[column]);
+        let site = |gq: i32| RefSite {
+            pos,
+            dp: depth,
+            gq,
+            ad: (depth - alts, alts),
+        };
+        if ploidy == 2 {
+            // As below, with room for three values and no more.
+            let of = |all: &[f64], row: usize| [0, 1, 2].map(|k| all[row * 4 + k]);
+            let per_read = f64::from(depth) * tally.terms.log_ploidy;
+            let snp = of(&tally.likelihoods, column).map(|x| x - per_read);
+            let snp = [snp[0], snp[1].min(snp[0]), snp[2].min(snp[0])];
+            let indel = of(&tally.terms.indel, (n as usize).min(MAX_INFORMATIVE));
+            let gap = |g: &[f64; 3]| g[0] - g[1].max(g[2]);
+            let gl = if gap(&indel) < gap(&snp) { indel } else { snp };
+            let pl = genotype::diploid_pls(&gl);
+            pls.extend_from_slice(&pl);
+            out.push(site(genotype::calculate_gq_from_pls(&pl)));
+            continue;
+        }
         tally.likelihoods(column, &mut snp);
         for i in 1..snp.len() {
             snp[i] = snp[i].min(snp[0]);
@@ -1018,13 +1140,7 @@ pub fn ref_confidence(
         let gl = if gap(indel) < gap(&snp) { indel } else { &snp };
         to_pls_into(gl, &mut pl);
         pls.extend_from_slice(&pl);
-        let (depth, alts) = (tally.depth[column], tally.alts[column]);
-        out.push(RefSite {
-            pos,
-            dp: depth,
-            gq: super::genotype::calculate_gq_from_pls(&pl),
-            ad: (depth - alts, alts),
-        });
+        out.push(site(genotype::calculate_gq_from_pls(&pl)));
     }
     out
 }
@@ -1062,11 +1178,12 @@ fn informative_reads(
         informative_by_site(reads, (from, to), (hap, h0), args, skip, &mut out);
         return out;
     }
+    let mut answers = IndelBits::default();
     for (r, &(a, b)) in reads.iter().zip(&spans).filter(|(_, (a, b))| a < b) {
         let stretch = &stretches[stretches.partition_point(|s| s.end <= a)];
         // getCigarModifiedOffset: soft clips and reference-consuming bases.
         let soft_start = r.start - r.leading_soft_clip() as i64;
-        let mut bits: Option<Vec<bool>> = None;
+        let mut filled = false;
         for run in runs(r).filter(|run| !run.deletion) {
             // The base before an indel is not asked.
             let last = i64::from(matches!(run.after, Some(Op::D | Op::I)));
@@ -1074,15 +1191,18 @@ fn informative_reads(
             if a >= b {
                 continue;
             }
-            if bits.is_none() {
+            if !filled {
                 let Some(first) = (a..b).find(|pos| !skip.contains(pos)) else {
                     continue;
                 };
                 let (offset, at) = ((first - soft_start) as usize, (first - h0) as usize);
-                bits = Some(indel_bits(r, offset, hap, at, args.indel_size));
+                answers.fill(r, offset, hap, at, args.indel_size);
+                filled = true;
             }
-            let bits = bits.as_deref().unwrap_or_default();
-            let bits = bits.get((a - soft_start) as usize..).unwrap_or_default();
+            let bits = answers
+                .bits
+                .get((a - soft_start) as usize..)
+                .unwrap_or_default();
             for (n, &bit) in out[stretch.column(a)..stretch.column(b)]
                 .iter_mut()
                 .zip(bits)
@@ -1540,5 +1660,60 @@ mod tests {
         });
         assert_eq!(depths, expected.collect::<Vec<_>>());
         assert_eq!(Pileup::build::<Read>(&[], 0, 10).covered().count(), 0);
+    }
+
+    #[test]
+    fn a_read_like_the_reference_rules_the_same_indels_out() {
+        let mut seed = 0x2545_f491_4f6c_dd1du64;
+        let mut rnd = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n as u64) as usize
+        };
+        let (mut quick, mut slow) = (IndelBits::default(), IndelBits::default());
+        let mut open = 0;
+        for _ in 0..20_000 {
+            // Repeats leave indels open.
+            let unit: Vec<u8> = (0..1 + rnd(4)).map(|_| b"ACGT"[rnd(4)]).collect();
+            let from = rnd(80);
+            let refs: Vec<u8> = (0..30 + rnd(120))
+                .map(|i| match i < from || rnd(60) == 0 {
+                    true if rnd(40) == 0 => b'N',
+                    true => b"ACGT"[rnd(4)],
+                    false => unit[i % unit.len()],
+                })
+                .collect();
+            let start = rnd(refs.len());
+            let clipped = rnd(6);
+            let n = 1 + rnd(refs.len() - start);
+            let mut seq: Vec<u8> = (0..clipped).map(|_| b"ACGT"[rnd(4)]).collect();
+            seq.extend_from_slice(&refs[start..start + n]);
+            // Some go on past the reference.
+            if start + n == refs.len() {
+                seq.extend((0..rnd(15)).map(|_| b"ACGT"[rnd(4)]));
+            }
+            let mut qual = vec![30; seq.len()];
+            if rnd(10) == 0 {
+                qual[rnd(seq.len())] = 0;
+            }
+            let mut cigar = vec![(Op::M, (seq.len() - clipped) as u32)];
+            if clipped > 0 {
+                cigar.insert(0, (Op::S, clipped as u32));
+            }
+            let r = Read {
+                cigar: cigar.into(),
+                seq: seq.into(),
+                qual: qual.into(),
+                ..Read::default()
+            };
+            let skipped = rnd(n);
+            let (at, max) = ((&refs[..], start + skipped), 1 + rnd(12));
+            quick.fill_with(&r, clipped + skipped, at, max, true);
+            slow.fill_with(&r, clipped + skipped, at, max, false);
+            assert_eq!(quick.bits, slow.bits);
+            open += usize::from(slow.bits[clipped + skipped..].contains(&false));
+        }
+        assert!(open > 1000);
     }
 }

@@ -8,7 +8,10 @@ GVCFs made with 0.1.4 or later stay valid, and so do the genotypes, `QUAL` and f
 
 - **`GatherVcfs` joins files of any size.** It stopped with an error when the output passed 64 MiB uncompressed. It now writes record by record and needs about 11 MB of memory.
 - **BAM and CRAM indexes under all of GATK's names.** `HaplotypeCaller` finds the index of `S.bam` as `S.bai`, `S.csi`, `S.bam.bai` or `S.bam.csi`, in this order, and that of `S.cram` as `S.crai` or `S.cram.crai`. Before, it knew only the names with `.bam` and `.cram` in them. For a symbolic link it also looks beside the file the link leads to.
-- **`GenotypeGVCFs` is faster:** 20% to 27% less time on simulated data and one thread ([timings](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#speed)). `CombineGVCFs` takes about 4% less.
+- **`GenotypeGVCFs` takes several GVCFs and does without `CombineGVCFs`:** `gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz`, or a `-V` for each. The records are those of the two commands one after the other, compared with GATK 4.7.0.0 too, and the merged GVCF, by far the largest file of the pipeline, is not written. On simulated data the joint step of 540 samples takes 1.2 seconds instead of 3.0 with one thread and 0.4 instead of 1.6 with four, that of 120 samples 0.8 instead of 2.6 and 0.3 instead of 1.0 ([how](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#several-gvcfs-at-once)). This is an addition: GATK takes one file here, and commands with one file work as before.
+- **`HaplotypeCaller` is faster:** 6% to 20% less time from CRAM on simulated data and one thread, with the same records. Its compressed GVCFs are about 6% larger, still smaller than GATK's.
+- **`GenotypeGVCFs` of one merged file is faster:** 20% to 27% less time on simulated data and one thread ([timings](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#speed)). `CombineGVCFs` takes about 4% less.
+- **Fixed: `HaplotypeCaller` could hang on a damaged CRAM.** In 0.1.7, with three or more threads, a read that reaches past the end of its contig stopped one thread and left the others waiting for it, without a message. It is now an error that names the read, and any other failure of a thread ends the run too.
 - **Fixed: `ExcessHet` at sites with very many heterozygotes.** From about 70 samples on, a value above about 110 could differ from GATK's, and one above 160 was not cut to 160 as GATK does. No other field was affected, nor is a filter such as `ExcessHet > 54.69` in a cohort of up to about 1,000 samples. Now all of 60,000 combinations of genotype counts, for up to 3,000 samples, give exactly GATK 4.7.0.0's value.
 
 ### 中文
@@ -17,7 +20,10 @@ GVCFs made with 0.1.4 or later stay valid, and so do the genotypes, `QUAL` and f
 
 - **`GatherVcfs` 不再限制大小。** 以前输出解压后超过 64 MiB 就报错。现在逐条写出，内存约 11 MB。
 - **BAM 和 CRAM 索引认 GATK 认的所有名字。** `HaplotypeCaller` 依次查找 `S.bai`、`S.csi`、`S.bam.bai`、`S.bam.csi`，CRAM 是 `S.crai`、`S.cram.crai`。以前只认带 `.bam`、`.cram` 的名字。输入是软链接时，也会到它指向的文件旁边找。
-- **`GenotypeGVCFs` 更快：** 模拟数据、一个线程，用时少 20% 到 27%（[计时](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#speed)）。`CombineGVCFs` 少约 4%。
+- **`GenotypeGVCFs` 可以直接读多个 GVCF，不用先跑 `CombineGVCFs`：** `gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz`，或者每个文件写一个 `-V`。记录和先合并再分型的一样，也和 GATK 4.7.0.0 对比过。合并后的 GVCF 是整个流程里最大的文件，现在不用写出来。模拟数据上，540 个样本的联合分型一个线程从 3.0 秒降到 1.2 秒，四个线程从 1.6 秒降到 0.4 秒；120 个样本从 2.6 秒降到 0.8 秒，从 1.0 秒降到 0.3 秒（[做法](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#several-gvcfs-at-once)，英文）。这是新增的用法：GATK 这一步只能读一个文件，原来只给一个文件的命令照常使用。
+- **`HaplotypeCaller` 更快：** 模拟数据、CRAM 输入、一个线程，用时少 6% 到 20%，记录不变。压缩后的 GVCF 大约 6%，仍比 GATK 的小。
+- **`GenotypeGVCFs` 读一个合并好的文件也更快：** 模拟数据、一个线程，用时少 20% 到 27%（[计时](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#speed)）。`CombineGVCFs` 少约 4%。
+- **修复：CRAM 有损坏时 `HaplotypeCaller` 可能一直卡住。** 0.1.7 用三个或更多线程时，遇到超出染色体末端的 read，一个线程会停下，其他线程一直等它，也不报错。现在会报错并写出 read 的名字；线程因为别的原因出错，程序也会停下。
 - **修复：杂合子特别多的位点的 `ExcessHet`。** 大约 70 个样本以上时，高于约 110 的值可能和 GATK 不同，高于 160 的没有像 GATK 那样写成 160。其他字段不受影响；1,000 个样本以内，`ExcessHet > 54.69` 这类过滤的结果也不受影响。现在 60,000 种基因型计数组合（最多 3,000 个样本）的值都和 GATK 4.7.0.0 完全相同。
 
 ## 0.1.7

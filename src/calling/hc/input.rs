@@ -45,7 +45,10 @@ impl Shared {
         let min_mapq = cfg.min_mapq;
         Self {
             kept: Arc::default(),
-            keep: Arc::new(move |r| r.passes_default_filters(min_mapq) && sees(&shards, r)),
+            keep: Keep {
+                min_mapq,
+                read: Arc::new(move |r| r.passes_default_filters(min_mapq) && sees(&shards, r)),
+            },
             cache: Arc::default(),
         }
     }

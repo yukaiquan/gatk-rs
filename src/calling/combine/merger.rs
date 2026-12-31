@@ -2,17 +2,19 @@
 use super::Place;
 use super::format::Formats;
 use super::info::Info;
-use super::pieces::{Merged, Piece};
+use super::pieces::{Done, Piece};
 use super::record::{Active, Names, Record};
 use super::sample::{Given, SampleText, Scratch, push_block, push_no_call};
 use super::site::{Kind, SiteAlleles, Variant};
+use super::sweep::{Slot, Unusual};
 use super::walk::Step;
 use crate::calling::genotype::PlPlans;
+use crate::calling::gvcf::scan::LastFormat;
 use crate::calling::gvcf::{Rec, RefCache, drop_empty_format, gt_ploidy, push_int};
 use crate::calling::info::InfoTypes;
 use crate::calling::io::{Contig, Error, Reference};
 use crate::calling::vcfout::Segment;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 /// Merges pieces. The buffers and tables it keeps never change the output.
 pub(super) struct Merger {
@@ -25,7 +27,10 @@ pub(super) struct Merger {
     active: Vec<Active>,
     /// The number of the last piece, whose end `active` stands at.
     piece: usize,
+    /// Where the last record with ALT alleles starts.
+    newest: Place,
     names: Arc<Names>,
+    format: LastFormat,
     /// Active records by FORMAT column.
     by_format: Vec<usize>,
     /// The key set of all active records, until `by_format` gains or loses a column.
@@ -37,7 +42,7 @@ pub(super) struct Merger {
     formats: Formats,
     types: Arc<InfoTypes>,
     plans: PlPlans,
-    line: Vec<u8>,
+    pub line: Vec<u8>,
 }
 
 /// The sample columns of the last block line. Most of them are the same in
@@ -156,7 +161,9 @@ impl Merger {
             level,
             active: (0..inputs).map(|_| Active::default()).collect(),
             piece: 0,
+            newest: (0, -1),
             names: Arc::default(),
+            format: LastFormat::default(),
             by_format: Vec::new(),
             block_keys: None,
             columns: columns.to_vec(),
@@ -173,23 +180,28 @@ impl Merger {
         }
     }
 
-    /// Write the merged records of a piece.
-    pub fn merge(&mut self, piece: Piece) -> Result<Merged, Error> {
-        let mut spent = Vec::new();
+    /// Take over the records that a piece goes on with.
+    fn enter(&mut self, piece: &mut Piece, spent: &mut Vec<Vec<u8>>) {
         // Right after the piece before, its records are still here.
         let follows = self.piece > 0 && self.piece + 1 == piece.number;
         self.piece = piece.number;
-        self.names = piece.names;
+        self.names = piece.names.clone();
         if !follows {
             for i in 0..self.active.len() {
                 while let Some(seq) = self.active[i].first.as_ref().map(Record::seq) {
-                    self.retire(i, seq, &mut spent);
+                    self.retire(i, seq, spent);
                 }
             }
-            for (i, x) in piece.live {
+            for (i, x) in std::mem::take(&mut piece.live) {
                 self.activate(i, x);
             }
         }
+    }
+
+    /// Write the merged records of a piece.
+    pub fn merge(&mut self, mut piece: Piece) -> Result<Done<Segment>, Error> {
+        let mut spent = Vec::new();
+        self.enter(&mut piece, &mut spent);
         let mut records = piece.records;
         let mut out = Segment::new(self.level);
         for step in piece.steps {
@@ -213,10 +225,83 @@ impl Merger {
             }
         }
         out.close()?;
-        Ok(Merged {
-            segment: out,
-            spent,
-        })
+        Ok(Done { made: out, spent })
+    }
+
+    /// Pass the merged records of a piece that have an ALT to genotype to
+    /// `take`, in order.
+    pub fn sites(
+        &mut self,
+        mut piece: Piece,
+        mut take: impl FnMut(&Rec) -> Result<(), Error>,
+    ) -> Result<Vec<Vec<u8>>, Error> {
+        let mut spent = Vec::new();
+        self.enter(&mut piece, &mut spent);
+        let mut records = piece.records;
+        for step in piece.steps {
+            match step {
+                Step::Join => {
+                    let (i, x) = records.pop_front().expect("a record for each join");
+                    self.activate(i, x);
+                }
+                Step::Leave { input, seq } => self.retire(input, seq, &mut spent),
+                Step::Block { from, end, .. } if end < from.1 => {
+                    return Err(
+                        "-L cuts through records on one contig and goes on to the next. GATK \
+                         stops here too. Genotype one contig at a time."
+                            .into(),
+                    );
+                }
+                Step::Block { .. } => {}
+                // Records from upstream only bring `*`.
+                Step::Variant { at, .. } if at != self.newest => {}
+                Step::Variant { at, base } => {
+                    self.variant_line(at, base)?;
+                    let line = std::mem::take(&mut self.line);
+                    let rec = Rec::merged(at, line);
+                    take(&rec)?;
+                    self.line = rec.into_line();
+                }
+            }
+        }
+        Ok(spent)
+    }
+
+    /// The merged record at a place where a variant starts, from the last record
+    /// that each input started. `leaves` tells whether one that ends at a place
+    /// has left the merge after it.
+    pub fn site(
+        &mut self,
+        at: Place,
+        records: Vec<Option<Slot>>,
+        names: &Mutex<Names>,
+        leaves: impl Fn(Place) -> bool,
+    ) -> Result<Rec, Error> {
+        for (a, x) in self.active.iter_mut().zip(records) {
+            let Some(x) = x else {
+                a.first = None;
+                continue;
+            };
+            let record = match a.first.take() {
+                Some(same) if same.seq() == x.seq => same,
+                _ => {
+                    let mut new = x.batch.record(x.at as usize, names, &mut self.format)?;
+                    if new.format() >= self.names.list.len() {
+                        self.names = Arc::new(names.lock().unwrap().clone());
+                    }
+                    new.set_seq(x.seq);
+                    new
+                }
+            };
+            let end = (record.tid(), record.end());
+            if end >= at {
+                a.first = Some(record);
+            } else if !leaves(end) {
+                return Err(Unusual.into());
+            }
+        }
+        self.variant_line(at, at)?;
+        Ok(Rec::merged(at, std::mem::take(&mut self.line)))
     }
 
     fn activate(&mut self, input: usize, rec: Record) {
@@ -229,6 +314,9 @@ impl Merger {
             self.block_keys = None;
         }
         self.blocks.set_stale(&self.places[input]);
+        if !rec.is_block() {
+            self.newest = self.newest.max((rec.tid(), rec.pos()));
+        }
         self.active[input].push(rec);
     }
 
@@ -243,7 +331,7 @@ impl Merger {
             self.block_keys = None;
         }
         if let Record::Full(x, _) = x {
-            spent.push(x.into_line());
+            spent.extend(Arc::try_unwrap(x).ok().map(Rec::into_line));
         }
     }
 

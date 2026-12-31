@@ -31,8 +31,8 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 ## New in 0.1.8
 
 - **`GatherVcfs`** joins files of any size; before, it stopped at 64 MiB of text.
-- **`HaplotypeCaller`** also finds the index of `S.bam` as `S.bai` or `S.csi`, and that of `S.cram` as `S.crai`, as GATK does.
-- **`GenotypeGVCFs`** takes 20% to 27% less time, and its `ExcessHet` matches GATK's at sites with very many heterozygotes too.
+- **`HaplotypeCaller`** also finds the index of `S.bam` as `S.bai` or `S.csi`, and that of `S.cram` as `S.crai`, as GATK does. It takes 6% to 20% less time, with the same records.
+- **`GenotypeGVCFs`** also takes many GVCFs (`-V gvcfs.list`) and then needs no `CombineGVCFs` and no merged file, in less than half the time of the two steps. With one merged file it takes 20% to 27% less time, and its `ExcessHet` matches GATK's at sites with very many heterozygotes too.
 
 ## New in 0.1.7
 

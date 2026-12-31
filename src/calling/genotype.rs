@@ -201,20 +201,30 @@ pub fn to_pls(gl: &[f64]) -> Vec<i32> {
 pub fn to_pls_into(gl: &[f64], out: &mut Vec<i32>) {
     let max = gl.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
     out.clear();
-    out.extend(gl.iter().map(|&g| {
-        let v = -10.0 * (g - max);
-        if (0.0..1e9).contains(&v) {
-            // The usual case, without a call to `round`.
-            let whole = v as i32;
-            return whole + i32::from(v - f64::from(whole) >= 0.5);
-        }
-        let v = v.round();
-        if v.is_finite() {
-            v.min(i32::MAX as f64) as i32
-        } else {
-            i32::MAX
-        }
-    }));
+    out.extend(gl.iter().map(|&g| phred(g, max)));
+}
+
+/// `to_pls` for three genotypes.
+#[inline]
+pub fn diploid_pls(gl: &[f64; 3]) -> [i32; 3] {
+    let max = gl[0].max(gl[1]).max(gl[2]);
+    gl.map(|g| phred(g, max))
+}
+
+#[inline]
+fn phred(gl: f64, max: f64) -> i32 {
+    let v = -10.0 * (gl - max);
+    if (0.0..1e9).contains(&v) {
+        // The usual case, without a call to `round`.
+        let whole = v as i32;
+        return whole + i32::from(v - f64::from(whole) >= 0.5);
+    }
+    let v = v.round();
+    if v.is_finite() {
+        v.min(i32::MAX as f64) as i32
+    } else {
+        i32::MAX
+    }
 }
 
 /// htsjdk `GenotypeLikelihoods.getGQLog10FromLikelihoods`.
@@ -253,6 +263,7 @@ pub fn java_round(x: f64) -> i64 {
 
 /// `GATKVariantContextUtils.calculateGQFromPLs`: second smallest PL minus
 /// the smallest, uncapped.
+#[inline]
 pub fn calculate_gq_from_pls(pls: &[i32]) -> i32 {
     let mut first = pls[0];
     let mut second = pls[1];

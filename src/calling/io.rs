@@ -1,7 +1,7 @@
 //! Reference and alignment input for the calling pipeline (noodles-based).
 
 use super::bytes::Bytes;
-use super::read::{DEFAULT_INDEL_QUAL, IndelQual, Op, Read};
+use super::read::{self, DEFAULT_INDEL_QUAL, IndelQual, Op, Read};
 use noodles::core::{Position, Region};
 use noodles::sam::alignment::record::cigar::op::Kind;
 use noodles::sam::alignment::record::data::field::Value;
@@ -156,7 +156,34 @@ impl Reference {
 }
 
 /// Which reads of a file are kept when it is read.
-pub type Keep = Arc<dyn Fn(&Read) -> bool + Send + Sync>;
+#[derive(Clone)]
+pub struct Keep {
+    /// Reads below this mapping quality are not, nor are those that
+    /// [`read::passes_flags`] turns down.
+    pub min_mapq: u8,
+    pub read: Arc<dyn Fn(&Read) -> bool + Send + Sync>,
+}
+
+impl Keep {
+    /// The read of a record, if it is kept. What the flags and the mapping
+    /// quality turn down is not looked at any further.
+    fn take<R: sam::alignment::Record>(
+        &self,
+        rec: &R,
+        header: &sam::Header,
+    ) -> io::Result<Option<Arc<Read>>> {
+        if !self.may_take(rec)? {
+            return Ok(None);
+        }
+        let read = convert(rec, header)?.filter(|r| (self.read)(r));
+        Ok(read.map(Arc::new))
+    }
+
+    fn may_take<R: sam::alignment::Record>(&self, rec: &R) -> io::Result<bool> {
+        let mapq = rec.mapping_quality().transpose()?.map_or(255, u8::from);
+        Ok(read::passes_flags(rec.flags()?.into(), mapq, self.min_mapq))
+    }
+}
 
 /// The reads of a piece of the file, by start; reads at one start keep the
 /// order of the file.
@@ -317,15 +344,47 @@ impl Cram {
             let records =
                 slice.records(&self.references, header, &compression, &core, &external)?;
             for record in &records {
-                if let Some(read) = convert(&record, header)?
-                    && keep(&read)
-                {
-                    out.push(Arc::new(read));
+                if keep.may_take(&record)? && !reaches_past_contig(&record, header)? {
+                    out.extend(keep.take(&record, header)?);
                 }
             }
         }
         Ok(out)
     }
+}
+
+/// Whether a read ends past its contig, so that a CRAM does not have the bases
+/// it is written against. That is an error, but for a read with a skipped
+/// region (`N`), which no GATK caller takes.
+fn reaches_past_contig(
+    rec: &impl sam::alignment::Record,
+    header: &sam::Header,
+) -> io::Result<bool> {
+    let tid = rec.reference_sequence_id(header).transpose()?;
+    let sequence = tid.and_then(|tid| header.reference_sequences().get_index(tid));
+    let (Some((name, map)), Some(start)) = (sequence, rec.alignment_start().transpose()?) else {
+        return Ok(false);
+    };
+    let length = usize::from(map.length());
+    // Most reads need no look at the CIGAR.
+    if usize::from(start) + rec.sequence().len() + 10_000 <= length {
+        return Ok(false);
+    }
+    let (mut end, mut skips) = (usize::from(start) - 1, false);
+    for op in rec.cigar().iter() {
+        let op = op?;
+        if op.kind().consumes_reference() {
+            end += op.len();
+        }
+        skips |= op.kind() == Kind::Skip;
+    }
+    if end > length && !skips {
+        let read = rec.name().map(|n| n.to_string()).unwrap_or_default();
+        return Err(io::Error::other(format!(
+            "read {read} reaches past the end of contig {name}"
+        )));
+    }
+    Ok(end > length)
 }
 
 /// The index of an alignment file, found as htsjdk's `SamFiles.findIndex` finds
@@ -485,11 +544,7 @@ fn bam_reads(
     let mut query = reader.query(header, &region)?;
     let mut record = bam::Record::default();
     while query.read_record(&mut record)? != 0 {
-        if let Some(read) = convert(&record, header)?
-            && keep(&read)
-        {
-            out.push(Arc::new(read));
-        }
+        out.extend(keep.take(&record, header)?);
     }
     Ok(out)
 }
@@ -678,7 +733,7 @@ impl Tags {
 
 #[cfg(test)]
 mod tests {
-    use super::{check_cram_version, find_index};
+    use super::{check_cram_version, find_index, reaches_past_contig, sam};
 
     fn with_magic(name: &str, magic: &[u8]) -> std::path::PathBuf {
         let p = std::env::temp_dir().join(format!("gatkrs-{}-{name}", std::process::id()));
@@ -725,5 +780,23 @@ mod tests {
             assert_eq!(find(&link).as_deref(), Some("link.bam.csi"));
         }
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_read_past_the_end_of_its_contig_is_noticed() {
+        let text = "@HD\tVN:1.6\n@SQ\tSN:c1\tLN:100\n";
+        let header: sam::Header = text.parse().unwrap();
+        let past = |start: usize, cigar: &str| {
+            let line = format!("r1\t0\tc1\t{start}\t60\t{cigar}\t*\t0\t0\tACGTA\tIIIII\n");
+            let mut reader = sam::io::Reader::new(line.as_bytes());
+            let mut record = sam::Record::default();
+            reader.read_record(&mut record).unwrap();
+            reaches_past_contig(&record, &header).map_err(|e| e.to_string())
+        };
+        assert_eq!(past(96, "5M"), Ok(false));
+        assert!(past(97, "5M").unwrap_err().contains("contig c1"));
+        // GATK leaves such a read out whatever it covers.
+        assert_eq!(past(90, "2M20N3M"), Ok(true));
+        assert_eq!(past(97, "4M1S"), Ok(false));
     }
 }

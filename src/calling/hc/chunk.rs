@@ -24,7 +24,8 @@ pub(super) enum Item {
     Ref(RefSite, u8),
     /// Consecutive positions without reads: the first, and their bases.
     Bare(i64, Vec<u8>),
-    Var(VarRecord),
+    /// Behind a pointer: there are few, and an item is moved around.
+    Var(Box<VarRecord>),
 }
 
 impl Item {
@@ -118,11 +119,11 @@ impl Chunk<'_> {
         let mut records = called.records.into_iter().peekable();
         for site in self.ref_sites(&called.reads, (from, to), called.window, &starts) {
             while let Some(v) = records.next_if(|v| v.pos < site.pos()) {
-                self.items.push(Item::Var(v));
+                self.items.push(Item::Var(v.into()));
             }
             self.add(site);
         }
-        self.items.extend(records.map(Item::Var));
+        self.items.extend(records.map(|v| Item::Var(v.into())));
         self.flank(r, &reads, (to, r.end));
     }
 
