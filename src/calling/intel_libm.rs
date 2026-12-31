@@ -3820,7 +3820,7 @@ static POW_HIGHMASK_Y: [u32; 4] = [
 ];
 
 #[rustfmt::skip]
-static POW_T_EXP: [u32; 1024] = [
+pub(super) static POW_T_EXP: [u32; 1024] = [
     0x00000000, 0x3ff00000, 0x00000000, 0x3b700000, 0xfa5abcbf, 0x3ff00b1a, 0xa7609f71, 0xbc84f6b2,
     0xa9fb3335, 0x3ff0163d, 0x9ab8cdb7, 0x3c9b6129, 0x143b0281, 0x3ff02168, 0x0fc54eb6, 0xbc82bf31,
     0x3e778061, 0x3ff02c9a, 0x535b085d, 0xbc719083, 0x2e11bbcc, 0x3ff037d4, 0xeeade11a, 0x3c656811,
@@ -3952,7 +3952,7 @@ static POW_T_EXP: [u32; 1024] = [
 ];
 
 #[rustfmt::skip]
-static POW_E_COEFF: [u32; 12] = [
+pub(super) static POW_E_COEFF: [u32; 12] = [
     0xe78a6731, 0x3f55d87f, 0xd704a0c0, 0x3fac6b08, 0x6fba4e77, 0x3f83b2ab, 0xff82c58f, 0x3fcebfbd,
     0xfefa39ef, 0x3fe62e42, 0x00000000, 0x00000000,
 ];

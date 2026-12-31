@@ -2,6 +2,24 @@
 
 The section of a version goes to the top of its [Release](https://github.com/yukaiquan/gatk-rs/releases) page.
 
+## 0.1.8
+
+GVCFs made with 0.1.4 or later stay valid, and so do the genotypes, `QUAL` and filters of joint VCFs. Only `ExcessHet` changes, at a few sites of large cohorts (below).
+
+- **`GatherVcfs` joins files of any size.** It stopped with an error when the output passed 64 MiB uncompressed. It now writes record by record and needs about 11 MB of memory.
+- **BAM and CRAM indexes under all of GATK's names.** `HaplotypeCaller` finds the index of `S.bam` as `S.bai`, `S.csi`, `S.bam.bai` or `S.bam.csi`, in this order, and that of `S.cram` as `S.crai` or `S.cram.crai`. Before, it knew only the names with `.bam` and `.cram` in them. For a symbolic link it also looks beside the file the link leads to.
+- **`GenotypeGVCFs` is faster:** 20% to 27% less time on simulated data and one thread ([timings](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#speed)). `CombineGVCFs` takes about 4% less.
+- **Fixed: `ExcessHet` at sites with very many heterozygotes.** From about 70 samples on, a value above about 110 could differ from GATK's, and one above 160 was not cut to 160 as GATK does. No other field was affected, nor is a filter such as `ExcessHet > 54.69` in a cohort of up to about 1,000 samples. Now all of 60,000 combinations of genotype counts, for up to 3,000 samples, give exactly GATK 4.7.0.0's value.
+
+### 中文
+
+用 0.1.4 或更新版本做的 GVCF 可以继续用，联合 VCF 的基因型、`QUAL` 和过滤结果也不变。只有样本多的群体里少数位点的 `ExcessHet` 会变，见下面。
+
+- **`GatherVcfs` 不再限制大小。** 以前输出解压后超过 64 MiB 就报错。现在逐条写出，内存约 11 MB。
+- **BAM 和 CRAM 索引认 GATK 认的所有名字。** `HaplotypeCaller` 依次查找 `S.bai`、`S.csi`、`S.bam.bai`、`S.bam.csi`，CRAM 是 `S.crai`、`S.cram.crai`。以前只认带 `.bam`、`.cram` 的名字。输入是软链接时，也会到它指向的文件旁边找。
+- **`GenotypeGVCFs` 更快：** 模拟数据、一个线程，用时少 20% 到 27%（[计时](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#speed)）。`CombineGVCFs` 少约 4%。
+- **修复：杂合子特别多的位点的 `ExcessHet`。** 大约 70 个样本以上时，高于约 110 的值可能和 GATK 不同，高于 160 的没有像 GATK 那样写成 160。其他字段不受影响；1,000 个样本以内，`ExcessHet > 54.69` 这类过滤的结果也不受影响。现在 60,000 种基因型计数组合（最多 3,000 个样本）的值都和 GATK 4.7.0.0 完全相同。
+
 ## 0.1.7
 
 GVCFs and joint VCFs made with 0.1.6, 0.1.5 or 0.1.4 stay valid: with the default options the records are the same.

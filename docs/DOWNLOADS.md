@@ -28,6 +28,12 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 | `macos-x86_64.tar.gz` | Intel Macs |
 | `windows-x86_64.zip` | 64-bit Windows 10 or later, Windows Server 2016 or later |
 
+## New in 0.1.8
+
+- **`GatherVcfs`** joins files of any size; before, it stopped at 64 MiB of text.
+- **`HaplotypeCaller`** also finds the index of `S.bam` as `S.bai` or `S.csi`, and that of `S.cram` as `S.crai`, as GATK does.
+- **`GenotypeGVCFs`** takes 20% to 27% less time, and its `ExcessHet` matches GATK's at sites with very many heterozygotes too.
+
 ## New in 0.1.7
 
 - **`HaplotypeCaller`, `CombineGVCFs` and `GenotypeGVCFs`** take GATK's own options for what was fixed before, with GATK's defaults, and interval files, `-XL` and `-ip` ([every option](https://github.com/yukaiquan/gatk-rs/blob/main/docs/ARGUMENTS.md)).

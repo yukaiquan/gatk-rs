@@ -35,7 +35,7 @@ bands and the Smith-Waterman scores, with GATK's defaults, and interval files,
 `-XL`, `-ip` and `-isr`. [ARGUMENTS.md](ARGUMENTS.md) lists every option of
 GATK and what each does in gatkrs.
 
-Input is a coordinate-sorted, indexed BAM (`.bai` or `.csi`) or CRAM (`.crai`)
+Input is a coordinate-sorted, indexed BAM (`S.bai`, `S.bam.bai`, `S.csi` or `S.bam.csi`) or CRAM (`.crai`)
 with one sample, and an indexed FASTA.
 
 ### CRAM
@@ -514,8 +514,30 @@ wall time, best of three runs, with the records unchanged:
 | 48 samples, 100 kb | 99,919 | 1.04 s | 0.72 s |
 
 GATK took 72 seconds for the first. The output is as large as GATK's, within 5%
-either way. Memory did not change. GenotypeGVCFs takes as long as before: most of
-its time goes into decompressing the merged file.
+either way. Memory did not change. GenotypeGVCFs took as long as before: most of
+its time went into decompressing the merged file.
+
+Version 0.1.8 speeds up that step too, in three places:
+
+- `inflate.rs` decompresses BGZF blocks one at a time in buffers with room to
+  spare, so it needs few checks per symbol. Every block's CRC is checked, and
+  anything unusual is left to flate2.
+- A line without an ALT to genotype is passed over in the decompressed block,
+  not copied first.
+- 10 to the power of a likelihood is computed by the same steps as Intel's
+  `pow`, without those that depend only on the 10. A test compares the bits.
+
+GenotypeGVCFs on one thread, wall time, best of twelve runs:
+
+| Merged file | Text | Before | Now |
+|---|---|---|---|
+| 540 samples, 40 kb | 451 MB | 0.41 s | 0.30 s |
+| 48 samples, 130 kb | 136 MB | 0.21 s | 0.16 s |
+| 300 samples, 13.5 kb, dense variants | 87 MB | 0.12 s | 0.09 s |
+
+With four threads the first takes 0.13 s instead of 0.14 s. GATK took 16 s for
+it, start-up included. About half of the time is still decompression.
+CombineGVCFs, which reads with the same code, takes about 4% less.
 
 ## Real reads
 

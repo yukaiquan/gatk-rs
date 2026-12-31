@@ -44,7 +44,7 @@ fn fisher_two_sided(t: [i32; 4]) -> f64 {
         .filter(|&&d| d <= threshold)
         .map(|&d| d * log10_e)
         .collect();
-    let p = jmath::pow(10.0, genotype::log10_sum_log10(&log10ds));
+    let p = jmath::pow10(genotype::log10_sum_log10(&log10ds));
     p.min(1.0)
 }
 

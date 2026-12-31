@@ -5,6 +5,7 @@
 //! indexed file is read only around them.
 
 use super::combine::record::{Names, Record, SHORT};
+use super::inflate::Blocks;
 use super::io::{Contig, Error, Interval, Reference};
 use noodles::bgzf;
 use noodles::bgzf::io::Seek as _;
@@ -276,7 +277,7 @@ impl Contigs {
 }
 
 enum Lines {
-    Bgzf(bgzf::io::Reader<BufReader<File>>),
+    Bgzf(Blocks<BufReader<File>>),
     Threaded(bgzf::io::MultithreadedReader<File>),
     Other(Box<dyn BufRead + Send>),
 }
@@ -285,15 +286,27 @@ impl Lines {
     /// Reads one line, without its line end, into `buf`; false at the end of the file.
     fn read(&mut self, buf: &mut Vec<u8>) -> std::io::Result<bool> {
         buf.clear();
-        let n = match self {
-            Lines::Bgzf(r) => r.read_until(b'\n', buf)?,
-            Lines::Threaded(r) => r.read_until(b'\n', buf)?,
-            Lines::Other(r) => r.read_until(b'\n', buf)?,
-        };
+        self.line(|part| buf.extend_from_slice(part))?;
+        let any = !buf.is_empty();
         while matches!(buf.last(), Some(b'\n' | b'\r')) {
             buf.pop();
         }
-        Ok(n > 0)
+        Ok(any)
+    }
+
+    /// Pass one line, with its line end, to `take`, in as many parts as the
+    /// file's blocks cut it into.
+    fn line(&mut self, mut take: impl FnMut(&[u8])) -> std::io::Result<()> {
+        loop {
+            let part = self.fill_buf()?;
+            let end = memchr::memchr(b'\n', part);
+            let n = end.map_or(part.len(), |i| i + 1);
+            take(&part[..n]);
+            self.consume(n);
+            if end.is_some() || n == 0 {
+                return Ok(());
+            }
+        }
     }
 
     /// What is at hand of the file; empty at its end.
@@ -315,8 +328,10 @@ impl Lines {
 
     fn seek(&mut self, to: bgzf::VirtualPosition) -> std::io::Result<()> {
         match self {
-            Lines::Bgzf(r) => r.seek_to_virtual_position(to)?,
-            Lines::Threaded(r) => r.seek_to_virtual_position(to)?,
+            Lines::Bgzf(r) => r.seek(to)?,
+            Lines::Threaded(r) => {
+                r.seek_to_virtual_position(to)?;
+            }
             Lines::Other(_) => unreachable!("only a BGZF file is indexed"),
         };
         Ok(())
@@ -324,7 +339,7 @@ impl Lines {
 
     fn position(&self) -> bgzf::VirtualPosition {
         match self {
-            Lines::Bgzf(r) => r.virtual_position(),
+            Lines::Bgzf(r) => r.position(),
             Lines::Threaded(r) => r.virtual_position(),
             Lines::Other(_) => unreachable!("only a BGZF file is indexed"),
         }
@@ -352,7 +367,7 @@ fn open_lines(path: &Path, threads: usize) -> Result<Lines, Error> {
         Some(workers) => {
             Lines::Threaded(bgzf::io::MultithreadedReader::with_worker_count(workers, f))
         }
-        None => Lines::Bgzf(bgzf::io::Reader::new(BufReader::with_capacity(1 << 16, f))),
+        None => Lines::Bgzf(Blocks::new(BufReader::with_capacity(1 << 16, f))),
     })
 }
 
@@ -695,18 +710,40 @@ impl GvcfReader {
         Ok(rec)
     }
 
-    /// Whether the line in `buf` has an ALT to genotype. A line with an error
-    /// that `parse` reports counts too.
-    fn has_variant_alt(&self, pos: i64, at: usize) -> bool {
-        let mut columns = self.buf[at..].split(|&b| b == b'\t').skip(3);
-        let Some(alt) = columns.next() else {
-            return true;
+    /// Pass over the next line without a copy of it, if nothing about it is
+    /// unusual and it has no ALT to genotype. Such a line can be long: it has
+    /// a column for every sample.
+    fn skip_non_variant(&mut self) -> Result<bool, Error> {
+        let (tid, last) = self.last;
+        let Some(name) = self.contigs.names.get(tid) else {
+            return Ok(false);
         };
-        if alt != b"." && alt.split(|&b| b == b',').any(|a| a != b"*" && a != NON_REF) {
-            return true;
+        let l = self.lines.fill_buf()?;
+        let start = l.strip_prefix(name.as_bytes());
+        let Some((pos, rest)) = start.and_then(|l| digits(l.strip_prefix(b"\t")?)) else {
+            return Ok(false);
+        };
+        let pos = pos - 1;
+        // The columns from ID to INFO must be at hand.
+        let Some(info_end) = memchr::memchr_iter(b'\t', rest).nth(6) else {
+            return Ok(false);
+        };
+        if pos < last || memchr::memchr(b'\n', &rest[..info_end]).is_some() {
+            return Ok(false);
         }
-        let end = columns.nth(2).and_then(|info| info.strip_prefix(b"END="));
-        end.and_then(parse_int).is_some_and(|e| e <= pos)
+        if let Some(iv) = &self.intervals
+            && iv
+                .get(self.current)
+                .is_none_or(|x| (x.0, x.2) <= (tid, pos))
+        {
+            return Ok(false);
+        }
+        if has_variant_alt(rest, pos) {
+            return Ok(false);
+        }
+        self.last = (tid, pos);
+        self.lines.line(|_| {})?;
+        Ok(true)
     }
 
     /// Next record, or None at end of file. Checks coordinate order against reference order.
@@ -716,6 +753,9 @@ impl GvcfReader {
                 && self.current >= iv.len()
             {
                 return Ok(None);
+            }
+            if self.sites_only && self.skip_non_variant()? {
+                continue;
             }
             if !self.lines.read(&mut self.buf)? {
                 return Ok(None);
@@ -748,7 +788,7 @@ impl GvcfReader {
                     }
                 }
             }
-            if self.sites_only && !self.has_variant_alt(pos, at) {
+            if self.sites_only && !has_variant_alt(&self.buf[at..], pos) {
                 continue;
             }
             let r = self.parse(tid, pos, at)?;
@@ -803,6 +843,20 @@ impl GvcfReader {
         let l = self.lines.fill_buf()?;
         Ok(plain_block(l, &self.contigs, self.last, &self.format))
     }
+}
+
+/// Whether a record has an ALT to genotype. `line` follows its POS column. A
+/// line with an error that [`GvcfReader::parse`] reports counts too.
+fn has_variant_alt(line: &[u8], pos: i64) -> bool {
+    let mut columns = line.split(|&b| b == b'\t').skip(3);
+    let Some(alt) = columns.next() else {
+        return true;
+    };
+    if alt != b"." && alt.split(|&b| b == b',').any(|a| a != b"*" && a != NON_REF) {
+        return true;
+    }
+    let end = columns.nth(2).and_then(|info| info.strip_prefix(b"END="));
+    end.and_then(parse_int).is_some_and(|e| e <= pos)
 }
 
 /// See [`GvcfReader::plain_block`]. `last` is where the line before it starts,

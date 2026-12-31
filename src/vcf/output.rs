@@ -123,34 +123,6 @@ pub(crate) fn provenance(tool: &str, args: &[String]) -> [String; 2] {
     ]
 }
 
-/// Write `result` to `output`, compressed with `level`, 0 to 9, if its name ends
-/// with `.vcf.gz`, and put it in its place when it is complete.
-pub fn publish_level(output: &Path, result: &str, level: u32) -> Result<(), Failure> {
-    let parent = output
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or_else(|| std::path::Path::new("."));
-    let temporary = parent.join(format!(".gatk-rust-vcf-{}.tmp", std::process::id()));
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&temporary)
-        .map_err(|e| Failure::from(e.to_string()))?;
-    let publish = (|| {
-        if compressed(output) {
-            crate::bgzf::write_level(&mut file, result.as_bytes(), level)?;
-        } else {
-            file.write_all(result.as_bytes())?;
-        }
-        file.sync_all()?;
-        fs::rename(&temporary, output)
-    })();
-    if publish.is_err() {
-        let _ = fs::remove_file(&temporary);
-    }
-    publish.map_err(|e| Failure::from(e.to_string()))
-}
-
 /// The compression level, as GATK's default.
 const LEVEL: u32 = 2;
 
@@ -179,6 +151,11 @@ struct Index {
 
 impl Output {
     pub fn create(path: &Path, keep_existing: bool) -> Result<Self, Failure> {
+        Self::create_level(path, keep_existing, LEVEL)
+    }
+
+    /// As [`Output::create`], with a compression level of 0 to 9.
+    pub fn create_level(path: &Path, keep_existing: bool, level: u32) -> Result<Self, Failure> {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         if keep_existing {
             if !cfg!(target_os = "linux") {
@@ -204,7 +181,7 @@ impl Output {
             path: path.to_owned(),
             temporary,
             writer: Some(match compressed(path) {
-                true => Writer::Bgzf(Bgzf::with_level(file, LEVEL)),
+                true => Writer::Bgzf(Bgzf::with_level(file, level)),
                 false => Writer::Plain(file),
             }),
             index: None,

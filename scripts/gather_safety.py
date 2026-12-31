@@ -7,7 +7,7 @@ b=subprocess.run([str(root/'scripts/cargo-local'),'build','--locked','--message-
 h='##fileformat=VCFv4.2\n##contig=<ID=1,length=100>\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n';row='1\t1\t.\tA\tG\t30\tPASS\t.\n';source=w/'source.vcf';source.write_text(h+row);report=[]
 def run(name,inputs=None,extra=None,code=2,out=None):
  out=out or w/(name+'.vcf');out.write_text('previous\n');args=sum((['-I',str(p)] for p in (inputs or [source])),[]);p=subprocess.run([binary,'GatherVcfs',*args,'-O',str(out),*(extra if extra is not None else ['--CREATE_INDEX','false'])],capture_output=True,timeout=60);good=p.returncode==code and out.read_bytes()==b'previous\n' and not list(w.glob('.gatk-rust-vcf-*.tmp'));report.append(dict(case=name,exit=p.returncode,**{'pass':good}));print(name,good,flush=True)
-for name,extra,code in [('index_default',[],2),('index_true',['--CREATE_INDEX','true'],2),('unknown',['--CREATE_INDEX','false','--REORDER_INPUT_BY_FIRST_VARIANT','true'],4),('mixed',['CREATE_INDEX=false'],4),('duplicate_index',['--CREATE_INDEX','false','--CREATE_INDEX','false'],4)]:run(name,extra=extra,code=code)
+for name,extra,code in [('index_default',[],2),('index_true',['--CREATE_INDEX','true'],2),('unknown',['--CREATE_INDEX','false','--NO_SUCH_OPTION','true'],4),('mixed',['CREATE_INDEX=false'],4),('duplicate_index',['--CREATE_INDEX','false','--CREATE_INDEX','false'],4)]:run(name,extra=extra,code=code)
 for name,text,code in [('late_header',h+row.replace('\t1\t','\t2\t',1)+'##INFO=<ID=x>\n',2),('missing_dictionary',h.replace('##contig=<ID=1,length=100>\n','')+row,2),('changed_type',h.replace('#CHROM','##INFO=<ID=DP,Number=1,Type=Integer,Description="depth">\n#CHROM')+row.replace('\t1\t','\t2\t',1),2)]:
  p=w/(name+'.input.vcf');p.write_text(text);run(name,[source,p],code=code)
 compressed=bgzf((h+row.replace('\t1\t','\t2\t',1)).encode(),31)
@@ -27,7 +27,8 @@ large=w/'large.input.vcf'
 with large.open('w') as f:
  f.write(h);r=row.replace('\t.\tA','\t'+'x'*65536+'\tA')
  for i in range(1025):f.write(r)
-run('output_limit',[large])
+p=subprocess.run([binary,'GatherVcfs','-I',str(large),'-O',str(w/'large.vcf'),'--CREATE_INDEX','false'],capture_output=True)
+report.append(dict(case='past_former_output_limit',exit=p.returncode,**{'pass':p.returncode==0 and (w/'large.vcf').stat().st_size>1<<26}))
 # Both supported argument modes must match the original on a valid gather.
 jar=root/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';assert hashlib.file_digest(jar.open('rb'),'sha256').hexdigest()==json.loads((root/'docs/upstream-lock.json').read_text())['local_jar_sha256']
 for mode in ['legacy','modern_long']:
