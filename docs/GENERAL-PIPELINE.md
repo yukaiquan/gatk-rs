@@ -251,6 +251,36 @@ one thread from 96 to 53 MB. GATK took 40 seconds for the 8x BAM.
 - **Fewer allocations** in the assembly graph, the PCR model and the writer.
   Repeat lengths are found once per sequence, not once per base.
 
+Version 0.1.8 changes smaller things in many places, since no single one takes
+most of the time any more. One thread, wall time, best of three runs, simulated
+data from CRAM, the records unchanged:
+
+| Data | 0.1.7 | 0.1.8 |
+|---|---|---|
+| 8 samples, 1 Mb each, 12x | 8.4 s | 6.8 s |
+| 1.5 Mb, 12x, few variants | 1.28 s | 1.02 s |
+| 600 kb, 30x | 1.90 s | 1.79 s |
+
+- Most reads follow the reference. While they do, they are compared with it 32
+  bases at a time and counted in all the edges they take at once, not k-mer by
+  k-mer. A read that repeats no 10-mer repeats no 25-mer, and is not searched
+  again.
+- The exact p-value of the rank-sum tests counts the assignments of the ranks by
+  their sum instead of going through all of them, up to 48,620 per test.
+- Which indels a read rules out is found from the few bases at its end when the
+  read is like the reference.
+- A site of the reference model takes 40 bytes on its way to the output, not
+  the room of a variant record.
+- Reads that the flags or the mapping quality turn down are not decoded further.
+- The output is compressed at level 3 instead of 5. It is about 6% larger, still
+  smaller than GATK's.
+
+What is left is spread evenly: assembly 20%, the PairHMM 13% to 22%, the
+reference model 14%, reading the CRAM 12% to 17%, compression 6% to 15%. The
+PairHMM and Smith-Waterman already do GATK's arithmetic with the widest vectors
+the processor has. Building for newer processors (`x86-64-v3`) gave 1%, and a
+profile-guided build 4%.
+
 With `--threads N`, a genome or interval list too small to give every thread
 work is cut into smaller windows than the usual 50 kb. GATK carries the deletions it has
 emitted from one region to the next, so each chunk first calls the active
@@ -364,11 +394,42 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz \
 ```
 
 The input is one GVCF: CombineGVCFs output, or a single-sample HaplotypeCaller
-GVCF. Any ploidy works, and samples of different ploidy can be mixed. The
+GVCF. gatkrs, unlike GATK, also takes several, with a `-V` for each or a `.list`
+file, and then does without CombineGVCFs ([below](#several-gvcfs-at-once)). Any ploidy works, and samples of different ploidy can be mixed. The
 priors can be changed with `--heterozygosity`, `--indel-heterozygosity` and
 `--heterozygosity-stdev` (GATK's defaults are 0.001, 1.25e-4 and 0.01).
 `-L` genotypes the records whose REF overlaps an interval, as GATK does, and
 reads only that part of an indexed file. `--threads` does not change the output.
+
+### Several GVCFs at once
+
+```
+gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz [-L ...] [--threads N]
+```
+
+The records are those of CombineGVCFs with the same inputs and `-L`, followed by
+GenotypeGVCFs on its output. The merged GVCF is never written. With many samples
+it has a line for nearly every position, and only the few where a variant starts
+are genotyped, so that most of the two steps went into lines that are passed
+over (`src/calling/combine/sweep.rs`):
+
+- The text of each input is only searched for where its records start and which
+  of them have a variant.
+- All inputs are gone through in GATK's order, that of its priority queue, since
+  the order of the ALT alleles depends on it. This is one thread's work.
+- Where a variant starts, the last record of each sample is read and the site is
+  merged and genotyped, on any thread.
+
+GVCFs with several samples, two records of one sample at one position and `-L`
+on more than one contig go the general way through the same steps, which takes
+longer. Where the two commands would stop with an error, such as at a merged
+line cut by an interval on an earlier contig, this one does too.
+
+A test compares 24 random cohorts with the two commands at 1 and 3 threads. On
+simulated cohorts of ploidy 1 to 6 with 2 to 120 samples, 3,600 runs, most of
+them with intervals, gave the 137,131 records of the two commands, and 26 runs
+those that GATK 4.7.0.0 CombineGVCFs and GenotypeGVCFs write, at 1, 2 and 4
+threads.
 
 ### What it follows from GATK 4.7
 
@@ -538,6 +599,34 @@ GenotypeGVCFs on one thread, wall time, best of twelve runs:
 With four threads the first takes 0.13 s instead of 0.14 s. GATK took 16 s for
 it, start-up included. About half of the time is still decompression.
 CombineGVCFs, which reads with the same code, takes about 4% less.
+
+GenotypeGVCFs of [several GVCFs at once](#several-gvcfs-at-once) replaces both
+steps. Wall time in seconds, best of two or three runs, GATK (4.7.0.0, single
+runs) with its start-up:
+
+| Simulated cohort | Threads | 0.1.5, two steps | 0.1.8, two steps | 0.1.8, one step | GATK |
+|---|---|---|---|---|---|
+| 120 samples, 100 kb | 1 | 3.97 | 2.57 | 0.80 | 43.5 |
+| | 4 | 1.94 | 1.04 | 0.26 | |
+| 540 samples, 30 kb | 1 | 5.61 | 2.96 | 1.24 | 83.4 |
+| | 4 | 3.34 | 1.56 | 0.43 | |
+
+The whole way from 8 CRAMs of 1 Mb at 12x to the joint VCF, one sample after the
+other; "before" is 0.1.7 with the faster GenotypeGVCFs above. GATK ran with 4
+PairHMM threads from the same reads as BAM:
+
+| Seconds | HaplotypeCaller | CombineGVCFs | GenotypeGVCFs | All |
+|---|---|---|---|---|
+| 0.1.5, 1 thread | 21.8 | 2.3 | 0.3 | 24.3 |
+| before, 1 thread | 8.4 | 1.5 | 0.3 | 10.2 |
+| 0.1.8, 1 thread | 6.8 | | 0.3 | 7.1 |
+| 0.1.5, 4 threads | 11.2 | 0.9 | 0.1 | 12.1 |
+| before, 4 threads | 3.8 | 0.5 | 0.1 | 4.5 |
+| 0.1.8, 4 threads | 3.5 | | 0.1 | 3.6 |
+| GATK 4.7.0.0 | 128.2 | 20.5 | 13.6 | 162.2 |
+
+All 3,177,113 records, the merged ones included, are GATK's, with one thread and
+with four.
 
 ## Real reads
 

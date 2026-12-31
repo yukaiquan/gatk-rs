@@ -1,5 +1,6 @@
 //! A record of an input, as the merge hands it on.
 use crate::calling::gvcf::{Rec, parse_int};
+use std::sync::Arc;
 
 /// The longest sample column kept in place, which leaves a [`Record`] of 64 bytes.
 pub const SHORT: usize = 30;
@@ -19,7 +20,7 @@ pub enum Record {
         len: u8,
         text: [u8; SHORT],
     },
-    Full(Box<Rec>, u32),
+    Full(Arc<Rec>, u32),
 }
 
 impl Record {
@@ -51,7 +52,7 @@ impl Record {
     pub fn set_seq(&mut self, n: u64) {
         match self {
             Self::Block { seq, .. } => *seq = n,
-            Self::Full(r, _) => r.seq = n,
+            Self::Full(r, _) => Arc::make_mut(r).seq = n,
         }
     }
     pub fn is_block(&self) -> bool {

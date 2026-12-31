@@ -155,7 +155,11 @@ Usage: gatkrs GenotypeGVCFs -R ref.fa \\
 
 Required:
   -R, --reference FILE  Reference FASTA with its .fai
-  -V, --variant FILE    One GVCF, of CombineGVCFs or of a single sample
+  -V, --variant FILE    One GVCF, of CombineGVCFs or of a single sample. Or
+                        several (repeat -V, or a .list file with one path per
+                        line): merged on the way, with the same result as
+                        CombineGVCFs first, in less time and without its file.
+                        Only in gatkrs; GATK takes one
   -O, --output FILE     .vcf.gz (its index is written too) or .vcf
 
 Options (GATK's names and defaults):

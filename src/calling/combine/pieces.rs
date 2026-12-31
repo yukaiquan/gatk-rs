@@ -1,11 +1,9 @@
 //! Cuts the merge into pieces, so that several threads can work on it.
-use super::merger::Merger;
 use super::queue::MergeQueue;
 use super::record::{Names, Record};
 use super::walk::{Held, Step, Walk};
 use crate::calling::gvcf::GvcfReader;
 use crate::calling::io::Error;
-use crate::calling::vcfout::{Segment, VcfWriter};
 use std::collections::{BTreeMap, VecDeque};
 use std::panic::AssertUnwindSafe;
 use std::sync::{Arc, Condvar, Mutex, mpsc};
@@ -36,7 +34,7 @@ pub(super) struct Cutter {
     walk: Walk,
     /// The records `walk` holds.
     live: Vec<(usize, Record)>,
-    names: Names,
+    names: Mutex<Names>,
     /// `names` as the last piece got it.
     shared: Arc<Names>,
     /// How many pieces there have been.
@@ -50,9 +48,9 @@ impl Cutter {
         intervals: Option<Vec<(usize, i64, i64)>>,
         records: usize,
     ) -> Result<Self, Error> {
-        let mut names = Names::default();
+        let names = Mutex::default();
         Ok(Self {
-            queue: MergeQueue::new(&mut readers, &mut names)?,
+            queue: MergeQueue::new(&mut readers, &names)?,
             walk: Walk::new(readers.len(), intervals),
             readers,
             spare: Vec::new(),
@@ -95,7 +93,7 @@ impl Cutter {
             while self.queue.head() == Some(place) {
                 let next = self
                     .queue
-                    .pop(&mut self.readers, &mut self.names, &mut self.spare)?;
+                    .pop(&mut self.readers, &self.names, &mut self.spare)?;
                 let (input, x) = next.expect("a record is queued");
                 new.push(Held {
                     input,
@@ -129,8 +127,9 @@ impl Cutter {
                 self.live.push(from.clone());
             }
         }
-        if self.shared.list.len() != self.names.list.len() {
-            self.shared = Arc::new(self.names.clone());
+        let names = self.names.lock().unwrap();
+        if self.shared.list.len() != names.list.len() {
+            self.shared = Arc::new(names.clone());
         }
         self.cut += 1;
         Ok(Some(Piece {
@@ -143,23 +142,25 @@ impl Cutter {
     }
 }
 
-/// A merged piece, and the line buffers of its records.
-pub(super) struct Merged {
-    pub segment: Segment,
+/// What a piece became, and the line buffers of its records.
+pub(super) struct Done<R> {
+    pub made: R,
     pub spent: Vec<Vec<u8>>,
 }
 
-/// Merge every piece, one thread per merger, and write them in order.
-pub(super) fn run_pieces(
+/// Do `work` on every piece, one thread per worker, and hand what they become
+/// to `write` in order.
+pub(super) fn run_pieces<W: Send, R: Send>(
     cutter: &mut Cutter,
-    mergers: &mut [Merger],
-    out: &mut VcfWriter,
+    workers: &mut [W],
+    work: impl Fn(&mut W, Piece) -> Result<Done<R>, Error> + Sync,
+    mut write: impl FnMut(R) -> Result<(), Error>,
 ) -> Result<(), Error> {
-    let (own, others) = mergers.split_first_mut().unwrap();
+    let (own, others) = workers.split_first_mut().unwrap();
     if others.is_empty() {
         while let Some(piece) = cutter.next()? {
-            let x = own.merge(piece)?;
-            out.append(&x.segment)?;
+            let x = work(own, piece)?;
+            write(x.made)?;
             cutter.reuse(x.spent);
         }
         return Ok(());
@@ -169,41 +170,42 @@ pub(super) fn run_pieces(
     let jobs = Jobs::default();
     std::thread::scope(|s| {
         let (send, done) = mpsc::channel();
-        for m in others {
-            let (send, jobs) = (send.clone(), &jobs);
+        for w in others {
+            let (send, jobs, work) = (send.clone(), &jobs, &work);
             s.spawn(move || {
                 while let Some((n, piece)) = jobs.wait() {
                     // A panic must not leave the others waiting.
-                    let merged = std::panic::catch_unwind(AssertUnwindSafe(|| m.merge(piece)))
+                    let done = std::panic::catch_unwind(AssertUnwindSafe(|| work(w, piece)))
                         .unwrap_or_else(|_| Err("a merging thread panicked".into()));
-                    if send.send((n, merged)).is_err() {
+                    if send.send((n, done)).is_err() {
                         return;
                     }
                 }
             });
         }
         drop(send);
-        let result = hand_out(cutter, own, out, &jobs, &done, ahead);
+        let own = |piece| work(own, piece);
+        let result = hand_out(cutter, own, &mut write, &jobs, &done, ahead);
         jobs.close();
         result
     })
 }
 
-/// Cut pieces for the other threads, merge some on this one and write the
-/// merged ones in order.
-fn hand_out(
+/// Cut pieces for the other threads, do some on this one and write what is
+/// done in order.
+fn hand_out<R>(
     cutter: &mut Cutter,
-    own: &mut Merger,
-    out: &mut VcfWriter,
+    mut own: impl FnMut(Piece) -> Result<Done<R>, Error>,
+    write: &mut impl FnMut(R) -> Result<(), Error>,
     jobs: &Jobs,
-    done: &mpsc::Receiver<(usize, Result<Merged, Error>)>,
+    done: &mpsc::Receiver<(usize, Result<Done<R>, Error>)>,
     ahead: usize,
 ) -> Result<(), Error> {
-    let mut ready: BTreeMap<usize, Merged> = BTreeMap::new();
+    let mut ready: BTreeMap<usize, Done<R>> = BTreeMap::new();
     let (mut cut, mut written, mut all_cut) = (0, 0, false);
     loop {
         while let Some(x) = ready.remove(&written) {
-            out.append(&x.segment)?;
+            write(x.made)?;
             cutter.reuse(x.spent);
             written += 1;
         }
@@ -221,7 +223,7 @@ fn hand_out(
         } else {
             // Enough is waiting: help merge, or wait for the others.
             let (n, x) = match jobs.take() {
-                Some((n, piece)) => (n, own.merge(piece)),
+                Some((n, piece)) => (n, own(piece)),
                 None => done.recv().map_err(|_| "a merging thread stopped")?,
             };
             ready.insert(n, x?);

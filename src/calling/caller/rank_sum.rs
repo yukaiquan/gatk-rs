@@ -114,8 +114,8 @@ pub(super) fn mann_whitney_z(alt: &[f64], refs: &[f64]) -> Option<f64> {
             r1 += *r;
         }
     }
-    let u = f64::from(r1) - ((n1 * (n1 + 1)) as f64 / 2.0);
     let z = if n1 >= 10 || n2 >= 10 {
+        let u = f64::from(r1) - ((n1 * (n1 + 1)) as f64 / 2.0);
         let m = (n1 * n2) as f64 / 2.0;
         let correction = if nties == 0.0 { 0.0 } else { -0.5 };
         let sigma = (((n1 * n2) as f64 / 12.0)
@@ -123,50 +123,39 @@ pub(super) fn mann_whitney_z(alt: &[f64], refs: &[f64]) -> Option<f64> {
             .sqrt();
         (u - m - correction) / sigma
     } else {
-        let p = permutation_p(&rank, n1, u);
-        cmath::norm_inv(p)
+        cmath::norm_inv(permutation_p(&rank, n1, r1))
     };
     if z.is_nan() { None } else { Some(z) }
 }
 
 /// GATK `MannWhitneyU.permutationTest`: over every assignment of n1 of the
-/// ranks to the first series, the share with a smaller U, ties counted half.
-pub(super) fn permutation_p(rank: &[f32], n1: usize, u: f64) -> f64 {
-    let n = rank.len();
-    let base = (n1 * (n1 + 1)) as f64 / 2.0;
-    let mut hist: std::collections::BTreeMap<i64, u64> = std::collections::BTreeMap::new();
-    let mut pick: Vec<usize> = (0..n1).collect();
-    let mut total = 0u64;
-    loop {
-        let mut sum = 0.0f64;
-        for &p in &pick {
-            sum += f64::from(rank[p]);
+/// ranks to the first series, the share with a smaller U than `r1`, the sum of
+/// the ranks it has, ties counted half. GATK goes through the assignments;
+/// here they are counted by their sum, one rank after the other.
+fn permutation_p(rank: &[f32], n1: usize, r1: f32) -> f64 {
+    /// Fewer than 10 values on both sides, and twice the sum of their ranks.
+    const SIDE: usize = 9;
+    const SUMS: usize = 2 * SIDE * (2 * SIDE + 1) + 1;
+    // A rank is a whole number or, between tied values, a half one.
+    let twice = |x: f32| (2.0 * x) as usize;
+    // ways[k][s]: how many choices of k ranks have a sum of s / 2.
+    let mut ways = [[0u32; SUMS]; SIDE + 1];
+    ways[0][0] = 1;
+    // The largest sum so far.
+    let mut top = 0;
+    for (i, &r) in rank.iter().enumerate() {
+        let r = twice(r);
+        for k in (1..=n1.min(i + 1)).rev() {
+            let (fewer, more) = ways.split_at_mut(k);
+            for (to, from) in more[0][r..=r + top].iter_mut().zip(&fewer[k - 1]) {
+                *to += from;
+            }
         }
-        let key = (2.0 * (sum - base) + 0.5).floor() as i64;
-        *hist.entry(key).or_insert(0) += 1;
-        total += 1;
-        // Next combination in lexicographic order.
-        let mut i = n1 as isize - 1;
-        while i >= 0 && pick[i as usize] == n - n1 + i as usize {
-            i -= 1;
-        }
-        if i < 0 {
-            break;
-        }
-        let i = i as usize;
-        pick[i] += 1;
-        for k in i + 1..n1 {
-            pick[k] = pick[k - 1] + 1;
-        }
+        top += r;
     }
-    let tkey = (2.0 * u + 0.5).floor() as i64;
-    let mut smaller = *hist.get(&tkey).unwrap_or(&0) as f64 / 2.0;
-    for (&k, &c) in &hist {
-        if k < tkey {
-            smaller += c as f64;
-        }
-    }
-    smaller / total as f64
+    let (ways, sum) = (&ways[n1], twice(r1));
+    let count = |ways: &[u32]| f64::from(ways.iter().sum::<u32>());
+    (count(&ways[..sum]) + f64::from(ways[sum]) / 2.0) / count(ways)
 }
 
 pub fn read_index_at(r: &Read, pos: i64) -> Option<usize> {
@@ -206,4 +195,65 @@ pub(super) fn fmt_rank(z: f64) -> String {
     }
     // Java's %.3f keeps the sign of a value that rounds to zero.
     java_fixed(z, 3)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// GATK's way: every choice of n1 ranks, one after the other.
+    fn one_by_one(rank: &[f32], n1: usize, r1: f32) -> f64 {
+        let (mut smaller, mut total) = (0.0, 0.0);
+        for picked in 0u32..1 << rank.len() {
+            if picked.count_ones() as usize != n1 {
+                continue;
+            }
+            let ranks = rank.iter().enumerate();
+            let sum: f32 = ranks
+                .map(|(i, r)| if picked >> i & 1 == 1 { *r } else { 0.0 })
+                .sum();
+            total += 1.0;
+            smaller += match sum.partial_cmp(&r1).unwrap() {
+                std::cmp::Ordering::Less => 1.0,
+                std::cmp::Ordering::Equal => 0.5,
+                std::cmp::Ordering::Greater => 0.0,
+            };
+        }
+        smaller / total
+    }
+
+    #[test]
+    fn permutations_are_counted_as_gatk_does() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rnd = |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed % n) as usize
+        };
+        for _ in 0..200 {
+            let (n1, n2) = (
+                1 + rnd(9),
+                1 + rnd(if cfg!(debug_assertions) { 5 } else { 9 }),
+            );
+            // Ranks with ties, each group with its mean.
+            let mut rank: Vec<f32> = Vec::new();
+            while rank.len() < n1 + n2 {
+                let tied = (1 + rnd(3) * rnd(3)).min(n1 + n2 - rank.len());
+                let mean = rank.len() as f32 + (tied + 1) as f32 / 2.0;
+                rank.resize(rank.len() + tied, mean);
+            }
+            let mut of_alt: Vec<bool> = (0..n1 + n2).map(|i| i < n1).collect();
+            for i in (1..n1 + n2).rev() {
+                of_alt.swap(i, rnd(i as u64 + 1));
+            }
+            let r1 = rank.iter().zip(&of_alt);
+            let r1 = r1.map(|(r, &alt)| if alt { *r } else { 0.0 }).sum();
+            let (got, want) = (permutation_p(&rank, n1, r1), one_by_one(&rank, n1, r1));
+            assert_eq!(got.to_bits(), want.to_bits(), "{rank:?} {n1} {r1}");
+        }
+        // The largest sums there are.
+        let last: Vec<f32> = (1..=18).map(|r| r as f32).collect();
+        assert_eq!(permutation_p(&last, 9, 126.0), 1.0 - 0.5 / 48620.0);
+    }
 }

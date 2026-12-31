@@ -113,6 +113,7 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 | An autopolyploid, such as tetraploid potato | Add `-ploidy 4` in step 1; the other steps read it from the GVCFs. An allopolyploid, such as bread wheat, needs no change: with its subgenomes as separate chromosomes in the reference, each is called as diploid, the default |
 | Only one chromosome or region to run | Add `-L chr1` or `-L chr1:1-10000000` to any step |
 | Many samples | `-V gvcfs.list` in step 2: a text file with the path of one GVCF per line |
+| No use for the merged GVCF | Skip step 2 and give step 3 the list: `gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz` writes the same records in less time, from version 0.1.8 on (only gatkrs; GATK takes one file here) |
 | More or fewer processors | `--threads N`; the output stays the same |
 | Another question | `gatkrs HaplotypeCaller --help` shows all options of a command |
 

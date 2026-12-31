@@ -455,7 +455,7 @@ PL'(a_1,\dots,a_P) = PL\big(m(a_1),\dots,m(a_P)\big), \qquad AD'(a) = AD\big(m(a
 
 | | |
 |---|---|
-| **输入** | 多样本 GVCF（或单个样本的 GVCF） |
+| **输入** | 多样本 GVCF（或单个样本的 GVCF）；gatkrs 也可以直接读多个 GVCF，边合并边分型 |
 | **输出** | 联合 VCF |
 | **源码** | `joint/mod.rs`、`joint/samples.rs`、`joint/write.rs`、`joint/strand.rs` |
 | **对应的 GATK 类** | `GenotypeGVCFs`、`GenotypeGVCFsEngine`、`GenotypingEngine` 和各注释类 |

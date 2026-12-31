@@ -21,11 +21,12 @@ mod queue;
 pub(super) mod record;
 mod sample;
 mod site;
+mod sweep;
 mod walk;
 
-use super::gvcf::{GvcfReader, merge_intervals};
+use super::gvcf::{GvcfReader, Rec, merge_intervals};
 use super::info::InfoTypes;
-use super::io::{Error, Interval, Reference};
+use super::io::{Contig, Error, Interval, Reference};
 use super::vcfout::VcfWriter;
 use merger::{Column, Merger};
 use pieces::Cutter;
@@ -46,60 +47,133 @@ pub struct CombineConfig {
     pub index: bool,
 }
 
-pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
-    let mut reference = Reference::open(&cfg.reference)?;
-    let open = |p: &PathBuf| GvcfReader::open(p, 1);
-    let mut readers: Vec<GvcfReader> = cfg.inputs.iter().map(open).collect::<Result<_, _>>()?;
-    let intervals = GvcfReader::agree(&mut readers, &mut reference, cfg.intervals.as_deref())?;
-    let intervals = intervals.as_deref().map(merge_intervals);
-    if let Some(iv) = &intervals {
-        for r in &mut readers {
-            r.restrict(iv)?;
+/// Several GVCFs opened to be merged.
+pub(super) struct Inputs {
+    pub reference: Reference,
+    /// Sorted by name.
+    columns: Vec<Column>,
+    readers: Vec<GvcfReader>,
+    /// Sorted and merged.
+    pub intervals: Option<Vec<Interval>>,
+    types: Arc<InfoTypes>,
+}
+
+impl Inputs {
+    pub fn open(
+        reference: &Path,
+        inputs: &[PathBuf],
+        intervals: Option<&[Interval]>,
+    ) -> Result<Self, Error> {
+        let mut reference = Reference::open(reference)?;
+        let open = |p: &PathBuf| GvcfReader::open(p, 1);
+        let mut readers: Vec<GvcfReader> = inputs.iter().map(open).collect::<Result<_, _>>()?;
+        let intervals = GvcfReader::agree(&mut readers, &mut reference, intervals)?;
+        let intervals = intervals.as_deref().map(merge_intervals);
+        if let Some(iv) = &intervals {
+            for r in &mut readers {
+                r.restrict(iv)?;
+            }
         }
-    }
-    let mut columns: Vec<Column> = Vec::new();
-    for (input, r) in readers.iter().enumerate() {
-        let samples = r.samples.iter().enumerate();
-        columns.extend(samples.map(|(col, name)| Column::new(input, col, name.clone())));
-    }
-    columns.sort_by(|a, b| a.name.cmp(&b.name));
-    for w in columns.windows(2) {
-        if w[0].name == w[1].name {
-            return Err(format!(
-                "sample {} appears in more than one input. If its GVCF is split by contig, \
-                 combine the files of one contig at a time",
-                w[0].name
-            )
-            .into());
+        let mut columns: Vec<Column> = Vec::new();
+        for (input, r) in readers.iter().enumerate() {
+            let samples = r.samples.iter().enumerate();
+            columns.extend(samples.map(|(col, name)| Column::new(input, col, name.clone())));
         }
-    }
-    let contigs = &reference.contigs;
-    let header = super::header::combine_gvcfs(
-        &readers,
-        contigs,
-        columns.iter().map(|c| c.name.as_str()),
-        command,
-    )?;
-    let mut out = VcfWriter::create(&cfg.output, &header, contigs, cfg.index)?;
-    let level = out.compressed().then_some(COMPRESSION);
-    let types = Arc::new(InfoTypes::read(readers.iter().flat_map(|r| &r.meta)));
-    let mut mergers: Vec<Merger> = Vec::new();
-    for _ in 0..cfg.threads.max(1) {
-        let reference = reference.reopen()?;
-        mergers.push(Merger::new(
+        columns.sort_by(|a, b| a.name.cmp(&b.name));
+        for w in columns.windows(2) {
+            if w[0].name == w[1].name {
+                return Err(format!(
+                    "sample {} appears in more than one input. If its GVCF is split by contig, \
+                     combine the files of one contig at a time",
+                    w[0].name
+                )
+                .into());
+            }
+        }
+        let types = Arc::new(InfoTypes::read(readers.iter().flat_map(|r| &r.meta)));
+        Ok(Self {
             reference,
-            contigs,
-            level,
-            readers.len(),
-            &columns,
-            types.clone(),
-        ));
+            columns,
+            readers,
+            intervals,
+            types,
+        })
     }
-    let records = (SEGMENT_COLUMNS / columns.len().max(1))
-        .clamp(256, 8192)
-        .max(16 * readers.len());
-    let mut cutter = Cutter::new(readers, intervals, records)?;
-    pieces::run_pieces(&mut cutter, &mut mergers, &mut out)?;
+
+    pub fn contigs(&self) -> &[Contig] {
+        &self.reference.contigs
+    }
+
+    /// The samples, in order.
+    pub fn samples(&self) -> impl Iterator<Item = &str> {
+        self.columns.iter().map(|c| c.name.as_str())
+    }
+
+    /// The header of the merged GVCF.
+    pub fn header(&self, command: Option<&str>) -> Result<String, Error> {
+        super::header::combine_gvcfs(&self.readers, self.contigs(), self.samples(), command)
+    }
+
+    /// One merger for each thread.
+    fn mergers(&self, threads: usize, level: Option<u32>) -> Result<Vec<Merger>, Error> {
+        let one = |_| {
+            Ok(Merger::new(
+                self.reference.reopen()?,
+                self.contigs(),
+                level,
+                self.readers.len(),
+                &self.columns,
+                self.types.clone(),
+            ))
+        };
+        (0..threads.max(1)).map(one).collect()
+    }
+
+    fn cutter(self) -> Result<Cutter, Error> {
+        let records = (SEGMENT_COLUMNS / self.columns.len().max(1))
+            .clamp(256, 8192)
+            .max(16 * self.readers.len());
+        Cutter::new(self.readers, self.intervals, records)
+    }
+
+    /// Merge the inputs and do `work` on every merged record that has an ALT to
+    /// genotype, one thread per worker. `write` gets what comes of them in order.
+    /// The fast way does not take every input: `false` means that it is to be
+    /// done again, from the start, without `fast`.
+    pub fn sites<W: Send, R: Send>(
+        self,
+        fast: bool,
+        workers: Vec<W>,
+        work: impl Fn(&mut W, &Rec) -> Result<Option<R>, Error> + Sync,
+        mut write: impl FnMut(R) -> Result<(), Error>,
+    ) -> Result<bool, Error> {
+        let mergers = self.mergers(workers.len(), None)?;
+        let mut workers: Vec<(Merger, W)> = mergers.into_iter().zip(workers).collect();
+        if fast {
+            let intervals = self.intervals.as_deref();
+            return match sweep::sweep(self.readers, intervals, &mut workers, work, write) {
+                Err(e) if e.is::<sweep::Unusual>() => Ok(false),
+                done => done.map(|()| true),
+            };
+        }
+        let on_piece = |(merger, w): &mut (Merger, W), piece| {
+            let mut made = Vec::new();
+            let spent = merger.sites(piece, |rec| {
+                made.extend(work(w, rec)?);
+                Ok(())
+            })?;
+            Ok(pieces::Done { made, spent })
+        };
+        let mut cutter = self.cutter()?;
+        pieces::run_pieces(&mut cutter, &mut workers, on_piece, |made| {
+            made.into_iter().try_for_each(&mut write)
+        })?;
+        warn_crossed(&cutter);
+        Ok(true)
+    }
+}
+
+fn warn_crossed(cutter: &Cutter) {
     if cutter.crossed() {
         eprintln!(
             "warning: -L cuts through records on one contig and goes on to the next. As in GATK, \
@@ -107,6 +181,17 @@ pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
              may not accept the file. Combine one contig at a time to avoid this."
         );
     }
+}
+
+pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
+    let inputs = Inputs::open(&cfg.reference, &cfg.inputs, cfg.intervals.as_deref())?;
+    let header = inputs.header(command)?;
+    let mut out = VcfWriter::create(&cfg.output, &header, inputs.contigs(), cfg.index)?;
+    let level = out.compressed().then_some(COMPRESSION);
+    let mut mergers = inputs.mergers(cfg.threads, level)?;
+    let mut cutter = inputs.cutter()?;
+    pieces::run_pieces(&mut cutter, &mut mergers, Merger::merge, |x| out.append(&x))?;
+    warn_crossed(&cutter);
     out.finish()
 }
 

@@ -112,6 +112,7 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 | 同源多倍体，例如四倍体马铃薯 | 第 1 步加 `-ploidy 4`，后两步会从 GVCF 里读出倍性。异源多倍体（例如普通小麦）不用改：参考基因组里各亚基因组是分开的染色体，每条都按二倍体分析，也就是默认值 |
 | 只跑一条染色体或一段区间 | 任何一步都可以加 `-L chr1` 或 `-L chr1:1-10000000` |
 | 样本很多 | 第 2 步写 `-V gvcfs.list`，这个文本文件每行写一个 GVCF 的路径 |
+| 不需要合并后的 GVCF | 跳过第 2 步，第 3 步直接读列表：`gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz`，记录一样，用时更短，0.1.8 起可用（只有 gatkrs 支持，GATK 这一步只能读一个文件） |
 | 调整线程数 | `--threads N`，结果不变 |
 | 其他参数 | `gatkrs HaplotypeCaller --help` 列出这个命令的全部参数（英文） |
 

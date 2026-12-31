@@ -92,6 +92,13 @@ pub struct IndelQual {
 /// GATK's gap opening quality of a base without a value of its own.
 pub const DEFAULT_INDEL_QUAL: u8 = 45;
 
+/// The default read filters that need no more than the flags and the mapping
+/// quality of a read.
+pub fn passes_flags(flags: u16, mapq: u8, min_mapq: u8) -> bool {
+    const OUT: u16 = flag::UNMAPPED | flag::SECONDARY | flag::DUPLICATE | flag::QC_FAIL;
+    flags & OUT == 0 && mapq != 255 && mapq >= min_mapq
+}
+
 impl Read {
     pub fn is_reverse(&self) -> bool {
         self.flags & flag::REVERSE != 0
@@ -141,11 +148,7 @@ impl Read {
 
     /// GATK HaplotypeCaller default read filters.
     pub fn passes_default_filters(&self, min_mapq: u8) -> bool {
-        let f = self.flags;
-        if f & (flag::UNMAPPED | flag::SECONDARY | flag::DUPLICATE | flag::QC_FAIL) != 0 {
-            return false;
-        }
-        if self.mapq == 255 || self.mapq < min_mapq {
+        if !passes_flags(self.flags, self.mapq, min_mapq) {
             return false;
         }
         if self.cigar.is_empty()

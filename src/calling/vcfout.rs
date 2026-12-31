@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 const BLOCK: usize = 0xff00;
 /// Compression level: a GVCF is a few thousandths larger than at level 6 and
 /// takes a quarter less time to compress.
-const LEVEL: u32 = 5;
+const LEVEL: u32 = 3;
 const EOF: [u8; 28] = [
     31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0, 27, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 ];

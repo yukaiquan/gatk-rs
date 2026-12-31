@@ -6,6 +6,7 @@ use super::input::{Ctx, Shared};
 use crate::calling::io::Error;
 use crate::calling::pileup::Region;
 use std::collections::VecDeque;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread::JoinHandle;
@@ -67,7 +68,10 @@ impl Pool {
                     let Ok((i, job)) = task else {
                         return Ok(());
                     };
-                    let _ = send.send((i, job.run(&mut ctx, &cfg)));
+                    // A panic must not leave the run waiting for this job.
+                    let done = catch_unwind(AssertUnwindSafe(|| job.run(&mut ctx, &cfg)))
+                        .unwrap_or_else(|_| Err("a worker thread panicked".into()));
+                    let _ = send.send((i, done));
                 }
             })
         };

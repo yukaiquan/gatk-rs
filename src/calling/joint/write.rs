@@ -46,13 +46,7 @@ pub(super) const QD_JITTER_SD: f64 = 3.0;
 impl Site<'_> {
     /// The output line over the `kept` alleles, or `None` when no sample is
     /// called with an alt allele.
-    pub(super) fn write(
-        &self,
-        rec: &Rec,
-        chrom: &str,
-        kept: &[usize],
-        w: &mut Worker,
-    ) -> Option<Line> {
+    pub(super) fn write(&self, rec: &Rec, kept: &[usize], w: &mut Worker) -> Option<Line> {
         let n = kept.len();
         let kept_of_all: Vec<usize> = kept.iter().map(|&a| self.site_alleles[a]).collect();
         let calls: Vec<Call> = self
@@ -100,7 +94,7 @@ impl Site<'_> {
         let alleles: Vec<&[u8]> = kept.iter().map(|&a| full[self.alleles[a]]).collect();
         let trim = shared_tail(&alleles);
         let mut line: Vec<u8> = Vec::with_capacity(columns.len() + 512);
-        line.extend_from_slice(chrom.as_bytes());
+        line.extend_from_slice(w.contigs[rec.tid].as_bytes());
         line.push(b'\t');
         push_int(&mut line, rec.pos + 1);
         line.push(b'\t');

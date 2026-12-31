@@ -58,19 +58,29 @@ impl Dir {
         self.records(output)
     }
     fn genotype(&self, input: PathBuf, call_conf: f64, threads: usize) -> Vec<String> {
+        self.genotype_all(vec![input], call_conf, threads, None)
+            .unwrap()
+    }
+    fn genotype_all(
+        &self,
+        inputs: Vec<PathBuf>,
+        call_conf: f64,
+        threads: usize,
+        intervals: Option<Vec<(usize, i64, i64)>>,
+    ) -> Result<Vec<String>, Error> {
         let cfg = JointConfig {
             reference: self.0.join("ref.fa"),
-            input,
+            inputs,
             output: self.0.join("joint.vcf"),
-            intervals: None,
+            intervals,
             call_conf,
             max_alt_alleles: 6,
             priors: AfPriors::default(),
             threads,
             index: true,
         };
-        run(&cfg, Some("GenotypeGVCFs")).unwrap();
-        self.records("joint.vcf")
+        run(&cfg, Some("GenotypeGVCFs"))?;
+        Ok(self.records("joint.vcf"))
     }
 }
 
@@ -359,7 +369,7 @@ fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
     let error = |samples: &str, records: String| {
         let cfg = JointConfig {
             reference: d.0.join("ref.fa"),
-            input: d.write("in.g.vcf", samples, &records),
+            inputs: vec![d.write("in.g.vcf", samples, &records)],
             output: d.0.join("joint.vcf"),
             intervals: None,
             call_conf: 0.0,
@@ -380,4 +390,158 @@ fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
     assert!(past.contains("not within the 2000 bases of the contig"));
     let old = error("S1", site("101", "C", ";RAW_MQ=32400.00", call));
     assert!(old.contains("RAW_MQ in INFO and no RAW_MQandDP"));
+}
+
+/// The records of a sample over both contigs: blocks, SNPs, insertions and
+/// deletions, some of them the same in other samples, and gaps.
+fn random_records(rnd: &mut impl FnMut(usize) -> usize, twice: bool) -> String {
+    let base = |p: usize| b"ACGT"[(p - 1) % 4] as char;
+    let mut out = String::new();
+    for c in ["c1", "c2"] {
+        let mut p = 1 + rnd(30);
+        while p < 1900 {
+            let next = if rnd(8) > 0 {
+                let end = p + rnd(20);
+                let gq = rnd(60);
+                out.push_str(&format!(
+                    "{c}\t{p}\t.\t{}\t<NON_REF>\t.\t.\tEND={end}\tGT:DP:GQ:MIN_DP:PL\t\
+                     0/0:{}:{gq}:{}:0,{gq},{}\n",
+                    base(p),
+                    9 + rnd(9),
+                    rnd(9),
+                    gq * 12
+                ));
+                end + 1
+            } else {
+                // Where the sites of all samples meet.
+                p = p.next_multiple_of(20);
+                let long = 2 + rnd(6);
+                let whole: String = (p..p + long).map(base).collect();
+                let (reference, alt) = match rnd(4) {
+                    0 | 1 => (base(p).to_string(), base(p + 1 + rnd(3)).to_string()),
+                    2 => (
+                        base(p).to_string(),
+                        format!("{}{}", base(p), "GAT".repeat(1 + rnd(2))),
+                    ),
+                    _ => (whole, base(p).to_string()),
+                };
+                let (gt, pl) = match rnd(3) {
+                    0 => ("1/1", "900,60,0,900,60,900"),
+                    1 => ("0/1", "500,0,400,530,430,960"),
+                    _ => ("0/1", "20,0,700,50,730,760"),
+                };
+                let (dp, mq) = (20 + rnd(9), rnd(3600 * 20));
+                out.push_str(&format!(
+                    "{c}\t{p}\t.\t{reference}\t{alt},<NON_REF>\t50\t.\t\
+                     DP={dp};MQRankSum=0.{};RAW_MQandDP={mq},{dp}\tGT:AD:DP:GQ:PL:SB\t\
+                     {gt}:9,{},0:{dp}:60:{pl}:4,5,{},{}\n",
+                    rnd(900) + 100,
+                    dp - 9,
+                    rnd(6),
+                    dp - 15
+                ));
+                p + reference.len()
+            };
+            p = if twice && rnd(50) == 0 { p } else { next };
+            p += if rnd(12) == 0 { rnd(30) } else { 0 };
+        }
+    }
+    out
+}
+
+/// GenotypeGVCFs on the GVCFs of the samples writes what it writes for the file
+/// that CombineGVCFs makes of them.
+#[test]
+fn several_gvcfs_are_genotyped_as_when_combined_first() {
+    let d = Dir::new("several");
+    let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+    let mut rnd = |n: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % n as u64) as usize
+    };
+    let mut seen = 0;
+    for round in 0..24 {
+        // Two records at one place and a file with two samples take the
+        // general way through the inputs.
+        let twice = round % 6 == 5;
+        let mut inputs: Vec<PathBuf> = (0..2 + rnd(5))
+            .map(|s| {
+                let records = random_records(&mut rnd, twice);
+                d.write(&format!("S{s}.g.vcf"), &format!("S{}", 9 - s), &records)
+            })
+            .collect();
+        if round % 6 == 4 {
+            let two = [0, 1].map(|s| {
+                d.write(
+                    &format!("T{s}.g.vcf"),
+                    &format!("T{s}"),
+                    &random_records(&mut rnd, false),
+                )
+            });
+            d.combine(&two, "two.g.vcf.gz", 1, None);
+            inputs.push(d.0.join("two.g.vcf.gz"));
+        } else {
+            // One of them compressed and with an index.
+            d.combine(&inputs[..1], "first.g.vcf.gz", 1, None);
+            inputs[0] = d.0.join("first.g.vcf.gz");
+        }
+        let start = rnd(1500) as i64;
+        let across = usize::from(rnd(2) == 0);
+        let intervals = match round % 3 {
+            0 => None,
+            1 => Some(vec![(1, start, start + 300)]),
+            _ => Some(vec![
+                (0, start, start + 90),
+                (0, start + 200, start + 400),
+                (across, 1920, 1990),
+            ]),
+        };
+        let cut = intervals.clone();
+        d.combine(&inputs, "merged.g.vcf", 1, intervals.clone());
+        let merged = vec![d.0.join("merged.g.vcf")];
+        let want = d.genotype_all(merged, 10.0, 1, intervals.clone());
+        let Ok(want) = want else {
+            // An interval that ends within a record, and another contig after it.
+            assert!(intervals.is_some_and(|v| v[0].0 != v[2].0));
+            for threads in [1, 3] {
+                let got = d.genotype_all(inputs.clone(), 10.0, threads, cut.clone());
+                assert!(got.is_err(), "round {round}, {threads} threads");
+            }
+            continue;
+        };
+        seen += want.len();
+        for threads in [1, 3] {
+            let got = d.genotype_all(inputs.clone(), 10.0, threads, intervals.clone());
+            assert_eq!(got.unwrap(), want, "round {round}, {threads} threads");
+        }
+    }
+    assert!(seen > 500, "{seen}");
+}
+
+#[test]
+fn an_error_in_one_of_several_gvcfs_ends_the_run() {
+    let d = Dir::new("several-bad");
+    let mut inputs = cohort(&d)[..2].to_vec();
+    inputs.push(d.write(
+        "bad.g.vcf",
+        "S7",
+        "c1\t101\t.\tA\tR,<NON_REF>\t9\t.\tDP=9\tGT:DP:GQ:PL\t0/1:9:50:50,0,50,60,60,70\n",
+    ));
+    for threads in [1, 4] {
+        let cfg = JointConfig {
+            reference: d.0.join("ref.fa"),
+            inputs: inputs.clone(),
+            output: d.0.join("joint.vcf"),
+            intervals: None,
+            call_conf: 0.0,
+            max_alt_alleles: 6,
+            priors: AfPriors::default(),
+            threads,
+            index: false,
+        };
+        let error = run(&cfg, Some("")).unwrap_err().to_string();
+        assert!(error.contains("the allele R is not made of"), "{error}");
+    }
 }

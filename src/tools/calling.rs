@@ -697,6 +697,18 @@ fn check_hc(cfg: &HcConfig, mismapping: i32) -> Result<(), Failure> {
     Ok(())
 }
 
+/// Add the file of a `-V`, or those that a list names.
+fn take_inputs(inputs: &mut Vec<PathBuf>, value: &str) -> Result<(), Failure> {
+    let lower = value.to_ascii_lowercase();
+    if lower.ends_with(".list") || lower.ends_with(".args") {
+        let listed = combine::input_list(Path::new(value));
+        inputs.extend(listed.map_err(|e| Failure::cli(e.to_string()))?);
+    } else {
+        inputs.push(PathBuf::from(value));
+    }
+    Ok(())
+}
+
 pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
     let mut common = Common::default();
     let mut inputs: Vec<PathBuf> = Vec::new();
@@ -708,16 +720,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
         }
         match key {
             "-V" | "--variant" => {
-                let val = cli.value(key)?;
-                let lower = val.to_ascii_lowercase();
-                if lower.ends_with(".list") || lower.ends_with(".args") {
-                    inputs.extend(
-                        combine::input_list(Path::new(val))
-                            .map_err(|e| Failure::cli(e.to_string()))?,
-                    );
-                } else {
-                    inputs.push(PathBuf::from(val));
-                }
+                take_inputs(&mut inputs, cli.value(key)?)?;
             }
             "--threads" | "--rust-threads" => threads = cli.num(key)?,
             "--break-bands-at-multiples-of" | "--combine-variants-distance" => {
@@ -750,7 +753,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
 
 pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
     let mut common = Common::default();
-    let mut v = None;
+    let mut inputs: Vec<PathBuf> = Vec::new();
     let mut call_conf = 30.0;
     let mut max_alt = 6usize;
     let mut priors = AfPriors::default();
@@ -762,12 +765,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
         }
         match key {
             "-V" | "--variant" => {
-                if v.is_some() {
-                    return Err(Failure::cli(
-                        "GenotypeGVCFs takes one -V; combine inputs with CombineGVCFs first",
-                    ));
-                }
-                v = Some(PathBuf::from(cli.value(key)?));
+                take_inputs(&mut inputs, cli.value(key)?)?;
             }
             "-stand-call-conf" | "--standard-min-confidence-threshold-for-calling" => {
                 call_conf = cli.num(key)?
@@ -816,7 +814,9 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
         }
     }
     let r = common.reference()?.to_path_buf();
-    let v = v.ok_or_else(|| Failure::cli("missing -V"))?;
+    if inputs.is_empty() {
+        return Err(Failure::cli("missing -V"));
+    }
     let o = common.output()?;
     if max_alt == 0 {
         return Err(Failure::cli("--max-alternate-alleles must be at least 1"));
@@ -824,7 +824,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
     let intervals = common.intervals.resolve(&r)?;
     let cfg = JointConfig {
         reference: r,
-        input: v,
+        inputs,
         output: o.clone(),
         intervals,
         call_conf,
