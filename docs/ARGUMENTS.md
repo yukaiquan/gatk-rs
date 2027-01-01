@@ -5,13 +5,13 @@ Every option that GATK 4.7.0.0 lists in `--help` (and, for HaplotypeCaller and S
 For HaplotypeCaller, CombineGVCFs and GenotypeGVCFs:
 
 - **Yes:** the option works with any value GATK takes. **Yes, compared** means that a run with a value other than the default gave the same records as GATK 4.7.0.0 on simulated reads.
-- **No effect:** logging, memory, temporary files, cloud access, the Java runtime and BAM output settings. GATK's output does not change with them, and gatkrs takes them with any value.
+- **No effect:** logging, memory, temporary files, cloud access, the Java runtime and BAM output settings. GATK's output does not change with them, and gatkrs takes them with any value. `--QUIET`, `--verbosity` and `--seconds-between-progress-updates` decide what is told on standard error during a run.
 - **Default only:** not in gatkrs yet. Given with GATK's default it is taken, so that a command line that spells out the defaults runs; any other value stops with an error. The reason says what the option is for.
 - **Not yet:** gatkrs stops with an error.
 
 For the other commands, **Yes, compared** means that a run with a value other than the default gave the same output as GATK 4.7.0.0, **Taken** that gatkrs takes the option at GATK's default, and **Not taken** that it stops with an error. Their own pages, listed in [TOOLS.md](TOOLS.md), say which values they support.
 
-Every command also takes `--arguments_file FILE`, as in GATK: the options in the file, separated by spaces or line breaks, go in front of those of the command line. Lines that start with `#` are left out, a file can name another one, and the option can be repeated. Where the file and the command line give the same option a value, GATK stops if the option takes only one; gatkrs goes by the command line.
+Every command also takes `--arguments_file FILE`, as in GATK: the options in the file, separated by spaces or line breaks, go in front of those of the command line. Lines that start with `#` are left out, a file can name another one, and the option can be repeated. An option that takes one value must have it only once, in the files and the command line together; HaplotypeCaller, CombineGVCFs and GenotypeGVCFs stop otherwise, as GATK does.
 
 ## HaplotypeCaller
 
@@ -181,7 +181,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--pruning-lod-threshold` | 2.302585092994046 | No effect: used only with --adaptive-pruning |
 | `--pruning-seeding-lod-threshold` | 9.210340371976184 | No effect: used only with --adaptive-pruning |
 | `--pseudo-count-weight-decay-rate` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
-| `--QUIET` | false | No effect |
+| `--QUIET` | false | Yes: no progress lines |
 | `--read-filter` `-RF` | - | Not yet: Read filters other than the default ones |
 | `--read-filter-expression` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter; gatkrs has the default read filters only |
@@ -198,7 +198,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--sample` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--sample-name` `-ALIAS` | - | Yes: the sample of the input, otherwise an error as in GATK; gatkrs reads one sample |
 | `--sample-ploidy` `-ploidy` | 2 | Yes, compared |
-| `--seconds-between-progress-updates` | 10.0 | No effect |
+| `--seconds-between-progress-updates` | 10.0 | Yes |
 | `--sequence-dictionary` | - | Not yet: Other inputs |
 | `--sites-only-vcf-output` | false | Default only |
 | `--smith-waterman` | FASTEST_AVAILABLE | Yes: any; GATK gives the same results with each |
@@ -225,7 +225,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--use-pdhmm` | false | Default only: DRAGEN mode |
 | `--use-pdhmm-overlap-optimization` | false | Default only: DRAGEN mode |
 | `--use-posteriors-to-calculate-qual` `-gp-qual` | false | Default only |
-| `--verbosity` | INFO | No effect |
+| `--verbosity` | INFO | Yes: no progress lines with WARNING or ERROR |
 | `--alm-interval` | - | Not yet: Debugging output (hidden in GATK) |
 | `--alm-path` | - | Not yet: Debugging output (hidden in GATK) |
 | `--artifical-haplotype-filtering-kmer-size` | 10 | Not yet: Pileup calling (experimental in GATK) (hidden in GATK) |
@@ -361,7 +361,7 @@ In all: 135 not yet, 49 yes, compared, 43 default only, 23 no effect, 17 yes.
 | `--pedigree` `-ped` | - | Not yet: Pedigree |
 | `--platform-filter-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--pseudo-count-weight-decay-rate` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
-| `--QUIET` | false | No effect |
+| `--QUIET` | false | Yes: no progress lines |
 | `--read-filter` `-RF` | - | Not yet: Read filters other than the default ones |
 | `--read-filter-expression` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter; gatkrs has the default read filters only |
@@ -374,14 +374,14 @@ In all: 135 not yet, 49 yes, compared, 43 default only, 23 no effect, 17 yes.
 | `--read-validation-stringency` `-VS` | SILENT | Default only |
 | `--ref-padding` | 1 | Not yet |
 | `--sample` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--seconds-between-progress-updates` | 10.0 | No effect |
+| `--seconds-between-progress-updates` | 10.0 | Yes |
 | `--sequence-dictionary` | - | Not yet: Other inputs |
 | `--sites-only-vcf-output` | false | Default only |
 | `--tmp-dir` | - | Yes, compared |
 | `--use-jdk-deflater` `-jdk-deflater` | false | No effect |
 | `--use-jdk-inflater` `-jdk-inflater` | false | No effect |
 | `--variant-output-filtering` | - | Not yet |
-| `--verbosity` | INFO | No effect |
+| `--verbosity` | INFO | Yes: no progress lines with WARNING or ERROR |
 
 In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 
@@ -474,7 +474,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--platform-filter-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--population-callset` `-population` | - | Not yet: A population callset as prior |
 | `--pseudo-count-weight-decay-rate` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
-| `--QUIET` | false | No effect |
+| `--QUIET` | false | Yes: no progress lines |
 | `--read-filter` `-RF` | - | Not yet: Read filters other than the default ones |
 | `--read-filter-expression` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter; gatkrs has the default read filters only |
@@ -487,7 +487,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--read-validation-stringency` `-VS` | SILENT | Yes |
 | `--sample` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--sample-ploidy` `-ploidy` | 2 | Default only: other ploidies are read from the GVCF |
-| `--seconds-between-progress-updates` | 10.0 | No effect |
+| `--seconds-between-progress-updates` | 10.0 | Yes |
 | `--sequence-dictionary` | - | Not yet: Other inputs |
 | `--sites-only-vcf-output` | false | Yes |
 | `--somatic-quality-threshold` | 3.0 | No effect: used only with --input-is-somatic |
@@ -499,7 +499,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--use-new-qual-calculator` `-new-qual` | true | Default only: the old QUAL calculation |
 | `--use-posteriors-to-calculate-qual` `-gp-qual` | false | Default only |
 | `--variant-output-filtering` | - | Not yet |
-| `--verbosity` | INFO | Yes, compared |
+| `--verbosity` | INFO | Yes: no progress lines with WARNING or ERROR |
 
 In all: 50 not yet, 23 no effect, 15 yes, 13 default only, 10 yes, compared.
 

@@ -114,6 +114,8 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 | 样本很多 | 第 2 步写 `-V gvcfs.list`，这个文本文件每行写一个 GVCF 的路径 |
 | 不需要合并后的 GVCF | 跳过第 2 步，第 3 步直接读列表：`gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz`，记录一样，用时更短，0.1.8 起可用（只有 gatkrs 支持，GATK 这一步只能读一个文件） |
 | 调整线程数 | `--threads N`，结果不变 |
+| 运行时间很长 | 0.1.9 起，这三步每 10 秒在标准错误里报一次进度，第 1 步跑得久时，结束时还会列出最慢的区段。加 `--seconds-between-progress-updates 60` 可以报得少一些，加 `--QUIET` 就不报 |
+| 运行中途被停掉 | 重新运行即可。0.1.9 起，输出写完才会有正式的文件名，写完之前以 `.partial` 结尾；不完整的 BAM、CRAM 和 GVCF 会被拒绝，不会被当成完整的文件读 |
 | 其他参数 | `gatkrs HaplotypeCaller --help` 列出这个命令的全部参数（英文） |
 
 ## 和 GATK 一模一样的结果
@@ -235,10 +237,10 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 ## 使用限制
 
 - **处理器：** 一致性是在 x86-64 Linux 上、和同一台机器上的 GATK 比对的。ARM 版用的是另一套数学函数，只在一小份测试数据上确认过一致（[说明](docs/DOWNLOADS.md)，英文）。
-- **大文件：** `VariantsToTable` 和 `Pileup` 的输出解压后超过 64 MiB 会报错退出。在 Linux 上，`VariantsToTable` 加 `--rust-stream-output true` 就没有这个限制。`SelectVariants` 和 `VariantFiltration` 不限大小，`GatherVcfs` 从 0.1.8 起也不限。
+- **大文件：** `Pileup` 的输出超过 64 MiB 会报错退出。其他命令不限大小，其中 `GatherVcfs` 从 0.1.8 起、`VariantsToTable` 从 0.1.9 起不限。
 - **过滤条件：** 把字段同数字比较，用 `&&`、`||`、`!` 和括号连接。不支持和文字比较、算术运算和 `vc.getGenotype(...)` 这类函数。和 GATK 一样，写 `QD < 2` 会报错退出，要写成 `QD < 2.0`。字段缺失时怎么算，详见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md#过滤条件)。
 - **检查 VCF：** `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。
-- **HaplotypeCaller：** 一个 BAM 只能有一个样本，不支持 `--bam-output`、`--alleles`、`--dbsnp`，也不支持改动组装和 PairHMM 的参数。
+- **HaplotypeCaller：** 一个 BAM 只能有一个样本，不支持 `--bam-output`、`--alleles`、`--dbsnp`。GATK 的每个参数在这里的情况见[参数列表](docs/ARGUMENTS.md#haplotypecaller)（英文）。
 - **拆分 CombineGVCFs：** 想拆成多个任务，请让每个任务跑一条完整的染色体（`-L chr1`）。任何区间的结果都和 GATK 相同，但一次运行的区间如果在几条染色体上都截断了记录，GATK 会把被截断的记录带到下一条染色体，GenotypeGVCFs 可能因此拒绝读这个文件，gatkrs 遇到时会给出警告（[说明](docs/GENERAL-PIPELINE.md#combinegvcfs)，英文）。
 - **GATK 的其他功能**（BQSR、Mutect2、GenomicsDB、VQSR 等）都没有实现。
 

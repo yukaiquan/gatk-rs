@@ -109,12 +109,15 @@ impl Thinner {
     /// Decide these starts, with their numbers of reads, unless they have been.
     pub fn decide(&mut self, tid: usize, crowded: Vec<(i64, u32)>) {
         for (start, n) in crowded {
-            if (self.last).is_none_or(|(on, last)| on != tid || last < start) {
-                self.last = Some((tid, start));
-                let slots = read::reservoir(&mut self.rng, n, self.max);
-                let mut kept = self.shared.kept.write().unwrap();
-                kept.insert((tid, start), slots);
+            let past = (self.last).is_some_and(|(on, last)| on == tid && last >= start);
+            // A window can come again after one of the next contig.
+            if past || self.shared.kept.read().unwrap().contains_key(&(tid, start)) {
+                continue;
             }
+            self.last = Some((tid, start));
+            let slots = read::reservoir(&mut self.rng, n, self.max);
+            let mut kept = self.shared.kept.write().unwrap();
+            kept.insert((tid, start), slots);
         }
     }
 }

@@ -218,8 +218,10 @@ impl ReadCache {
     /// Bases in a tile of a BAM.
     const TILE: i64 = 50_000;
 
-    /// For a run that reads these `stretches`, in this order, which is that of the file.
+    /// For a run that reads these `stretches`.
     pub fn new(stretches: impl Iterator<Item = Interval>) -> Self {
+        let mut stretches: Vec<Interval> = stretches.collect();
+        stretches.sort_unstable();
         let mut apart: Vec<Interval> = Vec::new();
         for x in stretches {
             match apart.last_mut() {
@@ -842,6 +844,18 @@ mod tests {
             assert_eq!(find(&link).as_deref(), Some("link.bam.csi"));
         }
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn what_is_read_is_found_in_its_stretch() {
+        let given = [(1, 0, 50), (0, 100, 200), (0, 150, 300), (0, 400, 500)];
+        let cache = super::ReadCache::new(given.into_iter());
+        assert_eq!(cache.stretch((0, 120, 290)), Some((0, 100, 300)));
+        assert_eq!(cache.stretch((0, 400, 500)), Some((0, 400, 500)));
+        assert_eq!(cache.stretch((1, 10, 50)), Some((1, 0, 50)));
+        for outside in [(0, 90, 120), (0, 250, 420), (0, 499, 501), (1, 50, 51)] {
+            assert_eq!(cache.stretch(outside), None);
+        }
     }
 
     #[test]

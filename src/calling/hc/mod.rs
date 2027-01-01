@@ -489,3 +489,45 @@ impl Calls<'_> {
         Ok(called.made)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_windows_go_together_and_large_ones_alone() {
+        let sizes = [200, 200, 50_000, 50_000, 300, 4_000, 4_000, 4_000];
+        let cut = |size| -> Vec<Vec<i64>> { batches(sizes.into_iter(), size, |x| *x).collect() };
+        assert_eq!(
+            cut(10_000),
+            [
+                &[200, 200, 50_000][..],
+                &[50_000],
+                &[300, 4_000, 4_000],
+                &[4_000]
+            ]
+        );
+        assert_eq!(cut(1), sizes.map(|x| vec![x]));
+    }
+
+    #[test]
+    fn crowded_starts_are_decided_once() {
+        let cfg = HcConfig::default();
+        let contigs = [Contig::new("a", 1_000), Contig::new("b", 1_000)];
+        let run = |order: &[(usize, i64)]| {
+            let shared = Shared::new(None, &[], &contigs, &cfg, None);
+            let mut thinner = Thinner::new(shared.clone(), &cfg);
+            for &(tid, start) in order {
+                thinner.decide(tid, vec![(start, 60)]);
+            }
+            let kept = shared.kept.read().unwrap();
+            let mut kept: Vec<_> = kept.iter().map(|(k, v)| (*k, v.clone())).collect();
+            kept.sort();
+            kept
+        };
+        // A window of one contig that comes again after one of the next.
+        let twice = run(&[(0, 5), (0, 9), (1, 5), (0, 5), (0, 9), (1, 5), (1, 7)]);
+        assert_eq!(twice, run(&[(0, 5), (0, 9), (1, 5), (1, 7)]));
+        assert_eq!(twice.len(), 4);
+    }
+}
