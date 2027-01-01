@@ -1,4 +1,6 @@
 //! GATK's PCR error model: lower indel qualities in short tandem repeats.
+use super::jmath;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Model {
     None,
@@ -87,17 +89,18 @@ const UNIT: usize = 8;
 /// before it. The lengths of these runs, for all `s` side by side, answer every
 /// question that comparing units would.
 fn repeat_counts(read: &[u8], mut done: impl FnMut(usize, usize)) {
-    type Runs = [u16; UNIT];
+    type Runs = [u32; UNIT];
+    type Kept = (Vec<Runs>, Vec<u8>);
     thread_local! {
-        static RUNS: std::cell::RefCell<Vec<Runs>> = const { std::cell::RefCell::new(Vec::new()) };
+        static KEPT: std::cell::RefCell<Kept> = const { std::cell::RefCell::new((Vec::new(), Vec::new())) };
     }
     let n = read.len();
     if n < 2 {
         return;
     }
-    RUNS.with(|runs| {
+    KEPT.with(|kept| {
         // runs[i][s - 1]: how many bases up to i are the one s places before.
-        let runs = &mut *runs.borrow_mut();
+        let (runs, counts) = &mut *kept.borrow_mut();
         runs.clear();
         let mut run: Runs = [0; UNIT];
         for i in 0..n {
@@ -119,16 +122,17 @@ fn repeat_counts(read: &[u8], mut done: impl FnMut(usize, usize)) {
         let shortest = |run: &Runs| {
             let mut found = 0u32;
             for (k, &length) in run.iter().enumerate() {
-                found |= u32::from(usize::from(length) > k) << k;
+                found |= u32::from(length as usize > k) << k;
             }
             (found != 0).then(|| {
                 let s = found.trailing_zeros() as usize + 1;
-                (s, 1 + usize::from(run[s - 1]) / s)
+                (s, 1 + run[s - 1] as usize / s)
             })
         };
         // How many of the bases from i on are the one s places after, for i = n - 1.
         let mut ahead: Runs = [0; UNIT];
-        let mut counts = [0u8; 4096];
+        counts.clear();
+        counts.resize(n, 0);
         for i in (1..n).rev() {
             let mut later = [0; UNIT];
             if i + UNIT < n {
@@ -148,7 +152,7 @@ fn repeat_counts(read: &[u8], mut done: impl FnMut(usize, usize)) {
                 backward + forward
             } else {
                 // Copies of the unit ahead that end at the boundary.
-                forward + usize::from(runs[offset + front][front - 1]) / front
+                forward + runs[offset + front][front - 1] as usize / front
             };
             counts[offset] = count.min(20) as u8;
         }
@@ -180,7 +184,6 @@ pub fn adjust_in_place(
     model: Model,
 ) -> Result<(), &'static str> {
     if read.is_empty()
-        || read.len() > 4096
         || ins.len() != read.len()
         || del.len() != read.len()
         || read.iter().any(|b| !b"ACGTN".contains(b))
@@ -200,7 +203,7 @@ pub fn adjust_in_place(
         let cache = CACHES[slot].get_or_init(|| {
             let mut c = [0u8; 21];
             for (n, v) in c.iter_mut().enumerate() {
-                *v = (41.0 - (n as f64 / (model.factor() * std::f64::consts::PI)).exp())
+                *v = (41.0 - jmath::exp(n as f64 / (model.factor() * std::f64::consts::PI)))
                     .round()
                     .max(10.) as u8;
             }

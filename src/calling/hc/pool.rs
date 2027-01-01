@@ -8,7 +8,7 @@ use crate::calling::io::Error;
 use crate::calling::pileup::Region;
 use std::collections::VecDeque;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 
@@ -59,7 +59,7 @@ pub(super) struct Pool {
 impl Pool {
     pub fn start(
         reference: &Path,
-        input: &Path,
+        input: &[PathBuf],
         cfg: &HcConfig,
         shared: &Shared,
         threads: usize,
@@ -73,7 +73,7 @@ impl Pool {
         let worker = |_| {
             let (crew, send) = (Arc::clone(&crew), send.clone());
             let (cfg, shared) = (cfg.clone(), shared.clone());
-            let (reference, input) = (reference.to_path_buf(), input.to_path_buf());
+            let (reference, input) = (reference.to_path_buf(), input.to_vec());
             std::thread::spawn(move || {
                 let mut ctx = Ctx::open(&reference, &input, shared)?;
                 if threads > 1 {

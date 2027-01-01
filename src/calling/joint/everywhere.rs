@@ -245,7 +245,7 @@ struct Merged {
     at: (usize, i64),
     /// The first position after it that it says nothing of.
     past: i64,
-    /// The record itself, if its deletion reaches beyond.
+    /// The record itself, if it reaches beyond its first position.
     long: Option<Arc<Rec>>,
     made: Vec<Genotyped>,
 }
@@ -273,31 +273,40 @@ pub(super) fn run_merged(
         Ok(Some(Merged {
             at: (rec.tid, rec.pos),
             past: if rec.is_block() { rec.end } else { rec.pos } + 1,
-            long: (!rec.is_block() && rec.end > rec.pos).then(|| Arc::new(rec.clone())),
+            long: (rec.end > rec.pos).then(|| Arc::new(rec.clone())),
             made,
         }))
     };
     // Every position that a record of an input covers has a line, but a deletion
     // can reach over some that none does.
     let mut gaps = Loci::new(&inputs.reference, inputs.intervals.clone())?;
-    let mut tasks = Vec::new();
-    let mut fill = |gaps: &mut Loci, at, out: &mut Output| {
-        gaps.pass(at, &mut tasks)?;
-        for task in tasks.drain(..) {
-            own.task(&task, cfg)
-                .into_iter()
-                .try_for_each(|x| out.site(x))?;
-        }
-        Ok::<(), Error>(())
+    let mut finish = |tasks: Vec<Task>, out: &mut Output| {
+        let mut made = tasks.iter().flat_map(|task| own.task(task, cfg));
+        made.try_for_each(|x| out.site(x))
     };
     inputs.lines(workers, work, |x: Merged| {
-        fill(&mut gaps, Some(x.at), &mut out)?;
+        let mut tasks = Vec::new();
+        gaps.pass(Some(x.at), &mut tasks)?;
+        let under = |r: &Arc<Rec>| r.tid == x.at.0 && r.end > x.at.1;
+        let block = x.long.as_ref().filter(|r| r.is_block());
+        if let Some(rec) = block
+            && gaps.held.iter().any(under)
+        {
+            // Past its first position a block shares its places with the deletions that
+            // started before it.
+            gaps.held.retain(under);
+            gaps.add(Arc::clone(rec), &mut tasks)?;
+            return finish(tasks, &mut out);
+        }
+        finish(tasks, &mut out)?;
         x.made.into_iter().try_for_each(|x| out.site(x))?;
         gaps.next = (x.at.0, x.past);
-        gaps.held.extend(x.long);
+        gaps.held.extend(x.long.filter(|r| !r.is_block()));
         Ok(())
     })?;
-    fill(&mut gaps, None, &mut out)?;
+    let mut tasks = Vec::new();
+    gaps.pass(None, &mut tasks)?;
+    finish(tasks, &mut out)?;
     out.finish()
 }
 

@@ -332,7 +332,7 @@ In all: 135 not yet, 49 yes, compared, 43 default only, 23 no effect, 17 yes.
 | `--gcs-max-retries` `-gcs-retries` | 20 | No effect |
 | `--gcs-project-for-requester-pays` | - | No effect |
 | `--ignore-variants-starting-outside-interval` | false | Default only |
-| `--input` `-I` | - | Yes: one BAM or CRAM of one sample |
+| `--input` `-I` | - | Not yet: Other inputs |
 | `--input-is-somatic` | false | Default only: Somatic genotyping |
 | `--interval-exclusion-padding` `-ixp` | 0 | Yes |
 | `--interval-merging-rule` `-imr` | ALL | Default only |
@@ -438,7 +438,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--heterozygosity-stdev` | 0.01 | Yes, compared |
 | `--include-non-variant-sites` `-all-sites` | false | Yes, compared |
 | `--indel-heterozygosity` | 1.25E-4 | Yes, compared |
-| `--input` `-I` | - | Yes: one BAM or CRAM of one sample |
+| `--input` `-I` | - | Not yet: Other inputs |
 | `--input-is-somatic` | false | Default only: Somatic genotyping |
 | `--interval-exclusion-padding` `-ixp` | 0 | Yes |
 | `--interval-merging-rule` `-imr` | ALL | Yes |
@@ -511,7 +511,7 @@ In all: 50 not yet, 23 no effect, 15 yes, 13 default only, 10 yes, compared.
 | `--add-output-vcf-command-line` | true | Taken |
 | `--ambig-filter-bases` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--ambig-filter-frac` | 0.05 | Not taken: Option of a read filter; gatkrs has the default read filters only |
-| `--apply-jexl-filters-first` `-jexl-first` | false | Not taken: Selection by expression; VariantFiltration has the expressions |
+| `--apply-jexl-filters-first` `-jexl-first` | false | Yes, compared |
 | `--black-listed-lanes` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--call-genotypes` | false | Not taken |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | Taken |
@@ -552,7 +552,7 @@ In all: 50 not yet, 23 no effect, 15 yes, 13 default only, 10 yes, compared.
 | `--intervals` `-L` | - | Yes, compared |
 | `--invert-mendelian-violation` | false | Not taken: Pedigree |
 | `--inverted-read-filter` `-XRF` | - | Not taken: Read filters other than the default ones |
-| `--invertSelect` `-invert-select` | false | Not taken: Selection by expression; VariantFiltration has the expressions |
+| `--invertSelect` `-invert-select` | false | Yes, compared |
 | `--keep-ids` `-ids` | - | Taken |
 | `--keep-intervals` | - | Not taken: Option of a read filter; gatkrs has the default read filters only |
 | `--keep-original-ac` | false | Yes, compared |
@@ -605,8 +605,8 @@ In all: 50 not yet, 23 no effect, 15 yes, 13 default only, 10 yes, compared.
 | `--sample-expressions` `-se` | - | Not taken: Sample names by regular expression |
 | `--sample-name` `-sn` | - | Yes, compared |
 | `--seconds-between-progress-updates` | 10.0 | Taken |
-| `--select` | - | Not taken: Selection by expression; VariantFiltration has the expressions |
-| `--select-genotype-expressions` `-select-genotype` | - | Not taken: Selection by expression; VariantFiltration has the expressions |
+| `--select` | - | Yes, compared; some expressions are not taken ([which](JOINT-VCF-FILTERING.md#filter-expressions)) |
+| `--select-genotype-expressions` `-select-genotype` | - | Yes, compared; some expressions are not taken ([which](JOINT-VCF-FILTERING.md#filter-expressions)) |
 | `--select-random-fraction` `-fraction` | 1.0 | Yes, compared |
 | `--select-type-to-exclude` `-xl-select-type` | - | Taken |
 | `--select-type-to-include` `-select-type` | - | Yes, compared |

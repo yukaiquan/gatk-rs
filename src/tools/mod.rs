@@ -8,6 +8,7 @@ mod fasta_reference_maker;
 mod gather_vcfs;
 mod get_sample_name;
 mod index_feature_file;
+mod jexl;
 mod make_vcf_sample_name_map;
 mod mark_duplicates;
 mod pileup;

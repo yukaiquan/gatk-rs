@@ -754,7 +754,7 @@ fn prune_alleles(
                 .filter(|&h| hap_allele[h] == Some(a))
                 .map(|h| haps[h].score)
                 .collect();
-            scores.sort_by(f64::total_cmp);
+            scores.sort_by(|x, y| jmath::compare(*x, *y));
             let nth = |k: usize| {
                 scores
                     .len()
@@ -768,7 +768,7 @@ fn prune_alleles(
         (x.0 != 0)
             .cmp(&(y.0 != 0))
             .then_with(|| y.1.partial_cmp(&x.1).unwrap_or(std::cmp::Ordering::Equal))
-            .then_with(|| y.2.total_cmp(&x.2))
+            .then_with(|| jmath::compare(y.2, x.2))
             .then_with(|| alleles[x.0].cmp(&alleles[y.0]))
     });
     let mut keep: Vec<usize> = order[..most].iter().map(|x| x.0).collect();

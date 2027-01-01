@@ -72,7 +72,9 @@ Usage: gatkrs HaplotypeCaller -R ref.fa -I sample.bam \\
 Required:
   -R, --reference FILE  Reference FASTA with its .fai
   -I, --input FILE      BAM (.bai or .csi index) or CRAM 3.0/3.1 (.crai), one
-                        sample; a CRAM needs the reference it was written with
+                        sample; a CRAM needs the reference it was written with.
+                        Repeat it, or name a .list file, for a sample whose
+                        reads are in several files
   -O, --output FILE     .g.vcf.gz (its index is written too) or .g.vcf
 
 Options (GATK's names and defaults):
@@ -245,6 +247,16 @@ Which sites:
                         Ignore <NON_REF> when telling the type
   --exclude-non-variants
                         Drop sites where none of the samples has a variant
+  -select, --select EXPR
+                        Keep sites where EXPR holds, as in \"QD > 10.0\",
+                        \"vc.isSNP() && QUAL > 100.0\" or
+                        \"vc.getGenotype('S1').isHet()\"; with several, one
+                        is enough. docs/JOINT-VCF-FILTERING.md has the words
+  -select-genotype, --select-genotype-expressions EXPR
+                        Keep sites where a sample fulfils EXPR: \"GQ > 50\"
+  --invertSelect        Keep the sites that -select would drop
+  -jexl-first, --apply-jexl-filters-first
+                        Try the expressions before -sn and the allele options
 
 Which samples and alleles:
   -sn, --sample-name NAME
@@ -304,8 +316,9 @@ Required:
 
 Site filters:
   -filter, --filter-expression EXPR, --filter-name NAME
-                        EXPR compares QUAL or INFO fields with numbers, joined
-                        by &&, ||, ! and parentheses:
+                        EXPR compares QUAL or INFO fields with numbers or texts,
+                        or asks vc.isSNP() and the like, joined by &&, ||, !
+                        and parentheses:
                         'QD < 2.0 || FS > 60.0 && !(MQ > 40.0)'
                         Write 2.0, not 2, for fields that are not integers.
                         As in GATK, a missing field ends the whole expression

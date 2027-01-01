@@ -92,6 +92,18 @@ pub fn check_output<'a>(
     Ok(())
 }
 
+/// A path that leads to the same file as one before it.
+pub fn again(paths: &[PathBuf]) -> Option<&Path> {
+    let mut before = Vec::new();
+    let mut known = |path: &&PathBuf| {
+        let own = identity(path);
+        let again = own.is_some() && before.contains(&own);
+        before.push(own);
+        again
+    };
+    paths.iter().find(|path| known(path)).map(PathBuf::as_path)
+}
+
 /// What tells a regular file from others, whatever path leads to it.
 #[cfg(unix)]
 fn identity(path: &Path) -> Option<(u64, u64)> {

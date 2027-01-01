@@ -81,6 +81,8 @@ pub struct Read {
     /// Base insertion and deletion qualities (tags BI and BD), which old
     /// base recalibration tools wrote and GATK still uses.
     pub indel_qual: Option<Box<IndelQual>>,
+    /// A hash of all tags, to know a record that stands in the input twice.
+    pub tags: u64,
 }
 
 #[derive(Clone, Debug)]

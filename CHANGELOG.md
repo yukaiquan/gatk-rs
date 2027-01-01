@@ -4,7 +4,7 @@ The section of a version goes to the top of its [Release](https://github.com/yuk
 
 ## 0.1.9
 
-GVCFs and joint VCFs made with 0.1.8 stay valid: the records are the same. This version stops more often where input is incomplete, tells how far it is, and uses its threads in two cases where they stood idle.
+GVCFs and joint VCFs made with 0.1.8 can be used further. In `HaplotypeCaller` a few rare differences from GATK are corrected (at the end of the list); only where every record has to be GATK's is it worth making a GVCF again. This version stops more often where input is incomplete, tells how far it is, and uses its threads in two cases where they stood idle.
 
 - **Cut-off files are refused.** A BAM, CRAM or `.vcf.gz` whose end is missing, because the run or the copy that made it was stopped, is now an error in every command that reads it whole. Before, `CombineGVCFs` and `GenotypeGVCFs` could take such a GVCF without a word, depending on where the cut fell, and the joint VCF lacked the sample's sites from there on. To look for such files among those you have: `samtools quickcheck -v *.bam *.cram`, and for GVCFs run the joint step again.
 - **An output has its name only once it is complete.** Until then it ends in `.partial`. A run that is killed leaves no file that looks like a result, and the next run replaces what it left.
@@ -15,12 +15,24 @@ GVCFs and joint VCFs made with 0.1.8 stay valid: the records are the same. This 
 - **`VariantsToTable` writes tables of any size**, record by record, in about 6 MB of memory. It stopped at 64 MiB before, unless told otherwise. It is also about 7 times as fast: the genotypes of 500 simulated samples at 16,000 sites take 0.9 seconds instead of 6.5.
 - **Errors name the file they are about**, also in the middle of a run, and say when a directory does not exist. `-L` on a GVCF without an index gives a warning, because the whole file is read then.
 - **An option with one value must be given once** in `HaplotypeCaller`, `CombineGVCFs` and `GenotypeGVCFs`, on the command line and in an `--arguments_file` together, as in GATK. Before, the last one counted. A command line that gives `-O` twice, for example, now stops.
+- **Several files of one sample.** `HaplotypeCaller -I lane1.bam -I lane2.cram`, or a `.list` file, calls one sample from several BAM and CRAM files without merging them first. About 140 random runs gave GATK 4.7.0.0's records ([how](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#several-files-of-one-sample)).
+- **`SelectVariants -select`** keeps sites by an expression, as in `-select "QD > 10.0 && vc.isSNP()"` or `-select "vc.getGenotype('S1').isHet()"`, with `--invertSelect`, `--select-genotype-expressions` and `--apply-jexl-filters-first`. Filters in `VariantFiltration` can compare with texts too and ask the site, as in `TYPE == 'SNP'`. Over 500 random runs of the two commands gave GATK 4.7.0.0's output ([what is there](https://github.com/yukaiquan/gatk-rs/blob/main/docs/JOINT-VCF-FILTERING.md#filter-expressions)).
+- **Fixed: where a long active region is cut.** Active stretches over 300 bases are cut at the quietest place. Where several places are equally quiet, which takes evenly spaced variants or the like, the last bit of a number decides, and that bit was not always GATK's. The cut then fell elsewhere, and DP, QUAL, PL and phasing of a few records beside it could differ. 20,000 random activity profiles are now cut where GATK 4.7.0.0 cuts them; before, 336 were not. All earlier versions are affected, but very rarely: a whole real plant sample had two such places, of about 100 bases each, among 524 million records, with the same genotypes. Both are now GATK's.
+- **Fixed: `ExcessHet` in a joint VCF** at a few sites with two or more ALT alleles, where a sample's two best genotypes have the same PL (GQ 0). One program could write 0.0405 and the other 0.0000. Genotypes, QUAL and all other fields were GATK's.
+- **Fixed: records that stand twice in the input.** Where a BAM holds the very same record twice, as after merging a file with itself, GATK counts it once in DP if its mapping quality is below 20 or its mate lies on another contig. gatkrs counted it twice.
+- **Fixed: reads longer than 4,096 bases** are called with `--pcr-indel-model` at its default too, instead of ending the run with an error.
+- **Every formula and every tie checked against GATK's own code.** The cut above came down to one bit, so all places of the kind were gone through, from BAM to joint VCF: about 11 million values of the formulas behind PL, GQ, QUAL and the annotations, and 900,000 read likelihoods are GATK's bit for bit. Three more spots were made the same that have never changed a record here: the last bit of SOR before it is rounded, the order in which the likelihoods of clipped reads are added, and the order of equal paths in the assembly.
+- **Fixed: `HaplotypeCaller` without `-ERC GVCF` could stop** with "reads were called before they were downsampled" when `-L` intervals lay close together and many reads began at one place. In the same mode, the QD of a few sites, those of 35 or more, could differ from GATK's.
+- **Fixed: `GenotypeGVCFs -all-sites` with several `-V`** wrote some sites inside a long deletion otherwise than GATK does after `CombineGVCFs`.
+- **Fixed: the header of `-ERC BP_RESOLUTION`** had the lines for reference blocks, which GATK writes for `-ERC GVCF` only.
 
-Simulated data only: about 70 random runs of `HaplotypeCaller` against GATK 4.6.2.0 and 330 against 0.1.8 (intervals, BAM and CRAM, GVCF and VCF, 1 to 7 threads, deep places), 1.8 million GVCF records of four samples against GATK 4.6.2.0, and the release check against GATK 4.7.0.0 have no difference.
+Besides, two pieces of a real plant sample were varied at random (other SNPs and indels, repeats, depth, errors, a second haplotype; `scripts/general/remix_reads.py`): over 2 million records of more than 600 sets have no difference from GATK 4.7.0.0, nor have the active regions, haplotypes and read likelihoods they come from. The same sets show the wrong cut of 0.1.8.
+
+For the other changes, simulated data only: about 70 random runs of `HaplotypeCaller` against GATK 4.6.2.0 and 330 against 0.1.8 (intervals, BAM and CRAM, GVCF and VCF, 1 to 7 threads, deep places), 1.8 million GVCF records of four samples against GATK 4.6.2.0, and the release check against GATK 4.7.0.0 have no difference.
 
 ### 中文
 
-用 0.1.8 做的 GVCF 和联合 VCF 都可以继续用，记录不变。这一版遇到不完整的输入会停下来，会显示进度，并且在两种原来用不上多线程的情况下也能用上。
+用 0.1.8 做的 GVCF 和联合 VCF 都可以继续用。`HaplotypeCaller` 改正了几处很少见的、和 GATK 不一样的地方（见列表末尾），只有要求每条记录都和 GATK 相同时才值得重跑。这一版遇到不完整的输入会停下来，会显示进度，并且在两种原来用不上多线程的情况下也能用上。
 
 - **不完整的文件会被拒绝。** BAM、CRAM 或 `.vcf.gz` 如果因为生成或拷贝中途被停掉而缺了结尾，凡是要读完整个文件的命令现在都会报错。以前看断在哪里，`CombineGVCFs` 和 `GenotypeGVCFs` 有时会照常读完，不给任何提示，联合 VCF 里这个样本从断点往后就没有位点。想检查手头的文件：BAM 和 CRAM 用 `samtools quickcheck -v *.bam *.cram`，GVCF 重新跑一遍联合分型即可。
 - **输出写完才有正式的文件名。** 写完之前以 `.partial` 结尾。运行被强行停掉，不会留下看起来像结果的文件；重新运行会覆盖没写完的文件。
@@ -31,8 +43,20 @@ Simulated data only: about 70 random runs of `HaplotypeCaller` against GATK 4.6.
 - **`VariantsToTable` 不再限制大小**，逐条写出，内存约 6 MB。以前默认超过 64 MiB 就报错。速度也快了约 7 倍：500 个模拟样本、16,000 个位点的基因型，从 6.5 秒降到 0.9 秒。
 - **报错会写出是哪个文件**，运行到一半出错也一样；输出目录不存在时会直接说明。GVCF 没有索引又用了 `-L` 时会有警告，因为这时要读完整个文件。
 - **只能取一个值的参数只能写一次。** `HaplotypeCaller`、`CombineGVCFs` 和 `GenotypeGVCFs` 的命令行和 `--arguments_file` 合在一起算，和 GATK 一样。以前以最后一个为准。比如 `-O` 写了两次，现在会报错。
+- **一个样本可以有多个文件。** `HaplotypeCaller -I lane1.bam -I lane2.cram`，或者给一个 `.list` 文件，就能直接用一个样本的多个 BAM 和 CRAM，不用先合并。约 140 次随机运行的记录和 GATK 4.7.0.0 相同（[说明](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#several-files-of-one-sample)，英文）。
+- **`SelectVariants -select`** 可以用表达式挑位点，例如 `-select "QD > 10.0 && vc.isSNP()"`、`-select "vc.getGenotype('S1').isHet()"`，也支持 `--invertSelect`、`--select-genotype-expressions` 和 `--apply-jexl-filters-first`。`VariantFiltration` 的条件也能和文字比较、对位点提问，例如 `TYPE == 'SNP'`。两个命令共 500 多次随机运行，输出和 GATK 4.7.0.0 相同（[能写什么](https://github.com/yukaiquan/gatk-rs/blob/main/docs/JOINT-VCF-FILTERING.zh-CN.md#过滤条件)）。
+- **修复：长的活跃区域切在哪里。** 连续活跃超过 300 bp 时，要在最平静的地方切开。有几个地方一样平静时（例如变异间隔很均匀），由一个数的最后一位决定，而这一位以前和 GATK 不总是相同。这时会切在别处，切口旁边少数记录的 DP、QUAL、PL 和定相可能不同。现在 20,000 条随机的活跃度曲线都和 GATK 4.7.0.0 切在同一处，以前有 336 条不同。以前的版本都有这个问题，但非常少见：一个真实植物样本全基因组 5.24 亿条记录里有两处，每处约 100 bp，基因型没有变；现在这两处也和 GATK 相同。
+- **修复：联合 VCF 的 `ExcessHet`**，只涉及有两个以上 ALT、并且有样本前两种基因型 PL 相同（GQ 0）的少数位点，例如一个写 0.0405，另一个写 0.0000。基因型、QUAL 和其他字段一直和 GATK 相同。
+- **修复：输入里完全重复的记录。** BAM 里同一条记录出现两次时（例如把同一个文件合并了两次），如果它的比对质量低于 20，或者配对的 read 在别的 contig 上，GATK 在 DP 里只算一次，以前 gatkrs 算两次。
+- **修复：长度超过 4,096 bp 的 read** 在默认的 `--pcr-indel-model` 下不再报错退出。
+- **每个公式、每处并列都和 GATK 自己的代码核对过。** 上面那处切口的差别只差在一个二进制位上，所以从 BAM 到联合 VCF 把同类的地方全部查了一遍：PL、GQ、QUAL 和各个注释背后的公式，约 1,100 万个数值，加上 90 万个 read 似然值，和 GATK 逐位相同。另有三处也改成了和 GATK 一样，它们在测试里从没改变过任何记录：SOR 取整前的最后一位、剪切后的 read 似然值的相加顺序、组装里并列路径的先后。
+- **修复：`HaplotypeCaller` 不写 `-ERC GVCF` 时可能报错退出**，提示 “reads were called before they were downsampled”。条件是几个 `-L` 区间离得很近，又有很多 read 从同一个位置开始。同样的用法下，少数 QD 在 35 以上的位点，QD 可能和 GATK 不同。
+- **修复：`GenotypeGVCFs -all-sites` 用几个 `-V` 直接读多个 GVCF 时**，长缺失里的个别位点和 GATK 先合并再分型的写法不同。
+- **修复：`-ERC BP_RESOLUTION` 的文件头** 多了参考块的几行，GATK 只在 `-ERC GVCF` 时才写。
 
-只用模拟数据比过：`HaplotypeCaller` 随机运行，和 GATK 4.6.2.0 比了约 70 次，和 0.1.8 比了约 330 次（各种区间、BAM 和 CRAM、GVCF 和 VCF、1 到 7 个线程、特别深的位置）；四个样本的 180 万条 GVCF 记录和 GATK 4.6.2.0 比过；发布检查和 GATK 4.7.0.0 比过。都没有不同。
+另外，把一个真实植物样本的两小段 reads 随机改造（换 SNP 和插入缺失、重复序列、深度、错误、加第二条单倍型，脚本是 `scripts/general/remix_reads.py`），600 多组、200 多万条记录和 GATK 4.7.0.0 没有不同，中间的活跃区域、单倍型和 read 似然值也都相同。同样的数据能查出 0.1.8 切错的地方。
+
+其余改动只用模拟数据比过：`HaplotypeCaller` 随机运行，和 GATK 4.6.2.0 比了约 70 次，和 0.1.8 比了约 330 次（各种区间、BAM 和 CRAM、GVCF 和 VCF、1 到 7 个线程、特别深的位置）；四个样本的 180 万条 GVCF 记录和 GATK 4.6.2.0 比过；发布检查和 GATK 4.7.0.0 比过。都没有不同。
 
 ## 0.1.8
 

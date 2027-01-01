@@ -26,8 +26,8 @@ Records are written while the input is read, to a temporary file beside the outp
 
 ## What still differs from GATK
 
-- **Filter expressions** compare fields with numbers and join the comparisons with `&&`, `||`, `!` and parentheses. The rest of JEXL stops with an error (see [below](#filter-expressions)).
-- **Not there:** masks, SNP clusters and allele-specific filters in VariantFiltration; `-select` with JEXL, `--max-nocall-number`, `--concordance`, `--discordance`, `-se`, `-xl-sn` and `--preserve-alleles` in SelectVariants. An option that is not supported stops with an error.
+- **Expressions** compare fields with numbers and texts, or ask the record something, and join these with `&&`, `||`, `!` and parentheses. The rest of JEXL stops with an error (see [below](#filter-expressions)).
+- **Not there:** masks, SNP clusters and allele-specific filters in VariantFiltration; `--concordance`, `--discordance`, `-se` and `-xl-se` in SelectVariants. An option that is not supported stops with an error.
 - **Refused fields:** FORMAT/GL when genotypes are written anew, and FORMAT/SAC when alleles are removed.
 - **A plain `.vcf` gets no `.idx`.**
 - `-L` reads the whole file instead of using the index.
@@ -41,9 +41,10 @@ gatkrs VariantFiltration -V snps.vcf.gz -O snps.marked.vcf.gz \
   --genotype-filter-expression 'DP < 5 || isHet == 1 && GQ < 20' --genotype-filter-name shallow
 ```
 
-- **Comparisons:** a field and a number, either one first, with `<`, `<=`, `>`, `>=`, `==` or `!=`.
+- **Comparisons:** a field and a number, either one first, with `<`, `<=`, `>`, `>=`, `==` or `!=`. A field and a text in `'...'` or `"..."` with `==` or `!=`.
 - **Joining them:** `&&`, `||`, `!( )` and parentheses. `&&` binds more than `||`. The words `and`, `or`, `not`, `lt`, `le`, `gt`, `ge`, `eq` and `ne` work too, in lower case; spaces around symbols are optional.
-- **Fields of a site:** QUAL and every INFO field, a flag counting as 1.
+- **Fields of a site:** QUAL and every INFO field, a flag counting as 1, and CHROM, POS, FILTER, TYPE (`SNP`, `INDEL`, `MIXED`, `MNP`, `SYMBOLIC` or `NO_VARIATION`) and N_ALLELES.
+- **Questions to a site:** `vc.isSNP()`, `vc.isIndel()`, `vc.isMixed()`, `vc.isBiallelic()`, `vc.isVariant()`, `vc.isFiltered()`, `vc.isNotFiltered()`, `vc.hasAttribute('DP')` and others, and `vc.getStart()`, `vc.getType()`, `vc.getNAlleles()`, `vc.getPhredScaledQual()` or `vc.getAttribute('DP')` in a comparison.
 - **Fields of a genotype:** DP, GQ, `isHet`, `isHom`, `isHomRef`, `isHomVar` (1 or 0), other FORMAT fields with one value, then the fields of the site. As in GATK, a missing sample DP is replaced by INFO/DP, and a missing GQ is -1.
 
 Some of GATK's own rules are easy to trip over, and gatkrs follows them:
@@ -53,7 +54,21 @@ Some of GATK's own rules are easy to trip over, and gatkrs follows them:
 - **A number without a decimal point needs integer values.** `DP < 10` is fine, but `QD < 2` stops at the first QD of 6.5. Write `QD < 2.0`.
 - **`A && B` is not two filters.** Two filters also mark the sites where only one of the conditions holds.
 
-These stop with an error before anything is read: a field compared with another field or with text (`TYPE == 'SNP'`), arithmetic, functions such as `vc.getGenotype("S1")`, a field on its own (write `isHet == 1` or `DB == 1`), and AD, PL, GT and FT in genotype expressions. GATK can use some of them.
+These stop with an error before anything is read: a field compared with another field, arithmetic, other functions, `<` and `>` with texts, a field on its own (write `isHet == 1` or `DB == 1`), and AD, PL and GT in genotype expressions. GATK can use some of them.
+
+### Selecting with expressions
+
+```sh
+gatkrs SelectVariants -V cohort.vcf.gz -O good.vcf.gz \
+  -select "QD > 10.0 && vc.isSNP()" -select "QUAL > 1000.0"
+gatkrs SelectVariants -V cohort.vcf.gz -O het.vcf.gz \
+  -select "vc.getGenotype('S1').isHet() && vc.getGenotype('S2').isHomVar()"
+```
+
+- **`-select`** keeps a site when one of the expressions holds, and `--invertSelect` when none does. `--select-genotype-expressions` takes conditions on a genotype as above and keeps a site when one sample fulfils one of them.
+- **More questions than in VariantFiltration**, about the samples: `vc.getGenotype('S1')` followed by `.isHet()`, `.isHom()`, `.isHomRef()`, `.isHomVar()`, `.isCalled()`, `.isNoCall()`, `.getDP()`, `.getGQ()` or `.getAD().1` (the depth of the first alternate allele), and `homRefCount`, `hetCount`, `homVarCount`, `vc.getNoCallCount()` or `vc.isPolymorphicInSamples()`. VariantFiltration refuses these.
+- **With `-sn`,** the expressions see the site as it is in the output: AC, AF, AN and DP count the chosen samples. With `--apply-jexl-filters-first` they see it as it is in the input.
+- **A field with several values stops the run** when it is compared with a number, as in GATK, such as AF at a site with two alternate alleles. Keep those sites out with `--restrict-alleles-to BIALLELIC`, or with `vc.isBiallelic() && AF > 0.05`. So does a sample that the VCF does not have. VariantFiltration counts such a field as missing.
 
 ## How it was compared
 
@@ -62,6 +77,8 @@ These stop with an error before anything is read: a field compared with another 
 The 13 VCFs were 8 synthetic ones from `scripts/general/simulate_joint_vcf.py` (ploidy 1, 2, 4 and 6, up to six alternate alleles, some with mixed ploidy, half-missing genotypes, FT and missing fields) and 5 written by GenotypeGVCFs or like other programs write them, from the test files of this repository. **572 runs, 501,579 lines, 0 different.**
 
 The filter expressions were also compared on 26,165 random ones: site and genotype expressions joined with `&&`, `||`, `!` and parentheses, on small random VCFs in which fields are often missing or have several values, with and without `--missing-values-evaluate-as-failing` and the two inversions. Every output was the same. Where a value makes GATK stop, such as 6.5 compared with `2`, gatkrs stops too.
+
+`-select` and the other words that came with version 0.1.9 were compared on 316 more runs of SelectVariants and 246 of VariantFiltration with random expressions, where neither program stopped, and on 66 written by hand. Every output was the same, and where one program stopped on a value, so did the other.
 
 A larger file (38 samples, 50,000 records, 80 MB uncompressed, 25 MB as `.vcf.gz`) gave the same bytes after decompression in all four cases below. Compressed input and output, one thread, 4-core Xeon VM; each time is one run:
 

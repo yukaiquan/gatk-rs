@@ -15,6 +15,8 @@ struct Ahead {
     lo: i64,
     hi: i64,
     last: i64,
+    /// Where its span ends.
+    end: i64,
     /// The number of its job, if it has one.
     job: Option<usize>,
     found: Option<Activity>,
@@ -31,39 +33,34 @@ pub(super) struct Variants<'a> {
 }
 
 impl Variants<'_> {
-    /// Call the spans of one contig.
+    /// Call the spans of one contig. They go together: a region near the end of one can
+    /// wait for a crowded start that only the next one decides.
     pub fn contig(&mut self, tid: usize, spans: &[Interval], len: i64) -> Result<(), Error> {
         self.order
             .begin(tid, spans.iter().map(|x| (x.1, x.2)).collect());
-        for &span in spans {
-            self.span(span, len)?;
-        }
-        let write = writer(&mut self.out, &self.names, self.parts.ploidy, tid);
-        self.order.end(write)
-    }
-
-    fn span(&mut self, (tid, start, end): Interval, contig_len: i64) -> Result<(), Error> {
         let shared = self.parts.shared.clone();
         let step = self.parts.window;
         let padding = self.parts.region.padding;
-        let ahead = (start..end).step_by(step as usize).map(|lo| {
-            let hi = (lo + step).min(end);
-            let last = if hi == end { hi + padding } else { hi };
-            Ahead {
-                lo,
-                hi,
-                last,
-                job: None,
-                found: None,
-                seen: false,
-            }
+        let ahead = spans.iter().flat_map(|&(_, start, end)| {
+            (start..end).step_by(step as usize).map(move |lo| {
+                let hi = (lo + step).min(end);
+                let last = if hi == end { hi + padding } else { hi };
+                Ahead {
+                    lo,
+                    hi,
+                    last,
+                    end,
+                    job: None,
+                    found: None,
+                    seen: false,
+                }
+            })
         });
         let mut ahead = ahead.peekable();
-        let mut finder = RegionFinder::new(contig_len, self.parts.region, end);
+        let mut finder: Option<RegionFinder> = None;
         let mut chunks = Chunks::new(step);
         let mut windows: VecDeque<Ahead> = VecDeque::new();
         let mut called: Queue<Chunk, Called> = Queue::new();
-        let mut done = false;
         loop {
             let pool = &mut self.parts.pool;
             while !pool.busy() {
@@ -99,8 +96,9 @@ impl Variants<'_> {
                 window.job = Some(pool.send(job));
             }
             if pool.idle() {
-                if done && called.len() == 0 {
-                    return Ok(());
+                if called.len() + windows.len() + chunks.ready.len() == 0 && ahead.peek().is_none()
+                {
+                    break;
                 }
                 return Err("the calls of a VCF do not go on".into());
             }
@@ -128,7 +126,7 @@ impl Variants<'_> {
                         records.into_iter().for_each(|x| self.order.records(x));
                     }
                     let past = regions.last().map_or(0, |r| r.end);
-                    shared.cache.release(tid, past - REACH);
+                    shared.release(tid, past - REACH);
                     moved = true;
                 }
                 let write = writer(&mut self.out, &self.names, self.parts.ploidy, tid);
@@ -139,9 +137,12 @@ impl Variants<'_> {
                 {
                     moved = true;
                     if let Some(loci) = found.loci {
-                        let regions = finder.feed(&loci, (w.lo, w.hi));
+                        let region = self.parts.region;
+                        let own =
+                            finder.get_or_insert_with(|| RegionFinder::new(len, region, w.end));
+                        let regions = own.feed(&loci, (w.lo, w.hi));
                         self.order.regions(&regions, w.hi);
-                        done = w.hi == end;
+                        let done = w.hi == w.end;
                         windows.pop_front();
                         match self.order.undecided() {
                             None => chunks.add(tid, regions),
@@ -159,6 +160,10 @@ impl Variants<'_> {
                         }
                         if done {
                             chunks.close();
+                            finder = None;
+                        }
+                        if windows.is_empty() && ahead.peek().is_none() {
+                            self.order.complete();
                         }
                     } else {
                         w.job = None;
@@ -185,6 +190,7 @@ impl Variants<'_> {
                 }
             }
         }
+        self.order.end()
     }
 }
 

@@ -71,8 +71,8 @@ fn fisher_two_sided(t: [i32; 4]) -> f64 {
 /// GATK StrandOddsRatio.
 pub fn strand_odds_ratio(t: [i64; 4]) -> f64 {
     let [a, b, c, d] = t.map(|x| x as f64 + 1.0);
-    let ratio = (a * d) / (b * c);
-    let sym = ratio + 1.0 / ratio;
+    // In GATK's order: another one changes the last bit.
+    let sym = (a / b) * (d / c) + (b / a) * (c / d);
     let ref_ratio = a.min(b) / a.max(b);
     let alt_ratio = c.min(d) / c.max(d);
     jmath::ln(sym) + jmath::ln(ref_ratio) - jmath::ln(alt_ratio)
@@ -90,6 +90,12 @@ mod tests {
         let mut r = JavaRandom::new(GATK_SEED);
         assert_eq!(draw_qd(&mut r), "25.36");
         assert_eq!(draw_qd(&mut r), "28.73");
+    }
+
+    #[test]
+    fn strand_odds_have_the_last_bit_of_gatk() {
+        assert_eq!(strand_odds_ratio([114, 45, 163, 10]), 3.5990903686166);
+        assert_eq!(strand_odds_ratio([11, 48, 51, 33]), 0.875083394966178);
     }
 
     #[test]

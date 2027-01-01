@@ -44,6 +44,8 @@ struct Cli<'a> {
 
 /// Options that can be given several times.
 const REPEATED: &[&str] = &[
+    "-I",
+    "--input",
     "-V",
     "--variant",
     "-L",
@@ -63,7 +65,6 @@ const REPEATED: &[&str] = &[
 const SHORT: &[(&str, &str)] = &[
     ("-R", "--reference"),
     ("-O", "--output"),
-    ("-I", "--input"),
     ("-OVI", "--create-output-variant-index"),
     ("-OVM", "--create-output-variant-md5"),
     ("-ip", "--interval-padding"),
@@ -531,7 +532,8 @@ fn subtract(a: &[(usize, i64, i64)], b: &[(usize, i64, i64)]) -> Vec<(usize, i64
 pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     let mut cfg = HcConfig::default();
     let mut common = Common::default();
-    let (mut i, mut erc) = (None, None);
+    let mut inputs: Vec<PathBuf> = Vec::new();
+    let mut erc = None;
     let mut mbq: u8 = 10;
     let mut mismapping: i32 = 45;
     let mut call_conf = 30.0;
@@ -546,14 +548,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
         }
         let call = &mut cfg.call;
         match key {
-            "-I" | "--input" => {
-                if i.is_some() {
-                    return Err(Failure::cli(
-                        "HaplotypeCaller takes one -I, the reads of one sample",
-                    ));
-                }
-                i = Some(PathBuf::from(cli.value(key)?))
-            }
+            "-I" | "--input" => take_inputs(&mut inputs, cli.value(key)?)?,
             "-ERC" | "--emit-ref-confidence" => erc = Some(cli.value(key)?.to_string()),
             "-ploidy" | "--sample-ploidy" => cfg.ploidy = cli.num(key)?,
             "--threads" | "--rust-threads" | "--native-pair-hmm-threads" => {
@@ -737,11 +732,13 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     cfg.progress = common.progress();
     cfg.command_line = common.command_line.unwrap_or(true);
     let r = common.reference()?.to_path_buf();
-    let i = i.ok_or_else(|| Failure::cli("missing -I"))?;
+    if inputs.is_empty() {
+        return Err(Failure::cli("missing -I"));
+    }
     let o = common.output()?;
     cfg.intervals = common.intervals.resolve(&r)?;
     let command = format!("HaplotypeCaller {}", args.join(" "));
-    hc::run(&r, &i, &o, &cfg, &command).map_err(|e| Failure::cli(e.to_string()))?;
+    hc::run(&r, &inputs, &o, &cfg, &command).map_err(|e| Failure::cli(e.to_string()))?;
     common.finish(&o)
 }
 
@@ -806,7 +803,7 @@ fn check_hc(cfg: &HcConfig, mismapping: i32) -> Result<(), Failure> {
     Ok(())
 }
 
-/// Add the file of a `-V`, or those that a list names. GATK takes only files named
+/// Add the file of a `-I` or `-V`, or those that a list names. GATK takes only files named
 /// `.list` or `.args` as lists; here a text file of paths may have any other name too.
 fn take_inputs(inputs: &mut Vec<PathBuf>, value: &str) -> Result<(), Failure> {
     let lower = value.to_ascii_lowercase();

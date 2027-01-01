@@ -1,6 +1,7 @@
-//! Filter expressions: fields compared with numbers, joined by `&&`, `||`, `!` and
-//! parentheses. This is the part of JEXL that filters are written in, and it follows what
-//! JEXL 2.1.1 does with it in GATK.
+//! Expressions: fields compared with numbers and texts, and questions to the record as in
+//! `vc.isSNP()`, joined by `&&`, `||`, `!` and parentheses. This is the part of JEXL that
+//! filters are written in, and it follows what JEXL 2.1.1 does with it in GATK.
+use super::site;
 use crate::Failure;
 use std::cmp::Ordering;
 
@@ -14,7 +15,7 @@ const RESERVED: &[&str] = &[
     "false", "return", "in", "and", "or", "eq", "ne", "gt", "ge", "lt", "le", "mod", "div", "not",
 ];
 
-pub(super) struct Expression {
+pub(in crate::tools) struct Expression {
     /// The expression as given, for the header.
     pub source: String,
     root: Node,
@@ -22,16 +23,25 @@ pub(super) struct Expression {
 
 enum Node {
     Compare(Comparison),
+    /// The field is a question with a yes or a no.
+    Holds(usize),
     Not(Box<Node>),
     And(Box<[Node; 2]>),
     Or(Box<[Node; 2]>),
 }
 
 struct Comparison {
-    /// The number of the field among the [`Fields`].
+    /// The number of the field among the [`Fields`], and its name.
     field: usize,
+    name: String,
     operator: Operator,
-    number: Number,
+    constant: Constant,
+}
+
+enum Constant {
+    Number(Number),
+    /// Only for `==` and `!=`.
+    Text(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -77,11 +87,16 @@ enum Number {
 
 /// What a record or a sample has for a field.
 #[derive(Clone, Copy)]
-pub(super) enum Value<'a> {
+pub(in crate::tools) enum Value<'a> {
     Missing,
-    /// Several values, which JEXL cannot compare. That counts as missing.
+    /// Several values, which JEXL cannot compare with a number.
     List,
+    /// A question that JEXL cannot ask, and why.
+    Fault(&'static str),
+    /// `null`, which is unlike anything.
+    Null,
     Flag,
+    Bool(bool),
     Text(&'a str),
     Integer(i32),
     Real(f64),
@@ -89,7 +104,15 @@ pub(super) enum Value<'a> {
 
 /// The names of the fields in all expressions, each once.
 #[derive(Default)]
-pub(super) struct Fields(Vec<String>);
+pub(in crate::tools) struct Fields(Vec<String>);
+
+/// What becomes of an expression that JEXL stops at, for a list of values compared with a
+/// number or a sample that is not there. VariantFiltration tells it to go on.
+#[derive(Clone, Copy, PartialEq)]
+pub(in crate::tools) enum Trouble {
+    CountsAsMissing,
+    Stops,
+}
 
 impl Fields {
     fn number(&mut self, name: &str) -> usize {
@@ -114,7 +137,7 @@ impl Expression {
         }
         let error = |what: String| {
             Failure::from(format!(
-                "filter expression '{source}': {what}. Supported are fields compared with numbers, as in QD < 2.0, joined by &&, ||, ! and parentheses"
+                "expression \"{source}\": {what}. Supported are fields compared with numbers, as in QD < 2.0, or with texts, as in TYPE == 'SNP', and questions such as vc.isBiallelic(), joined by &&, ||, ! and parentheses"
             ))
         };
         let tokens = tokens(source).map_err(error)?;
@@ -137,28 +160,44 @@ impl Expression {
     /// JEXL, the right side of `&&` and `||` is not looked at if the left one decides.
     pub fn matches<'a>(
         &self,
+        trouble: Trouble,
         value: &mut impl FnMut(usize) -> Result<Value<'a>, Failure>,
     ) -> Result<Option<bool>, Failure> {
-        self.root.matches(value)
+        self.root.matches(trouble, value)
     }
 }
 
 impl Node {
     fn matches<'a>(
         &self,
+        trouble: Trouble,
         value: &mut impl FnMut(usize) -> Result<Value<'a>, Failure>,
     ) -> Result<Option<bool>, Failure> {
         match self {
-            Self::Compare(comparison) => comparison.matches(value(comparison.field)?),
-            Self::Not(node) => Ok(node.matches(value)?.map(|holds| !holds)),
-            Self::And(sides) => match sides[0].matches(value)? {
-                Some(true) => sides[1].matches(value),
+            Self::Compare(comparison) => comparison.matches(trouble, value(comparison.field)?),
+            Self::Holds(field) => match value(*field)? {
+                Value::Bool(holds) => Ok(Some(holds)),
+                Value::Fault(why) => trouble.at(why),
+                _ => Ok(None),
+            },
+            Self::Not(node) => Ok(node.matches(trouble, value)?.map(|holds| !holds)),
+            Self::And(sides) => match sides[0].matches(trouble, value)? {
+                Some(true) => sides[1].matches(trouble, value),
                 decided => Ok(decided),
             },
-            Self::Or(sides) => match sides[0].matches(value)? {
-                Some(false) => sides[1].matches(value),
+            Self::Or(sides) => match sides[0].matches(trouble, value)? {
+                Some(false) => sides[1].matches(trouble, value),
                 decided => Ok(decided),
             },
+        }
+    }
+}
+
+impl Trouble {
+    fn at(self, what: &str) -> Result<Option<bool>, Failure> {
+        match self {
+            Self::CountsAsMissing => Ok(None),
+            Self::Stops => Err(Failure::malformed(format!("{what}; GATK stops here too"))),
         }
     }
 }
@@ -166,15 +205,30 @@ impl Node {
 impl Comparison {
     /// `JexlArithmetic.compare`: an integer in the expression makes it a comparison of
     /// integers, unless the value is a real number. NaN is below every number.
-    fn matches(&self, value: Value) -> Result<Option<bool>, Failure> {
+    fn matches(&self, trouble: Trouble, value: Value) -> Result<Option<bool>, Failure> {
+        let number = match &self.constant {
+            Constant::Number(number) => *number,
+            Constant::Text(text) => return self.is_text(trouble, value, text),
+        };
         let decimal = |value: f64, number: f64| match value.partial_cmp(&number) {
             Some(order) => order,
             None if value.is_nan() => Ordering::Less,
             None => Ordering::Greater,
         };
-        let order = match (value, self.number) {
-            (Value::Missing | Value::List, _) => return Ok(None),
-            (Value::Flag, number) => {
+        let order = match (value, number) {
+            (Value::Missing, _) => return Ok(None),
+            (Value::Fault(why), _) => return trouble.at(why),
+            (Value::List, _) => {
+                let name = &self.name;
+                return trouble.at(&format!("{name} has several values here, and JEXL cannot compare those with a number")).map_err(|mut failure| {
+                    if matches!(name.as_str(), "AC" | "AF") {
+                        failure.message += ". --restrict-alleles-to BIALLELIC leaves out such sites";
+                    }
+                    failure
+                });
+            }
+            (Value::Null, _) => return Ok(Some(self.operator == Operator::NotEqual)),
+            (Value::Flag | Value::Bool(_), number) => {
                 let number = match number {
                     Number::Integer(n) => n as f64,
                     Number::Decimal(d) => d,
@@ -209,6 +263,30 @@ impl Comparison {
         };
         Ok(Some(self.operator.holds(order)))
     }
+
+    /// `JexlArithmetic.equals` with a text in the expression.
+    fn is_text(&self, trouble: Trouble, value: Value, text: &str) -> Result<Option<bool>, Failure> {
+        let unlike = |kind: &str| {
+            let name = &self.name;
+            Failure::malformed(format!(
+                "{name} is {kind} and compared with the text '{text}'; GATK stops here too"
+            ))
+        };
+        let equal = match value {
+            Value::Missing => return Ok(None),
+            Value::Fault(why) => return trouble.at(why),
+            Value::List | Value::Null => false,
+            // Every text but these is as true as a flag.
+            Value::Flag | Value::Bool(_) => !matches!(text, "" | "false"),
+            Value::Text(value) => value == text,
+            Value::Integer(value) => {
+                let text: i64 = text.parse().map_err(|_| unlike("an integer"))?;
+                i64::from(value) == text
+            }
+            Value::Real(value) => value == java_double(text).ok_or_else(|| unlike("a number"))?,
+        };
+        Ok(Some(equal == (self.operator == Operator::Equal)))
+    }
 }
 
 /// `Double.parseDouble`, but for hexadecimal numbers: only NaN and Infinity are words, and
@@ -228,6 +306,9 @@ fn java_double(raw: &str) -> Option<f64> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Token<'a> {
     Name(&'a str),
+    /// A question to the record, as in `vc.getGenotype('S1').isHet()`.
+    Call(&'a str),
+    Text(&'a str),
     Number(Number),
     Compare(Operator),
     And,
@@ -241,7 +322,7 @@ enum Token<'a> {
 impl std::fmt::Display for Token<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         f.write_str(match self {
-            Self::Name(name) => name,
+            Self::Name(name) | Self::Call(name) | Self::Text(name) => name,
             Self::Number(_) => "number",
             Self::Compare(_) => "comparison",
             Self::And => "&&",
@@ -283,6 +364,18 @@ fn tokens(source: &str) -> Result<Vec<Token<'_>>, String> {
             });
             let text = &rest[..end.unwrap_or(rest.len())];
             (text.len(), Token::Number(number(text)?))
+        } else if let quote @ ('\'' | '"') = first {
+            let text = rest[1..].split(quote).next().unwrap_or_default();
+            if text.len() + 2 > rest.len() {
+                return Err(format!("a {quote} is missing"));
+            }
+            if text.contains('\\') {
+                return Err("a text with \\ is not supported".into());
+            }
+            (text.len() + 2, Token::Text(text))
+        } else if rest.starts_with("vc.") {
+            let length = call(rest)?;
+            (length, Token::Call(&rest[..length]))
         } else if word(first) {
             let end = rest.find(|c| !word(c)).unwrap_or(rest.len());
             let token = match &rest[..end] {
@@ -308,6 +401,30 @@ fn tokens(source: &str) -> Result<Vec<Token<'_>>, String> {
         rest = rest[length..].trim_start_matches(' ');
     }
     Ok(tokens)
+}
+
+/// The length of a question at the start of `source`: names, numbers and arguments in
+/// parentheses, each after a point.
+fn call(source: &str) -> Result<usize, String> {
+    let mut inside = None;
+    let mut open = false;
+    for (i, c) in source.char_indices() {
+        match (inside, c) {
+            (Some(quote), _) if c == quote => inside = None,
+            (Some(_), _) => {}
+            (None, '\'' | '"') if open => inside = Some(c),
+            (None, '(') if !open => open = true,
+            (None, ')') if open => open = false,
+            (None, '.' | '_') => {}
+            (None, _) if c.is_ascii_alphanumeric() => {}
+            _ if open => break,
+            _ => return Ok(i),
+        }
+    }
+    match open || inside.is_some() {
+        true => Err("a ) is missing after vc".into()),
+        false => Ok(source.len()),
+    }
 }
 
 /// A number as JEXL reads it. One with a decimal point is a `Float` there, so it has the
@@ -383,7 +500,13 @@ impl<'a> Parser<'a, '_> {
             return Err("it is nested too deeply".into());
         }
         if self.takes(Token::Not) {
-            if !matches!(self.tokens, [Token::Open | Token::Not, ..]) {
+            let whole = matches!(
+                self.tokens,
+                [Token::Open | Token::Not, ..]
+                    | [Token::Call(_)]
+                    | [Token::Call(_), Token::And | Token::Or | Token::Close, ..]
+            );
+            if !whole {
                 return Err("! needs parentheses, as in !(QD < 2.0)".into());
             }
             return Ok(Node::Not(Box::new(self.one(depth + 1)?)));
@@ -398,28 +521,46 @@ impl<'a> Parser<'a, '_> {
         let left = self.side()?;
         let operator = match self.tokens {
             [Token::Compare(operator), ..] => *operator,
-            _ => return Err("a field or number stands alone, without a comparison".into()),
+            _ => match left {
+                Side::Field(name) if site::is_question(name) => {
+                    return Ok(Node::Holds(self.fields.number(name)));
+                }
+                _ => return Err("a field or number stands alone, without a comparison".into()),
+            },
         };
         self.next()?;
-        let (name, operator, number) = match (left, self.side()?) {
-            (Side::Field(name), Side::Number(number)) => (name, operator, number),
-            (Side::Number(number), Side::Field(name)) => (name, operator.turned(), number),
-            _ => return Err("a comparison needs one field and one number".into()),
+        let (name, operator, constant) = match (left, self.side()?) {
+            (Side::Field(name), Side::Constant(constant)) => (name, operator, constant),
+            (Side::Constant(constant), Side::Field(name)) => (name, operator.turned(), constant),
+            _ => return Err("a comparison needs one field and one number or text".into()),
         };
+        if site::is_question(name) {
+            return Err(format!("{name} holds or not, without a comparison"));
+        }
+        if let Constant::Text(text) = &constant
+            && !matches!(operator, Operator::Equal | Operator::NotEqual)
+        {
+            return Err(format!(
+                "only == and != are supported with the text '{text}'"
+            ));
+        }
         Ok(Node::Compare(Comparison {
             field: self.fields.number(name),
+            name: name.to_owned(),
             operator,
-            number,
+            constant,
         }))
     }
 
     fn side(&mut self) -> Result<Side<'a>, String> {
         let negative = self.takes(Token::Minus);
+        let number = |number| Ok(Side::Constant(Constant::Number(number)));
         match self.next()? {
-            Token::Name(name) if !negative => Ok(Side::Field(name)),
-            Token::Number(number) if !negative => Ok(Side::Number(number)),
-            Token::Number(Number::Integer(n)) => Ok(Side::Number(Number::Integer(-n))),
-            Token::Number(Number::Decimal(d)) => Ok(Side::Number(Number::Decimal(-d))),
+            Token::Name(name) | Token::Call(name) if !negative => Ok(Side::Field(name)),
+            Token::Text(text) if !negative => Ok(Side::Constant(Constant::Text(text.into()))),
+            Token::Number(n) if !negative => number(n),
+            Token::Number(Number::Integer(n)) => number(Number::Integer(-n)),
+            Token::Number(Number::Decimal(d)) => number(Number::Decimal(-d)),
             other => Err(format!("unexpected {other}")),
         }
     }
@@ -427,7 +568,7 @@ impl<'a> Parser<'a, '_> {
 
 enum Side<'a> {
     Field(&'a str),
-    Number(Number),
+    Constant(Constant),
 }
 
 #[cfg(test)]
@@ -449,7 +590,8 @@ mod tests {
                 None => Value::Missing,
             })
         };
-        expression.matches(&mut value).map_err(|_| ())
+        let trouble = Trouble::CountsAsMissing;
+        expression.matches(trouble, &mut value).map_err(|_| ())
     }
 
     #[test]
@@ -508,6 +650,11 @@ mod tests {
             ),
             ("DP < 3000000000", Some(true)),
             ("DB == 2.0 && DB < 2 && DB != 0", Some(true)),
+            // Texts.
+            ("QD == '6.5' && \"12\" == DP && DP != '12.0'", Some(true)),
+            ("DB == 'x' && DB != 'false' && DB != ''", Some(true)),
+            ("AF == '0.1,0.2' || AF == '0.1'", Some(false)),
+            ("AF != 'x' && !(MISS == 'x')", None),
             // A missing value ends it all, if it is looked at.
             ("MISS < 1.0 || QD < 7.0", None),
             ("QD < 7.0 || MISS < 1.0", Some(true)),
@@ -518,6 +665,10 @@ mod tests {
         ] {
             assert_eq!(answer(source, &values), Ok(expected), "{source}");
         }
+        let mut fields = Fields::default();
+        let list = Expression::parse("AF > 0.1 || QD > 2.0", &mut fields).unwrap();
+        let mut value = |_| Ok(Value::List);
+        assert!(list.matches(Trouble::Stops, &mut value).is_err());
         // JEXL stops at the value.
         assert_eq!(answer("QD < 7", &values), Err(()));
         assert_eq!(answer("DP < 1 && QD < 7", &values), Ok(Some(false)));
@@ -549,8 +700,16 @@ mod tests {
             "QD = 2.0",
             "QD < 2.0 AND DP > 1",
             "QD / 2 < 2.0",
-            "vc.isSNP()",
-            "TYPE == 'SNP'",
+            "vc.isSNP() == 1",
+            "!vc.getStart() > 3",
+            "vc.isSNP() == true",
+            "vc.nope()",
+            "vc.getGenotype('S1)",
+            "vc.isSNP",
+            "TYPE < 'SNP'",
+            "TYPE == 'SNP",
+            "TYPE == 'S\\'NP'",
+            "'a' == 'a'",
             "size < 2",
             "QD < 2.0\n",
             "QD < 99999999999999999999",

@@ -9,7 +9,8 @@
 //! Modified translation of GATK 4.7.0.0, Copyright 2021 Broad Institute, Inc.,
 //! under the Apache License 2.0; see NOTICE.
 use super::jmath;
-use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
 use std::hash::{BuildHasherDefault, Hasher};
 
 /// A fast hasher for k-mer keys (the multiply-rotate hash of rustc's
@@ -1672,32 +1673,56 @@ struct PathState {
     last: usize,
 }
 
-impl PartialEq for PathState {
-    fn eq(&self, o: &Self) -> bool {
-        self.cmp(o) == std::cmp::Ordering::Equal
+impl PathState {
+    /// GATK `K_BEST_HAPLOTYPE_COMPARATOR`: the higher score first, then the
+    /// bases that are greatest by `BASES_COMPARATOR`.
+    fn order(&self, o: &Self) -> Ordering {
+        jmath::compare(o.score, self.score).then_with(|| o.bases.cmp(&self.bases))
     }
 }
-impl Eq for PathState {}
-impl PartialOrd for PathState {
-    fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> {
-        Some(self.cmp(o))
+
+/// Java's `PriorityQueue`. Paths can be equal to the comparator and still end on
+/// different vertices; which of those comes first depends on how the heap is kept.
+struct PathQueue(Vec<PathState>);
+
+impl PathQueue {
+    fn push(&mut self, path: PathState) {
+        let mut k = self.0.len();
+        self.0.push(path);
+        while k > 0 {
+            let parent = (k - 1) / 2;
+            if self.0[k].order(&self.0[parent]).is_ge() {
+                break;
+            }
+            self.0.swap(k, parent);
+            k = parent;
+        }
     }
-}
-impl Ord for PathState {
-    /// BinaryHeap pops the greatest: higher score first, then the bases
-    /// that are greatest by BASES_COMPARATOR (the GATK comparator reverses
-    /// it and PriorityQueue pops the least).
-    fn cmp(&self, o: &Self) -> std::cmp::Ordering {
-        self.score
-            .partial_cmp(&o.score)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then_with(|| self.bases.cmp(&o.bases))
+
+    fn pop(&mut self) -> Option<PathState> {
+        if self.0.is_empty() {
+            return None;
+        }
+        let first = self.0.swap_remove(0);
+        let n = self.0.len();
+        let mut k = 0;
+        while k < n / 2 {
+            let (left, right) = (2 * k + 1, 2 * k + 2);
+            let smaller = right < n && self.0[left].order(&self.0[right]).is_gt();
+            let child = if smaller { right } else { left };
+            if self.0[k].order(&self.0[child]).is_le() {
+                break;
+            }
+            self.0.swap(k, child);
+            k = child;
+        }
+        Some(first)
     }
 }
 
 fn k_best_paths(g: &Graph, source: usize, sink: usize, max: usize) -> Vec<(Vec<u8>, f64)> {
     let mut result = Vec::new();
-    let mut heap = BinaryHeap::new();
+    let mut heap = PathQueue(Vec::new());
     heap.push(PathState {
         score: 0.0,
         bases: g.v[source].seq.to_vec(),
@@ -2070,6 +2095,26 @@ mod tests {
             };
             assert_eq!(graph(true), graph(false));
         }
+    }
+
+    #[test]
+    fn equal_paths_leave_the_queue_in_the_order_of_java() {
+        let mut queue = PathQueue(Vec::new());
+        let mut order = Vec::new();
+        let worse = [1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0];
+        for (last, worse) in worse.into_iter().enumerate() {
+            queue.push(PathState {
+                score: -f64::from(worse),
+                bases: Vec::new(),
+                last,
+            });
+            if last == 6 || last == 8 {
+                order.push(queue.pop().unwrap().last);
+            }
+        }
+        order.extend(std::iter::from_fn(|| queue.pop()).map(|x| x.last));
+        // What java.util.PriorityQueue gives for the same calls.
+        assert_eq!(order, [1, 3, 8, 10, 11, 6, 7, 5, 4, 0, 9, 2]);
     }
 
     #[test]

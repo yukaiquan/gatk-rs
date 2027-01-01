@@ -320,20 +320,26 @@ fn trimmed_haplotypes(
 /// The reads clipped to the window: those to genotype with, and those that
 /// only count for depth.
 fn window_reads(reads: Vec<Read>, start: i64, end: i64, mapq: u8) -> (Vec<Read>, Vec<Read>) {
-    let (mut used, mut aside) = (Vec::new(), Vec::new());
-    for mut r in reads {
-        // GATK drops stubs shorter than 10 bases, and sets reads whose mate
-        // maps to another contig aside: they count in DP and RAW_MQandDP.
-        if r.clip_to(start, end)
-            && r.seq.len() - r.leading_soft_clip() - r.trailing_soft_clip() >= 10
-        {
-            if r.mapq >= mapq && !r.mate_elsewhere() {
-                used.push(r);
-            } else {
-                aside.push(r);
-            }
-        }
-    }
+    let clipped = reads
+        .into_iter()
+        .filter_map(|mut r| r.clip_to(start, end).then_some(r));
+    // GATK drops stubs shorter than 10 bases, and sets reads whose mate
+    // maps to another contig aside: they count in DP and RAW_MQandDP.
+    let long = |r: &Read| r.seq.len() - r.leading_soft_clip() - r.trailing_soft_clip() >= 10;
+    let counts = |r: &Read| r.mapq >= mapq && !r.mate_elsewhere();
+    let (mut used, mut aside): (Vec<_>, Vec<_>) = clipped.filter(long).partition(counts);
+    // GATK sorts again here (`AssemblyRegion.trim`), since clipping moves reads to a
+    // common start. The likelihoods of a genotype are added up in this order.
+    used.sort_by(read_coordinate_cmp);
+    // Those aside are a set in GATK: a record that stands in the input twice counts once.
+    aside.sort_by(|a, b| read_coordinate_cmp(a, b).then(a.tags.cmp(&b.tags)));
+    aside.dedup_by(|a, b| {
+        read_coordinate_cmp(a, b).is_eq()
+            && a.tags == b.tags
+            && a.cigar[..] == b.cigar[..]
+            && a.seq == b.seq
+            && a.qual == b.qual
+    });
     (used, aside)
 }
 
@@ -545,4 +551,45 @@ pub fn read_coordinate_cmp(a: &Read, b: &Read) -> std::cmp::Ordering {
                 .then_with(|| a.mate_start.cmp(&b.mate_start))
         })
         .then_with(|| a.tlen.cmp(&b.tlen))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_clipped_to_one_start_are_sorted_by_name() {
+        let read = |name: &str, start: i64| Read {
+            name: name.as_bytes().to_vec().into(),
+            start,
+            mapq: 60,
+            cigar: vec![(crate::calling::read::Op::M, 40)].into(),
+            seq: vec![b'A'; 40].into(),
+            qual: vec![30; 40].into(),
+            ..Read::default()
+        };
+        let reads = vec![read("c", 80), read("a", 90), read("b", 95), read("0", 101)];
+        let (used, aside) = window_reads(reads, 100, 130, 20);
+        let names: Vec<&[u8]> = used.iter().map(|r| &r.name[..]).collect();
+        assert_eq!(names, [&b"a"[..], b"b", b"c", b"0"]);
+        assert!(aside.is_empty());
+    }
+
+    #[test]
+    fn a_read_set_aside_counts_once() {
+        let read = |tags: u64, mapq: u8| Read {
+            name: b"a".to_vec().into(),
+            start: 100,
+            mapq,
+            cigar: vec![(crate::calling::read::Op::M, 40)].into(),
+            seq: vec![b'A'; 40].into(),
+            qual: vec![30; 40].into(),
+            tags,
+            ..Read::default()
+        };
+        // A copy, one of another read group, and two that are genotyped with.
+        let reads = vec![read(1, 9), read(2, 9), read(1, 9), read(1, 60), read(1, 60)];
+        let (used, aside) = window_reads(reads, 90, 150, 20);
+        assert_eq!((used.len(), aside.len()), (2, 2));
+    }
 }

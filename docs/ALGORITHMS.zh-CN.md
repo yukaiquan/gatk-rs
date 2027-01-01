@@ -109,7 +109,7 @@ HaplotypeCaller 对基因组走两遍（`hc/mod.rs::run`）。第一遍算每个
 |---|---|
 | **输入** | 每个位点上堆叠的碱基（pileup） |
 | **输出** | 一串首尾相接的区域，每个标为活跃或不活跃，最长 300 bp |
-| **源码** | `pileup.rs::activity_at`、`ref_vs_any`、`Partitioner`，`activity.rs::non_reference`，`hc/activity.rs` |
+| **源码** | `pileup.rs::activity_at`、`ref_vs_any`、`Partitioner`，`activity.rs::NonReference`，`hc/activity.rs` |
 | **对应的 GATK 类** | `HaplotypeCallerEngine.isActive`、`ReferenceConfidenceModel`、`BandPassActivityProfile`、`AssemblyRegionIterator` |
 
 组装和 PairHMM 很慢，所以先用便宜的办法找出“可能有变异”的地方。
@@ -132,7 +132,7 @@ GL_i = \sum_{r=1}^{n} \log_{10}\!\big[(P-i)\,p_r(\text{ref}) + i\,p_r(\text{alt}
 
 `GL` 先变成整数 PL，再乘上先验。先验是 beta 二项分布，伪计数为参考 10、非参考 0.01，来自杂合率 0.001 和标准差 0.01：`10 = 0.001 / 0.01²`，`0.01 = 0.001 × 10`。活跃度等于 `1 - P(全部是参考)`。如果“全部是参考”本来就是最可能的，活跃度直接记为 0。
 
-举例，二倍体，碱基质量值都是 30（用 `ref_vs_any` 和 `non_reference` 实际算出）：
+举例，二倍体，碱基质量值都是 30（用 `ref_vs_any` 和 `NonReference` 实际算出）：
 
 | 总数 | 非参考 | PL（0、1、2 份非参考） | 活跃度 |
 |--:|--:|---|--:|
@@ -154,6 +154,8 @@ GL_i = \sum_{r=1}^{n} \log_{10}\!\big[(P-i)\,p_r(\text{ref}) + i\,p_r(\text{alt}
 平滑后大于 0.002 的位点是活跃的，连续的同类位点合成一个区域。活跃区域连续达到 300 bp 时要切开，切点选活跃度最低的局部低谷，并且切下的一段不短于 50 bp。没有被切开的区域可以更短，例如一个孤立的、活跃度为 1 的位点得到 75 bp 的区域，活跃度 0.09 的只有 11 bp。每个区域两侧再各加 100 bp，供后面组装使用。
 
 > **要对上的细节：** GATK 边读边切。攒够 400 个位点（最大长度 300，加上活跃度最远能传播的 100）就在加入下一个位点之前尝试切出一个区域。这时后面的位点还没有读到，切点可能和“看完全部再切”不同。`Partitioner::feed` 用同样的时机切。
+>
+> 几个低谷一样低时，切在哪里取决于浮点数的最后一位，所以活跃度本身也要和 GATK 每一位都相同，包括它用的 commons-math `logGamma`（`cmath.rs::log_gamma`）。0.1.8 及以前用的公式在数学上相等，但约 4% 的值最后一位不同。连续活跃超过 300 bp、变异间隔又很均匀时，偶尔会切在别处，切口两侧的 reads 和单倍型也就跟着变。
 
 ## 第 3 步：局部组装
 
@@ -569,6 +571,8 @@ chr1  652  .  G  A  1638.95  .  AC=3;AF=0.500;AN=6;…;FS=0.000;…;MQ=60.00;…
 | CombineGVCFs 的输入里有不带 `<NON_REF>` 的记录 | 继续，GenotypeGVCFs 可能报错 | 报错停下 |
 | 很早的 GATK（3.5 以前）写的 `<*:DEL>`，不经 CombineGVCFs 直接联合分型 | 补上一个 `*` 再算 `QUAL` | 不补，`QUAL` 可能不同 |
 | GVCF 里有空行，或样本列的值比 FORMAT 的字段多 | 报错停下 | 继续 |
+| 几个 `-I` 的 BAM 是不同的样本，又用 `-ERC NONE` | 写出每个样本一列的 VCF | 报错停下；输出 GVCF 时两个程序都停下 |
+| 同一个 BAM 用 `-I` 给了两次 | 每条 read 算两次 | 也算两次，并给出警告；少数位点的 DP 可能差 1 |
 | 文件头 | 写 `##GATKCommandLine` | 写 `##gatkrsCommandLine` |
 | 输出是未压缩的 `.vcf` | 同时写 `.idx` 索引 | 不写索引 |
 | BAM 文件头里有参考序列没有的染色体，又没有用 `-L` 避开它 | 跑到那条染色体才报错 | 开始时就报错 |

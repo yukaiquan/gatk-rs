@@ -73,6 +73,12 @@ impl Order {
         let new = marks.starts.iter().filter(|x| x.0 >= until);
         self.starts.extend(new.copied());
         for &(start, end) in &marks.covered {
+            // The left end of a read can be left out as adaptor, so what reads cover from
+            // here on can change with reads that start later.
+            let (start, end) = (start.max(until), end.min(marks.until));
+            if start >= end {
+                continue;
+            }
             match self.covered.back_mut() {
                 Some(last) if start <= last.1 => last.1 = last.1.max(end),
                 _ => self.covered.push_back((start, end)),
@@ -143,10 +149,13 @@ impl Order {
         }
     }
 
-    /// The contig has ended, and all its regions have been called.
-    pub fn end(&mut self, write: impl FnMut(&VarRecord) -> Result<(), Error>) -> Result<(), Error> {
+    /// All reads and regions of the contig are known.
+    pub fn complete(&mut self) {
         (self.until, self.reached) = (END, END);
-        self.advance(write)?;
+    }
+
+    /// The contig has ended.
+    pub fn end(&self) -> Result<(), Error> {
         match self.called.is_empty() && self.ready.is_empty() && self.crowded.is_empty() {
             true => Ok(()),
             false => Err("regions of a contig are left over".into()),
@@ -192,5 +201,32 @@ impl Order {
         while self.covered.front().is_some_and(|x| x.1 <= from) {
             self.covered.pop_front();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::calling::hc::HcConfig;
+    use crate::calling::hc::input::Shared;
+    use crate::calling::io::Contig;
+
+    #[test]
+    fn a_later_read_can_cover_what_an_earlier_one_leaves_out() {
+        let (cfg, contigs) = (HcConfig::default(), [Contig::new("a", 1_000)]);
+        let shared = Shared::new(1, None, &[], &contigs, &cfg, None);
+        let mut order = Order::new(Thinner::new(shared, &cfg));
+        order.begin(0, vec![(0, 1_000)]);
+        let marks = |starts: &[i64], covered: &[(i64, i64)], until| Marks {
+            starts: starts.iter().map(|&x| (x, false)).collect(),
+            covered: covered.to_vec(),
+            until,
+        };
+        // The read at 50 is adaptor up to 90.
+        order.see(&marks(&[10, 50], &[(10, 40), (90, 150)], 60), &[]);
+        let second = marks(&[10, 50, 70, 80, 120], &[(10, 40), (70, 150)], 130);
+        order.see(&second, &[]);
+        assert_eq!(order.chosen(45), (80, true));
+        assert_eq!(order.chosen(20), (50, true));
     }
 }

@@ -1,11 +1,12 @@
 //! Reading the input: filters, crowded starts and what every worker knows of them.
 use super::HcConfig;
-use crate::calling::io::{Alignments, Contig, Error, Interval, Keep, ReadCache, Reference};
+use crate::calling::inputs::Inputs;
+use crate::calling::io::{Contig, Error, Interval, Keep, ReadCache, Reference, Seen};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
 use crate::calling::progress::Progress;
 use crate::calling::read::{self, Op, Read};
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
 
 pub(super) const READ_MARGIN: i64 = 1000;
@@ -25,13 +26,16 @@ pub(super) struct Shared {
     pub kept: Arc<RwLock<Kept>>,
     /// The reads that GATK sees and its filters let through.
     keep: Keep,
-    pub cache: Arc<ReadCache>,
+    /// One for each file.
+    caches: Arc<[ReadCache]>,
     pub progress: Option<Arc<Progress>>,
 }
 
 impl Shared {
-    /// `spans` are what is worked on: the `intervals`, or all there is.
+    /// `spans` are what is worked on: the `intervals`, or all there is. The reads are
+    /// in so many `files`.
     pub fn new(
+        files: usize,
         intervals: Option<&[Interval]>,
         spans: &[Interval],
         contigs: &[Contig],
@@ -59,26 +63,38 @@ impl Shared {
             let (from, to) = (start - near, end + padding);
             (tid, from.max(0), to.min(contigs[tid].len))
         };
+        let seen: Seen = Arc::new(move |stretch| sees(&shards, stretch));
+        let sees = Arc::clone(&seen);
         Self {
             kept: Arc::default(),
             keep: Keep {
                 min_mapq,
-                read: Arc::new(move |r| r.passes_default_filters(min_mapq) && sees(&shards, r)),
+                read: Arc::new(move |r| {
+                    r.passes_default_filters(min_mapq) && sees((r.tid, r.start, r.end()))
+                }),
+                seen: (files > 1).then_some(seen),
             },
-            cache: Arc::new(ReadCache::new(spans.iter().map(reads))),
+            caches: (0..files)
+                .map(|_| ReadCache::new(spans.iter().map(reads)))
+                .collect(),
             progress,
         }
     }
+
+    /// Forget the reads that end before `pos`.
+    pub fn release(&self, tid: usize, pos: i64) {
+        self.caches.iter().for_each(|x| x.release(tid, pos));
+    }
 }
 
-/// Whether GATK, reading only its padded intervals, sees the read.
-fn sees(shards: &Option<Shards>, r: &Read) -> bool {
+/// Whether GATK, reading only its padded intervals, sees a record of this stretch.
+fn sees(shards: &Option<Shards>, (tid, start, end): Interval) -> bool {
     let Some(shards) = shards else {
         return true;
     };
-    let v = &shards[r.tid];
-    let i = v.partition_point(|&(_, e)| e <= r.start);
-    v.get(i).is_some_and(|&(s, _)| s < r.end())
+    let v = &shards[tid];
+    let i = v.partition_point(|&(_, e)| e <= start);
+    v.get(i).is_some_and(|&(s, _)| s < end)
 }
 
 /// Decides which reads stay at the crowded starts. GATK draws them from one
@@ -126,21 +142,21 @@ impl Thinner {
 /// `intervals` for these contigs.
 pub(super) fn open_reads(
     reference: &Path,
-    input: &Path,
+    input: &[PathBuf],
     intervals: &[Interval],
-) -> Result<(Reference, Alignments, Vec<Interval>), Error> {
+) -> Result<(Reference, Inputs, Vec<Interval>), Error> {
     let mut reference = Reference::open(reference)?;
-    let alignments = Alignments::open(input, &reference)?;
+    let inputs = Inputs::open(input, &reference)?;
     let names = reference.contigs.clone();
-    let found = reference.follow(alignments.contigs(), input, intervals)?;
+    let found = reference.follow(inputs.contigs(), &input[0], intervals)?;
     let missing = |&(tid, ..): &Interval| {
-        let (name, input) = (&names[tid].name, input.display());
+        let (name, input) = (&names[tid].name, input[0].display());
         format!("-L: contig {name} is not in the header of {input}")
     };
     let found = found.into_iter().zip(intervals);
     let intervals = found.map(|(x, given)| x.ok_or_else(|| missing(given)));
     let intervals = intervals.collect::<Result<_, _>>()?;
-    Ok((reference, alignments, intervals))
+    Ok((reference, inputs, intervals))
 }
 
 /// The reads of a stretch, as far as the order of GATK's random draws depends on them.
@@ -202,24 +218,24 @@ impl Marks {
 /// The open files of a worker.
 pub(super) struct Ctx {
     pub reference: Reference,
-    alignments: Alignments,
+    inputs: Inputs,
     pub shared: Shared,
 }
 
 impl Ctx {
-    pub fn open(reference: &Path, input: &Path, shared: Shared) -> Result<Self, Error> {
-        let (reference, alignments, _) = open_reads(reference, input, &[])?;
+    pub fn open(reference: &Path, input: &[PathBuf], shared: Shared) -> Result<Self, Error> {
+        let (reference, inputs, _) = open_reads(reference, input, &[])?;
         Ok(Self {
             reference,
-            alignments,
+            inputs,
             shared,
         })
     }
 
-    /// Reads overlapping [lo, hi) that pass the filters, in file order.
+    /// Reads overlapping [lo, hi) that pass the filters, in the order of GATK.
     fn fetch(&mut self, tid: usize, lo: i64, hi: i64) -> Result<Vec<Arc<Read>>, Error> {
-        let Shared { keep, cache, .. } = &self.shared;
-        self.alignments.fetch((tid, lo, hi), keep, cache)
+        let Shared { keep, caches, .. } = &self.shared;
+        self.inputs.fetch((tid, lo, hi), keep, caches)
     }
 }
 
@@ -251,9 +267,10 @@ pub(super) fn load_reads(
         undecided: false,
         marks: Marks::default(),
     };
-    if max > 0 && raw.first().is_some_and(|r| r.start < from) {
+    let whole = max > 0 || ctx.shared.caches.len() > 1;
+    if whole && raw.first().is_some_and(|r| r.start < from) {
         // Of the reads that start before `from` only the long ones are here;
-        // counting the starts needs them all.
+        // counting the starts needs them all, and so does the order of several files.
         let mut starts: Vec<i64> = raw.iter().map(|r| r.start).collect();
         starts.dedup();
         starts.retain(|&s| s < from);

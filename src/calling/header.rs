@@ -121,7 +121,12 @@ pub fn haplotype_caller(
 ) -> String {
     let phasing = gvcf.as_ref().is_some_and(|x| x.0);
     let fields = |kind: &str, names: &[&str]| -> Vec<String> {
-        let unused = |name: &&&str| phasing || !matches!(**name, "PGT" | "PID" | "PS");
+        // BP_RESOLUTION makes no blocks.
+        let blocks = gvcf.as_ref().is_some_and(|x| !x.1.is_empty());
+        let unused = |name: &&&str| {
+            (phasing || !matches!(**name, "PGT" | "PID" | "PS"))
+                && (blocks || !matches!(**name, "MIN_DP" | "END"))
+        };
         let ids = names.iter().filter(unused);
         ids.map(|name| definition(&format!("{kind}=<ID={name}")).to_owned())
             .collect()
@@ -390,6 +395,17 @@ fn columns<'a>(samples: impl Iterator<Item = &'a str>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_gvcf_of_every_position_has_no_blocks_in_its_header() {
+        let has = |bands: Vec<(i32, i32)>, name: &str| {
+            let contigs = [Contig::new("c1", 9)];
+            haplotype_caller(&contigs, "s", None, Some((true, bands))).contains(name)
+        };
+        for name in ["##GVCFBlock", "ID=MIN_DP,", "INFO=<ID=END,"] {
+            assert!(has(vec![(0, 20), (20, 100)], name) && !has(Vec::new(), name));
+        }
+    }
 
     #[test]
     fn definitions_of_the_tool_stay_beside_others() {
