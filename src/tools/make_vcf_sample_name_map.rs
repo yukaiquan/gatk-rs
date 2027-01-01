@@ -1,9 +1,9 @@
 //! Header-only local-file slice of Picard MakeVcfSampleNameMap (bundled with GATK).
 use crate::Failure;
+use gatk_rust::calling::files;
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fs::File,
-    io::{BufRead, Write},
+    io::BufRead,
     path::Path,
 };
 const MAX_HEADER: u64 = 8 * 1024 * 1024;
@@ -104,9 +104,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             return Err(Failure::malformed("sample map exceeds 64 MiB output limit"));
         }
     }
-    File::create(output)
-        .and_then(|mut f| f.write_all(text.as_bytes()))
-        .map_err(|e| Failure::malformed(format!("cannot write {output}: {e}")))?;
+    files::write(Path::new(output), text.as_bytes())?;
     println!("Tool returned:\n0");
     Ok(())
 }

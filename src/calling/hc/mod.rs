@@ -19,17 +19,21 @@ mod pool;
 mod variants;
 
 use super::caller::CallConfig;
-use super::io::{Error, Interval};
+use super::files::{check_output, check_whole};
+use super::io::{Contig, Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
+use super::progress::Progress;
 use super::vcfout::VcfWriter;
 use activity::Activity;
 use blocks::Gvcf;
 use chunk::{Before, Called, Made, call_chunk};
 use input::{Ctx, Shared, Thinner, open_reads};
 use order::Order;
-use pool::{Job, Out, Pool, Queue};
+use pool::{Chunk, Job, Out, Pool, Queue, Window};
 use std::collections::VecDeque;
 use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
 use variants::Variants;
 
 #[derive(Clone)]
@@ -67,6 +71,8 @@ pub struct HcConfig {
     pub bp_resolution: bool,
     /// Write an index beside a compressed output.
     pub index: bool,
+    /// Tell on standard error how far the run is, this often.
+    pub progress: Option<Duration>,
 }
 
 impl Default for HcConfig {
@@ -91,6 +97,7 @@ impl Default for HcConfig {
             intervals: None,
             bp_resolution: false,
             index: true,
+            progress: None,
         }
     }
 }
@@ -108,7 +115,7 @@ const MIN_WINDOW: i64 = 10_000;
 const WARM_UP: i64 = 500;
 
 /// Reads this far before a chunk may still be asked for: its warm-up regions,
-/// `READ_MARGIN` and the length of a read. Only speed depends on it.
+/// [`READ_MARGIN`](input::READ_MARGIN) and the length of a read. Only speed depends on it.
 const REACH: i64 = 4_000;
 
 pub fn run(
@@ -118,6 +125,8 @@ pub fn run(
     cfg: &HcConfig,
     command: &str,
 ) -> Result<(), Error> {
+    check_output(output, [reference, input])?;
+    check_whole(input)?;
     let given = cfg.intervals.as_deref();
     let (opened, reads, intervals) = open_reads(reference, input, given.unwrap_or_default())?;
     let contigs = opened.contigs.clone();
@@ -145,11 +154,19 @@ pub fn run(
     let writer = VcfWriter::create(output, &header, &contigs, cfg.index)?;
     let names: Vec<String> = contigs.iter().map(|c| c.name.clone()).collect();
     let intervals = given.map(|_| intervals);
-    let shared = Shared::new(intervals.as_deref(), contigs.len(), cfg);
     let whole = || (0..contigs.len()).map(|i| (i, 0, contigs[i].len)).collect();
-    let spans: Vec<Interval> = intervals.unwrap_or_else(whole);
+    let spans: Vec<Interval> = intervals.clone().unwrap_or_else(whole);
+    let progress = |every| Arc::new(Progress::start(every, &contigs, &spans));
+    let progress = cfg.progress.map(progress);
+    let shared = Shared::new(
+        intervals.as_deref(),
+        &spans,
+        &contigs,
+        cfg,
+        progress.clone(),
+    );
     let threads = cfg.threads.max(1);
-    let writer = writer.helped(threads);
+    let writer = writer.helped(threads).tracked(progress);
     let parts = Parts {
         pool: Pool::start(reference, input, cfg, &shared, threads),
         ahead: threads * 4,
@@ -178,34 +195,63 @@ pub fn run(
             .chunk_by(|a, b| a.0 == b.0)
             .try_for_each(|own| driver.contig(own[0].0, own, contigs[own[0].0].len));
         let ended = driver.parts.pool.finish();
-        result?;
         ended?;
+        result?;
         return driver.out.finish();
     }
     let mut driver = Driver {
+        batch: batch(cfg, threads, &spans),
         parts,
         thinner,
         calls,
         gvcf: Gvcf::new(writer, names, cfg),
     };
-    let result = spans
-        .iter()
-        .try_for_each(|&(tid, start, end)| driver.span((tid, start, end), contigs[tid].len));
+    let result = driver.spans(&spans, &contigs);
     let ended = driver.parts.pool.finish();
-    result?;
     ended?;
+    result?;
     driver.gvcf.finish()
 }
 
 /// The window of one job. With several threads, a small genome or interval
 /// list is cut finer so that every thread gets work; the output does not
 /// depend on the window.
-fn window(cfg: &HcConfig, threads: usize, spans: &[(usize, i64, i64)]) -> i64 {
+fn window(cfg: &HcConfig, threads: usize, spans: &[Interval]) -> i64 {
     if threads == 1 {
         return cfg.window;
     }
     let total: i64 = spans.iter().map(|&(_, a, b)| b - a).sum();
     (total / (threads as i64 * 16)).clamp(MIN_WINDOW.min(cfg.window), cfg.window)
+}
+
+/// What opening another stretch costs, in the bases that could be looked at instead.
+const STRETCH: i64 = 1_000;
+
+/// How many bases go to a thread at once, where the spans are smaller than that.
+fn batch(cfg: &HcConfig, threads: usize, spans: &[Interval]) -> i64 {
+    if threads == 1 {
+        return cfg.window;
+    }
+    let total: i64 = spans.iter().map(|&(_, a, b)| b - a + STRETCH).sum();
+    (total / (threads as i64 * 16)).clamp(2 * STRETCH, cfg.window.max(2 * STRETCH))
+}
+
+/// Puts consecutive items together until they are worth `size`.
+fn batches<T>(
+    mut items: impl Iterator<Item = T>,
+    size: i64,
+    worth: impl Fn(&T) -> i64,
+) -> impl Iterator<Item = Vec<T>> {
+    std::iter::from_fn(move || {
+        let (mut batch, mut sum) = (Vec::new(), 0);
+        while sum < size
+            && let Some(item) = items.next()
+        {
+            sum += worth(&item) + STRETCH;
+            batch.push(item);
+        }
+        (!batch.is_empty()).then_some(batch)
+    })
 }
 
 /// What a GVCF and a VCF both need.
@@ -220,44 +266,44 @@ struct Parts {
     shared: Shared,
 }
 
-/// Runs both passes over one span after the other.
+/// Runs both passes over the spans, one after the other, and each in order.
 struct Driver<'a> {
     parts: Parts,
+    /// See [`batch`].
+    batch: i64,
     thinner: Thinner,
     calls: Calls<'a>,
     gvcf: Gvcf,
 }
 
 impl Driver<'_> {
-    fn span(&mut self, (tid, start, end): Interval, contig_len: i64) -> Result<(), Error> {
-        let (from, to) = (start - REACH, end + REACH);
-        let reach = (tid, from.max(0), to.min(contig_len));
-        let shared = self.parts.shared.clone();
-        shared.cache.begin(reach);
-        let mut windows = Vec::new();
-        let mut lo = start;
-        while lo < end {
-            let hi = (lo + self.parts.window).min(end);
-            let past = self.parts.region.padding;
-            let last = if hi == end { hi + past } else { hi };
-            windows.push(Job::Activity { tid, lo, hi, last });
-            lo = hi;
-        }
-        let mut windows = windows.into_iter();
-        let mut finder = RegionFinder::new(contig_len, self.parts.region, end);
-        let mut chunks = Chunks::new(tid, self.parts.window);
-        let mut active: Queue<Activity> = Queue::new();
-        let mut called: Queue<Called> = Queue::new();
+    fn spans(&mut self, spans: &[Interval], contigs: &[Contig]) -> Result<(), Error> {
+        let (step, padding) = (self.parts.window, self.parts.region.padding);
+        let windows = spans.iter().flat_map(|&(tid, start, end)| {
+            (start..end).step_by(step as usize).map(move |lo| {
+                let hi = (lo + step).min(end);
+                let last = if hi == end { hi + padding } else { hi };
+                Window { tid, lo, hi, last }
+            })
+        });
+        let mut windows = batches(windows, self.batch, |w| w.hi - w.lo);
+        // The span whose windows come next from the first pass.
+        let mut coming = spans.iter();
+        let mut finder: Option<RegionFinder> = None;
+        let mut chunks = Chunks::new(step);
+        let mut waiting: VecDeque<Vec<Chunk>> = VecDeque::new();
+        let mut active: Queue<Vec<Window>, Vec<Activity>> = Queue::new();
+        let mut called: Queue<Vec<Chunk>, Vec<Called>> = Queue::new();
         loop {
             // Calls first: writing them frees the reads that are held.
             let pool = &mut self.parts.pool;
             while !pool.busy() {
-                if let Some(job) = chunks.ready.pop_front() {
-                    called.push(pool.send(job.clone())?, job);
+                if let Some(job) = waiting.pop_front() {
+                    called.push(pool.send(Job::Call(job.clone())), job);
                 } else if called.len() < self.parts.ahead
                     && let Some(job) = windows.next()
                 {
-                    active.push(pool.send(job.clone())?, job);
+                    active.push(pool.send(Job::Activity(job.clone())), job);
                 } else {
                     break;
                 }
@@ -270,27 +316,41 @@ impl Driver<'_> {
                 (i, Out::Call(x)) => called.put(i, x),
             }
             while let Some((job, found)) = active.next() {
-                let Job::Activity { lo, hi, .. } = job else {
-                    break;
-                };
-                self.thinner.decide(tid, found.crowded);
-                let Some(loci) = found.loci else {
-                    // Its crowded starts are decided only now, in reference order.
-                    active.again(pool.send(job.clone())?, job);
-                    break;
-                };
-                chunks.add(finder.feed(&loci, (lo, hi)));
-                if hi == end {
-                    chunks.close();
+                let mut undecided = false;
+                let mut loci = Vec::with_capacity(found.len());
+                for (w, found) in job.iter().zip(found) {
+                    self.thinner.decide(w.tid, found.crowded);
+                    undecided |= found.loci.is_none();
+                    loci.extend(found.loci);
                 }
+                if undecided {
+                    // Its crowded starts are decided only now, in reference order.
+                    active.again(pool.send(Job::Activity(job.clone())), job);
+                    break;
+                }
+                for (w, loci) in job.iter().zip(loci) {
+                    let own = finder.get_or_insert_with(|| {
+                        let &(tid, _, end) = coming.next().expect("a span for its windows");
+                        RegionFinder::new(contigs[tid].len, self.parts.region, end)
+                    });
+                    let ends = w.hi == own.end;
+                    chunks.add(w.tid, own.feed(&loci, (w.lo, w.hi)));
+                    if ends {
+                        chunks.close();
+                        finder = None;
+                    }
+                }
+                let size = |c: &Chunk| c.regions.last().map_or(0, |r| r.end - c.regions[0].start);
+                waiting.extend(batches(chunks.ready.drain(..), self.batch, size));
             }
             while let Some((job, out)) = called.next() {
-                if let Job::Call { regions, warm, .. } = job {
+                for (chunk, out) in job.into_iter().zip(out) {
+                    let Chunk { tid, regions, warm } = chunk;
                     if let Made::Gvcf(piece) = self.calls.settle(tid, out, &regions[warm..])? {
                         self.gvcf.append(tid, piece)?;
                     }
                     let done = regions.last().map_or(0, |r| r.end);
-                    shared.cache.release(tid, done - REACH);
+                    self.parts.shared.cache.release(tid, done - REACH);
                 }
             }
         }
@@ -347,17 +407,18 @@ impl RegionFinder {
 /// active regions of the previous one that end near it, so that it rebuilds the
 /// upstream deletions.
 struct Chunks {
+    /// The contig of `current`.
     tid: usize,
     window: i64,
     current: Vec<Region>,
     warm: usize,
-    ready: VecDeque<Job>,
+    ready: VecDeque<Chunk>,
 }
 
 impl Chunks {
-    fn new(tid: usize, window: i64) -> Self {
+    fn new(window: i64) -> Self {
         Self {
-            tid,
+            tid: 0,
             window,
             current: Vec::new(),
             warm: 0,
@@ -365,7 +426,9 @@ impl Chunks {
         }
     }
 
-    fn add(&mut self, regions: Vec<Region>) {
+    /// Add regions of the contig `tid`. Those before are of the same, or closed.
+    fn add(&mut self, tid: usize, regions: Vec<Region>) {
+        self.tid = tid;
         for r in regions {
             let own = &self.current[self.warm..];
             if own.first().is_some_and(|x| r.end - x.start > self.window) {
@@ -379,12 +442,12 @@ impl Chunks {
         }
     }
 
-    /// Make a job of the regions so far.
+    /// Make a chunk of the regions so far.
     fn close(&mut self) {
         let regions = std::mem::take(&mut self.current);
         let (tid, warm) = (self.tid, std::mem::take(&mut self.warm));
         if regions.len() > warm {
-            self.ready.push_back(Job::Call { tid, regions, warm });
+            self.ready.push_back(Chunk { tid, regions, warm });
         }
     }
 }
@@ -424,5 +487,47 @@ impl Calls<'_> {
         }
         self.before = called.after;
         Ok(called.made)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn small_windows_go_together_and_large_ones_alone() {
+        let sizes = [200, 200, 50_000, 50_000, 300, 4_000, 4_000, 4_000];
+        let cut = |size| -> Vec<Vec<i64>> { batches(sizes.into_iter(), size, |x| *x).collect() };
+        assert_eq!(
+            cut(10_000),
+            [
+                &[200, 200, 50_000][..],
+                &[50_000],
+                &[300, 4_000, 4_000],
+                &[4_000]
+            ]
+        );
+        assert_eq!(cut(1), sizes.map(|x| vec![x]));
+    }
+
+    #[test]
+    fn crowded_starts_are_decided_once() {
+        let cfg = HcConfig::default();
+        let contigs = [Contig::new("a", 1_000), Contig::new("b", 1_000)];
+        let run = |order: &[(usize, i64)]| {
+            let shared = Shared::new(None, &[], &contigs, &cfg, None);
+            let mut thinner = Thinner::new(shared.clone(), &cfg);
+            for &(tid, start) in order {
+                thinner.decide(tid, vec![(start, 60)]);
+            }
+            let kept = shared.kept.read().unwrap();
+            let mut kept: Vec<_> = kept.iter().map(|(k, v)| (*k, v.clone())).collect();
+            kept.sort();
+            kept
+        };
+        // A window of one contig that comes again after one of the next.
+        let twice = run(&[(0, 5), (0, 9), (1, 5), (0, 5), (0, 9), (1, 5), (1, 7)]);
+        assert_eq!(twice, run(&[(0, 5), (0, 9), (1, 5), (1, 7)]));
+        assert_eq!(twice.len(), 4);
     }
 }

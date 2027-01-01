@@ -9,6 +9,7 @@ use std::{
 
 pub fn open(path: &Path) -> Result<(BufReader<File>, bool), Failure> {
     let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    gatk_rust::calling::files::check_whole(path)?;
     let mut reader = BufReader::new(file);
     let compressed = reader
         .fill_buf()

@@ -3,42 +3,52 @@ use super::HcConfig;
 use super::activity::{Activity, activity_job};
 use super::chunk::{Before, Called, call_chunk};
 use super::input::{Ctx, Shared};
+use crate::calling::crew::Crew;
 use crate::calling::io::Error;
 use crate::calling::pileup::Region;
 use std::collections::VecDeque;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
-use std::sync::{Arc, Mutex, mpsc};
+use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 
-#[derive(Clone)]
+/// A piece of work for one thread: small windows and chunks go together.
 pub(super) enum Job {
-    Activity {
-        tid: usize,
-        lo: i64,
-        hi: i64,
-        /// Look for crowded starts up to here (`hi`, or the end of the
-        /// padded interval for its last window).
-        last: i64,
-    },
-    /// Call `regions[warm..]`. The `warm` regions before them (the end of
-    /// the previous chunk) are called only to rebuild the upstream deletions.
-    Call {
-        tid: usize,
-        regions: Vec<Region>,
-        warm: usize,
-    },
+    Activity(Vec<Window>),
+    Call(Vec<Chunk>),
 }
 
+/// A window of the first pass.
+#[derive(Clone)]
+pub(super) struct Window {
+    pub tid: usize,
+    pub lo: i64,
+    pub hi: i64,
+    /// Look for crowded starts up to here (`hi`, or the end of the
+    /// padded interval for its last window).
+    pub last: i64,
+}
+
+/// Regions for the second pass: `regions[warm..]` are called. The `warm` regions
+/// before them (the end of the previous chunk) are called only to rebuild the
+/// upstream deletions.
+#[derive(Clone)]
+pub(super) struct Chunk {
+    pub tid: usize,
+    pub regions: Vec<Region>,
+    pub warm: usize,
+}
+
+/// What came of each part of a job.
 pub(super) enum Out {
-    Activity(Activity),
-    Call(Called),
+    Activity(Vec<Activity>),
+    Call(Vec<Called>),
 }
 
 type Answer = (usize, Result<Out, Error>);
 
 pub(super) struct Pool {
-    tasks: mpsc::Sender<(usize, Job)>,
+    crew: Arc<Crew<(usize, Job)>>,
     done: mpsc::Receiver<Answer>,
     workers: Vec<JoinHandle<Result<(), Error>>>,
     /// Jobs sent so far, which numbers them, and those not received yet.
@@ -54,30 +64,33 @@ impl Pool {
         shared: &Shared,
         threads: usize,
     ) -> Self {
-        let (tasks, waiting) = mpsc::channel::<(usize, Job)>();
+        let crew: Arc<Crew<(usize, Job)>> = Arc::default();
         let (send, done) = mpsc::channel::<Answer>();
-        let waiting = Arc::new(Mutex::new(waiting));
+        // With one thread there is nobody who could help.
+        if threads > 1 {
+            crew.join();
+        }
         let worker = |_| {
-            let (waiting, send) = (Arc::clone(&waiting), send.clone());
+            let (crew, send) = (Arc::clone(&crew), send.clone());
             let (cfg, shared) = (cfg.clone(), shared.clone());
             let (reference, input) = (reference.to_path_buf(), input.to_path_buf());
             std::thread::spawn(move || {
                 let mut ctx = Ctx::open(&reference, &input, shared)?;
-                loop {
-                    let task = waiting.lock().unwrap().recv();
-                    let Ok((i, job)) = task else {
-                        return Ok(());
-                    };
+                if threads > 1 {
+                    crew.join();
+                }
+                while let Some((i, job)) = crew.next() {
                     // A panic must not leave the run waiting for this job.
                     let done = catch_unwind(AssertUnwindSafe(|| job.run(&mut ctx, &cfg)))
                         .unwrap_or_else(|_| Err("a worker thread panicked".into()));
                     let _ = send.send((i, done));
                 }
+                Ok(())
             })
         };
         Self {
             workers: (0..threads).map(worker).collect(),
-            tasks,
+            crew,
             done,
             sent: 0,
             running: 0,
@@ -95,11 +108,11 @@ impl Pool {
     }
 
     /// Give a job to the workers. Returns its number.
-    pub fn send(&mut self, job: Job) -> Result<usize, Error> {
-        (self.tasks.send((self.sent, job))).map_err(|_| "worker pool stopped")?;
+    pub fn send(&mut self, job: Job) -> usize {
+        self.crew.add((self.sent, job));
         self.sent += 1;
         self.running += 1;
-        Ok(self.sent - 1)
+        self.sent - 1
     }
 
     /// The next finished job: its number and result.
@@ -111,7 +124,7 @@ impl Pool {
 
     /// Let the workers end, and return the first error one of them met.
     pub fn finish(self) -> Result<(), Error> {
-        drop(self.tasks);
+        self.crew.close();
         let mut result = Ok(());
         for worker in self.workers {
             let ended = worker
@@ -124,11 +137,11 @@ impl Pool {
 }
 
 /// Jobs of one kind that were sent, in order, with the results that came.
-pub(super) struct Queue<T> {
-    jobs: VecDeque<(usize, Job, Option<T>)>,
+pub(super) struct Queue<J, T> {
+    jobs: VecDeque<(usize, J, Option<T>)>,
 }
 
-impl<T> Queue<T> {
+impl<J, T> Queue<J, T> {
     pub fn new() -> Self {
         let jobs = VecDeque::new();
         Self { jobs }
@@ -136,7 +149,7 @@ impl<T> Queue<T> {
     pub fn len(&self) -> usize {
         self.jobs.len()
     }
-    pub fn push(&mut self, number: usize, job: Job) {
+    pub fn push(&mut self, number: usize, job: J) {
         self.jobs.push_back((number, job, None));
     }
     /// Keep a result until those before it have come.
@@ -146,13 +159,13 @@ impl<T> Queue<T> {
         }
     }
     /// The oldest job, if its result has come.
-    pub fn next(&mut self) -> Option<(Job, T)> {
+    pub fn next(&mut self) -> Option<(J, T)> {
         self.jobs.front()?.2.as_ref()?;
         let (_, job, out) = self.jobs.pop_front()?;
         Some((job, out?))
     }
     /// Wait for the oldest job once more.
-    pub fn again(&mut self, number: usize, job: Job) {
+    pub fn again(&mut self, number: usize, job: J) {
         self.jobs.push_front((number, job, None));
     }
 }
@@ -160,11 +173,16 @@ impl<T> Queue<T> {
 impl Job {
     fn run(self, ctx: &mut Ctx, cfg: &HcConfig) -> Result<Out, Error> {
         match self {
-            Job::Activity { tid, lo, hi, last } => {
-                activity_job(ctx, cfg, tid, (lo, hi), last).map(Out::Activity)
+            Job::Activity(windows) => {
+                let one = |w: Window| activity_job(ctx, cfg, w.tid, (w.lo, w.hi), w.last);
+                let all: Result<_, _> = windows.into_iter().map(one).collect();
+                all.map(Out::Activity)
             }
-            Job::Call { tid, regions, warm } => {
-                call_chunk(ctx, cfg, tid, &regions, warm, Before::default()).map(Out::Call)
+            Job::Call(chunks) => {
+                let mut one =
+                    |c: Chunk| call_chunk(ctx, cfg, c.tid, &c.regions, c.warm, Before::default());
+                let all: Result<_, _> = chunks.into_iter().map(&mut one).collect();
+                all.map(Out::Call)
             }
         }
     }

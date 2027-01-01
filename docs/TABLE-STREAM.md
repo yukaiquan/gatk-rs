@@ -1,5 +1,7 @@
 # Bounded plain TSV output for VariantsToTable
 
+Update: from version 0.1.9 on, `VariantsToTable` writes every table record by record and has no size limit, with or without this option, on every system. The 64 MiB whole-table budget described below is gone. `--rust-stream-output true` still adds the other bounds of this page and never replaces an existing file.
+
 Update: [independent sample-width acceptance](STREAM-SAMPLE-WIDTH.md) raises only explicit streaming selection/table input to 1024 samples. Earlier 128-sample streaming limits below describe the preceding milestone; default subset selection still caps at 128.
 
 Update: [explicit RustVcfWorkflow streaming mode](WORKFLOW-STREAM.md) now propagates streaming under its documented parameter intersection. Workflow limitations below describe the preceding standalone milestone.

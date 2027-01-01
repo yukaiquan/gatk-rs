@@ -57,6 +57,25 @@ const ENGINE: &[&str] = &[
 
 /// Run the command `name`.
 pub(crate) fn run(name: &str, args: &[String]) -> Result<(), Failure> {
+    dispatch(name, args).map_err(|failure| with_input(args, failure))
+}
+
+/// Say which file an error in the input is about, if the command reads one only.
+fn with_input(args: &[String], failure: Failure) -> Failure {
+    let keys = ["-V", "--variant", "-I", "--input", "--INPUT"];
+    let given = args.windows(2).filter(|x| keys.contains(&x[0].as_str()));
+    let mut given: Vec<&String> = given.map(|x| &x[1]).collect();
+    given.dedup();
+    // An error in the command line, or one that names a file already.
+    let mut values = args.iter().filter(|a| a.len() > 3 && !a.starts_with('-'));
+    let clear = failure.code == 1 || values.any(|a| failure.message.contains(a.as_str()));
+    match given[..] {
+        [input] if !clear => failure.about(std::path::Path::new(input)),
+        _ => failure,
+    }
+}
+
+fn dispatch(name: &str, args: &[String]) -> Result<(), Failure> {
     match TOOLS.iter().find(|(tool, _)| *tool == name) {
         Some((_, run)) if ENGINE.contains(&name) => {
             let args = crate::options::without_no_effect(args);

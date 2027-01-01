@@ -115,6 +115,8 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 | Many samples | `-V gvcfs.list` in step 2: a text file with the path of one GVCF per line |
 | No use for the merged GVCF | Skip step 2 and give step 3 the list: `gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz` writes the same records in less time, from version 0.1.8 on (only gatkrs; GATK takes one file here) |
 | More or fewer processors | `--threads N`; the output stays the same |
+| A long run | From version 0.1.9 on, steps 1 to 3 tell on standard error every 10 seconds how far they are, and a long step 1 ends with the regions that took longest. `--seconds-between-progress-updates 60` makes it less often, `--QUIET` stops it |
+| A run that was stopped | Start it again. From version 0.1.9 on, an output has its name only once it is complete (until then it ends in `.partial`), and a cut-off BAM, CRAM or GVCF is refused |
 | Another question | `gatkrs HaplotypeCaller --help` shows all options of a command |
 
 ## Same records as GATK
@@ -237,10 +239,10 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 ## Limits
 
 - **Processor:** identity was checked on x86-64 Linux, with GATK on the same machine. ARM builds use other math functions; they matched on a small test set only ([details](docs/DOWNLOADS.md)).
-- **Large files:** `VariantsToTable` and `Pileup` stop with an error when their output passes 64 MiB uncompressed. On Linux, `--rust-stream-output true` lifts this for `VariantsToTable`. `SelectVariants` and `VariantFiltration` have no such limit, nor has `GatherVcfs` from version 0.1.8 on.
+- **Large files:** `Pileup` stops with an error when its output passes 64 MiB. The other commands have no such limit, `GatherVcfs` from version 0.1.8 on and `VariantsToTable` from 0.1.9 on.
 - **Filter expressions:** fields are compared with numbers and the comparisons joined with `&&`, `||`, `!` and parentheses. Text, arithmetic and functions such as `vc.getGenotype(...)` are not supported. As in GATK, `QD < 2` stops with an error; write `QD < 2.0`. [This page](docs/JOINT-VCF-FILTERING.md#filter-expressions) has the details, also on missing fields.
 - **Checking a VCF:** `ValidateVariants` does not accept GenotypeGVCFs output yet.
-- **HaplotypeCaller:** one sample per BAM. `--bam-output`, `--alleles`, `--dbsnp` and non-default assembly or PairHMM options are not supported.
+- **HaplotypeCaller:** one sample per BAM. `--bam-output`, `--alleles` and `--dbsnp` are not supported. [This list](docs/ARGUMENTS.md#haplotypecaller) has every option of GATK and what it does here.
 - **Splitting CombineGVCFs over jobs:** give each job one whole contig (`-L chr1`). Its records are GATK's for any intervals, but when one run has intervals that cut records on several contigs, GATK carries the cut records into the next contig, and GenotypeGVCFs may then refuse the file; gatkrs warns about it ([details](docs/GENERAL-PIPELINE.md#combinegvcfs)).
 - **Everything else in GATK** (BQSR, Mutect2, GenomicsDB, VQSR and so on) is not implemented.
 

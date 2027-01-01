@@ -2,7 +2,7 @@
   {
     "case": "mixed_missing_alt",
     "exit": 2,
-    "error": "ERROR: mixed missing ALT alleles are unsupported for split output",
+    "error": "ERROR: tests/work/split/mixed_missing_alt.vcf: mixed missing ALT alleles are unsupported for split output",
     "pass": true
   },
   {
@@ -12,9 +12,9 @@
     "pass": true
   },
   {
-    "case": "expansion_limit",
-    "exit": 2,
-    "error": "ERROR: table exceeds supported 64 MiB output limit",
+    "case": "large_expansion",
+    "exit": 0,
+    "error": "",
     "pass": true
   }
 ]

@@ -8,25 +8,22 @@ use crate::{
     options::{IntervalOptions, once},
     vcf::{
         self,
-        genotype::genotype_values,
+        genotype::{Plain, genotype_values},
         properties::Properties,
         scan::{VcfEvent, visit_vcf},
         stage::{Lines, MAX_SAMPLES, Stage},
     },
 };
+use gatk_rust::calling::files;
 use std::{
     collections::{HashMap, HashSet},
-    fs::File,
-    io::Write,
+    io::{BufWriter, Write},
     path::Path,
 };
 
-const MAX_TABLE: usize = 64 * 1024 * 1024;
+/// Of a header or the rows of a record, with `--rust-stream-output true`.
+const MAX_STREAMED: usize = 64 * 1024 * 1024;
 const MAX_STREAMED_HEADER: usize = 8 * 1024 * 1024;
-
-fn too_large() -> Failure {
-    "table exceeds supported 64 MiB output limit".into()
-}
 
 struct Options {
     input: String,
@@ -199,6 +196,14 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         );
     }
     let mut table = Table::new(&options);
+    // A file of this name stays as it is if the input turns out to be wrong.
+    let mut file = match options.stream {
+        true => None,
+        false => {
+            let (output, file) = files::Output::replacing(&output)?;
+            Some((output, BufWriter::with_capacity(1 << 16, file)))
+        }
+    };
     visit_vcf(
         prepared.reader,
         options.region.as_ref(),
@@ -210,25 +215,28 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
                 VcfEvent::Record(cols) => table.record(cols)?,
             }
             if let Some(stage) = &mut stage {
-                if table.text.len() > MAX_TABLE {
+                if table.text.len() > MAX_STREAMED {
                     return Err("streamed record group exceeds 64 MiB".into());
                 }
                 stage.write(table.text.as_bytes())?;
-                table.text.clear();
+            } else if let Some((output, file)) = &mut file {
+                output.named(file.write_all(table.text.as_bytes()))?;
             }
+            table.text.clear();
             Ok(())
         },
     )?;
     if let Some(stage) = stage {
         return stage.finish(&output);
     }
-    // Input/validation errors never truncate an existing destination. I/O write errors can.
-    File::create(&output)
-        .and_then(|mut f| f.write_all(table.text.as_bytes()))
-        .map_err(|e| Failure::from(format!("cannot write {}: {e}", output.display())))
+    if let Some((output, mut file)) = file {
+        output.named(file.flush())?;
+        output.publish()?;
+    }
+    Ok(())
 }
 
-/// The table under construction. When streaming, `text` holds only the current row.
+/// The table under construction. `text` holds what came of the current line.
 struct Table<'a> {
     options: &'a Options,
     text: String,
@@ -310,9 +318,6 @@ impl<'a> Table<'a> {
             header.join("\t")
         };
         self.text.push('\n');
-        if self.text.len() > MAX_TABLE {
-            return Err(too_large());
-        }
         Ok(())
     }
 
@@ -338,7 +343,7 @@ impl<'a> Table<'a> {
         let genotype_fields = &self.options.genotype_fields;
         let names: usize = self.samples.iter().map(|(name, _)| name.len() + 2).sum();
         let suffixes: usize = genotype_fields.iter().map(String::len).sum();
-        if site + names * genotype_fields.len() + suffixes * self.samples.len() > MAX_TABLE {
+        if site + names * genotype_fields.len() + suffixes * self.samples.len() > MAX_STREAMED {
             return Err("streamed expanded header exceeds 64 MiB".into());
         }
         Ok(())
@@ -366,9 +371,6 @@ impl<'a> Table<'a> {
                 self.text.push('\t');
             }
             self.site_value(field, cols, &annotations, &derived)?;
-            if self.text.len() >= MAX_TABLE {
-                return Err(too_large());
-            }
         }
         self.genotype_values(cols)?;
         self.text.push('\n');
@@ -413,8 +415,10 @@ impl<'a> Table<'a> {
                 return Err(Failure::malformed("SAMPLE_NAME requires a sample"));
             }
             // The original getter forces decoding of every sample, in header order.
+            let plain = Plain::new(cols);
+            let mut found = Vec::new();
             for column in 9..cols.len() {
-                genotype_values(cols, column, None)?;
+                check_genotype(cols, column, plain.as_ref(), &mut found)?;
             }
         }
         Ok(Derived {
@@ -477,7 +481,29 @@ impl<'a> Table<'a> {
     /// Append the genotype fields of every sample.
     fn genotype_values(&mut self, cols: &[&str]) -> Result<(), Failure> {
         let mut first = self.options.fields.is_empty();
+        let plain = Plain::new(cols);
+        // Where the value of each field is among the keys of the record.
+        let place = |field: &String| (plain.as_ref()?.keys.iter()).position(|k| k == field);
+        let places: Vec<Option<usize>> = self.options.genotype_fields.iter().map(place).collect();
+        let mut found = Vec::new();
         for (_, column) in &self.samples {
+            if let Some(plain) = &plain
+                && plain.read(cols[*column], &mut found)
+                && !self.options.error_missing
+            {
+                for (field, place) in self.options.genotype_fields.iter().zip(&places) {
+                    if !first {
+                        self.text.push('\t');
+                    }
+                    first = false;
+                    match place.and_then(|i| found[i]) {
+                        Some(call) if field == "GT" => plain.show_call(call, &mut self.text),
+                        Some(value) => self.text.push_str(value),
+                        None => self.text.push_str("NA"),
+                    }
+                }
+                continue;
+            }
             let values = genotype_values(cols, *column, Some(&self.requested))?;
             for field in &self.options.genotype_fields {
                 if !first {
@@ -495,12 +521,22 @@ impl<'a> Table<'a> {
                     }
                     None => self.text.push_str("NA"),
                 }
-                if self.text.len() >= MAX_TABLE {
-                    return Err(too_large());
-                }
             }
         }
         Ok(())
+    }
+}
+
+/// The errors that decoding a genotype would give.
+fn check_genotype<'a>(
+    cols: &[&'a str],
+    column: usize,
+    plain: Option<&Plain>,
+    found: &mut Vec<Option<&'a str>>,
+) -> Result<(), Failure> {
+    match plain {
+        Some(plain) if plain.read(cols[column], found) => Ok(()),
+        _ => genotype_values(cols, column, None).map(|_| ()),
     }
 }
 
@@ -542,9 +578,11 @@ impl GenotypeSummary {
         if cols.len() > 9 && cols[8].split(':').filter(|key| *key == "GT").count() > 1 {
             return Err("duplicate GT fields are unsupported for summaries".into());
         }
+        let plain = Plain::new(cols);
+        let mut found = Vec::new();
         for column in 9..cols.len() {
             // Reuse decoding checks even when only aggregate values are requested.
-            genotype_values(cols, column, None)?;
+            check_genotype(cols, column, plain.as_ref(), &mut found)?;
             if cols[8].split(':').next() == Some("GT") {
                 let gt = cols[column].split(':').next().expect("sample value");
                 summary.add(gt);

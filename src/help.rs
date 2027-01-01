@@ -90,6 +90,9 @@ Options (GATK's names and defaults):
                         are separate chromosomes in the reference
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
+  --seconds-between-progress-updates N
+                        How often to tell how far the run is (default 10);
+                        --QUIET for never
   -mmq, --minimum-mapping-quality N
                         Ignore reads below this mapping quality (default 20)
   -mbq, --min-base-quality-score N
@@ -111,8 +114,8 @@ Options (GATK's names and defaults):
 About 50 more of GATK's options, from --active-probability-threshold to the
 --smith-waterman-* scores, are listed in docs/ARGUMENTS.md with what each
 does here. Options that change nothing in GATK's output (--tmp-dir,
---verbosity, --java-options and others) are taken and left alone. Options
-gatkrs does not have yet are taken only at GATK's default value.
+--java-options and others) are taken and left alone. Options gatkrs
+does not have yet are taken only at GATK's default value.
 
 Example:
   gatkrs HaplotypeCaller -R ref.fa -I S1.bam \\
@@ -139,6 +142,9 @@ Options (GATK's names and defaults):
                         .list file; can be repeated. Also -XL, -ip, -ixp, -isr
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
+  --seconds-between-progress-updates N
+                        How often to tell how far the run is (default 10);
+                        --QUIET for never
   -OVM true             Also write out.g.vcf.gz.md5
   --add-output-vcf-command-line false
                         Leave the command line out of the header
@@ -184,6 +190,9 @@ Options (GATK's names and defaults):
                         Standard deviation of the priors (default 0.01)
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
+  --seconds-between-progress-updates N
+                        How often to tell how far the run is (default 10);
+                        --QUIET for never
   -OVM true             Also write out.vcf.gz.md5
   --add-output-vcf-command-line false
                         Leave the command line out of the header
@@ -377,7 +386,7 @@ Options:
   -R, -OVI, -OVM, --add-output-vcf-command-line, --sites-only-vcf-output
                         Taken as in GATK; they do not change the table
   --rust-stream-output true
-                        Linux: allow more than 64 MiB; -O must end in .tsv
+                        Linux: never replace a file; -O must end in .tsv
 
 Example:
   gatkrs VariantsToTable -V snps.vcf.gz -O snps.tsv \\

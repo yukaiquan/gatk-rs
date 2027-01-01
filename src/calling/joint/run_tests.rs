@@ -53,6 +53,7 @@ impl Dir {
             intervals,
             threads,
             index: true,
+            progress: None,
         };
         combine::run(&cfg, Some("CombineGVCFs")).unwrap();
         self.records(output)
@@ -78,6 +79,7 @@ impl Dir {
             priors: AfPriors::default(),
             threads,
             index: true,
+            progress: None,
             all_sites: false,
         };
         run(&cfg, Some("GenotypeGVCFs"))?;
@@ -99,6 +101,7 @@ impl Dir {
             priors: AfPriors::default(),
             threads,
             index: true,
+            progress: None,
             all_sites: true,
         };
         run(&cfg, Some("GenotypeGVCFs")).unwrap();
@@ -343,6 +346,7 @@ fn contigs_go_in_the_order_of_the_input() {
         intervals: None,
         threads: 1,
         index: true,
+        progress: None,
     };
     let error = combine::run(&cfg, Some("")).unwrap_err().to_string();
     assert!(error.contains("contig c1 has 1999 bases there and 2000 in the reference"));
@@ -399,6 +403,7 @@ fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
             priors: AfPriors::default(),
             threads: 1,
             index: false,
+            progress: None,
             all_sites: false,
         };
         run(&cfg, Some("")).unwrap_err().to_string()
@@ -622,6 +627,7 @@ fn an_error_in_one_of_several_gvcfs_ends_the_run() {
             priors: AfPriors::default(),
             threads,
             index: false,
+            progress: None,
             all_sites: false,
         };
         let error = run(&cfg, Some("")).unwrap_err().to_string();
@@ -633,6 +639,7 @@ fn an_error_in_one_of_several_gvcfs_ends_the_run() {
             intervals: None,
             threads,
             index: false,
+            progress: None,
         };
         let error = combine::run(&cfg, None).unwrap_err().to_string();
         assert!(error.contains("the allele R is not made of"), "{error}");

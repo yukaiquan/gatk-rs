@@ -14,7 +14,9 @@ use gatk_rust::calling::io::Reference;
 use gatk_rust::calling::joint::{self, JointConfig};
 use gatk_rust::calling::pcr_error;
 use gatk_rust::calling::{gsw, gvcf};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 /// Accepted so that command lines written for versions up to 0.1.1 still run:
 /// this was the switch from the early experimental modes, which are gone.
@@ -34,15 +36,84 @@ fn parse_num<T: std::str::FromStr>(key: &str, v: &str) -> Result<T, Failure> {
 struct Cli<'a> {
     args: &'a [String],
     k: usize,
+    key: &'a str,
+    /// The options that have had a value, and the first that had a second one.
+    given: HashSet<&'a str>,
+    twice: Option<&'a str>,
 }
+
+/// Options that can be given several times.
+const REPEATED: &[&str] = &[
+    "-V",
+    "--variant",
+    "-L",
+    "--intervals",
+    "-XL",
+    "--exclude-intervals",
+    "-G",
+    "--annotation-group",
+    "-GQB",
+    "--gvcf-gq-bands",
+    "--kmer-size",
+    "--java-options",
+    "--rust-mode",
+];
+
+/// The short names of the others.
+const SHORT: &[(&str, &str)] = &[
+    ("-R", "--reference"),
+    ("-O", "--output"),
+    ("-I", "--input"),
+    ("-OVI", "--create-output-variant-index"),
+    ("-OVM", "--create-output-variant-md5"),
+    ("-ip", "--interval-padding"),
+    ("-ixp", "--interval-exclusion-padding"),
+    ("-isr", "--interval-set-rule"),
+    ("-ERC", "--emit-ref-confidence"),
+    ("-ploidy", "--sample-ploidy"),
+    ("-ALIAS", "--sample-name"),
+    ("-mmq", "--minimum-mapping-quality"),
+    ("-mbq", "--min-base-quality-score"),
+    ("-pairHMM", "--pair-hmm-implementation"),
+    (
+        "-stand-call-conf",
+        "--standard-min-confidence-threshold-for-calling",
+    ),
+    ("-new-qual", "--use-new-qual-calculator"),
+    ("-all-sites", "--include-non-variant-sites"),
+];
 
 impl<'a> Cli<'a> {
     fn new(args: &'a [String]) -> Self {
-        Self { args, k: 0 }
+        Self {
+            args,
+            k: 0,
+            key: "",
+            given: HashSet::new(),
+            twice: None,
+        }
+    }
+    /// The option being read has a value.
+    fn count(&mut self) {
+        let long = SHORT.iter().find(|x| x.0 == self.key);
+        let name = long.map_or(self.key, |x| x.1);
+        if !REPEATED.contains(&name) && !self.given.insert(name) {
+            self.twice.get_or_insert(self.key);
+        }
+    }
+    /// At the end: GATK does not choose between two values of an option.
+    fn finish(&self) -> Result<(), Failure> {
+        match self.twice {
+            None => Ok(()),
+            Some(key) => Err(Failure::cli(format!(
+                "{key} is given more than once. An --arguments_file counts too"
+            ))),
+        }
     }
     fn next(&mut self) -> Option<&'a str> {
         let key = self.args.get(self.k)?;
         self.k += 1;
+        self.key = key;
         Some(key)
     }
     fn value(&mut self, key: &str) -> Result<&'a str, Failure> {
@@ -51,6 +122,7 @@ impl<'a> Cli<'a> {
             .get(self.k)
             .ok_or_else(|| Failure::cli(format!("{key}: missing value")))?;
         self.k += 1;
+        self.count();
         Ok(v)
     }
     fn num<T: std::str::FromStr>(&mut self, key: &str) -> Result<T, Failure> {
@@ -62,10 +134,12 @@ impl<'a> Cli<'a> {
         match self.args.get(self.k).map(|v| v.to_ascii_lowercase()) {
             Some(v) if v == "true" => {
                 self.k += 1;
+                self.count();
                 true
             }
             Some(v) if v == "false" => {
                 self.k += 1;
+                self.count();
                 false
             }
             _ => true,
@@ -160,6 +234,9 @@ struct Common {
     index: Option<bool>,
     md5: bool,
     command_line: Option<bool>,
+    /// `--seconds-between-progress-updates`, and whether to be silent instead.
+    seconds: Option<f64>,
+    quiet: bool,
 }
 
 impl Common {
@@ -181,6 +258,18 @@ impl Common {
                     )));
                 }
             }
+            "--seconds-between-progress-updates" => {
+                let seconds: f64 = cli.num(key)?;
+                if !(seconds > 0.0 && seconds < 1e9) {
+                    return Err(Failure::cli(format!("{key} must be greater than 0")));
+                }
+                self.seconds = Some(seconds);
+            }
+            "--verbosity" => {
+                let level = cli.value(key)?.to_ascii_uppercase();
+                self.quiet |= matches!(level.as_str(), "ERROR" | "WARNING");
+            }
+            "--QUIET" => self.quiet |= cli.flag(),
             _ if NO_EFFECT.contains(&key) => {
                 cli.value(key)?;
             }
@@ -216,6 +305,12 @@ impl Common {
         self.output
             .clone()
             .ok_or_else(|| Failure::cli("missing -O"))
+    }
+
+    /// How often to tell how far the run is.
+    fn progress(&self) -> Option<Duration> {
+        let seconds = self.seconds.unwrap_or(10.0);
+        (!self.quiet).then(|| Duration::from_secs_f64(seconds))
     }
 
     /// The line that records the command, unless it is switched off.
@@ -591,6 +686,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
             _ => return Err(Failure::cli(format!("unsupported argument: {key}"))),
         }
     }
+    cli.finish()?;
     match erc.as_deref() {
         Some("GVCF") => {}
         Some("BP_RESOLUTION") => cfg.bp_resolution = true,
@@ -638,6 +734,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     cfg.call.read_to_hap = sw_read;
     check_hc(&cfg, mismapping)?;
     cfg.index = common.index.unwrap_or(true);
+    cfg.progress = common.progress();
     cfg.command_line = common.command_line.unwrap_or(true);
     let r = common.reference()?.to_path_buf();
     let i = i.ok_or_else(|| Failure::cli("missing -I"))?;
@@ -748,6 +845,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
             _ => return Err(Failure::cli(format!("unsupported argument: {key}"))),
         }
     }
+    cli.finish()?;
     let r = common.reference()?.to_path_buf();
     let o = common.output()?;
     if inputs.is_empty() {
@@ -761,6 +859,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
         intervals,
         threads,
         index: common.index.unwrap_or(true),
+        progress: common.progress(),
     };
     let command = common.command("CombineGVCFs", args);
     combine::run(&cfg, command.as_deref()).map_err(|e| Failure::cli(e.to_string()))?;
@@ -831,6 +930,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
             _ => return Err(Failure::cli(format!("unsupported argument: {key}"))),
         }
     }
+    cli.finish()?;
     let r = common.reference()?.to_path_buf();
     if inputs.is_empty() {
         return Err(Failure::cli("missing -V"));
@@ -850,6 +950,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
         priors,
         threads,
         index: common.index.unwrap_or(true),
+        progress: common.progress(),
         all_sites,
     };
     let command = common.command("GenotypeGVCFs", args);
@@ -884,6 +985,27 @@ mod tests {
         for run in [haplotype_caller, combine_gvcfs, genotype_gvcfs] {
             let text = message(run, &["--rust-experimental", "true"]);
             assert_eq!(text, "unsupported argument: --rust-experimental");
+        }
+    }
+
+    #[test]
+    fn an_option_has_one_value_as_in_gatk() {
+        for run in [haplotype_caller, combine_gvcfs, genotype_gvcfs] {
+            for twice in [
+                &["-O", "a", "-O", "b"][..],
+                &["-R", "a", "--reference", "a"],
+                &["-OVI", "false", "--create-output-variant-index", "true"],
+            ] {
+                let text = message(run, twice);
+                assert!(text.contains("more than once"), "{text}");
+            }
+            for fine in [
+                &["-L", "a", "-L", "b"][..],
+                &["--QUIET", "--QUIET", "true"],
+                &["--threads", "2", "--rust-threads", "2"],
+            ] {
+                assert!(message(run, fine).starts_with("missing"), "{fine:?}");
+            }
         }
     }
 

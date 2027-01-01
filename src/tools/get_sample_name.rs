@@ -1,8 +1,10 @@
 //! Local SAM and standard-BGZF BAM header slice of GATK GetSampleName.
 use crate::Failure;
+use gatk_rust::calling::files;
 use std::{
     fs::File,
-    io::{BufRead, BufReader, Write},
+    io::{BufRead, BufReader},
+    path::Path,
 };
 
 pub fn run(args: &[String]) -> Result<(), Failure> {
@@ -55,7 +57,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if input.contains("://") || output.contains("://") {
         return Err("only local paths are supported".into());
     }
-    let file = File::open(input).map_err(|e| Failure::from(format!("cannot open input: {e}")))?;
+    let file = File::open(input).map_err(|e| Failure::from(format!("cannot open {input}: {e}")))?;
     let mut reader = BufReader::new(file);
     let compressed = reader
         .fill_buf()
@@ -82,10 +84,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         });
     }
     let text = rendered.join("\n");
-    File::create(output)
-        .and_then(|mut f| f.write_all(text.as_bytes()))
-        .map_err(|e| Failure::from(format!("cannot write output: {e}")))?;
-    Ok(())
+    Ok(files::write(Path::new(output), text.as_bytes())?)
 }
 
 fn url_encode(value: &str) -> String {

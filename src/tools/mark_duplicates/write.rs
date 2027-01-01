@@ -1,8 +1,10 @@
 //! Writing the output BAM, its index and its MD5.
 use super::header::{Header, bytes};
 use crate::Failure;
+use gatk_rust::calling::files;
 use std::fs::File;
 use std::io::{BufWriter, Write};
+use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Uncompressed bytes per BGZF block, as HTSlib.
@@ -13,6 +15,7 @@ const EOF: [u8; 28] = [
 
 pub(super) struct BamWriter {
     path: String,
+    output: files::Output,
     out: BufWriter<File>,
     pending: Vec<u8>,
     compressed: Vec<u8>,
@@ -32,9 +35,10 @@ impl BamWriter {
         md5: bool,
         header: &Header,
     ) -> Result<Self, Failure> {
-        let file = File::create(path).map_err(|e| fail(path, e))?;
+        let (output, file) = files::Output::create(Path::new(path))?;
         let mut writer = Self {
             path: path.to_owned(),
+            output,
             out: BufWriter::with_capacity(1 << 20, file),
             pending: Vec::with_capacity(2 * BLOCK),
             compressed: Vec::with_capacity(BLOCK + 1024),
@@ -112,10 +116,11 @@ impl BamWriter {
         }
         self.emit(&EOF)?;
         self.out.flush().map_err(|e| fail(&self.path, e))?;
+        self.output.publish()?;
         if let Some(md5) = self.md5.take() {
             let digest = format!("{:x}", md5.finalize());
             let path = format!("{}.md5", self.path);
-            std::fs::write(&path, digest).map_err(|e| fail(&path, e))?;
+            files::write(Path::new(&path), digest.as_bytes())?;
         }
         Ok(())
     }

@@ -6,6 +6,7 @@ use super::input::{Ctx, READ_MARGIN, load_reads};
 use crate::calling::caller::{self, VarRecord};
 use crate::calling::io::Error;
 use crate::calling::pileup::{self, Region};
+use crate::calling::progress::Progress;
 use crate::calling::read::Read;
 
 /// What a region needs to know of those before it.
@@ -46,7 +47,7 @@ pub(super) enum Made {
     Vcf(Vec<Vec<VarRecord>>),
 }
 
-/// Call `regions[warm..]`; see [`Job::Call`](super::pool::Job::Call). `before`
+/// Call `regions[warm..]`; see [`Chunk`](super::pool::Chunk). `before`
 /// is the exact state to start from when it is known.
 pub(super) fn call_chunk(
     ctx: &mut Ctx,
@@ -70,9 +71,11 @@ pub(super) fn call_chunk(
     let refs = ctx.reference.fetch(tid, ref_lo, ref_hi)?;
     let chunk = Chunk {
         cfg,
+        tid,
         refs: &refs,
         ref_lo,
         contig_len,
+        progress: ctx.shared.progress.as_deref(),
     };
     let (lead, regions) = regions.split_at(warm);
     let gvcf = cfg.call.variants_only.is_none();
@@ -111,10 +114,12 @@ pub(super) fn call_chunk(
 /// A chunk being called.
 struct Chunk<'a> {
     cfg: &'a HcConfig,
+    tid: usize,
     /// The reference from `ref_lo` on.
     refs: &'a [u8],
     ref_lo: i64,
     contig_len: i64,
+    progress: Option<&'a Progress>,
 }
 
 impl Chunk<'_> {
@@ -124,7 +129,12 @@ impl Chunk<'_> {
         reads: &[Read],
         upstream: &mut Vec<(i64, i64)>,
     ) -> caller::CallResult {
-        caller::call_region(r, reads, self.refs, self.ref_lo, &self.cfg.call, upstream)
+        let mut call =
+            || caller::call_region(r, reads, self.refs, self.ref_lo, &self.cfg.call, upstream);
+        match self.progress {
+            Some(x) => x.region((self.tid, r.start, r.end), reads.len(), call),
+            None => call(),
+        }
     }
 
     fn region(

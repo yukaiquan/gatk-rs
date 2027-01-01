@@ -399,17 +399,24 @@ fn run_impl(args: &[String], report: bool) -> Result<(), Failure> {
             "this IndexFeatureFile slice requires local standard-BGZF .vcf.gz/.g.vcf.gz input",
         ));
     }
+    gatk_rust::calling::files::check_whole(&input)?;
     if format.is_none() && output.is_none() {
         let mut tbi = input.as_os_str().to_os_string();
         tbi.push(".tbi");
         if fs::symlink_metadata(&tbi).is_ok() {
-            return Err("index destination already exists".into());
+            return Err(exists(Path::new(&tbi)));
         }
         // A file that a TBI cannot hold gets a CSI.
         return write_index(input.clone(), None, false, report)
             .or_else(|e| write_index(input, None, true, report).map_err(|_| e));
     }
     write_index(input, output, format.unwrap_or(false), report)
+}
+
+fn exists(index: &Path) -> Failure {
+    let index = index.display();
+    format!("index destination already exists: {index}. Remove it first if it is out of date")
+        .into()
 }
 
 fn write_index(
@@ -425,7 +432,7 @@ fn write_index(
     });
     validate_target(&input, &output, csi)?;
     if fs::symlink_metadata(&output).is_ok() {
-        return Err("index destination already exists".into());
+        return Err(exists(&output));
     }
     let snapshot = if csi {
         vcf::bgzf_lines::Snapshot::new_limited(&input, &output, CSI_SOURCE_BYTES)?

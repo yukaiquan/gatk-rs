@@ -1,6 +1,7 @@
 //! Reference and alignment input for the calling pipeline (noodles-based).
 
 use super::bytes::Bytes;
+use super::files::named;
 use super::read::{self, DEFAULT_INDEL_QUAL, IndelQual, Op, Read};
 use noodles::core::{Position, Region};
 use noodles::sam::alignment::record::cigar::op::Kind;
@@ -43,13 +44,12 @@ pub struct Reference {
 
 impl Reference {
     pub fn open(path: &Path) -> Result<Self, Error> {
+        named(path, File::open(path))?;
         let reader = fasta::io::indexed_reader::Builder::default()
             .build_from_path(path)
             .map_err(|e| {
-                format!(
-                    "{}: cannot open indexed FASTA (needs .fai): {e}",
-                    path.display()
-                )
+                let path = path.display();
+                format!("{path}: cannot open its index {path}.fai (samtools faidx makes it): {e}")
             })?;
         let contigs = reader
             .index()
@@ -142,8 +142,13 @@ impl Reference {
             c.name.as_str(),
             Position::try_from((s + 1) as usize)?..=Position::try_from(e as usize)?,
         );
-        let rec = (self.reader.query(&region))
-            .map_err(|e| format!("reference, contig {}: {e}", c.name))?;
+        let rec = (self.reader.query(&region)).map_err(|e| {
+            let path = self.path.display();
+            format!(
+                "{path}: cannot read contig {} ({e}). Its .fai may belong to another file",
+                c.name
+            )
+        })?;
         let mut v: Vec<u8> = rec.sequence().as_ref().to_vec();
         for b in v.iter_mut() {
             *b = match b.to_ascii_uppercase() {
@@ -196,13 +201,10 @@ type Piece = Arc<Vec<Arc<Read>>>;
 /// A piece is a tile of a BAM or a container of a CRAM. It stays until the run
 /// has moved past it ([`ReadCache::release`]); asked for again, it is read again.
 #[derive(Default)]
-pub struct ReadCache(Mutex<Held>);
-
-#[derive(Default)]
-struct Held {
-    /// The stretch being worked on; BAM tiles do not reach beyond it.
-    span: Interval,
-    slots: HashMap<u64, Slot>,
+pub struct ReadCache {
+    /// What the run reads, sorted and apart; BAM tiles do not reach beyond it.
+    stretches: Vec<Interval>,
+    slots: Mutex<HashMap<u64, Slot>>,
 }
 
 struct Slot {
@@ -216,23 +218,42 @@ impl ReadCache {
     /// Bases in a tile of a BAM.
     const TILE: i64 = 50_000;
 
-    /// Start on another stretch, and forget what was held for the last one.
-    /// Containers stay: the next stretch may be in the same one.
-    pub fn begin(&self, span: Interval) {
-        let mut held = self.0.lock().unwrap();
-        let Held { span: last, slots } = &mut *held;
-        let tiles = |key: &u64| key & Self::TILES != 0;
-        slots.retain(|key, slot| !tiles(key) && slot.end >= (span.0, span.1));
-        *last = span;
+    /// For a run that reads these `stretches`.
+    pub fn new(stretches: impl Iterator<Item = Interval>) -> Self {
+        let mut stretches: Vec<Interval> = stretches.collect();
+        stretches.sort_unstable();
+        let mut apart: Vec<Interval> = Vec::new();
+        for x in stretches {
+            match apart.last_mut() {
+                Some(last) if last.0 == x.0 && x.1 <= last.2 => last.2 = last.2.max(x.2),
+                _ => apart.push(x),
+            }
+        }
+        Self {
+            stretches: apart,
+            slots: Mutex::default(),
+        }
     }
 
-    /// Marks the keys of tiles; the others are positions in a CRAM.
-    const TILES: u64 = 1 << 63;
+    /// The stretch that holds all of [start, end).
+    fn stretch(&self, (tid, start, end): Interval) -> Option<Interval> {
+        let after = self
+            .stretches
+            .partition_point(|x| (x.0, x.1) <= (tid, start));
+        let found = self.stretches[..after].last().copied();
+        found.filter(|x| x.0 == tid && end <= x.2)
+    }
+
+    /// The key of the tile that starts at `lo`. The others are positions in a CRAM,
+    /// which do not have the highest bit.
+    fn tile(tid: usize, lo: i64) -> u64 {
+        1 << 63 | (tid as u64) << 32 | lo as u64
+    }
 
     /// Forget the pieces that end before `pos`.
     pub fn release(&self, tid: usize, pos: i64) {
-        let mut held = self.0.lock().unwrap();
-        held.slots.retain(|_, slot| slot.end >= (tid, pos));
+        let mut slots = self.slots.lock().unwrap();
+        slots.retain(|_, slot| slot.end >= (tid, pos));
     }
 
     /// The piece `key`, which `read` reads if it is not held.
@@ -243,12 +264,11 @@ impl ReadCache {
         read: impl FnOnce() -> Result<Vec<Arc<Read>>, Error>,
     ) -> Result<Piece, Error> {
         let piece = {
-            let mut held = self.0.lock().unwrap();
-            let slot = held.slots.entry(key).or_insert_with(|| Slot {
+            let mut slots = self.slots.lock().unwrap();
+            let slot = slots.entry(key).or_insert_with(|| Slot {
                 end,
                 piece: Arc::default(),
             });
-            slot.end = slot.end.max(end);
             Arc::clone(&slot.piece)
         };
         // A worker that failed here has ended the run.
@@ -264,6 +284,7 @@ impl ReadCache {
 
 /// Coordinate-sorted, indexed alignment file (BAM with BAI/CSI, or CRAM with CRAI).
 pub struct Alignments {
+    path: PathBuf,
     pub header: sam::Header,
     inner: Inner,
     pub sample: String,
@@ -277,9 +298,22 @@ enum Inner {
 struct Cram {
     reader: cram::io::IndexedReader<File>,
     references: fasta::Repository,
-    /// Per contig, the containers with reads of it: first and last position (from
-    /// 1) and place in the file, in the order of the index.
-    containers: HashMap<usize, Vec<(i64, i64, u64)>>,
+    /// Per contig, the containers with reads of it, in the order of the index.
+    containers: HashMap<usize, Vec<Stored>>,
+}
+
+/// A container of a CRAM, as far as one contig goes.
+#[derive(Clone, Copy)]
+struct Stored {
+    /// The first and last position (from 1) of its reads.
+    first: i64,
+    last: i64,
+    /// The last position of any container so far.
+    reach: i64,
+    /// Its place in the file.
+    offset: u64,
+    /// Contig and position where it ends, which can be on a later contig.
+    end: (usize, i64),
 }
 
 impl Cram {
@@ -300,7 +334,8 @@ impl Cram {
             .set_index(index)
             .build_from_path(path)
             .map_err(|e| format!("{}: {e}", path.display()))?;
-        let mut containers: HashMap<usize, Vec<(i64, i64, u64)>> = HashMap::new();
+        let mut containers: HashMap<usize, Vec<Stored>> = HashMap::new();
+        let mut ends: HashMap<u64, (usize, i64)> = HashMap::new();
         for x in reader.index() {
             let (Some(tid), Some(start)) = (x.reference_sequence_id(), x.alignment_start()) else {
                 continue;
@@ -313,10 +348,26 @@ impl Cram {
             // A container with several slices has a line for each.
             let of_contig = containers.entry(tid).or_default();
             match of_contig.last_mut() {
-                Some(last) if last.2 == x.offset() => {
-                    *last = (last.0.min(start), last.1.max(end), last.2);
+                Some(own) if own.offset == x.offset() => {
+                    (own.first, own.last) = (own.first.min(start), own.last.max(end));
                 }
-                _ => of_contig.push((start, end, x.offset())),
+                _ => of_contig.push(Stored {
+                    first: start,
+                    last: end,
+                    reach: 0,
+                    offset: x.offset(),
+                    end: (0, 0),
+                }),
+            }
+            let of_file = ends.entry(x.offset()).or_default();
+            *of_file = (*of_file).max((tid, end));
+        }
+        for of_contig in containers.values_mut() {
+            of_contig.sort_by_key(|x| (x.first, x.offset));
+            let mut reach = 0;
+            for own in of_contig {
+                reach = reach.max(own.last);
+                (own.reach, own.end) = (reach, ends[&own.offset]);
             }
         }
         Ok(Self {
@@ -419,7 +470,7 @@ impl Alignments {
         let name = path.to_string_lossy().to_ascii_lowercase();
         let (header, inner) = if name.ends_with(".cram") {
             let mut cram = Cram::open(path, reference)?;
-            let header = cram.reader.read_header()?;
+            let header = named(path, cram.reader.read_header())?;
             (header, Inner::Cram(Box::new(cram)))
         } else {
             let index = find_index(path, ".bam", &["bai", "csi"]).ok_or_else(|| {
@@ -438,11 +489,12 @@ impl Alignments {
                 .map_err(|e| format!("{}: {e}", index.display()))?
                 .build_from_path(path)
                 .map_err(|e| format!("{}: {e}", path.display()))?;
-            let header = reader.read_header()?;
+            let header = named(path, reader.read_header())?;
             (header, Inner::Bam(Box::new(reader)))
         };
         let sample = sample_name(&header, path)?;
         Ok(Self {
+            path: path.to_owned(),
             header,
             inner,
             sample,
@@ -484,38 +536,50 @@ impl Alignments {
         let start = start.max(0);
         let wanted = |r: &&Arc<Read>| r.tid == tid && r.end() > start && r.start < end;
         let mut out: Vec<Arc<Read>> = Vec::new();
-        let header = &self.header;
+        let (header, file) = (&self.header, self.path.display());
+        let unreadable = |e: Error| -> Error {
+            format!(
+                "{file}: cannot be read ({e}). The file may be damaged, or its index may \
+                 belong to another one"
+            )
+            .into()
+        };
         match &mut self.inner {
             Inner::Bam(reader) => {
-                let span = cache.0.lock().unwrap().span;
-                if tid != span.0 || start < span.1 || end > span.2 {
-                    let reads = bam_reads(reader, header, (tid, start, end), keep)?;
-                    out.extend(reads.iter().filter(wanted).cloned());
-                } else {
+                if let Some(stretch) = cache.stretch((tid, start, end)) {
                     let first = start / ReadCache::TILE;
                     for tile in first..=(end - 1).max(start) / ReadCache::TILE {
-                        let lo = (tile * ReadCache::TILE).max(span.1);
-                        let hi = ((tile + 1) * ReadCache::TILE).min(span.2);
-                        let key = ReadCache::TILES | tile as u64;
-                        let read = || bam_reads(reader, header, (tid, lo, hi), keep);
+                        let lo = (tile * ReadCache::TILE).max(stretch.1);
+                        let hi = ((tile + 1) * ReadCache::TILE).min(stretch.2);
+                        let key = ReadCache::tile(tid, lo);
+                        let read =
+                            || bam_reads(reader, header, (tid, lo, hi), keep).map_err(unreadable);
                         let piece = cache.piece(key, (tid, hi), read)?;
                         // A read over the edge of two tiles is in both.
                         let new = piece.partition_point(|r| tile > first && r.start < lo);
                         out.extend(piece[new..].iter().filter(wanted).cloned());
                     }
+                } else {
+                    let reads =
+                        bam_reads(reader, header, (tid, start, end), keep).map_err(unreadable)?;
+                    out.extend(reads.iter().filter(wanted).cloned());
                 }
             }
             Inner::Cram(cram) => {
                 let containers = cram.containers.get(&tid).map_or(&[][..], |v| v);
-                let overlap = |x: &&(i64, i64, u64)| x.0 <= end && x.1 > start;
-                let overlap: Vec<_> = containers.iter().filter(overlap).copied().collect();
-                for (_, last, offset) in overlap {
+                let from = containers.partition_point(|x| x.reach <= start);
+                let near = containers[from..].iter().take_while(|x| x.first <= end);
+                let near: Vec<Stored> = near.filter(|x| x.last > start).copied().collect();
+                for Stored {
+                    offset, end: last, ..
+                } in near
+                {
                     let read = || {
                         cram.container(header, offset, keep).map_err(|e| -> Error {
-                            format!("CRAM decoding failed ({e}); check that -R is the reference the CRAM was written against").into()
+                            format!("{file}: CRAM decoding failed ({e}); check that -R is the reference the CRAM was written against").into()
                         })
                     };
-                    let piece = cache.piece(offset, (tid, last), read)?;
+                    let piece = cache.piece(offset, last, read)?;
                     out.extend(piece.iter().filter(wanted).cloned());
                 }
             }
@@ -780,6 +844,18 @@ mod tests {
             assert_eq!(find(&link).as_deref(), Some("link.bam.csi"));
         }
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn what_is_read_is_found_in_its_stretch() {
+        let given = [(1, 0, 50), (0, 100, 200), (0, 150, 300), (0, 400, 500)];
+        let cache = super::ReadCache::new(given.into_iter());
+        assert_eq!(cache.stretch((0, 120, 290)), Some((0, 100, 300)));
+        assert_eq!(cache.stretch((0, 400, 500)), Some((0, 400, 500)));
+        assert_eq!(cache.stretch((1, 10, 50)), Some((1, 0, 50)));
+        for outside in [(0, 90, 120), (0, 250, 420), (0, 499, 501), (1, 50, 51)] {
+            assert_eq!(cache.stretch(outside), None);
+        }
     }
 
     #[test]

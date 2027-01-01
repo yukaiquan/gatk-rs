@@ -18,9 +18,9 @@
     "pass": true
   },
   {
-    "case": "output_limit",
-    "exit": 2,
-    "output_preserved": true,
+    "case": "large_output",
+    "exit": 0,
+    "output_preserved": false,
     "pass": true
   }
 ]

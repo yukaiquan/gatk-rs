@@ -1,7 +1,8 @@
 //! Reading the input: filters, crowded starts and what every worker knows of them.
 use super::HcConfig;
-use crate::calling::io::{Alignments, Error, Interval, Keep, ReadCache, Reference};
+use crate::calling::io::{Alignments, Contig, Error, Interval, Keep, ReadCache, Reference};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
+use crate::calling::progress::Progress;
 use crate::calling::read::{self, Op, Read};
 use std::collections::HashMap;
 use std::path::Path;
@@ -25,14 +26,22 @@ pub(super) struct Shared {
     /// The reads that GATK sees and its filters let through.
     keep: Keep,
     pub cache: Arc<ReadCache>,
+    pub progress: Option<Arc<Progress>>,
 }
 
 impl Shared {
-    pub fn new(intervals: Option<&[Interval]>, contigs: usize, cfg: &HcConfig) -> Self {
+    /// `spans` are what is worked on: the `intervals`, or all there is.
+    pub fn new(
+        intervals: Option<&[Interval]>,
+        spans: &[Interval],
+        contigs: &[Contig],
+        cfg: &HcConfig,
+        progress: Option<Arc<Progress>>,
+    ) -> Self {
         let padding = cfg.region.padding;
         // Padded intervals by contig, sorted and joined; `None` for all reads.
         let shards = intervals.map(|intervals| {
-            let mut by_contig: Shards = vec![Vec::new(); contigs];
+            let mut by_contig: Shards = vec![Vec::new(); contigs.len()];
             for &(tid, s, e) in intervals {
                 let (s, e) = (s - padding, e + padding);
                 match by_contig[tid].last_mut() {
@@ -43,13 +52,21 @@ impl Shared {
             by_contig
         });
         let min_mapq = cfg.min_mapq;
+        // What is read for each span. Reads longer than most need more, which is then
+        // read without the cache.
+        let near = padding + READ_MARGIN + 500;
+        let reads = |&(tid, start, end): &Interval| {
+            let (from, to) = (start - near, end + padding);
+            (tid, from.max(0), to.min(contigs[tid].len))
+        };
         Self {
             kept: Arc::default(),
             keep: Keep {
                 min_mapq,
                 read: Arc::new(move |r| r.passes_default_filters(min_mapq) && sees(&shards, r)),
             },
-            cache: Arc::default(),
+            cache: Arc::new(ReadCache::new(spans.iter().map(reads))),
+            progress,
         }
     }
 }
@@ -92,12 +109,15 @@ impl Thinner {
     /// Decide these starts, with their numbers of reads, unless they have been.
     pub fn decide(&mut self, tid: usize, crowded: Vec<(i64, u32)>) {
         for (start, n) in crowded {
-            if (self.last).is_none_or(|(on, last)| on != tid || last < start) {
-                self.last = Some((tid, start));
-                let slots = read::reservoir(&mut self.rng, n, self.max);
-                let mut kept = self.shared.kept.write().unwrap();
-                kept.insert((tid, start), slots);
+            let past = (self.last).is_some_and(|(on, last)| on == tid && last >= start);
+            // A window can come again after one of the next contig.
+            if past || self.shared.kept.read().unwrap().contains_key(&(tid, start)) {
+                continue;
             }
+            self.last = Some((tid, start));
+            let slots = read::reservoir(&mut self.rng, n, self.max);
+            let mut kept = self.shared.kept.write().unwrap();
+            kept.insert((tid, start), slots);
         }
     }
 }
@@ -183,7 +203,7 @@ impl Marks {
 pub(super) struct Ctx {
     pub reference: Reference,
     alignments: Alignments,
-    shared: Shared,
+    pub shared: Shared,
 }
 
 impl Ctx {

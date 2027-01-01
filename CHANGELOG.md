@@ -2,6 +2,38 @@
 
 The section of a version goes to the top of its [Release](https://github.com/yukaiquan/gatk-rs/releases) page.
 
+## 0.1.9
+
+GVCFs and joint VCFs made with 0.1.8 stay valid: the records are the same. This version stops more often where input is incomplete, tells how far it is, and uses its threads in two cases where they stood idle.
+
+- **Cut-off files are refused.** A BAM, CRAM or `.vcf.gz` whose end is missing, because the run or the copy that made it was stopped, is now an error in every command that reads it whole. Before, `CombineGVCFs` and `GenotypeGVCFs` could take such a GVCF without a word, depending on where the cut fell, and the joint VCF lacked the sample's sites from there on. To look for such files among those you have: `samtools quickcheck -v *.bam *.cram`, and for GVCFs run the joint step again.
+- **An output has its name only once it is complete.** Until then it ends in `.partial`. A run that is killed leaves no file that looks like a result, and the next run replaces what it left.
+- **An output that is also an input is refused** by `HaplotypeCaller`, `CombineGVCFs`, `GenotypeGVCFs` and `MarkDuplicates`. It destroyed the input before.
+- **All threads work on one very deep region.** Where thousands of reads pile up, one thread used to do that region alone while the others waited. On simulated data with such a pile, four threads take 8.6 seconds instead of 25.4, GATK 51 ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#deep-regions-and-small-intervals)).
+- **Many small intervals or contigs are faster.** The reads near several of them are decoded once, and the threads go on to the next one without waiting. From BAM, 1,000 intervals of 200 bases take 0.6 seconds instead of 4.1 with one thread, and 0.25 with four; from CRAM, 250 contigs of 4,000 bases take 1.5 seconds instead of 6.0, and 0.5 with four. Whole chromosomes take as long as before. A VCF (`-ERC NONE`) gains from the decoding only.
+- **Progress.** `HaplotypeCaller`, `CombineGVCFs` and `GenotypeGVCFs` tell on standard error every 10 seconds how far they are, and a longer `HaplotypeCaller` run ends with the regions that took longest. `--seconds-between-progress-updates` changes the interval, as in GATK; `--QUIET` or `--verbosity ERROR` turns it off.
+- **`VariantsToTable` writes tables of any size**, record by record, in about 6 MB of memory. It stopped at 64 MiB before, unless told otherwise. It is also about 7 times as fast: the genotypes of 500 simulated samples at 16,000 sites take 0.9 seconds instead of 6.5.
+- **Errors name the file they are about**, also in the middle of a run, and say when a directory does not exist. `-L` on a GVCF without an index gives a warning, because the whole file is read then.
+- **An option with one value must be given once** in `HaplotypeCaller`, `CombineGVCFs` and `GenotypeGVCFs`, on the command line and in an `--arguments_file` together, as in GATK. Before, the last one counted. A command line that gives `-O` twice, for example, now stops.
+
+Simulated data only: about 70 random runs of `HaplotypeCaller` against GATK 4.6.2.0 and 330 against 0.1.8 (intervals, BAM and CRAM, GVCF and VCF, 1 to 7 threads, deep places), 1.8 million GVCF records of four samples against GATK 4.6.2.0, and the release check against GATK 4.7.0.0 have no difference.
+
+### 中文
+
+用 0.1.8 做的 GVCF 和联合 VCF 都可以继续用，记录不变。这一版遇到不完整的输入会停下来，会显示进度，并且在两种原来用不上多线程的情况下也能用上。
+
+- **不完整的文件会被拒绝。** BAM、CRAM 或 `.vcf.gz` 如果因为生成或拷贝中途被停掉而缺了结尾，凡是要读完整个文件的命令现在都会报错。以前看断在哪里，`CombineGVCFs` 和 `GenotypeGVCFs` 有时会照常读完，不给任何提示，联合 VCF 里这个样本从断点往后就没有位点。想检查手头的文件：BAM 和 CRAM 用 `samtools quickcheck -v *.bam *.cram`，GVCF 重新跑一遍联合分型即可。
+- **输出写完才有正式的文件名。** 写完之前以 `.partial` 结尾。运行被强行停掉，不会留下看起来像结果的文件；重新运行会覆盖没写完的文件。
+- **输出和输入是同一个文件时会报错**，包括 `HaplotypeCaller`、`CombineGVCFs`、`GenotypeGVCFs` 和 `MarkDuplicates`。以前会把输入毁掉。
+- **特别深的区段所有线程一起算。** 几千条 read 堆在一处时，以前只有一个线程在算，其他线程都在等。在带这种堆叠的模拟数据上，四个线程从 25.4 秒降到 8.6 秒，GATK 是 51 秒（[说明](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#deep-regions-and-small-intervals)，英文）。
+- **小区间或小 contig 很多时更快。** 相邻区间的 read 只解码一次，线程也不用等前一个区间写完。BAM 输入、1,000 个 200 bp 的区间，一个线程从 4.1 秒降到 0.6 秒，四个线程 0.25 秒；CRAM 输入、250 个 4,000 bp 的 contig，一个线程从 6.0 秒降到 1.5 秒，四个线程 0.5 秒。整条染色体的用时不变。输出 VCF（`-ERC NONE`）时只省下重复解码的时间。
+- **显示进度。** `HaplotypeCaller`、`CombineGVCFs` 和 `GenotypeGVCFs` 每 10 秒在标准错误里报一次进度；`HaplotypeCaller` 跑得久时，结束时会列出最慢的区段。用 `--seconds-between-progress-updates` 改间隔，和 GATK 一样；加 `--QUIET` 或 `--verbosity ERROR` 就不显示。
+- **`VariantsToTable` 不再限制大小**，逐条写出，内存约 6 MB。以前默认超过 64 MiB 就报错。速度也快了约 7 倍：500 个模拟样本、16,000 个位点的基因型，从 6.5 秒降到 0.9 秒。
+- **报错会写出是哪个文件**，运行到一半出错也一样；输出目录不存在时会直接说明。GVCF 没有索引又用了 `-L` 时会有警告，因为这时要读完整个文件。
+- **只能取一个值的参数只能写一次。** `HaplotypeCaller`、`CombineGVCFs` 和 `GenotypeGVCFs` 的命令行和 `--arguments_file` 合在一起算，和 GATK 一样。以前以最后一个为准。比如 `-O` 写了两次，现在会报错。
+
+只用模拟数据比过：`HaplotypeCaller` 随机运行，和 GATK 4.6.2.0 比了约 70 次，和 0.1.8 比了约 330 次（各种区间、BAM 和 CRAM、GVCF 和 VCF、1 到 7 个线程、特别深的位置）；四个样本的 180 万条 GVCF 记录和 GATK 4.6.2.0 比过；发布检查和 GATK 4.7.0.0 比过。都没有不同。
+
 ## 0.1.8
 
 GVCFs made with 0.1.4 or later stay valid, and so do the genotypes, `QUAL` and filters of joint VCFs. Only `ExcessHet` changes, at a few sites of large cohorts (below). GVCFs of GATK 4.6.2.0 and of gatkrs 0.1.2, 0.1.4, 0.1.5 and 0.1.7, also mixed in one cohort, were read by this version and by GATK 4.7.0.0, with the same records in the merged GVCF and the joint VCF.

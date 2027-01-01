@@ -1,5 +1,4 @@
 //! A finished table row rewritten as one row per ALT allele or per value.
-use super::MAX_TABLE;
 use crate::Failure;
 
 /// Match the command's observed runtime list-length rule, not VCF Number=A/R semantics.
@@ -81,9 +80,6 @@ pub(super) fn split_row(
             } else {
                 table.push_str(cell);
             }
-            if table.len() >= MAX_TABLE {
-                return Err("table exceeds supported 64 MiB output limit".into());
-            }
         }
         table.push('\n');
     }
@@ -111,9 +107,6 @@ pub(super) fn molten_rows(
                 )
             };
             table.push_str(&format!("{record_id}\t{sample}\t{field}\t{value}\n"));
-            if table.len() > MAX_TABLE {
-                return Err("table exceeds supported 64 MiB output limit".into());
-            }
         }
     }
     Ok(())

@@ -24,15 +24,18 @@ pub(super) mod site;
 mod sweep;
 mod walk;
 
+use super::files::check_output;
 use super::gvcf::{GvcfReader, Rec, merge_intervals};
 use super::info::InfoTypes;
 use super::io::{Contig, Error, Interval, Reference};
+use super::progress::Progress;
 use super::vcfout::VcfWriter;
 use merger::{Column, Merger};
 use pieces::Cutter;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 /// A contig and a 0-based position on it.
 type Place = (usize, i64);
@@ -46,6 +49,8 @@ pub struct CombineConfig {
     pub threads: usize,
     /// Write an index beside a compressed output.
     pub index: bool,
+    /// Tell on standard error how far the run is, this often.
+    pub progress: Option<Duration>,
 }
 
 /// Several GVCFs opened to be merged.
@@ -74,6 +79,7 @@ impl Inputs {
             for r in &mut readers {
                 r.restrict(iv)?;
             }
+            GvcfReader::warn_unindexed(&readers);
         }
         let mut columns: Vec<Column> = Vec::new();
         for (input, r) in readers.iter().enumerate() {
@@ -210,15 +216,29 @@ fn warn_crossed(cutter: &Cutter) {
 }
 
 pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
+    check_output(&cfg.output, read(&cfg.reference, &cfg.inputs))?;
     let inputs = Inputs::open(&cfg.reference, &cfg.inputs, cfg.intervals.as_deref())?;
     let header = inputs.header(command)?;
+    let progress = cfg.progress.map(|every| {
+        let spans = inputs.intervals.as_deref().unwrap_or_default();
+        Arc::new(Progress::start(every, inputs.contigs(), spans))
+    });
     let mut out = VcfWriter::create(&cfg.output, &header, inputs.contigs(), cfg.index)?;
+    out = out.tracked(progress);
     let level = out.compressed().then_some(COMPRESSION);
     let mut mergers = inputs.mergers(cfg.threads, level)?;
     let mut cutter = inputs.cutter()?;
     pieces::run_pieces(&mut cutter, &mut mergers, Merger::merge, |x| out.append(&x))?;
     warn_crossed(&cutter);
     out.finish()
+}
+
+/// All the files that a run reads.
+pub(super) fn read<'a>(
+    reference: &'a Path,
+    inputs: &'a [PathBuf],
+) -> impl Iterator<Item = &'a Path> {
+    std::iter::once(reference).chain(inputs.iter().map(PathBuf::as_path))
 }
 
 /// Compression level of the output. At this level a cohort GVCF is still
@@ -297,6 +317,7 @@ mod tests {
             intervals: None,
             threads: 1,
             index: true,
+            progress: None,
         };
         run(&cfg, Some("test")).unwrap();
         let out = std::fs::read_to_string(&cfg.output).unwrap();

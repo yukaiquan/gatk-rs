@@ -7,6 +7,7 @@
 pub mod scan;
 
 use super::combine::record::{Names, Record, SHORT};
+use super::files::{check_whole, named};
 use super::inflate::Blocks;
 use super::io::{Contig, Error, Interval, Reference};
 use noodles::bgzf;
@@ -15,7 +16,7 @@ use noodles::csi::BinningIndex;
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 pub const NON_REF: &[u8] = b"<NON_REF>";
@@ -319,7 +320,13 @@ impl Contigs {
     }
 }
 
-enum Lines {
+/// A file, line by line.
+struct Lines {
+    path: String,
+    source: Source,
+}
+
+enum Source {
     Bgzf(Blocks<BufReader<File>>),
     Threaded(bgzf::io::MultithreadedReader<File>),
     Other(Box<dyn BufRead + Send>),
@@ -331,6 +338,10 @@ impl Lines {
         buf.clear();
         self.line(|part| buf.extend_from_slice(part))?;
         let any = !buf.is_empty();
+        if any && !buf.ends_with(b"\n") {
+            let path = &self.path;
+            eprintln!("warning: the last line of {path} has no line end. The file may be cut off");
+        }
         while matches!(buf.last(), Some(b'\n' | b'\r')) {
             buf.pop();
         }
@@ -354,63 +365,75 @@ impl Lines {
 
     /// What is at hand of the file; empty at its end.
     fn fill_buf(&mut self) -> std::io::Result<&[u8]> {
-        match self {
-            Lines::Bgzf(r) => r.fill_buf(),
-            Lines::Threaded(r) => r.fill_buf(),
-            Lines::Other(r) => r.fill_buf(),
-        }
+        let bytes = match &mut self.source {
+            Source::Bgzf(r) => r.fill_buf(),
+            Source::Threaded(r) => r.fill_buf(),
+            Source::Other(r) => r.fill_buf(),
+        };
+        bytes.map_err(|e| unreadable(&self.path, e))
     }
 
     fn consume(&mut self, n: usize) {
-        match self {
-            Lines::Bgzf(r) => r.consume(n),
-            Lines::Threaded(r) => r.consume(n),
-            Lines::Other(r) => r.consume(n),
+        match &mut self.source {
+            Source::Bgzf(r) => r.consume(n),
+            Source::Threaded(r) => r.consume(n),
+            Source::Other(r) => r.consume(n),
         }
     }
 
+    /// Whether it can be read from any place.
+    fn seekable(&self) -> bool {
+        !matches!(self.source, Source::Other(_))
+    }
+
     fn seek(&mut self, to: bgzf::VirtualPosition) -> std::io::Result<()> {
-        match self {
-            Lines::Bgzf(r) => r.seek(to)?,
-            Lines::Threaded(r) => {
-                r.seek_to_virtual_position(to)?;
-            }
-            Lines::Other(_) => unreachable!("only a BGZF file is indexed"),
+        let done = match &mut self.source {
+            Source::Bgzf(r) => r.seek(to),
+            Source::Threaded(r) => r.seek_to_virtual_position(to).map(|_| ()),
+            Source::Other(_) => unreachable!("only a BGZF file is indexed"),
         };
-        Ok(())
+        done.map_err(|e| unreadable(&self.path, e))
     }
 
     fn position(&self) -> bgzf::VirtualPosition {
-        match self {
-            Lines::Bgzf(r) => r.position(),
-            Lines::Threaded(r) => r.virtual_position(),
-            Lines::Other(_) => unreachable!("only a BGZF file is indexed"),
+        match &self.source {
+            Source::Bgzf(r) => r.position(),
+            Source::Threaded(r) => r.virtual_position(),
+            Source::Other(_) => unreachable!("only a BGZF file is indexed"),
         }
     }
 }
 
-fn open_lines(path: &Path, threads: usize) -> Result<Lines, Error> {
-    let err = |e: std::io::Error| -> Error { format!("{}: {e}", path.display()).into() };
-    let mut f = File::open(path).map_err(err)?;
+/// An error in the middle of a file, with its name.
+fn unreadable(path: &str, e: std::io::Error) -> std::io::Error {
+    let text = format!("{path}: cannot be read ({e}). The file may be damaged");
+    std::io::Error::new(e.kind(), text)
+}
+
+fn open_source(path: &Path, threads: usize) -> Result<Source, Error> {
+    let mut f = named(path, File::open(path))?;
     if !path.to_string_lossy().to_ascii_lowercase().ends_with(".gz") {
-        return Ok(Lines::Other(Box::new(BufReader::with_capacity(1 << 16, f))));
+        return Ok(Source::Other(Box::new(BufReader::with_capacity(
+            1 << 16,
+            f,
+        ))));
     }
     // BGZF is gzip with a "BC" extra field in every member.
     let mut head = [0u8; 18];
-    let n = f.by_ref().take(18).read(&mut head).map_err(err)?;
-    f.seek(SeekFrom::Start(0)).map_err(err)?;
+    let n = named(path, f.by_ref().take(18).read(&mut head))?;
+    named(path, f.seek(SeekFrom::Start(0)))?;
     let is_bgzf = n == 18 && head[..4] == [31, 139, 8, 4] && head[12..14] == *b"BC";
     if !is_bgzf {
-        return Ok(Lines::Other(Box::new(BufReader::with_capacity(
+        return Ok(Source::Other(Box::new(BufReader::with_capacity(
             1 << 16,
             flate2::read::MultiGzDecoder::new(f),
         ))));
     }
     Ok(match std::num::NonZero::new(threads.saturating_sub(1)) {
         Some(workers) => {
-            Lines::Threaded(bgzf::io::MultithreadedReader::with_worker_count(workers, f))
+            Source::Threaded(bgzf::io::MultithreadedReader::with_worker_count(workers, f))
         }
-        None => Lines::Bgzf(Blocks::new(BufReader::with_capacity(1 << 16, f))),
+        None => Source::Bgzf(Blocks::new(BufReader::with_capacity(1 << 16, f))),
     })
 }
 
@@ -419,17 +442,19 @@ struct Seeker {
     starts: Vec<Option<bgzf::VirtualPosition>>,
 }
 
+/// The file whose name is that of `path` with `end` after it.
+fn beside(path: &Path, end: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(end);
+    name.into()
+}
+
 /// Look up `intervals` in the `.tbi` or `.csi` beside `path`. `None` when
 /// there is no index to trust (absent, or older than the file).
 fn seeker(path: &Path, contigs: &Contigs, intervals: &[(usize, i64, i64)]) -> Option<Seeker> {
-    let with = |ext: &str| {
-        let mut s = path.as_os_str().to_owned();
-        s.push(ext);
-        std::path::PathBuf::from(s)
-    };
     let changed = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
     let index: Box<dyn BinningIndex> = [".tbi", ".csi"].iter().find_map(|ext| {
-        let p = with(ext);
+        let p = beside(path, ext);
         let t = changed(&p)?;
         if t < changed(path)? {
             eprintln!(
@@ -495,6 +520,8 @@ pub struct GvcfReader {
     intervals: Option<Vec<(usize, i64, i64)>>,
     current: usize,
     seeker: Option<Seeker>,
+    /// It has no index, and has to be read whole for the intervals.
+    unindexed: bool,
     sites_only: bool,
     /// The FORMAT column of the last reference block, and its number in a merge.
     format: (Vec<u8>, u32),
@@ -640,7 +667,11 @@ impl Parser {
 impl GvcfReader {
     /// Open a file and read its header. `threads` above 1 decompresses on other threads.
     pub fn open(path: &Path, threads: usize) -> Result<Self, Error> {
-        let mut lines = open_lines(path, threads)?;
+        check_whole(path)?;
+        let mut lines = Lines {
+            path: path.display().to_string(),
+            source: open_source(path, threads)?,
+        };
         let mut meta = Vec::new();
         let mut buf = Vec::new();
         let mut line = 0;
@@ -687,6 +718,7 @@ impl GvcfReader {
             intervals: None,
             current: 0,
             seeker: None,
+            unindexed: false,
             sites_only: false,
             spare: Vec::new(),
         })
@@ -748,13 +780,31 @@ impl GvcfReader {
     /// Return only records that overlap `intervals` (sorted; 0-based, half-open).
     pub fn restrict(&mut self, intervals: &[(usize, i64, i64)]) -> Result<(), Error> {
         let merged = merge_intervals(intervals);
-        if !matches!(self.lines, Lines::Other(_)) {
+        if self.lines.seekable() {
+            let indexes = [".tbi", ".csi"].map(|end| beside(Path::new(&self.path), end));
+            self.unindexed = !indexes.iter().any(|x| x.exists());
             self.seeker = seeker(Path::new(&self.path), &self.parser.contigs, &merged);
         }
         self.intervals = Some(merged);
         self.current = 0;
         self.enter_interval()?;
         Ok(())
+    }
+
+    /// Say so when `-L` is slow for want of an index. GATK stops there.
+    pub fn warn_unindexed(readers: &[Self]) {
+        let mut without = readers.iter().filter(|r| r.unindexed).map(|r| &r.path);
+        let Some(first) = without.next() else {
+            return;
+        };
+        let more = match without.count() {
+            0 => String::new(),
+            n => format!(" (and {n} more)"),
+        };
+        eprintln!(
+            "warning: {first}{more} has no index, so -L reads the whole file, which is slow. \
+             To make one: gatkrs IndexFeatureFile -I FILE"
+        );
     }
 
     /// Move to the first place in the file that can hold records of the
