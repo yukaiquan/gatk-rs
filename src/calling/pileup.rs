@@ -1,5 +1,6 @@
 //! Pileups, activity profile, assembly-region partition and the reference
 //! confidence model.
+use super::activity::NonReference;
 use super::genotype::{self, AfPriors, to_pls_into};
 use super::jmath;
 use super::read::{Op, Read};
@@ -527,6 +528,7 @@ pub fn activity<R: Borrow<Read>>(
     clips.sort_by_key(|x| x.0);
     let mut clips = clips.into_iter().peekable();
     let (ref_pc, snp_pc, _) = priors.pseudocounts();
+    let prior = NonReference::new(ploidy.max(2), ref_pc, snp_pc);
     let (mut gl, mut pl) = (Vec::new(), Vec::new());
     let mut out = Vec::new();
     for (column, pos) in tally.positions().enumerate() {
@@ -549,7 +551,7 @@ pub fn activity<R: Borrow<Read>>(
         if tally.alts[column] > 0 || min_bq < 3 {
             tally.likelihoods(column, &mut gl);
             to_pls_into(&gl, &mut pl);
-            p = super::activity::non_reference(&pl, ref_pc, snp_pc);
+            p = prior.probability(&pl);
         }
         if p > 0.0 || copies > 1 {
             out.push((pos, p, copies));
@@ -1369,7 +1371,7 @@ mod tests {
         });
         let (gl, _) = ref_vs_any(obs, ploidy.max(2), min_bq);
         let (ref_pc, snp_pc, _) = priors.pseudocounts();
-        let p = crate::calling::activity::non_reference(&to_pls(&gl), ref_pc, snp_pc);
+        let p = NonReference::new(ploidy.max(2), ref_pc, snp_pc).probability(&to_pls(&gl));
         if mean > 6.0 {
             let n = (mean as usize).min(1000);
             (p, (2 * n + 1) as u32)

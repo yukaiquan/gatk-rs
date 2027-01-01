@@ -11,10 +11,11 @@
 //! Modified translation of Apache Commons Math 3.5, Copyright 2001-2015 The
 //! Apache Software Foundation, under the Apache License 2.0; see NOTICE.
 
+const LN_2_A: f64 = 0.693147063255310059;
+const LN_2_B: f64 = 1.17304635250823482e-7;
+
 /// commons-math `FastMath.log(x)` (the `hiPrec == null` path).
 pub fn fast_log(x: f64) -> f64 {
-    const LN_2_A: f64 = 0.693147063255310059;
-    const LN_2_B: f64 = 1.17304635250823482e-7;
     const HEX_40000000: f64 = 1073741824.0;
     const TWO_POWER_52: f64 = 4503599627370496.0;
     if x == 0.0 {
@@ -99,6 +100,190 @@ pub fn fast_log(x: f64) -> f64 {
     a = c;
     b += d;
     a + b
+}
+
+/// commons-math `FastMath.log(x, hiPrec)` for a positive normal `x`: the logarithm as
+/// the sum of two numbers.
+fn log_in_two(x: f64) -> (f64, f64) {
+    const COEF: [(f64, f64); 6] = [
+        (1.0, -6.032174644509064E-23),
+        (-0.25, -0.25),
+        (0.3333333134651184, 1.9868161777724352E-8),
+        (-0.2499999701976776, -2.957007209750105E-8),
+        (0.19999954104423523, 1.5830993332061267E-10),
+        (-0.16624879837036133, -2.6033824355191673E-8),
+    ];
+    /// The leading bits and the rest.
+    fn split(x: f64) -> (f64, f64) {
+        let y = x * 1073741824.0;
+        let high = x + y - y;
+        (high, x - high)
+    }
+    let bits = x.to_bits() as i64;
+    let exp = ((bits >> 52) as i32 - 1023) as f64;
+    let lnm = LN_MANT[((bits & 0x000f_fc00_0000_0000) >> 42) as usize];
+    let numer = (bits & 0x3ff_ffff_ffff) as f64;
+    let denom = 4503599627370496.0 + (bits & 0x000f_fc00_0000_0000) as f64;
+    let (xa, mut xb) = split(numer / denom);
+    xb += (numer - xa * denom - xb * denom) / denom;
+    let (mut ya, mut yb) = COEF[COEF.len() - 1];
+    for c in COEF[..COEF.len() - 1].iter().rev() {
+        let (high, low) = split(ya * xa);
+        let low = low + (ya * xb + yb * xa + yb * xb);
+        let (next, rest) = split(high + c.0);
+        (ya, yb) = (next, rest + (low + c.1));
+    }
+    let (aa, ab) = (ya * xa, ya * xb + yb * xa + yb * xb);
+    let lnza = aa + ab;
+    let lnzb = -(lnza - aa - ab);
+    let (mut a, mut b) = (LN_2_A * exp, 0.0);
+    for x in [lnm[0], lnza, LN_2_B * exp, lnm[1], lnzb] {
+        let c = a + x;
+        b += -(c - a - x);
+        a = c;
+    }
+    (a, b)
+}
+
+/// commons-math `FastMath.log1p` for `x` above -1.
+fn log_1p(x: f64) -> f64 {
+    if x.abs() > 1e-6 {
+        let xpa = 1.0 + x;
+        let xpb = -(xpa - 1.0 - x);
+        let (high, low) = log_in_two(xpa);
+        let fx1 = xpb / xpa;
+        let epsilon = 0.5 * fx1 + 1.0;
+        return epsilon * fx1 + low + high;
+    }
+    let y = (x * (1.0 / 3.0) - 0.5) * x + 1.0;
+    y * x
+}
+
+/// commons-math `Gamma.logGamma` for `x` above 0.
+pub fn log_gamma(x: f64) -> f64 {
+    /// From the last coefficient to the first.
+    fn polynomial(t: f64, coefficients: &[f64]) -> f64 {
+        let mut rest = coefficients.iter().rev();
+        let last = *rest.next().unwrap();
+        rest.fold(last, |y, c| c + t * y)
+    }
+    /// `Gamma.invGamma1pm1`.
+    fn inv_gamma_1p_m1(x: f64) -> f64 {
+        const A: [f64; 2] = [6.116095104481416E-9, 6.247308301164655E-9];
+        const B: [f64; 9] = [
+            1.0,
+            0.203610414066807,
+            0.026620534842894922,
+            4.939449793824468E-4,
+            -8.514194324403149E-6,
+            -6.4304548177935305E-6,
+            9.926418406727737E-7,
+            -6.077618957228252E-8,
+            1.9575583661463974E-10,
+        ];
+        const P: [f64; 7] = [
+            6.116095104481416E-9,
+            6.8716741130671986E-9,
+            6.820161668496171E-10,
+            4.686843322948848E-11,
+            1.5728330277104463E-12,
+            -1.2494415722763663E-13,
+            4.343529937408594E-15,
+        ];
+        const Q: [f64; 5] = [
+            1.0,
+            0.3056961078365221,
+            0.054642130860422966,
+            0.004956830093825887,
+            2.6923694661863613E-4,
+        ];
+        const C: [f64; 13] = [
+            -0.6558780715202539,
+            -0.04200263503409524,
+            0.16653861138229148,
+            -0.04219773455554433,
+            -0.009621971527876973,
+            0.0072189432466631,
+            -0.0011651675918590652,
+            -2.1524167411495098E-4,
+            1.280502823881162E-4,
+            -2.013485478078824E-5,
+            -1.2504934821426706E-6,
+            1.133027231981696E-6,
+            -2.056338416977607E-7,
+        ];
+        let t = if x <= 0.5 { x } else { x - 0.5 - 0.5 };
+        let (ratio, first) = if t < 0.0 {
+            (polynomial(t, &A) / polynomial(t, &B), -0.42278433509846713)
+        } else {
+            (polynomial(t, &P) / polynomial(t, &Q), 0.5772156649015329)
+        };
+        let last = C[12] + t * ratio;
+        let c = C[..12].iter().rev().fold(last, |y, c| c + t * y);
+        let c = first + t * c;
+        match (t < 0.0, x > 0.5) {
+            (true, true) => t * c / x,
+            (true, false) => x * (c + 0.5 + 0.5),
+            (false, true) => t / x * (c - 0.5 - 0.5),
+            (false, false) => x * c,
+        }
+    }
+    let log_gamma_1p = |x: f64| -log_1p(inv_gamma_1p_m1(x));
+    if x < 0.5 {
+        return log_gamma_1p(x) - fast_log(x);
+    }
+    if x <= 2.5 {
+        return log_gamma_1p(x - 0.5 - 0.5);
+    }
+    if x <= 8.0 {
+        let n = (x - 1.5).floor();
+        let product = (1..=n as i32).fold(1.0, |y, i| y * (x - f64::from(i)));
+        return log_gamma_1p(x - (n + 1.0)) + fast_log(product);
+    }
+    const LANCZOS: [f64; 15] = [
+        0.9999999999999971,
+        57.15623566586292,
+        -59.59796035547549,
+        14.136097974741746,
+        -0.4919138160976202,
+        3.399464998481189E-5,
+        4.652362892704858E-5,
+        -9.837447530487956E-5,
+        1.580887032249125E-4,
+        -2.1026444172410488E-4,
+        2.1743961811521265E-4,
+        -1.643181065367639E-4,
+        8.441822398385275E-5,
+        -2.6190838401581408E-5,
+        3.6899182659531625E-6,
+    ];
+    let term = |i: usize| LANCZOS[i] / (x + i as f64);
+    let sum = (1..LANCZOS.len()).rev().fold(0.0, |y, i| y + term(i)) + LANCZOS[0];
+    let tmp = x + 4.7421875 + 0.5;
+    (x + 0.5) * fast_log(tmp) - tmp + 0.9189385332046727 + fast_log(sum / x)
+}
+
+/// commons-math `CombinatoricsUtils.binomialCoefficientLog`.
+pub fn log_binomial(n: usize, k: usize) -> f64 {
+    if k == 0 || k == n {
+        return 0.0;
+    }
+    if k == 1 || k == n - 1 {
+        return fast_log(n as f64);
+    }
+    let few = k.min(n - k) as u64;
+    if n < 67 {
+        let all = (1..=few).fold(1u128, |y, i| {
+            y * u128::from(n as u64 - few + i) / u128::from(i)
+        });
+        return fast_log(all as f64);
+    }
+    if n < 1030 {
+        let step = |y: f64, i: u64| y * ((n as u64 - few + i) as f64 / i as f64);
+        return fast_log(((1..=few).fold(1.0, step) + 0.5).floor());
+    }
+    let sum = |from: u64, to: u64| (from..=to).fold(0.0, |y, i| y + fast_log(i as f64));
+    sum(n as u64 - few + 1, n as u64) - sum(2, few)
 }
 
 /// commons-math `Erf.erfInv`.
@@ -1348,6 +1533,29 @@ const LN_MANT: [[f64; 2]; 1024] = [
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// As commons-math 3.5 answers, in each of its ranges.
+    #[test]
+    fn log_gamma_and_binomial() {
+        for (x, expected) in [
+            (0.4383119181686826, 0.7036032067196323),
+            (0.794325687086033, 0.1575725935723428),
+            (1.4448429955693407, -0.1213492053382357),
+            (1.9732005173239908, -0.011097494586127169),
+            (3.848036755314633, 1.6042007262871734),
+            (146.67136495549073, 583.3793363057525),
+        ] {
+            assert_eq!(log_gamma(x), expected, "{x}");
+        }
+        for (n, k, expected) in [
+            (4, 2, 1.791759469228055),
+            (30, 11, 17.816044315756784),
+            (67, 24, 41.41912320040327),
+            (89, 40, 58.76644628877678),
+        ] {
+            assert_eq!(log_binomial(n, k), expected, "{n} {k}");
+        }
+    }
 
     #[test]
     fn fast_log_matches_commons_math() {
