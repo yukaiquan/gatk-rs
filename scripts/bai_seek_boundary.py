@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """An exclusive chunk end must not decode the next, unselected BGZF block."""
-import pathlib,subprocess,hashlib,json,struct
+import pathlib,subprocess,hashlib,json
 from bam_fixtures import header,block,record
 root=pathlib.Path(__file__).resolve().parents[1];work=root/'tests/work/bai-seek-boundary';work.mkdir(parents=True,exist_ok=True)
 jar=root/'upstream/gatk-4.7.0.0/gatk-package-4.7.0.0-local.jar';assert hashlib.file_digest(jar.open('rb'),'sha256').hexdigest()==json.loads((root/'docs/upstream-lock.json').read_text())['local_jar_sha256'];java=['java','-XX:-UsePerfData','-jar',str(jar)]
