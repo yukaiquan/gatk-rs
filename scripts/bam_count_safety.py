@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """BAM structural/resource restrictions and no partial output on late failure."""
-import json,pathlib,struct,subprocess
+import json,pathlib,subprocess
 from bam_fixtures import I,header,bgzf,TEXT,record,block
 root=pathlib.Path(__file__).resolve().parents[1];work=root/'tests/work/bam-count-safety';work.mkdir(parents=True,exist_ok=True)
 b=subprocess.run([str(root/'scripts/cargo-local'),'build','--locked','--message-format=json'],capture_output=True,text=True,check=True);binary=next(json.loads(l)['executable'] for l in b.stdout.splitlines() if json.loads(l).get('executable'))
