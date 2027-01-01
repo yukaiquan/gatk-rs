@@ -31,7 +31,9 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 ## New in 0.1.9
 
 - **Cut-off BAM, CRAM and `.vcf.gz` files** are refused instead of being read as if they were complete, and an output has its name only once it is complete (until then it ends in `.partial`).
-- **`HaplotypeCaller`** uses all threads in a very deep region, and is several times as fast with many small intervals or contigs. The records are the same.
+- **`HaplotypeCaller`** uses all threads in a very deep region, and is several times as fast with many small intervals or contigs.
+- **`HaplotypeCaller`** also takes several BAM or CRAM files of one sample, and cuts long active regions where GATK does in rare cases that differed.
+- **`SelectVariants -select`** keeps sites by an expression.
 - **Progress** is told on standard error every 10 seconds by the three calling commands (`--QUIET` turns it off).
 - **`VariantsToTable`** writes tables of any size.
 
