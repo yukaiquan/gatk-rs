@@ -203,3 +203,30 @@ impl Order {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::calling::hc::HcConfig;
+    use crate::calling::hc::input::Shared;
+    use crate::calling::io::Contig;
+
+    #[test]
+    fn a_later_read_can_cover_what_an_earlier_one_leaves_out() {
+        let (cfg, contigs) = (HcConfig::default(), [Contig::new("a", 1_000)]);
+        let shared = Shared::new(1, None, &[], &contigs, &cfg, None);
+        let mut order = Order::new(Thinner::new(shared, &cfg));
+        order.begin(0, vec![(0, 1_000)]);
+        let marks = |starts: &[i64], covered: &[(i64, i64)], until| Marks {
+            starts: starts.iter().map(|&x| (x, false)).collect(),
+            covered: covered.to_vec(),
+            until,
+        };
+        // The read at 50 is adaptor up to 90.
+        order.see(&marks(&[10, 50], &[(10, 40), (90, 150)], 60), &[]);
+        let second = marks(&[10, 50, 70, 80, 120], &[(10, 40), (70, 150)], 130);
+        order.see(&second, &[]);
+        assert_eq!(order.chosen(45), (80, true));
+        assert_eq!(order.chosen(20), (50, true));
+    }
+}

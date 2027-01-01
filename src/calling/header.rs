@@ -397,6 +397,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_gvcf_of_every_position_has_no_blocks_in_its_header() {
+        let has = |bands: Vec<(i32, i32)>, name: &str| {
+            let contigs = [Contig::new("c1", 9)];
+            haplotype_caller(&contigs, "s", None, Some((true, bands))).contains(name)
+        };
+        for name in ["##GVCFBlock", "ID=MIN_DP,", "INFO=<ID=END,"] {
+            assert!(has(vec![(0, 20), (20, 100)], name) && !has(Vec::new(), name));
+        }
+    }
+
+    #[test]
     fn definitions_of_the_tool_stay_beside_others() {
         let own = [
             "##INFO=<ID=DP,Number=1,Type=Integer,Description=\"mine\">",

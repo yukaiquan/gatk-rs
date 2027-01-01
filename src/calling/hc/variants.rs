@@ -126,7 +126,7 @@ impl Variants<'_> {
                         records.into_iter().for_each(|x| self.order.records(x));
                     }
                     let past = regions.last().map_or(0, |r| r.end);
-                    shared.cache.release(tid, past - REACH);
+                    shared.release(tid, past - REACH);
                     moved = true;
                 }
                 let write = writer(&mut self.out, &self.names, self.parts.ploidy, tid);

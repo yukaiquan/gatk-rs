@@ -19,7 +19,7 @@ mod pool;
 mod variants;
 
 use super::caller::CallConfig;
-use super::files::{check_output, check_whole};
+use super::files::{again, check_output, check_whole};
 use super::io::{Contig, Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
 use super::progress::Progress;
@@ -31,7 +31,7 @@ use input::{Ctx, Shared, Thinner, open_reads};
 use order::Order;
 use pool::{Chunk, Job, Out, Pool, Queue, Window};
 use std::collections::VecDeque;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 use variants::Variants;
@@ -120,20 +120,26 @@ const REACH: i64 = 4_000;
 
 pub fn run(
     reference: &Path,
-    input: &Path,
+    input: &[PathBuf],
     output: &Path,
     cfg: &HcConfig,
     command: &str,
 ) -> Result<(), Error> {
-    check_output(output, [reference, input])?;
-    check_whole(input)?;
+    check_output(output, input.iter().map(|x| x.as_path()).chain([reference]))?;
+    input.iter().try_for_each(|x| check_whole(x))?;
+    if let Some(path) = again(input) {
+        eprintln!(
+            "warning: {} is given more than once, so its reads count more than once",
+            path.display()
+        );
+    }
     let given = cfg.intervals.as_deref();
     let (opened, reads, intervals) = open_reads(reference, input, given.unwrap_or_default())?;
     let contigs = opened.contigs.clone();
     if given.is_none()
         && let Some(contig) = opened.absent()
     {
-        let (name, input) = (&contig.name, input.display());
+        let (name, input) = (&contig.name, input[0].display());
         return Err(format!("contig {name} of {input} is not in the reference").into());
     }
     if let Some(name) = &cfg.sample_name
@@ -163,6 +169,7 @@ pub fn run(
     let progress = |every| Arc::new(Progress::start(every, &contigs, &spans));
     let progress = cfg.progress.map(progress);
     let shared = Shared::new(
+        input.len(),
         intervals.as_deref(),
         &spans,
         &contigs,
@@ -354,7 +361,7 @@ impl Driver<'_> {
                         self.gvcf.append(tid, piece)?;
                     }
                     let done = regions.last().map_or(0, |r| r.end);
-                    self.parts.shared.cache.release(tid, done - REACH);
+                    self.parts.shared.release(tid, done - REACH);
                 }
             }
         }
@@ -495,6 +502,9 @@ impl Calls<'_> {
 }
 
 #[cfg(test)]
+mod run_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -519,7 +529,7 @@ mod tests {
         let cfg = HcConfig::default();
         let contigs = [Contig::new("a", 1_000), Contig::new("b", 1_000)];
         let run = |order: &[(usize, i64)]| {
-            let shared = Shared::new(None, &[], &contigs, &cfg, None);
+            let shared = Shared::new(1, None, &[], &contigs, &cfg, None);
             let mut thinner = Thinner::new(shared.clone(), &cfg);
             for &(tid, start) in order {
                 thinner.decide(tid, vec![(start, 60)]);

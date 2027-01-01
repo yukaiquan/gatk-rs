@@ -2,6 +2,7 @@
 
 use super::bytes::Bytes;
 use super::files::named;
+use super::inputs::{Found, Piece, Rank, Record};
 use super::read::{self, DEFAULT_INDEL_QUAL, IndelQual, Op, Read};
 use noodles::core::{Position, Region};
 use noodles::sam::alignment::record::cigar::op::Kind;
@@ -167,32 +168,115 @@ pub struct Keep {
     /// [`read::passes_flags`] turns down.
     pub min_mapq: u8,
     pub read: Arc<dyn Fn(&Read) -> bool + Send + Sync>,
+    /// Only where the file is merged with others: whether GATK, reading only its
+    /// intervals, comes across a record of this stretch.
+    pub seen: Option<Seen>,
 }
 
+pub type Seen = Arc<dyn Fn(Interval) -> bool + Send + Sync>;
+
 impl Keep {
-    /// The read of a record, if it is kept. What the flags and the mapping
-    /// quality turn down is not looked at any further.
+    /// Add a record to `out`. What the flags and the mapping quality turn down is not
+    /// looked at any further.
     fn take<R: sam::alignment::Record>(
         &self,
         rec: &R,
         header: &sam::Header,
-    ) -> io::Result<Option<Arc<Read>>> {
-        if !self.may_take(rec)? {
-            return Ok(None);
+        out: &mut Taken,
+    ) -> io::Result<()> {
+        let mut read = None;
+        if self.may_take(rec)? && !out.skips(rec, header)? {
+            read = convert(rec, header)?
+                .filter(|r| (self.read)(r))
+                .map(Arc::new);
         }
-        let read = convert(rec, header)?.filter(|r| (self.read)(r));
-        Ok(read.map(Arc::new))
+        match (&self.seen, read) {
+            (None, read) => out.reads.extend(read),
+            (Some(_), Some(read)) => out.records.push(((read.tid, read.start), Ok(read))),
+            (Some(seen), None) => {
+                if let Some((stretch, rank)) = ranked(rec, header)?
+                    && seen(stretch)
+                {
+                    out.records.push(((stretch.0, stretch.1), Err(rank)));
+                }
+            }
+        }
+        Ok(())
     }
 
     fn may_take<R: sam::alignment::Record>(&self, rec: &R) -> io::Result<bool> {
-        let mapq = rec.mapping_quality().transpose()?.map_or(255, u8::from);
-        Ok(read::passes_flags(rec.flags()?.into(), mapq, self.min_mapq))
+        let (flags, mapq) = (rec.flags()?.into(), mapq(rec)?);
+        Ok(read::passes_flags(flags, mapq, self.min_mapq))
     }
 }
 
-/// The reads of a piece of the file, by start; reads at one start keep the
-/// order of the file.
-type Piece = Arc<Vec<Arc<Read>>>;
+fn mapq<R: sam::alignment::Record>(rec: &R) -> io::Result<u8> {
+    Ok(rec.mapping_quality().transpose()?.map_or(255, u8::from))
+}
+
+/// Contig and position of the mate; -1 without a contig.
+fn mate<R: sam::alignment::Record>(
+    rec: &R,
+    header: &sam::Header,
+) -> io::Result<(Option<usize>, i64)> {
+    let tid = rec.mate_reference_sequence_id(header).transpose()?;
+    let start = rec.mate_alignment_start().transpose()?;
+    let start = start.filter(|_| tid.is_some());
+    Ok((tid, start.map_or(-1, |p| usize::from(p) as i64 - 1)))
+}
+
+/// What [`Keep::take`] let through of a file, in its order.
+#[derive(Default)]
+struct Taken {
+    /// From a CRAM, which does not have the bases of a read past the end of its contig.
+    cram: bool,
+    reads: Vec<Arc<Read>>,
+    /// Instead of the reads, where the file is merged with others.
+    records: Vec<Record>,
+}
+
+impl Taken {
+    fn skips<R: sam::alignment::Record>(&self, rec: &R, header: &sam::Header) -> io::Result<bool> {
+        Ok(self.cram && reaches_past_contig(rec, header)?)
+    }
+
+    fn piece(self) -> Piece {
+        match self.records.is_empty() {
+            true => Piece::alone(self.reads),
+            false => Piece::of(self.records),
+        }
+    }
+}
+
+/// The stretch of a record that is filtered out, and its rank.
+fn ranked<R: sam::alignment::Record>(
+    rec: &R,
+    header: &sam::Header,
+) -> io::Result<Option<(Interval, Rank)>> {
+    let tid = rec.reference_sequence_id(header).transpose()?;
+    let (Some(tid), Some(start)) = (tid, rec.alignment_start().transpose()?) else {
+        return Ok(None);
+    };
+    let flags = u16::from(rec.flags()?);
+    let start = usize::from(start) as i64 - 1;
+    // A read that is not aligned has the position of its mate.
+    let end = match flags & read::flag::UNMAPPED {
+        0 => rec.alignment_end().transpose()?,
+        _ => None,
+    };
+    let end = end.map_or(start + 1, |x| usize::from(x) as i64);
+    let (mate_tid, mate_start) = mate(rec, header)?;
+    let rank = Rank {
+        reverse: flags & read::flag::REVERSE != 0,
+        name: rec.name().map_or(Vec::new(), |n| n.to_vec()),
+        flags,
+        mapq: mapq(rec)?,
+        mate_tid: mate_tid.map_or(-1, |tid| tid as i64),
+        mate_start,
+        tlen: rec.template_length()?.into(),
+    };
+    Ok(Some(((tid, start, end), rank)))
+}
 
 /// Reads that were read and decoded, for all workers: both passes look at every
 /// read, neighbouring windows share some, and a CRAM container is decoded as a
@@ -211,7 +295,7 @@ struct Slot {
     /// Contig and position where the piece ends.
     end: (usize, i64),
     /// Empty until one worker has read the piece; others wait for it.
-    piece: Arc<Mutex<Option<Piece>>>,
+    piece: Arc<Mutex<Option<Arc<Piece>>>>,
 }
 
 impl ReadCache {
@@ -261,8 +345,8 @@ impl ReadCache {
         &self,
         key: u64,
         end: (usize, i64),
-        read: impl FnOnce() -> Result<Vec<Arc<Read>>, Error>,
-    ) -> Result<Piece, Error> {
+        read: impl FnOnce() -> Result<Piece, Error>,
+    ) -> Result<Arc<Piece>, Error> {
         let piece = {
             let mut slots = self.slots.lock().unwrap();
             let slot = slots.entry(key).or_insert_with(|| Slot {
@@ -276,9 +360,9 @@ impl ReadCache {
         if let Some(piece) = &*piece {
             return Ok(Arc::clone(piece));
         }
-        let mut reads = read()?;
-        reads.sort_by_key(|r| r.start);
-        Ok(Arc::clone(piece.insert(Arc::new(reads))))
+        let mut new = read()?;
+        new.reads.sort_by_key(|x| x.read.start);
+        Ok(Arc::clone(piece.insert(Arc::new(new))))
     }
 }
 
@@ -378,29 +462,25 @@ impl Cram {
     }
 
     /// The reads of the container at `offset`.
-    fn container(
-        &mut self,
-        header: &sam::Header,
-        offset: u64,
-        keep: &Keep,
-    ) -> io::Result<Vec<Arc<Read>>> {
+    fn container(&mut self, header: &sam::Header, offset: u64, keep: &Keep) -> io::Result<Piece> {
         self.reader.get_mut().seek(SeekFrom::Start(offset))?;
         let mut container = cram::io::reader::Container::default();
         self.reader.read_container(&mut container)?;
         let compression = container.compression_header()?;
-        let mut out = Vec::new();
+        let mut out = Taken {
+            cram: true,
+            ..Taken::default()
+        };
         for slice in container.slices() {
             let slice = slice?;
             let (core, external) = slice.decode_blocks()?;
             let records =
                 slice.records(&self.references, header, &compression, &core, &external)?;
             for record in &records {
-                if keep.may_take(&record)? && !reaches_past_contig(&record, header)? {
-                    out.extend(keep.take(&record, header)?);
-                }
+                keep.take(&record, header, &mut out)?;
             }
         }
-        Ok(out)
+        Ok(out.piece())
     }
 }
 
@@ -521,21 +601,38 @@ impl Alignments {
         contigs.collect()
     }
 
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// Whether the header says that the records are sorted by position.
+    pub fn says_sorted(&self) -> bool {
+        let header = self.header.header();
+        header.is_some_and(|x| {
+            x.other_fields()
+                .get(b"SO")
+                .is_some_and(|so| so == "coordinate")
+        })
+    }
+
     /// Reads overlapping [start, end) on contig `tid` of the header that `keep`
     /// lets through, sorted by start.
-    pub fn fetch(
+    pub(super) fn fetch(
         &mut self,
         (tid, start, end): Interval,
         keep: &Keep,
         cache: &ReadCache,
-    ) -> Result<Vec<Arc<Read>>, Error> {
+    ) -> Result<Vec<Found>, Error> {
         let Some((_, map)) = self.header.reference_sequences().get_index(tid) else {
             return Ok(Vec::new());
         };
         let end = end.min(usize::from(map.length()) as i64);
         let start = start.max(0);
-        let wanted = |r: &&Arc<Read>| r.tid == tid && r.end() > start && r.start < end;
-        let mut out: Vec<Arc<Read>> = Vec::new();
+        let wanted = |x: &Found| {
+            let r = &x.read;
+            r.tid == tid && r.end() > start && r.start < end
+        };
+        let mut out: Vec<Found> = Vec::new();
         let (header, file) = (&self.header, self.path.display());
         let unreadable = |e: Error| -> Error {
             format!(
@@ -556,13 +653,14 @@ impl Alignments {
                             || bam_reads(reader, header, (tid, lo, hi), keep).map_err(unreadable);
                         let piece = cache.piece(key, (tid, hi), read)?;
                         // A read over the edge of two tiles is in both.
-                        let new = piece.partition_point(|r| tile > first && r.start < lo);
-                        out.extend(piece[new..].iter().filter(wanted).cloned());
+                        let reads = &piece.reads;
+                        let new = reads.partition_point(|x| tile > first && x.read.start < lo);
+                        out.extend(reads[new..].iter().filter(|x| wanted(x)).cloned());
                     }
                 } else {
-                    let reads =
+                    let piece =
                         bam_reads(reader, header, (tid, start, end), keep).map_err(unreadable)?;
-                    out.extend(reads.iter().filter(wanted).cloned());
+                    out.extend(piece.reads.into_iter().filter(wanted));
                 }
             }
             Inner::Cram(cram) => {
@@ -570,6 +668,7 @@ impl Alignments {
                 let from = containers.partition_point(|x| x.reach <= start);
                 let near = containers[from..].iter().take_while(|x| x.first <= end);
                 let near: Vec<Stored> = near.filter(|x| x.last > start).copied().collect();
+                let mut before = None;
                 for Stored {
                     offset, end: last, ..
                 } in near
@@ -580,11 +679,11 @@ impl Alignments {
                         })
                     };
                     let piece = cache.piece(offset, last, read)?;
-                    out.extend(piece.iter().filter(wanted).cloned());
+                    out.extend(piece.follow(&mut before).filter(wanted));
                 }
             }
         }
-        out.sort_by_key(|r| r.start);
+        out.sort_by_key(|x| x.read.start);
         Ok(out)
     }
 }
@@ -595,11 +694,11 @@ fn bam_reads(
     header: &sam::Header,
     (tid, start, end): Interval,
     keep: &Keep,
-) -> Result<Vec<Arc<Read>>, Error> {
-    let mut out = Vec::new();
+) -> Result<Piece, Error> {
+    let mut out = Taken::default();
     let sequence = header.reference_sequences().get_index(tid);
     let Some((name, _)) = sequence.filter(|_| start < end) else {
-        return Ok(out);
+        return Ok(out.piece());
     };
     let region = Region::new(
         name.clone(),
@@ -608,9 +707,9 @@ fn bam_reads(
     let mut query = reader.query(header, &region)?;
     let mut record = bam::Record::default();
     while query.read_record(&mut record)? != 0 {
-        out.extend(keep.take(&record, header)?);
+        keep.take(&record, header, &mut out)?;
     }
-    Ok(out)
+    Ok(out.piece())
 }
 
 /// noodles reads CRAM 3.0 and 3.1; older files fail later with an unclear checksum error.
@@ -717,24 +816,13 @@ fn convert<R: sam::alignment::Record>(rec: &R, header: &sam::Header) -> io::Resu
     }
     let parts = [name.len(), bases.len(), text.len() - from];
     let [name, seq, qual] = Bytes::split(&text, parts);
-    let mapq = rec
-        .mapping_quality()
-        .transpose()?
-        .map(u8::from)
-        .unwrap_or(255);
-    let mate_tid = rec.mate_reference_sequence_id(header).transpose()?;
-    let mate_start = rec
-        .mate_alignment_start()
-        .transpose()?
-        .filter(|_| mate_tid.is_some())
-        .map(|p| usize::from(p) as i64 - 1)
-        .unwrap_or(-1);
+    let (mate_tid, mate_start) = mate(rec, header)?;
     Ok(Some(Read {
         name,
         flags,
         tid,
         start: usize::from(pos) as i64 - 1,
-        mapq,
+        mapq: mapq(rec)?,
         cigar: cigar.into(),
         seq,
         qual,
