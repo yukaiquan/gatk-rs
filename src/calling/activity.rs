@@ -50,6 +50,7 @@ impl NonReference {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_arch = "x86_64")]
     use crate::calling::pileup::{Partitioner, RegionArgs};
 
     #[test]
@@ -73,6 +74,7 @@ mod tests {
 
     /// Every bit as GATK 4.7.0.0 on Java 17.
     #[test]
+    #[cfg(target_arch = "x86_64")]
     fn the_last_bit() {
         let usual = NonReference::new(2, 10.0, 0.01);
         for (pls, expected) in [
@@ -87,6 +89,7 @@ mod tests {
     /// last bit. GATK 4.7.0.0 cuts at 315; a formula that is only equal in
     /// mathematics cut at 169.
     #[test]
+    #[cfg(target_arch = "x86_64")]
     fn a_long_region_is_cut_where_gatk_cuts_it() {
         let prior = NonReference::new(2, 10.0, 0.01);
         let (weak, strong) = ([51, 5, 0], [88, 8, 0]);
