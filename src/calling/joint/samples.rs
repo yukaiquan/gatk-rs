@@ -96,7 +96,7 @@ impl Sample<'_> {
 }
 
 /// Where the FORMAT values a site needs are in a sample's column.
-struct Places {
+pub(super) struct Places {
     /// For each place, the index into `KEYS`.
     key_at: Vec<Option<usize>>,
 }
@@ -106,7 +106,7 @@ const KEYS: [&[u8]; 10] = [
 ];
 
 impl Places {
-    fn new(format: &[u8]) -> Self {
+    pub fn new(format: &[u8]) -> Self {
         let mut key_at: Vec<Option<usize>> = Vec::new();
         for k in format.split(|&b| b == b':') {
             let i = KEYS.iter().position(|x| *x == k);
@@ -117,7 +117,7 @@ impl Places {
 
     /// The values of `KEYS` in `text`, leaving out missing ones. A GT of `.`
     /// is that of a haploid sample.
-    fn values<'a>(&self, text: &'a [u8]) -> [Option<&'a [u8]>; 10] {
+    pub fn values<'a>(&self, text: &'a [u8]) -> [Option<&'a [u8]>; 10] {
         let mut v = [None; 10];
         for (x, k) in text.split(|&b| b == b':').zip(&self.key_at) {
             if let Some(k) = k

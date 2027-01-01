@@ -11,6 +11,8 @@ For HaplotypeCaller, CombineGVCFs and GenotypeGVCFs:
 
 For the other commands, **Yes, compared** means that a run with a value other than the default gave the same output as GATK 4.7.0.0, **Taken** that gatkrs takes the option at GATK's default, and **Not taken** that it stops with an error. Their own pages, listed in [TOOLS.md](TOOLS.md), say which values they support.
 
+Every command also takes `--arguments_file FILE`, as in GATK: the options in the file, separated by spaces or line breaks, go in front of those of the command line. Lines that start with `#` are left out, a file can name another one, and the option can be repeated. Where the file and the command line give the same option a value, GATK stops if the option takes only one; gatkrs goes by the command line.
+
 ## HaplotypeCaller
 
 | GATK option | Default | gatkrs |
@@ -77,7 +79,7 @@ For the other commands, **Yes, compared** means that a run with a value other th
 | `--dragen-pd-pair-hmm-implementation` `-pdPpairHMM` | FASTEST_AVAILABLE | Not yet: DRAGEN mode |
 | `--dragstr-het-hom-ratio` | 2 | Not yet: DRAGEN mode |
 | `--dragstr-params-path` | - | Not yet: DRAGEN mode |
-| `--emit-ref-confidence` `-ERC` | NONE | Yes: GVCF or BP_RESOLUTION; a VCF (NONE) not yet |
+| `--emit-ref-confidence` `-ERC` | NONE | Yes, compared |
 | `--enable-all-annotations` | false | Default only: Annotations other than the standard ones |
 | `--enable-dynamic-read-disqualification-for-genotyping` | false | Default only |
 | `--exclude-intervals` `-XL` | - | Yes, compared |
@@ -213,7 +215,7 @@ For the other commands, **Yes, compared** means that a run with a value other th
 | `--smith-waterman-read-to-haplotype-match-value` | 10 | Yes |
 | `--smith-waterman-read-to-haplotype-mismatch-penalty` | -15 | Yes, compared |
 | `--soft-clip-low-quality-ends` | false | Default only |
-| `--standard-min-confidence-threshold-for-calling` `-stand-call-conf` | 30.0 | No effect: GATK sets it to 0 for a GVCF |
+| `--standard-min-confidence-threshold-for-calling` `-stand-call-conf` | 30.0 | Yes, compared; no effect with -ERC GVCF, where GATK sets it to 0 |
 | `--tmp-dir` | - | No effect |
 | `--transform-dragen-mapping-quality` | false | Default only: DRAGEN mode |
 | `--use-filtered-reads-for-annotations` | false | Default only |
@@ -434,7 +436,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--genotype-assignment-method` `-gam` | USE_PLS_TO_ASSIGN | Default only |
 | `--heterozygosity` | 0.001 | Yes, compared |
 | `--heterozygosity-stdev` | 0.01 | Yes, compared |
-| `--include-non-variant-sites` `-all-sites` | false | Default only |
+| `--include-non-variant-sites` `-all-sites` | false | Yes, compared |
 | `--indel-heterozygosity` | 1.25E-4 | Yes, compared |
 | `--input` `-I` | - | Yes: one BAM or CRAM of one sample |
 | `--input-is-somatic` | false | Default only: Somatic genotyping |
@@ -1263,6 +1265,8 @@ Not checked here: the joint VCF used for the other commands is not one that gatk
 GATK's lists come from `gatk <Tool> --help` and, for the hidden options, `gatk <Tool> --help --showHidden` of GATK 4.7.0.0. Whether gatkrs takes an option comes from running it with that option at GATK's default, or with a sample value where the default is empty.
 
 The options marked **Yes, compared** were run with GATK 4.7.0.0 and gatkrs on the same simulated reads, at a value other than the default, and every record was the same: 64 runs of HaplotypeCaller (three samples of a 90 kb genome at 24x, with SNPs, insertions and deletions, low-quality ends, soft clips, duplicates and low mapping qualities), and 14 runs of CombineGVCFs and GenotypeGVCFs on their GVCFs. Each run changed one option or a few related ones, for example `--min-pruning 1`, `--kmer-size 21 --kmer-size 11 --kmer-size 31`, `--pcr-indel-model HOSTILE`, `-GQB 5 -GQB 30 -GQB 100`, `--assembly-region-padding 250`, `-L chr1 -XL chr1:12000-13000 -ixp 10` or `-ploidy 4 --max-genotype-count 5`. Real reads were not part of this check, and options were not combined beyond these runs.
+
+Without `-ERC`, HaplotypeCaller was compared separately: 70 runs with each of these options on four simulated samples, two of them with up to 140 reads at one start, and about 200 runs with random regions, ploidies, `-stand-call-conf` and thread counts gave the records of GATK 4.7.0.0. So did about 110 runs of GenotypeGVCFs with `--include-non-variant-sites` (about 950,000 records), from one GVCF and from several.
 
 For SelectVariants, VariantFiltration, VariantsToTable and GatherVcfs, the options marked **Yes, compared** were run with GATK 4.7.0.0 and gatkrs on the joint VCF of those three samples (264 records), on a copy with genotype filters, and on one with missing genotypes, and the output was the same, header included: 46 runs of SelectVariants, 15 of VariantFiltration, 11 of GatherVcfs and one of VariantsToTable, some with several options together. Where GATK stops with an error, gatkrs stops too.
 

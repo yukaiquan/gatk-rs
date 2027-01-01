@@ -366,7 +366,7 @@ GVCF 模式下，只要有一个 ALT 可能存在就写出记录，不要求 QUA
 |---|---|
 | **输入** | 不活跃区域、活跃区域里没有变异的位置，以及那里的 reads |
 | **输出** | GVCF：变异记录之间由参考块（reference block）填满 |
-| **源码** | `pileup.rs::ref_confidence`、`indel_bits`，`hc/chunk.rs`，`vcfout.rs::GvcfWriter` |
+| **源码** | `pileup.rs::ref_confidence`、`indel_bits`，`hc/chunk.rs`，`hc/blocks.rs` |
 | **对应的 GATK 类** | `ReferenceConfidenceModel`、`GVCFBlockCombiner`、`HomRefBlock` |
 
 一个位点没有报变异，可能是真的没有，也可能是没测到。联合分型需要分清这两种情况，所以每个位置都要给出“有多确定是参考”。
@@ -394,7 +394,7 @@ GL_k = n \log_{10}\frac{(P-k)(1-\varepsilon) + k\,\varepsilon}{P}
 
 ### 6.2 合成参考块
 
-相邻位置的 `GQ` 落在同一档时合成一块。档位是：0 到 59 每个值一档，60 到 69、70 到 79、80 到 89、90 到 98 各一档，99 单独一档（`vcfout.rs::band`）。
+相邻位置的 `GQ` 落在同一档时合成一块。档位是：0 到 59 每个值一档，60 到 69、70 到 79、80 到 89、90 到 98 各一档，99 单独一档（`hc/blocks.rs::gq_bands`）。
 
 | 字段 | 一块的取值 |
 |---|---|
@@ -457,7 +457,7 @@ PL'(a_1,\dots,a_P) = PL\big(m(a_1),\dots,m(a_P)\big), \qquad AD'(a) = AD\big(m(a
 |---|---|
 | **输入** | 多样本 GVCF（或单个样本的 GVCF）；gatkrs 也可以直接读多个 GVCF，边合并边分型 |
 | **输出** | 联合 VCF |
-| **源码** | `joint/mod.rs`、`joint/samples.rs`、`joint/write.rs`、`joint/strand.rs` |
+| **源码** | `joint/mod.rs`、`joint/samples.rs`、`joint/write.rs`、`annotation.rs` |
 | **对应的 GATK 类** | `GenotypeGVCFs`、`GenotypeGVCFsEngine`、`GenotypingEngine` 和各注释类 |
 
 ### 8.1 位点和等位基因的去留

@@ -111,14 +111,15 @@ pub fn command_line(tool: &str, command: &str) -> String {
     format!("##gatkrsCommandLine=<ID={tool},CommandLine=\"{command}\">")
 }
 
-/// The header of HaplotypeCaller's GVCF, in the order GATK writes it.
+/// The header of HaplotypeCaller, in the order GATK writes it. `gvcf` says whether a GVCF
+/// gives physical phasing, and its GQ bands; without it the output is a VCF.
 pub fn haplotype_caller(
     contigs: &[Contig],
     sample: &str,
     command: Option<&str>,
-    phasing: bool,
-    bands: &[(i32, i32)],
+    gvcf: Option<(bool, Vec<(i32, i32)>)>,
 ) -> String {
+    let phasing = gvcf.as_ref().is_some_and(|x| x.0);
     let fields = |kind: &str, names: &[&str]| -> Vec<String> {
         let unused = |name: &&&str| phasing || !matches!(**name, "PGT" | "PID" | "PS");
         let ids = names.iter().filter(unused);
@@ -126,35 +127,55 @@ pub fn haplotype_caller(
             .collect()
     };
     let mut lines = vec!["##fileformat=VCFv4.2".to_owned()];
-    lines.extend(fields("ALT", &["NON_REF"]));
+    lines.extend(gvcf.iter().flat_map(|_| fields("ALT", &["NON_REF"])));
     lines.extend(fields("FILTER", &["LowQual"]));
-    lines.extend(fields(
-        "FORMAT",
-        &[
-            "AD", "DP", "GQ", "GT", "MIN_DP", "PGT", "PID", "PL", "PS", "SB",
-        ],
-    ));
+    let (format, info): (&[&str], &[&str]) = match gvcf {
+        Some(_) => (
+            &[
+                "AD", "DP", "GQ", "GT", "MIN_DP", "PGT", "PID", "PL", "PS", "SB",
+            ],
+            &[
+                "BaseQRankSum",
+                "DP",
+                "END",
+                "ExcessHet",
+                "InbreedingCoeff",
+                "MLEAC",
+                "MLEAF",
+                "MQRankSum",
+                "RAW_MQandDP",
+                "ReadPosRankSum",
+            ],
+        ),
+        None => (
+            &["AD", "DP", "GQ", "GT", "PL"],
+            &[
+                "AC",
+                "AF",
+                "AN",
+                "BaseQRankSum",
+                "DP",
+                "ExcessHet",
+                "FS",
+                "InbreedingCoeff",
+                "MLEAC",
+                "MLEAF",
+                "MQ",
+                "MQRankSum",
+                "QD",
+                "ReadPosRankSum",
+                "SOR",
+            ],
+        ),
+    };
+    lines.extend(fields("FORMAT", format));
+    let bands = gvcf.iter().flat_map(|x| &x.1);
     let mut bands: Vec<String> = bands
-        .iter()
         .map(|(a, b)| format!("##GVCFBlock{a}-{b}=minGQ={a}(inclusive),maxGQ={b}(exclusive)"))
         .collect();
     bands.sort();
     lines.extend(bands);
-    lines.extend(fields(
-        "INFO",
-        &[
-            "BaseQRankSum",
-            "DP",
-            "END",
-            "ExcessHet",
-            "InbreedingCoeff",
-            "MLEAC",
-            "MLEAF",
-            "MQRankSum",
-            "RAW_MQandDP",
-            "ReadPosRankSum",
-        ],
-    ));
+    lines.extend(fields("INFO", info));
     lines.extend(contigs.iter().map(contig));
     lines.extend(command.map(|c| command_line("HaplotypeCaller", c)));
     lines.push("##source=HaplotypeCaller".to_owned());

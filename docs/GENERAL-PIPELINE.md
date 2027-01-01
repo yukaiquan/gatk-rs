@@ -29,6 +29,13 @@ gatkrs HaplotypeCaller -R ref.fa -I sample.bam -O sample.g.vcf.gz -ERC GVCF \
 `-ERC BP_RESOLUTION` writes one reference record per position, which is the
 easiest way to compare the reference model with GATK position by position.
 
+Without `-ERC`, or with `-ERC NONE`, the output is a VCF with the variants of
+this sample alone, as in GATK. `-stand-call-conf` (30) then decides which are
+reported. GATK takes the choice of reads at crowded starts and the `QD` of
+records that would be 35 or more from one random generator, in the order in
+which it reads and calls, and `src/calling/hc/order.rs` follows that order: a
+region with such a start is called only once the records before it are known.
+
 The three commands take GATK's own options for the assembly regions, base and
 mapping qualities, the assembler, the PairHMM, the reference model, the GQ
 bands and the Smith-Waterman scores, with GATK's defaults, and interval files,
@@ -299,6 +306,18 @@ GATK 4.7 reads the CSI-indexed BAM but cannot write a .tbi for such a
 chromosome, so run it with `--create-output-variant-index false`; it also ran
 out of a 13 GB heap on that chromosome's long uncovered stretch.
 
+### More than four threads
+
+One thread hands out the work and writes what comes back, so its own share
+limits how many threads are of use. Up to 0.1.7 it also joined the reference
+sites into blocks, wrote their lines and compressed them, 11% of all work on
+simulated samples at 3x and 15x: no more than about nine threads could be busy.
+In 0.1.8 the blocks are made where the sites are called, and only the blocks at
+both ends of a chunk are joined afterwards; other threads compress. 2% are left
+on the one thread. The bytes of the output and of its index are the same. The
+machine used here has four cores, where the gain is small (1.05 to 1.01 s and
+0.86 to 0.83 s); more threads were not timed.
+
 ### Not yet supported
 
 - Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, adaptive pruning, other annotations and read filters; [ARGUMENTS.md](ARGUMENTS.md) has the full list.
@@ -400,6 +419,13 @@ priors can be changed with `--heterozygosity`, `--indel-heterozygosity` and
 `--heterozygosity-stdev` (GATK's defaults are 0.001, 1.25e-4 and 0.01).
 `-L` genotypes the records whose REF overlaps an interval, as GATK does, and
 reads only that part of an indexed file. `--threads` does not change the output.
+
+`--include-non-variant-sites` (`-all-sites`) also writes the sites without a
+variant, one record per position with the depth of each sample and its `RGQ`, as
+GATK does. Diversity within and between populations (π, dxy) needs them, since a
+position that is missing from a VCF can be invariant or not covered. The output
+is about as long as the genome and has a column per sample: give each job one
+contig (`-L chr1`) on large genomes. It works with one GVCF and with several.
 
 ### Several GVCFs at once
 
@@ -553,9 +579,9 @@ and 0.01 s now, because only that part of the file is read.
   depends on it. Terms too small to change a sum are skipped.
 - CombineGVCFs wrote at compression level 3 instead of 6 here, because
   compressing had become most of the time.
-- With `--threads`, CombineGVCFs reads the inputs on one thread, because the
-  order of records that start together decides the ALT order and depends on all
-  records before. It cuts the merge into pieces that the threads merge and
+- With `--threads`, CombineGVCFs puts the records in order on one thread, because
+  the order of records that start together decides the ALT order and depends on
+  all records before. It cuts the merge into pieces that the threads merge and
   compress. GenotypeGVCFs evaluates sites in parallel, and settles in file order
   the two things that depend on earlier sites: deletions that let a `*` stay,
   and the random QD values.
@@ -599,6 +625,21 @@ GenotypeGVCFs on one thread, wall time, best of twelve runs:
 With four threads the first takes 0.13 s instead of 0.14 s. GATK took 16 s for
 it, start-up included. About half of the time is still decompression.
 CombineGVCFs, which reads with the same code, takes about 4% less.
+
+Several threads also do more in 0.1.8. CombineGVCFs used to read and decompress
+all inputs on one thread, about a third of its work; now any thread reads ahead
+for the one that puts the records in order. GenotypeGVCFs reads the next records
+and writes the last ones while the others work, and compresses on other threads.
+Simulated 144 samples, 300 kb, wall time in seconds on four cores, best of three
+or four runs:
+
+| Step | Threads | 0.1.7 with the changes above | 0.1.8 |
+|---|---|---|---|
+| CombineGVCFs | 1 | 2.87 | 2.80 |
+| | 4 | 1.54 | 1.08 |
+| GenotypeGVCFs of the merged file | 1 | 0.82 | 0.80 |
+| | 2 | 0.78 | 0.55 |
+| | 4 | 0.36 | 0.33 |
 
 GenotypeGVCFs of [several GVCFs at once](#several-gvcfs-at-once) replaces both
 steps. Wall time in seconds, best of two or three runs, GATK (4.7.0.0, single

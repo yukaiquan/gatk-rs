@@ -110,6 +110,48 @@ impl IntervalOptions {
     }
 }
 
+/// Put the options of every `--arguments_file` in front of the others, as GATK does.
+/// A file holds options and values between blanks, on as many lines as one likes,
+/// and lines that start with `#` are comments. It can name other such files.
+pub(crate) fn with_arguments_files(args: &[String]) -> Result<Vec<String>, Failure> {
+    const KEY: &str = "--arguments_file";
+    let mut args = args.to_vec();
+    let mut read: Vec<String> = Vec::new();
+    loop {
+        let keys = args.iter().enumerate().filter(|x| x.1 == KEY);
+        let mut files: Vec<String> = Vec::new();
+        for (i, _) in keys {
+            let missing = || Failure::cli(format!("{KEY} requires a value"));
+            let file = args.get(i + 1).ok_or_else(missing)?;
+            if !read.contains(file) && !files.contains(file) {
+                files.push(file.clone());
+            }
+        }
+        let mut found: Vec<String> = Vec::new();
+        for file in &files {
+            let text = std::fs::read_to_string(file);
+            let text = text.map_err(|e| Failure::cli(format!("{KEY} {file}: {e}")))?;
+            let lines = text.lines().filter(|l| !l.starts_with('#'));
+            found.extend(lines.flat_map(str::split_whitespace).map(str::to_owned));
+        }
+        if found.is_empty() {
+            break;
+        }
+        read.append(&mut files);
+        found.append(&mut args);
+        args = found;
+    }
+    let mut kept = Vec::with_capacity(args.len());
+    let mut args = args.into_iter();
+    while let Some(arg) = args.next() {
+        match arg == KEY {
+            true => drop(args.next()),
+            false => kept.push(arg),
+        }
+    }
+    Ok(kept)
+}
+
 /// Options that change nothing in what GATK writes: logging, memory,
 /// temporary files, cloud access and the Java runtime. Each takes a value.
 pub(crate) const NO_EFFECT: &[&str] = &[
@@ -222,6 +264,39 @@ pub(crate) fn without_no_effect(args: &[String]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arguments_files_go_first() {
+        let dir = std::env::temp_dir().join(format!("gatkrs-{}-args", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (a, b) = (dir.join("a.txt"), dir.join("b.txt"));
+        let (a, b) = (a.to_str().unwrap(), b.to_str().unwrap());
+        let text =
+            format!("# reference\n-R ref.fa -L chr1\n\n  -L\n\tchr2\n--arguments_file {b}\n");
+        std::fs::write(a, text).unwrap();
+        std::fs::write(b, "-O out.vcf # not\n").unwrap();
+        let run = |args: &[&str]| {
+            let args: Vec<String> = args.iter().map(|x| x.to_string()).collect();
+            with_arguments_files(&args).map(|v| v.join(" "))
+        };
+        // The file that the first one names is read later and so comes first.
+        let both = run(&[
+            "-V",
+            "x",
+            "--arguments_file",
+            a,
+            "--arguments_file",
+            a,
+            "-L",
+            "chr3",
+        ]);
+        let want = "-O out.vcf # not -R ref.fa -L chr1 -L chr2 -V x -L chr3";
+        assert_eq!(both.ok().as_deref(), Some(want));
+        assert!(run(&["-V", "x", "--arguments_file"]).is_err());
+        assert!(run(&["--arguments_file", "/no/such"]).is_err());
+        assert_eq!(run(&["-V", "x"]).ok().as_deref(), Some("-V x"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn options_without_effect_are_left_out() {

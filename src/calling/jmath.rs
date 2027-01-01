@@ -116,6 +116,177 @@ fn pow10_small(y: f64) -> f64 {
     ((even * t + (LN2 * z * t + t_low)) + odd * t) + t
 }
 
+/// The high word of a double's bits.
+fn high(x: f64) -> i32 {
+    (x.to_bits() >> 32) as i32
+}
+
+/// `x` with `add` added to its high word, which scales it by a power of 2.
+fn add_high(x: f64, add: i32) -> f64 {
+    let bits = x.to_bits();
+    let word = ((bits >> 32) as i32).wrapping_add(add) as u32;
+    f64::from_bits(u64::from(word) << 32 | (bits & 0xffff_ffff))
+}
+
+const LN2_HI: f64 = f64::from_bits(0x3fe6_2e42_fee0_0000);
+const LN2_LO: f64 = f64::from_bits(0x3dea_39ef_3579_3c76);
+
+/// `Math.log1p(x)`, which Java takes from fdlibm on every machine.
+pub fn log1p(x: f64) -> f64 {
+    const LP: [f64; 7] = [
+        f64::from_bits(0x3fe5_5555_5555_5593),
+        f64::from_bits(0x3fd9_9999_9997_fa04),
+        f64::from_bits(0x3fd2_4924_9422_9359),
+        f64::from_bits(0x3fcc_71c5_1d8e_78af),
+        f64::from_bits(0x3fc7_4664_96cb_03de),
+        f64::from_bits(0x3fc3_9a09_d078_c69f),
+        f64::from_bits(0x3fc2_f112_df3e_5244),
+    ];
+    let hx = high(x);
+    let ax = hx & 0x7fff_ffff;
+    let (mut f, mut hu, mut k, mut c) = (0.0, 0, 1, 0.0);
+    if hx < 0x3fda_827a {
+        if ax >= 0x3ff0_0000 {
+            return if x == -1.0 {
+                f64::NEG_INFINITY
+            } else {
+                f64::NAN
+            };
+        }
+        if ax < 0x3e20_0000 {
+            return if ax < 0x3c90_0000 { x } else { x - x * x * 0.5 };
+        }
+        if hx > 0 || hx <= 0xbfd2_bec3_u32 as i32 {
+            (k, f, hu) = (0, x, 1);
+        }
+    }
+    if hx >= 0x7ff0_0000 {
+        return x + x;
+    }
+    if k != 0 {
+        let mut u;
+        if hx < 0x4340_0000 {
+            u = 1.0 + x;
+            hu = high(u);
+            k = (hu >> 20) - 1023;
+            c = if k > 0 { 1.0 - (u - x) } else { x - (u - 1.0) } / u;
+        } else {
+            u = x;
+            hu = high(u);
+            k = (hu >> 20) - 1023;
+            c = 0.0;
+        }
+        hu &= 0x000f_ffff;
+        let low = u.to_bits() & 0xffff_ffff;
+        if hu < 0x6a09e {
+            u = f64::from_bits(u64::from((hu | 0x3ff0_0000) as u32) << 32 | low);
+        } else {
+            k += 1;
+            u = f64::from_bits(u64::from((hu | 0x3fe0_0000) as u32) << 32 | low);
+            hu = (0x0010_0000 - hu) >> 2;
+        }
+        f = u - 1.0;
+    }
+    let hfsq = 0.5 * f * f;
+    let kd = f64::from(k);
+    if hu == 0 {
+        if f == 0.0 {
+            return if k == 0 {
+                0.0
+            } else {
+                kd * LN2_HI + (c + kd * LN2_LO)
+            };
+        }
+        let r = hfsq * (1.0 - 0.666_666_666_666_666_7 * f);
+        return match k {
+            0 => f - r,
+            _ => kd * LN2_HI - ((r - (kd * LN2_LO + c)) - f),
+        };
+    }
+    let s = f / (2.0 + f);
+    let z = s * s;
+    let r = z
+        * (LP[0] + z * (LP[1] + z * (LP[2] + z * (LP[3] + z * (LP[4] + z * (LP[5] + z * LP[6]))))));
+    match k {
+        0 => f - (hfsq - s * (hfsq + r)),
+        _ => kd * LN2_HI - ((hfsq - (s * (hfsq + r) + (kd * LN2_LO + c))) - f),
+    }
+}
+
+/// `Math.expm1(x)`, which Java takes from fdlibm on every machine.
+pub fn expm1(x: f64) -> f64 {
+    const Q: [f64; 5] = [
+        f64::from_bits(0xbfa1_1111_1111_10f4),
+        f64::from_bits(0x3f5a_01a0_19fe_5585),
+        f64::from_bits(0xbf14_ce19_9eaa_dbb7),
+        f64::from_bits(0x3ed0_cfca_86e6_5239),
+        f64::from_bits(0xbe8a_fdb7_6e09_c32d),
+    ];
+    let hx = high(x) & 0x7fff_ffff;
+    let negative = x.is_sign_negative();
+    if hx >= 0x4043_687a {
+        if hx >= 0x4086_2e42 {
+            if x.is_nan() {
+                return x;
+            }
+            if x.is_infinite() {
+                return if negative { -1.0 } else { x };
+            }
+            if x > 709.782_712_893_384 {
+                return f64::INFINITY;
+            }
+        }
+        if negative {
+            return -1.0;
+        }
+    }
+    let (mut c, mut k) = (0.0, 0);
+    let mut x = x;
+    if hx > 0x3fd6_2e42 {
+        let (hi, lo);
+        if hx < 0x3ff0_a2b2 {
+            (hi, lo, k) = match negative {
+                false => (x - LN2_HI, LN2_LO, 1),
+                true => (x + LN2_HI, -LN2_LO, -1),
+            };
+        } else {
+            let half = if negative { -0.5 } else { 0.5 };
+            k = (std::f64::consts::LOG2_E * x + half) as i32;
+            let t = f64::from(k);
+            (hi, lo) = (x - t * LN2_HI, t * LN2_LO);
+        }
+        x = hi - lo;
+        c = (hi - x) - lo;
+    } else if hx < 0x3c90_0000 {
+        return x;
+    }
+    let hfx = 0.5 * x;
+    let hxs = x * hfx;
+    let r1 = 1.0 + hxs * (Q[0] + hxs * (Q[1] + hxs * (Q[2] + hxs * (Q[3] + hxs * Q[4]))));
+    let t = 3.0 - r1 * hfx;
+    let mut e = hxs * ((r1 - t) / (6.0 - x * t));
+    if k == 0 {
+        return x - (x * e - hxs);
+    }
+    e = x * (e - c) - c;
+    e -= hxs;
+    match k {
+        -1 => return 0.5 * (x - e) - 0.5,
+        1 if x < -0.25 => return -2.0 * (e - (x + 0.5)),
+        1 => return 1.0 + 2.0 * (x - e),
+        _ => {}
+    }
+    if k <= -2 || k > 56 {
+        return add_high(1.0 - (e - x), k << 20) - 1.0;
+    }
+    if k < 20 {
+        let t = f64::from_bits(u64::from((0x3ff0_0000 - (0x0020_0000 >> k)) as u32) << 32);
+        return add_high(t - (e - x), k << 20);
+    }
+    let t = f64::from_bits(u64::from(((0x3ff - k) << 20) as u32) << 32);
+    add_high((x - (e + t)) + 1.0, k << 20)
+}
+
 /// `StrictMath.log(x)`, which Java defines as the result of fdlibm's `log`.
 /// `java.util.Random.nextGaussian` uses it.
 ///
@@ -297,6 +468,30 @@ mod tests {
                 (0x3fe31d9130b7200a, 0xbfcca44fc3d74797),
             ],
         );
+    }
+
+    #[test]
+    fn log1p_and_expm1_match_java() {
+        let half = (-0.5f64).to_bits();
+        let both = [
+            (0xbfd11854019f2b38, 0xbfd3e37bbd8eb50d),
+            (0xbfd6441f075d0959, 0xbfdb5d4b9e414dbb),
+            (0xbfd7b156726a5cac, 0xbfdd9729246e3108),
+            (0xbfd3c7e04dfddf6b, 0xbfd7a98ba8e09153),
+            (0xbfd0bb71faea59fe, 0xbfd3653c63eadb1a),
+        ];
+        check1(log1p, &both);
+        check1(log1p, &[(half, (-std::f64::consts::LN_2).to_bits())]);
+        let both = [
+            (0xbfd595e775147ca0, 0xbfd25286e671679a),
+            (0xbfd0bd1cedc1b019, 0xbfcd75200b2d530c),
+            (0xbfd3fc3a0022e9b3, 0xbfd12a72d1c0baa0),
+            (0xbfd792565d5d88a5, 0xbfd3b7d4674e84bd),
+            (0x402b128d570f9cf8, 0x412714d44d25564b),
+        ];
+        check1(expm1, &both);
+        assert_eq!(expm1(f64::NEG_INFINITY), -1.0);
+        assert!(log1p(-2.0).is_nan());
     }
 
     #[test]

@@ -78,9 +78,31 @@ impl Dir {
             priors: AfPriors::default(),
             threads,
             index: true,
+            all_sites: false,
         };
         run(&cfg, Some("GenotypeGVCFs"))?;
         Ok(self.records("joint.vcf"))
+    }
+    fn all_sites(
+        &self,
+        inputs: &[PathBuf],
+        threads: usize,
+        intervals: Option<Vec<(usize, i64, i64)>>,
+    ) -> Vec<String> {
+        let cfg = JointConfig {
+            reference: self.0.join("ref.fa"),
+            inputs: inputs.to_vec(),
+            output: self.0.join("all.vcf.gz"),
+            intervals,
+            call_conf: 10.0,
+            max_alt_alleles: 6,
+            priors: AfPriors::default(),
+            threads,
+            index: true,
+            all_sites: true,
+        };
+        run(&cfg, Some("GenotypeGVCFs")).unwrap();
+        self.records("all.vcf.gz")
     }
 }
 
@@ -377,6 +399,7 @@ fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
             priors: AfPriors::default(),
             threads: 1,
             index: false,
+            all_sites: false,
         };
         run(&cfg, Some("")).unwrap_err().to_string()
     };
@@ -520,6 +543,65 @@ fn several_gvcfs_are_genotyped_as_when_combined_first() {
     assert!(seen > 500, "{seen}");
 }
 
+/// With `--include-non-variant-sites` there is a record for every position with a call,
+/// the same from one merged file, from the GVCFs themselves and with any threads.
+#[test]
+fn all_sites_do_not_depend_on_the_way_to_them() {
+    let d = Dir::new("all-sites");
+    let mut seed = 0x2545_f491_4f6c_dd1du64;
+    let mut rnd = |n: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % n as u64) as usize
+    };
+    for round in 0..6 {
+        let inputs: Vec<PathBuf> = (0..2 + rnd(4))
+            .map(|s| {
+                let records = random_records(&mut rnd, false);
+                d.write(&format!("S{s}.g.vcf"), &format!("S{s}"), &records)
+            })
+            .collect();
+        let merged = d.combine(&inputs, "merged.g.vcf", 1, None);
+        for threads in [2, 5] {
+            assert_eq!(d.combine(&inputs, "again.g.vcf", threads, None), merged);
+        }
+        let start = rnd(1500) as i64;
+        let some = vec![(0, start, start + 90), (1, start + 20, start + 400)];
+        for intervals in [None, Some(some)] {
+            let want = d.all_sites(&[d.0.join("merged.g.vcf")], 1, intervals.clone());
+            assert!(want.len() > if intervals.is_none() { 2_000 } else { 150 });
+            let place = |l: &String| -> (String, usize) {
+                let mut columns = l.split('\t');
+                let contig = columns.next().unwrap().to_string();
+                (contig, columns.next().unwrap().parse().unwrap())
+            };
+            let places: Vec<_> = want.iter().map(place).collect();
+            assert!(places.is_sorted_by(|a, b| a < b));
+            let differs = |got: &[String], want: &[String]| {
+                let other = got.iter().zip(want).find(|(a, b)| a != b);
+                other.map(|(a, b)| format!("{a}\n{b}")).or_else(|| {
+                    (got.len() != want.len()).then(|| format!("{} {}", got.len(), want.len()))
+                })
+            };
+            let merged = [d.0.join("merged.g.vcf")];
+            let got = d.all_sites(&merged, 4, intervals.clone());
+            assert_eq!(differs(&got, &want), None, "round {round}");
+            let alone = d.all_sites(&inputs, 1, intervals.clone());
+            let got = d.all_sites(&inputs, 4, intervals.clone());
+            assert_eq!(differs(&got, &alone), None, "round {round}");
+            if intervals.is_none() {
+                assert_eq!(differs(&alone, &want), None, "round {round}");
+            } else {
+                // With -L the order of ALT alleles can be that of a merge with the
+                // same -L.
+                let other: Vec<_> = alone.iter().map(place).collect();
+                assert!(other == places, "round {round}");
+            }
+        }
+    }
+}
+
 #[test]
 fn an_error_in_one_of_several_gvcfs_ends_the_run() {
     let d = Dir::new("several-bad");
@@ -540,8 +622,19 @@ fn an_error_in_one_of_several_gvcfs_ends_the_run() {
             priors: AfPriors::default(),
             threads,
             index: false,
+            all_sites: false,
         };
         let error = run(&cfg, Some("")).unwrap_err().to_string();
+        assert!(error.contains("the allele R is not made of"), "{error}");
+        let cfg = CombineConfig {
+            reference: d.0.join("ref.fa"),
+            inputs: inputs.clone(),
+            output: d.0.join("merged.g.vcf"),
+            intervals: None,
+            threads,
+            index: false,
+        };
+        let error = combine::run(&cfg, None).unwrap_err().to_string();
         assert!(error.contains("the allele R is not made of"), "{error}");
     }
 }

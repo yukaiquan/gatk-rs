@@ -1,8 +1,9 @@
 //! VCF output that appears under its name only once it is complete.
 use crate::Failure;
 use gatk_rust::calling::{
+    compress::Bgzf,
     header,
-    vcfout::{Bgzf, Indexer, index_path},
+    vcfout::{Indexer, index_path},
 };
 use std::{
     collections::HashSet,
@@ -268,7 +269,7 @@ impl Output {
 
     fn offset(&self) -> u64 {
         match &self.writer {
-            Some(Writer::Bgzf(file)) => file.virtual_offset(),
+            Some(Writer::Bgzf(file)) => file.offset(),
             _ => 0,
         }
     }
@@ -276,15 +277,15 @@ impl Output {
     /// Put the file in its place. `input` must still be another file.
     pub fn finish(mut self, input: &Path) -> Result<(), Failure> {
         let failed = |e: std::io::Error| Failure::from(e.to_string());
-        let file = match self.writer.take().expect("finished once") {
-            Writer::Plain(file) => file,
+        let (file, starts) = match self.writer.take().expect("finished once") {
+            Writer::Plain(file) => (file, Vec::new()),
             Writer::Bgzf(file) => file.finish().map_err(failed)?,
         };
         let file = file.into_inner().map_err(|e| failed(e.into_error()))?;
         file.sync_all().map_err(failed)?;
         drop(file);
         if let Some(index) = &self.index {
-            let written = index.entries.write(&self.temporary_index());
+            let written = index.entries.write(&self.temporary_index(), &starts);
             written.map_err(|e| Failure::from(e.to_string()))?;
         }
         validate_paths(input, &self.path, self.index.is_some())?;

@@ -27,14 +27,12 @@ pub(super) struct Piece {
 pub(super) struct Cutter {
     readers: Vec<GvcfReader>,
     queue: MergeQueue,
-    /// Line buffers of finished records, for new ones.
-    spare: Vec<Vec<u8>>,
     /// Records in a piece.
     records: usize,
     walk: Walk,
     /// The records `walk` holds.
     live: Vec<(usize, Record)>,
-    names: Mutex<Names>,
+    names: Arc<Mutex<Names>>,
     /// `names` as the last piece got it.
     shared: Arc<Names>,
     /// How many pieces there have been.
@@ -48,12 +46,11 @@ impl Cutter {
         intervals: Option<Vec<(usize, i64, i64)>>,
         records: usize,
     ) -> Result<Self, Error> {
-        let names = Mutex::default();
+        let names = Arc::<Mutex<Names>>::default();
         Ok(Self {
             queue: MergeQueue::new(&mut readers, &names)?,
             walk: Walk::new(readers.len(), intervals),
             readers,
-            spare: Vec::new(),
             records,
             live: Vec::new(),
             names,
@@ -68,13 +65,7 @@ impl Cutter {
         self.walk.crossed
     }
 
-    /// Take back buffers, but no more than a piece needs.
-    fn reuse(&mut self, mut spent: Vec<Vec<u8>>) {
-        spent.truncate((2 * self.records).saturating_sub(self.spare.len()));
-        self.spare.append(&mut spent);
-    }
-
-    fn next(&mut self) -> Result<Option<Piece>, Error> {
+    fn next(&mut self, source: &mut impl Source) -> Result<Option<Piece>, Error> {
         if self.done {
             return Ok(None);
         }
@@ -91,9 +82,7 @@ impl Cutter {
             };
             new.clear();
             while self.queue.head() == Some(place) {
-                let next = self
-                    .queue
-                    .pop(&mut self.readers, &self.names, &mut self.spare)?;
+                let next = self.queue.pop(source)?;
                 let (input, x) = next.expect("a record is queued");
                 new.push(Held {
                     input,
@@ -148,6 +137,128 @@ pub(super) struct Done<R> {
     pub spent: Vec<Vec<u8>>,
 }
 
+/// Where the merge gets the records of its inputs from.
+pub(super) trait Source {
+    /// The next record of an input.
+    fn next(&mut self, input: usize) -> Result<Option<Record>, Error>;
+}
+
+/// Reads them when they are needed.
+struct Here {
+    readers: Vec<GvcfReader>,
+    names: Arc<Mutex<Names>>,
+    /// Line buffers of finished records, for new ones.
+    spare: Vec<Vec<u8>>,
+}
+
+impl Source for Here {
+    fn next(&mut self, input: usize) -> Result<Option<Record>, Error> {
+        let reader = &mut self.readers[input];
+        reader.recycle(&mut self.spare);
+        reader.next_in_merge(&self.names)
+    }
+}
+
+/// How many records of an input are read at a time.
+const READ: usize = 128;
+
+/// What threads share to read the inputs.
+struct Shared {
+    readers: Vec<Mutex<GvcfReader>>,
+    names: Arc<Mutex<Names>>,
+    spare: Mutex<Vec<Vec<u8>>>,
+    jobs: Jobs,
+}
+
+/// Records of an input, read ahead.
+struct Batch {
+    records: Vec<Record>,
+    /// Whether more may follow, and if not, why reading stopped.
+    more: bool,
+    failed: Option<Error>,
+}
+
+impl Shared {
+    fn read(&self, input: usize) -> Batch {
+        let mut batch = Batch {
+            records: Vec::with_capacity(READ),
+            more: true,
+            failed: None,
+        };
+        let mut reader = self.readers[input].lock().unwrap();
+        let mut spare = {
+            let mut all = self.spare.lock().unwrap();
+            let from = all.len().saturating_sub(READ / 8);
+            all.split_off(from)
+        };
+        while batch.more && batch.records.len() < READ {
+            reader.recycle(&mut spare);
+            match reader.next_in_merge(&self.names) {
+                Ok(Some(x)) => batch.records.push(x),
+                Ok(None) => batch.more = false,
+                Err(e) => (batch.more, batch.failed) = (false, Some(e)),
+            }
+        }
+        self.spare.lock().unwrap().append(&mut spare);
+        batch
+    }
+}
+
+/// An input whose records other threads read ahead.
+#[derive(Default)]
+struct Input {
+    now: std::vec::IntoIter<Record>,
+    then: Option<Batch>,
+    /// After `now`.
+    ended: bool,
+    failed: Option<Error>,
+}
+
+/// Has the other threads read ahead.
+struct Ahead<'a> {
+    shared: &'a Shared,
+    inputs: Vec<Input>,
+    read: mpsc::Receiver<(usize, Batch)>,
+}
+
+impl Ahead<'_> {
+    fn put(&mut self, (input, batch): (usize, Batch)) {
+        self.inputs[input].then = Some(batch);
+    }
+}
+
+impl Source for Ahead<'_> {
+    fn next(&mut self, input: usize) -> Result<Option<Record>, Error> {
+        loop {
+            let x = &mut self.inputs[input];
+            if let Some(record) = x.now.next() {
+                return Ok(Some(record));
+            }
+            if let Some(e) = x.failed.take() {
+                return Err(e);
+            }
+            if x.ended {
+                return Ok(None);
+            }
+            let Some(batch) = x.then.take() else {
+                // It may be there, wait for a thread, or be with one.
+                let read = match self.read.try_recv() {
+                    Ok(read) => read,
+                    Err(_) if self.shared.jobs.claim(input) => (input, self.shared.read(input)),
+                    Err(_) => self.read.recv().map_err(|_| "a reading thread stopped")?,
+                };
+                self.put(read);
+                continue;
+            };
+            x.now = batch.records.into_iter();
+            (x.ended, x.failed) = (!batch.more, batch.failed);
+            if batch.more {
+                self.shared.jobs.push(Job::Read(input));
+            }
+        }
+    }
+}
+
 /// Do `work` on every piece, one thread per worker, and hand what they become
 /// to `write` in order.
 pub(super) fn run_pieces<W: Send, R: Send>(
@@ -157,73 +268,125 @@ pub(super) fn run_pieces<W: Send, R: Send>(
     mut write: impl FnMut(R) -> Result<(), Error>,
 ) -> Result<(), Error> {
     let (own, others) = workers.split_first_mut().unwrap();
+    let readers = std::mem::take(&mut cutter.readers);
+    let names = Arc::clone(&cutter.names);
+    // Buffers to keep: no more than a piece needs.
+    let most = 2 * cutter.records;
     if others.is_empty() {
-        while let Some(piece) = cutter.next()? {
+        let mut source = Here {
+            readers,
+            names,
+            spare: Vec::new(),
+        };
+        while let Some(piece) = cutter.next(&mut source)? {
             let x = work(own, piece)?;
             write(x.made)?;
-            cutter.reuse(x.spent);
+            reuse(&mut source.spare, x.spent, most);
         }
         return Ok(());
     }
     // Pieces read ahead of the ones being merged.
     let ahead = 2 * (others.len() + 1);
-    let jobs = Jobs::default();
+    let inputs = readers.len();
+    let shared = Shared {
+        readers: readers.into_iter().map(Mutex::new).collect(),
+        names,
+        spare: Mutex::default(),
+        jobs: Jobs::default(),
+    };
+    for input in 0..inputs {
+        shared.jobs.push(Job::Read(input));
+    }
     std::thread::scope(|s| {
         let (send, done) = mpsc::channel();
+        let (send_read, read) = mpsc::channel();
         for w in others {
-            let (send, jobs, work) = (send.clone(), &jobs, &work);
+            let (send, send_read) = (send.clone(), send_read.clone());
+            let (shared, work) = (&shared, &work);
             s.spawn(move || {
-                while let Some((n, piece)) = jobs.wait() {
+                while let Some(job) = shared.jobs.wait() {
                     // A panic must not leave the others waiting.
-                    let done = std::panic::catch_unwind(AssertUnwindSafe(|| work(w, piece)))
-                        .unwrap_or_else(|_| Err("a merging thread panicked".into()));
-                    if send.send((n, done)).is_err() {
+                    let sent = match job {
+                        Job::Read(input) => {
+                            let batch = AssertUnwindSafe(|| shared.read(input));
+                            let batch = std::panic::catch_unwind(batch).unwrap_or_else(|_| Batch {
+                                records: Vec::new(),
+                                more: false,
+                                failed: Some("a reading thread panicked".into()),
+                            });
+                            send_read.send((input, batch)).is_ok()
+                        }
+                        Job::Merge(n, piece) => {
+                            let done =
+                                std::panic::catch_unwind(AssertUnwindSafe(|| work(w, piece)))
+                                    .unwrap_or_else(|_| Err("a merging thread panicked".into()));
+                            send.send((n, done)).is_ok()
+                        }
+                    };
+                    if !sent {
                         return;
                     }
                 }
             });
         }
-        drop(send);
+        drop((send, send_read));
+        let source = Ahead {
+            shared: &shared,
+            inputs: (0..inputs).map(|_| Input::default()).collect(),
+            read,
+        };
         let own = |piece| work(own, piece);
-        let result = hand_out(cutter, own, &mut write, &jobs, &done, ahead);
-        jobs.close();
+        let result = hand_out(cutter, source, own, &mut write, &done, ahead);
+        shared.jobs.close();
         result
     })
+}
+
+/// Take back buffers, but have no more than `most`.
+fn reuse(spare: &mut Vec<Vec<u8>>, mut spent: Vec<Vec<u8>>, most: usize) {
+    spent.truncate(most.saturating_sub(spare.len()));
+    spare.append(&mut spent);
 }
 
 /// Cut pieces for the other threads, do some on this one and write what is
 /// done in order.
 fn hand_out<R>(
     cutter: &mut Cutter,
+    mut source: Ahead,
     mut own: impl FnMut(Piece) -> Result<Done<R>, Error>,
     write: &mut impl FnMut(R) -> Result<(), Error>,
-    jobs: &Jobs,
     done: &mpsc::Receiver<(usize, Result<Done<R>, Error>)>,
     ahead: usize,
 ) -> Result<(), Error> {
+    let shared = source.shared;
+    let most = 2 * cutter.records;
     let mut ready: BTreeMap<usize, Done<R>> = BTreeMap::new();
     let (mut cut, mut written, mut all_cut) = (0, 0, false);
     loop {
         while let Some(x) = ready.remove(&written) {
             write(x.made)?;
-            cutter.reuse(x.spent);
+            reuse(&mut shared.spare.lock().unwrap(), x.spent, most);
             written += 1;
         }
         if all_cut && written == cut {
             return Ok(());
         }
         if !all_cut && cut - written < ahead {
-            match cutter.next()? {
+            match cutter.next(&mut source)? {
                 Some(piece) => {
-                    jobs.push(cut, piece);
+                    shared.jobs.push(Job::Merge(cut, piece));
                     cut += 1;
                 }
                 None => all_cut = true,
             }
         } else {
-            // Enough is waiting: help merge, or wait for the others.
-            let (n, x) = match jobs.take() {
-                Some((n, piece)) => (n, own(piece)),
+            // Enough is waiting: help, or wait for the others.
+            let (n, x) = match shared.jobs.take() {
+                Some(Job::Merge(n, piece)) => (n, own(piece)),
+                Some(Job::Read(input)) => {
+                    source.put((input, shared.read(input)));
+                    continue;
+                }
                 None => done.recv().map_err(|_| "a merging thread stopped")?,
             };
             ready.insert(n, x?);
@@ -234,38 +397,66 @@ fn hand_out<R>(
     }
 }
 
-/// Pieces waiting for a thread, each with its place in the output.
+enum Job {
+    /// Read on in an input.
+    Read(usize),
+    /// Merge a piece, which has this place in the output.
+    Merge(usize, Piece),
+}
+
+/// Jobs waiting for a thread.
 #[derive(Default)]
 struct Jobs {
     state: Mutex<JobState>,
     more: Condvar,
 }
 
+/// Reading goes first, since all else waits for it.
 #[derive(Default)]
 struct JobState {
-    waiting: VecDeque<(usize, Piece)>,
+    read: VecDeque<usize>,
+    merge: VecDeque<(usize, Piece)>,
     closed: bool,
 }
 
+impl JobState {
+    fn take(&mut self) -> Option<Job> {
+        let read = self.read.pop_front().map(Job::Read);
+        read.or_else(|| self.merge.pop_front().map(|(n, x)| Job::Merge(n, x)))
+    }
+}
+
 impl Jobs {
-    fn push(&self, n: usize, piece: Piece) {
-        self.state.lock().unwrap().waiting.push_back((n, piece));
+    fn push(&self, job: Job) {
+        let mut state = self.state.lock().unwrap();
+        match job {
+            Job::Read(input) => state.read.push_back(input),
+            Job::Merge(n, piece) => state.merge.push_back((n, piece)),
+        }
+        drop(state);
         self.more.notify_one();
     }
 
-    fn take(&self) -> Option<(usize, Piece)> {
-        self.state.lock().unwrap().waiting.pop_front()
+    fn take(&self) -> Option<Job> {
+        self.state.lock().unwrap().take()
     }
 
-    /// The next piece, or `None` once closed.
-    fn wait(&self) -> Option<(usize, Piece)> {
+    /// Take the job to read `input`, if no thread has it yet.
+    fn claim(&self, input: usize) -> bool {
+        let read = &mut self.state.lock().unwrap().read;
+        let found = read.iter().position(|&x| x == input);
+        found.is_some_and(|i| read.remove(i).is_some())
+    }
+
+    /// The next job, or `None` once closed.
+    fn wait(&self) -> Option<Job> {
         let mut state = self.state.lock().unwrap();
         loop {
-            if let Some(x) = state.waiting.pop_front() {
-                return Some(x);
-            }
             if state.closed {
                 return None;
+            }
+            if let Some(x) = state.take() {
+                return Some(x);
             }
             state = self.more.wait(state).unwrap();
         }
@@ -274,7 +465,8 @@ impl Jobs {
     /// Drop what is waiting and let the threads end.
     fn close(&self) {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
-        state.waiting.clear();
+        state.read.clear();
+        state.merge.clear();
         state.closed = true;
         self.more.notify_all();
     }

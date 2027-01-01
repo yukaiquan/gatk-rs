@@ -31,6 +31,9 @@ pub struct CallConfig {
     /// `--smith-waterman-read-to-haplotype-*`.
     pub read_to_hap: gsw::SwParams,
     pub trim_padding: trim::TrimPadding,
+    /// `-ERC NONE`: only variants are wanted, without `<NON_REF>`, from this
+    /// confidence on (`-stand-call-conf`).
+    pub variants_only: Option<f64>,
 }
 
 impl Default for CallConfig {
@@ -46,6 +49,7 @@ impl Default for CallConfig {
             max_genotype_count: 1024,
             read_to_hap: gsw::READ_TO_HAP,
             trim_padding: trim::TrimPadding::default(),
+            variants_only: None,
         }
     }
 }
@@ -87,7 +91,7 @@ impl Default for LikelihoodArgs {
     }
 }
 
-/// One GVCF variant record (single sample).
+/// One variant record of a sample, for a GVCF or a VCF.
 #[derive(Clone, Debug)]
 pub struct VarRecord {
     pub pos: i64,
@@ -97,7 +101,7 @@ pub struct VarRecord {
     pub qual: f64,
     pub info: Vec<(String, String)>,
     pub gt: Vec<usize>,
-    /// Allele depths for REF, ALTs and <NON_REF>.
+    /// Allele depths for REF and ALTs, and for <NON_REF> in a GVCF.
     pub ad: Vec<u32>,
     pub dp: u32,
     pub gq: i32,
@@ -106,6 +110,8 @@ pub struct VarRecord {
     /// Physical phasing (GATK `phaseCalls`): when set, `gt` is in phased
     /// order and the record carries PGT/PID/PS.
     pub phase: Option<Phase>,
+    /// Whether `info` lacks the value of QD, which GATK draws at random.
+    pub draws_qd: bool,
 }
 
 /// Physical phasing fields of one record.
@@ -221,10 +227,10 @@ fn try_call(
         .unzip();
     // GATK containsCalls: without a called genotype the region is written as
     // reference, whatever was found.
-    if records.iter().all(|r: &VarRecord| r.gt.is_empty()) {
+    if cfg.variants_only.is_none() && records.iter().all(|r: &VarRecord| r.gt.is_empty()) {
         return None;
     }
-    if cfg.ploidy == 2 && cfg.phasing {
+    if cfg.ploidy == 2 && cfg.phasing && cfg.variants_only.is_none() {
         phase::phase_calls(&mut records, &phase_haps);
     }
     // GATK re-sorts the realigned reads before building pileups.

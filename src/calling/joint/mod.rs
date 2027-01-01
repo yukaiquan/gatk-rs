@@ -15,15 +15,16 @@
 //!   SB tables, QD (with GATK's seeded jitter from 35 on), ExcessHet, and
 //!   InbreedingCoeff from 10 samples on.
 
+mod everywhere;
 #[cfg(test)]
 mod run_tests;
 mod samples;
-mod strand;
 mod write;
 
+use super::annotation::draw_qd;
 use super::combine::{Inputs as GvcfInputs, record::depth};
 use super::genotype::{self, AfPriors, AlleleKind, PlPlans, allele_counts, genotypes};
-use super::gvcf::{GvcfReader, NON_REF, OLD_SPAN_DEL, Rec, parse_int};
+use super::gvcf::{GvcfReader, NON_REF, OLD_SPAN_DEL, Rec, RefCache, parse_int};
 use super::info::{FormatFields, InfoTypes};
 use super::io::{Contig, Error, Reference};
 use super::jmath::{GATK_SEED, JavaRandom};
@@ -49,6 +50,8 @@ pub struct JointConfig {
     pub threads: usize,
     /// Write an index beside a compressed output.
     pub index: bool,
+    /// Write every position that the input covers (GATK `-all-sites`).
+    pub all_sites: bool,
 }
 
 pub fn run(cfg: &JointConfig, command: Option<&str>) -> Result<(), Error> {
@@ -57,7 +60,7 @@ pub fn run(cfg: &JointConfig, command: Option<&str>) -> Result<(), Error> {
         _ => {
             // A pipe takes the output only once.
             let again = std::fs::metadata(&cfg.output).is_ok_and(|m| !m.is_file());
-            if again || !run_merged(cfg, true, command)? {
+            if cfg.all_sites || again || !run_merged(cfg, true, command)? {
                 run_merged(cfg, false, command)?;
             }
             Ok(())
@@ -79,34 +82,36 @@ fn run_one(cfg: &JointConfig, input: &Path, command: Option<&str>) -> Result<(),
     let samples = order.iter().map(|&i| names[i].as_str());
     let header = super::header::genotype_gvcfs(&reader.meta, contigs, samples, command);
     let order: Option<Arc<[usize]>> = (!order.is_sorted()).then(|| order.into());
-    let mut out = Output::create(cfg, &header, contigs)?;
+    let mut out = Output::create(cfg, &header, &reference)?;
     // As GATK: a record is genotyped when its REF span overlaps an interval.
     if let Some(iv) = &intervals {
         reader.restrict(iv)?;
     }
+    if cfg.all_sites {
+        let samples = reader.samples.len();
+        let workers = Worker::several(cfg, &reader.meta, contigs, samples, order);
+        return everywhere::run_one(cfg, reader, intervals, workers, &reference, out);
+    }
     // Records without a genotyped ALT produce nothing and change nothing.
     reader.variant_sites_only();
-    let mut workers = Worker::several(cfg, &reader.meta, contigs, order);
+    let mut workers = Worker::several(cfg, &reader.meta, contigs, reader.samples.len(), order);
     let batch_len = match workers.len() {
         1 => 1,
         n => BATCH_PER_THREAD * n,
     };
-    let mut batch: Vec<Rec> = Vec::with_capacity(batch_len);
-    loop {
-        batch.clear();
+    let read = |batch: &mut Vec<Rec>| {
         while batch.len() < batch_len
             && let Some(rec) = reader.next_rec()?
         {
             rec.check_non_ref(|| format!("{}:{}", contigs[rec.tid].name, rec.pos + 1))?;
             batch.push(rec);
         }
-        if batch.is_empty() {
-            return out.finish();
-        }
-        for site in parallel(&mut workers, &batch, |w, rec| w.genotype(rec, cfg)) {
-            site.into_iter().try_for_each(|x| out.site(x))?;
-        }
-    }
+        Ok(())
+    };
+    let genotype = |w: &mut Worker, rec: &Rec| w.genotype(rec, cfg);
+    let write = |x: Option<Genotyped>| x.into_iter().try_for_each(|x| out.site(x));
+    in_batches(&mut workers, read, genotype, write)?;
+    out.finish()
 }
 
 /// Merge the GVCFs as CombineGVCFs does and genotype each merged record at
@@ -120,7 +125,7 @@ fn run_merged(cfg: &JointConfig, fast: bool, command: Option<&str>) -> Result<bo
     let lines = merged.lines().filter(|l| l.starts_with("##"));
     let meta: Vec<String> = lines.filter_map(super::header::as_read).collect();
     let header = super::header::genotype_gvcfs(&meta, &contigs, inputs.samples(), command);
-    let mut out = Output::create(cfg, &header, &contigs)?;
+    let mut out = Output::create(cfg, &header, &inputs.reference)?;
     let intervals = inputs.intervals.clone();
     // The records of the merged file that GenotypeGVCFs with the same -L takes.
     let wanted = |rec: &Rec| {
@@ -130,7 +135,11 @@ fn run_merged(cfg: &JointConfig, fast: bool, command: Option<&str>) -> Result<bo
             v.get(i).is_some_and(own)
         })
     };
-    let workers = Worker::several(cfg, &meta, &contigs, None);
+    let workers = Worker::several(cfg, &meta, &contigs, inputs.samples().count(), None);
+    if cfg.all_sites {
+        everywhere::run_merged(cfg, inputs, workers, out)?;
+        return Ok(true);
+    }
     let work = |w: &mut Worker, rec: &Rec| {
         Ok(match wanted(rec) {
             true => w.genotype(rec, cfg),
@@ -157,6 +166,8 @@ enum Genotyped {
         /// Where one does, if that makes a difference.
         covered: Option<Option<Written>>,
     },
+    /// Positions that only reference blocks cover.
+    Blocks(everywhere::Blocks),
 }
 
 /// One version of a site.
@@ -177,15 +188,22 @@ struct Output {
     deletions: Vec<(usize, i64, i64)>,
     /// Sites with too many alleles, and the first of them.
     crowded: (usize, String),
+    reference: Reference,
+    bases: RefCache,
+    line: Vec<u8>,
 }
 
 impl Output {
-    fn create(cfg: &JointConfig, header: &str, contigs: &[Contig]) -> Result<Self, Error> {
+    fn create(cfg: &JointConfig, header: &str, reference: &Reference) -> Result<Self, Error> {
         Ok(Self {
-            vcf: VcfWriter::create(&cfg.output, header, contigs, cfg.index)?,
+            vcf: VcfWriter::create(&cfg.output, header, &reference.contigs, cfg.index)?
+                .helped(cfg.threads),
             rng: JavaRandom::new(GATK_SEED),
             deletions: Vec::new(),
             crowded: Default::default(),
+            reference: reference.reopen()?,
+            bases: RefCache::default(),
+            line: Vec::new(),
         })
     }
 
@@ -199,6 +217,7 @@ impl Output {
                 self.crowded.0 += 1;
                 return Ok(());
             }
+            Genotyped::Blocks(x) => return self.blocks(x),
             Genotyped::Site {
                 tid,
                 pos,
@@ -222,8 +241,8 @@ impl Output {
             return Ok(());
         };
         if let Some(at) = line.jittered_qd {
-            let qd = self.rng.next_gaussian() * write::QD_JITTER_SD + write::QD_JITTER_MEAN;
-            line.text.splice(at..at, write::format_qd(qd).into_bytes());
+            let qd = draw_qd(&mut self.rng);
+            line.text.splice(at..at, qd.into_bytes());
         }
         self.vcf.record(tid, pos, pos + line.ref_len, &line.text)
     }
@@ -244,13 +263,19 @@ impl Output {
 /// Records given to each thread at a time.
 const BATCH_PER_THREAD: usize = 256;
 
+/// Records a thread takes at a time: enough to make taking them cheap.
+const TAKE: usize = 8;
+
 /// Buffers and tables a thread keeps from site to site.
+#[derive(Clone)]
 struct Worker {
     plans: PlPlans,
     types: Arc<InfoTypes>,
     formats: Arc<FormatFields>,
     /// The names of the contigs.
     contigs: Arc<[String]>,
+    /// How many samples there are.
+    samples: usize,
     /// The samples as they are written, unless in the order of the input.
     order: Option<Arc<[usize]>>,
 }
@@ -261,6 +286,7 @@ impl Worker {
         cfg: &JointConfig,
         meta: &[String],
         contigs: &[Contig],
+        samples: usize,
         order: Option<Arc<[usize]>>,
     ) -> Vec<Self> {
         let types = Arc::new(InfoTypes::read(meta.iter()));
@@ -271,6 +297,7 @@ impl Worker {
             types: types.clone(),
             formats: formats.clone(),
             contigs: contigs.clone(),
+            samples,
             order: order.clone(),
         };
         (0..cfg.threads.max(1)).map(one).collect()
@@ -283,6 +310,11 @@ impl Worker {
             return Some(Genotyped::Crowded(at));
         }
         let site = Site::evaluate(rec, cfg, self)?;
+        self.versions(&site, rec, cfg)
+    }
+
+    /// What is written of a site, with and without a deletion from before.
+    fn versions(&mut self, site: &Site, rec: &Rec, cfg: &JointConfig) -> Option<Genotyped> {
         let free = site.kept_alleles(rec, cfg, false);
         let covered = site.kept_alleles(rec, cfg, true);
         if free.is_none() && covered.is_none() {
@@ -294,7 +326,7 @@ impl Worker {
             Some(Written {
                 deletions: site.deletions(rec, &kept),
                 error: self.old_mapping_quality(rec),
-                line: site.write(rec, &kept, self),
+                line: site.write(rec, &kept, cfg, self),
             })
         };
         Some(Genotyped::Site {
@@ -318,43 +350,70 @@ impl Worker {
     }
 }
 
-/// `f` of every item, in order, computed on one thread per worker.
-fn parallel<'a, T: Sync, R: Send>(
+/// Do `work` on what `read` gives, one batch after the other until one is empty, and
+/// hand the results to `write` in order. There is one thread per worker. The first
+/// reads the next batch and writes the results of the last while the others work.
+fn in_batches<T: Sync, R: Send>(
     workers: &mut [Worker],
-    items: &'a [T],
-    f: impl Fn(&mut Worker, &'a T) -> R + Sync,
-) -> Vec<R> {
-    // Items taken at a time: enough to make taking them cheap.
-    const TAKE: usize = 8;
-    if workers.len() == 1 || items.len() <= TAKE {
-        return items.iter().map(|x| f(&mut workers[0], x)).collect();
-    }
-    let next = AtomicUsize::new(0);
-    let work = |w: &mut Worker| {
-        let mut done: Vec<(usize, Vec<R>)> = Vec::new();
+    mut read: impl FnMut(&mut Vec<T>) -> Result<(), Error>,
+    work: impl Fn(&mut Worker, &T) -> R + Sync,
+    mut write: impl FnMut(R) -> Result<(), Error>,
+) -> Result<(), Error> {
+    let (own, others) = workers.split_first_mut().unwrap();
+    let mut batch = Vec::new();
+    let mut failed = read(&mut batch);
+    if others.is_empty() {
         loop {
-            let from = next.fetch_add(TAKE, Ordering::Relaxed);
-            if from >= items.len() {
-                return done;
+            batch.iter().try_for_each(|x| write(work(own, x)))?;
+            failed?;
+            if batch.is_empty() {
+                return Ok(());
             }
-            let to = (from + TAKE).min(items.len());
-            done.push((from, items[from..to].iter().map(|x| f(w, x)).collect()));
+            batch.clear();
+            failed = read(&mut batch);
         }
-    };
-    let (first, others) = workers.split_first_mut().unwrap();
-    let mut parts = std::thread::scope(|s| {
-        let running: Vec<_> = others.iter_mut().map(|w| s.spawn(|| work(w))).collect();
-        let mut parts = work(first);
-        for r in running {
-            match r.join() {
-                Ok(p) => parts.extend(p),
-                Err(e) => std::panic::resume_unwind(e),
+    }
+    let mut next = Vec::new();
+    let mut made: Vec<(usize, Vec<R>)> = Vec::new();
+    loop {
+        let (at, items) = (AtomicUsize::new(0), batch.as_slice());
+        let some = |w: &mut Worker| {
+            let mut done: Vec<(usize, Vec<R>)> = Vec::new();
+            loop {
+                let from = at.fetch_add(TAKE, Ordering::Relaxed);
+                if from >= items.len() {
+                    return done;
+                }
+                let to = (from + TAKE).min(items.len());
+                done.push((from, items[from..to].iter().map(|x| work(w, x)).collect()));
             }
+        };
+        let last = std::mem::take(&mut made);
+        let read_on = failed.is_ok() && !items.is_empty();
+        made = std::thread::scope(|s| {
+            let few = items.len().div_ceil(TAKE);
+            let others = others.iter_mut().take(few);
+            let running: Vec<_> = others.map(|w| s.spawn(|| some(w))).collect();
+            let written = (last.into_iter().flat_map(|x| x.1)).try_for_each(&mut write);
+            if written.is_ok() && read_on {
+                failed = read(&mut next);
+            }
+            let mut parts = some(own);
+            for r in running {
+                match r.join() {
+                    Ok(p) => parts.extend(p),
+                    Err(e) => std::panic::resume_unwind(e),
+                }
+            }
+            written.map(|()| parts)
+        })?;
+        made.sort_unstable_by_key(|p| p.0);
+        if items.is_empty() {
+            return failed;
         }
-        parts
-    });
-    parts.sort_unstable_by_key(|p| p.0);
-    parts.into_iter().flat_map(|p| p.1).collect()
+        batch.clear();
+        std::mem::swap(&mut batch, &mut next);
+    }
 }
 
 /// A site whose QUAL passes the calling confidence.
@@ -402,7 +461,7 @@ impl<'a> Site<'a> {
         // Per-sample inputs, restricted to the alleles without <NON_REF>.
         let nr = full.iter().position(|a| *a == NON_REF);
         let all: Vec<usize> = (0..full.len()).filter(|&i| Some(i) != nr).collect();
-        if !all[1..].iter().any(|&i| full[i] != b"*") {
+        if !cfg.all_sites && !all[1..].iter().any(|&i| full[i] != b"*") {
             return None;
         }
         // GATK regenotypeVC passes over sites without reads.
@@ -466,7 +525,7 @@ impl<'a> Site<'a> {
             distinct.extend(from_gq.iter().map(|g| (2, g.as_slice())));
         }
         let af = genotype::allele_frequency_grouped(&kinds, ref_len, &distinct, &of, cfg.priors);
-        if af.qual() < cfg.call_conf {
+        if !cfg.all_sites && af.qual() < cfg.call_conf {
             return None;
         }
         samples.iter_mut().for_each(Sample::drop_if_empty);
@@ -485,7 +544,7 @@ impl<'a> Site<'a> {
     /// GATK calculateOutputAlleleSubset: an alt allele is kept when its own
     /// posterior passes -stand-call-conf; a spanning deletion only where an
     /// emitted upstream deletion covers this position. `None` when no alt
-    /// allele is left; otherwise the site is written.
+    /// allele is left, unless all sites are wanted; otherwise the site is written.
     fn kept_alleles(&self, rec: &Rec, cfg: &JointConfig, covered: bool) -> Option<Vec<usize>> {
         let allele_floor = -cfg.call_conf / 10.0;
         let full = alleles(rec);
@@ -496,7 +555,7 @@ impl<'a> Site<'a> {
                 kept.push(a);
             }
         }
-        kept[1..].iter().any(|&a| !spans(a)).then_some(kept)
+        (cfg.all_sites || kept[1..].iter().any(|&a| !spans(a))).then_some(kept)
     }
 
     /// The last base that each deletion among the `kept` alleles covers.

@@ -154,6 +154,15 @@ impl Rec {
         }
     }
 
+    /// The same for a reference block up to `end`.
+    pub fn merged_block(at: (usize, i64), end: i64, line: Vec<u8>) -> Self {
+        Self {
+            end,
+            block: true,
+            ..Self::merged(at, line)
+        }
+    }
+
     /// GATK merges only records that have `<NON_REF>`, as HaplotypeCaller
     /// writes them; `place` names this one.
     pub fn check_non_ref(&self, place: impl Fn() -> String) -> Result<(), Error> {

@@ -14,13 +14,13 @@
 //! - Genotypes are written as no-calls; QUAL is missing.
 
 mod format;
-mod info;
+pub(super) mod info;
 mod merger;
 mod pieces;
 mod queue;
 pub(super) mod record;
 mod sample;
-mod site;
+pub(super) mod site;
 mod sweep;
 mod walk;
 
@@ -146,7 +146,7 @@ impl Inputs {
         fast: bool,
         workers: Vec<W>,
         work: impl Fn(&mut W, &Rec) -> Result<Option<R>, Error> + Sync,
-        mut write: impl FnMut(R) -> Result<(), Error>,
+        write: impl FnMut(R) -> Result<(), Error>,
     ) -> Result<bool, Error> {
         let mergers = self.mergers(workers.len(), None)?;
         let mut workers: Vec<(Merger, W)> = mergers.into_iter().zip(workers).collect();
@@ -157,20 +157,45 @@ impl Inputs {
                 done => done.map(|()| true),
             };
         }
+        self.records(false, &mut workers, work, write)?;
+        Ok(true)
+    }
+
+    /// As [`Self::sites`], with every merged record. Those of records that reach out of
+    /// the intervals do too, so that no position inside them is missing.
+    pub fn lines<W: Send, R: Send>(
+        mut self,
+        workers: Vec<W>,
+        work: impl Fn(&mut W, &Rec) -> Result<Option<R>, Error> + Sync,
+        write: impl FnMut(R) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        let mergers = self.mergers(workers.len(), None)?;
+        let mut workers: Vec<(Merger, W)> = mergers.into_iter().zip(workers).collect();
+        self.intervals = None;
+        self.records(true, &mut workers, work, write)
+    }
+
+    fn records<W: Send, R: Send>(
+        self,
+        all: bool,
+        workers: &mut [(Merger, W)],
+        work: impl Fn(&mut W, &Rec) -> Result<Option<R>, Error> + Sync,
+        mut write: impl FnMut(R) -> Result<(), Error>,
+    ) -> Result<(), Error> {
         let on_piece = |(merger, w): &mut (Merger, W), piece| {
             let mut made = Vec::new();
-            let spent = merger.sites(piece, |rec| {
+            let spent = merger.sites(piece, all, |rec| {
                 made.extend(work(w, rec)?);
                 Ok(())
             })?;
             Ok(pieces::Done { made, spent })
         };
         let mut cutter = self.cutter()?;
-        pieces::run_pieces(&mut cutter, &mut workers, on_piece, |made| {
+        pieces::run_pieces(&mut cutter, workers, on_piece, |made| {
             made.into_iter().try_for_each(&mut write)
         })?;
         warn_crossed(&cutter);
-        Ok(true)
+        Ok(())
     }
 }
 

@@ -3,9 +3,10 @@ use super::phase::PhaseHaps;
 use super::rank_sum::{fmt_rank, mann_whitney_z, read_index_at, read_position};
 use super::{CallConfig, Hap, VarRecord};
 use crate::calling::align::Event;
+use crate::calling::annotation::{MAX_QD, fisher_strand, format_qd, strand_odds_ratio};
 use crate::calling::genotype::{self, AlleleKind};
 use crate::calling::jmath;
-use crate::calling::number::format_vcf_double;
+use crate::calling::number::{format_vcf_double, java_fixed};
 use crate::calling::read::Read;
 
 /// What all sites of a region are called from.
@@ -57,9 +58,11 @@ impl Evidence<'_> {
         );
         let alleles = &site.alleles;
         let na = alleles.len();
-        // GATK counts <NON_REF> here. Only a haploid sample can have this many
-        // alleles left: from ploidy 2 on, fewer make too many genotypes.
-        if na + 1 > genotype::MAX_ALLELES {
+        let gvcf = self.cfg.variants_only.is_none();
+        // With <NON_REF>, which GATK counts here. Only a haploid sample can have this
+        // many alleles left: from ploidy 2 on, fewer make too many genotypes.
+        let all = na + usize::from(gvcf);
+        if all > genotype::MAX_ALLELES {
             return None;
         }
         let ref_len = alleles[0].len();
@@ -69,30 +72,33 @@ impl Evidence<'_> {
         let (reads, likelihoods) = self.allele_likelihoods(&site, near);
         // GATK stores genotype likelihoods as integer PLs; later steps (QUAL,
         // allele subsetting) read them back as PL / -10.
-        let gl = through_pls(&genotype_likelihoods(&likelihoods, na + 1, ploidy));
+        let gl = through_pls(&genotype_likelihoods(&likelihoods, all, ploidy));
         // GATK `calculateGenotypes`: past the largest number of alternate alleles
         // the frequencies are computed for the most likely ones only, which are
         // also the only ones that can be written.
-        let considered = most_likely_alleles(&gl, na, ploidy, self.cfg.max_alt_alleles);
+        let considered = most_likely_alleles(&gl, na, all, ploidy, self.cfg.max_alt_alleles);
         let af = self.allele_frequency(alleles, &considered, &gl);
-        let (mut kept, mle) = written_alleles(alleles, &considered, &af, pos + 1, upstream)?;
-        record_deletions(
-            upstream,
-            pos + 1,
-            ref_len,
-            kept[1..].iter().map(|&a| &alleles[a]),
-        );
+        let covered = upstream.iter().any(|&(s, e)| s < pos + 1 && pos < e);
+        let (mut kept, mle) = match self.cfg.variants_only {
+            None => written_alleles(alleles, &considered, &af, covered)?,
+            Some(least) => plausible_alleles(alleles, &considered, &af, covered, least)?,
+        };
+        let lengths = kept[1..].iter().map(|&a| alleles[a].len());
+        // <NON_REF> counts as no base.
+        record_deletions(upstream, pos + 1, ref_len, lengths.chain(gvcf.then_some(0)));
         let written: Vec<Vec<u8>> = kept.iter().map(|&a| alleles[a].clone()).collect();
-        kept.push(na); // <NON_REF>
+        if gvcf {
+            kept.push(na); // <NON_REF>
+        }
         // GATK `makeAnnotatedCall`: alleles that lost one of their number are
         // trimmed to what the rest needs.
-        let out_alleles = if kept.len() == merged_alleles + 1 {
+        let out_alleles = if written.len() == merged_alleles {
             written.clone()
         } else {
             reverse_trim(&written)
         };
-        let call = call_genotype(&gl, na + 1, &kept, ploidy);
-        let mut annotations = Annotations::new(kept.len());
+        let call = call_genotype(&gl, all, &kept, ploidy, gvcf);
+        let mut annotations = Annotations::new(kept.len(), gvcf);
         let ref_end = pos + ref_len as i64 - 1;
         for (r, v) in reads.iter().zip(&likelihoods) {
             annotations.add(r, v, &kept, (pos, ref_end));
@@ -103,12 +109,16 @@ impl Evidence<'_> {
             annotations.add_depth(r);
         }
         let phase_haps = self.phase_haps(p, &site, &kept, &out_alleles);
+        let (info, draws_qd) = match gvcf {
+            true => (annotations.info(&call.gt, ploidy, &mle), false),
+            false => annotations.final_info(&call.gt, ploidy, &mle, af.log10_p_no_variant),
+        };
         let record = VarRecord {
             pos,
             ref_allele: out_alleles[0].clone(),
             alts: out_alleles[1..].to_vec(),
             qual: af.qual(),
-            info: annotations.info(&call.gt, ploidy, &mle),
+            info,
             dp: annotations.ad.iter().sum(),
             ad: annotations.ad,
             sb: annotations.sb,
@@ -116,6 +126,7 @@ impl Evidence<'_> {
             gq: call.gq,
             pl: call.pl,
             phase: None,
+            draws_qd,
         };
         Some((record, phase_haps))
     }
@@ -168,7 +179,8 @@ impl Evidence<'_> {
         })
     }
 
-    /// The reads near the site and their likelihood given each allele, <NON_REF> last.
+    /// The reads near the site and their likelihood given each allele, <NON_REF> last
+    /// if it is wanted.
     fn allele_likelihoods(
         &self,
         site: &SiteAlleles,
@@ -186,12 +198,14 @@ impl Evidence<'_> {
                         v[a] = v[a].max(*lk);
                     }
                 }
-                let best = v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-                v.push(if na == 1 {
-                    f64::NAN
-                } else {
-                    non_ref_likelihood(v.iter().copied(), best)
-                });
+                if self.cfg.variants_only.is_none() {
+                    let best = v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                    v.push(if na == 1 {
+                        f64::NAN
+                    } else {
+                        non_ref_likelihood(v.iter().copied(), best)
+                    });
+                }
                 (r, v)
             })
             .unzip()
@@ -207,12 +221,14 @@ impl Evidence<'_> {
         let (ploidy, na) = (self.cfg.ploidy, alleles.len());
         let ref_len = alleles[0].len();
         let some: Vec<&[u8]> = considered.iter().map(|&a| &alleles[a][..]).collect();
-        let kinds = allele_kinds(&some);
+        let gvcf = self.cfg.variants_only.is_none();
+        let kinds = allele_kinds(&some, gvcf);
         if considered.len() == na {
             return genotype::allele_frequency(&kinds, ref_len, &[(ploidy, gl)], self.cfg.priors);
         }
-        let with_non_ref: Vec<usize> = considered.iter().copied().chain([na]).collect();
-        let gl = subset_likelihoods(gl, na + 1, &with_non_ref, ploidy);
+        let non_ref = gvcf.then_some(na);
+        let used: Vec<usize> = considered.iter().copied().chain(non_ref).collect();
+        let gl = subset_likelihoods(gl, na + usize::from(gvcf), &used, ploidy);
         let gl = through_pls(&scaled(&gl));
         genotype::allele_frequency(&kinds, ref_len, &[(ploidy, &gl)], self.cfg.priors)
     }
@@ -243,8 +259,8 @@ impl Evidence<'_> {
     }
 }
 
-/// The kinds of the alleles and of <NON_REF> after them.
-fn allele_kinds(alleles: &[&[u8]]) -> Vec<AlleleKind> {
+/// The kinds of the alleles, and of <NON_REF> after them if it is there.
+fn allele_kinds(alleles: &[&[u8]], non_ref: bool) -> Vec<AlleleKind> {
     let mut kinds = vec![AlleleKind::Ref];
     kinds.extend(alleles[1..].iter().map(|a| {
         if *a == b"*" {
@@ -255,7 +271,7 @@ fn allele_kinds(alleles: &[&[u8]]) -> Vec<AlleleKind> {
             AlleleKind::Indel
         }
     }));
-    kinds.push(AlleleKind::NonRef);
+    kinds.extend(non_ref.then_some(AlleleKind::NonRef));
     kinds
 }
 
@@ -378,10 +394,8 @@ fn written_alleles(
     alleles: &[Vec<u8>],
     considered: &[usize],
     af: &genotype::AfResult,
-    start: i64,
-    upstream: &[(i64, i64)],
+    covered: bool,
 ) -> Option<(Vec<usize>, Vec<usize>)> {
-    let covered = upstream.iter().any(|&(s, e)| s < start && start <= e);
     let mut kept: Vec<usize> = vec![0];
     let mut mle: Vec<usize> = Vec::new();
     let mut monomorphic = true;
@@ -403,33 +417,55 @@ fn written_alleles(
     Some((kept, mle))
 }
 
+/// The same without a GVCF: an allele is kept when it is likely enough by itself, and
+/// the site when one other than a deletion from upstream is.
+fn plausible_alleles(
+    alleles: &[Vec<u8>],
+    considered: &[usize],
+    af: &genotype::AfResult,
+    covered: bool,
+    least: f64,
+) -> Option<(Vec<usize>, Vec<usize>)> {
+    let mut kept: Vec<usize> = vec![0];
+    let mut mle: Vec<usize> = Vec::new();
+    for (i, &a) in considered.iter().enumerate().skip(1) {
+        let plausible = af.log10_p_ref_by_allele[i] + 1e-10 < least / -10.0;
+        if plausible && (alleles[a] != b"*" || covered) {
+            kept.push(a);
+            mle.push(af.mle_counts[i - 1]);
+        }
+    }
+    let own = kept[1..].iter().any(|&a| alleles[a] != b"*");
+    (own && af.qual() >= least).then_some((kept, mle))
+}
+
 /// GATK recordDeletions: the queue drops spans ending before this site,
-/// then records a span for each emitted allele shorter than the
-/// reference, <NON_REF> (length 0) included.
-fn record_deletions<'a>(
+/// then records a span for each emitted allele shorter than the reference.
+fn record_deletions(
     upstream: &mut Vec<(i64, i64)>,
     start: i64,
     ref_len: usize,
-    alts: impl Iterator<Item = &'a Vec<u8>>,
+    lengths: impl Iterator<Item = usize>,
 ) {
     upstream.retain(|&(_, e)| e >= start);
-    for length in alts.map(Vec::len).chain([0]) {
+    for length in lengths {
         if length < ref_len {
             upstream.push((start, start + (ref_len - length) as i64));
         }
     }
 }
 
-/// Choose the genotype among the alleles `kept`, out of `n`, <NON_REF> last in both:
+/// Choose the genotype among the alleles `kept`, out of `n`, `<NON_REF>` last in both if
+/// it is there:
 /// AlleleSubsettingUtils.subsetAlleles scales the likelihoods, then
 /// GATKVariantContextUtils.makeGenotypeCall (USE_PLS_TO_ASSIGN) calls GT.
-fn call_genotype(gl: &[f64], n: usize, kept: &[usize], ploidy: usize) -> Genotype {
+fn call_genotype(gl: &[f64], n: usize, kept: &[usize], ploidy: usize, non_ref: bool) -> Genotype {
     let scaled = scaled(&subset_likelihoods(gl, n, kept, ploidy));
     let mut pl = genotype::to_pls(&scaled);
     let best = (1..scaled.len()).fold(0, |b, i| if scaled[i] > scaled[b] { i } else { b });
     let gq = genotype::gq_log10_from_likelihoods(best, &scaled);
     let best_gt = &genotype::genotypes(ploidy, kept.len())[best];
-    let gt = if best_gt.contains(&(kept.len() - 1)) {
+    let gt = if non_ref && best_gt.contains(&(kept.len() - 1)) {
         // A call that includes <NON_REF> becomes hom-ref with zero PLs.
         pl = vec![0; pl.len()];
         vec![0; ploidy]
@@ -447,8 +483,9 @@ fn call_genotype(gl: &[f64], n: usize, kept: &[usize], ploidy: usize) -> Genotyp
 
 /// What the reads of a site add up to.
 struct Annotations {
-    /// Informative reads per written allele, <NON_REF> last.
+    /// Informative reads per written allele, <NON_REF> last if it is there.
     ad: Vec<u32>,
+    non_ref: bool,
     /// Reads by allele (reference, other) and strand.
     sb: [u32; 4],
     /// The values that the rank sums compare, for the reference and the other alleles.
@@ -461,9 +498,10 @@ struct Annotations {
 }
 
 impl Annotations {
-    fn new(alleles: usize) -> Self {
+    fn new(alleles: usize, non_ref: bool) -> Self {
         Self {
             ad: vec![0; alleles],
+            non_ref,
             sb: [0; 4],
             mapping_quality: Default::default(),
             base_quality: Default::default(),
@@ -482,11 +520,14 @@ impl Annotations {
     /// `kept` lists the written ones; `span` is the reference allele.
     fn add(&mut self, r: &Read, v: &[f64], kept: &[usize], span: (i64, i64)) {
         self.add_depth(r);
-        let na = v.len() - 1;
-        let written = &kept[..kept.len() - 1];
+        let own = usize::from(self.non_ref);
+        let na = v.len() - own;
+        let written = &kept[..kept.len() - own];
         // GATK recomputes the <NON_REF> likelihood from the written alleles
         // when some were left out (`updateNonRefAlleleLikelihoods`).
-        let non_ref = if written.len() == na {
+        let non_ref = if !self.non_ref {
+            f64::NEG_INFINITY
+        } else if written.len() == na {
             v[na]
         } else {
             let top = v[..na].iter().copied().fold(f64::NEG_INFINITY, f64::max);
@@ -546,6 +587,70 @@ impl Annotations {
     }
 }
 
+impl Annotations {
+    /// The INFO field of a VCF, and whether its QD is still to be drawn. `log10_p` is
+    /// what QUAL comes from.
+    fn final_info(
+        &self,
+        gt: &[usize],
+        ploidy: usize,
+        mle: &[usize],
+        log10_p: f64,
+    ) -> (Vec<(String, String)>, bool) {
+        let mut info = Vec::new();
+        for (key, value) in self.info(gt, ploidy, mle) {
+            let value = match key.as_str() {
+                // The entry for <NON_REF>, which is not there.
+                "MLEAC" | "MLEAF" => match value.rsplit_once(',') {
+                    Some((own, _)) => own.to_owned(),
+                    None => continue,
+                },
+                "RAW_MQandDP" => {
+                    let mq = (self.squared_mq as f64 / f64::from(self.depth)).sqrt();
+                    info.push(("MQ".to_owned(), java_fixed(mq, 2)));
+                    continue;
+                }
+                _ => value,
+            };
+            info.push((key, value));
+        }
+        let mut add = |key: &str, value: String| info.push((key.to_owned(), value));
+        if !gt.is_empty() {
+            let counts: Vec<usize> = (1..self.ad.len())
+                .map(|a| gt.iter().filter(|&&x| x == a).count())
+                .collect();
+            let join = |v: Vec<String>| v.join(",");
+            add("AC", join(counts.iter().map(usize::to_string).collect()));
+            let share = |&n: &usize| format_vcf_double(n as f64 / ploidy as f64);
+            add("AF", join(counts.iter().map(share).collect()));
+            add("AN", ploidy.to_string());
+        }
+        let table = self.sb.map(i64::from);
+        // GATK's FS needs more than two reads.
+        let enough = table.iter().sum::<i64>() > 2;
+        let fs = fisher_strand(if enough { table } else { [0; 4] });
+        add("FS", java_fixed(fs, 3));
+        add("SOR", java_fixed(strand_odds_ratio(table), 3));
+        let mut draws_qd = false;
+        let depth = match self.ad.iter().sum() {
+            0 => self.depth,
+            n => n,
+        };
+        if gt.iter().any(|&a| a != 0) && depth > 0 {
+            let qd = -10.0 * log10_p / f64::from(depth);
+            draws_qd = qd >= MAX_QD;
+            let text = if draws_qd {
+                String::new()
+            } else {
+                format_qd(qd)
+            };
+            add("QD", text);
+        }
+        info.sort();
+        (info, draws_qd)
+    }
+}
+
 /// ExcessHet of one genotype, nothing for a no-call.
 fn excess_het(gt: &[usize]) -> Option<String> {
     let first = *gt.first()?;
@@ -593,15 +698,21 @@ fn subset_likelihoods(gl: &[f64], n: usize, kept: &[usize], ploidy: usize) -> Ve
 
 /// GATK `AlleleSubsettingUtils.calculateMostLikelyAlleles` for one sample:
 /// the reference and the `max` alternate alleles, out of `na` alleles without
-/// <NON_REF>, with the highest scores. An allele of the most likely genotype
+/// <NON_REF> and `all` with it, with the highest scores. An allele of the most likely genotype
 /// scores its distance from hom-ref, any other allele 0.
-fn most_likely_alleles(gl_full: &[f64], na: usize, ploidy: usize, max: usize) -> Vec<usize> {
+fn most_likely_alleles(
+    gl_full: &[f64],
+    na: usize,
+    all: usize,
+    ploidy: usize,
+    max: usize,
+) -> Vec<usize> {
     if na - 1 <= max {
         return (0..na).collect();
     }
     let best = (1..gl_full.len()).fold(0, |b, i| if gl_full[i] > gl_full[b] { i } else { b });
     let score = (gl_full[best] - gl_full[0]).abs();
-    let called = &genotype::genotypes(ploidy, na + 1)[best];
+    let called = &genotype::genotypes(ploidy, all)[best];
     let mut alts: Vec<usize> = (1..na).collect();
     // Stable, so equal scores keep the allele order.
     alts.sort_by_key(|a| score == 0.0 || !called.contains(a));
@@ -792,8 +903,8 @@ mod tests {
                 .unwrap()
         };
         gl[of([1, 3])] = 0.0;
-        assert_eq!(most_likely_alleles(&gl, 4, 2, 6), [0, 1, 2, 3]);
-        assert_eq!(most_likely_alleles(&gl, 4, 2, 2), [0, 1, 3]);
+        assert_eq!(most_likely_alleles(&gl, 4, 5, 2, 6), [0, 1, 2, 3]);
+        assert_eq!(most_likely_alleles(&gl, 4, 5, 2, 2), [0, 1, 3]);
         assert_eq!(subset_likelihoods(&gl, 5, &[1, 3], 2), [-30.0, 0.0, -30.0]);
     }
 

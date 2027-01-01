@@ -1,4 +1,4 @@
-//! General HaplotypeCaller driver: single sample BAM/CRAM -> GVCF.
+//! General HaplotypeCaller driver: single sample BAM/CRAM -> GVCF or VCF.
 //!
 //! Work is split per contig into two passes that both run on a worker pool:
 //! 1. raw activity per position in fixed windows, smoothed and partitioned
@@ -10,21 +10,27 @@
 //! decoded reads and only the stretch between them is held in memory.
 
 mod activity;
+mod blocks;
 mod chunk;
 mod clip;
 mod input;
+mod order;
 mod pool;
+mod variants;
 
 use super::caller::CallConfig;
 use super::io::{Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
-use super::vcfout::{GvcfWriter, VcfWriter};
+use super::vcfout::VcfWriter;
 use activity::Activity;
-use chunk::{Called, Item, Upstream, call_chunk};
+use blocks::Gvcf;
+use chunk::{Before, Called, Made, call_chunk};
 use input::{Ctx, Shared, Thinner, open_reads};
+use order::Order;
 use pool::{Job, Out, Pool, Queue};
 use std::collections::VecDeque;
 use std::path::Path;
+use variants::Variants;
 
 #[derive(Clone)]
 pub struct HcConfig {
@@ -130,46 +136,65 @@ pub fn run(
         )
         .into());
     }
-    let phasing = cfg.ploidy == 2 && cfg.call.phasing;
     let command = cfg.command_line.then_some(command);
-    let bands = super::vcfout::gq_bands(&cfg.gq_bands);
-    let header = super::header::haplotype_caller(&contigs, &reads.sample, command, phasing, &bands);
+    let gvcf = cfg.call.variants_only.is_none().then(|| {
+        let phasing = cfg.ploidy == 2 && cfg.call.phasing;
+        (phasing, blocks::gq_bands(&cfg.gq_bands))
+    });
+    let header = super::header::haplotype_caller(&contigs, &reads.sample, command, gvcf);
     let writer = VcfWriter::create(output, &header, &contigs, cfg.index)?;
-    let names = contigs.iter().map(|c| c.name.clone()).collect();
-    let mut gvcf = GvcfWriter::new(writer, names, cfg.ploidy);
-    gvcf.bp_resolution = cfg.bp_resolution;
-    gvcf.floor_blocks = cfg.floor_blocks;
-    gvcf.set_bands(&cfg.gq_bands);
-
+    let names: Vec<String> = contigs.iter().map(|c| c.name.clone()).collect();
     let intervals = given.map(|_| intervals);
     let shared = Shared::new(intervals.as_deref(), contigs.len(), cfg);
     let whole = || (0..contigs.len()).map(|i| (i, 0, contigs[i].len)).collect();
     let spans: Vec<Interval> = intervals.unwrap_or_else(whole);
     let threads = cfg.threads.max(1);
-    let mut driver = Driver {
+    let writer = writer.helped(threads);
+    let parts = Parts {
         pool: Pool::start(reference, input, cfg, &shared, threads),
         ahead: threads * 4,
         window: window(cfg, threads, &spans),
-        padding: cfg.region.padding,
         region: cfg.region,
-        thinner: Thinner::new(shared.clone(), cfg),
+        ploidy: cfg.ploidy,
         shared: shared.clone(),
-        chunks: ChunkWriter {
-            reopen: Box::new(|| Ctx::open(reference, input, shared.clone())),
-            cfg,
-            serial: None,
-            tid: usize::MAX,
-            upstream: Vec::new(),
-            gvcf,
-        },
+    };
+    let thinner = Thinner::new(shared.clone(), cfg);
+    let calls = Calls {
+        reopen: Box::new(|| Ctx::open(reference, input, shared.clone())),
+        cfg,
+        serial: None,
+        tid: usize::MAX,
+        before: Before::default(),
+    };
+    if cfg.call.variants_only.is_some() {
+        let mut driver = Variants {
+            parts,
+            order: Order::new(thinner),
+            calls,
+            out: writer,
+            names,
+        };
+        let result = spans
+            .chunk_by(|a, b| a.0 == b.0)
+            .try_for_each(|own| driver.contig(own[0].0, own, contigs[own[0].0].len));
+        let ended = driver.parts.pool.finish();
+        result?;
+        ended?;
+        return driver.out.finish();
+    }
+    let mut driver = Driver {
+        parts,
+        thinner,
+        calls,
+        gvcf: Gvcf::new(writer, names, cfg),
     };
     let result = spans
         .iter()
         .try_for_each(|&(tid, start, end)| driver.span((tid, start, end), contigs[tid].len));
-    let ended = driver.pool.finish();
+    let ended = driver.parts.pool.finish();
     result?;
     ended?;
-    driver.chunks.gvcf.finish()
+    driver.gvcf.finish()
 }
 
 /// The window of one job. With several threads, a small genome or interval
@@ -183,52 +208,56 @@ fn window(cfg: &HcConfig, threads: usize, spans: &[(usize, i64, i64)]) -> i64 {
     (total / (threads as i64 * 16)).clamp(MIN_WINDOW.min(cfg.window), cfg.window)
 }
 
-/// Runs both passes over one span after the other.
-struct Driver<'a> {
+/// What a GVCF and a VCF both need.
+struct Parts {
     pool: Pool,
     /// Chunks that may wait for an earlier one before no more windows start.
     ahead: usize,
     window: i64,
-    /// `--assembly-region-padding`: how far reads are read beyond the end.
-    padding: i64,
+    /// Its padding is also how far reads are read beyond the end.
     region: RegionArgs,
+    ploidy: usize,
     shared: Shared,
+}
+
+/// Runs both passes over one span after the other.
+struct Driver<'a> {
+    parts: Parts,
     thinner: Thinner,
-    chunks: ChunkWriter<'a>,
+    calls: Calls<'a>,
+    gvcf: Gvcf,
 }
 
 impl Driver<'_> {
     fn span(&mut self, (tid, start, end): Interval, contig_len: i64) -> Result<(), Error> {
         let (from, to) = (start - REACH, end + REACH);
         let reach = (tid, from.max(0), to.min(contig_len));
-        self.shared.cache.begin(reach);
+        let shared = self.parts.shared.clone();
+        shared.cache.begin(reach);
         let mut windows = Vec::new();
         let mut lo = start;
         while lo < end {
-            let hi = (lo + self.window).min(end);
-            let last = if hi == end { hi + self.padding } else { hi };
+            let hi = (lo + self.parts.window).min(end);
+            let past = self.parts.region.padding;
+            let last = if hi == end { hi + past } else { hi };
             windows.push(Job::Activity { tid, lo, hi, last });
             lo = hi;
         }
         let mut windows = windows.into_iter();
-        let mut finder = RegionFinder {
-            partitioner: Some(Partitioner::new(contig_len, self.region)),
-            end,
-            raw: Vec::new(),
-            copies: Vec::new(),
-        };
-        let mut chunks = Chunks::new(tid, self.window);
+        let mut finder = RegionFinder::new(contig_len, self.parts.region, end);
+        let mut chunks = Chunks::new(tid, self.parts.window);
         let mut active: Queue<Activity> = Queue::new();
         let mut called: Queue<Called> = Queue::new();
         loop {
             // Calls first: writing them frees the reads that are held.
-            while !self.pool.busy() {
+            let pool = &mut self.parts.pool;
+            while !pool.busy() {
                 if let Some(job) = chunks.ready.pop_front() {
-                    called.push(self.pool.send(job.clone())?, job);
-                } else if called.len() < self.ahead
+                    called.push(pool.send(job.clone())?, job);
+                } else if called.len() < self.parts.ahead
                     && let Some(job) = windows.next()
                 {
-                    active.push(self.pool.send(job.clone())?, job);
+                    active.push(pool.send(job.clone())?, job);
                 } else {
                     break;
                 }
@@ -236,7 +265,7 @@ impl Driver<'_> {
             if active.len() + called.len() == 0 {
                 return Ok(());
             }
-            match self.pool.receive()? {
+            match pool.receive()? {
                 (i, Out::Activity(x)) => active.put(i, x),
                 (i, Out::Call(x)) => called.put(i, x),
             }
@@ -247,7 +276,7 @@ impl Driver<'_> {
                 self.thinner.decide(tid, found.crowded);
                 let Some(loci) = found.loci else {
                     // Its crowded starts are decided only now, in reference order.
-                    active.again(self.pool.send(job.clone())?, job);
+                    active.again(pool.send(job.clone())?, job);
                     break;
                 };
                 chunks.add(finder.feed(&loci, (lo, hi)));
@@ -257,9 +286,11 @@ impl Driver<'_> {
             }
             while let Some((job, out)) = called.next() {
                 if let Job::Call { regions, warm, .. } = job {
-                    self.chunks.write(tid, out, &regions[warm..])?;
+                    if let Made::Gvcf(piece) = self.calls.settle(tid, out, &regions[warm..])? {
+                        self.gvcf.append(tid, piece)?;
+                    }
                     let done = regions.last().map_or(0, |r| r.end);
-                    self.shared.cache.release(tid, done - REACH);
+                    shared.cache.release(tid, done - REACH);
                 }
             }
         }
@@ -277,6 +308,16 @@ struct RegionFinder {
 }
 
 impl RegionFinder {
+    /// For a span that ends at `end`.
+    fn new(contig_len: i64, args: RegionArgs, end: i64) -> Self {
+        Self {
+            partitioner: Some(Partitioner::new(contig_len, args)),
+            end,
+            raw: Vec::new(),
+            copies: Vec::new(),
+        }
+    }
+
     /// Add the window [lo, hi). Returns the regions that can be called: every
     /// start in their reach is decided.
     fn feed(&mut self, loci: &activity::Loci, (lo, hi): (i64, i64)) -> Vec<Region> {
@@ -348,54 +389,40 @@ impl Chunks {
     }
 }
 
-/// Writes the chunks in order and carries the upstream deletions along.
-struct ChunkWriter<'a> {
+/// Takes the chunks in order, and carries along what one leaves to the next.
+struct Calls<'a> {
     cfg: &'a HcConfig,
     reopen: Box<dyn Fn() -> Result<Ctx, Error> + 'a>,
     /// Opened when a chunk has to be called again.
     serial: Option<Ctx>,
-    /// The upstream deletions, and the contig they are on.
+    /// What the next chunk goes on from, and the contig it is on.
     tid: usize,
-    upstream: Upstream,
-    gvcf: GvcfWriter,
+    before: Before,
 }
 
-impl ChunkWriter<'_> {
-    /// Write a chunk over `regions`. The upstream deletions it assumed are
-    /// checked against those the previous chunk left, and it is called again from
-    /// the exact ones when they differ, so the output does not depend on the chunks.
-    fn write(&mut self, tid: usize, mut called: Called, regions: &[Region]) -> Result<(), Error> {
+impl Calls<'_> {
+    /// What a chunk over `regions` comes to. What it assumed of those before it is
+    /// checked against what they left, and it is called again from that when they
+    /// differ, so the output does not depend on the chunks.
+    fn settle(
+        &mut self,
+        tid: usize,
+        mut called: Called,
+        regions: &[Region],
+    ) -> Result<Made, Error> {
         if self.tid != tid {
             self.tid = tid;
-            self.upstream.clear();
+            self.before = Before::default();
         }
-        // Only deletions reaching the first region matter.
-        let from = regions[0].padded_start;
-        let reach = |u: &Upstream| {
-            let mut v: Upstream = u.iter().copied().filter(|&(_, e)| e > from).collect();
-            v.sort_unstable();
-            v
-        };
-        if reach(&called.assumed) != reach(&self.upstream) {
+        if called.assumed.reaching(&regions[0]) != self.before.reaching(&regions[0]) {
             let ctx = match &mut self.serial {
                 Some(x) => x,
                 None => self.serial.insert((self.reopen)()?),
             };
-            let upstream = std::mem::take(&mut self.upstream);
-            called = call_chunk(ctx, self.cfg, tid, regions, 0, upstream)?;
+            let before = std::mem::take(&mut self.before);
+            called = call_chunk(ctx, self.cfg, tid, regions, 0, before)?;
         }
-        self.upstream = called.after;
-        let mut pls = called.pls.chunks_exact(self.cfg.ploidy + 1);
-        for item in called.items {
-            match item {
-                Item::Ref(site, base) => {
-                    let pl = pls.next().ok_or("a reference site has no PLs")?;
-                    self.gvcf.add_ref(tid, &site, pl, base)?;
-                }
-                Item::Bare(pos, bases) => self.gvcf.add_bare(tid, pos, &bases)?,
-                Item::Var(v) => self.gvcf.add_var(tid, &v)?,
-            }
-        }
-        Ok(())
+        self.before = called.after;
+        Ok(called.made)
     }
 }

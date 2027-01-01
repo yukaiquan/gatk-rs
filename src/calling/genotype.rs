@@ -64,7 +64,7 @@ pub fn genotype_count(ploidy: usize, alleles: usize) -> usize {
 
 /// For each (ploidy, allele map) met so far, which source genotype stands
 /// behind each target genotype when target allele `a` is source allele `map[a]`.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct PlPlans {
     known: HashMap<Vec<u8>, Vec<u32>>,
     key: Vec<u8>,

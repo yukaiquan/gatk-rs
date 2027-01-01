@@ -27,9 +27,9 @@
 
 | | 命令 | 已对齐的子功能 | 比对用的数据 |
 |:-:|---|---|---|
-| ✅ | `HaplotypeCaller` | 输入 BAM 或 CRAM；`-ERC GVCF` 和 `BP_RESOLUTION`；倍性 1 到 4、6、8、10、12、20；`-L`；1 到 4 个线程；改动杂合率、比对质量、降采样和 `--max-alternate-alleles` | 真实样本和模拟样本 |
+| ✅ | `HaplotypeCaller` | 输入 BAM 或 CRAM；`-ERC GVCF`、`BP_RESOLUTION` 和 `NONE`（输出 VCF）；倍性 1 到 4、6、8、10、12、20；`-L`；1 到 4 个线程；改动杂合率、比对质量、降采样和 `--max-alternate-alleles` | 真实样本和模拟样本 |
 | ✅ | `CombineGVCFs` | 2 到 1000 个样本；倍性 2、4、6、10 以及混合倍性；合并过的 GVCF 再次合并；`-L` | 真实样本和模拟样本 |
-| ✅ | `GenotypeGVCFs` | 对同样的群体联合分型，也可以只有一个样本；`-L`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 | 真实样本和模拟样本 |
+| ✅ | `GenotypeGVCFs` | 对同样的群体联合分型，也可以只有一个样本；`-L`、`-all-sites`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 | 真实样本和模拟样本 |
 | ✅ | `SelectVariants` | **选位点：** `-select-type`、`--restrict-alleles-to`、`--exclude-filtered`、`--exclude-non-variants`、indel 长度、ID、`-L`、`-XL`<br>**选样本和等位基因：** `-sn`、`--remove-unused-alternates`、`--set-filtered-gt-to-nocall`、`--keep-original-ac`、`--keep-original-dp` | 模拟的联合 VCF、小测试文件 |
 | ✅ | `VariantFiltration` | **过滤位点：** 把 QUAL 或 INFO 字段同数字比较，用 `&&`、`\|\|`、`!` 和括号连接<br>**过滤基因型：** 写法相同，可用 DP、GQ、`isHet` 等；`--set-filtered-genotype-to-no-call` | 模拟的联合 VCF、小测试文件 |
 | ✅ | `VariantsToTable` | `-F`、`-GF`、`-SMA`、`-ASGF AD`、`--moltenize`、`-L` | 小测试文件 |

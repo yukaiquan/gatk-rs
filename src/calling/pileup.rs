@@ -624,6 +624,8 @@ pub struct Region {
     pub padded_start: i64,
     pub padded_end: i64,
     pub active: bool,
+    /// The locus that made it certain, or where its stretch of loci ends.
+    pub found_at: i64,
 }
 
 /// GATK `AssemblyRegionIterator` with a `BandPassActivityProfile`
@@ -645,6 +647,8 @@ pub struct Partitioner {
     list: std::collections::VecDeque<f64>,
     start: i64,
     stop: i64,
+    /// The locus it is at.
+    at: i64,
 }
 
 impl Partitioner {
@@ -666,6 +670,7 @@ impl Partitioner {
             list: std::collections::VecDeque::new(),
             start: 0,
             stop: 0,
+            at: 0,
         }
     }
 
@@ -714,6 +719,7 @@ impl Partitioner {
                 padded_start: (s - self.args.padding).max(0),
                 padded_end: (en + self.args.padding).min(self.contig_len),
                 active,
+                found_at: self.at,
             });
             list.drain(..e);
             self.start = en;
@@ -732,6 +738,7 @@ impl Partitioner {
             let x = s0 + idx as i64;
             if !self.list.is_empty() {
                 let force = x != self.stop + 1;
+                self.at = x;
                 self.pop(force);
             }
             if self.list.is_empty() {
@@ -800,6 +807,7 @@ impl Partitioner {
     /// The regions that were not taken.
     pub fn finish(mut self) -> Vec<Region> {
         if !self.list.is_empty() {
+            self.at = self.stop + 1;
             self.pop(true);
         }
         self.out
