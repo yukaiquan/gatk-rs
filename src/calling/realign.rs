@@ -154,6 +154,7 @@ mod tests {
             hard_left: 0,
             hard_right: 0,
             indel_qual: None,
+            tags: 0,
         };
         let r = realign(&read, hap, &hc, tref, 100, gsw::READ_TO_HAP);
         assert_eq!(r.start, 101);

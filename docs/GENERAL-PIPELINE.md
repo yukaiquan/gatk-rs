@@ -53,7 +53,7 @@ with one sample, and an indexed FASTA.
 gatkrs HaplotypeCaller -R ref.fa -I S1.lane1.bam -I S1.lane2.cram -O S1.g.vcf.gz -ERC GVCF
 ```
 
-The reads are taken in the order in which GATK merges the files, so the records are those of GATK with the same `-I` options, and nothing has to be merged first. Each file needs its index and a header with `SO:coordinate` and the same contigs. All read groups must name one sample: with two samples the run stops, where GATK does so for a GVCF too but writes a VCF with a column for each with `-ERC NONE`. The same file given twice gets a warning, and DP can then differ from GATK's by one at some sites.
+The reads are taken in the order in which GATK merges the files, so the records are those of GATK with the same `-I` options, and nothing has to be merged first. Each file needs its index and a header with `SO:coordinate` and the same contigs. All read groups must name one sample: with two samples the run stops, where GATK does so for a GVCF too but writes a VCF with a column for each with `-ERC NONE`. The same file given twice gets a warning.
 
 ### CRAM
 
@@ -867,6 +867,12 @@ an indel written at a different position in a repeat still matches. Genotypes
 are compared by their alleles, so `0|1` and `0/1` count as the same. The truth
 columns count genotypes at true sites that were called (no-calls are left out
 and counted separately).
+
+After a change to `HaplotypeCaller`, `scripts/general/remix_reads.py` looks for
+rare differences: it varies a small piece of real reads at random (SNPs, indels,
+repeats, depth, errors, a second haplotype), aligns them again with bwa, and
+compares every record with GATK's. `simulate_even_spacing.py` makes the kind of
+sample in which equally good places to cut a region are common.
 
 | Cohort | Sites, general / GATK | Same genotype as GATK | True alleles found, general / GATK | True genotypes right, general | True genotypes right, GATK |
 |---|---|---|---|---|---|

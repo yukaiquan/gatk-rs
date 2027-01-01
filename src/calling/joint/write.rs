@@ -2,7 +2,7 @@
 use super::samples::{Alleles, Likelihoods, Sample, hom_ref, normalize_pl, other_keys};
 use super::{JointConfig, Site, Worker};
 use crate::calling::annotation::{MAX_QD, fisher_strand, format_qd, strand_odds_ratio};
-use crate::calling::genotype::{excess_het, genotype_index, genotypes};
+use crate::calling::genotype::{excess_het, genotype_index, genotypes, log10_sum_log10};
 use crate::calling::gvcf::{MAX_GQ, Rec, drop_empty_format, parse_float, parse_int, push_int};
 use crate::calling::info::{FormatFields, InfoTypes, Numbers};
 use crate::calling::jmath;
@@ -712,13 +712,11 @@ pub(super) fn java_signed_fixed(v: f64, prec: usize) -> String {
 /// most likely genotype carries two alt alleles (counted as one hom-var);
 /// otherwise the site collapses to the alt allele with the most likely het.
 fn het_classes(pl: &[i64], n: usize) -> Option<[f64; 3]> {
-    let m = *pl.iter().min()?;
-    let w: Vec<f64> = pl
-        .iter()
-        .map(|&x| jmath::pow10(-((x - m) as f64) / 10.0))
-        .collect();
-    let s: f64 = w.iter().sum();
-    let lik: Vec<f64> = w.iter().map(|x| x / s).collect();
+    // GATK `normalizeFromLog10ToLinearSpace`, in its order: the last bit decides where
+    // two genotypes share nearly all of the probability.
+    let gl: Vec<f64> = pl.iter().map(|&x| x as f64 / -10.0).collect();
+    let all = log10_sum_log10(&gl);
+    let lik: Vec<f64> = gl.iter().map(|x| jmath::pow10(x - all)).collect();
     if n <= 2 {
         return Some([lik[0], lik[1], lik[2]]);
     }
@@ -756,6 +754,21 @@ mod tests {
         assert_eq!(n(&["ACC", "CCC", "*"]), 2);
         assert_eq!(n(&["AC", "AG"]), 0);
         assert_eq!(n(&["A", "*"]), 0);
+    }
+
+    /// As GATK 4.7.0.0 has them: two genotypes that share all but 1e-16 of the
+    /// probability are each rounded to a whole sample, or not.
+    #[test]
+    fn two_equal_genotypes_round_as_in_gatk() {
+        let counts = |pl: [i64; 6]| {
+            let mut tally = Tally::new(3);
+            tally.add_classes(het_classes(&pl, 3).as_ref());
+            tally.rounded
+        };
+        assert_eq!(counts([157, 0, 0, 0, 96, 1]), [0, 0, 0]);
+        assert_eq!(counts([155, 0, 0, 140, 74, 123]), [0, 1, 0]);
+        assert_eq!(counts([0, 0, 156, 197, 170, 0]), [1, 0, 0]);
+        assert_eq!(counts([0, 155, 0, 161, 78, 21]), [0, 0, 0]);
     }
 
     #[test]

@@ -8,6 +8,15 @@
 //! holds Intel's own permissively licensed release of them; on other
 //! architectures these fall back to Rust's own functions.
 
+/// `Double.compare(x, y)`: 0.0 is above -0.0, and a NaN, whatever its sign, equal to
+/// itself and above all else.
+pub fn compare(x: f64, y: f64) -> std::cmp::Ordering {
+    match (x.is_nan(), y.is_nan()) {
+        (false, false) => x.total_cmp(&y),
+        (x, y) => x.cmp(&y),
+    }
+}
+
 /// `Math.log10(x)`.
 pub fn log10(x: f64) -> f64 {
     #[cfg(target_arch = "x86_64")]

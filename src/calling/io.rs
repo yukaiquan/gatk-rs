@@ -6,12 +6,13 @@ use super::inputs::{Found, Piece, Rank, Record};
 use super::read::{self, DEFAULT_INDEL_QUAL, IndelQual, Op, Read};
 use noodles::core::{Position, Region};
 use noodles::sam::alignment::record::cigar::op::Kind;
-use noodles::sam::alignment::record::data::field::Value;
+use noodles::sam::alignment::record::data::field::{Value, value::Array};
 use noodles::sam::header::record::value::map::reference_sequence::tag;
 use noodles::{bam, cram, csi, fasta, sam};
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsStr;
 use std::fs::File;
+use std::hash::{DefaultHasher, Hasher as _};
 use std::io::{self, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -831,8 +832,33 @@ fn convert<R: sam::alignment::Record>(rec: &R, header: &sam::Header) -> io::Resu
         tlen: rec.template_length()? as i64,
         hard_left,
         hard_right,
+        tags: tags.hash.finish(),
         indel_qual: tags.indel_qual(rec.sequence().len())?,
     }))
+}
+
+fn hash_array(values: &Array<'_>, hash: &mut DefaultHasher) -> io::Result<()> {
+    macro_rules! add {
+        ($values:expr) => {
+            for x in $values.iter() {
+                hash.write_i64(x?.into());
+            }
+        };
+    }
+    match values {
+        Array::Int8(v) => add!(v),
+        Array::UInt8(v) => add!(v),
+        Array::Int16(v) => add!(v),
+        Array::UInt16(v) => add!(v),
+        Array::Int32(v) => add!(v),
+        Array::UInt32(v) => add!(v),
+        Array::Float(v) => {
+            for x in v.iter() {
+                hash.write_u32(x?.to_bits());
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The tags of a record that calling looks at.
@@ -840,6 +866,8 @@ fn convert<R: sam::alignment::Record>(rec: &R, header: &sam::Header) -> io::Resu
 struct Tags {
     insertion: Option<Vec<u8>>,
     deletion: Option<Vec<u8>>,
+    /// Of all tags and their values.
+    hash: DefaultHasher,
 }
 
 impl Tags {
@@ -854,6 +882,14 @@ impl Tags {
         };
         for field in rec.data().iter() {
             let (tag, value) = field?;
+            tags.hash.write(tag.as_ref());
+            match &value {
+                Value::Character(c) => tags.hash.write_u8(*c),
+                Value::Float(x) => tags.hash.write_u32(x.to_bits()),
+                Value::String(s) | Value::Hex(s) => tags.hash.write(s),
+                Value::Array(values) => hash_array(values, &mut tags.hash)?,
+                number => tags.hash.write_i64(number.as_int().unwrap_or_default()),
+            }
             match tag.as_ref() {
                 b"RG" => grouped = true,
                 b"BI" => tags.insertion = quals(value),
