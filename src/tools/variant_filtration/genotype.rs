@@ -1,21 +1,8 @@
 //! Genotype filters: which samples fail an expression, written to FT.
-use super::{Filters, expression::Value, site::Site};
+use super::Filters;
+use crate::tools::jexl::{expression::Trouble, sample::SampleFields, site::Site};
 use crate::{Failure, vcf::genotypes::Genotypes};
 use std::borrow::Cow;
-
-/// Names that stand for something else in GATK's genotype expressions than a FORMAT field.
-const SPECIAL: &[&str] = &[
-    "g",
-    "GT",
-    "FT",
-    "AD",
-    "PL",
-    "isCalled",
-    "isNoCall",
-    "isMixed",
-    "isAvailable",
-    "isPassFT",
-];
 
 pub(super) fn filter_name(name: &str) -> Result<String, Failure> {
     let plain = |b: u8| b.is_ascii_alphanumeric() || b"_-.".contains(&b);
@@ -28,57 +15,6 @@ pub(super) fn filter_name(name: &str) -> Result<String, Failure> {
     }
 }
 
-/// Refuse the names that are not supported.
-pub(super) fn check_name(name: &str) -> Result<(), Failure> {
-    match SPECIAL.contains(&name) {
-        true => Err(format!("genotype filter expressions with {name} are not supported").into()),
-        false => super::site::check_name(name),
-    }
-}
-
-/// Where a genotype expression finds a field.
-#[derive(Clone, Copy)]
-enum Field {
-    Depth,
-    Quality,
-    Het,
-    Hom,
-    HomRef,
-    HomVar,
-    /// The place in FORMAT, or nothing if only the site can have it.
-    Other(Option<usize>),
-}
-
-impl Field {
-    fn of(name: &str, genotypes: &Genotypes) -> Self {
-        match name {
-            "DP" => Self::Depth,
-            "GQ" => Self::Quality,
-            "isHet" => Self::Het,
-            "isHom" => Self::Hom,
-            "isHomRef" => Self::HomRef,
-            "isHomVar" => Self::HomVar,
-            _ => Self::Other(genotypes.place(name)),
-        }
-    }
-
-    /// What the sample itself has, if anything.
-    fn value<'v>(self, genotypes: &'v Genotypes, sample: usize) -> Option<Value<'v>> {
-        // These are the texts "1" and "0" for JEXL.
-        let truth = |holds: bool| Some(Value::Text(if holds { "1" } else { "0" }));
-        match self {
-            Self::Depth => genotypes.depth(sample).map(Value::Integer),
-            // GATK has -1 for a missing GQ.
-            Self::Quality => Some(Value::Integer(genotypes.quality(sample).unwrap_or(-1))),
-            Self::Het => truth(genotypes.is_het(sample)),
-            Self::Hom => truth(genotypes.is_hom(sample).is_some()),
-            Self::HomRef => truth(genotypes.is_hom(sample) == Some(0)),
-            Self::HomVar => truth(genotypes.is_hom(sample).is_some_and(|allele| allele > 0)),
-            Self::Other(place) => genotypes.text(sample, place?).map(Value::Text),
-        }
-    }
-}
-
 /// Add the names of the filters that each sample fails. `missing` is the answer of an
 /// expression that needs a missing value.
 pub(super) fn apply<'a>(
@@ -87,8 +23,7 @@ pub(super) fn apply<'a>(
     site: &Site,
     missing: bool,
 ) -> Result<(), Failure> {
-    let names = filters.fields.names();
-    let fields: Vec<Field> = names.iter().map(|n| Field::of(n, genotypes)).collect();
+    let fields = SampleFields::new(filters.fields.names(), genotypes);
     let mut failed: Vec<&'a str> = Vec::new();
     for sample in 0..genotypes.samples() {
         // GATK leaves a sample without a call as it is.
@@ -98,18 +33,9 @@ pub(super) fn apply<'a>(
         let before = genotypes.filters(sample).map(str::to_owned);
         failed.clear();
         for (name, expression) in &filters.list {
-            let mut value = |field: usize| {
-                if let Some(value) = fields[field].value(genotypes, sample) {
-                    return Ok(value);
-                }
-                // A filter with the name of the field in its own answers for it.
-                let named = |before: &String| before.contains(&names[field]);
-                match before.as_ref().is_some_and(named) {
-                    true => Ok(Value::Text("1")),
-                    false => site.value(field),
-                }
-            };
-            if expression.matches(&mut value)?.unwrap_or(missing) != filters.invert {
+            let mut value = |field| fields.value(field, genotypes, sample, site);
+            let holds = expression.matches(Trouble::CountsAsMissing, &mut value)?;
+            if holds.unwrap_or(missing) != filters.invert {
                 failed.push(name);
             }
         }
@@ -136,6 +62,7 @@ pub(super) fn apply<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tools::jexl::sample;
 
     #[test]
     fn samples_fail_by_name() {
@@ -158,13 +85,16 @@ mod tests {
             let names = ["x", "a"][..expressions.len()]
                 .iter()
                 .map(|n| n.to_string());
-            Filters::new(names.collect(), expressions, Some(invert), check_name)
+            let filters = Filters::new(names.collect(), expressions, Some(invert))?;
+            sample::check_names(filters.fields.names()).map(|()| filters)
         };
         let text = |filters: &Filters, info: &'static str| {
             let mut cols = cols;
             cols[7] = info;
             let mut genotypes = Genotypes::read(&cols, &[9, 10, 11, 12], 3).unwrap();
-            let site = Site::new(&cols, &[], filters.fields.names(), &|_| Some(false));
+            let record = crate::tools::variant_filtration::record(&cols, &[]).unwrap();
+            let is_flag = |_: &str| Some(false);
+            let site = Site::new(record, &filters.site, &is_flag, &|| Ok(None));
             apply(filters, &mut genotypes, &site, false).unwrap();
             let mut out = Vec::new();
             genotypes.write(&mut out, |_| true).unwrap();

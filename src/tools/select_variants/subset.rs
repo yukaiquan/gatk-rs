@@ -2,7 +2,13 @@
 //!
 //! The steps and their order are those of `SelectVariants.apply` in GATK. A record goes
 //! through [`Genotypes`] only if one of the options needs it.
-use super::Options;
+use super::{
+    Options,
+    expressions::{Changed, Expressions, counted, given},
+};
+use std::cell::OnceCell;
+
+use crate::tools::jexl::{expression::Value, site::Record};
 use crate::{
     Failure,
     vcf::{
@@ -14,6 +20,8 @@ use crate::{
 };
 
 pub struct Subset {
+    /// Keep only records for which one of these holds.
+    expressions: Option<Expressions>,
     /// The columns of the samples that are written, in their order.
     columns: Vec<usize>,
     /// How many samples the input has.
@@ -83,7 +91,13 @@ impl Subset {
             return Err("--remove-unused-alternates needs genotypes".into());
         }
         columns.sort_unstable_by_key(|&i| cols[i]);
+        let mut expressions = Expressions::new(&options.select)?;
+        if let Some(own) = &mut expressions {
+            let left = columns.iter().map(|&i| cols[i]).collect();
+            own.resolve(&if own.first { names.to_vec() } else { left });
+        }
         Ok(Self {
+            expressions,
             total: names.len(),
             by_name,
             remove_unused: options.remove_unused,
@@ -132,14 +146,51 @@ impl Subset {
     ) -> Result<Option<(i32, i32)>, Failure> {
         let row = canonical.record(cols)?;
         let start: i32 = (cols[1].parse()).map_err(|_| Failure::malformed("invalid position"))?;
-        if !self.counts_pass(cols)? {
+        // HTSJDK writes genotypes anew once an expression has looked at them.
+        let mut rewrite = self.rewrite;
+        let passes = |first: bool, columns: &[usize], rewrite: &mut bool| {
+            let Some(own) = self.expressions.as_ref().filter(|x| x.first == first) else {
+                return Ok(true);
+            };
+            let read = OnceCell::new();
+            let genotypes = || {
+                if self.total > 0 && read.get().is_none() {
+                    let alleles = allele_count(cols[4]);
+                    let _ = read.set(Genotypes::read(cols, columns, alleles)?);
+                }
+                Ok(read.get())
+            };
+            let holds = own.pass(
+                Record {
+                    contig: cols[0],
+                    start,
+                    reference: cols[3],
+                    alternate: cols[4],
+                    quality: cols[5],
+                    info: cols[7],
+                    filters: &filters(cols[6]),
+                    changed: &[],
+                },
+                &|name| canonical.is_flag(name),
+                &genotypes,
+            );
+            *rewrite |= read.get().is_some();
+            holds
+        };
+        let all: Vec<usize> = (9..9 + self.total).collect();
+        if !passes(true, &all, &mut rewrite)? || !self.counts_pass(cols)? {
             return Ok(None);
         }
-        if !self.rewrite {
+        if !rewrite {
             // Without genotypes, a site with an alternate allele counts as variable.
             if self.variants_only && (cols[4] == "." || is_spanning(&row[4])) {
                 return Ok(None);
             }
+            if !passes(false, &self.columns, &mut rewrite)? {
+                return Ok(None);
+            }
+        }
+        if !rewrite {
             let end = if self.sites_only { 8 } else { row.len() };
             for (i, column) in row[..end].iter().enumerate() {
                 if i > 0 {
@@ -162,6 +213,7 @@ impl Subset {
         }
         let mut genotypes = Genotypes::read(cols, &self.columns, alleles.len())?;
         let mut info = Annotations::new(&row[7]);
+        let mut changed = Changed::new();
         let mut shift = 0;
         if self.by_name || self.remove_unused {
             let kept: Vec<usize> = match self.remove_unused {
@@ -182,13 +234,19 @@ impl Subset {
                 }
                 let counts = genotypes.counts(alleles.len());
                 self.annotate(&mut info, &counts, fewer.then_some(&kept), depth)?;
+                if self.expressions.is_some() {
+                    self.change(cols[7], &counts, fewer, depth, &mut changed);
+                }
                 if !self.preserve_alleles {
                     shift = trim_alleles(&mut alleles);
                 }
             }
         }
         if self.filtered_nocall {
-            genotypes.uncall_filtered(alleles.len(), &mut info);
+            let counts = genotypes.uncall_filtered(alleles.len(), &mut info);
+            if let Some(counts) = counts {
+                counted(&counts, true, &mut changed);
+            }
         }
         if self.variants_only {
             let counts = genotypes.counts(alleles.len());
@@ -207,6 +265,22 @@ impl Subset {
             1 => ".".to_owned(),
             _ => alleles[1..].join(","),
         };
+        if let Some(own) = self.expressions.as_ref().filter(|x| !x.first) {
+            let record = Record {
+                contig: cols[0],
+                start,
+                reference: alleles[0],
+                alternate: &alternate,
+                quality: cols[5],
+                info: cols[7],
+                filters: &filters(cols[6]),
+                changed: &changed,
+            };
+            let genotypes = || Ok(Some(&genotypes));
+            if !own.pass(record, &|name| canonical.is_flag(name), &genotypes)? {
+                return Ok(None);
+            }
+        }
         for column in [&row[0], &*position, &row[2], alleles[0]] {
             out.extend_from_slice(column.as_bytes());
             out.push(b'\t');
@@ -240,10 +314,7 @@ impl Subset {
         if self.nocalls.is_none() && self.filtered.is_none() {
             return Ok(true);
         }
-        let alleles = match cols[4] {
-            "." => 1,
-            alternate => 1 + alternate.split(',').count(),
-        };
+        let alleles = allele_count(cols[4]);
         let (mut missing, mut filtered) = (0i32, 0i32);
         if self.total > 0 {
             let genotypes = Genotypes::read(cols, &self.columns, alleles)?;
@@ -290,6 +361,32 @@ impl Subset {
         Ok(true)
     }
 
+    /// What [`Self::annotate`] changes in INFO, as an expression sees it. `fewer` says
+    /// whether alleles are gone.
+    fn change<'a>(
+        &self,
+        info: &'a str,
+        counts: &Counts,
+        fewer: bool,
+        depth: Option<i32>,
+        changed: &mut Changed<'a>,
+    ) {
+        changed.extend([("MLEAC", Value::Missing), ("MLEAF", Value::Missing)]);
+        if self.keep_ac {
+            for (key, original) in [("AC", "AC_Orig"), ("AF", "AF_Orig"), ("AN", "AN_Orig")] {
+                let value = given(info, key);
+                // The values for some of the alleles are a list, even of one.
+                let list = value.filter(|_| fewer && key != "AN").map(|_| Value::List);
+                changed.extend(list.or(value).map(|value| (original, value)));
+            }
+        }
+        counted(counts, false, changed);
+        if self.keep_dp {
+            changed.extend(given(info, "DP").map(|value| ("DP_Orig", value)));
+        }
+        changed.extend(depth.map(|depth| ("DP", Value::Integer(depth))));
+    }
+
     /// Bring INFO in line with the samples and alleles that are left. `kept` has the old
     /// numbers of the alleles, if some are gone; `depth` is the sum of FORMAT/DP.
     fn annotate(
@@ -333,6 +430,22 @@ impl Subset {
             info.set("DP", depth.to_string());
         }
         Ok(())
+    }
+}
+
+/// The number of alleles with this ALT column.
+fn allele_count(alternate: &str) -> usize {
+    match alternate {
+        "." => 1,
+        list => 1 + list.split(',').count(),
+    }
+}
+
+/// The names in a FILTER column.
+fn filters(column: &str) -> Vec<&str> {
+    match column {
+        "." | "PASS" => Vec::new(),
+        names => names.split(';').collect(),
     }
 }
 

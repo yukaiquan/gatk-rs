@@ -1,8 +1,11 @@
 //! VariantFiltration: name the filters that sites and genotypes fail.
-mod expression;
 mod genotype;
-mod site;
 
+use super::jexl::{
+    expression::{Expression, Fields, Trouble},
+    sample,
+    site::{Record, Site, SiteFields},
+};
 use crate::{
     Failure, interval,
     interval::IntervalSet,
@@ -18,8 +21,6 @@ use crate::{
         stage::Lines,
     },
 };
-use expression::{Expression, Fields};
-use site::Site;
 use std::{
     collections::{HashMap, HashSet, VecDeque},
     io::{BufReader, Cursor, Read},
@@ -197,16 +198,13 @@ impl Options {
         {
             return Err("all filter names must differ".into());
         }
+        let genotype = Filters::new(genotype_names, &genotype_expressions, genotype_invert)?;
+        sample::check_names(genotype.fields.names())?;
         Ok(Self {
             input: input.ok_or_else(|| Failure::cli("missing -V"))?,
             output: output.ok_or_else(|| Failure::cli("missing -O"))?,
-            filters: Filters::new(names, &expressions, invert, site::check_name)?,
-            genotype: Filters::new(
-                genotype_names,
-                &genotype_expressions,
-                genotype_invert,
-                genotype::check_name,
-            )?,
+            filters: Filters::new(names, &expressions, invert)?,
+            genotype,
             invalidate: invalidate.unwrap_or(false),
             missing_fails: missing_fails.unwrap_or(false),
             uncall: uncall.unwrap_or(false),
@@ -229,8 +227,9 @@ impl Options {
 struct Filters {
     /// Name and expression.
     list: Vec<(String, Expression)>,
-    /// The fields in the expressions.
+    /// The fields in the expressions, and what they are of a site.
     fields: Fields,
+    site: SiteFields,
     /// Whether what does not fit an expression is marked.
     invert: bool,
 }
@@ -240,17 +239,20 @@ impl Filters {
         names: Vec<String>,
         expressions: &[&str],
         invert: Option<bool>,
-        check_name: impl Fn(&str) -> Result<(), Failure>,
     ) -> Result<Self, Failure> {
         let mut fields = Fields::default();
         let mut list = Vec::new();
         for (name, expression) in names.into_iter().zip(expressions) {
             list.push((name, Expression::parse(expression, &mut fields)?));
         }
-        fields.names().iter().try_for_each(|n| check_name(n))?;
+        let site = SiteFields::new(fields.names())?;
+        if let Some(name) = site.about_genotypes(fields.names()) {
+            return Err(format!("filter expressions with {name} are not supported").into());
+        }
         Ok(Self {
             list,
             fields,
+            site,
             invert: invert.unwrap_or(false),
         })
     }
@@ -531,7 +533,7 @@ impl<'a> Filtration<'a> {
         }
         let mut declare = |filters: &Filters| {
             for (name, expression) in &filters.list {
-                let source = &expression.source;
+                let source = expression.source.replace('"', "\\\"");
                 let line = format!("##FILTER=<ID={name},Description=\"{note}{source}\">\n");
                 text.push_str(&line);
             }
@@ -601,9 +603,11 @@ impl<'a> Filtration<'a> {
         }
         let is_flag = |field: &str| self.is_flag(field);
         let filters = &self.options.filters;
-        let site = Site::new(cols, &before, filters.fields.names(), &is_flag);
+        let site = Site::new(record(cols, &before)?, &filters.site, &is_flag, &|| {
+            Ok(None)
+        });
         for (name, expression) in &filters.list {
-            let holds = expression.matches(&mut |field| site.value(field))?;
+            let holds = expression.matches(Trouble::CountsAsMissing, &mut |x| site.value(x))?;
             if holds.unwrap_or(self.options.missing_fails) != filters.invert {
                 failed.push(name);
             }
@@ -657,7 +661,7 @@ impl<'a> Filtration<'a> {
         if self.filters_genotypes() {
             let own = &self.options.genotype;
             let is_flag = |field: &str| self.is_flag(field);
-            let site = Site::new(cols, filters, own.fields.names(), &is_flag);
+            let site = Site::new(record(cols, filters)?, &own.site, &is_flag, &|| Ok(None));
             genotype::apply(own, &mut genotypes, &site, self.options.missing_fails)?;
         }
         if self.options.uncall {
@@ -687,6 +691,20 @@ impl<'a> Filtration<'a> {
         }
         Ok(tags)
     }
+}
+
+/// The record as the expressions see it.
+fn record<'a>(cols: &[&'a str], filters: &'a [&'a str]) -> Result<Record<'a>, Failure> {
+    Ok(Record {
+        contig: cols[0],
+        start: (cols[1].parse()).map_err(|_| Failure::malformed("invalid position"))?,
+        reference: cols[3],
+        alternate: cols[4],
+        quality: cols[5],
+        info: cols[7],
+        filters,
+        changed: &[],
+    })
 }
 
 /// The attributes of a header line after its `<`.

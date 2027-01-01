@@ -251,6 +251,12 @@ impl<'a> Genotypes<'a> {
         self.number(sample, self.gq)
     }
 
+    /// The AD column of a sample.
+    pub fn allele_depths(&self, sample: usize) -> Option<&str> {
+        let at = self.keys.iter().position(|k| k.kind == Kind::Ad);
+        self.get(sample, at)
+    }
+
     /// Take the field `name` out of every sample, if it is one kept as text.
     pub fn drop_text(&mut self, name: &str) {
         if let Some(at) = self.place(name) {
@@ -273,7 +279,12 @@ impl<'a> Genotypes<'a> {
 
     /// Turn each call with a filter into a missing one of the same ploidy, and count the
     /// calls anew if there was any (`GATKVariantContextUtils.setFilteredGenotypeToNocall`).
-    pub fn uncall_filtered(&mut self, allele_count: usize, info: &mut Annotations) {
+    /// Returns the new counts.
+    pub fn uncall_filtered(
+        &mut self,
+        allele_count: usize,
+        info: &mut Annotations,
+    ) -> Option<Counts> {
         let mut changed = false;
         for sample in 0..self.samples() {
             if self.is_called(sample) && self.filters(sample).is_some() {
@@ -282,9 +293,11 @@ impl<'a> Genotypes<'a> {
                 changed = true;
             }
         }
-        if changed {
-            self.counts(allele_count).annotate(info, true);
+        let counts = changed.then(|| self.counts(allele_count));
+        if let Some(counts) = &counts {
+            counts.annotate(info, true);
         }
+        counts
     }
 
     /// Per allele, whether a sample has it. The reference always counts.

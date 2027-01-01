@@ -1,5 +1,6 @@
 //! SelectVariants: choose sites, samples and intervals of a VCF.
 mod criteria;
+mod expressions;
 mod ids;
 mod pending;
 mod split;
@@ -20,6 +21,7 @@ use crate::{
     },
 };
 use criteria::{Criteria, TYPES};
+use expressions::{Expressions, Select};
 use ids::IdSet;
 use pending::Pending;
 use std::{
@@ -54,6 +56,12 @@ const FLAGS: &[&str] = &[
     "--allow-nonoverlapping-command-line-samples",
     "--suppress-reference-path",
     "--fail-on-unsorted-genotype",
+    INVERT,
+    "-invert-select",
+    "--invert-select",
+    FIRST,
+    "-jexl-first",
+    "--jexl-first",
     MD5,
     "--create-output-variant-md5",
     // They act only on GenomicsDB input, which gatkrs does not read.
@@ -63,6 +71,8 @@ const FLAGS: &[&str] = &[
 ];
 const VALUED_FLAGS: &[&str] = &[INDEX, "--create-output-variant-index", PROVENANCE];
 const MD5: &str = "-OVM";
+const INVERT: &str = "--invertSelect";
+const FIRST: &str = "--apply-jexl-filters-first";
 const INDEX: &str = "-OVI";
 const PROVENANCE: &str = "--add-output-vcf-command-line";
 
@@ -106,6 +116,7 @@ struct Options {
     drop_format: Vec<String>,
     /// `--select-random-fraction`, if below 1.
     fraction: Option<f64>,
+    select: Select,
 }
 
 /// How many genotypes with a filter a record may have.
@@ -128,6 +139,7 @@ impl Options {
         let (mut keep_ids, mut remove_ids) = (IdSet::default(), IdSet::default());
         let (mut min_indel, mut max_indel) = (None, None);
         let mut samples = IdSet::default();
+        let mut select = Select::default();
         let mut alleles = None;
         let mut flags = HashMap::new();
         let mut i = 0;
@@ -155,6 +167,8 @@ impl Options {
                 let name = match key {
                     "--create-output-variant-index" => INDEX,
                     "--create-output-variant-md5" => MD5,
+                    "-invert-select" | "--invert-select" => INVERT,
+                    "-jexl-first" | "--jexl-first" => FIRST,
                     _ => key,
                 };
                 if flags.insert(name, boolean(value)?).is_some() {
@@ -168,6 +182,10 @@ impl Options {
                 }
                 "-V" | "--variant" => once(&mut input, PathBuf::from(value), "duplicate path")?,
                 "-O" | "--output" => once(&mut output, PathBuf::from(value), "duplicate path")?,
+                "-select" | "--select" => select.site.push(value.to_owned()),
+                "-select-genotype" | "--select-genotype-expressions" => {
+                    select.genotype.push(value.to_owned());
+                }
                 "-sn" | "--sample-name" => samples.add_argument(value)?,
                 "-xl-sn" | "--exclude-sample-name" => excluded.add_argument(value)?,
                 "-DA" | "--drop-info-annotation" => drop_info.push(value.to_owned()),
@@ -256,6 +274,9 @@ impl Options {
             include.extend(TYPES.iter().map(|s| (*s).to_owned()));
         }
         include.retain(|kind| !exclude.contains(kind));
+        (select.invert, select.first) = (on(INVERT), on(FIRST));
+        // So that a mistake in one is told before anything is read.
+        Expressions::new(&select)?;
         Ok(Self {
             input,
             output,
@@ -294,6 +315,7 @@ impl Options {
             drop_info,
             drop_format,
             fraction: Some(number("-fraction", 1.0)).filter(|f| *f < 1.0),
+            select,
         })
     }
 
@@ -315,6 +337,10 @@ fn takes_value(key: &str) -> bool {
             | "--select-type-to-include"
             | "-xl-select-type"
             | "--select-type-to-exclude"
+            | "-select"
+            | "--select"
+            | "-select-genotype"
+            | "--select-genotype-expressions"
             | "-sn"
             | "--sample-name"
             | "-xl-sn"
@@ -648,6 +674,9 @@ pub(super) fn interval_match(
     }
     Ok(region.overlaps(cols[0], start, end))
 }
+
+#[cfg(test)]
+mod expression_tests;
 
 #[cfg(test)]
 mod random_tests {

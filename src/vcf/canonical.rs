@@ -120,6 +120,11 @@ impl Canonical {
         Ok(out)
     }
 
+    /// Whether the header declares an INFO field as a flag, if it declares it.
+    pub fn is_flag(&self, name: &str) -> Option<bool> {
+        self.info.get(name).map(|info| info.flag)
+    }
+
     /// Whether the header has this FORMAT field.
     pub fn declares_format(&self, name: &str) -> bool {
         self.format.contains(name)
