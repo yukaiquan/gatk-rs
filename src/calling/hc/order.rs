@@ -73,6 +73,12 @@ impl Order {
         let new = marks.starts.iter().filter(|x| x.0 >= until);
         self.starts.extend(new.copied());
         for &(start, end) in &marks.covered {
+            // The left end of a read can be left out as adaptor, so what reads cover from
+            // here on can change with reads that start later.
+            let (start, end) = (start.max(until), end.min(marks.until));
+            if start >= end {
+                continue;
+            }
             match self.covered.back_mut() {
                 Some(last) if start <= last.1 => last.1 = last.1.max(end),
                 _ => self.covered.push_back((start, end)),
@@ -143,10 +149,13 @@ impl Order {
         }
     }
 
-    /// The contig has ended, and all its regions have been called.
-    pub fn end(&mut self, write: impl FnMut(&VarRecord) -> Result<(), Error>) -> Result<(), Error> {
+    /// All reads and regions of the contig are known.
+    pub fn complete(&mut self) {
         (self.until, self.reached) = (END, END);
-        self.advance(write)?;
+    }
+
+    /// The contig has ended.
+    pub fn end(&self) -> Result<(), Error> {
         match self.called.is_empty() && self.ready.is_empty() && self.crowded.is_empty() {
             true => Ok(()),
             false => Err("regions of a contig are left over".into()),

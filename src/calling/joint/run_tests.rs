@@ -607,6 +607,37 @@ fn all_sites_do_not_depend_on_the_way_to_them() {
     }
 }
 
+/// Where a sample has a deletion and goes on with a block inside it, the merged GVCF has
+/// the deletion at every place of the block but its first.
+#[test]
+fn all_sites_of_a_block_inside_a_deletion() {
+    let d = Dir::new("inside");
+    let block = |from: usize, to: usize, depth: usize| {
+        let base = b"ACGT"[(from - 1) % 4] as char;
+        format!(
+            "c1\t{from}\t.\t{base}\t<NON_REF>\t.\t.\tEND={to}\tGT:DP:GQ:MIN_DP:PL\t\
+             0/0:{depth}:30:{depth}:0,30,360\n"
+        )
+    };
+    let deletion = "c1\t101\t.\tACGTACGTACGTA\tA,<NON_REF>\t50\t.\tDP=20;RAW_MQandDP=72000,20\t\
+        GT:AD:DP:GQ:PL:SB\t0/1:9,11,0:20:60:500,0,400,530,430,960:4,5,6,5\n";
+    let first = format!("{deletion}{}", block(105, 130, 18));
+    let second = [block(95, 103, 9), block(104, 106, 12), block(107, 140, 14)].concat();
+    let inputs = [
+        d.write("a.g.vcf", "A", &first),
+        d.write("b.g.vcf", "B", &second),
+    ];
+    d.combine(&inputs, "merged.g.vcf", 1, None);
+    let want = d.all_sites(&[d.0.join("merged.g.vcf")], 1, None);
+    let alts = want.iter().map(|l| l.split('\t').nth(4).unwrap());
+    // As GATK 4.7.0.0 has them from 95 to 114.
+    let found: Vec<&str> = alts.take(20).collect();
+    assert_eq!(found.concat(), "......A***.*.******.");
+    for threads in [1, 4] {
+        assert_eq!(d.all_sites(&inputs, threads, None), want);
+    }
+}
+
 #[test]
 fn an_error_in_one_of_several_gvcfs_ends_the_run() {
     let d = Dir::new("several-bad");

@@ -148,7 +148,11 @@ pub fn run(
     let command = cfg.command_line.then_some(command);
     let gvcf = cfg.call.variants_only.is_none().then(|| {
         let phasing = cfg.ploidy == 2 && cfg.call.phasing;
-        (phasing, blocks::gq_bands(&cfg.gq_bands))
+        let bands = match cfg.bp_resolution {
+            true => Vec::new(),
+            false => blocks::gq_bands(&cfg.gq_bands),
+        };
+        (phasing, bands)
     });
     let header = super::header::haplotype_caller(&contigs, &reads.sample, command, gvcf);
     let writer = VcfWriter::create(output, &header, &contigs, cfg.index)?;

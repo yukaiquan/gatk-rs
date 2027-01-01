@@ -121,7 +121,12 @@ pub fn haplotype_caller(
 ) -> String {
     let phasing = gvcf.as_ref().is_some_and(|x| x.0);
     let fields = |kind: &str, names: &[&str]| -> Vec<String> {
-        let unused = |name: &&&str| phasing || !matches!(**name, "PGT" | "PID" | "PS");
+        // BP_RESOLUTION makes no blocks.
+        let blocks = gvcf.as_ref().is_some_and(|x| !x.1.is_empty());
+        let unused = |name: &&&str| {
+            (phasing || !matches!(**name, "PGT" | "PID" | "PS"))
+                && (blocks || !matches!(**name, "MIN_DP" | "END"))
+        };
         let ids = names.iter().filter(unused);
         ids.map(|name| definition(&format!("{kind}=<ID={name}")).to_owned())
             .collect()
