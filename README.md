@@ -27,9 +27,9 @@ For everything in this table, the output of `gatkrs` was compared with GATK 4.7.
 
 | | Command | Aligned functions | Compared on |
 |:-:|---|---|---|
-| ✅ | `HaplotypeCaller` | BAM and CRAM input; `-ERC GVCF` and `BP_RESOLUTION`; ploidy 1 to 4, 6, 8, 10, 12 and 20; `-L`; 1 to 4 threads; other heterozygosity, mapping-quality, downsampling and `--max-alternate-alleles` settings | Real and simulated samples |
+| ✅ | `HaplotypeCaller` | BAM and CRAM input; `-ERC GVCF`, `BP_RESOLUTION` and `NONE` (a VCF); ploidy 1 to 4, 6, 8, 10, 12 and 20; `-L`; 1 to 4 threads; other heterozygosity, mapping-quality, downsampling and `--max-alternate-alleles` settings | Real and simulated samples |
 | ✅ | `CombineGVCFs` | 2 to 1,000 samples; ploidy 2, 4, 6 and 10, and mixed; combined GVCFs combined again; `-L` | Real and simulated samples |
-| ✅ | `GenotypeGVCFs` | Joint calling of the same cohorts, and of a single sample; `-L`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity | Real and simulated samples |
+| ✅ | `GenotypeGVCFs` | Joint calling of the same cohorts, and of a single sample; `-L`, `-all-sites`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity | Real and simulated samples |
 | ✅ | `SelectVariants` | **Sites:** `-select-type`, `--restrict-alleles-to`, `--exclude-filtered`, `--exclude-non-variants`, indel length, IDs, `-L`, `-XL`<br>**Samples and alleles:** `-sn`, `--remove-unused-alternates`, `--set-filtered-gt-to-nocall`, `--keep-original-ac`, `--keep-original-dp` | Simulated joint VCFs, small test files |
 | ✅ | `VariantFiltration` | **Site filters:** QUAL and INFO fields compared with numbers, joined with `&&`, `\|\|`, `!` and parentheses<br>**Genotype filters:** the same with DP, GQ, `isHet` and others; `--set-filtered-genotype-to-no-call` | Simulated joint VCFs, small test files |
 | ✅ | `VariantsToTable` | `-F`, `-GF`, `-SMA`, `-ASGF AD`, `--moltenize`, `-L` | Small test files |

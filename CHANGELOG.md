@@ -4,8 +4,12 @@ The section of a version goes to the top of its [Release](https://github.com/yuk
 
 ## 0.1.8
 
-GVCFs made with 0.1.4 or later stay valid, and so do the genotypes, `QUAL` and filters of joint VCFs. Only `ExcessHet` changes, at a few sites of large cohorts (below).
+GVCFs made with 0.1.4 or later stay valid, and so do the genotypes, `QUAL` and filters of joint VCFs. Only `ExcessHet` changes, at a few sites of large cohorts (below). GVCFs of GATK 4.6.2.0 and of gatkrs 0.1.2, 0.1.4, 0.1.5 and 0.1.7, also mixed in one cohort, were read by this version and by GATK 4.7.0.0, with the same records in the merged GVCF and the joint VCF.
 
+- **`GenotypeGVCFs --include-non-variant-sites` (`-all-sites`)** writes the sites without a variant too, as π and dxy need them, from one GVCF or several. About 950,000 records of random runs are GATK 4.7.0.0's ([how](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#genotypegvcfs)).
+- **`HaplotypeCaller` writes a VCF directly** with `-ERC NONE`, or without `-ERC`, which is GATK's default. Before, it stopped with an error then. For `CombineGVCFs` and `GenotypeGVCFs`, go on using `-ERC GVCF`; a warning tells when a file named `.g.vcf` is written without it. About 270 runs on simulated samples gave GATK's records, also where many reads start at one place and GATK picks among them at random.
+- **`--arguments_file`** in every command: options from a file, read as GATK reads it ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/ARGUMENTS.md)).
+- **More threads are of use.** Work that only one thread did is now shared. `HaplotypeCaller` had 11% of it, so that more than about nine threads gained nothing; 2% are left. `CombineGVCFs` of 144 simulated samples takes 1.1 seconds instead of 1.5 with four threads. The output is the same byte for byte, and one thread is as fast as before. Only four cores were available for timing ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#more-than-four-threads)).
 - **`GatherVcfs` joins files of any size.** It stopped with an error when the output passed 64 MiB uncompressed. It now writes record by record and needs about 11 MB of memory.
 - **BAM and CRAM indexes under all of GATK's names.** `HaplotypeCaller` finds the index of `S.bam` as `S.bai`, `S.csi`, `S.bam.bai` or `S.bam.csi`, in this order, and that of `S.cram` as `S.crai` or `S.cram.crai`. Before, it knew only the names with `.bam` and `.cram` in them. For a symbolic link it also looks beside the file the link leads to.
 - **`GenotypeGVCFs` takes several GVCFs and does without `CombineGVCFs`:** `gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz`, or a `-V` for each. The records are those of the two commands one after the other, compared with GATK 4.7.0.0 too, and the merged GVCF, by far the largest file of the pipeline, is not written. On simulated data the joint step of 540 samples takes 1.2 seconds instead of 3.0 with one thread and 0.4 instead of 1.6 with four, that of 120 samples 0.8 instead of 2.6 and 0.3 instead of 1.0 ([how](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#several-gvcfs-at-once)). This is an addition: GATK takes one file here, and commands with one file work as before.
@@ -17,8 +21,12 @@ GVCFs made with 0.1.4 or later stay valid, and so do the genotypes, `QUAL` and f
 
 ### 中文
 
-用 0.1.4 或更新版本做的 GVCF 可以继续用，联合 VCF 的基因型、`QUAL` 和过滤结果也不变。只有样本多的群体里少数位点的 `ExcessHet` 会变，见下面。
+用 0.1.4 或更新版本做的 GVCF 可以继续用，联合 VCF 的基因型、`QUAL` 和过滤结果也不变。只有样本多的群体里少数位点的 `ExcessHet` 会变，见下面。GATK 4.6.2.0 和 gatkrs 0.1.2、0.1.4、0.1.5、0.1.7 做的 GVCF，包括混在一个群体里的，都用这一版和 GATK 4.7.0.0 各读了一遍，合并后的 GVCF 和联合 VCF 记录相同。
 
+- **`GenotypeGVCFs --include-non-variant-sites`（`-all-sites`）** 把没有变异的位点也写出来，算 π 和 dxy 要用。输入一个或多个 GVCF 都可以。随机测试的约 95 万条记录和 GATK 4.7.0.0 相同（[说明](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#genotypegvcfs)，英文）。
+- **`HaplotypeCaller` 可以直接输出 VCF：** 用 `-ERC NONE`，或者不写 `-ERC`，这也是 GATK 的默认方式。以前不写会报错退出。后面要接 `CombineGVCFs` 和 `GenotypeGVCFs` 的，仍然要写 `-ERC GVCF`；没写而输出文件又叫 `.g.vcf` 时会有警告。模拟样本上约 270 次运行的记录和 GATK 相同，包括很多 read 从同一个位置开始、GATK 要随机取舍的情况。
+- **`--arguments_file`：** 所有命令都能从文件里读参数，读法和 GATK 一样（[说明](https://github.com/yukaiquan/gatk-rs/blob/main/docs/ARGUMENTS.md)，英文）。
+- **线程多了也用得上。** 以前有些工作只能由一个线程做，现在分给了所有线程。`HaplotypeCaller` 里这部分占 11%，所以超过九个线程左右就不会更快，现在只剩 2%。144 个模拟样本的 `CombineGVCFs` 用四个线程从 1.5 秒降到 1.1 秒。输出逐字节相同，单线程和以前一样快。测试用的机器只有四个核心，更多线程没有计时（[说明](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#more-than-four-threads)，英文）。
 - **`GatherVcfs` 不再限制大小。** 以前输出解压后超过 64 MiB 就报错。现在逐条写出，内存约 11 MB。
 - **BAM 和 CRAM 索引认 GATK 认的所有名字。** `HaplotypeCaller` 依次查找 `S.bai`、`S.csi`、`S.bam.bai`、`S.bam.csi`，CRAM 是 `S.crai`、`S.cram.crai`。以前只认带 `.bam`、`.cram` 的名字。输入是软链接时，也会到它指向的文件旁边找。
 - **`GenotypeGVCFs` 可以直接读多个 GVCF，不用先跑 `CombineGVCFs`：** `gatkrs GenotypeGVCFs -R ref.fa -V gvcfs.list -O cohort.vcf.gz`，或者每个文件写一个 `-V`。记录和先合并再分型的一样，也和 GATK 4.7.0.0 对比过。合并后的 GVCF 是整个流程里最大的文件，现在不用写出来。模拟数据上，540 个样本的联合分型一个线程从 3.0 秒降到 1.2 秒，四个线程从 1.6 秒降到 0.4 秒；120 个样本从 2.6 秒降到 0.8 秒，从 1.0 秒降到 0.3 秒（[做法](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#several-gvcfs-at-once)，英文）。这是新增的用法：GATK 这一步只能读一个文件，原来只给一个文件的命令照常使用。

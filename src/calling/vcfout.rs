@@ -1,100 +1,11 @@
-//! BGZF VCF writing with TBI (or CSI for long contigs) index generation, and
-//! the GVCF reference-block combiner.
+//! BGZF VCF writing with TBI (or CSI for long contigs) index generation.
 use super::caller::VarRecord;
+use super::compress::Bgzf;
 use super::io::{Contig, Error};
-use super::pileup::{RefSite, bare_site};
-use flate2::{Compression, Crc, write::DeflateEncoder};
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
-
-const BLOCK: usize = 0xff00;
-/// Compression level: a GVCF is a few thousandths larger than at level 6 and
-/// takes a quarter less time to compress.
-const LEVEL: u32 = 3;
-const EOF: [u8; 28] = [
-    31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0, 27, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-];
-
-fn compress_block(data: &[u8], level: u32) -> std::io::Result<Vec<u8>> {
-    let mut enc = DeflateEncoder::new(
-        Vec::with_capacity(data.len() / 2 + 64),
-        Compression::new(level),
-    );
-    enc.write_all(data)?;
-    let mut c = enc.finish()?;
-    if c.len() + 26 > 65536 {
-        // Store uncompressed (deflate stored block) when compression fails.
-        let mut enc = DeflateEncoder::new(Vec::new(), Compression::new(0));
-        enc.write_all(data)?;
-        c = enc.finish()?;
-    }
-    let mut crc = Crc::new();
-    crc.update(data);
-    let bsize = (c.len() + 25) as u16;
-    let mut out = Vec::with_capacity(c.len() + 26);
-    out.extend_from_slice(&[31, 139, 8, 4, 0, 0, 0, 0, 0, 255, 6, 0, 66, 67, 2, 0]);
-    out.extend_from_slice(&bsize.to_le_bytes());
-    out.extend_from_slice(&c);
-    out.extend_from_slice(&crc.sum().to_le_bytes());
-    out.extend_from_slice(&(data.len() as u32).to_le_bytes());
-    Ok(out)
-}
-
-pub struct Bgzf<W: Write> {
-    inner: W,
-    buf: Vec<u8>,
-    coffset: u64,
-    level: u32,
-}
-impl<W: Write> Bgzf<W> {
-    pub fn new(inner: W) -> Self {
-        Self {
-            inner,
-            buf: Vec::with_capacity(BLOCK),
-            coffset: 0,
-            level: LEVEL,
-        }
-    }
-    pub fn with_level(inner: W, level: u32) -> Self {
-        Self {
-            level,
-            ..Self::new(inner)
-        }
-    }
-    pub fn virtual_offset(&self) -> u64 {
-        (self.coffset << 16) | self.buf.len() as u64
-    }
-    fn flush_block(&mut self) -> std::io::Result<()> {
-        if self.buf.is_empty() {
-            return Ok(());
-        }
-        let b = compress_block(&self.buf, self.level)?;
-        self.inner.write_all(&b)?;
-        self.coffset += b.len() as u64;
-        self.buf.clear();
-        Ok(())
-    }
-    pub fn write_all(&mut self, mut data: &[u8]) -> std::io::Result<()> {
-        while !data.is_empty() {
-            let room = BLOCK - self.buf.len();
-            let n = room.min(data.len());
-            self.buf.extend_from_slice(&data[..n]);
-            data = &data[n..];
-            if self.buf.len() == BLOCK {
-                self.flush_block()?;
-            }
-        }
-        Ok(())
-    }
-    pub fn finish(mut self) -> std::io::Result<W> {
-        self.flush_block()?;
-        self.inner.write_all(&EOF)?;
-        self.inner.flush()?;
-        Ok(self.inner)
-    }
-}
 
 fn reg2bin(beg: i64, end: i64, min_shift: u32, depth: u32) -> u32 {
     let end = end - 1;
@@ -121,7 +32,7 @@ struct RefIndex {
     n: u64,
 }
 
-/// Collects index entries while records are written.
+/// Collects index entries while records are written, with the offsets of [`Bgzf::offset`].
 pub struct Indexer {
     min_shift: u32,
     depth: u32,
@@ -179,7 +90,9 @@ impl Indexer {
         r.last = vend;
         r.n += 1;
     }
-    pub fn write(&self, path: &Path) -> Result<(), Error> {
+    /// `starts` is where each block of the file starts.
+    pub fn write(&self, path: &Path, starts: &[u64]) -> Result<(), Error> {
+        let at = |offset: u64| (starts[(offset >> 16) as usize] << 16) | (offset & 0xffff);
         let mut b: Vec<u8> = Vec::new();
         let names: Vec<u8> = self
             .names
@@ -214,12 +127,12 @@ impl Indexer {
             for (bin, chunks) in &r.bins {
                 b.extend_from_slice(&bin.to_le_bytes());
                 if self.csi {
-                    b.extend_from_slice(&chunks[0].0.to_le_bytes());
+                    b.extend_from_slice(&at(chunks[0].0).to_le_bytes());
                 }
                 b.extend_from_slice(&(chunks.len() as i32).to_le_bytes());
                 for (s, e) in chunks {
-                    b.extend_from_slice(&s.to_le_bytes());
-                    b.extend_from_slice(&e.to_le_bytes());
+                    b.extend_from_slice(&at(*s).to_le_bytes());
+                    b.extend_from_slice(&at(*e).to_le_bytes());
                 }
             }
             if let Some(first) = r.first {
@@ -228,8 +141,8 @@ impl Indexer {
                     b.extend_from_slice(&0u64.to_le_bytes());
                 }
                 b.extend_from_slice(&2i32.to_le_bytes());
-                b.extend_from_slice(&first.to_le_bytes());
-                b.extend_from_slice(&r.last.to_le_bytes());
+                b.extend_from_slice(&at(first).to_le_bytes());
+                b.extend_from_slice(&at(r.last).to_le_bytes());
                 b.extend_from_slice(&r.n.to_le_bytes());
                 b.extend_from_slice(&0u64.to_le_bytes());
             }
@@ -242,7 +155,7 @@ impl Indexer {
                 }
                 b.extend_from_slice(&(lin.len() as i32).to_le_bytes());
                 for v in lin {
-                    b.extend_from_slice(&v.to_le_bytes());
+                    b.extend_from_slice(&at(v).to_le_bytes());
                 }
             }
         }
@@ -262,41 +175,48 @@ pub fn index_path(vcf: &Path, csi: bool) -> PathBuf {
 
 /// Consecutive records, compressed apart from the file they will go to.
 pub struct Segment {
-    /// Compressed text without an end-of-file block, or plain text.
-    bytes: Bgzf<Vec<u8>>,
-    plain: bool,
-    /// Per record: contig, start, end, and virtual offsets from the start of the segment.
+    text: Text,
+    /// Per record: contig, start, end, and offsets from the start of the segment.
     entries: Vec<(usize, i64, i64, u64, u64)>,
+}
+
+enum Text {
+    Plain(Vec<u8>),
+    /// Without an end-of-file block.
+    Bgzf(Bgzf<Vec<u8>>),
 }
 
 impl Segment {
     /// `level` is the compression level, or `None` for plain text.
     pub fn new(level: Option<u32>) -> Self {
         Self {
-            bytes: Bgzf::with_level(Vec::new(), level.unwrap_or(0)),
-            plain: level.is_none(),
+            text: match level {
+                Some(level) => Text::Bgzf(Bgzf::with_level(Vec::new(), level)),
+                None => Text::Plain(Vec::new()),
+            },
             entries: Vec::new(),
         }
     }
     /// As [`VcfWriter::record`], with the line in `parts`.
     pub fn record(&mut self, tid: usize, beg: i64, end: i64, parts: &[&[u8]]) -> Result<(), Error> {
-        if self.plain {
-            for part in parts {
-                self.bytes.inner.extend_from_slice(part);
+        match &mut self.text {
+            Text::Plain(bytes) => parts.iter().for_each(|x| bytes.extend_from_slice(x)),
+            Text::Bgzf(bytes) => {
+                let from = bytes.offset();
+                for part in parts {
+                    bytes.write_all(part)?;
+                }
+                self.entries.push((tid, beg, end, from, bytes.offset()));
             }
-            return Ok(());
         }
-        let from = self.bytes.virtual_offset();
-        for part in parts {
-            self.bytes.write_all(part)?;
-        }
-        self.entries
-            .push((tid, beg, end, from, self.bytes.virtual_offset()));
         Ok(())
     }
     /// Compress what is still pending. Call it on the thread that filled the segment.
     pub fn close(&mut self) -> Result<(), Error> {
-        Ok(self.bytes.flush_block()?)
+        if let Text::Bgzf(bytes) = &mut self.text {
+            bytes.flush_block()?;
+        }
+        Ok(())
     }
 }
 
@@ -340,6 +260,11 @@ impl VcfWriter {
         }
         Ok(w)
     }
+    /// With `threads` threads at work, compress on others than the one that writes.
+    pub fn helped(mut self, threads: usize) -> Self {
+        self.bgzf = self.bgzf.map(|b| b.helped(threads));
+        self
+    }
     fn raw(&mut self, data: &[u8]) -> std::io::Result<()> {
         match (&mut self.bgzf, &mut self.plain) {
             (Some(b), _) => b.write_all(data),
@@ -349,10 +274,10 @@ impl VcfWriter {
     }
     /// Write one record line (with trailing newline). `beg`/`end` are 0-based half-open.
     pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
-        let vs = self.bgzf.as_ref().map(|b| b.virtual_offset()).unwrap_or(0);
+        let vs = self.bgzf.as_ref().map_or(0, Bgzf::offset);
         self.raw(line)?;
         if let (Some(b), Some(ix)) = (&self.bgzf, &mut self.indexer) {
-            let ve = b.virtual_offset();
+            let ve = b.offset();
             ix.add(tid, beg, end, vs, ve);
         }
         Ok(())
@@ -363,179 +288,37 @@ impl VcfWriter {
     }
     /// Write the records of a closed segment.
     pub fn append(&mut self, segment: &Segment) -> Result<(), Error> {
-        let bytes = segment.bytes.inner.as_slice();
-        if let Some(b) = &mut self.bgzf {
-            b.flush_block()?;
-            if let Some(ix) = &mut self.indexer {
-                let base = b.coffset << 16;
-                for &(tid, beg, end, from, to) in &segment.entries {
-                    ix.add(tid, beg, end, base + from, base + to);
+        match (&segment.text, &mut self.bgzf, &mut self.plain) {
+            (Text::Bgzf(bytes), Some(b), _) => {
+                let base = b.append(bytes)?;
+                if let Some(ix) = &mut self.indexer {
+                    for &(tid, beg, end, from, to) in &segment.entries {
+                        ix.add(tid, beg, end, base + from, base + to);
+                    }
                 }
             }
-            b.inner.write_all(bytes)?;
-            b.coffset += bytes.len() as u64;
-        } else if let Some(p) = &mut self.plain {
-            p.write_all(bytes)?;
+            (Text::Plain(bytes), _, Some(p)) => p.write_all(bytes)?,
+            _ => return Err("a segment is compressed and the output is not, or not so".into()),
         }
         Ok(())
     }
     pub fn finish(self) -> Result<(), Error> {
+        let mut starts = Vec::new();
         if let Some(b) = self.bgzf {
-            b.finish()?;
+            starts = b.finish()?.1;
         }
         if let Some(mut p) = self.plain {
             p.flush()?;
         }
         if let Some(ix) = self.indexer {
-            ix.write(&index_path(&self.path, ix.is_csi()))?;
+            ix.write(&index_path(&self.path, ix.is_csi()), &starts)?;
         }
         Ok(())
     }
 }
 
-/// GATK `GVCFBlockCombiner.parsePartitions`: the GQ bands [lower, upper)
-/// that `--gvcf-gq-bands` (increasing upper bounds, at most 100) makes,
-/// the last one up to 100.
-pub fn gq_bands(upper: &[i32]) -> Vec<(i32, i32)> {
-    let mut bands = Vec::new();
-    let mut last = 0;
-    for &u in upper {
-        bands.push((last, u));
-        last = u;
-    }
-    if last <= 99 {
-        bands.push((last, 100));
-    }
-    bands
-}
-
-/// The lower bound of the band of each GQ from 0 to 99.
-fn band_table(upper: &[i32]) -> [i32; 100] {
-    let mut table = [0; 100];
-    for (lo, hi) in gq_bands(upper) {
-        for x in &mut table[lo.max(0) as usize..hi.min(100) as usize] {
-            *x = lo;
-        }
-    }
-    table
-}
-
-struct Block {
-    tid: usize,
-    start: i64,
-    end: i64,
-    ref_base: u8,
-    band: i32,
-    dps: Depths,
-    pl: Vec<i32>,
-}
-
-/// The depths of a block's sites, for its median and minimum. A long block
-/// keeps counts per depth instead of every depth, so a block over a long
-/// uncovered stretch does not grow with its length.
-enum Depths {
-    List(Vec<u32>),
-    Counts { counts: Vec<u64>, n: u64 },
-}
-
-impl Depths {
-    const LIST_MAX: usize = 4096;
-
-    /// Add `sites` sites of depth `dp`.
-    fn push(&mut self, dp: u32, sites: usize) {
-        match self {
-            Depths::List(v) if v.len() + sites <= Self::LIST_MAX => {
-                v.resize(v.len() + sites, dp);
-            }
-            Depths::List(v) => {
-                let v = std::mem::take(v);
-                let (counts, n) = (Vec::new(), 0);
-                *self = Depths::Counts { counts, n };
-                for d in v {
-                    self.push(d, 1);
-                }
-                self.push(dp, sites);
-            }
-            Depths::Counts { counts, n } => {
-                let d = dp as usize;
-                if d >= counts.len() {
-                    counts.resize(d + 1, 0);
-                }
-                counts[d] += sites as u64;
-                *n += sites as u64;
-            }
-        }
-    }
-
-    /// The median depth, as GATK rounds it, and the smallest depth. Puts the
-    /// depths in order.
-    fn median_min(&mut self) -> (u32, u32) {
-        let n = self.len();
-        match self {
-            Depths::List(d) => {
-                d.sort_unstable();
-                ((d[(n - 1) / 2] + d[n / 2]).div_ceil(2), d[0])
-            }
-            Depths::Counts { .. } => (
-                (self.kth((n - 1) / 2) + self.kth(n / 2)).div_ceil(2),
-                self.kth(0),
-            ),
-        }
-    }
-
-    /// The `k`-th smallest depth (from 0), from the counts.
-    fn kth(&self, k: usize) -> u32 {
-        match self {
-            Depths::List(v) => {
-                let mut d = v.clone();
-                d.sort_unstable();
-                d[k]
-            }
-            Depths::Counts { counts, .. } => {
-                let mut seen = 0u64;
-                for (d, &c) in counts.iter().enumerate() {
-                    seen += c;
-                    if seen > k as u64 {
-                        return d as u32;
-                    }
-                }
-                unreachable!("k is below the number of depths")
-            }
-        }
-    }
-
-    fn len(&self) -> usize {
-        match self {
-            Depths::List(v) => v.len(),
-            Depths::Counts { n, .. } => *n as usize,
-        }
-    }
-}
-
-/// Merges reference sites into GQ-banded blocks and writes GVCF lines.
-pub struct GvcfWriter {
-    pub out: VcfWriter,
-    names: Vec<String>,
-    ploidy: usize,
-    block: Option<Block>,
-    /// The last block written, for its room.
-    spare: Option<Block>,
-    /// The line being written.
-    line: Vec<u8>,
-    pub bp_resolution: bool,
-    /// The band of each GQ (`--gvcf-gq-bands`).
-    bands: [i32; 100],
-    /// `--floor-blocks`: a block gets the lower bound of its band as GQ, and
-    /// neither PL nor MIN_DP.
-    pub floor_blocks: bool,
-    /// End (exclusive) of the last variant record, by contig.
-    var_end: Option<(usize, i64)>,
-    /// What a position without reads gets.
-    bare: (RefSite, Vec<i32>),
-}
-
 /// Append `x` in decimal.
-fn push_number(out: &mut Vec<u8>, x: i64) {
+pub fn push_number(out: &mut Vec<u8>, x: i64) {
     let mut digits = [0u8; 20];
     let (mut at, mut rest) = (digits.len(), x.unsigned_abs());
     loop {
@@ -564,218 +347,36 @@ pub fn format_qual(q: f64) -> String {
     s.strip_suffix(".00").map(str::to_string).unwrap_or(s)
 }
 
-impl GvcfWriter {
-    pub fn new(out: VcfWriter, names: Vec<String>, ploidy: usize) -> Self {
-        Self {
-            out,
-            names,
-            ploidy,
-            block: None,
-            spare: None,
-            line: Vec::new(),
-            bp_resolution: false,
-            bands: band_table(&crate::calling::hc::default_gq_bands()),
-            floor_blocks: false,
-            var_end: None,
-            bare: bare_site(ploidy),
-        }
-    }
-    /// Use the bands of `--gvcf-gq-bands` (their upper bounds).
-    pub fn set_bands(&mut self, upper: &[i32]) {
-        self.bands = band_table(upper);
-    }
-    fn flush(&mut self) -> Result<(), Error> {
-        let Some(mut b) = self.block.take() else {
-            return Ok(());
-        };
-        let (dp, min_dp) = b.dps.median_min();
-        let gq = b.pl[1..].iter().copied().min().unwrap_or(0).min(99);
-        let line = &mut self.line;
-        line.clear();
-        line.extend_from_slice(self.names[b.tid].as_bytes());
-        line.push(b'\t');
-        push_number(line, b.start + 1);
-        line.extend_from_slice(b"\t.\t");
-        line.push(b.ref_base);
-        line.extend_from_slice(b"\t<NON_REF>\t.\t.\tEND=");
-        push_number(line, b.end + 1);
-        let floor = self.floor_blocks;
-        line.extend_from_slice(if floor {
-            b"\tGT:DP:GQ\t"
-        } else {
-            b"\tGT:DP:GQ:MIN_DP:PL\t"
-        });
-        for i in 0..self.ploidy {
-            line.extend_from_slice(if i == 0 { b"0" } else { b"/0" });
-        }
-        line.push(b':');
-        push_number(line, dp.into());
-        line.push(b':');
-        push_number(line, if floor { b.band } else { gq }.into());
-        if !floor {
-            line.push(b':');
-            push_number(line, min_dp.into());
-            for (i, &pl) in b.pl.iter().enumerate() {
-                line.push(if i == 0 { b':' } else { b',' });
-                push_number(line, pl.into());
-            }
-        }
-        line.push(b'\n');
-        self.out.record(b.tid, b.start, b.end + 1, line)?;
-        // The next block takes its place.
-        self.spare = Some(b);
-        Ok(())
-    }
-    /// Add a reference site with the PLs `pl`.
-    pub fn add_ref(
-        &mut self,
-        tid: usize,
-        site: &RefSite,
-        pl: &[i32],
-        ref_base: u8,
-    ) -> Result<(), Error> {
-        if self.bp_resolution {
-            let line = format!(
-                "{}\t{}\t.\t{}\t<NON_REF>\t.\t.\t.\tGT:AD:DP:GQ:PL\t{}:{},{}:{}:{}:{}\n",
-                self.names[tid],
-                site.pos + 1,
-                ref_base as char,
-                vec!["0"; self.ploidy].join("/"),
-                site.ad.0,
-                site.ad.1,
-                site.dp,
-                site.gq.min(99),
-                join(pl, ",")
-            );
-            return self
-                .out
-                .record(tid, site.pos, site.pos + 1, line.as_bytes());
-        }
-        // GATK leaves out reference blocks under a variant record (a deletion).
-        if self.var_end.is_some_and(|(t, e)| t == tid && site.pos < e) {
-            return Ok(());
-        }
-        self.add_sites(tid, site.pos, 1, (site, pl), ref_base)
-    }
-
-    /// Add positions without reads from `pos` on, one for each of `bases`.
-    pub fn add_bare(&mut self, tid: usize, mut pos: i64, bases: &[u8]) -> Result<(), Error> {
-        let (mut site, pl) = self.bare.clone();
-        if self.bp_resolution {
-            for &base in bases {
-                site.pos = pos;
-                self.add_ref(tid, &site, &pl, base)?;
-                pos += 1;
-            }
-            return Ok(());
-        }
-        // As in `add_ref`, nothing under a variant record.
-        let under = match self.var_end {
-            Some((t, e)) if t == tid => (e - pos).max(0) as usize,
-            _ => 0,
-        };
-        match bases.get(under..) {
-            Some(bases @ &[first, ..]) => {
-                self.add_sites(tid, pos + under as i64, bases.len(), (&site, &pl), first)
-            }
-            _ => Ok(()),
-        }
-    }
-
-    /// Add `n` positions from `pos` on that are all like `site`; the first has
-    /// the base `ref_base`.
-    fn add_sites(
-        &mut self,
-        tid: usize,
-        pos: i64,
-        n: usize,
-        (site, pl): (&RefSite, &[i32]),
-        ref_base: u8,
-    ) -> Result<(), Error> {
-        let end = pos + n as i64 - 1;
-        let bd = self.bands[site.gq.clamp(0, 99) as usize];
-        if let Some(b) = self.block.as_mut()
-            && b.tid == tid
-            && b.end + 1 == pos
-            && b.band == bd
-        {
-            b.end = end;
-            b.dps.push(site.dp, n);
-            for (x, &y) in b.pl.iter_mut().zip(pl) {
-                *x = (*x).min(y);
-            }
-            return Ok(());
-        }
-        self.flush()?;
-        let (mut depths, mut pls) = (Vec::new(), Vec::new());
-        if let Some(Block { dps, pl, .. }) = self.spare.take() {
-            pls = pl;
-            if let Depths::List(list) = dps {
-                depths = list;
-            }
-        }
-        depths.clear();
-        pls.clear();
-        pls.extend_from_slice(pl);
-        let mut dps = Depths::List(depths);
-        dps.push(site.dp, n);
-        self.block = Some(Block {
-            tid,
-            start: pos,
-            end,
-            ref_base,
-            band: bd,
-            dps,
-            pl: pls,
-        });
-        Ok(())
-    }
-    pub fn add_var(&mut self, tid: usize, r: &VarRecord) -> Result<(), Error> {
-        self.flush()?;
-        let end = r.pos + r.ref_allele.len() as i64;
-        // GATK remembers only the last record's end, even when an earlier
-        // deletion reaches further (`GVCFBlockCombiner.nextAvailableStart`).
-        self.var_end = Some((tid, end));
-        let alts: Vec<String> = r
-            .alts
-            .iter()
-            .map(|a| String::from_utf8_lossy(a).into_owned())
-            .chain(std::iter::once("<NON_REF>".to_string()))
-            .collect();
-        let sep = if r.phase.is_some() { "|" } else { "/" };
-        let gt = if r.gt.is_empty() {
-            vec!["."; self.ploidy].join(sep)
-        } else {
-            join(&r.gt, sep)
-        };
-        let info: Vec<String> = r.info.iter().map(|(k, v)| format!("{k}={v}")).collect();
-        let (keys, sample) = sample_columns(r, gt);
-        let line = format!(
-            "{}\t{}\t.\t{}\t{}\t{}\t.\t{}\t{}\t{}\n",
-            self.names[tid],
-            r.pos + 1,
-            String::from_utf8_lossy(&r.ref_allele),
-            alts.join(","),
-            format_qual(r.qual),
-            info.join(";"),
-            keys,
-            sample
-        );
-        self.out.record(
-            tid,
-            r.pos,
-            r.pos + r.ref_allele.len() as i64,
-            line.as_bytes(),
-        )
-    }
-    pub fn finish(mut self) -> Result<(), Error> {
-        self.flush()?;
-        self.out.finish()
-    }
+/// The line of a variant on the contig `name`. In a GVCF it has `<NON_REF>` and SB too.
+pub fn variant_line(name: &str, r: &VarRecord, ploidy: usize, gvcf: bool) -> String {
+    let alts: Vec<String> = r
+        .alts
+        .iter()
+        .map(|a| String::from_utf8_lossy(a).into_owned())
+        .chain(gvcf.then(|| "<NON_REF>".to_string()))
+        .collect();
+    let sep = if r.phase.is_some() { "|" } else { "/" };
+    let gt = if r.gt.is_empty() {
+        vec!["."; ploidy].join(sep)
+    } else {
+        join(&r.gt, sep)
+    };
+    let info: Vec<String> = r.info.iter().map(|(k, v)| format!("{k}={v}")).collect();
+    let (keys, sample) = sample_columns(r, gt, gvcf);
+    format!(
+        "{name}\t{}\t.\t{}\t{}\t{}\t.\t{}\t{}\t{}\n",
+        r.pos + 1,
+        String::from_utf8_lossy(&r.ref_allele),
+        alts.join(","),
+        format_qual(r.qual),
+        info.join(";"),
+        keys,
+        sample
+    )
 }
 
 /// The FORMAT column of a record and its sample's.
-fn sample_columns(r: &VarRecord, gt: String) -> (String, String) {
+fn sample_columns(r: &VarRecord, gt: String, gvcf: bool) -> (String, String) {
     let mut v = vec![("GT", gt)];
     // GATK's genotype annotations (AD, DP, SB) skip uncalled samples, phased or not.
     let called = !r.gt.is_empty();
@@ -790,7 +391,7 @@ fn sample_columns(r: &VarRecord, gt: String) -> (String, String) {
     if let Some(p) = &r.phase {
         v.push(("PS", p.ps.to_string()));
     }
-    if called {
+    if called && gvcf {
         v.push(("SB", join(&r.sb, ",")));
     }
     let (keys, values): (Vec<_>, Vec<_>) = v.into_iter().unzip();
@@ -817,9 +418,10 @@ mod tests {
             pl: vec![0; 3],
             sb: [0; 4],
             phase: None,
+            draws_qd: false,
         };
         let columns = |r: &VarRecord, gt: &str| {
-            let (keys, values) = sample_columns(r, gt.into());
+            let (keys, values) = sample_columns(r, gt.into(), true);
             format!("{keys} {values}")
         };
         assert_eq!(columns(&r, "./."), "GT:GQ:PL ./.:0:0,0,0");
@@ -837,88 +439,6 @@ mod tests {
             columns(&r, "0|1"),
             "GT:AD:DP:GQ:PGT:PID:PL:PS:SB 0|1:0,0,0:0:0:0|1:10_C_T:0,0,0:10:0,0,0,0"
         );
-    }
-
-    fn record(pos: i64, r: &[u8], a: &[u8]) -> VarRecord {
-        VarRecord {
-            pos,
-            ref_allele: r.to_vec(),
-            alts: vec![a.to_vec()],
-            qual: 50.0,
-            info: Vec::new(),
-            gt: vec![0, 1],
-            ad: vec![5, 5, 0],
-            dp: 10,
-            gq: 99,
-            pl: vec![100, 0, 100, 110, 110, 200],
-            sb: [3, 2, 3, 2],
-            phase: None,
-        }
-    }
-
-    /// GATK writes reference blocks again right after the last record, also
-    /// where an earlier, longer deletion still reaches.
-    #[test]
-    fn reference_blocks_resume_after_a_record_inside_a_deletion() {
-        let path = std::env::temp_dir().join(format!("gatkrs-blocks-{}.g.vcf", std::process::id()));
-        let out = VcfWriter::create(&path, "", &[Contig::new("c", 100)], true).unwrap();
-        let mut w = GvcfWriter::new(out, vec!["c".into()], 2);
-        let site = |pos: i64| RefSite {
-            pos,
-            dp: 10,
-            gq: 30,
-            ad: (10, 0),
-        };
-        w.add_var(0, &record(10, b"ACGTACGTAC", b"A")).unwrap();
-        for pos in 11..13 {
-            w.add_ref(0, &site(pos), &[0, 30, 300], b'A').unwrap();
-        }
-        w.add_var(0, &record(13, b"T", b"G")).unwrap();
-        for pos in 14..25 {
-            w.add_ref(0, &site(pos), &[0, 30, 300], b'A').unwrap();
-        }
-        w.finish().unwrap();
-        let text = std::fs::read_to_string(&path).unwrap();
-        std::fs::remove_file(&path).unwrap();
-        let starts: Vec<&str> = text
-            .lines()
-            .map(|l| l.split('\t').nth(1).unwrap())
-            .collect();
-        assert_eq!(starts, ["11", "14", "15"]);
-        assert!(text.contains("END=25\t"));
-    }
-
-    /// A stretch without reads added at once is written as position by position.
-    #[test]
-    fn a_bare_stretch_is_its_positions() {
-        let bases = b"ACGTACGTACGTACGTACGT".repeat(300);
-        let write = |name: &str, bp: bool, at_once: bool| {
-            let path =
-                std::env::temp_dir().join(format!("gatkrs-bare-{name}-{}.vcf", std::process::id()));
-            let contigs = [Contig::new("c", 10_000)];
-            let out = VcfWriter::create(&path, "", &contigs, false).unwrap();
-            let mut w = GvcfWriter::new(out, vec!["c".into()], 2);
-            w.bp_resolution = bp;
-            // The deletion hides the first positions of the stretch.
-            w.add_var(0, &record(10, b"ACGTACGTAC", b"A")).unwrap();
-            if at_once {
-                w.add_bare(0, 11, &bases[..4]).unwrap();
-                w.add_bare(0, 15, &bases[4..]).unwrap();
-            } else {
-                for (pos, &base) in (11..).zip(&bases) {
-                    let (bare, pl) = bare_site(2);
-                    let site = RefSite { pos, ..bare };
-                    w.add_ref(0, &site, &pl, base).unwrap();
-                }
-            }
-            w.finish().unwrap();
-            let text = std::fs::read_to_string(&path).unwrap();
-            std::fs::remove_file(&path).unwrap();
-            text
-        };
-        for bp in [false, true] {
-            assert_eq!(write("once", bp, true), write("each", bp, false));
-        }
     }
 
     /// A compressed file without an index gets the records of every

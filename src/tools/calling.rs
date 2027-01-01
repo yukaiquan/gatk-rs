@@ -137,8 +137,6 @@ const FALSE_ONLY: &[&str] = &[
     "--keep-boundary-flows",
     "--call-genotypes",
     "--input-is-somatic",
-    "--include-non-variant-sites",
-    "-all-sites",
     "--keep-combined-raw-annotations",
     "-keep-combined",
     "--convert-to-base-pair-resolution",
@@ -441,6 +439,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     let (mut i, mut erc) = (None, None);
     let mut mbq: u8 = 10;
     let mut mismapping: i32 = 45;
+    let mut call_conf = 30.0;
     let mut kmers: Vec<usize> = Vec::new();
     let mut bands: Vec<i32> = Vec::new();
     let (mut sw_ref, mut sw_read, mut sw_end) =
@@ -578,7 +577,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
             "--do-not-run-physical-phasing" => call.phasing = !cli.flag(),
             // GATK sets it to 0 for a GVCF, whatever it is given.
             "-stand-call-conf" | "--standard-min-confidence-threshold-for-calling" => {
-                cli.num::<f64>(key)?;
+                call_conf = cli.num(key)?;
             }
             "-new-qual" | "--use-new-qual-calculator" => {
                 if !cli.flag() {
@@ -595,11 +594,24 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     match erc.as_deref() {
         Some("GVCF") => {}
         Some("BP_RESOLUTION") => cfg.bp_resolution = true,
-        _ => {
-            return Err(Failure::cli(
-                "HaplotypeCaller requires -ERC GVCF or -ERC BP_RESOLUTION",
-            ));
+        None | Some("NONE") => cfg.call.variants_only = Some(call_conf),
+        Some(v) => {
+            return Err(Failure::cli(format!(
+                "-ERC {v}: NONE, GVCF or BP_RESOLUTION"
+            )));
         }
+    }
+    let name = common.output.as_ref().map(|p| p.to_string_lossy());
+    if cfg.call.variants_only.is_some()
+        && name.is_some_and(|x| x.ends_with(".g.vcf") || x.ends_with(".g.vcf.gz"))
+    {
+        eprintln!(
+            "warning: the output is a VCF and not a GVCF, whatever its name. CombineGVCFs and \
+             GenotypeGVCFs need -ERC GVCF."
+        );
+    }
+    if cfg.floor_blocks && cfg.call.variants_only.is_some() {
+        return Err(Failure::cli("--floor-blocks needs -ERC GVCF"));
     }
     if !(1..=20).contains(&cfg.ploidy) {
         return Err(Failure::cli("-ploidy must be between 1 and 20"));
@@ -762,12 +774,14 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
     let mut max_alt = 6usize;
     let mut priors = AfPriors::default();
     let mut threads = 1usize;
+    let mut all_sites = false;
     let mut cli = Cli::new(args);
     while let Some(key) = cli.next() {
         if common.take(key, &mut cli)? {
             continue;
         }
         match key {
+            "-all-sites" | "--include-non-variant-sites" => all_sites = cli.flag(),
             "-V" | "--variant" => {
                 take_inputs(&mut inputs, cli.value(key)?)?;
             }
@@ -836,6 +850,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
         priors,
         threads,
         index: common.index.unwrap_or(true),
+        all_sites,
     };
     let command = common.command("GenotypeGVCFs", args);
     joint::run(&cfg, command.as_deref()).map_err(|e| Failure::cli(e.to_string()))?;

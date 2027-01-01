@@ -9,11 +9,13 @@
 
 pub mod activity;
 pub mod align;
+mod annotation;
 mod band;
 pub mod bytes;
 pub mod caller;
 pub mod cmath;
 pub mod combine;
+pub mod compress;
 pub mod few;
 pub mod genotype;
 pub mod gkl;

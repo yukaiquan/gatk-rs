@@ -1,6 +1,6 @@
 //! Pass 1: how active each position of a window is.
 use super::HcConfig;
-use super::input::{Ctx, Loaded, load_reads};
+use super::input::{Ctx, Loaded, Marks, load_reads};
 use crate::calling::io::Error;
 use crate::calling::pileup;
 
@@ -12,6 +12,8 @@ pub(super) struct Activity {
     /// `None` when a crowded start in reach was not thinned out yet.
     pub loci: Option<Loci>,
     pub crowded: Vec<(i64, u32)>,
+    /// Only for a VCF.
+    pub marks: Marks,
 }
 
 pub(super) fn activity_job(
@@ -25,17 +27,20 @@ pub(super) fn activity_job(
         reads,
         crowded,
         undecided,
+        marks,
     } = load_reads(ctx, cfg, tid, (lo, hi), last)?;
     if undecided {
         return Ok(Activity {
             loci: None,
             crowded,
+            marks,
         });
     }
     if reads.is_empty() {
         return Ok(Activity {
             loci: Some(Vec::new()),
             crowded,
+            marks,
         });
     }
     let refs = ctx.reference.fetch(tid, lo, hi)?;
@@ -44,5 +49,6 @@ pub(super) fn activity_job(
     Ok(Activity {
         loci: Some(out),
         crowded,
+        marks,
     })
 }

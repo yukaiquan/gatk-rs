@@ -228,11 +228,12 @@ impl Merger {
         Ok(Done { made: out, spent })
     }
 
-    /// Pass the merged records of a piece that have an ALT to genotype to
-    /// `take`, in order.
+    /// Pass the merged records of a piece to `take`, in order: those that have an
+    /// ALT to genotype, or `all`.
     pub fn sites(
         &mut self,
         mut piece: Piece,
+        all: bool,
         mut take: impl FnMut(&Rec) -> Result<(), Error>,
     ) -> Result<Vec<Vec<u8>>, Error> {
         let mut spent = Vec::new();
@@ -252,9 +253,18 @@ impl Merger {
                             .into(),
                     );
                 }
+                Step::Block { from, end, base } if all => {
+                    if !self.block_line(from, end, base)? {
+                        self.line.extend_from_slice(&self.blocks.text);
+                    }
+                    let line = std::mem::take(&mut self.line);
+                    let rec = Rec::merged_block(from, end, line);
+                    take(&rec)?;
+                    self.line = rec.into_line();
+                }
                 Step::Block { .. } => {}
                 // Records from upstream only bring `*`.
-                Step::Variant { at, .. } if at != self.newest => {}
+                Step::Variant { at, .. } if !all && at != self.newest => {}
                 Step::Variant { at, base } => {
                     self.variant_line(at, base)?;
                     let line = std::mem::take(&mut self.line);

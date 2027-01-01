@@ -1,7 +1,7 @@
 //! Worker threads, each with its own open files.
 use super::HcConfig;
 use super::activity::{Activity, activity_job};
-use super::chunk::{Called, call_chunk};
+use super::chunk::{Before, Called, call_chunk};
 use super::input::{Ctx, Shared};
 use crate::calling::io::Error;
 use crate::calling::pileup::Region;
@@ -89,6 +89,11 @@ impl Pool {
         self.running >= 2 * self.workers.len()
     }
 
+    /// Whether no job is with them.
+    pub fn idle(&self) -> bool {
+        self.running == 0
+    }
+
     /// Give a job to the workers. Returns its number.
     pub fn send(&mut self, job: Job) -> Result<usize, Error> {
         (self.tasks.send((self.sent, job))).map_err(|_| "worker pool stopped")?;
@@ -159,7 +164,7 @@ impl Job {
                 activity_job(ctx, cfg, tid, (lo, hi), last).map(Out::Activity)
             }
             Job::Call { tid, regions, warm } => {
-                call_chunk(ctx, cfg, tid, &regions, warm, Vec::new()).map(Out::Call)
+                call_chunk(ctx, cfg, tid, &regions, warm, Before::default()).map(Out::Call)
             }
         }
     }

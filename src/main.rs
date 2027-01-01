@@ -33,13 +33,17 @@ fn run(mut args: &[String]) -> Result<(), Failure> {
         );
         return Ok(());
     }
-    if let Some(text) = help::tool(name)
-        && rest.iter().any(|a| a == "--help" || a == "-h")
-    {
+    let asks = |args: &[String]| args.iter().any(|a| a == "--help" || a == "-h");
+    let help = help::tool(name);
+    let mut rest = rest.to_vec();
+    if help.is_some() && !asks(&rest) {
+        rest = options::with_arguments_files(&rest)?;
+    }
+    if let Some(text) = help.filter(|_| asks(&rest)) {
         println!("{text}");
         return Ok(());
     }
-    tools::run(name, rest)
+    tools::run(name, &rest)
 }
 
 fn main() {

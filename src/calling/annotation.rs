@@ -1,12 +1,32 @@
-//! Strand bias: FS and SOR.
-use crate::calling::{cmath, genotype, jmath};
+//! Strand bias (FS and SOR), and what QD draws.
+use super::jmath::JavaRandom;
+use super::number::java_fixed;
+use super::{cmath, genotype, jmath};
+
+/// GATK `QualByDepth.fixTooHighQD` keeps a QD only below this. In place of a higher one
+/// it draws from N(30, 3), with the random generator of the whole run.
+pub const MAX_QD: f64 = 35.0;
+
+const QD_MEAN: f64 = 30.0;
+
+const QD_SD: f64 = 3.0;
+
+/// The QD in place of one that is too high.
+pub fn draw_qd(rng: &mut JavaRandom) -> String {
+    format_qd(rng.next_gaussian() * QD_SD + QD_MEAN)
+}
+
+/// GATK writes `String.format("%.2f", QD)`, not a VCF double.
+pub fn format_qd(qd: f64) -> String {
+    java_fixed(qd, 2)
+}
 
 const MIN_PVALUE: f64 = 1e-320;
 
 const TARGET_TABLE_SIZE: f64 = 200.0;
 
 /// GATK FisherStrand on a (ref fwd, ref rev, alt fwd, alt rev) table.
-pub(super) fn fisher_strand(t: [i64; 4]) -> f64 {
+pub fn fisher_strand(t: [i64; 4]) -> f64 {
     // FisherStrand.normalizeContingencyTable
     let sum: i64 = t.iter().sum();
     let t = if sum as f64 > 2.0 * TARGET_TABLE_SIZE {
@@ -49,7 +69,7 @@ fn fisher_two_sided(t: [i32; 4]) -> f64 {
 }
 
 /// GATK StrandOddsRatio.
-pub(super) fn strand_odds_ratio(t: [i64; 4]) -> f64 {
+pub fn strand_odds_ratio(t: [i64; 4]) -> f64 {
     let [a, b, c, d] = t.map(|x| x as f64 + 1.0);
     let ratio = (a * d) / (b * c);
     let sym = ratio + 1.0 / ratio;
@@ -61,7 +81,16 @@ pub(super) fn strand_odds_ratio(t: [i64; 4]) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::calling::number::java_fixed;
+    use crate::calling::jmath::GATK_SEED;
+
+    #[test]
+    fn qd_is_drawn_as_in_gatk() {
+        // The first two QD values GATK 4.7 wrote for high-QD sites in the
+        // simulated cohort.
+        let mut r = JavaRandom::new(GATK_SEED);
+        assert_eq!(draw_qd(&mut r), "25.36");
+        assert_eq!(draw_qd(&mut r), "28.73");
+    }
 
     #[test]
     fn strand_bias_tables() {

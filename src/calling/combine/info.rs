@@ -19,7 +19,7 @@ const DROP_INFO: &[&[u8]] = &[
 ];
 
 /// What the merged records add up to.
-pub(super) struct Info<'a> {
+pub(in crate::calling) struct Info<'a> {
     types: &'a InfoTypes,
     /// The depth, and whether a record that starts here has one in its INFO.
     dp: i64,

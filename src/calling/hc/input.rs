@@ -2,7 +2,7 @@
 use super::HcConfig;
 use crate::calling::io::{Alignments, Error, Interval, Keep, ReadCache, Reference};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
-use crate::calling::read::{self, Read};
+use crate::calling::read::{self, Op, Read};
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, RwLock};
@@ -84,6 +84,11 @@ impl Thinner {
         }
     }
 
+    /// The random generator of the whole run.
+    pub fn rng(&mut self) -> &mut JavaRandom {
+        &mut self.rng
+    }
+
     /// Decide these starts, with their numbers of reads, unless they have been.
     pub fn decide(&mut self, tid: usize, crowded: Vec<(i64, u32)>) {
         for (start, n) in crowded {
@@ -118,6 +123,62 @@ pub(super) fn open_reads(
     Ok((reference, alignments, intervals))
 }
 
+/// The reads of a stretch, as far as the order of GATK's random draws depends on them.
+#[derive(Default)]
+pub(super) struct Marks {
+    /// Where reads start, and whether just one stays there.
+    pub starts: Vec<(i64, bool)>,
+    /// The stretches [start, end) that they cover.
+    pub covered: Vec<(i64, i64)>,
+    /// Every start before this position is known.
+    pub until: i64,
+}
+
+impl Marks {
+    /// `reads` are all that start before `until` and may matter, by their starts. At
+    /// most `max` stay at each.
+    fn of(reads: &[Arc<Read>], max: usize, until: i64) -> Self {
+        let starts = reads.chunk_by(|a, b| a.start == b.start);
+        let starts = starts.map(|x| (x[0].start, x.len().min(max) == 1));
+        let mut shown: Vec<(i64, i64)> = Vec::with_capacity(reads.len());
+        for r in reads {
+            let (lo, hi) = r.pileup_span();
+            let mut at = r.start;
+            let mut from = at;
+            // Skipped reference (N) is not covered.
+            let mut add = |from: i64, to: i64| {
+                let (from, to) = (from.max(lo), to.min(hi));
+                if from < to {
+                    shown.push((from, to));
+                }
+            };
+            for &(op, n) in &r.cigar {
+                if op == Op::N {
+                    add(from, at);
+                    from = at + i64::from(n);
+                }
+                if op.consumes_ref() {
+                    at += i64::from(n);
+                }
+            }
+            add(from, at);
+        }
+        shown.sort_unstable();
+        let mut covered: Vec<(i64, i64)> = Vec::new();
+        for (from, to) in shown {
+            match covered.last_mut() {
+                Some(last) if from <= last.1 => last.1 = last.1.max(to),
+                _ => covered.push((from, to)),
+            }
+        }
+        Self {
+            starts: starts.collect(),
+            covered,
+            until,
+        }
+    }
+}
+
 /// The open files of a worker.
 pub(super) struct Ctx {
     pub reference: Reference,
@@ -144,11 +205,13 @@ impl Ctx {
 
 /// The reads for [lo, hi), and every start (with its number of reads) where
 /// more reads start than may stay. Those are thinned out as `Shared::kept`
-/// says; `undecided` is set when that does not hold one of them yet.
+/// says; `undecided` is set when that does not hold one yet that reads here start at.
 pub(super) struct Loaded {
     pub reads: Vec<Arc<Read>>,
     pub crowded: Vec<(i64, u32)>,
     pub undecided: bool,
+    /// Only for a VCF.
+    pub marks: Marks,
 }
 
 /// `last` is the end of the starts to look at for `crowded`, `hi` or more.
@@ -166,6 +229,7 @@ pub(super) fn load_reads(
         reads: Vec::new(),
         crowded: Vec::new(),
         undecided: false,
+        marks: Marks::default(),
     };
     if max > 0 && raw.first().is_some_and(|r| r.start < from) {
         // Of the reads that start before `from` only the long ones are here;
@@ -177,6 +241,9 @@ pub(super) fn load_reads(
         raw = ctx.fetch(tid, starts[0], from)?;
         raw.retain(|r| starts.binary_search(&r.start).is_ok());
         raw.extend(rest);
+    }
+    if cfg.call.variants_only.is_some() {
+        out.marks = Marks::of(&raw, max, last);
     }
     let kept = ctx.shared.kept.read().unwrap();
     let mut i = 0;
@@ -200,7 +267,7 @@ pub(super) fn load_reads(
                             .cloned(),
                     );
                 }
-                None => out.undecided = true,
+                None => out.undecided |= raw[i..i + n].iter().any(|r| wanted(r)),
             }
         }
         i += n;

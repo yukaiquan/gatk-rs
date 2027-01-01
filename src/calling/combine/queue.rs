@@ -1,4 +1,5 @@
 //! Records from all inputs in the order GATK's merging iterator gives them.
+use super::pieces::Source;
 use super::record::{Names, Record};
 use crate::calling::gvcf::{GvcfReader, scan::place};
 use crate::calling::io::Error;
@@ -89,20 +90,14 @@ impl MergeQueue {
     }
 
     /// Next record and the input it came from.
-    pub fn pop(
-        &mut self,
-        readers: &mut [GvcfReader],
-        names: &Mutex<Names>,
-        spare: &mut Vec<Vec<u8>>,
-    ) -> Result<Option<(usize, Record)>, Error> {
+    pub fn pop(&mut self, source: &mut impl Source) -> Result<Option<(usize, Record)>, Error> {
         let Some(i) = self.heap.poll() else {
             return Ok(None);
         };
         let mut rec = self.next[i].take().expect("a queued input has a record");
         rec.set_seq(self.seq);
         self.seq += 1;
-        readers[i].recycle(spare);
-        self.next[i] = readers[i].next_in_merge(names)?;
+        self.next[i] = source.next(i)?;
         if let Some(x) = &self.next[i] {
             self.heap.offer(place((x.tid(), x.pos())), i);
         }

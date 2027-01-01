@@ -11,7 +11,7 @@ Usage: gatkrs <Tool> [options]
        gatkrs --version
 
 From reads to a multi-sample VCF:
-  HaplotypeCaller       BAM or CRAM of one sample to GVCF
+  HaplotypeCaller       BAM or CRAM of one sample to GVCF or VCF
   CombineGVCFs          GVCFs of several samples to one GVCF
   GenotypeGVCFs         GVCF to VCF with the genotypes of all samples
 
@@ -43,6 +43,7 @@ Example:
   gatkrs GenotypeGVCFs -R ref.fa \\
     -V cohort.g.vcf.gz -O cohort.vcf.gz
 
+Options can also come from a file, as in GATK: --arguments_file options.txt.
 An option that is not supported stops the program with an error; it is never
 ignored.
 
@@ -63,7 +64,7 @@ const TOOLS: &[(&str, &str)] = &[
     (
         "HaplotypeCaller",
         "\
-HaplotypeCaller - call the variants of one sample into a GVCF
+HaplotypeCaller - call the variants of one sample into a GVCF or a VCF
 
 Usage: gatkrs HaplotypeCaller -R ref.fa -I sample.bam \\
          -O sample.g.vcf.gz -ERC GVCF [options]
@@ -73,9 +74,13 @@ Required:
   -I, --input FILE      BAM (.bai or .csi index) or CRAM 3.0/3.1 (.crai), one
                         sample; a CRAM needs the reference it was written with
   -O, --output FILE     .g.vcf.gz (its index is written too) or .g.vcf
-  -ERC MODE             GVCF, or BP_RESOLUTION for one record per position
 
 Options (GATK's names and defaults):
+  -ERC, --emit-ref-confidence MODE
+                        GVCF for CombineGVCFs and GenotypeGVCFs, BP_RESOLUTION
+                        for one record per position, or NONE (default): a VCF
+                        of this sample's variants alone
+  -stand-call-conf X    Without -ERC GVCF: lowest QUAL to report (default 30)
   -L, --intervals REGION
                         chr1, chr1:1-10000000, or a .bed, .interval_list or
                         .list file; can be repeated. Also -XL, -ip, -ixp, -isr
@@ -166,6 +171,9 @@ Options (GATK's names and defaults):
   -L, --intervals REGION
                         chr1, chr1:1-10000000, or a .bed, .interval_list or
                         .list file; can be repeated. Also -XL, -ip, -ixp, -isr
+  -all-sites, --include-non-variant-sites
+                        Also write the sites without a variant, as pi and dxy
+                        need them; the file is much larger
   -stand-call-conf X    Lowest QUAL to report a site (default 30)
   --max-alternate-alleles N
                         Alternate alleles kept per site (default 6)

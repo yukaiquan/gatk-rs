@@ -4,7 +4,7 @@ use crate::calling::genotype::genotype_count;
 use crate::calling::gvcf::{NON_REF, OLD_SPAN_DEL, Rec, parse_int};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(super) enum Kind {
+pub(in crate::calling) enum Kind {
     Start,
     Span,
     Block,
