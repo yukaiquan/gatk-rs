@@ -24,7 +24,7 @@ pub fn named<T>(path: &Path, result: io::Result<T>) -> Result<T, Error> {
 /// records that look fine as far as they go, and no sign of those that are missing.
 /// Pipes and files of another kind are left alone.
 pub fn check_whole(path: &Path) -> Result<(), Error> {
-    if !fs::metadata(path).is_ok_and(|m| m.is_file()) {
+    if !named(path, fs::metadata(path))?.is_file() {
         return Ok(());
     }
     let whole = named(path, File::open(path).and_then(|mut f| ends_well(&mut f)))?;
@@ -130,20 +130,7 @@ impl Output {
 
     /// What has the name now stays until the new file is complete.
     pub fn replacing(path: &Path) -> Result<(Self, File), Error> {
-        let fail = |e: io::Error| -> Error {
-            let missing = path
-                .parent()
-                .filter(|dir| !dir.as_os_str().is_empty() && !dir.is_dir());
-            match missing {
-                Some(dir) => format!(
-                    "cannot write {}: there is no directory {}",
-                    path.display(),
-                    dir.display()
-                )
-                .into(),
-                None => format!("cannot write {}: {e}", path.display()).into(),
-            }
-        };
+        let fail = |e: io::Error| -> Error { unwritable(path, &e).into() };
         let mut output = Self {
             path: path.to_owned(),
             target: path.to_owned(),
@@ -201,6 +188,19 @@ impl Drop for Output {
         if let Some(partial) = &self.partial {
             let _ = fs::remove_file(partial);
         }
+    }
+}
+
+/// What to say when `path` cannot be made.
+pub fn unwritable(path: &Path, e: &io::Error) -> String {
+    let parent = path.parent().filter(|dir| !dir.as_os_str().is_empty());
+    let path = path.display();
+    match parent.filter(|dir| !dir.is_dir()) {
+        Some(dir) => {
+            let dir = dir.display();
+            format!("cannot write {path}: there is no directory {dir}")
+        }
+        None => format!("cannot write {path}: {e}"),
     }
 }
 

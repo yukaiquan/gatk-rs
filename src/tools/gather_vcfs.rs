@@ -173,7 +173,8 @@ fn gather(args: &[String]) -> Result<(), Failure> {
         canonical: Canonical::default(),
     };
     for input in &inputs {
-        gathered.add(open(input)?)?;
+        let add = open(input).and_then(|reader| gathered.add(reader));
+        add.map_err(|e| e.about(input))?;
     }
     gathered.output.finish(&options.inputs[0])
 }
@@ -184,7 +185,7 @@ fn by_first_record(inputs: &[PathBuf]) -> Result<Vec<PathBuf>, Failure> {
     let mut contigs: Vec<String> = Vec::new();
     let mut keyed = Vec::with_capacity(inputs.len());
     for (n, input) in inputs.iter().enumerate() {
-        let mut reader = open(input)?;
+        let mut reader = open(input).map_err(|e| e.about(input))?;
         let mut line = String::new();
         let mut first = None;
         loop {

@@ -1,6 +1,7 @@
 //! Reference and alignment input for the calling pipeline (noodles-based).
 
 use super::bytes::Bytes;
+use super::files::named;
 use super::read::{self, DEFAULT_INDEL_QUAL, IndelQual, Op, Read};
 use noodles::core::{Position, Region};
 use noodles::sam::alignment::record::cigar::op::Kind;
@@ -43,13 +44,12 @@ pub struct Reference {
 
 impl Reference {
     pub fn open(path: &Path) -> Result<Self, Error> {
+        named(path, File::open(path))?;
         let reader = fasta::io::indexed_reader::Builder::default()
             .build_from_path(path)
             .map_err(|e| {
-                format!(
-                    "{}: cannot open indexed FASTA (needs .fai): {e}",
-                    path.display()
-                )
+                let path = path.display();
+                format!("{path}: cannot open its index {path}.fai (samtools faidx makes it): {e}")
             })?;
         let contigs = reader
             .index()
@@ -142,8 +142,13 @@ impl Reference {
             c.name.as_str(),
             Position::try_from((s + 1) as usize)?..=Position::try_from(e as usize)?,
         );
-        let rec = (self.reader.query(&region))
-            .map_err(|e| format!("reference, contig {}: {e}", c.name))?;
+        let rec = (self.reader.query(&region)).map_err(|e| {
+            let path = self.path.display();
+            format!(
+                "{path}: cannot read contig {} ({e}). Its .fai may belong to another file",
+                c.name
+            )
+        })?;
         let mut v: Vec<u8> = rec.sequence().as_ref().to_vec();
         for b in v.iter_mut() {
             *b = match b.to_ascii_uppercase() {
@@ -277,6 +282,7 @@ impl ReadCache {
 
 /// Coordinate-sorted, indexed alignment file (BAM with BAI/CSI, or CRAM with CRAI).
 pub struct Alignments {
+    path: PathBuf,
     pub header: sam::Header,
     inner: Inner,
     pub sample: String,
@@ -462,7 +468,7 @@ impl Alignments {
         let name = path.to_string_lossy().to_ascii_lowercase();
         let (header, inner) = if name.ends_with(".cram") {
             let mut cram = Cram::open(path, reference)?;
-            let header = cram.reader.read_header()?;
+            let header = named(path, cram.reader.read_header())?;
             (header, Inner::Cram(Box::new(cram)))
         } else {
             let index = find_index(path, ".bam", &["bai", "csi"]).ok_or_else(|| {
@@ -481,11 +487,12 @@ impl Alignments {
                 .map_err(|e| format!("{}: {e}", index.display()))?
                 .build_from_path(path)
                 .map_err(|e| format!("{}: {e}", path.display()))?;
-            let header = reader.read_header()?;
+            let header = named(path, reader.read_header())?;
             (header, Inner::Bam(Box::new(reader)))
         };
         let sample = sample_name(&header, path)?;
         Ok(Self {
+            path: path.to_owned(),
             header,
             inner,
             sample,
@@ -527,7 +534,14 @@ impl Alignments {
         let start = start.max(0);
         let wanted = |r: &&Arc<Read>| r.tid == tid && r.end() > start && r.start < end;
         let mut out: Vec<Arc<Read>> = Vec::new();
-        let header = &self.header;
+        let (header, file) = (&self.header, self.path.display());
+        let unreadable = |e: Error| -> Error {
+            format!(
+                "{file}: cannot be read ({e}). The file may be damaged, or its index may \
+                 belong to another one"
+            )
+            .into()
+        };
         match &mut self.inner {
             Inner::Bam(reader) => {
                 if let Some(stretch) = cache.stretch((tid, start, end)) {
@@ -536,14 +550,16 @@ impl Alignments {
                         let lo = (tile * ReadCache::TILE).max(stretch.1);
                         let hi = ((tile + 1) * ReadCache::TILE).min(stretch.2);
                         let key = ReadCache::tile(tid, lo);
-                        let read = || bam_reads(reader, header, (tid, lo, hi), keep);
+                        let read =
+                            || bam_reads(reader, header, (tid, lo, hi), keep).map_err(unreadable);
                         let piece = cache.piece(key, (tid, hi), read)?;
                         // A read over the edge of two tiles is in both.
                         let new = piece.partition_point(|r| tile > first && r.start < lo);
                         out.extend(piece[new..].iter().filter(wanted).cloned());
                     }
                 } else {
-                    let reads = bam_reads(reader, header, (tid, start, end), keep)?;
+                    let reads =
+                        bam_reads(reader, header, (tid, start, end), keep).map_err(unreadable)?;
                     out.extend(reads.iter().filter(wanted).cloned());
                 }
             }
@@ -558,7 +574,7 @@ impl Alignments {
                 {
                     let read = || {
                         cram.container(header, offset, keep).map_err(|e| -> Error {
-                            format!("CRAM decoding failed ({e}); check that -R is the reference the CRAM was written against").into()
+                            format!("{file}: CRAM decoding failed ({e}); check that -R is the reference the CRAM was written against").into()
                         })
                     };
                     let piece = cache.piece(offset, last, read)?;

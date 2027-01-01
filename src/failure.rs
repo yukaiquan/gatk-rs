@@ -22,6 +22,17 @@ impl Failure {
         }
     }
 }
+impl Failure {
+    /// Say which file it is about, unless it does.
+    pub(crate) fn about(mut self, path: &std::path::Path) -> Self {
+        let path = path.to_string_lossy();
+        let clear = self.message.starts_with("cannot write");
+        if !clear && !self.message.contains(path.as_ref()) {
+            self.message = format!("{path}: {}", self.message);
+        }
+        self
+    }
+}
 /// From the calling code.
 impl From<gatk_rust::calling::io::Error> for Failure {
     fn from(error: gatk_rust::calling::io::Error) -> Self {

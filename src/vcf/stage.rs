@@ -41,7 +41,7 @@ impl Stage {
         }
         let file = options
             .open(&path)
-            .map_err(|e| Failure::from(e.to_string()))?;
+            .map_err(|e| gatk_rust::calling::files::unwritable(output, &e))?;
         Ok(Self {
             path,
             writer: BufWriter::with_capacity(64 * 1024, file),

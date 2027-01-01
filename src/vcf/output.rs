@@ -176,7 +176,7 @@ impl Output {
             .write(true)
             .create_new(true)
             .open(&temporary)
-            .map_err(|e| Failure::from(format!("{}: {e}", temporary.display())))?;
+            .map_err(|e| Failure::from(files::unwritable(path, &e)))?;
         let file = BufWriter::with_capacity(1 << 16, file);
         Ok(Self {
             path: path.to_owned(),
@@ -195,7 +195,7 @@ impl Output {
             Writer::Plain(file) => file.write_all(bytes),
             Writer::Bgzf(file) => file.write_all(bytes),
         }
-        .map_err(|e| Failure::from(format!("{}: {e}", self.path.display())))
+        .map_err(|e| Failure::from(files::unwritable(&self.path, &e)))
     }
 
     /// Write the header. With `index`, a compressed file gets one: a `.tbi`, or a `.csi` if
@@ -276,7 +276,8 @@ impl Output {
 
     /// Put the file in its place. `input` must still be another file.
     pub fn finish(mut self, input: &Path) -> Result<(), Failure> {
-        let failed = |e: std::io::Error| Failure::from(e.to_string());
+        let path = self.path.clone();
+        let failed = |e: std::io::Error| Failure::from(files::unwritable(&path, &e));
         let (file, starts) = match self.writer.take().expect("finished once") {
             Writer::Plain(file) => (file, Vec::new()),
             Writer::Bgzf(file) => file.finish().map_err(failed)?,
