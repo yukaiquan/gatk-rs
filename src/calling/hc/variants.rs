@@ -4,14 +4,14 @@
 use super::activity::Activity;
 use super::chunk::{Called, Made};
 use super::order::Order;
-use super::pool::{Job, Out, Queue};
+use super::pool::{Chunk, Job, Out, Queue, Window};
 use super::{Calls, Chunks, Parts, REACH, RegionFinder};
 use crate::calling::io::{Error, Interval};
 use crate::calling::vcfout::{VcfWriter, variant_line};
 use std::collections::VecDeque;
 
 /// A stretch of a span for the first pass.
-struct Window {
+struct Ahead {
     lo: i64,
     hi: i64,
     last: i64,
@@ -43,15 +43,13 @@ impl Variants<'_> {
     }
 
     fn span(&mut self, (tid, start, end): Interval, contig_len: i64) -> Result<(), Error> {
-        let (from, to) = (start - REACH, end + REACH);
         let shared = self.parts.shared.clone();
-        shared.cache.begin((tid, from.max(0), to.min(contig_len)));
         let step = self.parts.window;
         let padding = self.parts.region.padding;
         let ahead = (start..end).step_by(step as usize).map(|lo| {
             let hi = (lo + step).min(end);
             let last = if hi == end { hi + padding } else { hi };
-            Window {
+            Ahead {
                 lo,
                 hi,
                 last,
@@ -62,28 +60,26 @@ impl Variants<'_> {
         });
         let mut ahead = ahead.peekable();
         let mut finder = RegionFinder::new(contig_len, self.parts.region, end);
-        let mut chunks = Chunks::new(tid, step);
-        let mut windows: VecDeque<Window> = VecDeque::new();
-        let mut called: Queue<Called> = Queue::new();
+        let mut chunks = Chunks::new(step);
+        let mut windows: VecDeque<Ahead> = VecDeque::new();
+        let mut called: Queue<Chunk, Called> = Queue::new();
         let mut done = false;
         loop {
             let pool = &mut self.parts.pool;
             while !pool.busy() {
                 let first = self.order.undecided();
-                let decided = |job: &Job| match job {
-                    Job::Call { regions, .. } => {
-                        first.is_none_or(|start| regions.iter().all(|r| r.padded_end <= start))
-                    }
-                    Job::Activity { .. } => false,
+                let decided = |chunk: &Chunk| {
+                    let before = |start| chunk.regions.iter().all(|r| r.padded_end <= start);
+                    first.is_none_or(before)
                 };
                 if chunks.ready.front().is_some_and(decided)
-                    && let Some(job) = chunks.ready.pop_front()
+                    && let Some(chunk) = chunks.ready.pop_front()
                 {
-                    called.push(pool.send(job.clone()), job);
+                    called.push(pool.send(Job::Call(vec![chunk.clone()])), chunk);
                     continue;
                 }
                 // One whose reads are known waits until they are decided.
-                let ready = |w: &Window| {
+                let ready = |w: &Ahead| {
                     w.job.is_none() && (!w.seen || first.is_none_or(|start| start >= w.hi))
                 };
                 let next = match windows.iter().position(ready) {
@@ -98,8 +94,9 @@ impl Variants<'_> {
                     }
                 };
                 let window = &mut windows[next];
-                let &mut Window { lo, hi, last, .. } = window;
-                window.job = Some(pool.send(Job::Activity { tid, lo, hi, last }));
+                let &mut Ahead { lo, hi, last, .. } = window;
+                let job = Job::Activity(vec![Window { tid, lo, hi, last }]);
+                window.job = Some(pool.send(job));
             }
             if pool.idle() {
                 if done && called.len() == 0 {
@@ -110,9 +107,9 @@ impl Variants<'_> {
             match pool.receive()? {
                 (i, Out::Activity(x)) => {
                     let window = windows.iter_mut().find(|w| w.job == Some(i));
-                    window.expect("a window for its result").found = Some(x);
+                    window.expect("a window for its result").found = x.into_iter().next();
                 }
-                (i, Out::Call(x)) => called.put(i, x),
+                (i, Out::Call(x)) => x.into_iter().for_each(|x| called.put(i, x)),
             }
             loop {
                 let mut moved = false;
@@ -124,16 +121,15 @@ impl Variants<'_> {
                     self.order.see(&found.marks, &found.crowded);
                     (w.seen, moved) = (true, true);
                 }
-                while let Some((job, out)) = called.next() {
-                    if let Job::Call { regions, warm, .. } = job {
-                        let out = self.calls.settle(tid, out, &regions[warm..])?;
-                        if let Made::Vcf(records) = out {
-                            records.into_iter().for_each(|x| self.order.records(x));
-                        }
-                        let past = regions.last().map_or(0, |r| r.end);
-                        shared.cache.release(tid, past - REACH);
-                        moved = true;
+                while let Some((chunk, out)) = called.next() {
+                    let regions = &chunk.regions;
+                    let out = self.calls.settle(tid, out, &regions[chunk.warm..])?;
+                    if let Made::Vcf(records) = out {
+                        records.into_iter().for_each(|x| self.order.records(x));
                     }
+                    let past = regions.last().map_or(0, |r| r.end);
+                    shared.cache.release(tid, past - REACH);
+                    moved = true;
                 }
                 let write = writer(&mut self.out, &self.names, self.parts.ploidy, tid);
                 moved |= self.order.advance(write)?;
@@ -148,15 +144,15 @@ impl Variants<'_> {
                         done = w.hi == end;
                         windows.pop_front();
                         match self.order.undecided() {
-                            None => chunks.add(regions),
+                            None => chunks.add(tid, regions),
                             // A crowded start waits for the regions before it. The last
                             // regions can reach over one, and wait for it in turn.
                             Some(start) => {
                                 let i = regions.partition_point(|r| r.padded_end <= start);
-                                chunks.add(regions[..i].to_vec());
+                                chunks.add(tid, regions[..i].to_vec());
                                 chunks.close();
                                 for &r in &regions[i..] {
-                                    chunks.add(vec![r]);
+                                    chunks.add(tid, vec![r]);
                                     chunks.close();
                                 }
                             }
@@ -175,7 +171,7 @@ impl Variants<'_> {
                     && w.job.is_none()
                     && let Some(at) = first.filter(|&x| w.lo < x && x < w.hi)
                 {
-                    let rest = Window {
+                    let rest = Ahead {
                         lo: at,
                         found: None,
                         ..*w

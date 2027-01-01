@@ -12,28 +12,37 @@ use std::path::Path;
 use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 
-#[derive(Clone)]
+/// A piece of work for one thread: small windows and chunks go together.
 pub(super) enum Job {
-    Activity {
-        tid: usize,
-        lo: i64,
-        hi: i64,
-        /// Look for crowded starts up to here (`hi`, or the end of the
-        /// padded interval for its last window).
-        last: i64,
-    },
-    /// Call `regions[warm..]`. The `warm` regions before them (the end of
-    /// the previous chunk) are called only to rebuild the upstream deletions.
-    Call {
-        tid: usize,
-        regions: Vec<Region>,
-        warm: usize,
-    },
+    Activity(Vec<Window>),
+    Call(Vec<Chunk>),
 }
 
+/// A window of the first pass.
+#[derive(Clone)]
+pub(super) struct Window {
+    pub tid: usize,
+    pub lo: i64,
+    pub hi: i64,
+    /// Look for crowded starts up to here (`hi`, or the end of the
+    /// padded interval for its last window).
+    pub last: i64,
+}
+
+/// Regions for the second pass: `regions[warm..]` are called. The `warm` regions
+/// before them (the end of the previous chunk) are called only to rebuild the
+/// upstream deletions.
+#[derive(Clone)]
+pub(super) struct Chunk {
+    pub tid: usize,
+    pub regions: Vec<Region>,
+    pub warm: usize,
+}
+
+/// What came of each part of a job.
 pub(super) enum Out {
-    Activity(Activity),
-    Call(Called),
+    Activity(Vec<Activity>),
+    Call(Vec<Called>),
 }
 
 type Answer = (usize, Result<Out, Error>);
@@ -128,11 +137,11 @@ impl Pool {
 }
 
 /// Jobs of one kind that were sent, in order, with the results that came.
-pub(super) struct Queue<T> {
-    jobs: VecDeque<(usize, Job, Option<T>)>,
+pub(super) struct Queue<J, T> {
+    jobs: VecDeque<(usize, J, Option<T>)>,
 }
 
-impl<T> Queue<T> {
+impl<J, T> Queue<J, T> {
     pub fn new() -> Self {
         let jobs = VecDeque::new();
         Self { jobs }
@@ -140,7 +149,7 @@ impl<T> Queue<T> {
     pub fn len(&self) -> usize {
         self.jobs.len()
     }
-    pub fn push(&mut self, number: usize, job: Job) {
+    pub fn push(&mut self, number: usize, job: J) {
         self.jobs.push_back((number, job, None));
     }
     /// Keep a result until those before it have come.
@@ -150,13 +159,13 @@ impl<T> Queue<T> {
         }
     }
     /// The oldest job, if its result has come.
-    pub fn next(&mut self) -> Option<(Job, T)> {
+    pub fn next(&mut self) -> Option<(J, T)> {
         self.jobs.front()?.2.as_ref()?;
         let (_, job, out) = self.jobs.pop_front()?;
         Some((job, out?))
     }
     /// Wait for the oldest job once more.
-    pub fn again(&mut self, number: usize, job: Job) {
+    pub fn again(&mut self, number: usize, job: J) {
         self.jobs.push_front((number, job, None));
     }
 }
@@ -164,11 +173,16 @@ impl<T> Queue<T> {
 impl Job {
     fn run(self, ctx: &mut Ctx, cfg: &HcConfig) -> Result<Out, Error> {
         match self {
-            Job::Activity { tid, lo, hi, last } => {
-                activity_job(ctx, cfg, tid, (lo, hi), last).map(Out::Activity)
+            Job::Activity(windows) => {
+                let one = |w: Window| activity_job(ctx, cfg, w.tid, (w.lo, w.hi), w.last);
+                let all: Result<_, _> = windows.into_iter().map(one).collect();
+                all.map(Out::Activity)
             }
-            Job::Call { tid, regions, warm } => {
-                call_chunk(ctx, cfg, tid, &regions, warm, Before::default()).map(Out::Call)
+            Job::Call(chunks) => {
+                let mut one =
+                    |c: Chunk| call_chunk(ctx, cfg, c.tid, &c.regions, c.warm, Before::default());
+                let all: Result<_, _> = chunks.into_iter().map(&mut one).collect();
+                all.map(Out::Call)
             }
         }
     }

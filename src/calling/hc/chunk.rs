@@ -46,7 +46,7 @@ pub(super) enum Made {
     Vcf(Vec<Vec<VarRecord>>),
 }
 
-/// Call `regions[warm..]`; see [`Job::Call`](super::pool::Job::Call). `before`
+/// Call `regions[warm..]`; see [`Chunk`](super::pool::Chunk). `before`
 /// is the exact state to start from when it is known.
 pub(super) fn call_chunk(
     ctx: &mut Ctx,
