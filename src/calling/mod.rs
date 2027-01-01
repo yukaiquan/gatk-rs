@@ -16,6 +16,7 @@ pub mod caller;
 pub mod cmath;
 pub mod combine;
 pub mod compress;
+pub mod crew;
 pub mod few;
 pub mod files;
 pub mod genotype;

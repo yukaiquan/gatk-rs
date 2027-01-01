@@ -181,8 +181,8 @@ pub fn run(
             .chunk_by(|a, b| a.0 == b.0)
             .try_for_each(|own| driver.contig(own[0].0, own, contigs[own[0].0].len));
         let ended = driver.parts.pool.finish();
-        result?;
         ended?;
+        result?;
         return driver.out.finish();
     }
     let mut driver = Driver {
@@ -195,8 +195,8 @@ pub fn run(
         .iter()
         .try_for_each(|&(tid, start, end)| driver.span((tid, start, end), contigs[tid].len));
     let ended = driver.parts.pool.finish();
-    result?;
     ended?;
+    result?;
     driver.gvcf.finish()
 }
 
@@ -256,11 +256,11 @@ impl Driver<'_> {
             let pool = &mut self.parts.pool;
             while !pool.busy() {
                 if let Some(job) = chunks.ready.pop_front() {
-                    called.push(pool.send(job.clone())?, job);
+                    called.push(pool.send(job.clone()), job);
                 } else if called.len() < self.parts.ahead
                     && let Some(job) = windows.next()
                 {
-                    active.push(pool.send(job.clone())?, job);
+                    active.push(pool.send(job.clone()), job);
                 } else {
                     break;
                 }
@@ -279,7 +279,7 @@ impl Driver<'_> {
                 self.thinner.decide(tid, found.crowded);
                 let Some(loci) = found.loci else {
                     // Its crowded starts are decided only now, in reference order.
-                    active.again(pool.send(job.clone())?, job);
+                    active.again(pool.send(job.clone()), job);
                     break;
                 };
                 chunks.add(finder.feed(&loci, (lo, hi)));

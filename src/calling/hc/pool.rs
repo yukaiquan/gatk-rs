@@ -3,12 +3,13 @@ use super::HcConfig;
 use super::activity::{Activity, activity_job};
 use super::chunk::{Before, Called, call_chunk};
 use super::input::{Ctx, Shared};
+use crate::calling::crew::Crew;
 use crate::calling::io::Error;
 use crate::calling::pileup::Region;
 use std::collections::VecDeque;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
-use std::sync::{Arc, Mutex, mpsc};
+use std::sync::{Arc, mpsc};
 use std::thread::JoinHandle;
 
 #[derive(Clone)]
@@ -38,7 +39,7 @@ pub(super) enum Out {
 type Answer = (usize, Result<Out, Error>);
 
 pub(super) struct Pool {
-    tasks: mpsc::Sender<(usize, Job)>,
+    crew: Arc<Crew<(usize, Job)>>,
     done: mpsc::Receiver<Answer>,
     workers: Vec<JoinHandle<Result<(), Error>>>,
     /// Jobs sent so far, which numbers them, and those not received yet.
@@ -54,30 +55,33 @@ impl Pool {
         shared: &Shared,
         threads: usize,
     ) -> Self {
-        let (tasks, waiting) = mpsc::channel::<(usize, Job)>();
+        let crew: Arc<Crew<(usize, Job)>> = Arc::default();
         let (send, done) = mpsc::channel::<Answer>();
-        let waiting = Arc::new(Mutex::new(waiting));
+        // With one thread there is nobody who could help.
+        if threads > 1 {
+            crew.join();
+        }
         let worker = |_| {
-            let (waiting, send) = (Arc::clone(&waiting), send.clone());
+            let (crew, send) = (Arc::clone(&crew), send.clone());
             let (cfg, shared) = (cfg.clone(), shared.clone());
             let (reference, input) = (reference.to_path_buf(), input.to_path_buf());
             std::thread::spawn(move || {
                 let mut ctx = Ctx::open(&reference, &input, shared)?;
-                loop {
-                    let task = waiting.lock().unwrap().recv();
-                    let Ok((i, job)) = task else {
-                        return Ok(());
-                    };
+                if threads > 1 {
+                    crew.join();
+                }
+                while let Some((i, job)) = crew.next() {
                     // A panic must not leave the run waiting for this job.
                     let done = catch_unwind(AssertUnwindSafe(|| job.run(&mut ctx, &cfg)))
                         .unwrap_or_else(|_| Err("a worker thread panicked".into()));
                     let _ = send.send((i, done));
                 }
+                Ok(())
             })
         };
         Self {
             workers: (0..threads).map(worker).collect(),
-            tasks,
+            crew,
             done,
             sent: 0,
             running: 0,
@@ -95,11 +99,11 @@ impl Pool {
     }
 
     /// Give a job to the workers. Returns its number.
-    pub fn send(&mut self, job: Job) -> Result<usize, Error> {
-        (self.tasks.send((self.sent, job))).map_err(|_| "worker pool stopped")?;
+    pub fn send(&mut self, job: Job) -> usize {
+        self.crew.add((self.sent, job));
         self.sent += 1;
         self.running += 1;
-        Ok(self.sent - 1)
+        self.sent - 1
     }
 
     /// The next finished job: its number and result.
@@ -111,7 +115,7 @@ impl Pool {
 
     /// Let the workers end, and return the first error one of them met.
     pub fn finish(self) -> Result<(), Error> {
-        drop(self.tasks);
+        self.crew.close();
         let mut result = Ok(());
         for worker in self.workers {
             let ended = worker

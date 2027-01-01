@@ -10,9 +10,10 @@ use super::genotype::AfPriors;
 use super::gkl::GklPairHmm;
 use super::pileup::Region;
 use super::read::{DEFAULT_INDEL_QUAL, Read, flag};
-use super::{gsw, pcr_error, realign, rta};
+use super::{crew, gsw, pcr_error, realign, rta};
 use site::Evidence;
 use std::cell::RefCell;
+use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct CallConfig {
@@ -345,62 +346,101 @@ fn score_reads(
     ref_idx: usize,
     args: &LikelihoodArgs,
 ) -> (Vec<Read>, Vec<Vec<f64>>) {
+    let bases: usize = reads.iter().map(|r| r.seq.len()).sum();
+    let cells = bases * haps.iter().map(|h| h.seq.len()).sum::<usize>();
+    let (reads, rows) = if cells > SHARED_CELLS && reads.len() > 1 && crew::has_help() {
+        // Each thread goes on from one haplotype to the next, so the pieces are reads.
+        let pieces = cells.div_ceil(PIECE_CELLS).min(reads.len());
+        let reads = Arc::new(reads);
+        let piece = {
+            let reads = Arc::clone(&reads);
+            let haps: Vec<Vec<u8>> = haps.iter().map(|h| h.seq.clone()).collect();
+            let args = args.clone();
+            move |i: usize| {
+                let n = reads.len();
+                let own = &reads[i * n / pieces..(i + 1) * n / pieces];
+                let haps: Vec<&[u8]> = haps.iter().map(Vec::as_slice).collect();
+                score(own, &haps, ref_idx, &args)
+            }
+        };
+        let rows = crew::share(pieces, piece);
+        let rows: Vec<_> = rows.into_iter().flatten().collect();
+        let reads = Arc::try_unwrap(reads).unwrap_or_else(|reads| (*reads).clone());
+        (reads, rows)
+    } else {
+        let haps: Vec<&[u8]> = haps.iter().map(|h| h.seq.as_slice()).collect();
+        let rows = score(&reads, &haps, ref_idx, args);
+        (reads, rows)
+    };
+    let scored = reads.into_iter().zip(rows);
+    scored.filter_map(|(read, row)| Some((read, row?))).unzip()
+}
+
+/// From this many cells of the PairHMM on, the threads of a run share the reads of a
+/// region: about a tenth of a second for one.
+const SHARED_CELLS: usize = 50_000_000;
+
+/// The cells of one piece of it.
+const PIECE_CELLS: usize = 10_000_000;
+
+/// The likelihoods of each read given each haplotype; `None` for one that fits none.
+fn score(
+    reads: &[Read],
+    haps: &[&[u8]],
+    ref_idx: usize,
+    args: &LikelihoodArgs,
+) -> Vec<Option<Vec<f64>>> {
     thread_local! {
         /// Kept from region to region for its buffers.
         static HMM: RefCell<(GklPairHmm, HmmInput)> = RefCell::default();
     }
-    HMM.with(|hmm| score_reads_with(&mut hmm.borrow_mut(), reads, haps, ref_idx, args))
+    HMM.with(|hmm| {
+        let hmm = &mut hmm.borrow_mut();
+        let one = |read| score_read(hmm, read, haps, ref_idx, args);
+        reads.iter().map(one).collect()
+    })
 }
 
-fn score_reads_with(
+fn score_read(
     (hmm, input): &mut (GklPairHmm, HmmInput),
-    reads: Vec<Read>,
-    haps: &[Hap],
+    read: &Read,
+    haps: &[&[u8]],
     ref_idx: usize,
     args: &LikelihoodArgs,
-) -> (Vec<Read>, Vec<Vec<f64>>) {
-    let mut kept = Vec::with_capacity(reads.len());
-    let mut likelihoods = Vec::with_capacity(reads.len());
-    for r in reads {
-        input.load(&r, args);
-        hmm.load_read(
-            &input.bases,
-            &input.quals,
-            &input.ins,
-            &input.del,
-            &input.gcp,
-        );
-        let mut row: Vec<f64> = haps.iter().map(|h| hmm.log10_likelihood(&h.seq)).collect();
-        // GATK normalizeLikelihoods: no likelihood more than the mismapping
-        // rate below the best one, which may be the reference haplotype
-        // unless the normalizing is not symmetric.
-        if let Some(cap) = args.mismapping {
-            let best = row
-                .iter()
-                .enumerate()
-                .filter(|&(h, _)| args.symmetric || h != ref_idx)
-                .map(|(_, &v)| v)
-                .fold(f64::NEG_INFINITY, f64::max);
-            let floor = best + cap;
-            for v in &mut row {
-                if *v < floor {
-                    *v = floor;
-                }
+) -> Option<Vec<f64>> {
+    input.load(read, args);
+    hmm.load_read(
+        &input.bases,
+        &input.quals,
+        &input.ins,
+        &input.del,
+        &input.gcp,
+    );
+    let mut row: Vec<f64> = haps.iter().map(|h| hmm.log10_likelihood(h)).collect();
+    // GATK normalizeLikelihoods: no likelihood more than the mismapping
+    // rate below the best one, which may be the reference haplotype
+    // unless the normalizing is not symmetric.
+    if let Some(cap) = args.mismapping {
+        let best = row
+            .iter()
+            .enumerate()
+            .filter(|&(h, _)| args.symmetric || h != ref_idx)
+            .map(|(_, &v)| v)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let floor = best + cap;
+        for v in &mut row {
+            if *v < floor {
+                *v = floor;
             }
         }
-        let best = row.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-        // GATK filterPoorlyModeledEvidence: at most 2 expected errors (capped).
-        let errors = (r.seq.len() as f64 * args.expected_error_rate)
-            .ceil()
-            .min(2.0);
-        let min_true = errors * -4.0;
-        if best < min_true || best.is_nan() {
-            continue;
-        }
-        kept.push(r);
-        likelihoods.push(row);
     }
-    (kept, likelihoods)
+    let best = row.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    // GATK filterPoorlyModeledEvidence: at most 2 expected errors (capped).
+    let errors = (read.seq.len() as f64 * args.expected_error_rate)
+        .ceil()
+        .min(2.0);
+    let min_true = errors * -4.0;
+    (best >= min_true).then_some(row)
 }
 
 /// Bases, base qualities and gap penalties as GATK gives them to the PairHMM.

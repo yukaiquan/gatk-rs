@@ -79,7 +79,7 @@ impl Variants<'_> {
                 if chunks.ready.front().is_some_and(decided)
                     && let Some(job) = chunks.ready.pop_front()
                 {
-                    called.push(pool.send(job.clone())?, job);
+                    called.push(pool.send(job.clone()), job);
                     continue;
                 }
                 // One whose reads are known waits until they are decided.
@@ -99,7 +99,7 @@ impl Variants<'_> {
                 };
                 let window = &mut windows[next];
                 let &mut Window { lo, hi, last, .. } = window;
-                window.job = Some(pool.send(Job::Activity { tid, lo, hi, last })?);
+                window.job = Some(pool.send(Job::Activity { tid, lo, hi, last }));
             }
             if pool.idle() {
                 if done && called.len() == 0 {
