@@ -55,16 +55,101 @@ pub(crate) fn genotype_values(
     Ok(result)
 }
 
+/// The usual genotypes of one record: those whose values are shown as they stand in the
+/// file. Any other is left to [`genotype_values`].
+pub(crate) struct Plain<'a> {
+    pub keys: Vec<&'a str>,
+    kinds: Vec<Kind>,
+    /// As they are shown in a call.
+    alleles: Vec<String>,
+}
+
+enum Kind {
+    Call,
+    Filter,
+    Number,
+    Numbers,
+    Text,
+}
+
+impl<'a> Plain<'a> {
+    pub fn new(cols: &[&'a str]) -> Option<Self> {
+        let keys: Vec<&str> = cols.get(8)?.split(':').collect();
+        let twice = |i: usize| keys[..i].contains(&keys[i]);
+        let late = keys.iter().position(|k| *k == "GT").is_some_and(|i| i != 0);
+        if late || keys.contains(&"GL") || (0..keys.len()).any(twice) {
+            return None;
+        }
+        let kind = |key: &&str| match *key {
+            "GT" => Kind::Call,
+            "FT" => Kind::Filter,
+            "DP" | "GQ" => Kind::Number,
+            "AD" | "PL" => Kind::Numbers,
+            _ => Kind::Text,
+        };
+        Some(Self {
+            kinds: keys.iter().map(kind).collect(),
+            keys,
+            alleles: shown_alleles(cols[3], cols[4]),
+        })
+    }
+
+    /// Set the value of each key. False for a genotype that is not so plain.
+    pub fn read<'b>(&self, genotype: &'b str, values: &mut Vec<Option<&'b str>>) -> bool {
+        values.clear();
+        for value in genotype.split(':') {
+            let Some(kind) = self.kinds.get(values.len()) else {
+                return false;
+            };
+            let given = value != ".";
+            let (plain, shown) = match kind {
+                Kind::Call => (self.is_call(value), true),
+                _ if !given => (true, false),
+                Kind::Filter => (value == "PASS", false),
+                Kind::Number => (is_number(value.as_bytes()), true),
+                Kind::Numbers => (value.as_bytes().split(|&b| b == b',').all(is_number), true),
+                Kind::Text => (true, true),
+            };
+            if !plain {
+                return false;
+            }
+            values.push(shown.then_some(value));
+        }
+        values.resize(self.keys.len(), None);
+        true
+    }
+
+    fn is_call(&self, value: &str) -> bool {
+        value.split(['/', '|']).all(|index| {
+            let known = || index.parse().is_ok_and(|n: usize| n < self.alleles.len());
+            index == "." || (is_number(index.as_bytes()) && known())
+        })
+    }
+
+    /// Show a GT that [`Self::read`] took.
+    pub fn show_call(&self, value: &str, out: &mut String) {
+        let between = if value.contains('|') { '|' } else { '/' };
+        for (i, index) in value.split(['/', '|']).enumerate() {
+            if i > 0 {
+                out.push(between);
+            }
+            match index.parse::<usize>() {
+                Ok(n) => out.push_str(&self.alleles[n]),
+                Err(_) => out.push('.'),
+            }
+        }
+    }
+}
+
+/// Whether it is a small number in its usual form.
+fn is_number(text: &[u8]) -> bool {
+    let digits = text.iter().all(u8::is_ascii_digit);
+    digits && (1..=9).contains(&text.len()) && (text[0] != b'0' || text.len() == 1)
+}
+
 /// GT with the alleles in place of their numbers; a symbolic one is empty.
 fn called_alleles(value: &str, reference: &str, alts: &str) -> Result<String, Failure> {
-    let mut alleles = vec![reference.to_ascii_uppercase()];
-    alleles.extend(alts.split(',').filter(|s| *s != ".").map(|a| {
-        if a.starts_with('<') {
-            String::new()
-        } else {
-            a.to_ascii_uppercase()
-        }
-    }));
+    let alleles = shown_alleles(reference, alts);
     let mut call = Vec::new();
     for index in value.split(['/', '|']) {
         if index == "." {
@@ -80,6 +165,18 @@ fn called_alleles(value: &str, reference: &str, alts: &str) -> Result<String, Fa
         call.push(allele);
     }
     Ok(call.join(if value.contains('|') { "|" } else { "/" }))
+}
+
+fn shown_alleles(reference: &str, alts: &str) -> Vec<String> {
+    let mut alleles = vec![reference.to_ascii_uppercase()];
+    alleles.extend(alts.split(',').filter(|s| *s != ".").map(|a| {
+        if a.starts_with('<') {
+            String::new()
+        } else {
+            a.to_ascii_uppercase()
+        }
+    }));
+    alleles
 }
 
 /// FT in the order HTSJDK keeps its filters, or `None` when the genotype passes.
@@ -202,4 +299,77 @@ fn gl_to_pl(value: &str) -> Result<Option<String>, Failure> {
             .collect::<Vec<_>>()
             .join(","),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What [`Plain`] takes is shown as [`genotype_values`] shows it.
+    #[test]
+    fn plain_genotypes_are_shown_the_same() {
+        let formats = [
+            "GT:AD:DP:GQ:PL",
+            "GT:FT:XX:DP",
+            "AD:DP",
+            "DP:GT",
+            "GT:GL",
+            "GT:DP:DP",
+        ];
+        let calls = [
+            "0/1", "1|2", ".", "./.", "0|1/2", "2", "3/0", "01/1", "+1/1", "", "0/",
+        ];
+        let others = [
+            ".",
+            "7",
+            "1,2,3",
+            "0",
+            "-1",
+            "007",
+            "1,x",
+            "1,,2",
+            "PASS",
+            "q;a",
+            "1.6",
+            "99",
+            "",
+            "1234567890123",
+        ];
+        let requested = HashSet::from(["XX", "GT", "AD", "DP", "GQ", "PL", "FT"]);
+        let (mut plain, mut all) = (0, 0);
+        for format in formats {
+            let n = format.split(':').count();
+            for i in 0..calls.len() * others.len() * 3 {
+                let call = calls[i % calls.len()];
+                let rest = (0..n + 1 - i % 3).map(|k| others[(i / 7 + 5 * k * k) % others.len()]);
+                let sample = std::iter::once(call).chain(rest).collect::<Vec<_>>();
+                let sample = sample[..sample.len() - 1].join(":");
+                let cols = [
+                    "c", "1", ".", "a", "Ct,<DEL>", ".", ".", ".", format, &sample,
+                ];
+                let expected = genotype_values(&cols, 9, Some(&requested));
+                all += 1;
+                let Some(record) = Plain::new(&cols) else {
+                    continue;
+                };
+                let mut values = Vec::new();
+                if !record.read(&sample, &mut values) {
+                    continue;
+                }
+                plain += 1;
+                let mut found = HashMap::new();
+                for (key, value) in record.keys.iter().zip(values) {
+                    let Some(value) = value else { continue };
+                    let mut text = value.to_owned();
+                    if *key == "GT" {
+                        text.clear();
+                        record.show_call(value, &mut text);
+                    }
+                    found.insert(key.to_string(), text);
+                }
+                assert_eq!(Ok(found), expected, "{format} {sample}");
+            }
+        }
+        assert!(plain > 50 && plain < all, "{plain} of {all}");
+    }
 }

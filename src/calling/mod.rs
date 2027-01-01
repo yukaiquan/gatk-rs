@@ -35,6 +35,7 @@ pub mod joint;
 pub mod number;
 pub mod pcr_error;
 pub mod pileup;
+pub mod progress;
 pub mod read;
 pub mod realign;
 pub mod rta;

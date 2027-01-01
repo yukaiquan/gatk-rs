@@ -27,13 +27,15 @@ use super::files::check_output;
 use super::genotype::{self, AfPriors, AlleleKind, PlPlans, allele_counts, genotypes};
 use super::gvcf::{GvcfReader, NON_REF, OLD_SPAN_DEL, Rec, RefCache, parse_int};
 use super::info::{FormatFields, InfoTypes};
-use super::io::{Contig, Error, Reference};
+use super::io::{Contig, Error, Interval, Reference};
 use super::jmath::{GATK_SEED, JavaRandom};
+use super::progress::Progress;
 use super::vcfout::VcfWriter;
 use samples::{Inputs, Likelihoods, Sample, hom_ref, normalize_pl};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Duration;
 use write::Line;
 
 pub struct JointConfig {
@@ -53,6 +55,8 @@ pub struct JointConfig {
     pub index: bool,
     /// Write every position that the input covers (GATK `-all-sites`).
     pub all_sites: bool,
+    /// Tell on standard error how far the run is, this often.
+    pub progress: Option<Duration>,
 }
 
 pub fn run(cfg: &JointConfig, command: Option<&str>) -> Result<(), Error> {
@@ -84,7 +88,7 @@ fn run_one(cfg: &JointConfig, input: &Path, command: Option<&str>) -> Result<(),
     let samples = order.iter().map(|&i| names[i].as_str());
     let header = super::header::genotype_gvcfs(&reader.meta, contigs, samples, command);
     let order: Option<Arc<[usize]>> = (!order.is_sorted()).then(|| order.into());
-    let mut out = Output::create(cfg, &header, &reference)?;
+    let mut out = Output::create(cfg, &header, &reference, intervals.as_deref())?;
     // As GATK: a record is genotyped when its REF span overlaps an interval.
     if let Some(iv) = &intervals {
         reader.restrict(iv)?;
@@ -128,8 +132,8 @@ fn run_merged(cfg: &JointConfig, fast: bool, command: Option<&str>) -> Result<bo
     let lines = merged.lines().filter(|l| l.starts_with("##"));
     let meta: Vec<String> = lines.filter_map(super::header::as_read).collect();
     let header = super::header::genotype_gvcfs(&meta, &contigs, inputs.samples(), command);
-    let mut out = Output::create(cfg, &header, &inputs.reference)?;
     let intervals = inputs.intervals.clone();
+    let mut out = Output::create(cfg, &header, &inputs.reference, intervals.as_deref())?;
     // The records of the merged file that GenotypeGVCFs with the same -L takes.
     let wanted = |rec: &Rec| {
         intervals.as_ref().is_none_or(|v| {
@@ -197,10 +201,20 @@ struct Output {
 }
 
 impl Output {
-    fn create(cfg: &JointConfig, header: &str, reference: &Reference) -> Result<Self, Error> {
+    fn create(
+        cfg: &JointConfig,
+        header: &str,
+        reference: &Reference,
+        intervals: Option<&[Interval]>,
+    ) -> Result<Self, Error> {
+        let progress = cfg.progress.map(|every| {
+            let spans = intervals.unwrap_or_default();
+            Arc::new(Progress::start(every, &reference.contigs, spans))
+        });
         Ok(Self {
             vcf: VcfWriter::create(&cfg.output, header, &reference.contigs, cfg.index)?
-                .helped(cfg.threads),
+                .helped(cfg.threads)
+                .tracked(progress),
             rng: JavaRandom::new(GATK_SEED),
             deletions: Vec::new(),
             crowded: Default::default(),

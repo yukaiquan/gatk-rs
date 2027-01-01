@@ -15,6 +15,7 @@ use gatk_rust::calling::joint::{self, JointConfig};
 use gatk_rust::calling::pcr_error;
 use gatk_rust::calling::{gsw, gvcf};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 /// Accepted so that command lines written for versions up to 0.1.1 still run:
 /// this was the switch from the early experimental modes, which are gone.
@@ -160,6 +161,9 @@ struct Common {
     index: Option<bool>,
     md5: bool,
     command_line: Option<bool>,
+    /// `--seconds-between-progress-updates`, and whether to be silent instead.
+    seconds: Option<f64>,
+    quiet: bool,
 }
 
 impl Common {
@@ -181,6 +185,18 @@ impl Common {
                     )));
                 }
             }
+            "--seconds-between-progress-updates" => {
+                let seconds: f64 = cli.num(key)?;
+                if !(seconds > 0.0 && seconds < 1e9) {
+                    return Err(Failure::cli(format!("{key} must be greater than 0")));
+                }
+                self.seconds = Some(seconds);
+            }
+            "--verbosity" => {
+                let level = cli.value(key)?.to_ascii_uppercase();
+                self.quiet |= matches!(level.as_str(), "ERROR" | "WARNING");
+            }
+            "--QUIET" => self.quiet |= cli.flag(),
             _ if NO_EFFECT.contains(&key) => {
                 cli.value(key)?;
             }
@@ -216,6 +232,12 @@ impl Common {
         self.output
             .clone()
             .ok_or_else(|| Failure::cli("missing -O"))
+    }
+
+    /// How often to tell how far the run is.
+    fn progress(&self) -> Option<Duration> {
+        let seconds = self.seconds.unwrap_or(10.0);
+        (!self.quiet).then(|| Duration::from_secs_f64(seconds))
     }
 
     /// The line that records the command, unless it is switched off.
@@ -638,6 +660,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     cfg.call.read_to_hap = sw_read;
     check_hc(&cfg, mismapping)?;
     cfg.index = common.index.unwrap_or(true);
+    cfg.progress = common.progress();
     cfg.command_line = common.command_line.unwrap_or(true);
     let r = common.reference()?.to_path_buf();
     let i = i.ok_or_else(|| Failure::cli("missing -I"))?;
@@ -761,6 +784,7 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
         intervals,
         threads,
         index: common.index.unwrap_or(true),
+        progress: common.progress(),
     };
     let command = common.command("CombineGVCFs", args);
     combine::run(&cfg, command.as_deref()).map_err(|e| Failure::cli(e.to_string()))?;
@@ -850,6 +874,7 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
         priors,
         threads,
         index: common.index.unwrap_or(true),
+        progress: common.progress(),
         all_sites,
     };
     let command = common.command("GenotypeGVCFs", args);

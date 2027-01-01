@@ -106,7 +106,6 @@ fn identity(path: &Path) -> Option<PathBuf> {
 
 /// An output file on its way. It is written as `NAME.partial` and gets its name when it is
 /// complete, so that a run that is stopped leaves nothing that looks like a result.
-/// What had the name before is removed at the start.
 pub struct Output {
     /// The name that was asked for, for messages.
     path: PathBuf,
@@ -117,7 +116,20 @@ pub struct Output {
 }
 
 impl Output {
+    /// What has the name now is removed at once.
     pub fn create(path: &Path) -> Result<(Self, File), Error> {
+        let (output, file) = Self::replacing(path)?;
+        if output.partial.is_some() {
+            match fs::remove_file(&output.target) {
+                Err(e) if e.kind() != io::ErrorKind::NotFound => output.named(Err(e))?,
+                _ => {}
+            }
+        }
+        Ok((output, file))
+    }
+
+    /// What has the name now stays until the new file is complete.
+    pub fn replacing(path: &Path) -> Result<(Self, File), Error> {
         let fail = |e: io::Error| -> Error {
             let missing = path
                 .parent()
@@ -156,10 +168,7 @@ impl Output {
         match File::create(&partial) {
             Ok(file) => {
                 output.partial = Some(partial);
-                match fs::remove_file(&output.target) {
-                    Err(e) if e.kind() != io::ErrorKind::NotFound => Err(fail(e)),
-                    _ => Ok((output, file)),
-                }
+                Ok((output, file))
             }
             // A file that may be written in a directory that may not.
             Err(e) if e.kind() == io::ErrorKind::PermissionDenied && path.is_file() => {
@@ -197,7 +206,7 @@ impl Drop for Output {
 
 /// Write a small output at once.
 pub fn write(path: &Path, bytes: &[u8]) -> Result<(), Error> {
-    let (output, mut file) = Output::create(path)?;
+    let (output, mut file) = Output::replacing(path)?;
     output.named(file.write_all(bytes))?;
     drop(file);
     output.publish()

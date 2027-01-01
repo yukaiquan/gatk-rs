@@ -3,10 +3,12 @@ use super::caller::VarRecord;
 use super::compress::Bgzf;
 use super::files::Output;
 use super::io::{Contig, Error};
+use super::progress::Progress;
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 fn reg2bin(beg: i64, end: i64, min_shift: u32, depth: u32) -> u32 {
     let end = end - 1;
@@ -184,6 +186,8 @@ pub struct Segment {
     text: Text,
     /// Per record: contig, start, end, and offsets from the start of the segment.
     entries: Vec<(usize, i64, i64, u64, u64)>,
+    /// The contig and end of the last record.
+    end: Option<(usize, i64)>,
 }
 
 enum Text {
@@ -201,10 +205,12 @@ impl Segment {
                 None => Text::Plain(Vec::new()),
             },
             entries: Vec::new(),
+            end: None,
         }
     }
     /// As [`VcfWriter::record`], with the line in `parts`.
     pub fn record(&mut self, tid: usize, beg: i64, end: i64, parts: &[&[u8]]) -> Result<(), Error> {
+        self.end = Some((tid, end));
         match &mut self.text {
             Text::Plain(bytes) => parts.iter().for_each(|x| bytes.extend_from_slice(x)),
             Text::Bgzf(bytes) => {
@@ -234,6 +240,7 @@ pub struct VcfWriter {
     bgzf: Option<Bgzf<BufWriter<File>>>,
     plain: Option<BufWriter<File>>,
     indexer: Option<Indexer>,
+    progress: Option<Arc<Progress>>,
 }
 impl VcfWriter {
     /// `index` asks for an index beside a compressed file.
@@ -263,6 +270,7 @@ impl VcfWriter {
             bgzf,
             plain,
             indexer,
+            progress: None,
         };
         let head = w.raw(header.as_bytes());
         let head = head.and_then(|()| w.bgzf.as_mut().map_or(Ok(()), Bgzf::flush_block));
@@ -272,6 +280,11 @@ impl VcfWriter {
     /// With `threads` threads at work, compress on others than the one that writes.
     pub fn helped(mut self, threads: usize) -> Self {
         self.bgzf = self.bgzf.map(|b| b.helped(threads));
+        self
+    }
+    /// Tell `progress` how far the output is.
+    pub fn tracked(mut self, progress: Option<Arc<Progress>>) -> Self {
+        self.progress = progress;
         self
     }
     fn raw(&mut self, data: &[u8]) -> std::io::Result<()> {
@@ -289,6 +302,9 @@ impl VcfWriter {
         if let (Some(b), Some(ix)) = (&self.bgzf, &mut self.indexer) {
             let ve = b.offset();
             ix.add(tid, beg, end, vs, ve);
+        }
+        if let Some(progress) = &self.progress {
+            progress.reached(tid, end);
         }
         Ok(())
     }
@@ -310,6 +326,9 @@ impl VcfWriter {
             (Text::Plain(bytes), _, Some(p)) => self.output.named(p.write_all(bytes))?,
             _ => return Err("a segment is compressed and the output is not, or not so".into()),
         }
+        if let (Some(progress), Some((tid, end))) = (&self.progress, segment.end) {
+            progress.reached(tid, end);
+        }
         Ok(())
     }
     /// Complete the file and its index, and give them their names.
@@ -328,7 +347,11 @@ impl VcfWriter {
             output.named(written)?;
             output.publish()?;
         }
-        self.output.publish()
+        self.output.publish()?;
+        if let Some(progress) = &self.progress {
+            progress.finish();
+        }
+        Ok(())
     }
 }
 

@@ -2,6 +2,7 @@
 use super::HcConfig;
 use crate::calling::io::{Alignments, Contig, Error, Interval, Keep, ReadCache, Reference};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
+use crate::calling::progress::Progress;
 use crate::calling::read::{self, Op, Read};
 use std::collections::HashMap;
 use std::path::Path;
@@ -25,6 +26,7 @@ pub(super) struct Shared {
     /// The reads that GATK sees and its filters let through.
     keep: Keep,
     pub cache: Arc<ReadCache>,
+    pub progress: Option<Arc<Progress>>,
 }
 
 impl Shared {
@@ -34,6 +36,7 @@ impl Shared {
         spans: &[Interval],
         contigs: &[Contig],
         cfg: &HcConfig,
+        progress: Option<Arc<Progress>>,
     ) -> Self {
         let padding = cfg.region.padding;
         // Padded intervals by contig, sorted and joined; `None` for all reads.
@@ -63,6 +66,7 @@ impl Shared {
                 read: Arc::new(move |r| r.passes_default_filters(min_mapq) && sees(&shards, r)),
             },
             cache: Arc::new(ReadCache::new(spans.iter().map(reads))),
+            progress,
         }
     }
 }
@@ -196,7 +200,7 @@ impl Marks {
 pub(super) struct Ctx {
     pub reference: Reference,
     alignments: Alignments,
-    shared: Shared,
+    pub shared: Shared,
 }
 
 impl Ctx {

@@ -22,6 +22,7 @@ use super::caller::CallConfig;
 use super::files::{check_output, check_whole};
 use super::io::{Contig, Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
+use super::progress::Progress;
 use super::vcfout::VcfWriter;
 use activity::Activity;
 use blocks::Gvcf;
@@ -31,6 +32,8 @@ use order::Order;
 use pool::{Chunk, Job, Out, Pool, Queue, Window};
 use std::collections::VecDeque;
 use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
 use variants::Variants;
 
 #[derive(Clone)]
@@ -68,6 +71,8 @@ pub struct HcConfig {
     pub bp_resolution: bool,
     /// Write an index beside a compressed output.
     pub index: bool,
+    /// Tell on standard error how far the run is, this often.
+    pub progress: Option<Duration>,
 }
 
 impl Default for HcConfig {
@@ -92,6 +97,7 @@ impl Default for HcConfig {
             intervals: None,
             bp_resolution: false,
             index: true,
+            progress: None,
         }
     }
 }
@@ -150,9 +156,17 @@ pub fn run(
     let intervals = given.map(|_| intervals);
     let whole = || (0..contigs.len()).map(|i| (i, 0, contigs[i].len)).collect();
     let spans: Vec<Interval> = intervals.clone().unwrap_or_else(whole);
-    let shared = Shared::new(intervals.as_deref(), &spans, &contigs, cfg);
+    let progress = |every| Arc::new(Progress::start(every, &contigs, &spans));
+    let progress = cfg.progress.map(progress);
+    let shared = Shared::new(
+        intervals.as_deref(),
+        &spans,
+        &contigs,
+        cfg,
+        progress.clone(),
+    );
     let threads = cfg.threads.max(1);
-    let writer = writer.helped(threads);
+    let writer = writer.helped(threads).tracked(progress);
     let parts = Parts {
         pool: Pool::start(reference, input, cfg, &shared, threads),
         ahead: threads * 4,
