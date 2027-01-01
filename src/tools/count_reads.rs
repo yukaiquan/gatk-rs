@@ -1,9 +1,7 @@
 //! Local BAM counting with default filters and optional BAI/CSI interval queries.
 use crate::{Failure, bam::Bam};
-use std::{
-    fs::File,
-    io::{BufReader, Write},
-};
+use gatk_rust::calling::files;
+use std::{fs::File, io::BufReader, path::Path};
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let (filters, args) = crate::bam::filters::ReadFilters::parse(args)?;
     let (mut input, mut output) = (None, None);
@@ -44,7 +42,8 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     if input.contains("://") || output.is_some_and(|p| p.contains("://")) {
         return Err("only local files are supported".into());
     }
-    let file = File::open(input).map_err(|e| format!("cannot open BAM: {e}"))?;
+    files::check_whole(Path::new(input))?;
+    let file = File::open(input).map_err(|e| format!("cannot open {input}: {e}"))?;
     let mut bam = Bam::new(BufReader::new(file))?;
     crate::bam::header::samples(std::io::Cursor::new(bam.text.as_bytes()))?;
     let mut count = 0u64;
@@ -61,7 +60,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
             .map(|r| (r.name.clone(), r.length))
             .collect();
         let regions = crate::interval::IntervalSet::new(intervals).resolve(&dictionary)?;
-        let path = std::path::Path::new(input);
+        let path = Path::new(input);
         let index = crate::bam::index::BamIndex::adjacent(path, bam.references.len())?;
         // Keep immutable header data available while the indexed visitor seeks.
         let references = bam.references.clone();
@@ -73,9 +72,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         })?;
     }
     if let Some(output) = output {
-        File::create(output)
-            .and_then(|mut f| write!(f, "{count}"))
-            .map_err(|e| format!("cannot write output: {e}"))?;
+        files::write(Path::new(output), count.to_string().as_bytes())?;
     }
     println!("Tool returned:\n{count}");
     Ok(())

@@ -17,6 +17,7 @@ pub mod cmath;
 pub mod combine;
 pub mod compress;
 pub mod few;
+pub mod files;
 pub mod genotype;
 pub mod gkl;
 pub mod gsw;

@@ -1,6 +1,7 @@
 //! CountVariants: count the records of a VCF, whole or inside intervals.
 use crate::{Failure, options::IntervalOptions, vcf};
-use std::{fs::File, io::Write, path::PathBuf};
+use gatk_rust::calling::files;
+use std::path::PathBuf;
 
 #[derive(Default)]
 struct Options {
@@ -59,8 +60,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     )?;
     if let Some(path) = options.output {
         // Count and validate the entire input before touching the output file.
-        let mut f = File::create(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        write!(f, "{count}").map_err(|e| e.to_string())?;
+        files::write(&path, count.to_string().as_bytes())?;
     }
     println!("Tool returned:\n{count}");
     Ok(())

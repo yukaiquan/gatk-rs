@@ -19,6 +19,7 @@ mod pool;
 mod variants;
 
 use super::caller::CallConfig;
+use super::files::{check_output, check_whole};
 use super::io::{Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
 use super::vcfout::VcfWriter;
@@ -118,6 +119,8 @@ pub fn run(
     cfg: &HcConfig,
     command: &str,
 ) -> Result<(), Error> {
+    check_output(output, [reference, input])?;
+    check_whole(input)?;
     let given = cfg.intervals.as_deref();
     let (opened, reads, intervals) = open_reads(reference, input, given.unwrap_or_default())?;
     let contigs = opened.contigs.clone();

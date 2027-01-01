@@ -22,6 +22,12 @@ impl Failure {
         }
     }
 }
+/// From the calling code.
+impl From<gatk_rust::calling::io::Error> for Failure {
+    fn from(error: gatk_rust::calling::io::Error) -> Self {
+        error.to_string().into()
+    }
+}
 impl From<String> for Failure {
     fn from(message: String) -> Self {
         Self { code: 2, message }

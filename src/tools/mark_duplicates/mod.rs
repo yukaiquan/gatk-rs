@@ -19,6 +19,7 @@ mod write;
 
 use crate::Failure;
 use ends::{End, F, Marks, R, Representative, Settings};
+use gatk_rust::calling::files;
 use header::{Header, UNKNOWN_LIBRARY, latin1};
 use java::JavaHashSet;
 use options::{Options, Order, Scoring, Tagging};
@@ -27,10 +28,16 @@ use record::{
     FLAG_SUPPLEMENTARY, FLAG_UNMAPPED, Record, TAG_DI, TAG_DS, TAG_DT, TAG_PG, TAG_RG, Tags, Value,
 };
 use std::collections::{BTreeMap, HashMap};
+use std::path::Path;
 
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let options = Options::parse(args)?;
     let command_line = format!("gatkrs MarkDuplicates {}", args.join(" "));
+    let read = std::iter::once(&options.input).chain(&options.reference);
+    let read: Vec<&Path> = read.map(Path::new).collect();
+    files::check_output(Path::new(&options.output), read.iter().copied())?;
+    files::check_output(Path::new(&options.metrics), read)?;
+    files::check_whole(Path::new(&options.input))?;
     let input = source::Input::new(&options.input, options.reference.as_deref())?;
     let started = write::java_date_now();
 
@@ -108,8 +115,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         &marks,
     )
     .map_err(Failure::from)?;
-    std::fs::write(&options.metrics, text)
-        .map_err(|e| Failure::from(format!("cannot write {}: {e}", options.metrics)))?;
+    files::write(Path::new(&options.metrics), text.as_bytes())?;
     println!("Tool returned:\n0");
     Ok(())
 }

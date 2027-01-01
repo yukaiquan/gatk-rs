@@ -6,6 +6,7 @@ use crate::{
     options::once,
     reference::Reference,
 };
+use gatk_rust::calling::files;
 use std::{
     collections::{BTreeMap, HashSet},
     fs::File,
@@ -73,9 +74,9 @@ impl Options {
 
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let options = Options::parse(args)?;
-    let mut bam = Bam::new(BufReader::new(
-        File::open(&options.input).map_err(|e| e.to_string())?,
-    ))?;
+    files::check_whole(Path::new(&options.input))?;
+    let file = File::open(&options.input).map_err(|e| format!("{}: {e}", options.input))?;
+    let mut bam = Bam::new(BufReader::new(file))?;
     bam::header::samples(std::io::Cursor::new(bam.text.as_bytes()))?;
     let read_groups = read_groups(&bam.text)?;
     let reference = options
@@ -111,10 +112,7 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
         }
     }
     let text = loci.render(reference)?;
-    File::create(&options.output)
-        .and_then(|mut f| f.write_all(&text))
-        .map_err(|e| format!("cannot write pileup: {e}"))?;
-    Ok(())
+    Ok(files::write(Path::new(&options.output), &text)?)
 }
 
 /// The read groups of the header, which must all belong to one sample.

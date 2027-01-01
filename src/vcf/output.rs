@@ -2,7 +2,7 @@
 use crate::Failure;
 use gatk_rust::calling::{
     compress::Bgzf,
-    header,
+    files, header,
     vcfout::{Indexer, index_path},
 };
 use std::{
@@ -360,7 +360,10 @@ pub(crate) fn write_md5(output: &Path) -> Result<(), Failure> {
     let mut path = output.as_os_str().to_owned();
     path.push(".md5");
     let path = PathBuf::from(path);
-    fs::write(&path, format!("{:x}", digest.finalize())).map_err(|e| fail(&path, e))
+    Ok(files::write(
+        &path,
+        format!("{:x}", digest.finalize()).as_bytes(),
+    )?)
 }
 
 pub(crate) fn info_line([id, number, kind, description]: [&str; 4]) -> String {

@@ -1,6 +1,7 @@
 //! BGZF VCF writing with TBI (or CSI for long contigs) index generation.
 use super::caller::VarRecord;
 use super::compress::Bgzf;
+use super::files::Output;
 use super::io::{Contig, Error};
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -92,6 +93,12 @@ impl Indexer {
     }
     /// `starts` is where each block of the file starts.
     pub fn write(&self, path: &Path, starts: &[u64]) -> Result<(), Error> {
+        let bytes = self.bytes(starts)?;
+        std::fs::write(path, bytes)
+            .map_err(|e| format!("cannot write {}: {e}", path.display()).into())
+    }
+    /// The index file.
+    fn bytes(&self, starts: &[u64]) -> std::io::Result<Vec<u8>> {
         let at = |offset: u64| (starts[(offset >> 16) as usize] << 16) | (offset & 0xffff);
         let mut b: Vec<u8> = Vec::new();
         let names: Vec<u8> = self
@@ -160,10 +167,9 @@ impl Indexer {
             }
         }
         b.extend_from_slice(&0u64.to_le_bytes());
-        let mut w = Bgzf::new(BufWriter::new(File::create(path)?));
+        let mut w = Bgzf::new(Vec::new());
         w.write_all(&b)?;
-        w.finish()?;
-        Ok(())
+        Ok(w.finish()?.0)
     }
 }
 
@@ -221,8 +227,10 @@ impl Segment {
 }
 
 /// Indexed, BGZF-compressed VCF output (plain text when the path does not end in .gz).
+/// It has its name only once it is complete; see [`Output`].
 pub struct VcfWriter {
     path: PathBuf,
+    output: Output,
     bgzf: Option<Bgzf<BufWriter<File>>>,
     plain: Option<BufWriter<File>>,
     indexer: Option<Indexer>,
@@ -235,29 +243,30 @@ impl VcfWriter {
         contigs: &[Contig],
         index: bool,
     ) -> Result<Self, Error> {
-        let f = BufWriter::new(File::create(path)?);
+        let (output, file) = Output::create(path)?;
+        let file = BufWriter::new(file);
         let gz = path.extension().is_some_and(|e| e == "gz");
-        let mut w = if gz {
+        let indexer = (gz && index).then(|| {
             let max = contigs.iter().map(|c| c.len).max().unwrap_or(0);
-            Self {
-                path: path.to_path_buf(),
-                bgzf: Some(Bgzf::new(f)),
-                plain: None,
-                indexer: index
-                    .then(|| Indexer::new(contigs.iter().map(|c| c.name.clone()).collect(), max)),
-            }
-        } else {
-            Self {
-                path: path.to_path_buf(),
-                bgzf: None,
-                plain: Some(f),
-                indexer: None,
-            }
+            let indexer = Indexer::new(contigs.iter().map(|c| c.name.clone()).collect(), max);
+            // That of the file before is none of this one.
+            let _ = std::fs::remove_file(index_path(path, indexer.is_csi()));
+            indexer
+        });
+        let (bgzf, plain) = match gz {
+            true => (Some(Bgzf::new(file)), None),
+            false => (None, Some(file)),
         };
-        w.raw(header.as_bytes())?;
-        if let Some(b) = w.bgzf.as_mut() {
-            b.flush_block()?;
-        }
+        let mut w = Self {
+            path: path.to_path_buf(),
+            output,
+            bgzf,
+            plain,
+            indexer,
+        };
+        let head = w.raw(header.as_bytes());
+        let head = head.and_then(|()| w.bgzf.as_mut().map_or(Ok(()), Bgzf::flush_block));
+        w.output.named(head)?;
         Ok(w)
     }
     /// With `threads` threads at work, compress on others than the one that writes.
@@ -275,7 +284,8 @@ impl VcfWriter {
     /// Write one record line (with trailing newline). `beg`/`end` are 0-based half-open.
     pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
         let vs = self.bgzf.as_ref().map_or(0, Bgzf::offset);
-        self.raw(line)?;
+        let written = self.raw(line);
+        self.output.named(written)?;
         if let (Some(b), Some(ix)) = (&self.bgzf, &mut self.indexer) {
             let ve = b.offset();
             ix.add(tid, beg, end, vs, ve);
@@ -290,30 +300,35 @@ impl VcfWriter {
     pub fn append(&mut self, segment: &Segment) -> Result<(), Error> {
         match (&segment.text, &mut self.bgzf, &mut self.plain) {
             (Text::Bgzf(bytes), Some(b), _) => {
-                let base = b.append(bytes)?;
+                let base = self.output.named(b.append(bytes))?;
                 if let Some(ix) = &mut self.indexer {
                     for &(tid, beg, end, from, to) in &segment.entries {
                         ix.add(tid, beg, end, base + from, base + to);
                     }
                 }
             }
-            (Text::Plain(bytes), _, Some(p)) => p.write_all(bytes)?,
+            (Text::Plain(bytes), _, Some(p)) => self.output.named(p.write_all(bytes))?,
             _ => return Err("a segment is compressed and the output is not, or not so".into()),
         }
         Ok(())
     }
+    /// Complete the file and its index, and give them their names.
     pub fn finish(self) -> Result<(), Error> {
         let mut starts = Vec::new();
         if let Some(b) = self.bgzf {
-            starts = b.finish()?.1;
+            starts = self.output.named(b.finish())?.1;
         }
         if let Some(mut p) = self.plain {
-            p.flush()?;
+            self.output.named(p.flush())?;
         }
+        // The index comes first, so that whoever waits for the file finds both.
         if let Some(ix) = self.indexer {
-            ix.write(&index_path(&self.path, ix.is_csi()), &starts)?;
+            let (output, mut file) = Output::create(&index_path(&self.path, ix.is_csi()))?;
+            let written = ix.bytes(&starts).and_then(|b| file.write_all(&b));
+            output.named(written)?;
+            output.publish()?;
         }
-        Ok(())
+        self.output.publish()
     }
 }
 

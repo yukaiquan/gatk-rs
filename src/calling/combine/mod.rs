@@ -24,6 +24,7 @@ pub(super) mod site;
 mod sweep;
 mod walk;
 
+use super::files::check_output;
 use super::gvcf::{GvcfReader, Rec, merge_intervals};
 use super::info::InfoTypes;
 use super::io::{Contig, Error, Interval, Reference};
@@ -74,6 +75,7 @@ impl Inputs {
             for r in &mut readers {
                 r.restrict(iv)?;
             }
+            GvcfReader::warn_unindexed(&readers);
         }
         let mut columns: Vec<Column> = Vec::new();
         for (input, r) in readers.iter().enumerate() {
@@ -210,6 +212,7 @@ fn warn_crossed(cutter: &Cutter) {
 }
 
 pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
+    check_output(&cfg.output, read(&cfg.reference, &cfg.inputs))?;
     let inputs = Inputs::open(&cfg.reference, &cfg.inputs, cfg.intervals.as_deref())?;
     let header = inputs.header(command)?;
     let mut out = VcfWriter::create(&cfg.output, &header, inputs.contigs(), cfg.index)?;
@@ -219,6 +222,14 @@ pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
     pieces::run_pieces(&mut cutter, &mut mergers, Merger::merge, |x| out.append(&x))?;
     warn_crossed(&cutter);
     out.finish()
+}
+
+/// All the files that a run reads.
+pub(super) fn read<'a>(
+    reference: &'a Path,
+    inputs: &'a [PathBuf],
+) -> impl Iterator<Item = &'a Path> {
+    std::iter::once(reference).chain(inputs.iter().map(PathBuf::as_path))
 }
 
 /// Compression level of the output. At this level a cohort GVCF is still

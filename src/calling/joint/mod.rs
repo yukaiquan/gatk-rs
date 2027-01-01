@@ -22,7 +22,8 @@ mod samples;
 mod write;
 
 use super::annotation::draw_qd;
-use super::combine::{Inputs as GvcfInputs, record::depth};
+use super::combine::{Inputs as GvcfInputs, read, record::depth};
+use super::files::check_output;
 use super::genotype::{self, AfPriors, AlleleKind, PlPlans, allele_counts, genotypes};
 use super::gvcf::{GvcfReader, NON_REF, OLD_SPAN_DEL, Rec, RefCache, parse_int};
 use super::info::{FormatFields, InfoTypes};
@@ -55,6 +56,7 @@ pub struct JointConfig {
 }
 
 pub fn run(cfg: &JointConfig, command: Option<&str>) -> Result<(), Error> {
+    check_output(&cfg.output, read(&cfg.reference, &cfg.inputs))?;
     match cfg.inputs.as_slice() {
         [one] => run_one(cfg, one, command),
         _ => {
@@ -86,6 +88,7 @@ fn run_one(cfg: &JointConfig, input: &Path, command: Option<&str>) -> Result<(),
     // As GATK: a record is genotyped when its REF span overlaps an interval.
     if let Some(iv) = &intervals {
         reader.restrict(iv)?;
+        GvcfReader::warn_unindexed(std::slice::from_ref(&reader));
     }
     if cfg.all_sites {
         let samples = reader.samples.len();
