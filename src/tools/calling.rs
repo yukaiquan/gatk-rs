@@ -697,10 +697,14 @@ fn check_hc(cfg: &HcConfig, mismapping: i32) -> Result<(), Failure> {
     Ok(())
 }
 
-/// Add the file of a `-V`, or those that a list names.
+/// Add the file of a `-V`, or those that a list names. GATK takes only files named
+/// `.list` or `.args` as lists; here a text file of paths may have any other name too.
 fn take_inputs(inputs: &mut Vec<PathBuf>, value: &str) -> Result<(), Failure> {
     let lower = value.to_ascii_lowercase();
-    if lower.ends_with(".list") || lower.ends_with(".args") {
+    if lower.ends_with(".list")
+        || lower.ends_with(".args")
+        || combine::names_files(Path::new(value))
+    {
         let listed = combine::input_list(Path::new(value));
         inputs.extend(listed.map_err(|e| Failure::cli(e.to_string()))?);
     } else {
@@ -866,6 +870,44 @@ mod tests {
             let text = message(run, &["--rust-experimental", "true"]);
             assert_eq!(text, "unsupported argument: --rust-experimental");
         }
+    }
+
+    #[test]
+    fn a_list_of_gvcfs_may_have_any_name() {
+        let dir = std::env::temp_dir().join(format!("gatkrs-list-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let taken = |name: &str, text: &[u8]| {
+            let path = dir.join(name);
+            std::fs::write(&path, text).unwrap();
+            let mut inputs = Vec::new();
+            take_inputs(&mut inputs, path.to_str().unwrap())
+                .ok()
+                .unwrap();
+            if inputs == [path] { None } else { Some(inputs) }
+        };
+        let two = Some(vec![
+            PathBuf::from("a.g.vcf.gz"),
+            PathBuf::from("b.g.vcf.gz"),
+        ]);
+        for name in ["x.list", "x.args", "x.txt", "x"] {
+            assert_eq!(taken(name, b"a.g.vcf.gz\nb.g.vcf.gz\n"), two, "{name}");
+            assert_eq!(
+                taken(name, b"\n# two\r\na.g.vcf.gz\r\nb.g.vcf.gz"),
+                two,
+                "{name}"
+            );
+        }
+        // GVCFs, damaged ones too, and anything that is not text stay what they are.
+        for text in [
+            &b"##fileformat=VCFv4.2\n#CHROM\tPOS\n"[..],
+            b"#CHROM\tPOS\n",
+            b"chr1\t1\t.\tA\t<NON_REF>\n",
+            b"\x1f\x8b\x08\x04\x00\x00",
+            b"",
+        ] {
+            assert_eq!(taken("x.g.vcf", text), None);
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

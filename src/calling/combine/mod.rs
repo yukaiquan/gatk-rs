@@ -30,6 +30,7 @@ use super::io::{Contig, Error, Interval, Reference};
 use super::vcfout::VcfWriter;
 use merger::{Column, Merger};
 use pieces::Cutter;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -210,6 +211,26 @@ pub fn input_list(path: &Path) -> Result<Vec<PathBuf>, Error> {
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .map(PathBuf::from)
         .collect())
+}
+
+/// Whether a file reads as a list of paths and not as a GVCF: plain text whose first
+/// line, blank lines and comments aside, is neither a header line nor split by tabs.
+/// Pipes are left alone, since looking would take away their first bytes.
+pub fn names_files(path: &Path) -> bool {
+    if !std::fs::metadata(path).is_ok_and(|m| m.is_file()) {
+        return false;
+    }
+    let mut head = Vec::new();
+    let read = std::fs::File::open(path).and_then(|f| f.take(1 << 16).read_to_end(&mut head));
+    if read.is_err() {
+        return false;
+    }
+    let mut lines = head.split(|&b| b == b'\n').map(<[u8]>::trim_ascii);
+    let first = lines.find(|l| {
+        let comment = l.starts_with(b"#") && !l.starts_with(b"##") && !l.starts_with(b"#CHROM");
+        !l.is_empty() && !comment
+    });
+    first.is_some_and(|l| l[0] != b'#' && !l.iter().any(u8::is_ascii_control))
 }
 
 #[cfg(test)]
