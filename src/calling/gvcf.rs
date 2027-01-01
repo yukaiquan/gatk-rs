@@ -634,7 +634,9 @@ impl GvcfReader {
         let mut lines = open_lines(path, threads)?;
         let mut meta = Vec::new();
         let mut buf = Vec::new();
+        let mut line = 0;
         let samples: Vec<String> = loop {
+            line += 1;
             if !lines.read(&mut buf)? {
                 return Err(format!("{}: no #CHROM header line", path.display()).into());
             }
@@ -644,7 +646,13 @@ impl GvcfReader {
             } else if l.starts_with("#CHROM") {
                 break l.split('\t').skip(9).map(str::to_string).collect();
             } else {
-                return Err(format!("{}: malformed header line", path.display()).into());
+                return Err(format!(
+                    "{}: not a GVCF: line {line} is neither a ## line nor the #CHROM line. \
+                     To give many GVCFs at once, write one path per line in a text file, \
+                     such as gvcfs.list",
+                    path.display()
+                )
+                .into());
             }
         };
         if samples.is_empty() {

@@ -311,8 +311,8 @@ gatkrs CombineGVCFs -R ref.fa \
     -O cohort.g.vcf.gz [-L contig[:start-end]]... [--threads N]
 ```
 
-`-V` can be repeated, or point at a `.list`/`.args` file with one path per
-line. Inputs are GVCFs from `HaplotypeCaller -ERC GVCF` (GATK's or general
+`-V` can be repeated, or point at a text file with one path per line. GATK wants
+such a list to be named `.list` or `.args`; gatkrs takes it under any name. Inputs are GVCFs from `HaplotypeCaller -ERC GVCF` (GATK's or general
 mode's) or earlier CombineGVCFs output, plain or bgzipped and sorted in the
 contig order of their header, which is also the order of the output. Any ploidy works. `-L` limits the output to intervals; a
 bgzipped input with a `.tbi` or `.csi` beside it is then read only around them.
