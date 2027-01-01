@@ -10,7 +10,7 @@ def digest(path):
  with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 original=O/'original.tsv';ok(['VariantsToTable','-V',s,'-O',original,*fields],True);assert original.stat().st_size>64*1024*1024
 out=O/'stream.tsv';metrics=O/'metrics.json';q=subprocess.run([sys.executable,str(R/'scripts/measure_cli.py'),str(metrics),str(E),'VariantsToTable','-V',str(s),'-O',str(out),*fields,*stream],capture_output=True,text=True,timeout=180);assert q.returncode==0,q.stderr;assert digest(out)==digest(original)
-q=run(['VariantsToTable','-V',s,'-O',O/'old.tsv',*fields,'--rust-stream-output','false']);assert q.returncode!=0 and '64 MiB' in q.stderr and not (O/'old.tsv').exists()
+q=run(['VariantsToTable','-V',s,'-O',O/'old.tsv',*fields,'--rust-stream-output','false']);assert q.returncode==0 and (O/'old.tsv').stat().st_size>1<<26
 # Replay independently frozen original small table cases through the new actual entry.
 prior=R/'tests/work/table-ad-verified';d=json.loads((prior/'results.json').read_text());checks=[]
 for c in d['cases']:

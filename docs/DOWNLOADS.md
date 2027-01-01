@@ -28,6 +28,13 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 | `macos-x86_64.tar.gz` | Intel Macs |
 | `windows-x86_64.zip` | 64-bit Windows 10 or later, Windows Server 2016 or later |
 
+## New in 0.1.9
+
+- **Cut-off BAM, CRAM and `.vcf.gz` files** are refused instead of being read as if they were complete, and an output has its name only once it is complete (until then it ends in `.partial`).
+- **`HaplotypeCaller`** uses all threads in a very deep region, and is several times as fast with many small intervals or contigs. The records are the same.
+- **Progress** is told on standard error every 10 seconds by the three calling commands (`--QUIET` turns it off).
+- **`VariantsToTable`** writes tables of any size.
+
 ## New in 0.1.8
 
 - **`GatherVcfs`** joins files of any size; before, it stopped at 64 MiB of text.

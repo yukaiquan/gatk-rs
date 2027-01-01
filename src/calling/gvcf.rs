@@ -338,6 +338,10 @@ impl Lines {
         buf.clear();
         self.line(|part| buf.extend_from_slice(part))?;
         let any = !buf.is_empty();
+        if any && !buf.ends_with(b"\n") {
+            let path = &self.path;
+            eprintln!("warning: the last line of {path} has no line end. The file may be cut off");
+        }
         while matches!(buf.last(), Some(b'\n' | b'\r')) {
             buf.pop();
         }

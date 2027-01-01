@@ -30,9 +30,9 @@
     "pass": true
   },
   {
-    "case": "output_limit",
-    "exit": 2,
-    "output_bytes": 9,
+    "case": "large_output",
+    "exit": 0,
+    "output_bytes": 69206148,
     "pass": true
   }
 ]

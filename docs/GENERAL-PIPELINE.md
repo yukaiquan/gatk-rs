@@ -318,6 +318,48 @@ on the one thread. The bytes of the output and of its index are the same. The
 machine used here has four cores, where the gain is small (1.05 to 1.01 s and
 0.86 to 0.83 s); more threads were not timed.
 
+### Deep regions and small intervals
+
+Two kinds of input left threads idle up to 0.1.8.
+
+**A region with thousands of reads.** One region was one thread's work, and the
+chunks after it waited to be written. Nearly all of its time goes to the PairHMM,
+which scores each read on its own. From 50 million cells on (a few milliseconds),
+the reads of a region are now cut into pieces, and threads without work take
+them (`src/calling/crew.rs`). The result of a read does not depend on who scores it.
+
+**Many small intervals or contigs.** They were worked through one after the
+other, each with its own decoding. Now the windows of all of them form one
+stream, small ones go to a thread together, and the cache of reads spans them: a
+CRAM container with reads of 25 small contigs is decoded once, not 50 times.
+
+Wall time on simulated data, best of three runs (one for the first row), the
+records the same as GATK 4.6.2.0's or 0.1.8's:
+
+| Data | Threads | 0.1.8 | 0.1.9 |
+|---|---|---|---|
+| 1.4 Mb at 15x with one pile of reads | 1 | 27.0 s | 26.9 s |
+| | 2 | | 15.0 s |
+| | 4 | 25.4 s | 8.6 s |
+| 1,000 intervals of 200 bases, BAM | 1 | 4.09 s | 0.56 s |
+| | 4 | 4.14 s | 0.25 s |
+| 250 contigs of 4,000 bases, CRAM | 1 | 5.95 s | 1.46 s |
+| | 4 | 5.92 s | 0.47 s |
+| 1.4 Mb at 15x, CRAM | 1 | 2.19 s | 2.17 s |
+| | 4 | 0.71 s | 0.68 s |
+
+GATK took 51 s for the first. With `-ERC NONE` the order of GATK's random draws
+ties each interval to the one before, so only the decoding is shared there.
+
+### Files that are cut off
+
+The three commands, and the tools that read a BAM or a compressed VCF, first look
+at the end of each input: BGZF files have an empty block there, CRAM files a
+container with a fixed content. Without it the file was cut off, and the run
+stops. Pipes are not checked. Outputs are written as `NAME.partial` and renamed
+at the end, the index first. `/dev/stdout`, pipes and devices are written to
+directly.
+
 ### Not yet supported
 
 - Multiple samples in one BAM, `--bam-output`, `--alleles`, `--dbsnp`, adaptive pruning, other annotations and read filters; [ARGUMENTS.md](ARGUMENTS.md) has the full list.
