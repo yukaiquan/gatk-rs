@@ -2,7 +2,7 @@
   {
     "case": "mixed_missing_alt",
     "exit": 2,
-    "error": "ERROR: /home/user/w/t019/tests/work/split/mixed_missing_alt.vcf: mixed missing ALT alleles are unsupported for split output",
+    "error": "ERROR: tests/work/split/mixed_missing_alt.vcf: mixed missing ALT alleles are unsupported for split output",
     "pass": true
   },
   {

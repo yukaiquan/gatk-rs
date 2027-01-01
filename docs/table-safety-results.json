@@ -32,13 +32,13 @@
   {
     "case": "compressed_missing_index",
     "exit": 2,
-    "error": "ERROR: /home/user/w/t019/tests/work/table/safety.vcf.gz: a readable .tbi or .csi index is required for compressed input: No such file or directory (os error 2)",
+    "error": "ERROR: tests/work/table/safety.vcf.gz: a readable .tbi or .csi index is required for compressed input: No such file or directory (os error 2)",
     "pass": true
   },
   {
     "case": "breakend",
     "exit": 2,
-    "error": "ERROR: /home/user/w/t019/tests/work/table/breakend.vcf: VariantsToTable breakend alleles are unsupported",
+    "error": "ERROR: tests/work/table/breakend.vcf: VariantsToTable breakend alleles are unsupported",
     "pass": true
   },
   {
