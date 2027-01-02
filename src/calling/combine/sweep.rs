@@ -74,7 +74,7 @@ impl Track {
     }
 }
 
-/// A place where a variant starts, with the last record of each input there.
+/// A place where a variant starts, with the last record of each group of samples there.
 struct Site {
     at: Place,
     records: Vec<Option<Slot>>,
@@ -94,6 +94,7 @@ enum Out<R> {
 /// worker, and hand what comes of them to `write` in order.
 pub(super) fn sweep<W: Send, R: Send>(
     readers: Vec<GvcfReader>,
+    groups: Vec<usize>,
     intervals: Option<&[Interval]>,
     workers: &mut [(Merger, W)],
     work: impl Fn(&mut W, &Rec) -> Result<Option<R>, Error> + Sync,
@@ -146,6 +147,7 @@ pub(super) fn sweep<W: Send, R: Send>(
         drop(send);
         let mut sweeper = Sweeper {
             tracks: Vec::with_capacity(n),
+            groups,
             intervals,
             helpers,
             jobs: &jobs,
@@ -166,6 +168,8 @@ pub(super) fn sweep<W: Send, R: Send>(
 /// alleles and depends on all records before, so there is only one.
 struct Sweeper<'a, R, Run, Write> {
     tracks: Vec<Track>,
+    /// The group of each input's samples.
+    groups: Vec<usize>,
     intervals: Option<&'a [Interval]>,
     /// How many other threads there are.
     helpers: usize,
@@ -210,10 +214,20 @@ where
         let in_piece = (COLUMNS / n).clamp(1, SITES);
         let mut sites = Vec::new();
         let mut seq = 0;
+        // For each group the input that started its last record, and where.
+        let count = self.groups.iter().max().map_or(0, |n| n + 1);
+        let mut last: Vec<(usize, u64)> = vec![(0, u64::MAX); count];
+        for (i, &group) in self.groups.iter().enumerate().rev() {
+            last[group].0 = i;
+        }
         while let Some(place) = heap.head() {
             let mut variant = false;
             while heap.head() == Some(place) {
                 let i = heap.poll().expect("an input is queued");
+                let before = std::mem::replace(&mut last[self.groups[i]], (i, place));
+                if before.1 == place {
+                    return Err(Unusual.into());
+                }
                 let t = &mut self.tracks[i];
                 let batch = t.batch.as_ref().expect("a record is queued");
                 variant |= batch.keys[t.next] & 1 == 1;
@@ -226,9 +240,6 @@ where
                     next = self.tracks[i].key();
                 }
                 if let Some(key) = next {
-                    if key >> 1 == place {
-                        return Err(Unusual.into());
-                    }
                     heap.offer(key >> 1, i);
                 }
             }
@@ -238,7 +249,7 @@ where
             let at = ((place >> 40) as usize, (place & ((1 << 40) - 1)) as i64);
             // Outside the intervals a line ends only where a record follows.
             if inside(self.intervals, at) || heap.head() == Some(place + 1) {
-                let records = self.tracks.iter().map(Track::current).collect();
+                let records = last.iter().map(|x| self.tracks[x.0].current()).collect();
                 sites.push(Site { at, records });
                 if sites.len() == in_piece {
                     self.send(std::mem::take(&mut sites))?;

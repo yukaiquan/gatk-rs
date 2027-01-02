@@ -30,7 +30,7 @@ use super::info::{FormatFields, InfoTypes};
 use super::io::{Contig, Error, Interval, Reference};
 use super::jmath::{GATK_SEED, JavaRandom};
 use super::progress::Progress;
-use super::vcfout::VcfWriter;
+use super::vcfout::{Shape, VcfWriter};
 use samples::{Inputs, Likelihoods, Sample, hom_ref, normalize_pl};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -38,6 +38,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 use write::Line;
 
+#[derive(Default)]
 pub struct JointConfig {
     pub reference: PathBuf,
     /// One GVCF, or several to be merged on the way.
@@ -53,6 +54,8 @@ pub struct JointConfig {
     pub threads: usize,
     /// Write an index beside a compressed output.
     pub index: bool,
+    /// What is left out of the output.
+    pub shape: Shape,
     /// Write every position that the input covers (GATK `-all-sites`).
     pub all_sites: bool,
     /// Tell on standard error how far the run is, this often.
@@ -212,7 +215,7 @@ impl Output {
             Arc::new(Progress::start(every, &reference.contigs, spans))
         });
         Ok(Self {
-            vcf: VcfWriter::create(&cfg.output, header, &reference.contigs, cfg.index)?
+            vcf: VcfWriter::create(&cfg.output, header, &reference.contigs, cfg.index, &cfg.shape)?
                 .helped(cfg.threads)
                 .tracked(progress),
             rng: JavaRandom::new(GATK_SEED),

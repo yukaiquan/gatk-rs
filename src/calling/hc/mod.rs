@@ -23,7 +23,7 @@ use super::files::{again, check_output, check_whole};
 use super::io::{Contig, Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
 use super::progress::Progress;
-use super::vcfout::VcfWriter;
+use super::vcfout::{Shape, VcfWriter};
 use activity::Activity;
 use blocks::Gvcf;
 use chunk::{Before, Called, Made, call_chunk};
@@ -71,6 +71,8 @@ pub struct HcConfig {
     pub bp_resolution: bool,
     /// Write an index beside a compressed output.
     pub index: bool,
+    /// What is left out of the output.
+    pub shape: Shape,
     /// Tell on standard error how far the run is, this often.
     pub progress: Option<Duration>,
 }
@@ -97,6 +99,7 @@ impl Default for HcConfig {
             intervals: None,
             bp_resolution: false,
             index: true,
+            shape: Shape::default(),
             progress: None,
         }
     }
@@ -161,7 +164,7 @@ pub fn run(
         (phasing, bands)
     });
     let header = super::header::haplotype_caller(&contigs, &reads.sample, command, gvcf);
-    let writer = VcfWriter::create(output, &header, &contigs, cfg.index)?;
+    let writer = VcfWriter::create(output, &header, &contigs, cfg.index, &cfg.shape)?;
     let names: Vec<String> = contigs.iter().map(|c| c.name.clone()).collect();
     let intervals = given.map(|_| intervals);
     let whole = || (0..contigs.len()).map(|i| (i, 0, contigs[i].len)).collect();

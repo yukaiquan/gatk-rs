@@ -53,7 +53,7 @@ impl Dir {
             intervals,
             threads,
             index: true,
-            progress: None,
+            ..Default::default()
         };
         combine::run(&cfg, Some("CombineGVCFs")).unwrap();
         self.records(output)
@@ -79,8 +79,8 @@ impl Dir {
             priors: AfPriors::default(),
             threads,
             index: true,
-            progress: None,
             all_sites: false,
+            ..Default::default()
         };
         run(&cfg, Some("GenotypeGVCFs"))?;
         Ok(self.records("joint.vcf"))
@@ -109,8 +109,8 @@ impl Dir {
             priors: AfPriors::default(),
             threads,
             index: true,
-            progress: None,
             all_sites: true,
+            ..Default::default()
         };
         run(&cfg, Some("GenotypeGVCFs"))?;
         Ok(self.records("all.vcf.gz"))
@@ -355,6 +355,7 @@ fn contigs_go_in_the_order_of_the_input() {
         threads: 1,
         index: true,
         progress: None,
+        ..Default::default()
     };
     let error = combine::run(&cfg, Some("")).unwrap_err().to_string();
     assert!(error.contains("contig c1 has 1999 bases there and 2000 in the reference"));
@@ -456,6 +457,7 @@ fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
             index: false,
             progress: None,
             all_sites: false,
+            ..Default::default()
         };
         run(&cfg, Some("")).unwrap_err().to_string()
     };
@@ -721,6 +723,7 @@ fn an_error_in_one_of_several_gvcfs_ends_the_run() {
             index: false,
             progress: None,
             all_sites: false,
+            ..Default::default()
         };
         let error = run(&cfg, Some("")).unwrap_err().to_string();
         assert!(error.contains("the allele R is not made of"), "{error}");
@@ -732,6 +735,7 @@ fn an_error_in_one_of_several_gvcfs_ends_the_run() {
             threads,
             index: false,
             progress: None,
+            ..Default::default()
         };
         let error = combine::run(&cfg, None).unwrap_err().to_string();
         assert!(error.contains("the allele R is not made of"), "{error}");

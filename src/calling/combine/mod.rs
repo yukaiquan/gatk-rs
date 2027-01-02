@@ -29,9 +29,10 @@ use super::gvcf::{GvcfReader, Rec, merge_intervals};
 use super::info::InfoTypes;
 use super::io::{Contig, Error, Interval, Reference};
 use super::progress::Progress;
-use super::vcfout::VcfWriter;
+use super::vcfout::{Shape, VcfWriter};
 use merger::{Column, Merger};
 use pieces::Cutter;
+use std::collections::HashMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -40,6 +41,7 @@ use std::time::Duration;
 /// A contig and a 0-based position on it.
 type Place = (usize, i64);
 
+#[derive(Default)]
 pub struct CombineConfig {
     pub reference: PathBuf,
     pub inputs: Vec<PathBuf>,
@@ -49,6 +51,11 @@ pub struct CombineConfig {
     pub threads: usize,
     /// Write an index beside a compressed output.
     pub index: bool,
+    /// What is left out of the output.
+    pub shape: Shape,
+    /// End blocks before every multiple of this, 0 for none (GATK
+    /// `--break-bands-at-multiples-of`).
+    pub break_at: i64,
     /// Tell on standard error how far the run is, this often.
     pub progress: Option<Duration>,
 }
@@ -58,6 +65,8 @@ pub(super) struct Inputs {
     pub reference: Reference,
     /// Sorted by name.
     columns: Vec<Column>,
+    /// For each input, the number of its samples' group; see [`group`].
+    groups: Vec<usize>,
     readers: Vec<GvcfReader>,
     /// Sorted and merged.
     pub intervals: Option<Vec<Interval>>,
@@ -81,26 +90,18 @@ impl Inputs {
             }
             GvcfReader::warn_unindexed(&readers);
         }
+        let (groups, lists) = group(&readers)?;
         let mut columns: Vec<Column> = Vec::new();
-        for (input, r) in readers.iter().enumerate() {
-            let samples = r.samples.iter().enumerate();
-            columns.extend(samples.map(|(col, name)| Column::new(input, col, name.clone())));
+        for (group, samples) in lists.iter().enumerate() {
+            let samples = samples.iter().enumerate();
+            columns.extend(samples.map(|(col, name)| Column::new(group, col, name.clone())));
         }
         columns.sort_by(|a, b| a.name.cmp(&b.name));
-        for w in columns.windows(2) {
-            if w[0].name == w[1].name {
-                return Err(format!(
-                    "sample {} appears in more than one input. If its GVCF is split by contig, \
-                     combine the files of one contig at a time",
-                    w[0].name
-                )
-                .into());
-            }
-        }
         let types = Arc::new(InfoTypes::read(readers.iter().flat_map(|r| &r.meta)));
         Ok(Self {
             reference,
             columns,
+            groups,
             readers,
             intervals,
             types,
@@ -122,13 +123,20 @@ impl Inputs {
     }
 
     /// One merger for each thread.
-    fn mergers(&self, threads: usize, level: Option<u32>) -> Result<Vec<Merger>, Error> {
+    fn mergers(
+        &self,
+        threads: usize,
+        level: Option<u32>,
+        shape: &Shape,
+        bp: bool,
+    ) -> Result<Vec<Merger>, Error> {
         let one = |_| {
             Ok(Merger::new(
                 self.reference.reopen()?,
                 self.contigs(),
-                level,
-                self.readers.len(),
+                (level, shape.clone()),
+                bp,
+                self.groups.iter().max().map_or(0, |n| n + 1),
                 &self.columns,
                 self.types.clone(),
             ))
@@ -136,11 +144,11 @@ impl Inputs {
         (0..threads.max(1)).map(one).collect()
     }
 
-    fn cutter(self) -> Result<Cutter, Error> {
+    fn cutter(self, break_at: i64) -> Result<Cutter, Error> {
         let records = (SEGMENT_COLUMNS / self.columns.len().max(1))
             .clamp(256, 8192)
             .max(16 * self.readers.len());
-        Cutter::new(self.readers, self.intervals, records)
+        Cutter::new(self.readers, self.groups, self.intervals, break_at, records)
     }
 
     /// Merge the inputs and do `work` on every merged record that has an ALT to
@@ -154,11 +162,11 @@ impl Inputs {
         work: impl Fn(&mut W, &Rec) -> Result<Option<R>, Error> + Sync,
         write: impl FnMut(R) -> Result<(), Error>,
     ) -> Result<bool, Error> {
-        let mergers = self.mergers(workers.len(), None)?;
+        let mergers = self.mergers(workers.len(), None, &Shape::default(), false)?;
         let mut workers: Vec<(Merger, W)> = mergers.into_iter().zip(workers).collect();
         if fast {
             let intervals = self.intervals.as_deref();
-            return match sweep::sweep(self.readers, intervals, &mut workers, work, write) {
+            return match sweep::sweep(self.readers, self.groups, intervals, &mut workers, work, write) {
                 Err(e) if e.is::<sweep::Unusual>() => Ok(false),
                 done => done.map(|()| true),
             };
@@ -174,7 +182,7 @@ impl Inputs {
         work: impl Fn(&mut W, &Rec) -> Result<Option<R>, Error> + Sync,
         write: impl FnMut(R) -> Result<(), Error>,
     ) -> Result<(), Error> {
-        let mergers = self.mergers(workers.len(), None)?;
+        let mergers = self.mergers(workers.len(), None, &Shape::default(), false)?;
         let mut workers: Vec<(Merger, W)> = mergers.into_iter().zip(workers).collect();
         self.records(true, &mut workers, work, write)
     }
@@ -194,13 +202,41 @@ impl Inputs {
             })?;
             Ok(pieces::Done { made, spent })
         };
-        let mut cutter = self.cutter()?;
+        let mut cutter = self.cutter(0)?;
         pieces::run_pieces(&mut cutter, workers, on_piece, |made| {
             made.into_iter().try_for_each(&mut write)
         })?;
         warn_crossed(&cutter);
         Ok(())
     }
+}
+
+/// The samples that the inputs are of: inputs with the same ones, such as those of one
+/// sample for each contig, are one group, and a record of one of them follows on those of
+/// the others. Returns the group of each input, and the samples of each group.
+fn group(readers: &[GvcfReader]) -> Result<(Vec<usize>, Vec<Vec<String>>), Error> {
+    let mut lists: Vec<Vec<String>> = Vec::new();
+    let mut found: HashMap<&[String], usize> = HashMap::new();
+    let mut names: HashMap<&str, usize> = HashMap::new();
+    let mut groups = Vec::with_capacity(readers.len());
+    for r in readers {
+        let group = *found.entry(&r.samples).or_insert(lists.len());
+        groups.push(group);
+        if group < lists.len() {
+            continue;
+        }
+        for name in &r.samples {
+            if names.insert(name, group).is_some() {
+                return Err(format!(
+                    "sample {name} appears in inputs that differ in their other samples, or in \
+                     their order"
+                )
+                .into());
+            }
+        }
+        lists.push(r.samples.clone());
+    }
+    Ok((groups, lists))
 }
 
 fn warn_crossed(cutter: &Cutter) {
@@ -221,11 +257,11 @@ pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
         let spans = inputs.intervals.as_deref().unwrap_or_default();
         Arc::new(Progress::start(every, inputs.contigs(), spans))
     });
-    let mut out = VcfWriter::create(&cfg.output, &header, inputs.contigs(), cfg.index)?;
+    let mut out = VcfWriter::create(&cfg.output, &header, inputs.contigs(), cfg.index, &cfg.shape)?;
     out = out.tracked(progress);
     let level = out.compressed().then_some(COMPRESSION);
-    let mut mergers = inputs.mergers(cfg.threads, level)?;
-    let mut cutter = inputs.cutter()?;
+    let mut mergers = inputs.mergers(cfg.threads, level, &cfg.shape, cfg.break_at == 1)?;
+    let mut cutter = inputs.cutter(cfg.break_at)?;
     pieces::run_pieces(&mut cutter, &mut mergers, Merger::merge, |x| out.append(&x))?;
     warn_crossed(&cutter);
     out.finish()
@@ -315,7 +351,7 @@ mod tests {
             intervals: None,
             threads: 1,
             index: true,
-            progress: None,
+            ..Default::default()
         };
         run(&cfg, Some("test")).unwrap();
         let out = std::fs::read_to_string(&cfg.output).unwrap();
