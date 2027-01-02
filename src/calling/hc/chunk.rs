@@ -4,6 +4,7 @@ use super::blocks::{Builder, Piece};
 use super::clip::{finalize, longest, passing, region_reads};
 use super::input::{Ctx, READ_MARGIN, load_reads};
 use crate::calling::caller::{self, VarRecord};
+use crate::calling::gvcf::known::GivenAlleles;
 use crate::calling::io::Error;
 use crate::calling::pileup::{self, Region};
 use crate::calling::progress::Progress;
@@ -76,6 +77,7 @@ pub(super) fn call_chunk(
         ref_lo,
         contig_len,
         progress: ctx.shared.progress.as_deref(),
+        given: ctx.shared.given.as_deref(),
     };
     let (lead, regions) = regions.split_at(warm);
     let gvcf = cfg.call.variants_only.is_none();
@@ -120,6 +122,7 @@ struct Chunk<'a> {
     ref_lo: i64,
     contig_len: i64,
     progress: Option<&'a Progress>,
+    given: Option<&'a GivenAlleles>,
 }
 
 impl Chunk<'_> {
@@ -129,8 +132,12 @@ impl Chunk<'_> {
         reads: &[Read],
         upstream: &mut Vec<(i64, i64)>,
     ) -> caller::CallResult {
+        let padded = (r.padded_start, r.padded_end);
+        let given = self.given.map(|x| x.events(self.tid, padded, r.start));
+        let given = given.unwrap_or_default();
+        let (refs, from) = (self.refs, self.ref_lo);
         let mut call =
-            || caller::call_region(r, reads, self.refs, self.ref_lo, &self.cfg.call, upstream);
+            || caller::call_region(r, reads, refs, from, &self.cfg.call, &given, upstream);
         match self.progress {
             Some(x) => x.region((self.tid, r.start, r.end), reads.len(), call),
             None => call(),

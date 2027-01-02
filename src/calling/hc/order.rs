@@ -214,7 +214,7 @@ mod tests {
     #[test]
     fn a_later_read_can_cover_what_an_earlier_one_leaves_out() {
         let (cfg, contigs) = (HcConfig::default(), [Contig::new("a", 1_000)]);
-        let shared = Shared::new(1, None, &[], &contigs, &cfg, None);
+        let shared = Shared::new(1, None, &[], &contigs, &cfg, None, None);
         let mut order = Order::new(Thinner::new(shared, &cfg));
         order.begin(0, vec![(0, 1_000)]);
         let marks = |starts: &[i64], covered: &[(i64, i64)], until| Marks {

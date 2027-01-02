@@ -111,6 +111,26 @@ pub fn command_line(tool: &str, command: &str) -> String {
     format!("##gatkrsCommandLine=<ID={tool},CommandLine=\"{command}\">")
 }
 
+/// A header with the definition of `DB` in its place, for a run that marks known variants.
+pub fn with_db(header: &str) -> String {
+    let db = MORE_STANDARD
+        .iter()
+        .find(|x| x.starts_with("##INFO=<ID=DB,"));
+    let db = *db.expect("its definition");
+    if header.lines().any(|x| x == db) {
+        return header.to_owned();
+    }
+    let mut lines: Vec<&str> = header.lines().collect();
+    let after = |x: &&str| *x > db || x.starts_with("##contig") || !x.starts_with("##");
+    let at = lines
+        .iter()
+        .skip(1)
+        .position(after)
+        .map_or(lines.len(), |i| i + 1);
+    lines.insert(at, db);
+    lines.join("\n") + "\n"
+}
+
 /// The header of HaplotypeCaller, in the order GATK writes it. `gvcf` says whether a GVCF
 /// gives physical phasing, and its GQ bands; without it the output is a VCF.
 pub fn haplotype_caller(
@@ -203,9 +223,6 @@ pub fn combine_gvcfs<'a>(
             let metas: Vec<&[String]> = inputs.iter().map(|x| x.meta.as_slice()).collect();
             header.lines.extend(merged(&metas)?);
         }
-    }
-    for id in ["ALT=<ID=NON_REF", "FORMAT=<ID=MIN_DP", "INFO=<ID=END"] {
-        header.declare_missing(id);
     }
     header.declare(&["FORMAT=<ID=AD"]);
     for name in STANDARD_ANNOTATIONS {

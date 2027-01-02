@@ -19,6 +19,8 @@ copies  one sample in two BAMs and a CRAM that have most reads in common, some o
         them with other qualities
 options a sample with SNPs and deletions of many lengths, called with options that
         drop alleles, change the priors or the quality of deletions
+        known.vcf.gz has alleles of these sites and others, some of them filtered
+parts   a sample whose GVCF is in two files, each with a part of the contigs
 uncalled a GVCF with a site that is left without a genotype and a most likely count
 vcf     VCFs as other programs write them, and calls with GQ 0; cohort.vcf.gz is
         a joint VCF of simulate_joint_vcf.py --records 150 --samples 5 --seed 5 --odd
@@ -27,7 +29,7 @@ The whole output is compared, but for the command lines in the header.
 
 Usage:
     rare_cases.py -- PROGRAM [ARG...]
-    rare_cases.py --update --gatk path/to/gatk-4.7.0.0/gatk
+    rare_cases.py --update --gatk path/to/gatk-4.7.0.0/gatk [--only NAME]...
 
 release_check.py runs these cases too.
 """
@@ -83,7 +85,37 @@ CASES = [
           ("genotypes", ["--max-genotype-count", "5"]),
           ("alleles", ["--max-alternate-alleles", "1"]),
           ("deletions", ["--reference-model-deletion-quality", "8"]),
-          ("prior", ["--heterozygosity", "0.00001", "--min-pruning", "1"]))),
+          ("prior", ["--heterozygosity", "0.00001", "--min-pruning", "1"]),
+          ("known", ["--dbsnp", "{}/known.vcf.gz"]),
+          ("given", ["--alleles", "{}/known.vcf.gz"]))),
+    *((f"options-{name}", "HaplotypeCaller", "options",
+       ["-R", "{}/ref.fa", "-I", "{}/S1.bam", *options], ".vcf")
+      for name, options in (
+          ("given-vcf", ["--alleles", "{}/known.vcf.gz", "--force-call-filtered-alleles",
+                         "-D", "{}/known.vcf.gz"]),
+          ("confident", ["--output-mode", "EMIT_ALL_CONFIDENT_SITES"]),
+          ("active", ["--output-mode", "EMIT_ALL_ACTIVE_SITES", "-ploidy", "3"]))),
+    ("reads-filters", "HaplotypeCaller", "reads",
+     ["-R", "{}/ref.fa", "-I", "{}/S1.bam", "-ERC", "GVCF", "-DF", "NotDuplicateReadFilter",
+      "-DF", "MappingQualityAvailableReadFilter", "--minimum-mapping-quality", "10", "-RF", "OverclippedReadFilter",
+      "-RF", "ReadLengthReadFilter", "--max-read-length", "90", "-XRF", "MateDistantReadFilter"],
+     ".g.vcf"),
+    ("parts-combined", "CombineGVCFs", "parts",
+     ["-R", "{}/ref.fa", "-V", "{}/a1.g.vcf.gz", "-V", "{}/b.g.vcf.gz", "-V", "{}/a2.g.vcf.gz"], ".g.vcf"),
+    ("parts-bands", "CombineGVCFs", "parts",
+     ["-R", "{}/ref.fa", "-V", "{}/a2.g.vcf.gz", "-V", "{}/a1.g.vcf.gz", "-V", "{}/b.g.vcf.gz",
+      "--break-bands-at-multiples-of", "20"], ".g.vcf"),
+    ("parts-positions", "CombineGVCFs", "parts",
+     ["-R", "{}/ref.fa", "-V", "{}/parts-combined.g.vcf.gz", "-L", "c1:20-28", "-L", "c1:29-30",
+      "-imr", "OVERLAPPING_ONLY", "--convert-to-base-pair-resolution"], ".g.vcf"),
+    ("parts-within", "CombineGVCFs", "parts",
+     ["-R", "{}/ref.fa", "-V", "{}/parts-combined.g.vcf.gz", "-L", "c1:20-50",
+      "--variant-output-filtering", "STARTS_IN"], ".g.vcf"),
+    ("parts-joint", "GenotypeGVCFs", "parts",
+     ["-R", "{}/ref.fa", "-V", "{}/parts-combined.g.vcf.gz", "-D", "{}/known.vcf.gz"], ".vcf"),
+    ("parts-sites", "GenotypeGVCFs", "parts",
+     ["-R", "{}/ref.fa", "-V", "{}/parts-combined.g.vcf.gz", "-L", "c2:30-60", "-all-sites",
+      "--only-output-calls-starting-in-intervals", "--sites-only-vcf-output"], ".vcf"),
     ("uncalled-all-sites", "GenotypeGVCFs", "uncalled",
      ["-R", "{}/ref.fa", "-V", "{}/S1.g.vcf.gz", "-all-sites", "-stand-call-conf", "0"], ".vcf"),
     ("select-snp", "SelectVariants", "vcf",
@@ -162,9 +194,11 @@ def bgzip(text):
     return out
 
 
-def update(gatk, fixture, work):
+def update(gatk, fixture, work, only=None):
     for case in CASES:
         name, _, directory, _, ending = case
+        if only and name not in only:
+            continue
         text = "".join(run([gatk], work, fixture, case)).encode()
         stored = f"{fixture}/{directory}/{name}{ending}.gz"
         with open(stored, "wb") as f:
@@ -177,6 +211,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--gatk")
+    ap.add_argument("--only", action="append", help="update this case")
     ap.add_argument("program", nargs="*")
     a = ap.parse_args()
     if a.update != bool(a.gatk) or a.update == bool(a.program):
@@ -185,7 +220,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="release-check-", dir=".") as work:
         work = os.path.basename(work)
         if a.update:
-            return update(a.gatk, fixture, work)
+            return update(a.gatk, fixture, work, a.only)
         total, different = compare(a.program, fixture, work)
     print(f"{total} lines compared with GATK 4.7.0.0, {different} different")
     sys.exit(1 if different else 0)

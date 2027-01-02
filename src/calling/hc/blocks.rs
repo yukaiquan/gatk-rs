@@ -443,6 +443,7 @@ impl Gvcf {
 mod tests {
     use super::*;
     use crate::calling::io::Contig;
+    use crate::calling::vcfout::Shape;
 
     fn record(pos: i64, r: &[u8], a: &[u8]) -> VarRecord {
         VarRecord {
@@ -459,12 +460,20 @@ mod tests {
             sb: [3, 2, 3, 2],
             phase: None,
             draws_qd: false,
+            low: false,
         }
     }
 
     fn text(name: &str, pieces: impl IntoIterator<Item = Piece>) -> String {
         let path = std::env::temp_dir().join(format!("gatkrs-{name}-{}.g.vcf", std::process::id()));
-        let out = VcfWriter::create(&path, "", &[Contig::new("c", 10_000)], true).unwrap();
+        let out = VcfWriter::create(
+            &path,
+            "",
+            &[Contig::new("c", 10_000)],
+            true,
+            &Shape::default(),
+        )
+        .unwrap();
         let mut w = Gvcf::new(out, vec!["c".into()], &HcConfig::default());
         for piece in pieces {
             w.append(0, piece).unwrap();

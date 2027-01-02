@@ -13,7 +13,7 @@ use crate::calling::gvcf::scan::LastFormat;
 use crate::calling::gvcf::{Rec, RefCache, drop_unused_format, gt_ploidy, push_int};
 use crate::calling::info::InfoTypes;
 use crate::calling::io::{Contig, Error, Reference};
-use crate::calling::vcfout::Segment;
+use crate::calling::vcfout::{Segment, Shape};
 use std::sync::{Arc, Mutex};
 
 /// Merges pieces. The buffers and tables it keeps never change the output.
@@ -21,8 +21,10 @@ pub(super) struct Merger {
     reference: Reference,
     refc: RefCache,
     contigs: Vec<Contig>,
-    /// Compression level, or `None` for plain text.
-    level: Option<u32>,
+    /// Compression level, or `None` for plain text, and what is left out.
+    output: (Option<u32>, Shape),
+    /// Whether every position has its own line, which then never has END.
+    bp: bool,
     /// The records of each input that take part.
     active: Vec<Active>,
     /// The number of the last piece, whose end `active` stands at.
@@ -145,7 +147,8 @@ impl Merger {
     pub fn new(
         reference: Reference,
         contigs: &[Contig],
-        level: Option<u32>,
+        output: (Option<u32>, Shape),
+        bp: bool,
         inputs: usize,
         columns: &[Column],
         types: Arc<InfoTypes>,
@@ -158,7 +161,8 @@ impl Merger {
             reference,
             refc: RefCache::default(),
             contigs: contigs.to_vec(),
-            level,
+            output,
+            bp,
             active: (0..inputs).map(|_| Active::default()).collect(),
             piece: 0,
             newest: (0, -1),
@@ -203,7 +207,7 @@ impl Merger {
         let mut spent = Vec::new();
         self.enter(&mut piece, &mut spent);
         let mut records = piece.records;
-        let mut out = Segment::new(self.level);
+        let mut out = Segment::new(self.output.0, &self.output.1);
         for step in piece.steps {
             match step {
                 Step::Join => {
@@ -365,7 +369,7 @@ impl Merger {
         line.extend_from_slice(b".\t");
         line.push(base);
         line.extend_from_slice(b"\t<NON_REF>\t.\t.\t");
-        if e != s {
+        if e != s && !self.bp {
             line.extend_from_slice(b"END=");
             push_int(line, e + 1);
         } else {

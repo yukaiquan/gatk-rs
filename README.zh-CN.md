@@ -27,14 +27,14 @@
 
 | | 命令 | 已对齐的子功能 | 比对用的数据 |
 |:-:|---|---|---|
-| ✅ | `HaplotypeCaller` | 输入 BAM 或 CRAM；`-ERC GVCF`、`BP_RESOLUTION` 和 `NONE`（输出 VCF）；倍性 1 到 4、6、8、10、12、20；`-L`；1 到 4 个线程；改动杂合率、比对质量、降采样和 `--max-alternate-alleles` | 真实样本和模拟样本 |
-| ✅ | `CombineGVCFs` | 2 到 1000 个样本；倍性 2、4、6、10 以及混合倍性；合并过的 GVCF 再次合并；`-L` | 真实样本和模拟样本 |
-| ✅ | `GenotypeGVCFs` | 对同样的群体联合分型，也可以只有一个样本；`-L`、`-all-sites`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率 | 真实样本和模拟样本 |
+| ✅ | `HaplotypeCaller` | 输入 BAM 或 CRAM；`-ERC GVCF`、`BP_RESOLUTION` 和 `NONE`（输出 VCF）；倍性 1 到 4、6、8、10、12、20；`-L`；1 到 4 个线程；改动杂合率、比对质量、降采样和 `--max-alternate-alleles`；read 过滤（`-DF`、`-RF`）、`--dbsnp`、`--alleles`、`--output-mode` | 真实样本和模拟样本 |
+| ✅ | `CombineGVCFs` | 2 到 1000 个样本；倍性 2、4、6、10 以及混合倍性；合并过的 GVCF 再次合并；同一样本分在几个文件里；`-L`、`--break-bands-at-multiples-of`、`--variant-output-filtering` | 真实样本和模拟样本 |
+| ✅ | `GenotypeGVCFs` | 对同样的群体联合分型，也可以只有一个样本；`-L`、`-all-sites`、`-stand-call-conf`、`--max-alternate-alleles`、杂合率、`--dbsnp` | 真实样本和模拟样本 |
 | ✅ | `SelectVariants` | **选位点：** `-select-type`、`--restrict-alleles-to`、`--exclude-filtered`、`--exclude-non-variants`、indel 长度、ID、`-L`、`-XL`、`-select` 表达式<br>**选样本和等位基因：** `-sn`、`--remove-unused-alternates`、`--set-filtered-gt-to-nocall`、`--keep-original-ac`、`--keep-original-dp` | 模拟的联合 VCF、小测试文件 |
 | ✅ | `VariantFiltration` | **过滤位点：** 把 QUAL 或 INFO 字段同数字或文字比较，用 `&&`、`\|\|`、`!` 和括号连接<br>**过滤基因型：** 写法相同，可用 DP、GQ、`isHet` 等；`--set-filtered-genotype-to-no-call` | 模拟的联合 VCF、小测试文件 |
 | ✅ | `VariantsToTable` | `-F`、`-GF`、`-SMA`、`-ASGF AD`、`--moltenize`、`-L` | 小测试文件 |
 | ✅ | `GatherVcfs` | 按顺序拼接 VCF 或 GVCF 的各个部分 | 小测试文件 |
-| ✅ | `MarkDuplicates` | 输入 BAM 或 CRAM，按坐标或 read 名排序；标记或去除 PCR 重复和光学重复；三种打分方式；统计文件 | 公开的人类 reads、模拟 reads |
+| ✅ | `MarkDuplicates` | 输入 BAM 或 CRAM，按坐标或 read 名排序；同一样本的几个文件；标记或去除 PCR 重复和光学重复；三种打分方式；统计文件 | 公开的水稻和人类 reads、模拟 reads |
 | ✅ | `CountVariants`、`CountReads`、`Pileup` | 整个文件，或用 `-L` 指定区间 | 小测试文件 |
 | ✅ | `GetSampleName`、`FastaReferenceMaker`、`MakeVcfSampleNameMap` | 输出的文本或 FASTA | 小测试文件 |
 
@@ -126,6 +126,7 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz --threads 4
 | **8 个真实植物样本**，21 段各 100 kb，从 BAM 到联合 VCF | 2,815,717 | **0** |
 | **公开的人类、拟南芥、水稻和玉米样本**，共 337 Mb，1.5x 到 32x | 1,939 万 | **0** |
 | **38 个真实植物样本**，21 段各 50 kb，从 BAM 和 CRAM 到联合 VCF | 5,729,786 | **0** |
+| **32 个公开水稻样本**，6 条染色体上各 0.2 到 0.4 Mb，从 BAM 到联合 VCF；另有 3,145 万条 read 的 `MarkDuplicates` | 1,160 万，另加这些 read | **0** |
 | **21 个真实植物样本**，覆盖度很低的整条染色体，`HaplotypeCaller`（对照 GATK 4.6.2.0） | 22,145,342 | **0** |
 | **72 个模拟样本**，倍性 2、4、6，3x 到 30x，从 BAM 到联合 VCF | 1,024,155 | **0** |
 
@@ -239,7 +240,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 - **大文件：** `Pileup` 的输出超过 64 MiB 会报错退出。其他命令不限大小，其中 `GatherVcfs` 从 0.1.8 起、`VariantsToTable` 从 0.1.9 起不限。
 - **过滤条件和 `SelectVariants -select`：** 把字段同数字或文字比较，或者用 `vc.isSNP()` 这样的函数提问，用 `&&`、`||`、`!` 和括号连接。不支持算术运算和一部分函数。和 GATK 一样，写 `QD < 2` 会报错退出，要写成 `QD < 2.0`。字段缺失时怎么算，详见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md#过滤条件)。
 - **检查 VCF：** `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。
-- **HaplotypeCaller：** 一次只能跑一个样本，这个样本可以有一个或多个 BAM、CRAM 文件。不支持 `--bam-output`、`--alleles`、`--dbsnp`。GATK 的每个参数在这里的情况见[参数列表](docs/ARGUMENTS.md#haplotypecaller)（英文）。
+- **HaplotypeCaller：** 一次只能跑一个样本，这个样本可以有一个或多个 BAM、CRAM 文件。不支持 `--bam-output`、按等位基因分开的注释和一次跑多个样本。GATK 的每个参数在这里的情况见[参数列表](docs/ARGUMENTS.md#haplotypecaller)（英文）。
 - **拆分 CombineGVCFs：** 想拆成多个任务，请让每个任务跑一条完整的染色体（`-L chr1`）。任何区间的结果都和 GATK 相同，但一次运行的区间如果在几条染色体上都截断了记录，GATK 会把被截断的记录带到下一条染色体，GenotypeGVCFs 可能因此拒绝读这个文件，gatkrs 遇到时会给出警告（[说明](docs/GENERAL-PIPELINE.md#combinegvcfs)，英文）。
 - **GATK 的其他功能**（BQSR、Mutect2、GenomicsDB、VQSR 等）都没有实现。
 

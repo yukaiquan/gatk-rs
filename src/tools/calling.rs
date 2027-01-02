@@ -7,16 +7,20 @@
 //! defaults still runs, and any other value stops with an error.
 use crate::options::{NO_EFFECT, NO_EFFECT_FLAGS, same_value};
 use crate::{Failure, interval};
+use gatk_rust::calling::caller::Emit;
 use gatk_rust::calling::combine::{self, CombineConfig};
 use gatk_rust::calling::genotype::AfPriors;
 use gatk_rust::calling::hc::{self, HcConfig};
 use gatk_rust::calling::io::Reference;
 use gatk_rust::calling::joint::{self, JointConfig};
 use gatk_rust::calling::pcr_error;
+use gatk_rust::calling::vcfout::{Shape, Within};
 use gatk_rust::calling::{gsw, gvcf};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
+
+mod filters;
 
 /// Accepted so that command lines written for versions up to 0.1.1 still run:
 /// this was the switch from the early experimental modes, which are gone.
@@ -57,6 +61,14 @@ const REPEATED: &[&str] = &[
     "-GQB",
     "--gvcf-gq-bands",
     "--kmer-size",
+    "-RF",
+    "--read-filter",
+    "-XRF",
+    "--inverted-read-filter",
+    "-DF",
+    "--disable-read-filter",
+    "--read-name",
+    "--keep-intervals",
     "--java-options",
     "--rust-mode",
 ];
@@ -65,6 +77,7 @@ const REPEATED: &[&str] = &[
 const SHORT: &[(&str, &str)] = &[
     ("-R", "--reference"),
     ("-O", "--output"),
+    ("-D", "--dbsnp"),
     ("-OVI", "--create-output-variant-index"),
     ("-OVM", "--create-output-variant-md5"),
     ("-ip", "--interval-padding"),
@@ -154,7 +167,6 @@ impl<'a> Cli<'a> {
 /// command does not have.
 const DEFAULT_ONLY: &[(&[&str], &str)] = &[
     (&["--read-validation-stringency", "-VS"], "SILENT"),
-    (&["--interval-merging-rule", "-imr"], "ALL"),
     (&["--max-variants-per-shard"], "0"),
     (&["--output-cram-version"], "3.1"),
     (
@@ -167,7 +179,6 @@ const DEFAULT_ONLY: &[(&[&str], &str)] = &[
         "0.0",
     ),
     (&["--max-mnp-distance", "-mnp-dist"], "0"),
-    (&["--output-mode"], "EMIT_VARIANTS_ONLY"),
     (&["--likelihood-calculation-engine"], "PairHMM"),
     (&["--flow-mode"], "NONE"),
     (&["--bam-writer-type"], "CALLED_HAPLOTYPES"),
@@ -176,7 +187,6 @@ const DEFAULT_ONLY: &[(&[&str], &str)] = &[
 /// Boolean options of GATK that gatkrs does not have yet; GATK's default is
 /// false for all of them.
 const FALSE_ONLY: &[&str] = &[
-    "--sites-only-vcf-output",
     "--lenient",
     "-LE",
     "--disable-sequence-dictionary-validation",
@@ -196,13 +206,10 @@ const FALSE_ONLY: &[&str] = &[
     "--apply-bqd",
     "--apply-frd",
     "--force-active",
-    "--force-call-filtered-alleles",
-    "-genotype-filtered-alleles",
     "--use-filtered-reads-for-annotations",
     "--disable-optimizations",
     "--disable-spanning-event-genotyping",
     "--disable-tool-default-annotations",
-    "--disable-tool-default-read-filters",
     "--enable-all-annotations",
     "--enable-dynamic-read-disqualification-for-genotyping",
     "--transform-dragen-mapping-quality",
@@ -214,10 +221,8 @@ const FALSE_ONLY: &[&str] = &[
     "--input-is-somatic",
     "--keep-combined-raw-annotations",
     "-keep-combined",
-    "--convert-to-base-pair-resolution",
     "--ignore-variants-starting-outside-interval",
     "--drop-somatic-filtering-annotations",
-    "--only-output-calls-starting-in-intervals",
     "--override-fragment-softclip-check",
 ];
 
@@ -234,6 +239,8 @@ struct Common {
     intervals: IntervalArgs,
     index: Option<bool>,
     md5: bool,
+    sites_only: bool,
+    known: Option<PathBuf>,
     command_line: Option<bool>,
     /// `--seconds-between-progress-updates`, and whether to be silent instead.
     seconds: Option<f64>,
@@ -249,6 +256,8 @@ impl Common {
             "-O" | "--output" => self.output = Some(PathBuf::from(cli.value(key)?)),
             "-OVI" | "--create-output-variant-index" => self.index = Some(cli.flag()),
             "-OVM" | "--create-output-variant-md5" => self.md5 = cli.flag(),
+            "--sites-only-vcf-output" => self.sites_only = cli.flag(),
+            "-D" | "--dbsnp" => self.known = Some(PathBuf::from(cli.value(key)?)),
             "--add-output-vcf-command-line" => self.command_line = Some(cli.flag()),
             "-G" | "--annotation-group" => {
                 let v = cli.value(key)?;
@@ -321,6 +330,28 @@ impl Common {
             .then(|| format!("{tool} {}", args.join(" ")))
     }
 
+    /// What is left out of the output, which has records only `within` the intervals.
+    fn shape(
+        &self,
+        within: Option<Within>,
+        intervals: Option<&[(usize, i64, i64)]>,
+    ) -> Result<Shape, Failure> {
+        let within = match (within, intervals) {
+            (None, _) => None,
+            (Some(within), Some(intervals)) => Some((within, intervals.into())),
+            (Some(_), None) => {
+                return Err(Failure::cli(
+                    "--variant-output-filtering needs intervals (-L or -XL)",
+                ));
+            }
+        };
+        Ok(Shape {
+            sites_only: self.sites_only,
+            within,
+            known: self.known.clone(),
+        })
+    }
+
     /// Write `output.md5` with `-OVM true`, as GATK does.
     fn finish(&self, output: &Path) -> Result<(), Failure> {
         if !self.md5 {
@@ -336,12 +367,29 @@ fn not_yet(key: &str, value: &str, default: &str) -> Failure {
     ))
 }
 
+/// What `--variant-output-filtering` asks for; `ANYWHERE` is no filter.
+fn within(key: &str, value: &str) -> Result<Option<Within>, Failure> {
+    Ok(Some(match value {
+        "STARTS_IN" => Within::StartsIn,
+        "ENDS_IN" => Within::EndsIn,
+        "OVERLAPS" => Within::Overlaps,
+        "CONTAINED" => Within::Contained,
+        "ANYWHERE" => return Ok(None),
+        v => {
+            return Err(Failure::cli(format!(
+                "{key} {v}: STARTS_IN, ENDS_IN, OVERLAPS, CONTAINED or ANYWHERE"
+            )));
+        }
+    }))
+}
+
 /// Intervals as the calling code takes them: contig, start (0-based) and end.
 type Intervals = Vec<(usize, i64, i64)>;
 
-/// `-L`, `-XL`, `-ip`, `-ixp` and `-isr`, resolved as GATK's
+/// `-L`, `-XL`, `-ip`, `-ixp`, `-isr` and `-imr`, resolved as GATK's
 /// `IntervalArgumentCollection` does: the `-L` sets joined by the set rule,
-/// padded, merged where they overlap or touch, and the padded `-XL` taken out.
+/// padded, merged where they overlap or, unless told otherwise, touch, and the
+/// padded `-XL` taken out.
 #[derive(Default)]
 struct IntervalArgs {
     include: Vec<String>,
@@ -349,6 +397,8 @@ struct IntervalArgs {
     padding: i64,
     exclusion_padding: i64,
     intersection: bool,
+    /// Intervals that only touch stay apart (`-imr OVERLAPPING_ONLY`).
+    apart: bool,
 }
 
 impl IntervalArgs {
@@ -365,6 +415,13 @@ impl IntervalArgs {
                     "UNION" => false,
                     "INTERSECTION" => true,
                     v => return Err(Failure::cli(format!("{key} {v}: UNION or INTERSECTION"))),
+                }
+            }
+            "-imr" | "--interval-merging-rule" => {
+                self.apart = match cli.value(key)? {
+                    "ALL" => false,
+                    "OVERLAPPING_ONLY" => true,
+                    v => return Err(Failure::cli(format!("{key} {v}: ALL or OVERLAPPING_ONLY"))),
                 }
             }
             _ => return Ok(false),
@@ -389,26 +446,32 @@ impl IntervalArgs {
                 .map(|a| parse_intervals(&reference, a))
                 .collect()
         };
-        let mut include = if self.include.is_empty() {
-            vec![(0..lens.len()).map(|t| (t, 0, lens[t])).collect()]
-        } else {
-            read(&self.include)?
+        // GATK pads what each option gives, and then merges also what only touches.
+        let padded = |v: Intervals, by: i64| match by > 0 {
+            true => merged(pad(v, by, &lens)),
+            false => v,
         };
-        let mut set = if self.intersection {
-            let mut it = include.drain(..);
-            let first = merged(it.next().unwrap_or_default());
-            it.fold(first, |acc, next| intersect(&acc, &merged(next)))
-        } else {
-            merged(include.concat())
+        let join = |mut v: Intervals| {
+            v.sort_unstable();
+            merge_touching(&v, !self.apart)
         };
-        set = merged(pad(set, self.padding, &lens));
+        let mut set = if self.include.is_empty() {
+            (0..lens.len()).map(|t| (t, 0, lens[t])).collect()
+        } else {
+            let include = read(&self.include)?.into_iter();
+            let mut include = include.map(|v| padded(v, self.padding));
+            match self.intersection {
+                true => {
+                    let first = join(include.next().unwrap_or_default());
+                    include.fold(first, |all, next| join(intersect(&all, &join(next))))
+                }
+                false => join(include.flatten().collect()),
+            }
+        };
         if !self.exclude.is_empty() {
-            let out = merged(pad(
-                read(&self.exclude)?.concat(),
-                self.exclusion_padding,
-                &lens,
-            ));
-            set = subtract(&set, &out);
+            let exclude = read(&self.exclude)?.into_iter();
+            let out = exclude.flat_map(|v| padded(v, self.exclusion_padding));
+            set = subtract(&set, &merged(out.collect()));
         }
         if set.is_empty() {
             return Err(Failure::cli(
@@ -486,6 +549,21 @@ fn parse_interval(reference: &Reference, s: &str) -> Result<(usize, i64, i64), F
     Ok((tid, a - 1, b))
 }
 
+/// Merge intervals that overlap, or also those that only touch. They are in order.
+fn merge_touching(v: &[(usize, i64, i64)], touching: bool) -> Intervals {
+    if touching {
+        return gvcf::merge_intervals(v);
+    }
+    let mut merged: Intervals = Vec::new();
+    for &(t, s, e) in v {
+        match merged.last_mut() {
+            Some(l) if l.0 == t && s < l.2 => l.2 = l.2.max(e),
+            _ => merged.push((t, s, e)),
+        }
+    }
+    merged
+}
+
 fn merged(mut v: Vec<(usize, i64, i64)>) -> Vec<(usize, i64, i64)> {
     v.sort();
     gvcf::merge_intervals(&v)
@@ -509,7 +587,7 @@ fn intersect(a: &[(usize, i64, i64)], b: &[(usize, i64, i64)]) -> Vec<(usize, i6
             }
         }
     }
-    merged(out)
+    out
 }
 
 fn subtract(a: &[(usize, i64, i64)], b: &[(usize, i64, i64)]) -> Vec<(usize, i64, i64)> {
@@ -532,6 +610,7 @@ fn subtract(a: &[(usize, i64, i64)], b: &[(usize, i64, i64)]) -> Vec<(usize, i64
 pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     let mut cfg = HcConfig::default();
     let mut common = Common::default();
+    let mut filters = filters::ReadFilterArgs::default();
     let mut inputs: Vec<PathBuf> = Vec::new();
     let mut erc = None;
     let mut mbq: u8 = 10;
@@ -543,7 +622,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
         (gsw::HAP_TO_REF, gsw::READ_TO_HAP, gsw::STANDARD_NGS);
     let mut cli = Cli::new(args);
     while let Some(key) = cli.next() {
-        if common.take(key, &mut cli)? {
+        if common.take(key, &mut cli)? || filters.take(key, &mut cli)? {
             continue;
         }
         let call = &mut cfg.call;
@@ -555,8 +634,19 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
                 cfg.threads = cli.num(key)?
             }
             "-ALIAS" | "--sample-name" => cfg.sample_name = Some(cli.value(key)?.to_owned()),
+            "--output-mode" => {
+                call.emit = match cli.value(key)? {
+                    "EMIT_VARIANTS_ONLY" => Emit::Variants,
+                    "EMIT_ALL_CONFIDENT_SITES" => Emit::Confident,
+                    "EMIT_ALL_ACTIVE_SITES" => Emit::Active,
+                    v => return Err(Failure::cli(format!("{key} {v}: unknown"))),
+                }
+            }
+            "--alleles" => cfg.alleles = Some(PathBuf::from(cli.value(key)?)),
+            "--force-call-filtered-alleles" | "-genotype-filtered-alleles" => {
+                cfg.filtered_alleles = cli.flag();
+            }
             // Reads, regions and the reference model.
-            "-mmq" | "--minimum-mapping-quality" => cfg.min_mapq = cli.num(key)?,
             "--max-reads-per-alignment-start" => cfg.max_reads_per_start = cli.num(key)?,
             "-mbq" | "--min-base-quality-score" => mbq = cli.num(key)?,
             "--mapping-quality-threshold-for-genotyping" => call.genotyping_mapq = cli.num(key)?,
@@ -736,7 +826,9 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
         return Err(Failure::cli("missing -I"));
     }
     let o = common.output()?;
+    cfg.filters = filters.resolve(&r)?;
     cfg.intervals = common.intervals.resolve(&r)?;
+    cfg.shape = common.shape(None, None)?;
     let command = format!("HaplotypeCaller {}", args.join(" "));
     hc::run(&r, &inputs, &o, &cfg, &command).map_err(|e| Failure::cli(e.to_string()))?;
     common.finish(&o)
@@ -809,6 +901,17 @@ fn check_hc(cfg: &HcConfig, mismapping: i32) -> Result<(), Failure> {
     Ok(())
 }
 
+/// The values of an option that GATK also reads from a `.list` or `.args` file.
+fn expand(value: &str) -> Result<Vec<String>, Failure> {
+    let lower = value.to_ascii_lowercase();
+    if !lower.ends_with(".list") && !lower.ends_with(".args") {
+        return Ok(vec![value.to_owned()]);
+    }
+    let listed = combine::input_list(Path::new(value)).map_err(|e| Failure::cli(e.to_string()))?;
+    let listed = listed.into_iter().map(|x| x.to_string_lossy().into_owned());
+    Ok(listed.collect())
+}
+
 /// Add the file of a `-I` or `-V`, or those that a list names. GATK takes only files named
 /// `.list` or `.args` as lists; here a text file of paths may have any other name too.
 fn take_inputs(inputs: &mut Vec<PathBuf>, value: &str) -> Result<(), Failure> {
@@ -829,17 +932,25 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
     let mut common = Common::default();
     let mut inputs: Vec<PathBuf> = Vec::new();
     let mut threads = 1usize;
+    let (mut break_at, mut bp_resolution, mut filter) = (0i32, false, None);
     let mut cli = Cli::new(args);
     while let Some(key) = cli.next() {
         if common.take(key, &mut cli)? {
             continue;
         }
         match key {
+            "--break-bands-at-multiples-of" => break_at = cli.num(key)?,
+            "--convert-to-base-pair-resolution" => bp_resolution = cli.flag(),
+            // There are no reads to filter.
+            "--disable-tool-default-read-filters" => {
+                cli.flag();
+            }
+            "--variant-output-filtering" => filter = within(key, cli.value(key)?)?,
             "-V" | "--variant" => {
                 take_inputs(&mut inputs, cli.value(key)?)?;
             }
             "--threads" | "--rust-threads" => threads = cli.num(key)?,
-            "--break-bands-at-multiples-of" | "--combine-variants-distance" => {
+            "--combine-variants-distance" => {
                 let v = cli.value(key)?;
                 if !same_value(v, "0") {
                     return Err(not_yet(key, v, "0"));
@@ -859,9 +970,15 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
         reference: r,
         inputs,
         output: o.clone(),
+        shape: common.shape(filter, intervals.as_deref())?,
         intervals,
         threads,
         index: common.index.unwrap_or(true),
+        break_at: if bp_resolution {
+            1
+        } else {
+            break_at.max(0).into()
+        },
         progress: common.progress(),
     };
     let command = common.command("CombineGVCFs", args);
@@ -877,12 +994,19 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
     let mut priors = AfPriors::default();
     let mut threads = 1usize;
     let mut all_sites = false;
+    let (mut filter, mut starting) = (None, false);
     let mut cli = Cli::new(args);
     while let Some(key) = cli.next() {
         if common.take(key, &mut cli)? {
             continue;
         }
         match key {
+            "--variant-output-filtering" => filter = Some(within(key, cli.value(key)?)?),
+            "--only-output-calls-starting-in-intervals" => starting = cli.flag(),
+            // There are no reads to filter.
+            "--disable-tool-default-read-filters" => {
+                cli.flag();
+            }
             "-all-sites" | "--include-non-variant-sites" => all_sites = cli.flag(),
             "-V" | "--variant" => {
                 take_inputs(&mut inputs, cli.value(key)?)?;
@@ -942,11 +1066,22 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
     if max_alt == 0 {
         return Err(Failure::cli("--max-alternate-alleles must be at least 1"));
     }
+    let filter = match (filter, starting) {
+        (Some(_), true) => {
+            return Err(Failure::cli(
+                "--variant-output-filtering and --only-output-calls-starting-in-intervals \
+                 exclude each other",
+            ));
+        }
+        (None, true) => Some(Within::StartsIn),
+        (filter, false) => filter.flatten(),
+    };
     let intervals = common.intervals.resolve(&r)?;
     let cfg = JointConfig {
         reference: r,
         inputs,
         output: o.clone(),
+        shape: common.shape(filter, intervals.as_deref())?,
         intervals,
         call_conf,
         max_alt_alleles: max_alt,
@@ -1063,17 +1198,14 @@ mod tests {
             let taken = [
                 vec!["--tmp-dir", "/tmp", "--QUIET", "--verbosity", "ERROR"],
                 vec!["--java-options", "-Xmx4g", "-jdk-deflater", "false"],
-                vec!["--sites-only-vcf-output", "false", "-imr", "ALL"],
+                vec!["--sites-only-vcf-output", "-imr", "OVERLAPPING_ONLY"],
                 vec!["--max-variants-per-shard", "0", "-G", "StandardAnnotation"],
                 vec!["--add-output-vcf-command-line", "-OVI", "false"],
+                vec!["--disable-tool-default-read-filters", "false"],
             ];
             for args in taken {
                 assert_eq!(message(run, &args), "missing -R", "{args:?}");
             }
-            let text = message(run, &["--sites-only-vcf-output", "-O", "x"]);
-            assert!(text.contains("not supported yet"), "{text}");
-            let text = message(run, &["-imr", "OVERLAPPING_ONLY"]);
-            assert!(text.contains("only GATK's default (ALL)"), "{text}");
             let text = message(run, &["-G", "AS_StandardAnnotation"]);
             assert!(text.contains("not supported yet"), "{text}");
         }
@@ -1097,6 +1229,35 @@ mod tests {
         assert!(check(&["-GQB", "20", "-GQB", "10"]).contains("increase"));
         assert!(check(&["--pcr-indel-model", "SOME"]).contains("CONSERVATIVE"));
         assert!(check(&["--use-new-qual-calculator", "false"]).contains("not supported"));
+    }
+
+    #[test]
+    fn padding_comes_before_the_rule_for_sets() {
+        let fasta = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/rare-cases/parts/ref.fa"
+        );
+        let get = |include: &[&str], padding, intersection, apart| {
+            let args = IntervalArgs {
+                include: include.iter().map(|x| x.to_string()).collect(),
+                padding,
+                intersection,
+                apart,
+                ..IntervalArgs::default()
+            };
+            args.resolve(Path::new(fasta)).ok().unwrap().unwrap()
+        };
+        let two = ["c1:101-200", "c1:221-300"];
+        assert_eq!(get(&two, 0, false, false), [(0, 100, 200), (0, 220, 300)]);
+        assert_eq!(get(&two, 10, false, false), [(0, 90, 310)]);
+        // They meet only once they are padded.
+        assert_eq!(get(&two, 15, true, false), [(0, 205, 215)]);
+        let touching = ["c1:101-200", "c1:201-300"];
+        assert_eq!(get(&touching, 0, false, false), [(0, 100, 300)]);
+        assert_eq!(
+            get(&touching, 0, false, true),
+            [(0, 100, 200), (0, 200, 300)]
+        );
     }
 
     #[test]

@@ -36,9 +36,11 @@ pub(super) fn activity_job(
             marks,
         });
     }
+    let given = ctx.shared.given.as_ref();
+    let given = given.map_or(Vec::new(), |x| x.places(tid, lo, hi));
     if reads.is_empty() {
         return Ok(Activity {
-            loci: Some(Vec::new()),
+            loci: Some(given.into_iter().map(|pos| (pos, 1.0, 1)).collect()),
             crowded,
             marks,
         });
@@ -48,7 +50,13 @@ pub(super) fn activity_job(
     // --reference-model-deletion-quality.
     let quals = (cfg.min_activity_bq, cfg.ref_model.deletion_qual);
     let priors = cfg.call.priors;
-    let out = pileup::activity(&reads, (lo, hi), &refs, cfg.ploidy, quals, priors);
+    let mut out = pileup::activity(&reads, (lo, hi), &refs, cfg.ploidy, quals, priors);
+    if !given.is_empty() {
+        // What the reads say does not matter there.
+        out.retain(|x| given.binary_search(&x.0).is_err());
+        out.extend(given.into_iter().map(|pos| (pos, 1.0, 1)));
+        out.sort_by_key(|x| x.0);
+    }
     Ok(Activity {
         loci: Some(out),
         crowded,

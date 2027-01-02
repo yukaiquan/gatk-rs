@@ -44,6 +44,8 @@ pub(super) struct Walk {
     /// Contig of the last records that joined.
     pub tid: usize,
     intervals: Option<Vec<(usize, i64, i64)>>,
+    /// A block ends before every multiple of this 1-based position, if it is not 0.
+    break_at: i64,
     /// Whether records of one contig were held on the next.
     pub crossed: bool,
     /// Where the last line starts, and whether one started before an earlier one.
@@ -52,7 +54,7 @@ pub(super) struct Walk {
 }
 
 impl Walk {
-    pub fn new(inputs: usize, intervals: Option<Vec<(usize, i64, i64)>>) -> Self {
+    pub fn new(inputs: usize, intervals: Option<Vec<(usize, i64, i64)>>, break_at: i64) -> Self {
         Self {
             held: Vec::new(),
             present: vec![false; inputs],
@@ -61,6 +63,7 @@ impl Walk {
             after: (0, 0),
             tid: 0,
             intervals,
+            break_at,
             crossed: false,
             latest: (0, 0),
             unsorted: false,
@@ -115,9 +118,16 @@ impl Walk {
         loop {
             let due = self.held.iter().filter(|x| x.end >= p);
             let next = due.map(|x| if x.block { x.end } else { x.pos.max(p) });
-            let Some(stop) = next.min().filter(|&x| x <= to) else {
+            // GATK `getIntermediateStopSites`: none at the very end.
+            let n = self.break_at;
+            let broken = (n > 0).then(|| (p + 2 + n - 1) / n * n - 2);
+            let broken = broken.filter(|&x| x < to);
+            let Some(stop) = next.min().map(|x| broken.map_or(x, |y| x.min(y))) else {
                 return;
             };
+            if stop > to {
+                return;
+            }
             let Some(inside) = self.inside(tid, stop) else {
                 return;
             };
@@ -198,7 +208,7 @@ mod tests {
         records: &[(usize, usize, i64, i64, bool)],
         intervals: Option<Vec<(usize, i64, i64)>>,
     ) -> (Vec<String>, Walk) {
-        let mut walk = Walk::new(3, intervals);
+        let mut walk = Walk::new(3, intervals, 0);
         let mut steps = Vec::new();
         for g in records.chunk_by(|a, b| (a.1, a.2) == (b.1, b.2)) {
             let new: Vec<Held> = g

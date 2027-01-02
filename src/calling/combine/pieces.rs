@@ -12,7 +12,7 @@ use std::sync::{Arc, Condvar, Mutex, mpsc};
 pub(super) struct Piece {
     /// Its place among the pieces.
     pub number: usize,
-    /// Records from before that still take part, in merge order.
+    /// Records from before that still take part, in merge order, with their group.
     pub live: Vec<(usize, Record)>,
     /// The records that start in it, in merge order.
     pub records: VecDeque<(usize, Record)>,
@@ -26,6 +26,8 @@ pub(super) struct Piece {
 /// part runs on one thread.
 pub(super) struct Cutter {
     readers: Vec<GvcfReader>,
+    /// What stands for an input here: the group of its samples.
+    groups: Vec<usize>,
     queue: MergeQueue,
     /// Records in a piece.
     records: usize,
@@ -43,14 +45,21 @@ pub(super) struct Cutter {
 impl Cutter {
     pub fn new(
         mut readers: Vec<GvcfReader>,
+        groups: Vec<usize>,
         intervals: Option<Vec<(usize, i64, i64)>>,
+        break_at: i64,
         records: usize,
     ) -> Result<Self, Error> {
         let names = Arc::<Mutex<Names>>::default();
         Ok(Self {
             queue: MergeQueue::new(&mut readers, &names)?,
-            walk: Walk::new(readers.len(), intervals),
+            walk: Walk::new(
+                groups.iter().max().map_or(0, |n| n + 1),
+                intervals,
+                break_at,
+            ),
             readers,
+            groups,
             records,
             live: Vec::new(),
             names,
@@ -84,6 +93,7 @@ impl Cutter {
             while self.queue.head() == Some(place) {
                 let next = self.queue.pop(source)?;
                 let (input, x) = next.expect("a record is queued");
+                let input = self.groups[input];
                 new.push(Held {
                     input,
                     seq: x.seq(),

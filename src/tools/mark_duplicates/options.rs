@@ -1,6 +1,8 @@
 //! The options of MarkDuplicates, with GATK's names and defaults.
 use super::validate::Stringency;
 use crate::Failure;
+use gatk_rust::calling::combine::input_list;
+use std::path::Path;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Tagging {
@@ -34,7 +36,7 @@ impl Order {
 }
 
 pub(super) struct Options {
-    pub input: String,
+    pub inputs: Vec<String>,
     pub output: String,
     pub metrics: String,
     pub reference: Option<String>,
@@ -131,10 +133,21 @@ fn number<T: std::str::FromStr>(key: &str, text: &str) -> Result<T, Failure> {
         .map_err(|_| Failure::cli(format!("{key}: invalid number {text}")))
 }
 
+/// The files of an `-I`: itself, or those that a `.list` or `.args` file names.
+fn listed(value: &str) -> Result<Vec<String>, Failure> {
+    let lower = value.to_ascii_lowercase();
+    if !lower.ends_with(".list") && !lower.ends_with(".args") {
+        return Ok(vec![value.to_owned()]);
+    }
+    let files = input_list(Path::new(value)).map_err(|e| Failure::cli(e.to_string()))?;
+    let files = files.into_iter().map(|x| x.to_string_lossy().into_owned());
+    Ok(files.collect())
+}
+
 impl Options {
     pub(super) fn parse(args: &[String]) -> Result<Self, Failure> {
         let mut o = Options {
-            input: String::new(),
+            inputs: Vec::new(),
             output: String::new(),
             metrics: String::new(),
             reference: None,
@@ -159,13 +172,15 @@ impl Options {
             compression: 2,
             stringency: Stringency::Strict,
         };
-        let mut inputs = Vec::new();
         let mut assume_sorted = false;
         let mut i = 0;
         while i < args.len() {
             let key = args[i].as_str();
             match key {
-                "-I" | "--INPUT" => inputs.push(value(args, &mut i, key)?.to_owned()),
+                "-I" | "--INPUT" => match value(args, &mut i, key)? {
+                    "null" => o.inputs.clear(),
+                    v => o.inputs.extend(listed(v)?),
+                },
                 "-O" | "--OUTPUT" => o.output = value(args, &mut i, key)?.to_owned(),
                 "-M" | "--METRICS_FILE" => o.metrics = value(args, &mut i, key)?.to_owned(),
                 "-R" | "--REFERENCE_SEQUENCE" => {
@@ -276,10 +291,8 @@ impl Options {
             }
             i += 1;
         }
-        match inputs.len() {
-            1 => o.input = inputs.pop().expect("one"),
-            0 => return Err(Failure::cli("MarkDuplicates needs an input: -I in.bam")),
-            _ => return Err(Failure::from("only one input (-I) is supported")),
+        if o.inputs.is_empty() {
+            return Err(Failure::cli("MarkDuplicates needs an input: -I in.bam"));
         }
         if o.output.is_empty() || o.metrics.is_empty() {
             return Err(Failure::cli(
@@ -326,7 +339,8 @@ mod tests {
         assert_eq!(o.tagging, Tagging::All);
         assert!(Options::parse(&args("-I a.bam -O b.bam -M m --BARCODE_TAG BX")).is_err());
         assert!(Options::parse(&args("-I a.bam -O b.bam -M m --BARCODE_TAG null")).is_ok());
-        assert!(Options::parse(&args("-I a.bam -I c.bam -O b.bam -M m")).is_err());
+        let two = Options::parse(&args("-I a.bam -I c.bam -O b.bam -M m")).unwrap();
+        assert_eq!(two.inputs.len(), 2);
         assert!(Options::parse(&args("-I a.bam -O b.sam -M m")).is_err());
         assert!(Options::parse(&args("-I a.bam -O b.bam -M m --what x")).is_err());
     }

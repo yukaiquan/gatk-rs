@@ -61,6 +61,8 @@ Two larger checks on real plant samples followed, both on AMD EPYC with AVX-512,
 
 GATK read the 38 samples from BAMs cut around the windows; gatkrs read those and the CRAMs, with the same result. Of the 21 samples, 20 ran with 1 and with 2 threads and one with 1 thread. Their GVCFs from GATK existed already, so this check is against 4.6.2.0 only. A sample can be in more than one of the checks on real plants, so the numbers of samples do not add up.
 
+For 0.1.10 the four commands from the reads to the joint VCF were compared on 32 public rice samples, MarkDuplicates among them: no difference ([numbers](GENERAL-PIPELINE.md#32-rice-samples)).
+
 **Speed and memory** of general-mode HaplotypeCaller per sample, on a 4-core Intel Xeon VM with AVX-512 (Sapphire Rapids feature set) and 15 GB RAM. One thread runs 4 samples at a time; four threads run one sample at a time:
 
 | Cohort | 1 thread | 4 threads | Peak memory, 1 / 4 threads | GATK 4.7.0.0 |

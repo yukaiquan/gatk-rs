@@ -422,6 +422,24 @@ impl JavaRandom {
     }
 }
 
+/// GATK `MathUtils.log10OneMinusPow10`: log10 of what 10^a leaves of 1.
+pub fn log10_one_minus_pow10(a: f64) -> f64 {
+    use super::intel_libm::log;
+    let ln_10 = log(10.0);
+    let b = a * ln_10;
+    if a > 0.0 {
+        return f64::NAN;
+    }
+    if b == 0.0 {
+        return f64::NEG_INFINITY;
+    }
+    let ln = match b < log(0.5) {
+        true => log1p(-exp(b)),
+        false => log(-expm1(b)),
+    };
+    ln * (1.0 / ln_10)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

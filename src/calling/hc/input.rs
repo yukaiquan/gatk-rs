@@ -1,5 +1,6 @@
 //! Reading the input: filters, crowded starts and what every worker knows of them.
 use super::HcConfig;
+use crate::calling::gvcf::known::GivenAlleles;
 use crate::calling::inputs::{Fetched, Inputs, Known};
 use crate::calling::io::{Contig, Error, Interval, Keep, ReadCache, Reference, Seen};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
@@ -28,6 +29,8 @@ pub(super) struct Shared {
     /// The order of reads that are equal in several files.
     known: Arc<Known>,
     pub progress: Option<Arc<Progress>>,
+    /// Alleles to call in any case.
+    pub given: Option<Arc<GivenAlleles>>,
 }
 
 impl Shared {
@@ -40,6 +43,7 @@ impl Shared {
         contigs: &[Contig],
         cfg: &HcConfig,
         progress: Option<Arc<Progress>>,
+        given: Option<Arc<GivenAlleles>>,
     ) -> Self {
         let padding = cfg.region.padding;
         let mut stretches: Vec<Vec<(i64, i64)>> = match intervals {
@@ -53,7 +57,8 @@ impl Shared {
                 _ => stretches[tid].push((s, e)),
             }
         }
-        let min_mapq = cfg.min_mapq;
+        let filters = Arc::new(cfg.filters.clone());
+        let passes = Arc::clone(&filters);
         // What is read for each span. Reads longer than most need more, which is then
         // read without the cache.
         let near = padding + READ_MARGIN + 500;
@@ -66,10 +71,8 @@ impl Shared {
         Self {
             kept: Arc::default(),
             keep: Keep {
-                min_mapq,
-                read: Arc::new(move |r| {
-                    r.passes_default_filters(min_mapq) && sees.sees((r.tid, r.start, r.end()))
-                }),
+                filters,
+                read: Arc::new(move |r| passes.pass(r) && sees.sees((r.tid, r.start, r.end()))),
                 seen: (files > 1).then_some(seen),
             },
             caches: (0..files)
@@ -77,6 +80,7 @@ impl Shared {
                 .collect(),
             known: Arc::default(),
             progress,
+            given,
         }
     }
 

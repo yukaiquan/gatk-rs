@@ -2,7 +2,9 @@
 use super::caller::VarRecord;
 use super::compress::Bgzf;
 use super::files::Output;
-use super::io::{Contig, Error};
+use super::gvcf::known::KnownSites;
+use super::header::with_db;
+use super::io::{Contig, Error, Interval};
 use super::progress::Progress;
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -181,8 +183,64 @@ pub fn index_path(vcf: &Path, csi: bool) -> PathBuf {
     PathBuf::from(s)
 }
 
+/// Which records go into an output by where they lie (GATK `--variant-output-filtering`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Within {
+    StartsIn,
+    EndsIn,
+    Overlaps,
+    Contained,
+}
+
+/// What is left out of an output while it is written. By default that is nothing.
+#[derive(Clone, Default)]
+pub struct Shape {
+    /// No FORMAT and no samples (GATK `--sites-only-vcf-output`).
+    pub sites_only: bool,
+    /// Only records that lie so to one of these intervals, which are in order.
+    pub within: Option<(Within, Arc<[Interval]>)>,
+    /// Variants in this file get its IDs (GATK `--dbsnp`).
+    pub known: Option<PathBuf>,
+}
+
+impl Shape {
+    /// Whether a record [beg, end) is written.
+    fn takes(&self, tid: usize, beg: i64, end: i64) -> bool {
+        let Some((within, intervals)) = &self.within else {
+            return true;
+        };
+        let (from, to) = match within {
+            Within::StartsIn => (beg, beg + 1),
+            Within::EndsIn => (end - 1, end),
+            Within::Overlaps | Within::Contained => (beg, end),
+        };
+        let mut near = intervals[intervals.partition_point(|x| (x.0, x.2) <= (tid, from))..]
+            .iter()
+            .take_while(|x| x.0 == tid && x.1 < to);
+        near.any(|x| *within != Within::Contained || (x.1 <= from && to <= x.2))
+    }
+
+    /// The columns of a line that are written, without its end.
+    fn sites<'a>(&self, line: &'a [u8]) -> Option<&'a [u8]> {
+        let end = memchr::memchr_iter(b'\t', line).nth(7);
+        end.filter(|_| self.sites_only).map(|end| &line[..end])
+    }
+
+    /// The header with the columns that are written.
+    fn header(&self, text: &str) -> String {
+        let marked = self.known.as_ref().map(|_| with_db(text));
+        let text = marked.as_deref().unwrap_or(text);
+        let columns = text.find("\n#CHROM").map_or(0, |i| i + 1);
+        match self.sites(text[columns..].trim_end().as_bytes()) {
+            Some(kept) => format!("{}\n", &text[..columns + kept.len()]),
+            None => text.to_owned(),
+        }
+    }
+}
+
 /// Consecutive records, compressed apart from the file they will go to.
 pub struct Segment {
+    shape: Shape,
     text: Text,
     /// Per record: contig, start, end, and offsets from the start of the segment.
     entries: Vec<(usize, i64, i64, u64, u64)>,
@@ -198,8 +256,9 @@ enum Text {
 
 impl Segment {
     /// `level` is the compression level, or `None` for plain text.
-    pub fn new(level: Option<u32>) -> Self {
+    pub fn new(level: Option<u32>, shape: &Shape) -> Self {
         Self {
+            shape: shape.clone(),
             text: match level {
                 Some(level) => Text::Bgzf(Bgzf::with_level(Vec::new(), level)),
                 None => Text::Plain(Vec::new()),
@@ -211,6 +270,11 @@ impl Segment {
     /// As [`VcfWriter::record`], with the line in `parts`.
     pub fn record(&mut self, tid: usize, beg: i64, end: i64, parts: &[&[u8]]) -> Result<(), Error> {
         self.end = Some((tid, end));
+        if !self.shape.takes(tid, beg, end) {
+            return Ok(());
+        }
+        let sites = self.shape.sites(parts[0]).map(|x| [x, b"\n"]);
+        let parts = sites.as_ref().map_or(parts, |x| &x[..]);
         match &mut self.text {
             Text::Plain(bytes) => parts.iter().for_each(|x| bytes.extend_from_slice(x)),
             Text::Bgzf(bytes) => {
@@ -240,7 +304,9 @@ pub struct VcfWriter {
     bgzf: Option<Bgzf<BufWriter<File>>>,
     plain: Option<BufWriter<File>>,
     indexer: Option<Indexer>,
+    shape: Shape,
     progress: Option<Arc<Progress>>,
+    known: Option<KnownSites>,
 }
 impl VcfWriter {
     /// `index` asks for an index beside a compressed file.
@@ -249,7 +315,9 @@ impl VcfWriter {
         header: &str,
         contigs: &[Contig],
         index: bool,
+        shape: &Shape,
     ) -> Result<Self, Error> {
+        let known = (shape.known.as_ref()).map(|known| KnownSites::open(known, contigs));
         let (output, file) = Output::create(path)?;
         let file = BufWriter::new(file);
         let gz = path.extension().is_some_and(|e| e == "gz");
@@ -270,9 +338,11 @@ impl VcfWriter {
             bgzf,
             plain,
             indexer,
+            shape: shape.clone(),
             progress: None,
+            known: known.transpose()?,
         };
-        let head = w.raw(header.as_bytes());
+        let head = w.raw(shape.header(header).as_bytes());
         let head = head.and_then(|()| w.bgzf.as_mut().map_or(Ok(()), Bgzf::flush_block));
         w.output.named(head)?;
         Ok(w)
@@ -296,8 +366,22 @@ impl VcfWriter {
     }
     /// Write one record line (with trailing newline). `beg`/`end` are 0-based half-open.
     pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
+        if !self.shape.takes(tid, beg, end) {
+            return Ok(());
+        }
+        let mut marked = Vec::new();
+        let mut line = line;
+        if let Some(known) = &mut self.known {
+            marked.extend_from_slice(line);
+            if known.mark(tid, &mut marked)? {
+                line = &marked;
+            }
+        }
         let vs = self.bgzf.as_ref().map_or(0, Bgzf::offset);
-        let written = self.raw(line);
+        let written = match self.shape.sites(line) {
+            Some(sites) => self.raw(sites).and_then(|()| self.raw(b"\n")),
+            None => self.raw(line),
+        };
         self.output.named(written)?;
         if let (Some(b), Some(ix)) = (&self.bgzf, &mut self.indexer) {
             let ve = b.offset();
@@ -381,6 +465,9 @@ pub fn join<T: ToString>(v: &[T], sep: &str) -> String {
 }
 
 pub fn format_qual(q: f64) -> String {
+    if q == f64::INFINITY {
+        return "Infinity".to_owned();
+    }
     let s = super::number::java_fixed(q, 2);
     s.strip_suffix(".00").map(str::to_string).unwrap_or(s)
 }
@@ -402,11 +489,16 @@ pub fn variant_line(name: &str, r: &VarRecord, ploidy: usize, gvcf: bool) -> Str
     let info: Vec<String> = r.info.iter().map(|(k, v)| format!("{k}={v}")).collect();
     let (keys, sample) = sample_columns(r, gt, gvcf);
     format!(
-        "{name}\t{}\t.\t{}\t{}\t{}\t.\t{}\t{}\t{}\n",
+        "{name}\t{}\t.\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
         r.pos + 1,
         String::from_utf8_lossy(&r.ref_allele),
-        alts.join(","),
+        if alts.is_empty() {
+            ".".to_owned()
+        } else {
+            alts.join(",")
+        },
         format_qual(r.qual),
+        if r.low { "LowQual" } else { "." },
         info.join(";"),
         keys,
         sample
@@ -420,6 +512,11 @@ fn sample_columns(r: &VarRecord, gt: String, gvcf: bool) -> (String, String) {
     let called = !r.gt.is_empty();
     if called {
         v.extend([("AD", join(&r.ad, ",")), ("DP", r.dp.to_string())]);
+    }
+    let quiet = r.alts.is_empty() && !gvcf;
+    if quiet {
+        let (keys, values): (Vec<_>, Vec<_>) = v.into_iter().unzip();
+        return (keys.join(":"), values.join(":"));
     }
     v.push(("GQ", r.gq.to_string()));
     if let Some(p) = &r.phase {
@@ -457,6 +554,7 @@ mod tests {
             sb: [0; 4],
             phase: None,
             draws_qd: false,
+            low: false,
         };
         let columns = |r: &VarRecord, gt: &str| {
             let (keys, values) = sample_columns(r, gt.into(), true);
@@ -479,6 +577,45 @@ mod tests {
         );
     }
 
+    #[test]
+    fn what_an_output_leaves_out() {
+        let shape = |within| Shape {
+            sites_only: true,
+            within: Some((within, [(0, 10, 20), (0, 20, 30), (1, 5, 9)].into())),
+            known: None,
+        };
+        let taken = |within, records: &[(usize, i64, i64)]| -> Vec<bool> {
+            let shape = shape(within);
+            let takes = |&(tid, beg, end): &_| shape.takes(tid, beg, end);
+            records.iter().map(takes).collect()
+        };
+        let records = [(0, 9, 11), (0, 15, 25), (0, 29, 31), (1, 5, 9), (1, 9, 10)];
+        assert_eq!(
+            taken(Within::StartsIn, &records),
+            [false, true, true, true, false]
+        );
+        assert_eq!(
+            taken(Within::EndsIn, &records),
+            [true, true, false, true, false]
+        );
+        assert_eq!(
+            taken(Within::Overlaps, &records),
+            [true, true, true, true, false]
+        );
+        // The two that touch are not one.
+        assert_eq!(
+            taken(Within::Contained, &records),
+            [false, false, false, true, false]
+        );
+        let shape = shape(Within::Overlaps);
+        let line = b"c\t1\t.\tA\tC\t.\t.\tDP=3\tGT\t0/1\n";
+        assert_eq!(shape.sites(line).unwrap(), b"c\t1\t.\tA\tC\t.\t.\tDP=3");
+        let head = "##x\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\ts\n";
+        let cut = "##x\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n";
+        assert_eq!(shape.header(head), cut);
+        assert_eq!(Shape::default().header(head), head);
+    }
+
     /// A compressed file without an index gets the records of every
     /// segment. In 0.1.5 it got only the header.
     #[test]
@@ -490,9 +627,10 @@ mod tests {
             for (name, level) in [("x.vcf.gz", Some(3)), ("x.vcf", None)] {
                 let path = dir.join(format!("{index}-{name}"));
                 let contigs = [Contig::new("c", 100)];
-                let mut out = VcfWriter::create(&path, "#h\n", &contigs, index).unwrap();
+                let mut out =
+                    VcfWriter::create(&path, "#h\n", &contigs, index, &Shape::default()).unwrap();
                 for pos in [10, 20] {
-                    let mut seg = Segment::new(level);
+                    let mut seg = Segment::new(level, &Shape::default());
                     let line = format!("c\t{pos}\n");
                     seg.record(0, pos - 1, pos, &[line.as_bytes()]).unwrap();
                     seg.close().unwrap();

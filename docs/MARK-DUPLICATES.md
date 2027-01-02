@@ -10,6 +10,16 @@ gatkrs MarkDuplicates -I S1.sorted.bam -O S1.markdup.bam -M S1.markdup.metrics.t
 gatkrs MarkDuplicates -I S1.cram -R ref.fa -O S1.markdup.bam -M S1.markdup.metrics.txt --CREATE_INDEX true
 ```
 
+### Several files of one sample
+
+`-I` can be repeated, or name a `.list` file with one path per line, for a sample sequenced on several lanes:
+
+```sh
+gatkrs MarkDuplicates -I S1.lane1.bam -I S1.lane2.bam -O S1.markdup.bam -M S1.markdup.metrics.txt
+```
+
+The files are merged on the way, in GATK's order and with GATK's header: where two files use one read group ID for different read groups, the second gets another ID. Duplicates are found across all files. They need the same reference and the same sort order.
+
 The options keep GATK's names. `gatkrs MarkDuplicates --help` lists them, with what is accepted without effect and what is not supported.
 
 ## What was compared
@@ -22,6 +32,9 @@ Both programs ran on the same input with the same options. The output BAMs were 
 | 1000 Genomes NA12878, high-coverage CRAM, 50,000 reads of chr20 | 50,000 | default | **0** |
 | 1000 Genomes NA12878, low-coverage BAM (BWA, SRA read names), start of chr20 | 437,019 | default | **0** |
 | Simulated BAMs, coordinate and queryname order (`simulate_duplicates.py`, seeds 100 to 230) | about 4,700 each | 11 option sets in turn | **0** of 131 |
+| 32 public rice samples of the 3,000 Rice Genomes Project | 31,453,182 | default | **0** |
+| Six of them, aligned anew, in coordinate order and grouped by name | 42 runs | 7 option sets | **0** |
+| The same reads in two to nine files, BAM and CRAM | up to 994,933 | 19 runs | **0**: 15 give the same output and 2 stop in both; 2 more make GATK crash |
 | Simulated CRAMs, written by GATK (BWA-style TLEN) | about 4,600 each | 4 runs | **0** |
 | Simulated BAM with 47% duplicates | 1,129,111 | default | **0** |
 | Simulated BAMs with reads past 600 Mb on a 700 Mb reference | 561 and 4,661 | 2 runs | **0** |
@@ -29,7 +42,7 @@ Both programs ran on the same input with the same options. The output BAMs were 
 
 The simulated data holds what real data has only now and then: optical clusters on several tiles, every pair orientation, clipped 5' ends, mates on other references, unmapped mates, secondary and supplementary alignments, reads that failed QC, missing qualities, read names without coordinates, old `DT` and `PG` tags, every tag type, repeated tags, a read with more than 65,535 CIGAR operations and a reference longer than 512 Mb. The option sets cover `--TAGGING_POLICY`, `--TAG_DUPLICATE_SET_MEMBERS`, `--REMOVE_DUPLICATES`, `--REMOVE_SEQUENCING_DUPLICATES`, `--READ_NAME_REGEX null`, `--OPTICAL_DUPLICATE_PIXEL_DISTANCE`, `--MAX_OPTICAL_DUPLICATE_SET_SIZE`, all three scoring strategies, `--CLEAR_DT false`, `--ADD_PG_TAG_TO_READS false`, `-PG null`, `-PG_NAME null`, `-CO`, `-CO null`, `-ASO`, `-AS`, `--VALIDATION_STRINGENCY` and one or several libraries.
 
-Sixteen of these cases are stored with GATK's results in `tests/fixtures/mark-duplicates` (400 KB), three of them inputs that GATK refuses, and run with every release check:
+Twenty-one of these cases are stored with GATK's results in `tests/fixtures/mark-duplicates` (600 KB), five of them inputs that GATK refuses, and run with every release check:
 
 ```sh
 python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
@@ -54,14 +67,14 @@ gatkrs stops where GATK stops, with the same message text:
 
 ## Not supported
 
-Each of these stops the program with an error, so nothing is silently different: barcodes and UMIs (`--BARCODE_TAG`, `--READ_ONE_BARCODE_TAG`, `--READ_TWO_BARCODE_TAG`, `--MOLECULAR_IDENTIFIER_TAG`, `--DUPLEX_UMI`), flow-based mode (`--FLOW_MODE` and the other `--FLOW_` options), a `--READ_NAME_REGEX` other than the default and `null`, more than one `-I`, SAM input, SAM or CRAM output, and a read group with a `DT` (date) field.
+Each of these stops the program with an error, so nothing is silently different: barcodes and UMIs (`--BARCODE_TAG`, `--READ_ONE_BARCODE_TAG`, `--READ_TWO_BARCODE_TAG`, `--MOLECULAR_IDENTIFIER_TAG`, `--DUPLEX_UMI`), flow-based mode (`--FLOW_MODE` and the other `--FLOW_` options), a `--READ_NAME_REGEX` other than the default and `null`, SAM input, SAM or CRAM output, and a read group with a `DT` (date) field.
 
 `--TMP_DIR`, `--MAX_RECORDS_IN_RAM` and the other memory settings, `--VERBOSITY`, `--QUIET`, `--USE_JDK_DEFLATER`, and `--USE_JDK_INFLATER` are accepted and have no effect.
 
 ## Not compared yet
 
-- Real plant samples, and real reads past 512 Mb (only simulated ones were compared).
-- Whole-genome files: the largest real input had 437,019 reads.
+- Real reads past 512 Mb (only simulated ones were compared).
+- Whole-genome files at normal coverage.
 - Other processors than x86-64 Linux; the release check runs the stored cases on every platform it builds for.
 
 ## Speed

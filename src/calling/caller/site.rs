@@ -1,10 +1,11 @@
 //! One variant site of a region: alleles, genotype, annotations.
 use super::phase::PhaseHaps;
 use super::rank_sum::{fmt_rank, mann_whitney_z, read_index_at, read_position};
-use super::{CallConfig, Hap, VarRecord};
+use super::{CallConfig, Emit, Hap, VarRecord};
 use crate::calling::align::Event;
 use crate::calling::annotation::{MAX_QD, fisher_strand, format_qd, strand_odds_ratio};
 use crate::calling::genotype::{self, AlleleKind};
+use crate::calling::gvcf::known::Event as Given;
 use crate::calling::jmath;
 use crate::calling::number::{format_vcf_double, java_fixed};
 use crate::calling::read::Read;
@@ -21,6 +22,8 @@ pub(super) struct Evidence<'a> {
     pub likelihoods: &'a [Vec<f64>],
     /// Reads that count for depth and mapping quality only.
     pub aside: &'a [Read],
+    /// Alleles to write in any case.
+    pub given: &'a [Given],
     pub cfg: &'a CallConfig,
 }
 
@@ -79,10 +82,36 @@ impl Evidence<'_> {
         let considered = most_likely_alleles(&gl, na, all, ploidy, self.cfg.max_alt_alleles);
         let af = self.allele_frequency(alleles, &considered, &gl);
         let covered = upstream.iter().any(|&(s, e)| s < pos + 1 && pos < e);
-        let (mut kept, mle) = match self.cfg.variants_only {
-            None => written_alleles(alleles, &considered, &af, covered)?,
-            Some(least) => plausible_alleles(alleles, &considered, &af, covered, least)?,
+        let forced = self.forced(alleles);
+        let subset = match self.cfg.variants_only {
+            None => written_alleles(alleles, &considered, &af, covered),
+            Some(least) => plausible_alleles(alleles, &considered, &af, covered, least, &forced),
         };
+        let Subset {
+            mut kept,
+            mle,
+            monomorphic,
+        } = subset;
+        // GATK keeps to the other one with -ERC, where it writes PLs at every site.
+        let log10_p = match monomorphic && !gvcf {
+            true => jmath::log10_one_minus_pow10(af.log10_p_no_variant),
+            false => af.log10_p_no_variant,
+        };
+        // Without what Java calls -0.0.
+        let qual = -10.0 * (log10_p + 0.0) + 0.0;
+        let low = self.cfg.variants_only.is_some_and(|least| qual < least);
+        let emit = match gvcf {
+            true => Emit::Variants,
+            false => self.cfg.emit,
+        };
+        let uncalled = (monomorphic && emit == Emit::Variants) || low;
+        if uncalled && emit != Emit::Active && !forced.contains(&true) {
+            return None;
+        }
+        // Nothing but a deletion that began before.
+        if emit != Emit::Active && matches!(kept[..], [_, a] if !gvcf && alleles[a] == b"*") {
+            return None;
+        }
         let lengths = kept[1..].iter().map(|&a| alleles[a].len());
         // <NON_REF> counts as no base.
         record_deletions(upstream, pos + 1, ref_len, lengths.chain(gvcf.then_some(0)));
@@ -92,7 +121,7 @@ impl Evidence<'_> {
         }
         // GATK `makeAnnotatedCall`: alleles that lost one of their number are
         // trimmed to what the rest needs.
-        let out_alleles = if written.len() == merged_alleles {
+        let out_alleles = if written.len() == merged_alleles || written.len() == 1 {
             written.clone()
         } else {
             reverse_trim(&written)
@@ -107,17 +136,22 @@ impl Evidence<'_> {
         // aside, with equal likelihoods: depth and mapping quality only.
         for r in self.aside.iter().filter(|r| near(r)) {
             annotations.add_depth(r);
+            // With the reference alone every read is informative, these too.
+            if kept.len() == 1 {
+                annotations.ad[0] += 1;
+            }
         }
         let phase_haps = self.phase_haps(p, &site, &kept, &out_alleles);
         let (info, draws_qd) = match gvcf {
             true => (annotations.info(&call.gt, ploidy, &mle), false),
-            false => annotations.final_info(&call.gt, ploidy, &mle, af.log10_p_no_variant),
+            false if kept.len() == 1 => (annotations.quiet_info(ploidy), false),
+            false => annotations.final_info(&call.gt, ploidy, &mle, log10_p),
         };
         let record = VarRecord {
             pos,
             ref_allele: out_alleles[0].clone(),
             alts: out_alleles[1..].to_vec(),
-            qual: af.qual(),
+            qual,
             info,
             dp: annotations.ad.iter().sum(),
             ad: annotations.ad,
@@ -127,8 +161,23 @@ impl Evidence<'_> {
             pl: call.pl,
             phase: None,
             draws_qd,
+            low,
         };
         Some((record, phase_haps))
+    }
+
+    /// GATK `allelesConsistentWithGivenAlleles`: whether each allele is to be written in any
+    /// case. An allele of the region counts wherever it is given.
+    fn forced(&self, alleles: &[Vec<u8>]) -> Vec<bool> {
+        let size = |r: &[u8], a: &[u8]| a.len() as i64 - r.len() as i64;
+        let (reference, alts) = alleles.split_first().expect("the reference allele");
+        let like = |a: &Vec<u8>| {
+            self.given.iter().any(|x| {
+                let n = a.len().min(x.alt.len());
+                size(reference, a) == size(&x.reference, &x.alt) && a[..n] == x.alt[..n]
+            })
+        };
+        [false].into_iter().chain(alts.iter().map(like)).collect()
     }
 
     /// Merge the alleles that start at `p`.
@@ -386,16 +435,24 @@ fn genotype_likelihoods(rl: &[Vec<f64>], nall: usize, ploidy: usize) -> Vec<f64>
         .collect()
 }
 
+/// GATK `OutputAlleleSubset`.
+struct Subset {
+    kept: Vec<usize>,
+    /// The most likely count of each alternate allele.
+    mle: Vec<usize>,
+    /// Whether no allele is plausible.
+    monomorphic: bool,
+}
+
 /// GATK calculateOutputAlleleSubset in GVCF mode: every allele is kept
 /// (forceKeepAllele) except a spanning deletion that no emitted upstream
-/// deletion covers; the site is dropped when no kept allele is plausible.
-/// Returns the alleles and the most likely count of each alternate one.
+/// deletion covers.
 fn written_alleles(
     alleles: &[Vec<u8>],
     considered: &[usize],
     af: &genotype::AfResult,
     covered: bool,
-) -> Option<(Vec<usize>, Vec<usize>)> {
+) -> Subset {
     let mut kept: Vec<usize> = vec![0];
     let mut mle: Vec<usize> = Vec::new();
     let mut monomorphic = true;
@@ -413,34 +470,43 @@ fn written_alleles(
     // keeps one whose other alternate allele is only a deletion from upstream, and
     // one that lost all others to --max-alternate-alleles or --max-genotype-count
     // (`noAllelesOrFirstAlleleIsNotNonRef`).
-    let own = !mle.is_empty();
-    if own && monomorphic && af.log10_p_ref_by_allele[considered.len()] + 1e-10 >= 0.0 {
-        return None;
-    }
+    monomorphic &= !mle.is_empty() && af.log10_p_ref_by_allele[considered.len()] + 1e-10 >= 0.0;
     mle.push(af.mle_counts[considered.len() - 1]);
-    Some((kept, mle))
+    Subset {
+        kept,
+        mle,
+        monomorphic,
+    }
 }
 
-/// The same without a GVCF: an allele is kept when it is likely enough by itself, and
-/// the site when one other than a deletion from upstream is.
+/// The same without a GVCF: an allele is kept when it is likely enough by itself, or `forced`.
 fn plausible_alleles(
     alleles: &[Vec<u8>],
     considered: &[usize],
     af: &genotype::AfResult,
     covered: bool,
     least: f64,
-) -> Option<(Vec<usize>, Vec<usize>)> {
+    forced: &[bool],
+) -> Subset {
     let mut kept: Vec<usize> = vec![0];
     let mut mle: Vec<usize> = Vec::new();
+    let mut monomorphic = true;
     for (i, &a) in considered.iter().enumerate().skip(1) {
+        if alleles[a] == b"*" && !covered {
+            continue;
+        }
         let plausible = af.log10_p_ref_by_allele[i] + 1e-10 < least / -10.0;
-        if plausible && (alleles[a] != b"*" || covered) {
+        monomorphic &= !plausible;
+        if plausible || forced[a] {
             kept.push(a);
             mle.push(af.mle_counts[i - 1]);
         }
     }
-    let own = kept[1..].iter().any(|&a| alleles[a] != b"*");
-    (own && af.qual() >= least).then_some((kept, mle))
+    Subset {
+        kept,
+        mle,
+        monomorphic,
+    }
 }
 
 /// GATK recordDeletions: the queue drops spans ending before this site,
@@ -485,6 +551,9 @@ fn call_genotype(gl: &[f64], n: usize, kept: &[usize], ploidy: usize, non_ref: b
     }
 }
 
+/// A mapping quality that says that there is none.
+const NO_MAPQ: u8 = 255;
+
 /// What the reads of a site add up to.
 struct Annotations {
     /// Informative reads per written allele, <NON_REF> last if it is there.
@@ -497,7 +566,8 @@ struct Annotations {
     base_quality: [Vec<f64>; 2],
     read_position: [Vec<f64>; 2],
     depth: u32,
-    /// Sum of the squared mapping qualities.
+    /// Reads with a mapping quality, and the sum of its squares.
+    with_mq: u32,
     squared_mq: u64,
 }
 
@@ -511,13 +581,26 @@ impl Annotations {
             base_quality: Default::default(),
             read_position: Default::default(),
             depth: 0,
+            with_mq: 0,
             squared_mq: 0,
         }
     }
 
     fn add_depth(&mut self, r: &Read) {
         self.depth += 1;
-        self.squared_mq += u64::from(r.mapq) * u64::from(r.mapq);
+        if r.mapq != NO_MAPQ {
+            self.with_mq += 1;
+            self.squared_mq += u64::from(r.mapq) * u64::from(r.mapq);
+        }
+    }
+
+    /// The mean mapping quality of a VCF.
+    fn mq(&self) -> (String, String) {
+        let mq = match self.with_mq {
+            0 => "NaN".to_owned(),
+            n => java_fixed((self.squared_mq as f64 / f64::from(n)).sqrt(), 2),
+        };
+        ("MQ".to_owned(), mq)
     }
 
     /// Add a read with its likelihoods `v` given all alleles of the site and <NON_REF>.
@@ -553,6 +636,9 @@ impl Annotations {
         };
         let side = usize::from(best != 0);
         self.sb[2 * side + usize::from(r.is_reverse())] += 1;
+        if matches!(r.mapq, 0 | NO_MAPQ) {
+            return;
+        }
         self.mapping_quality[side].push(f64::from(r.mapq));
         self.base_quality[side].extend(read_index_at(r, span.0).map(|i| f64::from(r.qual[i])));
         self.read_position[side].extend(read_position(r, span.0, span.1));
@@ -587,7 +673,7 @@ impl Annotations {
         add("MQRankSum", rank_sum(&self.mapping_quality));
         add(
             "RAW_MQandDP",
-            depth.map(|n| format!("{},{n}", self.squared_mq)),
+            depth.map(|_| format!("{},{}", self.squared_mq, self.with_mq)),
         );
         add("ReadPosRankSum", rank_sum(&self.read_position));
         info
@@ -595,6 +681,16 @@ impl Annotations {
 }
 
 impl Annotations {
+    /// The INFO field of a site of a VCF without an alternate allele.
+    fn quiet_info(&self, ploidy: usize) -> Vec<(String, String)> {
+        let mut info = vec![("AN".to_owned(), ploidy.to_string())];
+        if self.depth > 0 {
+            info.push(("DP".to_owned(), self.depth.to_string()));
+            info.push(self.mq());
+        }
+        info
+    }
+
     /// The INFO field of a VCF, and whether its QD is still to be drawn. `log10_p` is
     /// what QUAL comes from.
     fn final_info(
@@ -608,8 +704,7 @@ impl Annotations {
         for (key, value) in self.info(gt, ploidy, mle) {
             let value = match key.as_str() {
                 "RAW_MQandDP" => {
-                    let mq = (self.squared_mq as f64 / f64::from(self.depth)).sqrt();
-                    info.push(("MQ".to_owned(), java_fixed(mq, 2)));
+                    info.push(self.mq());
                     continue;
                 }
                 _ => value,
@@ -849,6 +944,7 @@ mod tests {
                 reads: &[],
                 likelihoods: &[],
                 aside: &[],
+                given: &[],
                 cfg: &cfg,
             };
             evidence.genotype_site(4, &mut vec![]).is_some()
@@ -877,6 +973,7 @@ mod tests {
             reads: &[],
             likelihoods: &[],
             aside: &[],
+            given: &[],
             cfg: &CallConfig::default(),
         };
         let (rec, _) = evidence.genotype_site(4, &mut vec![]).unwrap();

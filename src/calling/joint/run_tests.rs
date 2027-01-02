@@ -53,7 +53,7 @@ impl Dir {
             intervals,
             threads,
             index: true,
-            progress: None,
+            ..Default::default()
         };
         combine::run(&cfg, Some("CombineGVCFs")).unwrap();
         self.records(output)
@@ -79,8 +79,8 @@ impl Dir {
             priors: AfPriors::default(),
             threads,
             index: true,
-            progress: None,
             all_sites: false,
+            ..Default::default()
         };
         run(&cfg, Some("GenotypeGVCFs"))?;
         Ok(self.records("joint.vcf"))
@@ -109,8 +109,8 @@ impl Dir {
             priors: AfPriors::default(),
             threads,
             index: true,
-            progress: None,
             all_sites: true,
+            ..Default::default()
         };
         run(&cfg, Some("GenotypeGVCFs"))?;
         Ok(self.records("all.vcf.gz"))
@@ -355,6 +355,7 @@ fn contigs_go_in_the_order_of_the_input() {
         threads: 1,
         index: true,
         progress: None,
+        ..Default::default()
     };
     let error = combine::run(&cfg, Some("")).unwrap_err().to_string();
     assert!(error.contains("contig c1 has 1999 bases there and 2000 in the reference"));
@@ -456,6 +457,7 @@ fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
             index: false,
             progress: None,
             all_sites: false,
+            ..Default::default()
         };
         run(&cfg, Some("")).unwrap_err().to_string()
     };
@@ -599,6 +601,44 @@ fn several_gvcfs_are_genotyped_as_when_combined_first() {
     assert!(seen > 500, "{seen}");
 }
 
+/// A sample may be spread over files, as when each has one contig.
+#[test]
+fn a_sample_in_several_gvcfs_is_as_in_one() {
+    let d = Dir::new("parts");
+    let mut rnd = 7usize;
+    let mut rnd = |n: usize| {
+        rnd = (rnd * 1_103_515_245 + 12_345) % (1 << 31);
+        (rnd >> 8) % n
+    };
+    for round in 0..6 {
+        let other = d.write("o.g.vcf", "O", &random_records(&mut rnd, false));
+        let records = random_records(&mut rnd, false);
+        let whole = d.write("w.g.vcf", "S", &records);
+        let lines: Vec<&str> = records.split_inclusive('\n').collect();
+        let second = lines.iter().position(|l| l.starts_with("c2")).unwrap();
+        // At the end of a contig, and elsewhere.
+        let at = if round % 2 == 0 {
+            second
+        } else {
+            1 + rnd(lines.len() - 1)
+        };
+        let b = d.write("b.g.vcf", "S", &lines[at..].concat());
+        let a = d.write("a.g.vcf", "S", &lines[..at].concat());
+        let (whole, parts) = (vec![whole, other.clone()], vec![b, other, a]);
+        let want = d.combine(&whole, "1.g.vcf", 1, None);
+        let calls = d.genotype_all(whole, 10.0, 1, None).unwrap();
+        assert!(calls.len() > 5);
+        for threads in [1, 3] {
+            assert!(
+                d.combine(&parts, "2.g.vcf", threads, None) == want,
+                "round {round}"
+            );
+            let got = d.genotype_all(parts.clone(), 10.0, threads, None).unwrap();
+            assert!(got == calls, "round {round}");
+        }
+    }
+}
+
 /// With `--include-non-variant-sites` there is a record for every position with a call,
 /// the same from one merged file, from the GVCFs themselves and with any threads.
 #[test]
@@ -721,6 +761,7 @@ fn an_error_in_one_of_several_gvcfs_ends_the_run() {
             index: false,
             progress: None,
             all_sites: false,
+            ..Default::default()
         };
         let error = run(&cfg, Some("")).unwrap_err().to_string();
         assert!(error.contains("the allele R is not made of"), "{error}");
@@ -732,6 +773,7 @@ fn an_error_in_one_of_several_gvcfs_ends_the_run() {
             threads,
             index: false,
             progress: None,
+            ..Default::default()
         };
         let error = combine::run(&cfg, None).unwrap_err().to_string();
         assert!(error.contains("the allele R is not made of"), "{error}");

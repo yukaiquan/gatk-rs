@@ -20,10 +20,12 @@ mod variants;
 
 use super::caller::CallConfig;
 use super::files::{again, check_output, check_whole};
+use super::filters::Filters;
+use super::gvcf::known::GivenAlleles;
 use super::io::{Contig, Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
 use super::progress::Progress;
-use super::vcfout::VcfWriter;
+use super::vcfout::{Shape, VcfWriter};
 use activity::Activity;
 use blocks::Gvcf;
 use chunk::{Before, Called, Made, call_chunk};
@@ -39,7 +41,7 @@ use variants::Variants;
 #[derive(Clone)]
 pub struct HcConfig {
     pub ploidy: usize,
-    pub min_mapq: u8,
+    pub filters: Filters,
     pub max_reads_per_start: usize,
     /// Read ends at or below this base quality are cut off (GATK: one below
     /// `--min-base-quality-score`); negative cuts nothing.
@@ -53,6 +55,10 @@ pub struct HcConfig {
     /// Overlapping mates get their base qualities corrected
     /// (`--do-not-correct-overlapping-quality` off).
     pub correct_overlaps: bool,
+    /// `--alleles`, and whether its filtered records count
+    /// (`--force-call-filtered-alleles`).
+    pub alleles: Option<PathBuf>,
+    pub filtered_alleles: bool,
     /// `--sample-name`: the name written in place of the read group's.
     pub sample_name: Option<String>,
     /// `--add-output-vcf-command-line`.
@@ -71,6 +77,8 @@ pub struct HcConfig {
     pub bp_resolution: bool,
     /// Write an index beside a compressed output.
     pub index: bool,
+    /// What is left out of the output.
+    pub shape: Shape,
     /// Tell on standard error how far the run is, this often.
     pub progress: Option<Duration>,
 }
@@ -79,7 +87,9 @@ impl Default for HcConfig {
     fn default() -> Self {
         Self {
             ploidy: 2,
-            min_mapq: 20,
+            filters: Filters::default(),
+            alleles: None,
+            filtered_alleles: false,
             max_reads_per_start: 50,
             min_tail_qual: 9,
             min_activity_bq: 10,
@@ -97,6 +107,7 @@ impl Default for HcConfig {
             intervals: None,
             bp_resolution: false,
             index: true,
+            shape: Shape::default(),
             progress: None,
         }
     }
@@ -151,6 +162,8 @@ pub fn run(
         )
         .into());
     }
+    let read = |path| GivenAlleles::read(path, &contigs, cfg.filtered_alleles).map(Arc::new);
+    let given_alleles = cfg.alleles.as_deref().map(read).transpose()?;
     let command = cfg.command_line.then_some(command);
     let gvcf = cfg.call.variants_only.is_none().then(|| {
         let phasing = cfg.ploidy == 2 && cfg.call.phasing;
@@ -161,7 +174,7 @@ pub fn run(
         (phasing, bands)
     });
     let header = super::header::haplotype_caller(&contigs, &reads.sample, command, gvcf);
-    let writer = VcfWriter::create(output, &header, &contigs, cfg.index)?;
+    let writer = VcfWriter::create(output, &header, &contigs, cfg.index, &cfg.shape)?;
     let names: Vec<String> = contigs.iter().map(|c| c.name.clone()).collect();
     let intervals = given.map(|_| intervals);
     let whole = || (0..contigs.len()).map(|i| (i, 0, contigs[i].len)).collect();
@@ -175,6 +188,7 @@ pub fn run(
         &contigs,
         cfg,
         progress.clone(),
+        given_alleles,
     );
     let threads = cfg.threads.max(1);
     let writer = writer.helped(threads).tracked(progress);
@@ -529,7 +543,7 @@ mod tests {
         let cfg = HcConfig::default();
         let contigs = [Contig::new("a", 1_000), Contig::new("b", 1_000)];
         let run = |order: &[(usize, i64)]| {
-            let shared = Shared::new(1, None, &[], &contigs, &cfg, None);
+            let shared = Shared::new(1, None, &[], &contigs, &cfg, None, None);
             let mut thinner = Thinner::new(shared.clone(), &cfg);
             for &(tid, start) in order {
                 thinner.decide(tid, vec![(start, 60)]);
