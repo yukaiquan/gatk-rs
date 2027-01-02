@@ -281,21 +281,31 @@ mod tests {
             assert!(ours == product || nan(ours) && nan(product));
         }
     }
+}
 
+#[cfg(test)]
+mod reciprocal_tests {
+    use super::*;
+
+    /// The results of an Intel processor are stored, not asked of the one at hand: AMD's
+    /// differ, for other numbers than 1 too, and a test must not depend on the machine.
     #[test]
     fn reciprocal_is_intels() {
-        let real = |x: u32| {
-            let x = f32::from_bits(std::hint::black_box(x));
-            // SAFETY: every x86-64 processor has SSE.
-            unsafe { real::_mm_cvtss_f32(real::_mm_rcp_ps(real::_mm_set1_ps(x))).to_bits() }
-        };
-        assert_eq!(reciprocal(1f32.to_bits()), 0x3f7f_f000);
-        // Other makers' processors have other steps.
-        if real(1f32.to_bits()) != 0x3f7f_f000 {
-            return;
-        }
-        for x in (0..=u32::MAX).step_by(1021).chain(0x3f80_0000..0x4000_0000) {
-            assert_eq!(reciprocal(x), real(x), "{x:x}");
+        let all = (0..=u32::MAX).step_by(1021).chain(0x3f80_0000..0x4000_0000);
+        let digest = all.fold(0xcbf2_9ce4_8422_2325_u64, |digest, x| {
+            (digest ^ u64::from(reciprocal(x))).wrapping_mul(0x100_0000_01b3)
+        });
+        assert_eq!(digest, 0x6485_3d35_339a_5bdd);
+        for (x, expected) in [
+            (0x3f80_0000, 0x3f7f_f000),
+            (0x3f80_0fff, 0x3f7f_f000),
+            (0x3f80_1000, 0x3f7f_d000),
+            (0x3fff_ffff, 0x3f00_0800),
+            (0x0080_0baf, 0x7e7f_f000),
+            (0x8000_0000, 0xff80_0000),
+            (0x7f7f_ffff, 0),
+        ] {
+            assert_eq!(reciprocal(x), expected, "{x:x}");
         }
     }
 }
