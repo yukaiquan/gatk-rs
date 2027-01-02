@@ -561,22 +561,28 @@ impl<'a> Tags<'a> {
         mut list: Vec<(i16, Entry<'a>)>,
     ) -> Result<Self, Failure> {
         list.clear();
+        // `BinaryTagCodec.readTags`: a tag goes behind the last one or to its place in
+        // the list, where the last of a repeated tag stays. If that takes the place of the
+        // tail, what follows hangs on the one that is gone, and is lost.
+        let (mut tail, mut lost) = (i16::MIN, false);
         for field in Fields::new(aux) {
             let field = field?;
-            list.push((field.tag, Entry::Read(field)));
-        }
-        // Sorted by tag, keeping the last of a repeated tag, as
-        // `BinaryTagCodec.readTags` inserts them. The sort is stable and
-        // `dedup_by` keeps the earlier element, so the later value moves in.
-        list.sort_by_key(|(t, _)| *t);
-        list.dedup_by(|later, kept| {
-            if later.0 == kept.0 {
-                std::mem::swap(later, kept);
-                true
-            } else {
-                false
+            let (tag, entry) = (field.tag, Entry::Read(field));
+            if list.is_empty() || tag > tail {
+                tail = tag;
+                if !lost {
+                    list.push((tag, entry));
+                }
+                continue;
             }
-        });
+            match list.binary_search_by_key(&tag, |(t, _)| *t) {
+                Ok(at) => {
+                    list[at].1 = entry;
+                    lost |= tag == tail;
+                }
+                Err(at) => list.insert(at, (tag, entry)),
+            }
+        }
         Ok(Tags(list))
     }
 
@@ -840,6 +846,25 @@ mod tests {
         expected.extend_from_slice(b"ZHBc\x01\0\0\0\x1a");
         expected.extend_from_slice(b"NMc\x05");
         assert_eq!(out, expected);
+    }
+
+    #[test]
+    fn what_follows_a_repeated_last_tag_is_lost() {
+        // What GATK 4.7.0.0 keeps of such records.
+        for (given, kept) in [
+            ("XA1 PG2 RG3 NM4 NM5 DS6", "XA1 PG2 RG3 NM5"),
+            ("XA1 NM2 PG3 NM4 DS5 RG6", "XA1 PG3 RG6 NM4"),
+            ("NM1 NM2 DS3 DS4 XA5", "XA5 NM2 DS4"),
+            ("XA1 NM2 XA3 DS4", "XA3 NM2 DS4"),
+        ] {
+            let aux = |text: &str| -> Vec<u8> {
+                let one = |x: &str| [&x.as_bytes()[..2], b"Z", &x.as_bytes()[2..], b"\0"].concat();
+                text.split(' ').flat_map(one).collect()
+            };
+            let (given, mut out) = (aux(given), Vec::new());
+            Tags::read(&given).unwrap().write(&mut out).unwrap();
+            assert_eq!(out, aux(kept));
+        }
     }
 
     #[test]
