@@ -4,6 +4,7 @@
 //! look up only the INFO and FORMAT values they need. With intervals, an
 //! indexed file is read only around them.
 
+pub mod known;
 pub mod scan;
 
 use super::combine::record::{Names, Record, SHORT};
@@ -459,11 +460,13 @@ fn beside(path: &Path, end: &str) -> PathBuf {
     name.into()
 }
 
-/// Look up `intervals` in the `.tbi` or `.csi` beside `path`. `None` when
-/// there is no index to trust (absent, or older than the file).
-fn seeker(path: &Path, contigs: &Contigs, intervals: &[(usize, i64, i64)]) -> Option<Seeker> {
+type Index = Box<dyn BinningIndex + Send + Sync>;
+
+/// The `.tbi` or `.csi` beside `path`. `None` when there is none to trust (absent, or older
+/// than the file).
+fn index_of(path: &Path) -> Option<Index> {
     let changed = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
-    let index: Box<dyn BinningIndex> = [".tbi", ".csi"].iter().find_map(|ext| {
+    [".tbi", ".csi"].iter().find_map(|ext| {
         let p = beside(path, ext);
         let t = changed(&p)?;
         if t < changed(path)? {
@@ -476,13 +479,17 @@ fn seeker(path: &Path, contigs: &Contigs, intervals: &[(usize, i64, i64)]) -> Op
         if *ext == ".tbi" {
             noodles::tabix::fs::read(&p)
                 .ok()
-                .map(|i| Box::new(i) as Box<dyn BinningIndex>)
+                .map(|i| Box::new(i) as Index)
         } else {
             noodles::csi::fs::read(&p)
                 .ok()
-                .map(|i| Box::new(i) as Box<dyn BinningIndex>)
+                .map(|i| Box::new(i) as Index)
         }
-    })?;
+    })
+}
+
+/// Look up `intervals` in the index of a file.
+fn seeker(index: &Index, contigs: &Contigs, intervals: &[(usize, i64, i64)]) -> Option<Seeker> {
     let names = index.header()?.reference_sequence_names();
     let mut starts = Vec::with_capacity(intervals.len());
     for &(tid, lo, hi) in intervals {
@@ -793,7 +800,8 @@ impl GvcfReader {
         if self.lines.seekable() {
             let indexes = [".tbi", ".csi"].map(|end| beside(Path::new(&self.path), end));
             self.unindexed = !indexes.iter().any(|x| x.exists());
-            self.seeker = seeker(Path::new(&self.path), &self.parser.contigs, &merged);
+            let index = index_of(Path::new(&self.path));
+            self.seeker = index.and_then(|x| seeker(&x, &self.parser.contigs, &merged));
         }
         self.intervals = Some(merged);
         self.current = 0;

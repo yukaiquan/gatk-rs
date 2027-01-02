@@ -76,6 +76,7 @@ const REPEATED: &[&str] = &[
 const SHORT: &[(&str, &str)] = &[
     ("-R", "--reference"),
     ("-O", "--output"),
+    ("-D", "--dbsnp"),
     ("-OVI", "--create-output-variant-index"),
     ("-OVM", "--create-output-variant-md5"),
     ("-ip", "--interval-padding"),
@@ -241,6 +242,7 @@ struct Common {
     index: Option<bool>,
     md5: bool,
     sites_only: bool,
+    known: Option<PathBuf>,
     command_line: Option<bool>,
     /// `--seconds-between-progress-updates`, and whether to be silent instead.
     seconds: Option<f64>,
@@ -257,6 +259,7 @@ impl Common {
             "-OVI" | "--create-output-variant-index" => self.index = Some(cli.flag()),
             "-OVM" | "--create-output-variant-md5" => self.md5 = cli.flag(),
             "--sites-only-vcf-output" => self.sites_only = cli.flag(),
+            "-D" | "--dbsnp" => self.known = Some(PathBuf::from(cli.value(key)?)),
             "--add-output-vcf-command-line" => self.command_line = Some(cli.flag()),
             "-G" | "--annotation-group" => {
                 let v = cli.value(key)?;
@@ -347,6 +350,7 @@ impl Common {
         Ok(Shape {
             sites_only: self.sites_only,
             within,
+            known: self.known.clone(),
         })
     }
 

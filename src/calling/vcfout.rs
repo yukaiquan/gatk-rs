@@ -2,6 +2,8 @@
 use super::caller::VarRecord;
 use super::compress::Bgzf;
 use super::files::Output;
+use super::gvcf::known::KnownSites;
+use super::header::with_db;
 use super::io::{Contig, Error, Interval};
 use super::progress::Progress;
 use std::collections::BTreeMap;
@@ -197,6 +199,8 @@ pub struct Shape {
     pub sites_only: bool,
     /// Only records that lie so to one of these intervals, which are in order.
     pub within: Option<(Within, Arc<[Interval]>)>,
+    /// Variants in this file get its IDs (GATK `--dbsnp`).
+    pub known: Option<PathBuf>,
 }
 
 impl Shape {
@@ -224,6 +228,8 @@ impl Shape {
 
     /// The header with the columns that are written.
     fn header(&self, text: &str) -> String {
+        let marked = self.known.as_ref().map(|_| with_db(text));
+        let text = marked.as_deref().unwrap_or(text);
         let columns = text.find("\n#CHROM").map_or(0, |i| i + 1);
         match self.sites(text[columns..].trim_end().as_bytes()) {
             Some(kept) => format!("{}\n", &text[..columns + kept.len()]),
@@ -300,6 +306,7 @@ pub struct VcfWriter {
     indexer: Option<Indexer>,
     shape: Shape,
     progress: Option<Arc<Progress>>,
+    known: Option<KnownSites>,
 }
 impl VcfWriter {
     /// `index` asks for an index beside a compressed file.
@@ -310,6 +317,7 @@ impl VcfWriter {
         index: bool,
         shape: &Shape,
     ) -> Result<Self, Error> {
+        let known = (shape.known.as_ref()).map(|known| KnownSites::open(known, contigs));
         let (output, file) = Output::create(path)?;
         let file = BufWriter::new(file);
         let gz = path.extension().is_some_and(|e| e == "gz");
@@ -332,6 +340,7 @@ impl VcfWriter {
             indexer,
             shape: shape.clone(),
             progress: None,
+            known: known.transpose()?,
         };
         let head = w.raw(shape.header(header).as_bytes());
         let head = head.and_then(|()| w.bgzf.as_mut().map_or(Ok(()), Bgzf::flush_block));
@@ -359,6 +368,14 @@ impl VcfWriter {
     pub fn record(&mut self, tid: usize, beg: i64, end: i64, line: &[u8]) -> Result<(), Error> {
         if !self.shape.takes(tid, beg, end) {
             return Ok(());
+        }
+        let mut marked = Vec::new();
+        let mut line = line;
+        if let Some(known) = &mut self.known {
+            marked.extend_from_slice(line);
+            if known.mark(tid, &mut marked)? {
+                line = &marked;
+            }
         }
         let vs = self.bgzf.as_ref().map_or(0, Bgzf::offset);
         let written = match self.shape.sites(line) {
