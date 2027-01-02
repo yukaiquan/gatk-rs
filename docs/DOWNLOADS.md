@@ -28,6 +28,13 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 | `macos-x86_64.tar.gz` | Intel Macs |
 | `windows-x86_64.zip` | 64-bit Windows 10 or later, Windows Server 2016 or later |
 
+## New in 0.1.10
+
+- **`HaplotypeCaller`** gives GATK's records also with a few rarely changed options, such as a small `--max-alternate-alleles`. With the default options nothing changes.
+- **`GenotypeGVCFs -all-sites`** of several files has GATK's lines also where `-L` begins or ends inside a contig.
+- **`MarkDuplicates`** stops, as GATK does, when the same reads are in the file twice.
+- **Damaged or old BAM indexes** are noticed more often.
+
 ## New in 0.1.9
 
 - **Cut-off BAM, CRAM and `.vcf.gz` files** are refused instead of being read as if they were complete, and an output has its name only once it is complete (until then it ends in `.partial`).

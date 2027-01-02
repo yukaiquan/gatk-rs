@@ -48,6 +48,7 @@ Up to version 0.1.8, pairs that a CRAM stores without TLEN and whose reads start
 gatkrs stops where GATK stops, with the same message text:
 
 - **Malformed reads.** With the default `--VALIDATION_STRINGENCY STRICT`, the checks of HTSJDK's `SAMRecord.isValid` run on every read, in HTSJDK's order, and the first problem stops the program: an invalid CIGAR, flags that do not fit together (a secondary unmapped read, mate flags on an unpaired read), mate fields out of place, an unknown read group, a sequence whose length does not match the CIGAR and the like. `LENIENT` prints each problem and goes on, `SILENT` does not check. A reference index outside the header stops the program in every mode, as in GATK.
+- **Reads that are in the file twice**, as after merging a file with itself. Where a pair lies on two references, GATK stops with "Value was put into PairInfoMap more than once", and so does gatkrs, with the name of the read. Up to version 0.1.9 it went on. Where both reads of the pair are on one reference, both programs go on.
 - **Sort order.** The output is checked against the sort order of its header, as HTSJDK's writer does, so a file whose header says `SO:queryname` but whose names are sorted as numbers (`r2` before `r10`) stops with HTSJDK's message.
 - **`-ASO`.** The header of the output takes the assumed order (`-ASO queryname` writes `GO:query SO:unknown`, as Picard does), and an index is written only for coordinate output.
 

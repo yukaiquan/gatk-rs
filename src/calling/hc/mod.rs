@@ -358,7 +358,7 @@ impl Driver<'_> {
                 for (chunk, out) in job.into_iter().zip(out) {
                     let Chunk { tid, regions, warm } = chunk;
                     if let Made::Gvcf(piece) = self.calls.settle(tid, out, &regions[warm..])? {
-                        self.gvcf.append(tid, piece)?;
+                        self.gvcf.append(tid, *piece)?;
                     }
                     let done = regions.last().map_or(0, |r| r.end);
                     self.parts.shared.release(tid, done - REACH);

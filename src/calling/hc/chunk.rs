@@ -42,7 +42,7 @@ pub(super) struct Called {
 }
 
 pub(super) enum Made {
-    Gvcf(Piece),
+    Gvcf(Box<Piece>),
     /// The records of each region.
     Vcf(Vec<Vec<VarRecord>>),
 }
@@ -95,7 +95,7 @@ pub(super) fn call_chunk(
             chunk.region(r, reads, &mut before.deletions, &mut out);
         }
         before.record_end = out.record_end;
-        Made::Gvcf(out.finish())
+        Made::Gvcf(Box::new(out.finish()))
     } else {
         let mut call = |r: &Region| {
             let reads = region_reads(reads, r, cfg);

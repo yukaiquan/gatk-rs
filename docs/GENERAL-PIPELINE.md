@@ -43,7 +43,8 @@ bands and the Smith-Waterman scores, with GATK's defaults, and interval files,
 GATK and what each does in gatkrs.
 
 Input is a coordinate-sorted, indexed BAM (`S.bai`, `S.bam.bai`, `S.csi` or `S.bam.csi`) or CRAM (`.crai`)
-with one sample, and an indexed FASTA.
+with one sample, and an indexed FASTA. An index that is older than its file gives a warning, and one that points
+outside its file is an error. A `.bai` has no checksum, so that other damage in it can go unnoticed, in GATK too; `samtools index` makes a new one in little time.
 
 ### Several files of one sample
 
@@ -481,6 +482,9 @@ GATK does. Diversity within and between populations (π, dxy) needs them, since 
 position that is missing from a VCF can be invariant or not covered. The output
 is about as long as the genome and has a column per sample: give each job one
 contig (`-L chr1`) on large genomes. It works with one GVCF and with several.
+Where `-L` ends inside a contig, CombineGVCFs, GATK's and ours, leaves out the
+last positions if a reference block reaches over the end, and so does
+GenotypeGVCFs with several files and the same `-L`. Whole contigs lose nothing.
 
 ### Several GVCFs at once
 

@@ -47,7 +47,9 @@ CASES = [
     ("assume-coordinate", "{f}/unsorted-header.bam", ["-ASO", "coordinate"]),
     ("assume-queryname", "{f}/queryname.bam", ["-ASO", "queryname", "-PG_NAME", "null"]),
     ("lenient", "{f}/invalid-cigar.bam", ["--VALIDATION_STRINGENCY", "LENIENT"]),
+    ("twice-near", "{f}/twice-near.bam", []),
     # GATK stops on these.
+    ("twice", "{f}/twice.bam", []),
     ("unsorted-header", "{f}/unsorted-header.bam", []),
     ("strict", "{f}/invalid-cigar.bam", []),
     ("name-order", "{f}/name-order.bam", []),

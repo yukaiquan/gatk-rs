@@ -786,6 +786,12 @@ fn check_hc(cfg: &HcConfig, mismapping: i32) -> Result<(), Failure> {
     if args.max_alt_alleles == 0 {
         return bad("--max-alternate-alleles must be at least 1");
     }
+    if args.max_genotype_count <= cfg.ploidy as u64 {
+        return bad(
+            "--max-genotype-count must be at least the ploidy + 1, or no alternate allele can be \
+             called. GATK stops at the first variant, or calls none with -ERC",
+        );
+    }
     let mut last = 0;
     for &b in &cfg.gq_bands {
         if !(1..=100).contains(&b) || b <= last {

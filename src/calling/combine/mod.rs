@@ -167,17 +167,15 @@ impl Inputs {
         Ok(true)
     }
 
-    /// As [`Self::sites`], with every merged record. Those of records that reach out of
-    /// the intervals do too, so that no position inside them is missing.
+    /// As [`Self::sites`], with every merged record.
     pub fn lines<W: Send, R: Send>(
-        mut self,
+        self,
         workers: Vec<W>,
         work: impl Fn(&mut W, &Rec) -> Result<Option<R>, Error> + Sync,
         write: impl FnMut(R) -> Result<(), Error>,
     ) -> Result<(), Error> {
         let mergers = self.mergers(workers.len(), None)?;
         let mut workers: Vec<(Merger, W)> = mergers.into_iter().zip(workers).collect();
-        self.intervals = None;
         self.records(true, &mut workers, work, write)
     }
 
