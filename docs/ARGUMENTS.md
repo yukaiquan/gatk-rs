@@ -25,11 +25,11 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--add-output-vcf-command-line` | true | Yes |
 | `--all-site-pls` | false | Default only |
 | `--allele-informative-reads-overlap-margin` | 2 | Not yet |
-| `--alleles` | - | Not yet: Force-calling given alleles |
+| `--alleles` | - | Yes, compared: a VCF with alleles made of bases, symbolic ones are refused |
 | `--allow-non-unique-kmers-in-ref` | false | Yes, compared |
 | `--allow-old-rms-mapping-quality-annotation-data` | false | Not yet: Option of an annotation that gatkrs does not write |
-| `--ambig-filter-bases` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--ambig-filter-frac` | 0.05 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-bases` | - | Yes, compared: with its read filter |
+| `--ambig-filter-frac` | 0.05 | Yes, compared: with its read filter |
 | `--annotate-with-num-discovered-alleles` | false | Default only |
 | `--annotation` `-A` | - | Not yet: Annotations other than the standard ones |
 | `--annotation-group` `-G` | - | Yes: StandardAnnotation and StandardHCAnnotation, which are written anyway; others not yet |
@@ -42,7 +42,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--bam-output` `-bamout` | - | Not yet: Debugging output |
 | `--bam-writer-type` | CALLED_HAPLOTYPES | Default only: Debugging output |
 | `--base-quality-score-threshold` | 18 | Yes, compared |
-| `--black-listed-lanes` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--black-listed-lanes` | - | Not yet: Option of a read filter that gatkrs does not have |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | No effect |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | No effect |
 | `--comparison` `-comp` | - | Not yet: dbSNP IDs and comparison tracks |
@@ -52,7 +52,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--create-output-bam-md5` `-OBM` | false | No effect |
 | `--create-output-variant-index` `-OVI` | true | Yes |
 | `--create-output-variant-md5` `-OVM` | false | Yes |
-| `--dbsnp` `-D` | - | Not yet: dbSNP IDs and comparison tracks |
+| `--dbsnp` `-D` | - | Yes, compared |
 | `--debug-assembly` `-debug` | false | Default only: Debugging output |
 | `--denovo-depth-threshold` | 0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--denovo-parent-gq-threshold` | 20 | Not yet: Option of an annotation that gatkrs does not write |
@@ -61,16 +61,16 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--disable-bam-index-caching` `-DBIC` | false | No effect |
 | `--disable-cap-base-qualities-to-map-quality` | false | Yes, compared |
 | `--disable-optimizations` | false | Default only |
-| `--disable-read-filter` `-DF` | - | Not yet: Read filters other than the default ones |
+| `--disable-read-filter` `-DF` | - | Yes, compared: all but MappedReadFilter, NonZeroReferenceLengthAlignmentReadFilter, GoodCigarReadFilter and WellformedReadFilter, without which GATK stops on many reads |
 | `--disable-sequence-dictionary-validation` | false | Default only: Other inputs |
 | `--disable-spanning-event-genotyping` | false | Default only |
 | `--disable-symmetric-hmm-normalizing` | false | Yes, compared |
 | `--disable-tool-default-annotations` | false | Default only: Annotations other than the standard ones |
-| `--disable-tool-default-read-filters` | false | Default only: Read filters other than the default ones |
+| `--disable-tool-default-read-filters` | false | Yes, compared: with `-RF` for the four filters that cannot be disabled |
 | `--do-not-correct-overlapping-quality` | false | Yes, compared |
 | `--do-not-run-physical-phasing` | false | Yes, compared |
 | `--dont-increase-kmer-sizes-for-cycles` | false | Yes, compared |
-| `--dont-require-soft-clips-both-ends` | false | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--dont-require-soft-clips-both-ends` | false | Yes, compared: with its read filter |
 | `--dont-use-dragstr-pair-hmm-scores` | false | No effect: without --dragstr-params-path there are no DRAGstr scores |
 | `--dont-use-dragstr-priors` | false | No effect: without --dragstr-params-path there are no DRAGstr priors |
 | `--dont-use-soft-clipped-bases` | false | Yes, compared |
@@ -84,7 +84,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--enable-dynamic-read-disqualification-for-genotyping` | false | Default only |
 | `--exclude-intervals` `-XL` | - | Yes, compared |
 | `--expected-mismatch-rate-for-read-disqualification` | 0.02 | Yes, compared |
-| `--filter-too-short` | 30 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--filter-too-short` | 30 | Yes, compared: with its read filter |
 | `--floor-blocks` | false | Yes, compared |
 | `--flow-assembly-collapse-partial-mode` | false | Not yet: Flow-based (Ultima) reads |
 | `--flow-disallow-probs-larger-than-call` | false | Not yet: Flow-based (Ultima) reads |
@@ -106,7 +106,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--flow-symmetric-indel-probs` | false | Not yet: Flow-based (Ultima) reads |
 | `--flow-use-t0-tag` | false | Not yet: Flow-based (Ultima) reads |
 | `--force-active` | false | Default only |
-| `--force-call-filtered-alleles` `-genotype-filtered-alleles` | false | Default only: Force-calling given alleles |
+| `--force-call-filtered-alleles` `-genotype-filtered-alleles` | false | Yes, compared |
 | `--founder-id` | - | Not yet: Pedigree |
 | `--gatk-config-file` | - | Not yet: Other inputs |
 | `--gcs-max-retries` `-gcs-retries` | 20 | No effect |
@@ -119,44 +119,44 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--indel-heterozygosity` | 1.25E-4 | Yes, compared |
 | `--indel-size-to-eliminate-in-ref-model` | 10 | Yes, compared |
 | `--interval-exclusion-padding` `-ixp` | 0 | Yes, compared |
-| `--interval-merging-rule` `-imr` | ALL | Default only |
+| `--interval-merging-rule` `-imr` | ALL | Yes, compared |
 | `--interval-padding` `-ip` | 0 | Yes, compared |
 | `--interval-set-rule` `-isr` | UNION | Yes, compared |
 | `--intervals` `-L` | - | Yes, compared |
-| `--inverted-read-filter` `-XRF` | - | Not yet: Read filters other than the default ones |
+| `--inverted-read-filter` `-XRF` | - | Yes, compared: as `--read-filter`, and not those that are on by default |
 | `--keep-boundary-flows` | false | Default only: Flow-based (Ultima) reads |
-| `--keep-intervals` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--keep-read-group` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--keep-reverse-strand-only` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-intervals` | - | Yes, compared: with its read filter |
+| `--keep-read-group` | - | Not yet: Option of a read filter that gatkrs does not have |
+| `--keep-reverse-strand-only` | - | Yes, compared: with its read filter |
 | `--kmer-size` | [10, 25] | Yes, compared |
 | `--lenient` `-LE` | false | Default only |
-| `--library` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--library` | - | Not yet: Option of a read filter that gatkrs does not have |
 | `--likelihood-calculation-engine` | PairHMM | Default only |
 | `--linked-de-bruijn-graph` | false | Default only |
 | `--mapping-quality-threshold-for-genotyping` | 20 | Yes, compared |
-| `--mate-too-distant-length` | 1000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--mate-too-distant-length` | 1000 | Yes, compared: with its read filter |
 | `--max-alternate-alleles` | 6 | Yes |
 | `--max-assembly-region-size` | 300 | Yes, compared |
-| `--max-clipped-bases` | 1000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Yes, compared: with its read filter |
 | `--max-effective-depth-adjustment-for-frd` | 0 | Not yet |
-| `--max-fragment-length` | 1000000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--max-fragment-length` | 1000000 | Yes, compared: with its read filter |
 | `--max-genotype-count` | 1024 | Yes, compared. At least the ploidy + 1 |
 | `--max-mnp-distance` `-mnp-dist` | 0 | Default only |
 | `--max-num-haplotypes-in-population` | 128 | Yes, compared |
 | `--max-prob-propagation-distance` | 50 | Yes, compared |
-| `--max-read-length` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Yes, compared: with its read filter |
 | `--max-reads-per-alignment-start` | 50 | Yes, compared |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-soft-clipped-ratio` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Yes, compared: with its read filter |
+| `--max-soft-clipped-ratio` | - | Yes, compared: with its read filter |
 | `--max-unpruned-variants` | 100 | No effect: used only with --adaptive-pruning |
 | `--max-variants-per-shard` | 0 | Default only |
-| `--maximum-mapping-quality` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--maximum-mapping-quality` | - | Yes, compared: with its read filter |
 | `--min-assembly-region-size` | 50 | Yes, compared |
 | `--min-base-quality-score` `-mbq` | 10 | Yes, compared |
 | `--min-dangling-branch-length` | 4 | Yes, compared |
-| `--min-fragment-length` | 0 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--min-fragment-length` | 0 | Yes, compared: with its read filter |
 | `--min-pruning` | 2 | Yes, compared |
-| `--min-read-length` | 1 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--min-read-length` | 1 | Yes, compared: with its read filter |
 | `--minimum-mapping-quality` | 20 | Yes, compared |
 | `--native-dragen-pd-pair-avx-level` | FASTEST_AVAILABLE | Not yet: DRAGEN mode |
 | `--native-dragen-pd-pair-hmm-threads` | 8 | Not yet: DRAGEN mode |
@@ -167,7 +167,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--num-pruning-samples` | 1 | Yes, compared |
 | `--num-reference-samples-if-no-call` | 0 | Default only: A population callset as prior |
 | `--output-cram-version` | 3.1 | Default only |
-| `--output-mode` | EMIT_VARIANTS_ONLY | Default only |
+| `--output-mode` | EMIT_VARIANTS_ONLY | Yes, compared |
 | `--pair-hmm-gap-continuation-penalty` | 10 | Yes, compared |
 | `--pair-hmm-implementation` `-pairHMM` | FASTEST_AVAILABLE | Yes: FASTEST_AVAILABLE, AVX_LOGLESS_CACHING and AVX_LOGLESS_CACHING_OMP, which give the same results; the Java ones not yet |
 | `--pair-hmm-results-file` | - | Not yet: Debugging output |
@@ -175,32 +175,32 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--pedigree` `-ped` | - | Not yet: Pedigree |
 | `--phred-scaled-global-read-mismapping-rate` | 45 | Yes, compared |
 | `--pileup-detection` | false | Default only: Pileup calling (experimental in GATK) |
-| `--platform-filter-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--platform-filter-name` | - | Not yet: Option of a read filter that gatkrs does not have |
 | `--ploidy-regions` | - | Not yet: Ploidy by region |
 | `--population-callset` `-population` | - | Not yet: A population callset as prior |
 | `--pruning-lod-threshold` | 2.302585092994046 | No effect: used only with --adaptive-pruning |
 | `--pruning-seeding-lod-threshold` | 9.210340371976184 | No effect: used only with --adaptive-pruning |
 | `--pseudo-count-weight-decay-rate` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--QUIET` | false | Yes: no progress lines |
-| `--read-filter` `-RF` | - | Not yet: Read filters other than the default ones |
-| `--read-filter-expression` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag-comp` | 0.0 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag-op` | EQUAL | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-group-black-list` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter` `-RF` | - | Yes, compared: all but those that look at read groups, samples, tags or flow-based reads |
+| `--read-filter-expression` | - | Not yet: Option of a read filter that gatkrs does not have |
+| `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter that gatkrs does not have |
+| `--read-filter-tag` | - | Not yet: Option of a read filter that gatkrs does not have |
+| `--read-filter-tag-comp` | 0.0 | Not yet: Option of a read filter that gatkrs does not have |
+| `--read-filter-tag-op` | EQUAL | Not yet: Option of a read filter that gatkrs does not have |
+| `--read-group-black-list` | - | Not yet: Option of a read filter that gatkrs does not have |
 | `--read-index` | - | Not yet: Other inputs |
-| `--read-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--read-name` | - | Yes, compared: with its read filter |
 | `--read-validation-stringency` `-VS` | SILENT | Default only |
 | `--recover-all-dangling-branches` | false | Default only |
 | `--recover-dangling-heads` | false | No effect: GATK 4 always recovers dangling heads |
 | `--reference-model-deletion-quality` | 30 | Yes, compared |
-| `--sample` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--sample` | - | Not yet: Option of a read filter that gatkrs does not have |
 | `--sample-name` `-ALIAS` | - | Yes: the sample of the input, otherwise an error as in GATK; gatkrs reads one sample |
 | `--sample-ploidy` `-ploidy` | 2 | Yes, compared |
 | `--seconds-between-progress-updates` | 10.0 | Yes |
 | `--sequence-dictionary` | - | Not yet: Other inputs |
-| `--sites-only-vcf-output` | false | Default only |
+| `--sites-only-vcf-output` | false | Yes, compared |
 | `--smith-waterman` | FASTEST_AVAILABLE | Yes: any; GATK gives the same results with each |
 | `--smith-waterman-dangling-end-gap-extend-penalty` | -6 | Yes, compared |
 | `--smith-waterman-dangling-end-gap-open-penalty` | -110 | Yes |
@@ -261,7 +261,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--min-observations-for-kmer-to-be-solid` | 20 | Not yet (hidden in GATK) |
 | `--num-artificial-haplotypes-to-add-per-allele` | 5 | Not yet: Pileup calling (experimental in GATK) (hidden in GATK) |
 | `--num-matching-bases-in-dangling-end-to-recover` | -1 | Not yet (hidden in GATK) |
-| `--override-fragment-softclip-check` | false | Yes, compared (hidden in GATK) |
+| `--override-fragment-softclip-check` | false | Default only (hidden in GATK) |
 | `--padding-around-indels` | 75 | Yes, compared (hidden in GATK) |
 | `--padding-around-snps` | 20 | Yes, compared (hidden in GATK) |
 | `--padding-around-strs` | 75 | Yes, compared (hidden in GATK) |
@@ -294,38 +294,38 @@ In all: 135 not yet, 49 yes, compared, 43 default only, 23 no effect, 17 yes.
 | `--add-output-sam-program-record` | true | No effect |
 | `--add-output-vcf-command-line` | true | Yes |
 | `--allow-old-rms-mapping-quality-annotation-data` | false | Not yet: Option of an annotation that gatkrs does not write |
-| `--ambig-filter-bases` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--ambig-filter-frac` | 0.05 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-bases` | - | Not yet: Option of a read filter, and there are no reads |
+| `--ambig-filter-frac` | 0.05 | Not yet: Option of a read filter, and there are no reads |
 | `--annotation` `-A` | - | Not yet: Annotations other than the standard ones |
 | `--annotation-group` `-G` | - | Yes: StandardAnnotation and StandardHCAnnotation, which are written anyway; others not yet |
 | `--annotations-to-exclude` `-AX` | - | Not yet: Annotations other than the standard ones |
 | `--assembly-complexity-reference-mode` | false | Not yet: Option of an annotation that gatkrs does not write |
-| `--black-listed-lanes` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--black-listed-lanes` | - | Not yet: Option of a read filter, and there are no reads |
 | `--break-bands-at-multiples-of` | 0 | Yes, compared |
 | `--call-genotypes` | false | Default only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | No effect |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | No effect |
-| `--combine-variants-distance` | 0 | Yes |
-| `--convert-to-base-pair-resolution` | false | Default only |
+| `--combine-variants-distance` | 0 | Default only |
+| `--convert-to-base-pair-resolution` | false | Yes, compared |
 | `--create-output-bam-index` `-OBI` | true | No effect |
 | `--create-output-bam-md5` `-OBM` | false | No effect |
 | `--create-output-variant-index` `-OVI` | true | Yes, compared |
 | `--create-output-variant-md5` `-OVM` | false | Yes |
-| `--dbsnp` `-D` | - | Not yet: dbSNP IDs and comparison tracks |
+| `--dbsnp` `-D` | - | Yes, compared: as in GATK it adds a line to the header and no IDs |
 | `--denovo-depth-threshold` | 0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--denovo-parent-gq-threshold` | 20 | Not yet: Option of an annotation that gatkrs does not write |
 | `--dirichlet-keep-prior-in-count` | false | Not yet: Option of an annotation that gatkrs does not write |
 | `--dirichlet-prior-pseudo-count` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--disable-bam-index-caching` `-DBIC` | false | No effect |
-| `--disable-read-filter` `-DF` | - | Not yet: Read filters other than the default ones |
+| `--disable-read-filter` `-DF` | - | Not yet: There are no reads to filter |
 | `--disable-sequence-dictionary-validation` | false | Default only: Other inputs |
 | `--disable-tool-default-annotations` | false | Default only: Annotations other than the standard ones |
-| `--disable-tool-default-read-filters` | false | Default only: Read filters other than the default ones |
-| `--dont-require-soft-clips-both-ends` | false | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--disable-tool-default-read-filters` | false | No effect: there are no reads |
+| `--dont-require-soft-clips-both-ends` | false | Not yet: Option of a read filter, and there are no reads |
 | `--drop-somatic-filtering-annotations` | false | Default only: Somatic genotyping |
 | `--enable-all-annotations` | false | Default only: Annotations other than the standard ones |
 | `--exclude-intervals` `-XL` | - | Yes, compared |
-| `--filter-too-short` | 30 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--filter-too-short` | 30 | Not yet: Option of a read filter, and there are no reads |
 | `--flow-order-for-annotations` | - | Not yet: Flow-based (Ultima) reads |
 | `--founder-id` | - | Not yet: Pedigree |
 | `--gatk-config-file` | - | Not yet: Other inputs |
@@ -335,52 +335,52 @@ In all: 135 not yet, 49 yes, compared, 43 default only, 23 no effect, 17 yes.
 | `--input` `-I` | - | Not yet: Other inputs |
 | `--input-is-somatic` | false | Default only: Somatic genotyping |
 | `--interval-exclusion-padding` `-ixp` | 0 | Yes |
-| `--interval-merging-rule` `-imr` | ALL | Default only |
+| `--interval-merging-rule` `-imr` | ALL | Yes, compared |
 | `--interval-padding` `-ip` | 0 | Yes, compared |
 | `--interval-set-rule` `-isr` | UNION | Yes, compared |
 | `--intervals` `-L` | - | Yes, compared |
-| `--inverted-read-filter` `-XRF` | - | Not yet: Read filters other than the default ones |
-| `--keep-intervals` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--keep-read-group` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--keep-reverse-strand-only` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--inverted-read-filter` `-XRF` | - | Not yet: There are no reads to filter |
+| `--keep-intervals` | - | Not yet: Option of a read filter, and there are no reads |
+| `--keep-read-group` | - | Not yet: Option of a read filter, and there are no reads |
+| `--keep-reverse-strand-only` | - | Not yet: Option of a read filter, and there are no reads |
 | `--lenient` `-LE` | false | Default only |
-| `--library` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--mate-too-distant-length` | 1000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-clipped-bases` | 1000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--library` | - | Not yet: Option of a read filter, and there are no reads |
+| `--mate-too-distant-length` | 1000 | Not yet: Option of a read filter, and there are no reads |
+| `--max-clipped-bases` | 1000 | Not yet: Option of a read filter, and there are no reads |
 | `--max-distance` | 2147483647 | Not yet |
-| `--max-fragment-length` | 1000000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-read-length` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-soft-clipped-ratio` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--max-fragment-length` | 1000000 | Not yet: Option of a read filter, and there are no reads |
+| `--max-read-length` | - | Not yet: Option of a read filter, and there are no reads |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not yet: Option of a read filter, and there are no reads |
+| `--max-soft-clipped-ratio` | - | Not yet: Option of a read filter, and there are no reads |
 | `--max-variants-per-shard` | 0 | Default only |
-| `--maximum-mapping-quality` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--min-fragment-length` | 0 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--min-read-length` | 1 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--minimum-mapping-quality` | 10 | Yes, compared |
+| `--maximum-mapping-quality` | - | Not yet: Option of a read filter, and there are no reads |
+| `--min-fragment-length` | 0 | Not yet: Option of a read filter, and there are no reads |
+| `--min-read-length` | 1 | Not yet: Option of a read filter, and there are no reads |
+| `--minimum-mapping-quality` | 10 | Not yet: Option of a read filter, and there are no reads |
 | `--output-cram-version` | 3.1 | Default only |
 | `--pedigree` `-ped` | - | Not yet: Pedigree |
-| `--platform-filter-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--platform-filter-name` | - | Not yet: Option of a read filter, and there are no reads |
 | `--pseudo-count-weight-decay-rate` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--QUIET` | false | Yes: no progress lines |
-| `--read-filter` `-RF` | - | Not yet: Read filters other than the default ones |
-| `--read-filter-expression` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag-comp` | 0.0 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag-op` | EQUAL | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-group-black-list` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter` `-RF` | - | Not yet: There are no reads to filter |
+| `--read-filter-expression` | - | Not yet: Option of a read filter, and there are no reads |
+| `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter, and there are no reads |
+| `--read-filter-tag` | - | Not yet: Option of a read filter, and there are no reads |
+| `--read-filter-tag-comp` | 0.0 | Not yet: Option of a read filter, and there are no reads |
+| `--read-filter-tag-op` | EQUAL | Not yet: Option of a read filter, and there are no reads |
+| `--read-group-black-list` | - | Not yet: Option of a read filter, and there are no reads |
 | `--read-index` | - | Not yet: Other inputs |
-| `--read-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--read-name` | - | Not yet: Option of a read filter, and there are no reads |
 | `--read-validation-stringency` `-VS` | SILENT | Default only |
 | `--ref-padding` | 1 | Not yet |
-| `--sample` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--sample` | - | Not yet: Option of a read filter, and there are no reads |
 | `--seconds-between-progress-updates` | 10.0 | Yes |
 | `--sequence-dictionary` | - | Not yet: Other inputs |
-| `--sites-only-vcf-output` | false | Default only |
+| `--sites-only-vcf-output` | false | Yes, compared |
 | `--tmp-dir` | - | Yes, compared |
 | `--use-jdk-deflater` `-jdk-deflater` | false | No effect |
 | `--use-jdk-inflater` `-jdk-inflater` | false | No effect |
-| `--variant-output-filtering` | - | Not yet |
+| `--variant-output-filtering` | - | Yes, compared |
 | `--verbosity` | INFO | Yes: no progress lines with WARNING or ERROR |
 
 In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
@@ -393,14 +393,14 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--add-output-vcf-command-line` | true | Yes |
 | `--allele-fraction-error` | 0.001 | No effect: used only with --input-is-somatic |
 | `--allow-old-rms-mapping-quality-annotation-data` | false | Not yet: Option of an annotation that gatkrs does not write |
-| `--ambig-filter-bases` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--ambig-filter-frac` | 0.05 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--ambig-filter-bases` | - | Not yet: Option of a read filter, and there are no reads |
+| `--ambig-filter-frac` | 0.05 | Not yet: Option of a read filter, and there are no reads |
 | `--annotate-with-num-discovered-alleles` | false | Default only |
 | `--annotation` `-A` | - | Not yet: Annotations other than the standard ones |
 | `--annotation-group` `-G` | - | Yes: StandardAnnotation and StandardHCAnnotation, which are written anyway; others not yet |
 | `--annotations-to-exclude` `-AX` | - | Not yet: Annotations other than the standard ones |
 | `--assembly-complexity-reference-mode` | false | Not yet: Option of an annotation that gatkrs does not write |
-| `--black-listed-lanes` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--black-listed-lanes` | - | Not yet: Option of a read filter, and there are no reads |
 | `--call-genotypes` | false | Default only |
 | `--cloud-index-prefetch-buffer` `-CIPB` | -1 | No effect |
 | `--cloud-prefetch-buffer` `-CPB` | 40 | No effect |
@@ -408,21 +408,21 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--create-output-bam-md5` `-OBM` | false | No effect |
 | `--create-output-variant-index` `-OVI` | true | Yes |
 | `--create-output-variant-md5` `-OVM` | false | Yes |
-| `--dbsnp` `-D` | - | Not yet: dbSNP IDs and comparison tracks |
+| `--dbsnp` `-D` | - | Yes, compared |
 | `--denovo-depth-threshold` | 0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--denovo-parent-gq-threshold` | 20 | Not yet: Option of an annotation that gatkrs does not write |
 | `--dirichlet-keep-prior-in-count` | false | Not yet: Option of an annotation that gatkrs does not write |
 | `--dirichlet-prior-pseudo-count` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--disable-bam-index-caching` `-DBIC` | false | No effect |
-| `--disable-read-filter` `-DF` | - | Not yet: Read filters other than the default ones |
-| `--disable-sequence-dictionary-validation` | false | Yes |
+| `--disable-read-filter` `-DF` | - | Not yet: There are no reads to filter |
+| `--disable-sequence-dictionary-validation` | false | Default only |
 | `--disable-tool-default-annotations` | false | Default only: Annotations other than the standard ones |
-| `--disable-tool-default-read-filters` | false | Yes |
-| `--dont-require-soft-clips-both-ends` | false | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--disable-tool-default-read-filters` | false | No effect: there are no reads |
+| `--dont-require-soft-clips-both-ends` | false | Not yet: Option of a read filter, and there are no reads |
 | `--dont-use-dragstr-priors` | false | No effect: without --dragstr-params-path there are no DRAGstr priors |
 | `--enable-all-annotations` | false | Default only: Annotations other than the standard ones |
 | `--exclude-intervals` `-XL` | - | Yes, compared |
-| `--filter-too-short` | 30 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--filter-too-short` | 30 | Not yet: Option of a read filter, and there are no reads |
 | `--flow-order-for-annotations` | - | Not yet: Flow-based (Ultima) reads |
 | `--force-output-intervals` | - | Not yet |
 | `--founder-id` | - | Not yet: Pedigree |
@@ -441,55 +441,55 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--input` `-I` | - | Not yet: Other inputs |
 | `--input-is-somatic` | false | Default only: Somatic genotyping |
 | `--interval-exclusion-padding` `-ixp` | 0 | Yes |
-| `--interval-merging-rule` `-imr` | ALL | Yes |
+| `--interval-merging-rule` `-imr` | ALL | Yes, compared |
 | `--interval-padding` `-ip` | 0 | Yes, compared |
 | `--interval-set-rule` `-isr` | UNION | Yes |
 | `--intervals` `-L` | - | Yes, compared |
-| `--inverted-read-filter` `-XRF` | - | Not yet: Read filters other than the default ones |
+| `--inverted-read-filter` `-XRF` | - | Not yet: There are no reads to filter |
 | `--keep-combined-raw-annotations` `-keep-combined` | false | Default only: Annotations other than the standard ones |
-| `--keep-intervals` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--keep-read-group` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--keep-reverse-strand-only` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--keep-intervals` | - | Not yet: Option of a read filter, and there are no reads |
+| `--keep-read-group` | - | Not yet: Option of a read filter, and there are no reads |
+| `--keep-reverse-strand-only` | - | Not yet: Option of a read filter, and there are no reads |
 | `--keep-specific-combined-raw-annotation` `-keep-specific-combined` | - | Not yet: Annotations other than the standard ones |
-| `--lenient` `-LE` | false | Yes |
-| `--library` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--mate-too-distant-length` | 1000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--lenient` `-LE` | false | Default only |
+| `--library` | - | Not yet: Option of a read filter, and there are no reads |
+| `--mate-too-distant-length` | 1000 | Not yet: Option of a read filter, and there are no reads |
 | `--max-alternate-alleles` | 6 | Yes, compared |
-| `--max-clipped-bases` | 1000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-fragment-length` | 1000000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--max-clipped-bases` | 1000 | Not yet: Option of a read filter, and there are no reads |
+| `--max-fragment-length` | 1000000 | Not yet: Option of a read filter, and there are no reads |
 | `--max-genotype-count` | 1024 | No effect: GATK 4.7.0.0 uses it only in HaplotypeCaller |
-| `--max-read-length` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-soft-clipped-leading-trailing-ratio` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-soft-clipped-ratio` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-variants-per-shard` | 0 | Yes |
-| `--maximum-mapping-quality` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--max-read-length` | - | Not yet: Option of a read filter, and there are no reads |
+| `--max-soft-clipped-leading-trailing-ratio` | - | Not yet: Option of a read filter, and there are no reads |
+| `--max-soft-clipped-ratio` | - | Not yet: Option of a read filter, and there are no reads |
+| `--max-variants-per-shard` | 0 | Default only |
+| `--maximum-mapping-quality` | - | Not yet: Option of a read filter, and there are no reads |
 | `--merge-input-intervals` | false | No effect: GATK uses it only for a GenomicsDB input |
-| `--min-fragment-length` | 0 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--min-read-length` | 1 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--minimum-mapping-quality` | 10 | Yes, compared |
+| `--min-fragment-length` | 0 | Not yet: Option of a read filter, and there are no reads |
+| `--min-read-length` | 1 | Not yet: Option of a read filter, and there are no reads |
+| `--minimum-mapping-quality` | 10 | Not yet: Option of a read filter, and there are no reads |
 | `--num-reference-samples-if-no-call` | 0 | Default only: A population callset as prior |
-| `--only-output-calls-starting-in-intervals` | false | Default only |
-| `--output-cram-version` | 3.1 | Yes |
+| `--only-output-calls-starting-in-intervals` | false | Yes, compared |
+| `--output-cram-version` | 3.1 | Default only |
 | `--pedigree` `-ped` | - | Not yet: Pedigree |
-| `--platform-filter-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--platform-filter-name` | - | Not yet: Option of a read filter, and there are no reads |
 | `--population-callset` `-population` | - | Not yet: A population callset as prior |
 | `--pseudo-count-weight-decay-rate` | 1.0 | Not yet: Option of an annotation that gatkrs does not write |
 | `--QUIET` | false | Yes: no progress lines |
-| `--read-filter` `-RF` | - | Not yet: Read filters other than the default ones |
-| `--read-filter-expression` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag-comp` | 0.0 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-filter-tag-op` | EQUAL | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-group-black-list` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--read-filter` `-RF` | - | Not yet: There are no reads to filter |
+| `--read-filter-expression` | - | Not yet: Option of a read filter, and there are no reads |
+| `--read-filter-max-hmer` | 12 | Not yet: Option of a read filter, and there are no reads |
+| `--read-filter-tag` | - | Not yet: Option of a read filter, and there are no reads |
+| `--read-filter-tag-comp` | 0.0 | Not yet: Option of a read filter, and there are no reads |
+| `--read-filter-tag-op` | EQUAL | Not yet: Option of a read filter, and there are no reads |
+| `--read-group-black-list` | - | Not yet: Option of a read filter, and there are no reads |
 | `--read-index` | - | Not yet: Other inputs |
-| `--read-name` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--read-validation-stringency` `-VS` | SILENT | Yes |
-| `--sample` | - | Not yet: Option of a read filter; gatkrs has the default read filters only |
+| `--read-name` | - | Not yet: Option of a read filter, and there are no reads |
+| `--read-validation-stringency` `-VS` | SILENT | Default only |
+| `--sample` | - | Not yet: Option of a read filter, and there are no reads |
 | `--sample-ploidy` `-ploidy` | 2 | Default only: other ploidies are read from the GVCF |
 | `--seconds-between-progress-updates` | 10.0 | Yes |
 | `--sequence-dictionary` | - | Not yet: Other inputs |
-| `--sites-only-vcf-output` | false | Yes |
+| `--sites-only-vcf-output` | false | Yes, compared |
 | `--somatic-quality-threshold` | 3.0 | No effect: used only with --input-is-somatic |
 | `--standard-min-confidence-threshold-for-calling` `-stand-call-conf` | 30.0 | Yes, compared |
 | `--tmp-dir` | - | No effect |
@@ -498,7 +498,7 @@ In all: 49 not yet, 15 default only, 13 no effect, 8 yes, compared, 6 yes.
 | `--use-jdk-inflater` `-jdk-inflater` | false | No effect |
 | `--use-new-qual-calculator` `-new-qual` | true | Default only: the old QUAL calculation |
 | `--use-posteriors-to-calculate-qual` `-gp-qual` | false | Default only |
-| `--variant-output-filtering` | - | Not yet |
+| `--variant-output-filtering` | - | Yes, compared |
 | `--verbosity` | INFO | Yes: no progress lines with WARNING or ERROR |
 
 In all: 50 not yet, 23 no effect, 15 yes, 13 default only, 10 yes, compared.

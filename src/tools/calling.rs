@@ -941,6 +941,10 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
         match key {
             "--break-bands-at-multiples-of" => break_at = cli.num(key)?,
             "--convert-to-base-pair-resolution" => bp_resolution = cli.flag(),
+            // There are no reads to filter.
+            "--disable-tool-default-read-filters" => {
+                cli.flag();
+            }
             "--variant-output-filtering" => filter = within(key, cli.value(key)?)?,
             "-V" | "--variant" => {
                 take_inputs(&mut inputs, cli.value(key)?)?;
@@ -999,6 +1003,10 @@ pub fn genotype_gvcfs(args: &[String]) -> Result<(), Failure> {
         match key {
             "--variant-output-filtering" => filter = Some(within(key, cli.value(key)?)?),
             "--only-output-calls-starting-in-intervals" => starting = cli.flag(),
+            // There are no reads to filter.
+            "--disable-tool-default-read-filters" => {
+                cli.flag();
+            }
             "-all-sites" | "--include-non-variant-sites" => all_sites = cli.flag(),
             "-V" | "--variant" => {
                 take_inputs(&mut inputs, cli.value(key)?)?;
@@ -1193,6 +1201,7 @@ mod tests {
                 vec!["--sites-only-vcf-output", "-imr", "OVERLAPPING_ONLY"],
                 vec!["--max-variants-per-shard", "0", "-G", "StandardAnnotation"],
                 vec!["--add-output-vcf-command-line", "-OVI", "false"],
+                vec!["--disable-tool-default-read-filters", "false"],
             ];
             for args in taken {
                 assert_eq!(message(run, &args), "missing -R", "{args:?}");
