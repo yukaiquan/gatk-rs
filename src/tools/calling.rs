@@ -1223,6 +1223,35 @@ mod tests {
     }
 
     #[test]
+    fn padding_comes_before_the_rule_for_sets() {
+        let fasta = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/rare-cases/parts/ref.fa"
+        );
+        let get = |include: &[&str], padding, intersection, apart| {
+            let args = IntervalArgs {
+                include: include.iter().map(|x| x.to_string()).collect(),
+                padding,
+                intersection,
+                apart,
+                ..IntervalArgs::default()
+            };
+            args.resolve(Path::new(fasta)).ok().unwrap().unwrap()
+        };
+        let two = ["c1:101-200", "c1:221-300"];
+        assert_eq!(get(&two, 0, false, false), [(0, 100, 200), (0, 220, 300)]);
+        assert_eq!(get(&two, 10, false, false), [(0, 90, 310)]);
+        // They meet only once they are padded.
+        assert_eq!(get(&two, 15, true, false), [(0, 205, 215)]);
+        let touching = ["c1:101-200", "c1:201-300"];
+        assert_eq!(get(&touching, 0, false, false), [(0, 100, 300)]);
+        assert_eq!(
+            get(&touching, 0, false, true),
+            [(0, 100, 200), (0, 200, 300)]
+        );
+    }
+
+    #[test]
     fn intervals_are_joined_padded_and_cut_as_in_gatk() {
         let iv = |v: &[(usize, i64, i64)]| v.to_vec();
         assert_eq!(

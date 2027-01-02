@@ -224,3 +224,73 @@ impl Default for Filters {
         Self::new(Self::defaults(20).into_iter().map(|x| (x, false)))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn read(cigar: &[(Op, u32)], flags: u16) -> Read {
+        let n: u32 = (cigar.iter().filter(|x| x.0.consumes_read()))
+            .map(|x| x.1)
+            .sum();
+        Read {
+            name: b"r".to_vec().into(),
+            flags,
+            start: 100,
+            mapq: 30,
+            cigar: cigar.into(),
+            seq: vec![b'A'; n as usize].into(),
+            qual: vec![30; n as usize].into(),
+            mate_tid: Some(0),
+            mate_start: 150,
+            tlen: 90,
+            ..Read::default()
+        }
+    }
+
+    #[test]
+    fn filters_keep_what_gatk_keeps() {
+        let plain = read(&[(Op::M, 40)], flag::PAIRED | flag::FIRST | flag::PROPER);
+        let clipped = read(&[(Op::S, 10), (Op::M, 20), (Op::S, 10)], 0);
+        let keeps = |f: Filter| (f.lets_through(&plain), f.lets_through(&clipped));
+        assert_eq!(keeps(Filter::FirstOfPair), (true, false));
+        assert_eq!(keeps(Filter::SecondOfPair), (false, false));
+        assert_eq!(keeps(Filter::NotProperlyPaired), (false, false));
+        // A read without a mate has no fragment that could be too long.
+        let size = Filter::FragmentLength { min: 0, max: 80 };
+        assert_eq!(keeps(size), (false, true));
+        assert_eq!(keeps(Filter::ExcessiveEndClipped(9)), (true, false));
+        assert_eq!(keeps(Filter::ExcessiveEndClipped(10)), (true, true));
+        let over = |min_aligned, one_end| Filter::Overclipped {
+            min_aligned,
+            one_end,
+        };
+        assert_eq!(keeps(over(30, false)), (true, false));
+        assert_eq!(keeps(over(20, false)), (true, true));
+        let soft = |ratio, only_ends| Filter::SoftClipped { ratio, only_ends };
+        assert_eq!(keeps(soft(0.5, false)), (true, true));
+        assert_eq!(keeps(soft(0.4, true)), (true, false));
+        assert_eq!(keeps(Filter::MateDistant(50)), (true, false));
+        assert_eq!(keeps(Filter::MateDistant(51)), (false, false));
+        let over = Filter::IntervalOverlap(vec![(0, 50, 100), (0, 120, 125)]);
+        assert_eq!(keeps(over), (true, false));
+        let length = Filter::ReadLength { min: 41, max: 50 };
+        assert_eq!(keeps(length), (false, false));
+    }
+
+    #[test]
+    fn inverted_filters_keep_the_rest() {
+        let duplicate = read(&[(Op::M, 40)], flag::DUPLICATE);
+        let plain = read(&[(Op::M, 40)], 0);
+        let keeps = |f: &Filters| (f.pass(&plain), f.pass(&duplicate));
+        assert_eq!(keeps(&Filters::default()), (true, false));
+        let without = Filters::defaults(20).into_iter();
+        let without = without.filter(|f| *f != Filter::NotDuplicate);
+        let mut filters: Vec<(Filter, bool)> = without.map(|f| (f, false)).collect();
+        assert_eq!(keeps(&Filters::new(filters.clone())), (true, true));
+        filters.push((Filter::NotDuplicate, true));
+        assert_eq!(keeps(&Filters::new(filters)), (false, true));
+        let high = Filters::new([(Filter::MappingQuality { min: 31, max: None }, false)]);
+        assert_eq!(keeps(&high), (false, false));
+    }
+}

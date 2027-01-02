@@ -674,6 +674,44 @@ mod tests {
     }
 
     #[test]
+    fn a_given_allele_goes_into_the_best_haplotypes() {
+        // Long enough for the realignment to find the change again.
+        let mut bases: Vec<u8> = (0..60u32)
+            .map(|i| b"ACGT"[(i * i / 3 % 4) as usize])
+            .collect();
+        (bases[20], bases[30], bases[31]) = (b'A', b'C', b'G');
+        let whole = |seq: &[u8], score| Hap {
+            seq: seq.to_vec(),
+            events: Vec::new(),
+            cigar: vec![(crate::calling::read::Op::M, 60)],
+            score,
+        };
+        let mut haps = vec![whole(&bases, 0.0)];
+        let event = |start, reference: &[u8], alt: &[u8]| Event {
+            start,
+            reference: reference.to_vec(),
+            alt: alt.to_vec(),
+        };
+        let mut insert = |given: &[Event]| -> Vec<Vec<u8>> {
+            let window = (1_000, &bases[..]);
+            insert_alleles(&mut haps, 0, given, window, &CallConfig::default());
+            haps.iter().map(|h| h.seq.clone()).collect()
+        };
+        let (snp, deletion) = (event(1_020, b"A", b"T"), event(1_030, b"CG", b"C"));
+        let found = insert(&[snp.clone(), event(1_040, b"A", b"*")]);
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[1][20], b'T');
+        // The one that is there is not put in again, and the other into both.
+        let found = insert(&[snp, deletion]);
+        assert_eq!(found.len(), 4);
+        assert!(found[2].len() == 59 && found[3].len() == 59);
+        assert!(found[2][20] == b'A' && found[3][20] == b'T');
+        // Nothing fits where the haplotype has another event.
+        let last = haps.last().unwrap();
+        assert!(with_event(last, &event(1_020, b"A", b"G"), 1_000).is_none());
+    }
+
+    #[test]
     fn a_read_set_aside_counts_once() {
         let read = |tags: u64, mapq: u8| Read {
             name: b"a".to_vec().into(),

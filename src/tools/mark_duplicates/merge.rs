@@ -477,3 +477,53 @@ pub(super) fn rename<'a>(ids: Option<&'a Ids>, old: Option<&'a [u8]>) -> Option<
 pub(super) fn renamed_tag(ids: &Ids, old: &[u8]) -> Option<Value> {
     ids.get(old).map(|x| Value::text(x))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(text: &str) -> Header {
+        let text = format!("@HD\tVN:1.5\tSO:coordinate\n@SQ\tSN:c\tLN:9\n{text}");
+        Header::parse(&text, vec![("c".into(), 9)]).unwrap()
+    }
+
+    #[test]
+    fn lines_with_one_id_that_differ_get_new_ids() {
+        let a = "@RG\tID:x\tSM:s\tPU:1\n@RG\tID:y\tSM:s\n@PG\tID:m\tVN:1\n@PG\tID:n\tPP:m\n";
+        let b = "@RG\tID:x\tSM:s\tPU:2\n@RG\tID:y\tSM:s\n@PG\tID:m\tVN:2\n@PG\tID:n\tPP:m\n";
+        let (merged, renamed) = header(&[parse(a), parse(b)]).unwrap();
+        // What GATK 4.7.0.0 writes.
+        assert_eq!(
+            merged.text(),
+            "@HD\tVN:1.6\tGO:none\tSO:coordinate\n@SQ\tSN:c\tLN:9\n\
+             @RG\tID:x\tSM:s\tPU:1\n@RG\tID:x.1\tSM:s\tPU:2\n@RG\tID:y\tSM:s\n\
+             @PG\tID:m\tVN:1\n@PG\tID:m.1\tVN:2\n@PG\tID:n\tPP:m\n@PG\tID:n.3\tPP:m.1\n"
+        );
+        let new = |file: usize, id: &[u8]| -> Option<Vec<u8>> {
+            rename(renamed[file].groups.as_ref(), Some(id)).map(<[u8]>::to_vec)
+        };
+        assert_eq!(new(0, b"x"), Some(b"x".to_vec()));
+        assert_eq!(new(1, b"x"), Some(b"x.1".to_vec()));
+        assert_eq!(new(1, b"y"), Some(b"y".to_vec()));
+        // A read group that the header does not have.
+        assert_eq!(new(1, b"z"), None);
+    }
+
+    #[test]
+    fn headers_that_agree_change_nothing() {
+        let text = "@RG\tID:x\tSM:s\n@PG\tID:m\tVN:1\n";
+        let (merged, renamed) = header(&[parse(text), parse(text)]).unwrap();
+        assert_eq!((merged.read_groups.len(), merged.programs.len()), (1, 1));
+        let none = |x: &Renamed| x.groups.is_none() && x.programs.is_none();
+        assert!(renamed.iter().all(none));
+    }
+
+    #[test]
+    fn files_on_other_references_are_refused() {
+        let other = "@HD\tVN:1.5\tSO:coordinate\n@SQ\tSN:c\tLN:8\n";
+        let other = Header::parse(other, vec![("c".into(), 8)]).unwrap();
+        assert!(header(&[parse(""), other]).is_err());
+        let chain = "@PG\tID:n\tPP:nobody\n";
+        assert!(header(&[parse(chain), parse("")]).is_err());
+    }
+}

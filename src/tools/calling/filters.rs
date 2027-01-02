@@ -380,3 +380,54 @@ impl ReadFilterArgs {
         Ok(Filters::new(all.collect::<Result<Vec<_>, Failure>>()?))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Why `args` are refused, or nothing.
+    fn refused(args: &str) -> Option<String> {
+        let args: Vec<String> = args.split(' ').map(str::to_owned).collect();
+        let mut cli = Cli::new(&args);
+        let mut filters = ReadFilterArgs::default();
+        while let Some(key) = cli.next() {
+            assert!(matches!(filters.take(key, &mut cli), Ok(true)), "{key}");
+        }
+        let resolved = filters.resolve(Path::new("none.fa"));
+        resolved.err().map(|e| e.message)
+    }
+
+    #[test]
+    fn read_filters_are_checked_as_in_gatk() {
+        for fine in [
+            "-DF NotDuplicateReadFilter",
+            "-RF PairedReadFilter -XRF MateDistantReadFilter",
+            "-DF NotDuplicateReadFilter -RF ReadLengthReadFilter --max-read-length 90",
+            "-RF NotDuplicateReadFilter",
+            "--minimum-mapping-quality 0",
+            "-DF PairedReadFilter",
+        ] {
+            assert_eq!(refused(fine), None, "{fine}");
+        }
+        for (args, why) in [
+            ("-RF Nonsense", "unknown read filter Nonsense"),
+            ("-DF Nonsense", "unknown read filter Nonsense"),
+            ("-RF SampleReadFilter", "not supported"),
+            ("-DF MappedReadFilter", "cannot work"),
+            ("--disable-tool-default-read-filters", "needs -RF"),
+            (
+                "-RF PairedReadFilter -RF PairedReadFilter",
+                "more than once",
+            ),
+            ("-RF PairedReadFilter -DF PairedReadFilter", "both"),
+            ("-RF PairedReadFilter -XRF PairedReadFilter", "both"),
+            ("-XRF NotDuplicateReadFilter", "as it is"),
+            ("-XRF IntervalOverlapReadFilter", "cannot invert"),
+            ("-RF ReadLengthReadFilter", "needs --max-read-length"),
+            ("--max-read-length 90", "needs -RF ReadLengthReadFilter"),
+        ] {
+            let message = refused(args).unwrap_or_default();
+            assert!(message.contains(why), "{args}: {message}");
+        }
+    }
+}

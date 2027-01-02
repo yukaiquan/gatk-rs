@@ -345,3 +345,94 @@ fn events(start: i64, reference: &[u8], alts: &[u8], left: bool) -> Vec<Event> {
     };
     alts.iter().map(one).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn event(start: i64, reference: &str, alt: &str) -> Event {
+        Event {
+            start,
+            reference: reference.into(),
+            alt: alt.into(),
+        }
+    }
+
+    #[test]
+    fn alleles_lose_what_they_share() {
+        let get = |r: &str, a: &str, left| events(10, r.as_bytes(), a.as_bytes(), left);
+        assert_eq!(get("a", "C", true), [event(10, "A", "C")]);
+        assert_eq!(get("ACT", "GCT", true), [event(10, "A", "G")]);
+        let several = [event(10, "AC", "A"), event(11, "C", "G")];
+        assert_eq!(get("ACT", "AT,AGT", true), several);
+        // One alone keeps its start, as do all without `left`.
+        assert_eq!(get("ACT", "AGT", true), [event(10, "AC", "AG")]);
+        assert_eq!(get("ACT", "AT,AGT", false)[1], event(10, "AC", "AG"));
+        assert_eq!(get("ACT", "A,*", true)[1], event(10, "A", "*"));
+        assert_eq!(get("A", ".", true), []);
+    }
+
+    /// A file of sites without an index.
+    struct Sites(PathBuf);
+
+    impl Sites {
+        fn new(name: &str, records: &str) -> Self {
+            let path = std::env::temp_dir();
+            let path = path.join(format!("gatkrs-{}-{name}.vcf", std::process::id()));
+            let head = "##fileformat=VCFv4.2\n##contig=<ID=b,length=90>\n\
+                        #CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n";
+            std::fs::write(&path, format!("{head}{records}")).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for Sites {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+
+    const RECORDS: &str = "b\t5\tx\tACG\tA,T\t.\t.\t.\nb\t7\ty\tG\tT\t.\tlow\t.\n\
+                           b\t7\tz\tG\tC\t.\tPASS\t.\nb\t30\tw\tG\tC\t.\t.\t.\n";
+
+    #[test]
+    fn given_alleles_are_found_by_what_they_cover() {
+        let contigs = [Contig::new("a", 50), Contig::new("b", 90)];
+        let sites = Sites::new("given", RECORDS);
+        let all = GivenAlleles::read(&sites.0, &contigs, true).unwrap();
+        assert_eq!(all.places(1, 0, 90), [4, 5, 6, 29]);
+        assert_eq!(all.places(1, 6, 29), [6]);
+        assert!(all.places(0, 0, 50).is_empty());
+        let passed = GivenAlleles::read(&sites.0, &contigs, false).unwrap();
+        assert_eq!(all.events(1, (0, 20), 0).len(), 4);
+        assert_eq!(passed.events(1, (0, 20), 0).len(), 3);
+        assert_eq!(passed.events(1, (5, 20), 5), [event(6, "G", "C")]);
+        // The contig has another length.
+        let contigs = [Contig::new("b", 91)];
+        assert!(GivenAlleles::read(&sites.0, &contigs, true).is_err());
+    }
+
+    #[test]
+    fn a_known_variant_gets_its_id_and_db() {
+        let contigs = [Contig::new("b", 90)];
+        let sites = Sites::new("known", RECORDS);
+        let mut known = KnownSites::open(&sites.0, &contigs).unwrap();
+        let mut mark = |line: &str| {
+            let mut line = line.as_bytes().to_vec();
+            let found = known.mark(0, &mut line).unwrap();
+            (found, String::from_utf8(line).unwrap())
+        };
+        let (found, line) = mark("b\t5\t.\tAC\tTC,ACC\t9\t.\tAC=1;DP=3\tGT\t0/1");
+        assert!(!found, "{line}");
+        let (found, line) = mark("b\t5\t.\tACG\tT\t9\t.\tAC=1;DP=3\tGT\t0/1");
+        assert!(found);
+        assert_eq!(line, "b\t5\tx\tACG\tT\t9\t.\tAC=1;DB;DP=3\tGT\t0/1");
+        // Neither the filtered record nor one with another base counts.
+        assert!(!mark("b\t7\t.\tG\tT\t9\t.\t.").0);
+        assert!(mark("b\t7\t.\tG\tA,C\t9\t.\t.").0);
+        assert_eq!(
+            mark("b\t30\tq\tG\tC\t9\t.\t.").1,
+            "b\t30\tq;w\tG\tC\t9\t.\tDB"
+        );
+    }
+}
