@@ -528,7 +528,7 @@ chr1  652  .  G  A  1638.95  .  AC=3;AF=0.500;AN=6;…;FS=0.000;…;MQ=60.00;…
 
 | 问题 | 为什么有影响 | gatkrs 的做法 |
 |---|---|---|
-| **数学函数的最后一位** | Java 的 `log`、`log10`、`exp`、`pow` 用 Intel LIBM，和 Rust 的函数最后一位有时不同，足以改变并列路径的先后 | `intel_libm.rs`、`jmath.rs` 逐步复现同一套算法 |
+| **数学函数的最后一位** | Java 的 `log`、`log10`、`exp`、`pow` 用 Intel LIBM，和 Rust 的函数最后一位有时不同，足以改变并列路径的先后 | `intel_libm.rs`、`jmath.rs` 逐步复现同一套算法；ARM 等其他处理器由 `sse.rs` 模拟所用的指令，结果相同 |
 | **commons-math 的函数** | RankSum 和 `FS` 用的是另一套对数、误差函数和超几何分布 | `cmath.rs` |
 | **近似的对数加法** | GATK 的 `log10(10^a + 10^b)` 有些地方查表，步长 0.0001，差超过 8 时直接取大的 | `genotype.rs::approx_log10_sum_log10`，在同样的地方用同样的表 |
 | **求和顺序** | 浮点加法换个顺序，最后一位会变 | 从最大值开始、按原来的次序加（`log10_sum_log10`）；样本始终按列的次序累加 |

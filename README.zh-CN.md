@@ -235,7 +235,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 
 ## 使用限制
 
-- **处理器：** 一致性是在 x86-64 Linux 上、和同一台机器上的 GATK 比对的。ARM 版用的是另一套数学函数，只在一小份测试数据上确认过一致（[说明](docs/DOWNLOADS.md)，英文）。
+- **处理器：** 一致性是在 x86-64 Linux 上、和同一台机器上的 GATK 比对的。其他系统的下载版本只在一小份测试数据上确认过一致（[说明](docs/DOWNLOADS.md)，英文）。
 - **大文件：** `Pileup` 的输出超过 64 MiB 会报错退出。其他命令不限大小，其中 `GatherVcfs` 从 0.1.8 起、`VariantsToTable` 从 0.1.9 起不限。
 - **过滤条件和 `SelectVariants -select`：** 把字段同数字或文字比较，或者用 `vc.isSNP()` 这样的函数提问，用 `&&`、`||`、`!` 和括号连接。不支持算术运算和一部分函数。和 GATK 一样，写 `QD < 2` 会报错退出，要写成 `QD < 2.0`。字段缺失时怎么算，详见[说明](docs/JOINT-VCF-FILTERING.zh-CN.md#过滤条件)。
 - **检查 VCF：** `ValidateVariants` 目前还不能处理 GenotypeGVCFs 输出的 VCF。

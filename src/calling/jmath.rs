@@ -5,8 +5,8 @@
 //! glibc. They differ from Rust's `f64` methods in the last bit for roughly
 //! 0.01% to 2% of inputs, which is enough to reorder tied k-best assembly
 //! paths or move a likelihood across a rounding boundary. [`super::intel_libm`]
-//! holds Intel's own permissively licensed release of them; on other
-//! architectures these fall back to Rust's own functions.
+//! holds Intel's own permissively licensed release of them, and is used on
+//! every other architecture too: GATK's records come from x86-64.
 
 /// `Double.compare(x, y)`: 0.0 is above -0.0, and a NaN, whatever its sign, equal to
 /// itself and above all else.
@@ -19,38 +19,17 @@ pub fn compare(x: f64, y: f64) -> std::cmp::Ordering {
 
 /// `Math.log10(x)`.
 pub fn log10(x: f64) -> f64 {
-    #[cfg(target_arch = "x86_64")]
-    {
-        super::intel_libm::log10(x)
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        x.log10()
-    }
+    super::intel_libm::log10(x)
 }
 
 /// `Math.log(x)`.
 pub fn ln(x: f64) -> f64 {
-    #[cfg(target_arch = "x86_64")]
-    {
-        super::intel_libm::log(x)
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        x.ln()
-    }
+    super::intel_libm::log(x)
 }
 
 /// `Math.exp(x)`.
 pub fn exp(x: f64) -> f64 {
-    #[cfg(target_arch = "x86_64")]
-    {
-        super::intel_libm::exp(x)
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        x.exp()
-    }
+    super::intel_libm::exp(x)
 }
 
 /// `Math.pow(x, y)`.
@@ -68,21 +47,13 @@ pub fn pow(x: f64, y: f64) -> f64 {
     if y.is_nan() || (y.is_infinite() && x.abs() == 1.0) {
         return f64::NAN;
     }
-    #[cfg(target_arch = "x86_64")]
-    {
-        super::intel_libm::pow(x, y)
-    }
-    #[cfg(not(target_arch = "x86_64"))]
-    {
-        x.powf(y)
-    }
+    super::intel_libm::pow(x, y)
 }
 
 /// `Math.pow(10, y)`, the same as [`pow`] and faster for the exponents of
 /// likelihoods, from -64 to 0.
 #[inline]
 pub fn pow10(y: f64) -> f64 {
-    #[cfg(target_arch = "x86_64")]
     if (-64.0..=-1e-9).contains(&y) {
         return pow10_small(y);
     }
@@ -92,7 +63,6 @@ pub fn pow10(y: f64) -> f64 {
 /// The steps of Intel's `pow` for a base of 10. Those that depend only on the
 /// base make its log2, which is a constant here: Intel's code starts it from
 /// `rcpps`, but rounds that so that every processor gets the same for 10.
-#[cfg(target_arch = "x86_64")]
 #[inline]
 fn pow10_small(y: f64) -> f64 {
     use super::intel_libm::{POW_E_COEFF, POW_T_EXP};
@@ -452,7 +422,7 @@ impl JavaRandom {
     }
 }
 
-#[cfg(all(test, target_arch = "x86_64"))]
+#[cfg(test)]
 mod tests {
     use super::*;
 

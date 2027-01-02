@@ -29,7 +29,6 @@ pub mod header;
 mod inflate;
 mod info;
 pub mod inputs;
-#[cfg(target_arch = "x86_64")]
 mod intel_libm;
 pub mod io;
 pub mod jmath;
@@ -41,4 +40,6 @@ pub mod progress;
 pub mod read;
 pub mod realign;
 pub mod rta;
+#[cfg(any(test, not(target_arch = "x86_64")))]
+mod sse;
 pub mod vcfout;
