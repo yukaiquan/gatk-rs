@@ -127,7 +127,7 @@ With the same options on the same machine, every record line is identical, in al
 | **Eight real plant samples**, 21 windows of 100 kb, BAM to joint VCF | 2,815,717 | **0** |
 | **Public human, *Arabidopsis*, rice and maize samples**, 337 Mb at 1.5x to 32x | 19.4 million | **0** |
 | **38 real plant samples**, 21 windows of 50 kb, BAM and CRAM to joint VCF | 5,729,786 | **0** |
-| **32 public rice samples**, 0.2 to 0.4 Mb on each of six chromosomes, BAM to joint VCF, and `MarkDuplicates` on 20.7 million reads | 11.6 million, and the reads | **0** |
+| **32 public rice samples**, 0.2 to 0.4 Mb on each of six chromosomes, BAM to joint VCF, and `MarkDuplicates` on 31.5 million reads | 11.6 million, and the reads | **0** |
 | **21 real plant samples**, whole chromosomes at very low coverage, `HaplotypeCaller` (against GATK 4.6.2.0) | 22,145,342 | **0** |
 | **72 simulated samples**, ploidy 2, 4 and 6, 3x to 30x, BAM to joint VCF | 1,024,155 | **0** |
 

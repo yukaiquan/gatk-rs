@@ -32,7 +32,7 @@ Both programs ran on the same input with the same options. The output BAMs were 
 | 1000 Genomes NA12878, high-coverage CRAM, 50,000 reads of chr20 | 50,000 | default | **0** |
 | 1000 Genomes NA12878, low-coverage BAM (BWA, SRA read names), start of chr20 | 437,019 | default | **0** |
 | Simulated BAMs, coordinate and queryname order (`simulate_duplicates.py`, seeds 100 to 230) | about 4,700 each | 11 option sets in turn | **0** of 131 |
-| 32 public rice samples of the 3,000 Rice Genomes Project | 20,699,068 | default | **0** |
+| 32 public rice samples of the 3,000 Rice Genomes Project | 31,453,182 | default | **0** |
 | Six of them, aligned anew, in coordinate order and grouped by name | 42 runs | 7 option sets | **0** |
 | The same reads in two to nine files, BAM and CRAM | up to 994,933 | 19 runs | **0**: 15 give the same output and 2 stop in both; 2 more make GATK crash |
 | Simulated CRAMs, written by GATK (BWA-style TLEN) | about 4,600 each | 4 runs | **0** |

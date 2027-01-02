@@ -864,7 +864,7 @@ Before 0.1.10, all four commands were compared on public rice samples of the 3,0
 
 | Step | Files | Records or lines | Different |
 |---|---|---|---|
-| MarkDuplicates, default options | 32 | 20,699,068 | 0 |
+| MarkDuplicates, default options | 32 | 31,453,182 | 0 |
 | HaplotypeCaller, `-ERC GVCF` | 52 | 2,632,154 | 0 |
 | CombineGVCFs of 2 to 32 samples, and GenotypeGVCFs with the default options, with `-all-sites` and with `-stand-call-conf 0 --max-alternate-alleles 2` | 72 | 8,943,156 | 0 |
 

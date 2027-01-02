@@ -32,7 +32,7 @@ gatkrs MarkDuplicates -I S1.lane1.bam -I S1.lane2.bam -O S1.markdup.bam -M S1.ma
 | 1000 Genomes NA12878 高深度 CRAM，chr20 的 50,000 条 reads | 50,000 | 默认 | **0** |
 | 1000 Genomes NA12878 低深度 BAM（BWA 比对，SRA 风格的 read 名），chr20 开头 | 437,019 | 默认 | **0** |
 | 模拟 BAM，按坐标或按 read 名排序（`simulate_duplicates.py`，seed 100 到 230） | 每个约 4,700 | 11 种参数轮流 | 131 个全部 **0** |
-| 3000 份水稻基因组项目的 32 个公开样本 | 20,699,068 | 默认 | **0** |
+| 3000 份水稻基因组项目的 32 个公开样本 | 31,453,182 | 默认 | **0** |
 | 其中 6 个样本重新比对后的 reads，按坐标排序或按 read 名归组 | 42 次 | 7 种参数 | **0** |
 | 同样的 reads 分在 2 到 9 个文件里，有 BAM 也有 CRAM | 最多 994,933 | 19 次 | **0**：15 次输出相同，2 次两边都报错退出，另 2 次 GATK 自己崩溃 |
 | GATK 写出的模拟 CRAM（BWA 风格的 TLEN） | 每个约 4,600 | 4 次 | **0** |

@@ -6,7 +6,7 @@ The section of a version goes to the top of its [Release](https://github.com/yuk
 
 GVCFs and joint VCFs made with 0.1.9 and the default options stay as they are. Only joint VCFs with all sites, made from several GVCFs at once with `-L` inside a contig, have other lines beside the ends of the interval now.
 
-This version is about the four commands from the reads to the joint VCF: `HaplotypeCaller`, `CombineGVCFs`, `GenotypeGVCFs` and `MarkDuplicates`. They have more of GATK's options, and were compared with GATK 4.7.0.0 on 32 public rice samples: 20.7 million reads in `MarkDuplicates`, 2.6 million GVCF records and 8.9 million lines of combined GVCFs and joint VCFs, 0 of them different.
+This version is about the four commands from the reads to the joint VCF: `HaplotypeCaller`, `CombineGVCFs`, `GenotypeGVCFs` and `MarkDuplicates`. They have more of GATK's options, and were compared with GATK 4.7.0.0 on 32 public rice samples: 31.5 million reads in `MarkDuplicates`, 2.6 million GVCF records and 8.9 million lines of combined GVCFs and joint VCFs, 0 of them different.
 
 New, each compared with GATK on the rice samples (3.4 million lines, 0 different):
 
@@ -37,7 +37,7 @@ A whole real plant sample, called after the cut of long regions was corrected (s
 
 用 0.1.9 和默认参数做的 GVCF、联合 VCF 都不变。只有一种情况例外：直接读多个 GVCF、写出全部位点（`-all-sites`）、`-L` 又只取染色体的一部分，这时区间两端附近的行会和以前不同。
 
-这一版专注于从 reads 到联合 VCF 的四个命令：`HaplotypeCaller`、`CombineGVCFs`、`GenotypeGVCFs` 和 `MarkDuplicates`。它们补上了更多 GATK 参数，并用 32 个公开水稻样本和 GATK 4.7.0.0 比对：`MarkDuplicates` 2,070 万条 read，GVCF 260 万条记录，合并的 GVCF 和联合 VCF 共 890 万行，没有一处不同。
+这一版专注于从 reads 到联合 VCF 的四个命令：`HaplotypeCaller`、`CombineGVCFs`、`GenotypeGVCFs` 和 `MarkDuplicates`。它们补上了更多 GATK 参数，并用 32 个公开水稻样本和 GATK 4.7.0.0 比对：`MarkDuplicates` 3,145 万条 read，GVCF 260 万条记录，合并的 GVCF 和联合 VCF 共 890 万行，没有一处不同。
 
 新功能，每一项都用这些水稻样本和 GATK 比过（共 340 万行，0 处不同）：
 
