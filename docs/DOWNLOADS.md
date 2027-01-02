@@ -66,8 +66,8 @@ gatkrs GenotypeGVCFs -R ref.fa -V cohort.g.vcf.gz -O cohort.vcf.gz
 
 A release is published only when every download, run on its own platform, gives the same records as GATK on two small simulated cohorts (about 18,000 records from BAM and CRAM to the joint VCF, at 1 and at 4 threads). GATK itself ran on x86-64 Linux. For the downloads other than `linux-x86_64` that small check is all there is, and last digits could differ on other data:
 
-- **`linux-arm64`, `macos-arm64`:** Java's `log`, `log10`, `exp` and `pow` are reproduced bit for bit on x86-64 only. ARM builds use the platform's own functions, which can differ in the last bit. That can move a likelihood across a rounding boundary or reorder equally good assembly paths, and a `QD` of 0 at a site without a variant (`-all-sites`) can be `0.00` instead of `-0.00`. They also have no vector code for the two slowest steps: the small check takes 60 seconds on ARM Linux and 40 on Apple silicon, against 6 on x86-64 Linux.
-- **`macos-x86_64`, `windows-x86_64`:** Java's functions are reproduced, but the PairHMM takes its final `log10` from the operating system.
+- **`linux-arm64`, `macos-arm64`:** since 0.1.9 Java's `log`, `log10`, `exp` and `pow` give the bits that they give on an Intel processor. Up to 0.1.8 the ARM builds used the platform's own functions, whose last bit can differ; `QUAL` at a site could differ for it. ARM builds have no vector code for the two slowest steps: the small check takes 60 seconds on ARM Linux and 40 on Apple silicon, against 6 on x86-64 Linux.
+- **`macos-arm64`, `macos-x86_64`, `windows-x86_64`:** the PairHMM takes its final `log10` from the operating system, as GATK's does, and only Linux has the one that GATK used here.
 - **Processor model:** Java's functions use an instruction (`rcpps`) whose result depends on the processor, and so do GATK's. When comparing the two, run them on the same machine.
 
 ## Commands that need Linux

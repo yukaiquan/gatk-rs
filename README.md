@@ -237,7 +237,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 
 ## Limits
 
-- **Processor:** identity was checked on x86-64 Linux, with GATK on the same machine. ARM builds use other math functions; they matched on a small test set only ([details](docs/DOWNLOADS.md)).
+- **Processor:** identity was checked on x86-64 Linux, with GATK on the same machine. The downloads for other systems matched on a small test set only ([details](docs/DOWNLOADS.md)).
 - **Large files:** `Pileup` stops with an error when its output passes 64 MiB. The other commands have no such limit, `GatherVcfs` from version 0.1.8 on and `VariantsToTable` from 0.1.9 on.
 - **Expressions** in `VariantFiltration` and `SelectVariants -select`: fields are compared with numbers or texts, records are asked with functions such as `vc.isSNP()`, and these are joined with `&&`, `||`, `!` and parentheses. Arithmetic and some functions are not supported. As in GATK, `QD < 2` stops with an error; write `QD < 2.0`. [This page](docs/JOINT-VCF-FILTERING.md#filter-expressions) has the details, also on missing fields.
 - **Checking a VCF:** `ValidateVariants` does not accept GenotypeGVCFs output yet.

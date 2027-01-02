@@ -167,7 +167,8 @@ algorithms:
 
 The stubs use `rcpps` and GKL picks its PairHMM by CPU, so identity holds
 against GATK run on the same kind of CPU (x86-64 with AVX-512 here). On other
-architectures gatkrs falls back to Rust's own functions.
+architectures `src/calling/sse.rs` stands in for the instructions of the stubs,
+`rcpps` as on an Intel processor, so the functions give the same bits there.
 
 ### Speed
 

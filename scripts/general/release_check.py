@@ -50,15 +50,9 @@ def processor():
     return platform.processor() or platform.machine()
 
 
-# Java's math functions on x86-64 are ported bit for bit. Elsewhere the last bit of a
-# logarithm can differ, which shows in the sign of a QD that is 0 (sites without a variant).
-OTHER_MATH = platform.machine().lower() not in ("x86_64", "amd64")
-
-
 def records(path):
     with gzip.open(path, "rt", newline="") as f:
-        lines = [line for line in f if not line.startswith("#")]
-    return [x.replace("QD=-0.00;", "QD=0.00;") for x in lines] if OTHER_MATH else lines
+        return [line for line in f if not line.startswith("#")]
 
 
 def pipeline(program, threads, ploidy, data, inputs, out):
