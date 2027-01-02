@@ -492,7 +492,11 @@ pub fn variant_line(name: &str, r: &VarRecord, ploidy: usize, gvcf: bool) -> Str
         "{name}\t{}\t.\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
         r.pos + 1,
         String::from_utf8_lossy(&r.ref_allele),
-        alts.join(","),
+        if alts.is_empty() {
+            ".".to_owned()
+        } else {
+            alts.join(",")
+        },
         format_qual(r.qual),
         if r.low { "LowQual" } else { "." },
         info.join(";"),
@@ -508,6 +512,11 @@ fn sample_columns(r: &VarRecord, gt: String, gvcf: bool) -> (String, String) {
     let called = !r.gt.is_empty();
     if called {
         v.extend([("AD", join(&r.ad, ",")), ("DP", r.dp.to_string())]);
+    }
+    let quiet = r.alts.is_empty() && !gvcf;
+    if quiet {
+        let (keys, values): (Vec<_>, Vec<_>) = v.into_iter().unzip();
+        return (keys.join(":"), values.join(":"));
     }
     v.push(("GQ", r.gq.to_string()));
     if let Some(p) = &r.phase {

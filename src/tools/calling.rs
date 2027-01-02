@@ -7,6 +7,7 @@
 //! defaults still runs, and any other value stops with an error.
 use crate::options::{NO_EFFECT, NO_EFFECT_FLAGS, same_value};
 use crate::{Failure, interval};
+use gatk_rust::calling::caller::Emit;
 use gatk_rust::calling::combine::{self, CombineConfig};
 use gatk_rust::calling::genotype::AfPriors;
 use gatk_rust::calling::hc::{self, HcConfig};
@@ -178,7 +179,6 @@ const DEFAULT_ONLY: &[(&[&str], &str)] = &[
         "0.0",
     ),
     (&["--max-mnp-distance", "-mnp-dist"], "0"),
-    (&["--output-mode"], "EMIT_VARIANTS_ONLY"),
     (&["--likelihood-calculation-engine"], "PairHMM"),
     (&["--flow-mode"], "NONE"),
     (&["--bam-writer-type"], "CALLED_HAPLOTYPES"),
@@ -634,6 +634,14 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
                 cfg.threads = cli.num(key)?
             }
             "-ALIAS" | "--sample-name" => cfg.sample_name = Some(cli.value(key)?.to_owned()),
+            "--output-mode" => {
+                call.emit = match cli.value(key)? {
+                    "EMIT_VARIANTS_ONLY" => Emit::Variants,
+                    "EMIT_ALL_CONFIDENT_SITES" => Emit::Confident,
+                    "EMIT_ALL_ACTIVE_SITES" => Emit::Active,
+                    v => return Err(Failure::cli(format!("{key} {v}: unknown"))),
+                }
+            }
             "--alleles" => cfg.alleles = Some(PathBuf::from(cli.value(key)?)),
             "--force-call-filtered-alleles" | "-genotype-filtered-alleles" => {
                 cfg.filtered_alleles = cli.flag();

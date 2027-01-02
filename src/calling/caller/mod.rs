@@ -36,6 +36,18 @@ pub struct CallConfig {
     /// `-ERC NONE`: only variants are wanted, without `<NON_REF>`, from this
     /// confidence on (`-stand-call-conf`).
     pub variants_only: Option<f64>,
+    /// The sites that a VCF has beyond those with a variant.
+    pub emit: Emit,
+}
+
+/// GATK `--output-mode`, which speaks of the sites where an assembled haplotype differs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Emit {
+    #[default]
+    Variants,
+    /// Also those that are like the reference, if that is certain.
+    Confident,
+    Active,
 }
 
 impl Default for CallConfig {
@@ -43,6 +55,7 @@ impl Default for CallConfig {
         Self {
             ploidy: 2,
             priors: AfPriors::default(),
+            emit: Emit::default(),
             max_alt_alleles: 6,
             assembly: rta::AssemblyArgs::default(),
             likelihood: LikelihoodArgs::default(),

@@ -1,7 +1,7 @@
 //! One variant site of a region: alleles, genotype, annotations.
 use super::phase::PhaseHaps;
 use super::rank_sum::{fmt_rank, mann_whitney_z, read_index_at, read_position};
-use super::{CallConfig, Hap, VarRecord};
+use super::{CallConfig, Emit, Hap, VarRecord};
 use crate::calling::align::Event;
 use crate::calling::annotation::{MAX_QD, fisher_strand, format_qd, strand_odds_ratio};
 use crate::calling::genotype::{self, AlleleKind};
@@ -100,11 +100,16 @@ impl Evidence<'_> {
         // Without what Java calls -0.0.
         let qual = -10.0 * (log10_p + 0.0) + 0.0;
         let low = self.cfg.variants_only.is_some_and(|least| qual < least);
-        if (monomorphic || low) && !forced.contains(&true) {
+        let emit = match gvcf {
+            true => Emit::Variants,
+            false => self.cfg.emit,
+        };
+        let uncalled = (monomorphic && emit == Emit::Variants) || low;
+        if uncalled && emit != Emit::Active && !forced.contains(&true) {
             return None;
         }
-        // A site without an alternate allele of its own.
-        if !gvcf && kept[1..].iter().all(|&a| alleles[a] == b"*") {
+        // Nothing but a deletion that began before.
+        if emit != Emit::Active && matches!(kept[..], [_, a] if !gvcf && alleles[a] == b"*") {
             return None;
         }
         let lengths = kept[1..].iter().map(|&a| alleles[a].len());
@@ -116,7 +121,7 @@ impl Evidence<'_> {
         }
         // GATK `makeAnnotatedCall`: alleles that lost one of their number are
         // trimmed to what the rest needs.
-        let out_alleles = if written.len() == merged_alleles {
+        let out_alleles = if written.len() == merged_alleles || written.len() == 1 {
             written.clone()
         } else {
             reverse_trim(&written)
@@ -131,10 +136,15 @@ impl Evidence<'_> {
         // aside, with equal likelihoods: depth and mapping quality only.
         for r in self.aside.iter().filter(|r| near(r)) {
             annotations.add_depth(r);
+            // With the reference alone every read is informative, these too.
+            if kept.len() == 1 {
+                annotations.ad[0] += 1;
+            }
         }
         let phase_haps = self.phase_haps(p, &site, &kept, &out_alleles);
         let (info, draws_qd) = match gvcf {
             true => (annotations.info(&call.gt, ploidy, &mle), false),
+            false if kept.len() == 1 => (annotations.quiet_info(ploidy), false),
             false => annotations.final_info(&call.gt, ploidy, &mle, log10_p),
         };
         let record = VarRecord {
@@ -651,6 +661,17 @@ impl Annotations {
 }
 
 impl Annotations {
+    /// The INFO field of a site of a VCF without an alternate allele.
+    fn quiet_info(&self, ploidy: usize) -> Vec<(String, String)> {
+        let mut info = vec![("AN".to_owned(), ploidy.to_string())];
+        if self.depth > 0 {
+            let mq = (self.squared_mq as f64 / f64::from(self.depth)).sqrt();
+            info.push(("DP".to_owned(), self.depth.to_string()));
+            info.push(("MQ".to_owned(), java_fixed(mq, 2)));
+        }
+        info
+    }
+
     /// The INFO field of a VCF, and whether its QD is still to be drawn. `log10_p` is
     /// what QUAL comes from.
     fn final_info(
