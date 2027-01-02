@@ -25,7 +25,7 @@ use super::annotation::draw_qd;
 use super::combine::{Inputs as GvcfInputs, read, record::depth};
 use super::files::check_output;
 use super::genotype::{self, AfPriors, AlleleKind, PlPlans, allele_counts, genotypes};
-use super::gvcf::{GvcfReader, NON_REF, OLD_SPAN_DEL, Rec, RefCache, parse_int};
+use super::gvcf::{GvcfReader, NON_REF, OLD_SPAN_DEL, Rec, RefCache, gt_ploidy, parse_int};
 use super::info::{FormatFields, InfoTypes};
 use super::io::{Contig, Error, Interval, Reference};
 use super::jmath::{GATK_SEED, JavaRandom};
@@ -322,12 +322,80 @@ impl Worker {
 
     /// Genotype a record; `None` when nothing comes of it.
     fn genotype(&mut self, rec: &Rec, cfg: &JointConfig) -> Option<Genotyped> {
+        let changed = self.with_star(rec);
+        let rec = changed.as_ref().unwrap_or(rec);
         if too_many_alleles(rec) {
             let at = format!("{}:{}", self.contigs[rec.tid], rec.pos + 1);
             return Some(Genotyped::Crowded(at));
         }
         let site = Site::evaluate(rec, cfg, self)?;
         self.versions(&site, rec, cfg)
+    }
+
+    /// The record as GATK takes it where it has a `<*:DEL>`, which GATK 3 wrote for `*`:
+    /// with a `*` too, or without any of the two where there is no other ALT.
+    fn with_star(&mut self, rec: &Rec) -> Option<Rec> {
+        let full = alleles(rec);
+        if !full.contains(&OLD_SPAN_DEL) {
+            return None;
+        }
+        // The record's allele behind each of the new ones.
+        let mut map: Vec<usize> = (0..full.len()).collect();
+        let mut alts = full[1..].to_vec();
+        if alts.iter().all(|a| a.first() == Some(&b'<')) {
+            map.retain(|&i| full[i] != OLD_SPAN_DEL);
+            alts.retain(|a| *a != OLD_SPAN_DEL);
+        } else if alts.contains(&&b"*"[..]) {
+            return None;
+        } else {
+            map.push(full.iter().position(|a| *a == NON_REF).unwrap_or(0));
+            alts.push(b"*");
+        }
+        let alt = if alts.is_empty() {
+            b".".to_vec()
+        } else {
+            alts.join(&b',')
+        };
+        let keys: Vec<&[u8]> = rec.format().split(|&b| b == b':').collect();
+        let mut column = 0;
+        let mut line = Vec::new();
+        for text in rec.line().split(|&b| b == b'\t') {
+            if column > 0 {
+                line.push(b'\t');
+            }
+            match column {
+                4 => line.extend_from_slice(&alt),
+                9.. => {
+                    let values: Vec<&[u8]> = text.split(|&b| b == b':').collect();
+                    let gt = keys.iter().position(|k| *k == b"GT");
+                    let gt = gt.and_then(|i| values.get(i));
+                    let ploidy = gt.map_or(2, |gt| gt_ploidy(gt));
+                    for (i, value) in values.iter().enumerate() {
+                        if i > 0 {
+                            line.push(b':');
+                        }
+                        let list: Vec<&[u8]> = value.split(|&b| b == b',').collect();
+                        let plan: Vec<usize> = match keys.get(i) {
+                            Some(k) if *k == b"PL" && *value != b"." => {
+                                let plan = self.plans.get(&map, ploidy);
+                                plan.iter().map(|&i| i as usize).collect()
+                            }
+                            Some(k) if *k == b"AD" && *value != b"." => map.clone(),
+                            _ => {
+                                line.extend_from_slice(value);
+                                continue;
+                            }
+                        };
+                        let of = plan.iter().map(|&i| list.get(i).copied());
+                        let new: Option<Vec<&[u8]>> = of.collect();
+                        line.extend_from_slice(&new.map_or(b".".to_vec(), |x| x.join(&b',')));
+                    }
+                }
+                _ => line.extend_from_slice(text),
+            }
+            column += 1;
+        }
+        Some(Rec::merged((rec.tid, rec.pos), line))
     }
 
     /// What is written of a site, with and without a deletion from before.
@@ -340,10 +408,11 @@ impl Worker {
         let covered = (covered != free).then_some(covered);
         let mut write = |kept: Option<Vec<usize>>| {
             let kept = kept?;
+            let wanted = cfg.all_sites || !site.only_old_star(rec, &kept);
             Some(Written {
                 deletions: site.deletions(rec, &kept),
-                error: self.old_mapping_quality(rec),
-                line: site.write(rec, &kept, cfg, self),
+                error: wanted.then(|| self.old_mapping_quality(rec)).flatten(),
+                line: wanted.then(|| site.write(rec, &kept, cfg, self)).flatten(),
             })
         };
         Some(Genotyped::Site {
@@ -572,7 +641,18 @@ impl<'a> Site<'a> {
                 kept.push(a);
             }
         }
-        (cfg.all_sites || kept[1..].iter().any(|&a| !spans(a))).then_some(kept)
+        // `*` alone is nothing. A lone `<*:DEL>` is not written either, but still counts as
+        // a deletion for what follows.
+        let nothing = match kept[1..] {
+            [] => true,
+            [a] => full[self.alleles[a]] == b"*",
+            _ => false,
+        };
+        (cfg.all_sites || !nothing).then_some(kept)
+    }
+
+    fn only_old_star(&self, rec: &Rec, kept: &[usize]) -> bool {
+        matches!(kept[1..], [a] if alleles(rec)[self.alleles[a]] == OLD_SPAN_DEL)
     }
 
     /// The last base that each deletion among the `kept` alleles covers.
@@ -580,7 +660,7 @@ impl<'a> Site<'a> {
         let full = alleles(rec);
         let ref_len = full[0].len();
         // As GATK, a kept `*` counts as an allele one base long.
-        let lengths = kept[1..].iter().map(|&a| full[self.alleles[a]].len());
+        let lengths = (kept[1..].iter()).map(|&a| allele_len(full[self.alleles[a]]));
         let shorter = lengths.filter(|&n| n < ref_len);
         shorter.map(|n| rec.pos + (ref_len - n) as i64).collect()
     }
@@ -608,6 +688,14 @@ fn ref_call_likelihoods(gq: i64, n: usize) -> Vec<f64> {
     all.iter().map(|g| pl(g) as f64 / -10.0).collect()
 }
 
+/// The length of an allele as htsjdk sees it: a symbolic one has none.
+fn allele_len(allele: &[u8]) -> usize {
+    match allele.first() {
+        Some(b'<') => 0,
+        _ => allele.len(),
+    }
+}
+
 /// The kinds of a site's alleles, REF first.
 fn allele_kinds<'a>(alleles: impl Iterator<Item = &'a [u8]>, ref_len: usize) -> Vec<AlleleKind> {
     alleles
@@ -617,7 +705,7 @@ fn allele_kinds<'a>(alleles: impl Iterator<Item = &'a [u8]>, ref_len: usize) -> 
                 AlleleKind::Ref
             } else if allele == b"*" {
                 AlleleKind::SpanDel
-            } else if allele.len() == ref_len {
+            } else if allele_len(allele) == ref_len {
                 AlleleKind::Snp
             } else {
                 AlleleKind::Indel

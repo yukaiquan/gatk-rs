@@ -55,6 +55,8 @@ gatkrs HaplotypeCaller -R ref.fa -I S1.lane1.bam -I S1.lane2.cram -O S1.g.vcf.gz
 
 The reads are taken in the order in which GATK merges the files, so the records are those of GATK with the same `-I` options, and nothing has to be merged first. Each file needs its index and a header with `SO:coordinate` and the same contigs. All read groups must name one sample: with two samples the run stops, where GATK does so for a GVCF too but writes a VCF with a column for each with `-ERC NONE`. The same file given twice gets a warning.
 
+Files can also have reads in common, such as the same reads aligned or recalibrated twice. Which of two equal records comes first then depends on all that was read before, and it decides which reads stay where more than `--max-reads-per-alignment-start` begin. gatkrs follows GATK there too, and reads back as far as that takes. GATK counts every copy, and DP with it: for a real sample, give each read once.
+
 ### CRAM
 
 CRAM 3.0 and 3.1 are read with noodles-cram, using the `-R` FASTA to rebuild

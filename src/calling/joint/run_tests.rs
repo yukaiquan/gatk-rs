@@ -386,6 +386,49 @@ fn haploid_no_calls_stay_haploid() {
 }
 
 #[test]
+fn records_at_one_place_are_merged_as_in_gatk() {
+    // Lines of GATK 4.7.0.0. The sample is that of the first record; the alleles, the depth
+    // and the keys of FORMAT come from both.
+    let d = Dir::new("one-place");
+    let block = |sample: &str| {
+        format!("c1\t101\t.\tA\t<NON_REF>\t.\t.\tEND=103\tGT:DP:GQ:MIN_DP:PL\t{sample}\n")
+    };
+    let call = "c1\t101\t.\tA\tC,<NON_REF>\t500\t.\tDP=30\tGT:AD:DP:GQ:PL\t\
+                0/1:15,15,0:30:99:400,0,400,445,445,890\n";
+    let one = block("0/0:20:60:18:0,60,900") + call;
+    let one = d.write("one.g.vcf", "S1", &one);
+    let two = d.write("two.g.vcf", "S2", &block("0/0:9:27:9:0,27,300"));
+    let want = [
+        "c1\t101\t.\tA\tC,<NON_REF>\t.\t.\tDP=57\tGT:AD:DP:GQ:MIN_DP:PL\t\
+         ./.:.:20:60:18:0,60,900,60,900,900\t./.:.:9:27:9:0,27,300,27,300,300",
+        "c1\t102\t.\tC\t<NON_REF>\t.\t.\tEND=103\tGT:DP:GQ:MIN_DP:PL\t\
+         ./.:20:60:18:0,60,900\t./.:9:27:9:0,27,300",
+    ];
+    assert_eq!(d.combine(&[one, two], "out.g.vcf", 1, None), want);
+}
+
+#[test]
+fn the_star_of_gatk_3_brings_one_of_today() {
+    // QUAL and QD as GATK 4.7.0.0 gives them, from PLs of a `*` that is not in the record.
+    let d = Dir::new("old-star");
+    let site = |pos: i64, sample: &str| {
+        format!("c1\t{pos}\t.\tA\tC,<*:DEL>,<NON_REF>\t500\t.\tDP=30\tGT:AD:DP:GQ:PL\t{sample}\n")
+    };
+    let records = site(165, "0/1:9,8,10,2:30:60:116,37,73,90,0,39,108,97,65,24")
+        + &site(205, "0/1:9,8,10,2:30:60:58,21,0,100,102,46,37,73,12,56");
+    let out = d.genotype(d.write("in.g.vcf", "S1", &records), 30.0, 1);
+    let quals: Vec<&str> = (out.iter())
+        .map(|line| line.split('\t').nth(5).unwrap())
+        .collect();
+    assert_eq!(quals, ["67.06", "43.03"]);
+    // Alone it is no variant.
+    let alone = "c1\t301\t.\tA\t<*:DEL>,<NON_REF>\t500\t.\tDP=30\tGT:AD:DP:GQ:PL\t\
+                 0/1:9,8,0:30:60:90,0,90,99,99,99\n";
+    let out = d.genotype(d.write("alone.g.vcf", "S1", alone), 0.0, 1);
+    assert!(out.is_empty(), "{out:?}");
+}
+
+#[test]
 fn files_that_are_not_gvcfs_of_this_reference_are_refused() {
     let d = Dir::new("refused");
     let site = |at: &str, allele: &str, info: &str, samples: &str| {

@@ -10,7 +10,7 @@ use super::sweep::{Slot, Unusual};
 use super::walk::Step;
 use crate::calling::genotype::PlPlans;
 use crate::calling::gvcf::scan::LastFormat;
-use crate::calling::gvcf::{Rec, RefCache, drop_empty_format, gt_ploidy, push_int};
+use crate::calling::gvcf::{Rec, RefCache, drop_unused_format, gt_ploidy, push_int};
 use crate::calling::info::InfoTypes;
 use crate::calling::io::{Contig, Error, Reference};
 use crate::calling::vcfout::Segment;
@@ -414,7 +414,19 @@ impl Merger {
             return Ok(false);
         }
         line.extend_from_slice(&self.blocks.text);
-        drop_empty_format(line);
+        let mut hidden = Vec::new();
+        for c in &self.columns {
+            for a in self.active[c.input].iter().skip(1) {
+                let index = set.index[a.format()].as_ref().unwrap();
+                push_block(
+                    &mut hidden,
+                    a.sample(c.col).unwrap_or(b""),
+                    index,
+                    &set.keys,
+                );
+            }
+        }
+        drop_unused_format(line, &hidden);
         line.push(b'\n');
         Ok(true)
     }
@@ -422,35 +434,39 @@ impl Merger {
     /// Merged record at `at`, written to `self.line`. Returns the length of its
     /// REF, which is the base at `base` when no record starts here.
     fn variant_line(&mut self, at: Place, base: Place) -> Result<i64, Error> {
-        let chosen: Vec<Option<(usize, Kind)>> =
-            self.active.iter().map(|a| choose(a, at.1)).collect();
-        for (c, a) in chosen.iter().zip(&self.active) {
-            if let Some((k, Kind::Start | Kind::Span)) = *c {
-                self.check(a.get(k).full())?;
+        // What each input has here. Its samples are those of the first record, as in GATK,
+        // where an input has more than one.
+        let inputs = self.active.iter().enumerate();
+        let chosen: Vec<Option<Chosen>> = inputs
+            .map(|(i, a)| a.first.as_ref().map(|x| (i, 0, kind(x, at.1))))
+            .collect();
+        let more = self.active.iter().enumerate().flat_map(|(i, a)| {
+            let more = a.iter().enumerate().skip(1);
+            more.map(move |(k, x)| Some((i, k, kind(x, at.1))))
+        });
+        let more: Vec<Option<Chosen>> = more.collect();
+        let all = || chosen.iter().chain(&more).copied();
+        for (i, k, kind) in all().flatten() {
+            if kind != Kind::Block {
+                self.check(self.active[i].get(k).full())?;
             }
         }
-        let ref_allele = self.longest_ref(&chosen, at, base)?;
+        let ref_allele = self.longest_ref(all().flatten(), at, base)?;
         let ref_len = ref_allele.len() as i64;
-        let block_depth = self.block_depth(&chosen);
+        let block_depth = self.block_depth(all().flatten());
         let mut info = Info::new(&self.types, block_depth);
         let mut site = SiteAlleles::new(ref_allele);
-        let mut variants: Vec<Option<Variant>> = Vec::with_capacity(chosen.len());
-        for (c, a) in chosen.iter().zip(&self.active) {
-            variants.push(match *c {
-                Some((k, kind @ (Kind::Start | Kind::Span))) => {
-                    let rec = a.get(k).full();
-                    info.add(rec, kind);
-                    let alleles = site.remap(rec, kind);
-                    Some(Variant { rec, kind, alleles })
-                }
-                _ => None,
-            });
-        }
+        let variants: Vec<Option<Variant>> = all()
+            .map(|x| {
+                let (i, k, kind) = x.filter(|x| x.2 != Kind::Block)?;
+                let rec = self.active[i].get(k).full();
+                info.add(rec, kind);
+                let alleles = site.remap(rec, kind);
+                Some(Variant { rec, kind, alleles })
+            })
+            .collect();
         let merged = site.merge(&variants);
-        let records = || {
-            let of_input = chosen.iter().zip(&self.active);
-            of_input.filter_map(|(c, a)| Some(a.get((*c)?.0)))
-        };
+        let records = || all().flatten().map(|(i, k, _)| self.active[i].get(k));
         let formats = records().map(Record::format);
         let ks = self.formats.key_set(&self.names.list, formats);
         let set = &self.formats.sets[ks];
@@ -483,7 +499,7 @@ impl Merger {
         let mut scratch = Scratch::default();
         let mut given = Given::default();
         for c in &mut self.columns {
-            let Some((k, _)) = chosen[c.input] else {
+            let Some((_, k, _)) = chosen[c.input] else {
                 absent(line, max_ploidy);
                 continue;
             };
@@ -521,7 +537,29 @@ impl Merger {
             given |= c.given;
         }
         if !given.all(set.keys.len()) {
-            drop_empty_format(line);
+            // GATK also counts the samples of records that others stand in front of.
+            let mut hidden = Vec::new();
+            let behind = more.iter().zip(&variants[chosen.len()..]);
+            for (&(i, k, _), variant) in behind.filter_map(|(x, v)| Some((x.as_ref()?, v))) {
+                let rec = self.active[i].get(k);
+                let index = set.index[rec.format()].as_ref().unwrap();
+                for c in self.columns.iter().filter(|c| c.input == i) {
+                    SampleText::new(rec, c.col, index).push_remapped(
+                        &mut hidden,
+                        &set.keys,
+                        &mut self.plans,
+                        &mut scratch,
+                        variant.as_ref().map_or(2, |x| x.alleles.len()),
+                        |pl, ploidy, map| match variant {
+                            Some(Variant { alleles, .. }) => {
+                                site.relevant_alleles(&merged, alleles, pl, ploidy, map)
+                            }
+                            None => map.extend_from_slice(&block_map),
+                        },
+                    );
+                }
+            }
+            drop_unused_format(line, &hidden);
         }
         line.push(b'\n');
         Ok(ref_len)
@@ -546,19 +584,15 @@ impl Merger {
     /// When no record at all starts there, GATK takes the base at `base`.
     fn longest_ref(
         &mut self,
-        chosen: &[Option<(usize, Kind)>],
+        chosen: impl Iterator<Item = Chosen>,
         at: Place,
         base: Place,
     ) -> Result<Vec<u8>, Error> {
-        let longest = chosen
-            .iter()
-            .zip(&self.active)
-            .filter_map(|(c, a)| match c {
-                Some((k, Kind::Start)) if a.get(*k).tid() == at.0 => {
-                    Some(a.get(*k).full().ref_allele())
-                }
-                _ => None,
-            })
+        let starting = chosen.filter(|x| x.2 == Kind::Start);
+        let longest = starting
+            .map(|(i, k, _)| self.active[i].get(k))
+            .filter(|x| x.tid() == at.0)
+            .map(|x| x.full().ref_allele())
             .max_by_key(|r| r.len());
         if let Some(r) = longest {
             return Ok(r.to_vec());
@@ -570,12 +604,11 @@ impl Merger {
     }
 
     /// The depth the reference blocks add to INFO DP.
-    fn block_depth(&self, chosen: &[Option<(usize, Kind)>]) -> i64 {
-        let blocks = chosen.iter().zip(&self.active);
+    fn block_depth(&self, chosen: impl Iterator<Item = Chosen>) -> i64 {
+        let blocks = chosen.filter(|x| x.2 == Kind::Block);
         blocks
-            .filter(|(c, _)| matches!(c, Some((_, Kind::Block))))
-            .map(|(_, a)| {
-                let rec = a.get(0);
+            .map(|(i, k, _)| {
+                let rec = self.active[i].get(k);
                 rec.depth(&self.names.list[rec.format()])
             })
             .sum()
@@ -604,20 +637,15 @@ fn absent(out: &mut Vec<u8>, ploidy: usize) {
     push_no_call(out, ploidy, false);
 }
 
-/// The record that stands for an input at `p`: a variant starting there, else a
-/// spanning variant, else a block.
-fn choose(active: &Active, p: i64) -> Option<(usize, Kind)> {
-    let first = active.first.as_ref()?;
-    let mut span = None;
-    if !first.is_block() || active.iter().nth(1).is_some() {
-        for (k, r) in active.iter().enumerate().filter(|(_, r)| !r.is_block()) {
-            if r.pos() == p {
-                return Some((k, Kind::Start));
-            }
-            span = span.or(Some((k, Kind::Span)));
-        }
+/// A record of an input, by its place among the active ones, and what it is at a position.
+type Chosen = (usize, usize, Kind);
+
+fn kind(rec: &Record, p: i64) -> Kind {
+    match rec.is_block() {
+        true => Kind::Block,
+        false if rec.pos() == p => Kind::Start,
+        false => Kind::Span,
     }
-    Some(span.unwrap_or((0, Kind::Block)))
 }
 
 /// The distinct IDs of the records that start here, in GATK's order of the

@@ -39,8 +39,9 @@ python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
 
 - **Compressed bytes.** The records are the same, but the BGZF blocks are compressed by another library, so the file, its `.md5` and the offsets in its `.bai` differ. GATK reads the `.bai` of gatkrs (checked with `gatk CountReads -L`).
 - **References longer than 512 Mb.** `--CREATE_INDEX true` then writes `out.bam.csi`, because a BAI cannot hold positions past 512 Mb; samtools reads it. GATK writes a `.bai`, and stops with an error when a read lies past 512 Mb.
-- **CRAM input, TLEN.** A CRAM may store a pair without its TLEN; the reader then works it out. When both reads of such a pair start at the same position, HTSJDK and the CRAM reader of gatkrs can give TLEN opposite signs. Flags, other fields and metrics are not affected. It showed in one simulated CRAM whose TLEN followed another rule than BWA's (36 of 4,600 records); it did not show in CRAMs with BWA-style TLEN or in the 1000 Genomes CRAM.
 - **Messages.** The log lines differ, and the metrics file has gatkrs' own command line.
+
+Up to version 0.1.8, pairs that a CRAM stores without TLEN and whose reads start at one position could get TLEN with the other sign, and a wrong "mate reverse" flag in the input stayed. Both are now as HTSJDK reads them: 24 random sets of CRAM 3.0 and 3.1 gave GATK's records.
 
 ## Unusual input
 

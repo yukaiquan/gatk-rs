@@ -42,7 +42,6 @@
 
 - **`IndexFeatureFile`：** 用它的索引查到的记录和 GATK 相同，但索引文件的字节不同。
 - **`ValidateVariants`：** 测试文件通过与否和 GATK 一致，但还不能处理 GenotypeGVCFs 输出的 VCF。
-- **`MarkDuplicates` 输入 CRAM：** 个别 read 对的 TLEN 正负号可能不同，只在一个模拟文件里出现过（[说明](docs/MARK-DUPLICATES.zh-CN.md#和-gatk-不一样的地方)）。
 
 表里没有的参数和工具见[使用限制](#使用限制)。怎么比的、比了多少数据，见[和 GATK 一模一样的结果](#和-gatk-一模一样的结果)。
 

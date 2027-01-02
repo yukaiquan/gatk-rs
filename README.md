@@ -42,7 +42,6 @@ For everything in this table, the output of `gatkrs` was compared with GATK 4.7.
 
 - **`IndexFeatureFile`:** its index finds the same records as GATK's, but the bytes of the file differ.
 - **`ValidateVariants`:** it passed and refused the same test files as GATK, but does not accept GenotypeGVCFs output yet.
-- **`MarkDuplicates` on CRAM:** the sign of TLEN can differ for some pairs, seen in one simulated file ([details](docs/MARK-DUPLICATES.md#where-the-output-differs-from-gatk)).
 
 Options and tools that are not in the table are under [Limits](#limits). How it was compared, and on how much data: [Same records as GATK](#same-records-as-gatk).
 

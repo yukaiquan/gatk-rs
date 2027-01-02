@@ -39,8 +39,9 @@ python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
 
 - **压缩后的字节。** 记录相同，但 BGZF 块由另一个压缩库压缩，所以文件本身、`.md5` 和 `.bai` 里的偏移不同。GATK 能正常读 gatkrs 写的 `.bai`（用 `gatk CountReads -L` 试过）。
 - **长于 512 Mb 的参考序列。** 这时 `--CREATE_INDEX true` 写 `out.bam.csi`，因为 BAI 存不下 512 Mb 以后的位置，samtools 可以读；GATK 仍写 `.bai`，有 read 在 512 Mb 之后时会报错退出。
-- **CRAM 输入的 TLEN。** CRAM 可以不存一对 reads 的 TLEN，读的时候再算出来。如果这样一对的两条 read 起点相同，HTSJDK 和 gatkrs 的 CRAM 读取算出的 TLEN 可能符号相反。标记位、其他字段和统计不受影响。只在一个 TLEN 不按 BWA 规则写的模拟 CRAM 里出现过（4,600 条里 36 条），BWA 风格 TLEN 的 CRAM 和 1000 Genomes 的 CRAM 里都没有出现。
 - **提示信息。** 日志不同，统计文件里写的是 gatkrs 自己的命令行。
+
+0.1.8 及以前的版本，CRAM 里没有存 TLEN、两条 read 起点又相同的 read 对，TLEN 的正负号可能和 GATK 相反；输入里标错的“配对 read 反向”标志也不会改正。现在都和 HTSJDK 读出来的一样：24 组随机的 CRAM 3.0 和 3.1，记录和 GATK 相同。
 
 ## 少见的输入
 
