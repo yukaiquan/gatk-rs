@@ -20,6 +20,7 @@ mod variants;
 
 use super::caller::CallConfig;
 use super::files::{again, check_output, check_whole};
+use super::filters::Filters;
 use super::io::{Contig, Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
 use super::progress::Progress;
@@ -39,7 +40,7 @@ use variants::Variants;
 #[derive(Clone)]
 pub struct HcConfig {
     pub ploidy: usize,
-    pub min_mapq: u8,
+    pub filters: Filters,
     pub max_reads_per_start: usize,
     /// Read ends at or below this base quality are cut off (GATK: one below
     /// `--min-base-quality-score`); negative cuts nothing.
@@ -81,7 +82,7 @@ impl Default for HcConfig {
     fn default() -> Self {
         Self {
             ploidy: 2,
-            min_mapq: 20,
+            filters: Filters::default(),
             max_reads_per_start: 50,
             min_tail_qual: 9,
             min_activity_bq: 10,

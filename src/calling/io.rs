@@ -3,6 +3,7 @@
 use super::bytes::Bytes;
 use super::cram_mates;
 use super::files::named;
+use super::filters::Filters;
 use super::inputs::{Found, Piece, Rank, Record};
 use super::read::{self, DEFAULT_INDEL_QUAL, IndelQual, Op, Read};
 use noodles::core::{Position, Region};
@@ -166,9 +167,9 @@ impl Reference {
 /// Which reads of a file are kept when it is read.
 #[derive(Clone)]
 pub struct Keep {
-    /// Reads below this mapping quality are not, nor are those that
-    /// [`read::passes_flags`] turns down.
-    pub min_mapq: u8,
+    /// All that `read` lets through passes these too; they are asked first, for what a
+    /// record's flags and mapping quality decide.
+    pub filters: Arc<Filters>,
     pub read: Arc<dyn Fn(&Read) -> bool + Send + Sync>,
     /// Only where the file is merged with others: whether GATK, reading only its
     /// intervals, comes across a record of this stretch.
@@ -228,7 +229,7 @@ impl Keep {
 
     fn may_take<R: sam::alignment::Record>(&self, rec: &R) -> io::Result<bool> {
         let (flags, mapq) = (rec.flags()?.into(), mapq(rec)?);
-        Ok(read::passes_flags(flags, mapq, self.min_mapq))
+        Ok(self.filters.pass_flags(flags, mapq))
     }
 }
 

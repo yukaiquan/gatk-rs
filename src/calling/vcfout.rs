@@ -558,11 +558,23 @@ mod tests {
             records.iter().map(takes).collect()
         };
         let records = [(0, 9, 11), (0, 15, 25), (0, 29, 31), (1, 5, 9), (1, 9, 10)];
-        assert_eq!(taken(Within::StartsIn, &records), [false, true, true, true, false]);
-        assert_eq!(taken(Within::EndsIn, &records), [true, true, false, true, false]);
-        assert_eq!(taken(Within::Overlaps, &records), [true, true, true, true, false]);
+        assert_eq!(
+            taken(Within::StartsIn, &records),
+            [false, true, true, true, false]
+        );
+        assert_eq!(
+            taken(Within::EndsIn, &records),
+            [true, true, false, true, false]
+        );
+        assert_eq!(
+            taken(Within::Overlaps, &records),
+            [true, true, true, true, false]
+        );
         // The two that touch are not one.
-        assert_eq!(taken(Within::Contained, &records), [false, false, false, true, false]);
+        assert_eq!(
+            taken(Within::Contained, &records),
+            [false, false, false, true, false]
+        );
         let shape = shape(Within::Overlaps);
         let line = b"c\t1\t.\tA\tC\t.\t.\tDP=3\tGT\t0/1\n";
         assert_eq!(shape.sites(line).unwrap(), b"c\t1\t.\tA\tC\t.\t.\tDP=3");
@@ -583,7 +595,8 @@ mod tests {
             for (name, level) in [("x.vcf.gz", Some(3)), ("x.vcf", None)] {
                 let path = dir.join(format!("{index}-{name}"));
                 let contigs = [Contig::new("c", 100)];
-                let mut out = VcfWriter::create(&path, "#h\n", &contigs, index, &Shape::default()).unwrap();
+                let mut out =
+                    VcfWriter::create(&path, "#h\n", &contigs, index, &Shape::default()).unwrap();
                 for pos in [10, 20] {
                     let mut seg = Segment::new(level, &Shape::default());
                     let line = format!("c\t{pos}\n");

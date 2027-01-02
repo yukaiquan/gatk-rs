@@ -166,7 +166,14 @@ impl Inputs {
         let mut workers: Vec<(Merger, W)> = mergers.into_iter().zip(workers).collect();
         if fast {
             let intervals = self.intervals.as_deref();
-            return match sweep::sweep(self.readers, self.groups, intervals, &mut workers, work, write) {
+            return match sweep::sweep(
+                self.readers,
+                self.groups,
+                intervals,
+                &mut workers,
+                work,
+                write,
+            ) {
                 Err(e) if e.is::<sweep::Unusual>() => Ok(false),
                 done => done.map(|()| true),
             };
@@ -257,7 +264,13 @@ pub fn run(cfg: &CombineConfig, command: Option<&str>) -> Result<(), Error> {
         let spans = inputs.intervals.as_deref().unwrap_or_default();
         Arc::new(Progress::start(every, inputs.contigs(), spans))
     });
-    let mut out = VcfWriter::create(&cfg.output, &header, inputs.contigs(), cfg.index, &cfg.shape)?;
+    let mut out = VcfWriter::create(
+        &cfg.output,
+        &header,
+        inputs.contigs(),
+        cfg.index,
+        &cfg.shape,
+    )?;
     out = out.tracked(progress);
     let level = out.compressed().then_some(COMPRESSION);
     let mut mergers = inputs.mergers(cfg.threads, level, &cfg.shape, cfg.break_at == 1)?;

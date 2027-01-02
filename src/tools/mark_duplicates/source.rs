@@ -2,6 +2,7 @@
 //! record (without its length). A CRAM is decoded and each record encoded as
 //! BAM, since HTSJDK writes the output as BAM in either case.
 use super::header::{Header, latin1};
+use super::merge::Renamed;
 use crate::Failure;
 use gatk_rust::calling::cram_mates::each_record;
 use noodles::{bam, cram, fasta, sam};
@@ -182,7 +183,8 @@ fn bam_header<R: Read>(bgzf: &mut Bgzf<R>) -> Result<Header, Failure> {
 /// false to stop reading.
 pub(super) trait Visitor {
     fn header(&mut self, header: Header) -> Result<(), Failure>;
-    fn record(&mut self, data: &[u8]) -> Result<bool, Failure>;
+    /// `renamed` is there when several files are merged.
+    fn record(&mut self, data: &[u8], renamed: Option<&Renamed>) -> Result<bool, Failure>;
 }
 
 /// An input file, read once for each pass.
@@ -238,7 +240,7 @@ impl Input {
             let Some(record) = bgzf.next_bytes(size as usize, &mut spill)? else {
                 return Err(invalid("file ends inside a record"));
             };
-            if !visitor.record(record)? {
+            if !visitor.record(record, None)? {
                 return Ok(());
             }
         }
@@ -290,7 +292,7 @@ impl Input {
                     bytes[13] = 0;
                 }
                 let seen = add_md_nm(bytes, &sam_header, &mut contigs)
-                    .and_then(|()| visitor.record(&bytes[4..]));
+                    .and_then(|()| visitor.record(&bytes[4..], None));
                 Ok::<_, io::Error>(seen.unwrap_or_else(|e| {
                     failure = Some(e);
                     false

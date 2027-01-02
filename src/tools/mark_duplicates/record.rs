@@ -340,6 +340,22 @@ pub(super) struct Field<'a> {
     pub value: &'a [u8],
 }
 
+impl Field<'_> {
+    /// The value, if it is a whole number.
+    pub(super) fn integer(&self) -> Option<i64> {
+        let v = self.value;
+        Some(match self.kind {
+            b'c' => i64::from(v[0] as i8),
+            b'C' => i64::from(v[0]),
+            b's' => i64::from(i16::from_le_bytes([v[0], v[1]])),
+            b'S' => i64::from(u16::from_le_bytes([v[0], v[1]])),
+            b'i' => i64::from(i32::from_le_bytes(v.try_into().ok()?)),
+            b'I' => i64::from(u32::from_le_bytes(v.try_into().ok()?)),
+            _ => return None,
+        })
+    }
+}
+
 /// The optional fields in file order.
 pub(super) struct Fields<'a> {
     rest: &'a [u8],

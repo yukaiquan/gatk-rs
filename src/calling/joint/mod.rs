@@ -215,9 +215,15 @@ impl Output {
             Arc::new(Progress::start(every, &reference.contigs, spans))
         });
         Ok(Self {
-            vcf: VcfWriter::create(&cfg.output, header, &reference.contigs, cfg.index, &cfg.shape)?
-                .helped(cfg.threads)
-                .tracked(progress),
+            vcf: VcfWriter::create(
+                &cfg.output,
+                header,
+                &reference.contigs,
+                cfg.index,
+                &cfg.shape,
+            )?
+            .helped(cfg.threads)
+            .tracked(progress),
             rng: JavaRandom::new(GATK_SEED),
             deletions: Vec::new(),
             crowded: Default::default(),

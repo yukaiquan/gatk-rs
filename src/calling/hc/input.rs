@@ -53,7 +53,8 @@ impl Shared {
                 _ => stretches[tid].push((s, e)),
             }
         }
-        let min_mapq = cfg.min_mapq;
+        let filters = Arc::new(cfg.filters.clone());
+        let passes = Arc::clone(&filters);
         // What is read for each span. Reads longer than most need more, which is then
         // read without the cache.
         let near = padding + READ_MARGIN + 500;
@@ -66,10 +67,8 @@ impl Shared {
         Self {
             kept: Arc::default(),
             keep: Keep {
-                min_mapq,
-                read: Arc::new(move |r| {
-                    r.passes_default_filters(min_mapq) && sees.sees((r.tid, r.start, r.end()))
-                }),
+                filters,
+                read: Arc::new(move |r| passes.pass(r) && sees.sees((r.tid, r.start, r.end()))),
                 seen: (files > 1).then_some(seen),
             },
             caches: (0..files)

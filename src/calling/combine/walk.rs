@@ -54,11 +54,7 @@ pub(super) struct Walk {
 }
 
 impl Walk {
-    pub fn new(
-        inputs: usize,
-        intervals: Option<Vec<(usize, i64, i64)>>,
-        break_at: i64,
-    ) -> Self {
+    pub fn new(inputs: usize, intervals: Option<Vec<(usize, i64, i64)>>, break_at: i64) -> Self {
         Self {
             held: Vec::new(),
             present: vec![false; inputs],

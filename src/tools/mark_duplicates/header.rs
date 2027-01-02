@@ -11,14 +11,14 @@ use crate::Failure;
 /// The fields of one header line after its identifying tag, in their order.
 pub(super) type Attributes = Vec<(String, String)>;
 
-fn put(attributes: &mut Attributes, key: &str, value: String) {
+pub(super) fn put(attributes: &mut Attributes, key: &str, value: String) {
     match attributes.iter_mut().find(|(k, _)| k == key) {
         Some(slot) => slot.1 = value,
         None => attributes.push((key.to_owned(), value)),
     }
 }
 
-fn get<'a>(attributes: &'a Attributes, key: &str) -> Option<&'a str> {
+pub(super) fn get<'a>(attributes: &'a Attributes, key: &str) -> Option<&'a str> {
     attributes
         .iter()
         .find(|(k, _)| k == key)
@@ -35,6 +35,26 @@ pub(super) struct Sequence {
     pub name: String,
     pub length: i32,
     pub attributes: Attributes,
+}
+
+impl Sequence {
+    /// `SAMSequenceRecord.isSameSequence`, for sequences at one place of two lists.
+    pub(super) fn same_as(&self, other: &Self) -> bool {
+        if self.length != 0 && other.length != 0 && self.length != other.length {
+            return false;
+        }
+        let md5 = |x: &Self| {
+            let text = get(&x.attributes, "M5")?;
+            Some(text.trim_start_matches('0').to_ascii_lowercase())
+        };
+        if let (Some(a), Some(b)) = (md5(self), md5(other)) {
+            return a == b;
+        }
+        let also = |x: &Self, name: &str| {
+            get(&x.attributes, "AN").is_some_and(|all| all.split(',').any(|y| y == name))
+        };
+        self.name == other.name || also(self, &other.name) || also(other, &self.name)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -322,7 +342,7 @@ impl Header {
 pub(super) const UNKNOWN_LIBRARY: &str = "Unknown Library";
 
 /// `SamFileHeaderMerger.positiveFourDigitBase36Str`.
-fn base36(mut n: i32) -> String {
+pub(super) fn base36(mut n: i32) -> String {
     if n == 0 {
         return "0".into();
     }

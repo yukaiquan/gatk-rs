@@ -9,6 +9,7 @@
 mod ends;
 mod header;
 mod java;
+mod merge;
 mod metrics;
 mod optical;
 mod options;
@@ -22,6 +23,7 @@ use ends::{End, F, Marks, R, Representative, Settings};
 use gatk_rust::calling::files;
 use header::{Header, UNKNOWN_LIBRARY, latin1};
 use java::JavaHashSet;
+use merge::Renamed;
 use options::{Options, Order, Scoring, Tagging};
 use record::{
     FLAG_DUPLICATE, FLAG_FIRST, FLAG_MATE_UNMAPPED, FLAG_PAIRED, FLAG_REVERSE, FLAG_SECONDARY,
@@ -33,16 +35,25 @@ use std::path::Path;
 pub fn run(args: &[String]) -> Result<(), Failure> {
     let options = Options::parse(args)?;
     let command_line = format!("gatkrs MarkDuplicates {}", args.join(" "));
-    let read = std::iter::once(&options.input).chain(&options.reference);
+    let read = options.inputs.iter().chain(&options.reference);
     let read: Vec<&Path> = read.map(Path::new).collect();
     files::check_output(Path::new(&options.output), read.iter().copied())?;
     files::check_output(Path::new(&options.metrics), read)?;
-    files::check_whole(Path::new(&options.input))?;
-    let input = source::Input::new(&options.input, options.reference.as_deref())?;
+    let inputs = options.inputs.iter().map(|path| {
+        files::check_whole(Path::new(path))?;
+        source::Input::new(path, options.reference.as_deref())
+    });
+    let inputs = inputs.collect::<Result<Vec<_>, Failure>>()?;
     let started = write::java_date_now();
 
     let mut first = FirstPass::new(&options);
-    input.read(&mut first)?;
+    match &inputs[..] {
+        [input] => input.read(&mut first)?,
+        all => {
+            let check = Some(options.stringency);
+            merge::read(all, options.assume_order, check, &mut first)?;
+        }
+    }
     let FirstResult {
         header,
         order,
@@ -102,7 +113,10 @@ pub fn run(args: &[String]) -> Result<(), Failure> {
     )?;
     let mut second = SecondPass::new(&options, &header, order, &marks, chained, writer)?;
     second.check_order = output_order.map(|o| OrderCheck::new(o, &options.output));
-    input.read(&mut second)?;
+    match &inputs[..] {
+        [input] => input.read(&mut second)?,
+        all => merge::read(all, options.assume_order, None, &mut second)?,
+    }
     second.writer.finish()?;
     if options.create_index && output_order == Some(Order::Coordinate) {
         write::index(&options.output)?;
@@ -165,8 +179,8 @@ impl source::Visitor for FirstPass<'_> {
     fn header(&mut self, header: Header) -> Result<(), Failure> {
         self.start(header)
     }
-    fn record(&mut self, data: &[u8]) -> Result<bool, Failure> {
-        self.add(data)
+    fn record(&mut self, data: &[u8], renamed: Option<&Renamed>) -> Result<bool, Failure> {
+        self.add(data, renamed)
     }
 }
 
@@ -174,8 +188,8 @@ impl source::Visitor for SecondPass<'_> {
     fn header(&mut self, _: Header) -> Result<(), Failure> {
         Ok(())
     }
-    fn record(&mut self, data: &[u8]) -> Result<bool, Failure> {
-        self.add(data)
+    fn record(&mut self, data: &[u8], renamed: Option<&Renamed>) -> Result<bool, Failure> {
+        self.add(data, renamed)
     }
 }
 
@@ -238,18 +252,22 @@ impl<'a> FirstPass<'a> {
             .map_or(UNKNOWN_LIBRARY, String::as_str)
     }
 
-    fn add(&mut self, data: &[u8]) -> Result<bool, Failure> {
+    fn add(&mut self, data: &[u8], renamed: Option<&Renamed>) -> Result<bool, Failure> {
         let record = Record::parse(data)?;
         self.records += 1;
-        let (group, program) = record.group_and_program()?;
-        let header = self.header.as_ref().expect("header first");
-        validate::check(
-            &record,
-            group,
-            header,
-            self.records,
-            self.options.stringency,
-        )?;
+        let (mut group, mut program) = record.group_and_program()?;
+        match renamed {
+            // Merging has checked it.
+            Some(new) => {
+                group = merge::rename(new.groups.as_ref(), group);
+                program = merge::rename(new.programs.as_ref(), program);
+            }
+            None => {
+                let header = self.header.as_ref().expect("header first");
+                let (number, stringency) = (self.records, self.options.stringency);
+                validate::check(&record, group, header, number, stringency)?;
+            }
+        }
         if self.stopped {
             return Ok(true);
         }
@@ -668,11 +686,25 @@ impl<'a> SecondPass<'a> {
         })
     }
 
-    fn add(&mut self, data: &[u8]) -> Result<bool, Failure> {
+    fn add(&mut self, data: &[u8], renamed: Option<&Renamed>) -> Result<bool, Failure> {
         let record = Record::parse(data)?;
         let name = record.name();
         let mut flags = record.flags();
         let mut tags = Tags::read_into(record.aux(), std::mem::take(&mut self.tag_buffer))?;
+        // Whether HTSJDK writes the optional fields again (any change to
+        // them does), or copies the record's bytes.
+        let mut changed = false;
+        if let Some(new) = renamed {
+            for (tag, ids) in [(TAG_RG, &new.groups), (TAG_PG, &new.programs)] {
+                if let Some(ids) = ids
+                    && let Some(old) = tags.text(tag)?
+                {
+                    let value = merge::renamed_tag(ids, old);
+                    tags.set(tag, value);
+                    changed = true;
+                }
+            }
+        }
         let library = tags
             .text(TAG_RG)?
             .and_then(|g| self.library_of_group.get(g))
@@ -706,9 +738,6 @@ impl<'a> SecondPass<'a> {
                 || index == cursor.next;
         }
 
-        // Whether HTSJDK writes the optional fields again (any change to
-        // them does), or copies the record's bytes.
-        let mut changed = false;
         if self.options.clear_dt {
             tags.set(TAG_DT, None);
             changed = true;

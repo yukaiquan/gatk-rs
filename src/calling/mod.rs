@@ -20,6 +20,7 @@ pub mod cram_mates;
 pub mod crew;
 pub mod few;
 pub mod files;
+pub mod filters;
 pub mod genotype;
 pub mod gkl;
 pub mod gsw;

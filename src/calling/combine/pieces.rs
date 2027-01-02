@@ -53,7 +53,11 @@ impl Cutter {
         let names = Arc::<Mutex<Names>>::default();
         Ok(Self {
             queue: MergeQueue::new(&mut readers, &names)?,
-            walk: Walk::new(groups.iter().max().map_or(0, |n| n + 1), intervals, break_at),
+            walk: Walk::new(
+                groups.iter().max().map_or(0, |n| n + 1),
+                intervals,
+                break_at,
+            ),
             readers,
             groups,
             records,

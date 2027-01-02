@@ -19,6 +19,8 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+mod filters;
+
 /// Accepted so that command lines written for versions up to 0.1.1 still run:
 /// this was the switch from the early experimental modes, which are gone.
 fn check_mode(v: &str) -> Result<(), Failure> {
@@ -58,6 +60,14 @@ const REPEATED: &[&str] = &[
     "-GQB",
     "--gvcf-gq-bands",
     "--kmer-size",
+    "-RF",
+    "--read-filter",
+    "-XRF",
+    "--inverted-read-filter",
+    "-DF",
+    "--disable-read-filter",
+    "--read-name",
+    "--keep-intervals",
     "--java-options",
     "--rust-mode",
 ];
@@ -201,7 +211,6 @@ const FALSE_ONLY: &[&str] = &[
     "--disable-optimizations",
     "--disable-spanning-event-genotyping",
     "--disable-tool-default-annotations",
-    "--disable-tool-default-read-filters",
     "--enable-all-annotations",
     "--enable-dynamic-read-disqualification-for-genotyping",
     "--transform-dragen-mapping-quality",
@@ -599,6 +608,7 @@ fn subtract(a: &[(usize, i64, i64)], b: &[(usize, i64, i64)]) -> Vec<(usize, i64
 pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
     let mut cfg = HcConfig::default();
     let mut common = Common::default();
+    let mut filters = filters::ReadFilterArgs::default();
     let mut inputs: Vec<PathBuf> = Vec::new();
     let mut erc = None;
     let mut mbq: u8 = 10;
@@ -610,7 +620,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
         (gsw::HAP_TO_REF, gsw::READ_TO_HAP, gsw::STANDARD_NGS);
     let mut cli = Cli::new(args);
     while let Some(key) = cli.next() {
-        if common.take(key, &mut cli)? {
+        if common.take(key, &mut cli)? || filters.take(key, &mut cli)? {
             continue;
         }
         let call = &mut cfg.call;
@@ -623,7 +633,6 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
             }
             "-ALIAS" | "--sample-name" => cfg.sample_name = Some(cli.value(key)?.to_owned()),
             // Reads, regions and the reference model.
-            "-mmq" | "--minimum-mapping-quality" => cfg.min_mapq = cli.num(key)?,
             "--max-reads-per-alignment-start" => cfg.max_reads_per_start = cli.num(key)?,
             "-mbq" | "--min-base-quality-score" => mbq = cli.num(key)?,
             "--mapping-quality-threshold-for-genotyping" => call.genotyping_mapq = cli.num(key)?,
@@ -803,6 +812,7 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
         return Err(Failure::cli("missing -I"));
     }
     let o = common.output()?;
+    cfg.filters = filters.resolve(&r)?;
     cfg.intervals = common.intervals.resolve(&r)?;
     cfg.shape = common.shape(None, None)?;
     let command = format!("HaplotypeCaller {}", args.join(" "));
@@ -877,6 +887,17 @@ fn check_hc(cfg: &HcConfig, mismapping: i32) -> Result<(), Failure> {
     Ok(())
 }
 
+/// The values of an option that GATK also reads from a `.list` or `.args` file.
+fn expand(value: &str) -> Result<Vec<String>, Failure> {
+    let lower = value.to_ascii_lowercase();
+    if !lower.ends_with(".list") && !lower.ends_with(".args") {
+        return Ok(vec![value.to_owned()]);
+    }
+    let listed = combine::input_list(Path::new(value)).map_err(|e| Failure::cli(e.to_string()))?;
+    let listed = listed.into_iter().map(|x| x.to_string_lossy().into_owned());
+    Ok(listed.collect())
+}
+
 /// Add the file of a `-I` or `-V`, or those that a list names. GATK takes only files named
 /// `.list` or `.args` as lists; here a text file of paths may have any other name too.
 fn take_inputs(inputs: &mut Vec<PathBuf>, value: &str) -> Result<(), Failure> {
@@ -935,7 +956,11 @@ pub fn combine_gvcfs(args: &[String]) -> Result<(), Failure> {
         intervals,
         threads,
         index: common.index.unwrap_or(true),
-        break_at: if bp_resolution { 1 } else { break_at.max(0).into() },
+        break_at: if bp_resolution {
+            1
+        } else {
+            break_at.max(0).into()
+        },
         progress: common.progress(),
     };
     let command = common.command("CombineGVCFs", args);

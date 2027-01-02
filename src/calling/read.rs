@@ -1,5 +1,5 @@
 //! Aligned read representation used by the caller, GATK's read
-//! clipping, its default HaplotypeCaller read filters and its reservoir for
+//! clipping, its filters for reads that make no sense and its reservoir for
 //! positions where many reads start.
 
 use super::bytes::Bytes;
@@ -94,13 +94,6 @@ pub struct IndelQual {
 /// GATK's gap opening quality of a base without a value of its own.
 pub const DEFAULT_INDEL_QUAL: u8 = 45;
 
-/// The default read filters that need no more than the flags and the mapping
-/// quality of a read.
-pub fn passes_flags(flags: u16, mapq: u8, min_mapq: u8) -> bool {
-    const OUT: u16 = flag::UNMAPPED | flag::SECONDARY | flag::DUPLICATE | flag::QC_FAIL;
-    flags & OUT == 0 && mapq != 255 && mapq >= min_mapq
-}
-
 impl Read {
     pub fn is_reverse(&self) -> bool {
         self.flags & flag::REVERSE != 0
@@ -148,11 +141,9 @@ impl Read {
         n
     }
 
-    /// GATK HaplotypeCaller default read filters.
-    pub fn passes_default_filters(&self, min_mapq: u8) -> bool {
-        if !passes_flags(self.flags, self.mapq, min_mapq) {
-            return false;
-        }
+    /// GATK's `NonZeroReferenceLengthAlignmentReadFilter`, `GoodCigarReadFilter` and
+    /// `WellformedReadFilter`.
+    pub fn makes_sense(&self) -> bool {
         if self.cigar.is_empty()
             || self.ref_len() == 0
             || self.cigar.iter().any(|(o, _)| *o == Op::N)
@@ -706,7 +697,7 @@ mod tests {
     #[test]
     fn default_filters_drop_spliced_reads_and_reads_without_qualities() {
         let plain = read(1000, &[(Op::M, 20)], FORWARD, 1000, 20);
-        assert!(plain.passes_default_filters(20));
+        assert!(plain.makes_sense());
         let spliced = read(
             1000,
             &[(Op::M, 10), (Op::N, 50), (Op::M, 10)],
@@ -714,12 +705,12 @@ mod tests {
             1000,
             70,
         );
-        assert!(!spliced.passes_default_filters(20));
+        assert!(!spliced.makes_sense());
         let bare = Read {
             qual: Bytes::default(),
             ..plain
         };
-        assert!(!bare.passes_default_filters(20));
+        assert!(!bare.makes_sense());
     }
 
     #[test]
