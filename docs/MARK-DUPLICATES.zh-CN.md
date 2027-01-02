@@ -10,6 +10,16 @@ gatkrs MarkDuplicates -I S1.sorted.bam -O S1.markdup.bam -M S1.markdup.metrics.t
 gatkrs MarkDuplicates -I S1.cram -R ref.fa -O S1.markdup.bam -M S1.markdup.metrics.txt --CREATE_INDEX true
 ```
 
+### 一个样本有几个文件
+
+`-I` 可以写多次，也可以给一个每行一个路径的 `.list` 文件，适合分几个 lane 测的样本：
+
+```sh
+gatkrs MarkDuplicates -I S1.lane1.bam -I S1.lane2.bam -O S1.markdup.bam -M S1.markdup.metrics.txt
+```
+
+这些文件会边读边合并，顺序和头部都和 GATK 一样：两个文件里的 read group 用了同一个 ID、内容却不同时，后一个会换成新的 ID。重复会在所有文件之间一起找。各文件要用同一个参考序列、同一种排序。
+
 参数沿用 GATK 的名字。`gatkrs MarkDuplicates --help` 列出所有参数，以及哪些参数接受但不起作用、哪些不支持。
 
 ## 比对了什么
@@ -22,6 +32,9 @@ gatkrs MarkDuplicates -I S1.cram -R ref.fa -O S1.markdup.bam -M S1.markdup.metri
 | 1000 Genomes NA12878 高深度 CRAM，chr20 的 50,000 条 reads | 50,000 | 默认 | **0** |
 | 1000 Genomes NA12878 低深度 BAM（BWA 比对，SRA 风格的 read 名），chr20 开头 | 437,019 | 默认 | **0** |
 | 模拟 BAM，按坐标或按 read 名排序（`simulate_duplicates.py`，seed 100 到 230） | 每个约 4,700 | 11 种参数轮流 | 131 个全部 **0** |
+| 3000 份水稻基因组项目的 32 个公开样本 | 20,699,068 | 默认 | **0** |
+| 其中 6 个样本重新比对后的 reads，按坐标排序或按 read 名归组 | 42 次 | 7 种参数 | **0** |
+| 同样的 reads 分在 2 到 9 个文件里，有 BAM 也有 CRAM | 最多 994,933 | 19 次 | **0**：15 次输出相同，2 次两边都报错退出，另 2 次 GATK 自己崩溃 |
 | GATK 写出的模拟 CRAM（BWA 风格的 TLEN） | 每个约 4,600 | 4 次 | **0** |
 | 重复率 47% 的模拟 BAM | 1,129,111 | 默认 | **0** |
 | reads 在 700 Mb 参考序列 600 Mb 之后的模拟 BAM | 561 和 4,661 | 2 次 | **0** |
@@ -29,7 +42,7 @@ gatkrs MarkDuplicates -I S1.cram -R ref.fa -O S1.markdup.bam -M S1.markdup.metri
 
 模拟数据专门放了真实数据里少见的情况：多个 tile 上的光学重复簇、各种双端方向、5' 端有软剪切或硬剪切、mate 在别的染色体、mate 未比对上、次要和补充比对、QC 失败的 reads、缺失碱基质量、read 名里没有坐标、输入里已有的 `DT` 和 `PG` 标签、各种类型的标签、重复的标签、CIGAR 超过 65,535 个操作的 read，以及长于 512 Mb 的参考序列。参数组合覆盖 `--TAGGING_POLICY`、`--TAG_DUPLICATE_SET_MEMBERS`、`--REMOVE_DUPLICATES`、`--REMOVE_SEQUENCING_DUPLICATES`、`--READ_NAME_REGEX null`、`--OPTICAL_DUPLICATE_PIXEL_DISTANCE`、`--MAX_OPTICAL_DUPLICATE_SET_SIZE`、三种打分方式、`--CLEAR_DT false`、`--ADD_PG_TAG_TO_READS false`、`-PG null`、`-PG_NAME null`、`-CO`、`-CO null`、`-ASO`、`-AS`、`--VALIDATION_STRINGENCY`，以及一个或多个文库。
 
-其中 16 个情况连同 GATK 的结果存在 `tests/fixtures/mark-duplicates`（400 KB），有 3 个是 GATK 拒绝的输入，，每次发布检查都会跑：
+其中 21 个情况连同 GATK 的结果存在 `tests/fixtures/mark-duplicates`（600 KB），有 5 个是 GATK 拒绝的输入，每次发布检查都会跑：
 
 ```sh
 python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
@@ -54,14 +67,14 @@ GATK 报错退出的地方，gatkrs 也报错退出，提示文字相同：
 
 ## 不支持的功能
 
-下面这些遇到就报错退出，不会悄悄算出不同的结果：条形码和 UMI（`--BARCODE_TAG`、`--READ_ONE_BARCODE_TAG`、`--READ_TWO_BARCODE_TAG`、`--MOLECULAR_IDENTIFIER_TAG`、`--DUPLEX_UMI`）、flow 模式（`--FLOW_MODE` 和其他 `--FLOW_` 参数）、默认值和 `null` 以外的 `--READ_NAME_REGEX`、多个 `-I`、输入 SAM、输出 SAM 或 CRAM，以及带 `DT`（日期）字段的 read group。
+下面这些遇到就报错退出，不会悄悄算出不同的结果：条形码和 UMI（`--BARCODE_TAG`、`--READ_ONE_BARCODE_TAG`、`--READ_TWO_BARCODE_TAG`、`--MOLECULAR_IDENTIFIER_TAG`、`--DUPLEX_UMI`）、flow 模式（`--FLOW_MODE` 和其他 `--FLOW_` 参数）、默认值和 `null` 以外的 `--READ_NAME_REGEX`、输入 SAM、输出 SAM 或 CRAM，以及带 `DT`（日期）字段的 read group。
 
 `--TMP_DIR`、`--MAX_RECORDS_IN_RAM` 等内存设置、`--VERBOSITY`、`--QUIET`、`--USE_JDK_DEFLATER`、`--USE_JDK_INFLATER` 可以写，但不起作用。
 
 ## 还没有比过的
 
-- 真实植物样本，以及 512 Mb 以后的真实 reads（只比过模拟的）。
-- 全基因组大小的文件：最大的真实输入是 437,019 条 reads。
+- 512 Mb 以后的真实 reads（只比过模拟的）。
+- 正常深度的全基因组文件。
 - x86-64 Linux 以外的处理器；发布检查会在每个打包平台上跑存好的那些情况。
 
 ## 速度

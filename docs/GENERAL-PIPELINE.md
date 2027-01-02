@@ -374,9 +374,29 @@ stops. Pipes are not checked. Outputs are written as `NAME.partial` and renamed
 at the end, the index first. `/dev/stdout`, pipes and devices are written to
 directly.
 
+### Read filters
+
+HaplotypeCaller leaves out reads that are duplicates, secondary alignments, of low mapping quality and so on. As in GATK, `-DF` turns one of these filters off and `-RF` turns another one on; `-XRF` keeps what a filter would leave out. In GBS, RAD and amplicon data, reads start at the same places by design, and one marked as a duplicate need not be one:
+
+```
+gatkrs HaplotypeCaller -R ref.fa -I S1.bam -O S1.g.vcf.gz -ERC GVCF -DF NotDuplicateReadFilter
+```
+
+The filters that look at read groups, samples, tags or flow-based reads are not there yet, and `MappedReadFilter`, `NonZeroReferenceLengthAlignmentReadFilter`, `GoodCigarReadFilter` and `WellformedReadFilter` cannot be turned off: GATK stops on many of the reads that they leave out. Both stop with an error.
+
+### Given alleles and known variants
+
+`--alleles sites.vcf.gz` calls the alleles of a VCF in any case, also where the sample shows nothing of them, so that the same markers can be genotyped in every sample. Filtered records count with `--force-call-filtered-alleles` only. `--dbsnp known.vcf.gz` writes the IDs of known variants and the flag `DB`, here and in GenotypeGVCFs.
+
+`--output-mode EMIT_ALL_CONFIDENT_SITES` and `EMIT_ALL_ACTIVE_SITES` do in GATK 4 less than their names say: they add the sites that differ in an assembled haplotype but not in the call. For a genotype at every position, use `-ERC GVCF` and `GenotypeGVCFs -all-sites`.
+
 ### Not yet supported
 
-- Several samples in one run, `--bam-output`, `--alleles`, `--dbsnp`, adaptive pruning, other annotations and read filters; [ARGUMENTS.md](ARGUMENTS.md) has the full list.
+- **Several samples in one run.** Call each sample with `-ERC GVCF` and genotype the GVCFs together, as GATK recommends too.
+- **Annotations beside the standard ones** (`-A`, `-AX`, `-G AS_StandardAnnotation`). The allele-specific ones serve VQSR, which needs truth sets that few species have.
+- **`--bam-output`** and other debugging output, `--comparison`, `--force-output-intervals`, adaptive pruning, and the DRAGEN and flow modes.
+
+Each stops with an error. [ARGUMENTS.md](ARGUMENTS.md) has the full list.
 
 ## CombineGVCFs
 
@@ -393,6 +413,10 @@ contig order of their header, which is also the order of the output. Any ploidy 
 bgzipped input with a `.tbi` or `.csi` beside it is then read only around them.
 (An index older than its file is not trusted, and the whole file is read.)
 `--threads` does not change the output.
+
+A sample can be spread over files, such as one for each chromosome: `-V S1.chr1.g.vcf.gz -V S1.chr2.g.vcf.gz -V S2.g.vcf.gz`. GenotypeGVCFs takes the same files directly.
+
+`--break-bands-at-multiples-of N` ends the reference blocks at every multiple of N, so that pieces of the genome genotyped alone with `-L` fit together at those places. `--convert-to-base-pair-resolution` writes every position, `--variant-output-filtering` decides what happens to records that reach over the end of an interval, and `--dbsnp` only adds a line to the header, as in GATK.
 
 ### What it follows from GATK 4.7
 
@@ -833,6 +857,18 @@ Every region ran with 2 threads, and the whole chromosome 20 of NA18507 and
 chromosome 4 of SRR1945435 also with 1 and 4. Where reads pile up very deep
 (chr20:30.8-31.4 Mb of NA12718, the maize chromosome), gatkrs with 2
 threads took about two thirds of GATK's time; elsewhere far less.
+
+### 32 rice samples
+
+Before 0.1.10, all four commands were compared on public rice samples of the 3,000 Rice Genomes Project. The regions are six stretches of 200 to 400 kb on as many chromosomes, and GATK 4.7.0.0 and gatkrs read the same BAMs. For MarkDuplicates, reads of six samples were also aligned anew, so that no duplicate was marked yet.
+
+| Step | Files | Records or lines | Different |
+|---|---|---|---|
+| MarkDuplicates, default options | 32 | 20,699,068 | 0 |
+| HaplotypeCaller, `-ERC GVCF` | 52 | 2,632,154 | 0 |
+| CombineGVCFs of 2 to 32 samples, and GenotypeGVCFs with the default options, with `-all-sites` and with `-stand-call-conf 0 --max-alternate-alleles 2` | 72 | 8,943,156 | 0 |
+
+The GVCFs were joined both ways, through CombineGVCFs and directly. The options new in 0.1.10 were then compared on the same samples, 3.4 million lines, with the same result.
 
 ### Eight plant samples
 

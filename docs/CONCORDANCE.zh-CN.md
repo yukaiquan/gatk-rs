@@ -62,6 +62,8 @@ CombineGVCFs 和 GenotypeGVCFs 还在更大的群体上比过，两个程序读�
 
 38 个样本里，GATK 读的是从这些区间附近截取的 BAM，gatkrs 读了同样的 BAM，也直接读了 CRAM，结果都相同。21 个样本里，20 个用 1 和 2 个线程各跑一遍，1 个只用 1 个线程；GATK 的 GVCF 是之前已经做好的，所以这一次只对照了 4.6.2.0。几次真实植物样本的比对里可能有相同的样本，样本数不能直接相加。
 
+0.1.10 发布前，从 reads 到联合 VCF 的四个命令（包括 MarkDuplicates）又用 32 个公开水稻样本比对过，没有不同（[数字](GENERAL-PIPELINE.md#32-rice-samples)，英文）。
+
 **HaplotypeCaller 的速度和内存**（每个样本），机器是 4 核 Intel Xeon 虚拟机，支持 AVX-512（Sapphire Rapids 指令集），15 GB 内存。1 线程时 4 个样本同时跑，4 线程时一次跑一个样本：
 
 | 群体 | 1 线程 | 4 线程 | 内存峰值（1 / 4 线程） | GATK 4.7.0.0 |

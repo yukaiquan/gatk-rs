@@ -27,14 +27,14 @@ For everything in this table, the output of `gatkrs` was compared with GATK 4.7.
 
 | | Command | Aligned functions | Compared on |
 |:-:|---|---|---|
-| ✅ | `HaplotypeCaller` | BAM and CRAM input; `-ERC GVCF`, `BP_RESOLUTION` and `NONE` (a VCF); ploidy 1 to 4, 6, 8, 10, 12 and 20; `-L`; 1 to 4 threads; other heterozygosity, mapping-quality, downsampling and `--max-alternate-alleles` settings | Real and simulated samples |
-| ✅ | `CombineGVCFs` | 2 to 1,000 samples; ploidy 2, 4, 6 and 10, and mixed; combined GVCFs combined again; `-L` | Real and simulated samples |
-| ✅ | `GenotypeGVCFs` | Joint calling of the same cohorts, and of a single sample; `-L`, `-all-sites`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity | Real and simulated samples |
+| ✅ | `HaplotypeCaller` | BAM and CRAM input; `-ERC GVCF`, `BP_RESOLUTION` and `NONE` (a VCF); ploidy 1 to 4, 6, 8, 10, 12 and 20; `-L`; 1 to 4 threads; other heterozygosity, mapping-quality, downsampling and `--max-alternate-alleles` settings; read filters (`-DF`, `-RF`), `--dbsnp`, `--alleles`, `--output-mode` | Real and simulated samples |
+| ✅ | `CombineGVCFs` | 2 to 1,000 samples; ploidy 2, 4, 6 and 10, and mixed; combined GVCFs combined again; one sample in several files; `-L`, `--break-bands-at-multiples-of`, `--variant-output-filtering` | Real and simulated samples |
+| ✅ | `GenotypeGVCFs` | Joint calling of the same cohorts, and of a single sample; `-L`, `-all-sites`, `-stand-call-conf`, `--max-alternate-alleles`, heterozygosity, `--dbsnp` | Real and simulated samples |
 | ✅ | `SelectVariants` | **Sites:** `-select-type`, `--restrict-alleles-to`, `--exclude-filtered`, `--exclude-non-variants`, indel length, IDs, `-L`, `-XL`, `-select` with expressions<br>**Samples and alleles:** `-sn`, `--remove-unused-alternates`, `--set-filtered-gt-to-nocall`, `--keep-original-ac`, `--keep-original-dp` | Simulated joint VCFs, small test files |
 | ✅ | `VariantFiltration` | **Site filters:** QUAL and INFO fields compared with numbers or texts, joined with `&&`, `\|\|`, `!` and parentheses<br>**Genotype filters:** the same with DP, GQ, `isHet` and others; `--set-filtered-genotype-to-no-call` | Simulated joint VCFs, small test files |
 | ✅ | `VariantsToTable` | `-F`, `-GF`, `-SMA`, `-ASGF AD`, `--moltenize`, `-L` | Small test files |
 | ✅ | `GatherVcfs` | Joining the parts of a VCF or GVCF, in order | Small test files |
-| ✅ | `MarkDuplicates` | BAM and CRAM input, by coordinate or read name; marking or removing PCR and optical duplicates; all three scoring strategies; the metrics file | Public human reads, simulated reads |
+| ✅ | `MarkDuplicates` | BAM and CRAM input, by coordinate or read name; several files of one sample; marking or removing PCR and optical duplicates; all three scoring strategies; the metrics file | Public rice and human reads, simulated reads |
 | ✅ | `CountVariants`, `CountReads`, `Pileup` | The whole file, or regions with `-L` | Small test files |
 | ✅ | `GetSampleName`, `FastaReferenceMaker`, `MakeVcfSampleNameMap` | Their text or FASTA output | Small test files |
 
@@ -127,6 +127,7 @@ With the same options on the same machine, every record line is identical, in al
 | **Eight real plant samples**, 21 windows of 100 kb, BAM to joint VCF | 2,815,717 | **0** |
 | **Public human, *Arabidopsis*, rice and maize samples**, 337 Mb at 1.5x to 32x | 19.4 million | **0** |
 | **38 real plant samples**, 21 windows of 50 kb, BAM and CRAM to joint VCF | 5,729,786 | **0** |
+| **32 public rice samples**, 0.2 to 0.4 Mb on each of six chromosomes, BAM to joint VCF, and `MarkDuplicates` on 20.7 million reads | 11.6 million, and the reads | **0** |
 | **21 real plant samples**, whole chromosomes at very low coverage, `HaplotypeCaller` (against GATK 4.6.2.0) | 22,145,342 | **0** |
 | **72 simulated samples**, ploidy 2, 4 and 6, 3x to 30x, BAM to joint VCF | 1,024,155 | **0** |
 
@@ -241,7 +242,7 @@ python3 scripts/general/readme_examples.py --dir tests/work/readme --gatk path/t
 - **Large files:** `Pileup` stops with an error when its output passes 64 MiB. The other commands have no such limit, `GatherVcfs` from version 0.1.8 on and `VariantsToTable` from 0.1.9 on.
 - **Expressions** in `VariantFiltration` and `SelectVariants -select`: fields are compared with numbers or texts, records are asked with functions such as `vc.isSNP()`, and these are joined with `&&`, `||`, `!` and parentheses. Arithmetic and some functions are not supported. As in GATK, `QD < 2` stops with an error; write `QD < 2.0`. [This page](docs/JOINT-VCF-FILTERING.md#filter-expressions) has the details, also on missing fields.
 - **Checking a VCF:** `ValidateVariants` does not accept GenotypeGVCFs output yet.
-- **HaplotypeCaller:** one sample per run, from one or several BAM or CRAM files. `--bam-output`, `--alleles` and `--dbsnp` are not supported. [This list](docs/ARGUMENTS.md#haplotypecaller) has every option of GATK and what it does here.
+- **HaplotypeCaller:** one sample per run, from one or several BAM or CRAM files. `--bam-output`, allele-specific annotations and several samples in one run are not supported. [This list](docs/ARGUMENTS.md#haplotypecaller) has every option of GATK and what it does here.
 - **Splitting CombineGVCFs over jobs:** give each job one whole contig (`-L chr1`). Its records are GATK's for any intervals, but when one run has intervals that cut records on several contigs, GATK carries the cut records into the next contig, and GenotypeGVCFs may then refuse the file; gatkrs warns about it ([details](docs/GENERAL-PIPELINE.md#combinegvcfs)).
 - **Everything else in GATK** (BQSR, Mutect2, GenomicsDB, VQSR and so on) is not implemented.
 

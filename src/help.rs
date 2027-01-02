@@ -86,6 +86,16 @@ Options (GATK's names and defaults):
   -L, --intervals REGION
                         chr1, chr1:1-10000000, or a .bed, .interval_list or
                         .list file; can be repeated. Also -XL, -ip, -ixp, -isr
+  -D, --dbsnp FILE      Known variants: a VCF whose IDs are written, with DB
+  --alleles FILE        A VCF with alleles to call in any case
+  --output-mode MODE    Without -ERC GVCF: EMIT_ALL_CONFIDENT_SITES or
+                        EMIT_ALL_ACTIVE_SITES also write assembled sites
+                        that are like the reference
+  -DF, --disable-read-filter NAME
+                        Do without one of GATK's default read filters, such as
+                        NotDuplicateReadFilter for GBS or amplicon reads
+  -RF, --read-filter NAME
+                        Use another read filter of GATK too; -XRF inverts it
   -ploidy, --sample-ploidy N
                         Ploidy of the sample, 1 to 20 (default 2). Keep 2 for
                         an allopolyploid such as bread wheat, whose subgenomes
@@ -147,10 +157,19 @@ Options (GATK's names and defaults):
   --seconds-between-progress-updates N
                         How often to tell how far the run is (default 10);
                         --QUIET for never
+  --break-bands-at-multiples-of N
+                        Cut the reference blocks at every multiple of N, so
+                        that parts of the genome can be genotyped alone
+  --convert-to-base-pair-resolution
+                        A record for every position
+  --variant-output-filtering MODE
+                        STARTS_IN, ENDS_IN, OVERLAPS or CONTAINED: only the
+                        records that lie so to -L
   -OVM true             Also write out.g.vcf.gz.md5
   --add-output-vcf-command-line false
                         Leave the command line out of the header
 
+A sample can be in several files, one for each chromosome for example.
 Samples are written in the order of their names. docs/ARGUMENTS.md lists
 all of GATK's options and what each does here.
 
@@ -190,6 +209,11 @@ Options (GATK's names and defaults):
                         Prior for indels (default 0.000125)
   --heterozygosity-stdev X
                         Standard deviation of the priors (default 0.01)
+  -D, --dbsnp FILE      Known variants: a VCF whose IDs are written, with DB
+  --only-output-calls-starting-in-intervals
+                        Only records that start within -L
+  --sites-only-vcf-output
+                        Leave out the genotypes
   --threads N           Threads (default 1); the output stays the same
   -OVI false            Do not write the index
   --seconds-between-progress-updates N
@@ -526,7 +550,9 @@ Writes the records and metrics file as GATK 4.7.0.0 does. The input is sorted
 by coordinate or by read name (queryname); the output is always BAM.
 
 Required:
-  -I, --INPUT FILE      BAM, or CRAM with -R; one input only
+  -I, --INPUT FILE      BAM, or CRAM with -R. Repeat it, or name a .list file,
+                        for a sample whose reads are in several files: they
+                        are merged on the way
   -O, --OUTPUT FILE     BAM with the duplicates marked
   -M, --METRICS_FILE FILE
                         Duplication metrics and histograms
@@ -568,7 +594,7 @@ other memory and temporary-file settings, --VERBOSITY, --QUIET,
 --USE_JDK_DEFLATER, --USE_JDK_INFLATER.
 Not supported (stop with an error unless off): barcodes and UMIs
 (--BARCODE_TAG, --MOLECULAR_IDENTIFIER_TAG, --DUPLEX_UMI), --FLOW_MODE, a
-custom --READ_NAME_REGEX, several inputs, SAM input, SAM or CRAM output, and
+custom --READ_NAME_REGEX, SAM input, SAM or CRAM output, and
 read groups with a DT (date) field.
 
 Example:

@@ -6,7 +6,24 @@ The section of a version goes to the top of its [Release](https://github.com/yuk
 
 GVCFs and joint VCFs made with 0.1.9 and the default options stay as they are. Only joint VCFs with all sites, made from several GVCFs at once with `-L` inside a contig, have other lines beside the ends of the interval now.
 
-`HaplotypeCaller`, `CombineGVCFs`, `GenotypeGVCFs` and `MarkDuplicates` were checked once more, for what earlier comparisons could not show: the code that none of them had reached was listed, and each part either run on data made for it or read beside GATK's. With the default options no difference was found. What was found takes other options or unusual input:
+This version is about the four commands from the reads to the joint VCF: `HaplotypeCaller`, `CombineGVCFs`, `GenotypeGVCFs` and `MarkDuplicates`. They have more of GATK's options, and were compared with GATK 4.7.0.0 on 32 public rice samples: 20.7 million reads in `MarkDuplicates`, 2.6 million GVCF records and 8.9 million lines of combined GVCFs and joint VCFs, 0 of them different.
+
+New, each compared with GATK on the rice samples (3.4 million lines, 0 different):
+
+- **Read filters in `HaplotypeCaller`.** `-DF NotDuplicateReadFilter` keeps reads marked as duplicates, as GBS, RAD and amplicon data need it. `-RF`, `-XRF` and `--disable-tool-default-read-filters` work too, with about 30 of GATK's filters and their options ([details](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#read-filters)).
+- **Several files of one sample.** `MarkDuplicates` takes `-I` more than once, for a sample on several lanes, and `CombineGVCFs` and `GenotypeGVCFs` take a sample whose GVCF is split by chromosome.
+- **`--alleles`** calls given alleles in every sample, such as the markers of a panel, and **`--dbsnp`** writes the IDs of known variants, in `GenotypeGVCFs` too.
+- **Output of the joint steps:** `--break-bands-at-multiples-of`, `--convert-to-base-pair-resolution`, `--variant-output-filtering`, `--only-output-calls-starting-in-intervals`, `--sites-only-vcf-output` and `-imr`. `HaplotypeCaller` has `--output-mode`.
+
+Not in this version: several samples in one `HaplotypeCaller` run, `--bam-output`, and annotations beside the standard ones (`-A`, `-AX`, `AS_StandardAnnotation`). They still stop with an error.
+
+Corrected on the way, all rare:
+
+- **`-ip` with several `-L`.** Each `-L` is padded before the intervals are joined or intersected, as in GATK. Only `-isr INTERSECTION` together with `-ip` gave other intervals.
+- **`MarkDuplicates`, a read with one tag twice.** The format forbids it. GATK loses some of the tags behind it then, and gatkrs does the same now.
+- **`CombineGVCFs`** no longer declares `MIN_DP` in the header when no input does.
+
+The four commands were also checked once more for what earlier comparisons could not show: the code that none of them had reached was listed, and each part either run on data made for it or read beside GATK's. With the default options no difference was found. What was found takes other options or unusual input:
 
 - **`HaplotypeCaller` with changed options.** About 40 options were combined at random, and four differences from GATK corrected. They are the phasing (`PGT`, `PID`, `PS` and the order of `GT`) where `--max-alternate-alleles` or `--max-genotype-count` leaves one of several deletions that start together; sites that lose all alternate alleles to these options, which GATK writes as reference; `--reference-model-deletion-quality`, which also counts in finding active regions; and the entry of `<NON_REF>` in `MLEAC` and `MLEAF`, which was always 0 (seen with `--heterozygosity 0.00001` only). Afterwards 400 random runs with a million records have no difference.
 - **`--max-genotype-count` has to leave room for an alternate allele**, so it must be at least the ploidy + 1. A smaller value is an error at the start; GATK stops at the first variant, or calls none with `-ERC GVCF`.
@@ -14,13 +31,30 @@ GVCFs and joint VCFs made with 0.1.9 and the default options stay as they are. O
 - **`MarkDuplicates` stops when a pair over two contigs is in the file twice**, as after merging a file with itself. GATK stops there too; gatkrs went on and wrote a file.
 - **Damaged or old indexes.** A `.bai` or `.csi` that points where its file can't have reads is an error, and an index older than its BAM or CRAM gives a warning. A `.bai` has no checksum, so that some damage still goes unnoticed, in GATK too. In 1,700 runs with an input damaged on purpose, a full disk, too little memory or a stop in the middle, only such an index and changed bases in the reference, which no program can notice, led to a wrong output.
 
-A whole real plant sample, called after the cut of long regions was corrected (see 0.1.9), has GATK's records on every chromosome, with 35.6 million variants among them. All else above was compared with GATK 4.7.0.0 on simulated data.
+A whole real plant sample, called after the cut of long regions was corrected (see 0.1.9), has GATK's records on every chromosome, with 35.6 million variants among them. What this last list has was compared with GATK 4.7.0.0 on simulated data.
 
 ### 中文
 
 用 0.1.9 和默认参数做的 GVCF、联合 VCF 都不变。只有一种情况例外：直接读多个 GVCF、写出全部位点（`-all-sites`）、`-L` 又只取染色体的一部分，这时区间两端附近的行会和以前不同。
 
-`HaplotypeCaller`、`CombineGVCFs`、`GenotypeGVCFs` 和 `MarkDuplicates` 又单独查了一遍，专门找以前的比对看不到的问题：先列出以前从没走到的代码，再逐个造数据走到，或对照 GATK 的源码确认。默认参数下没有发现不同。下面这些要改了参数或者输入特别才会碰到：
+这一版专注于从 reads 到联合 VCF 的四个命令：`HaplotypeCaller`、`CombineGVCFs`、`GenotypeGVCFs` 和 `MarkDuplicates`。它们补上了更多 GATK 参数，并用 32 个公开水稻样本和 GATK 4.7.0.0 比对：`MarkDuplicates` 2,070 万条 read，GVCF 260 万条记录，合并的 GVCF 和联合 VCF 共 890 万行，没有一处不同。
+
+新功能，每一项都用这些水稻样本和 GATK 比过（共 340 万行，0 处不同）：
+
+- **`HaplotypeCaller` 可以开关 read 过滤。** `-DF NotDuplicateReadFilter` 会保留标记为重复的 read，GBS、RAD 和扩增子数据需要这样做。`-RF`、`-XRF` 和 `--disable-tool-default-read-filters` 也能用，支持 GATK 的约 30 种过滤和各自的参数（[说明](https://github.com/yukaiquan/gatk-rs/blob/main/docs/GENERAL-PIPELINE.md#read-filters)，英文）。
+- **一个样本可以有几个文件。** `MarkDuplicates` 的 `-I` 可以写多次，适合分几个 lane 测的样本；`CombineGVCFs` 和 `GenotypeGVCFs` 可以直接读按染色体分开的同一个样本的 GVCF。
+- **`--alleles`** 在每个样本里都对给定的等位基因分型，例如一套标记；**`--dbsnp`** 写出已知变异的 ID，`GenotypeGVCFs` 也可以用。
+- **合并和联合分型的输出：** `--break-bands-at-multiples-of`、`--convert-to-base-pair-resolution`、`--variant-output-filtering`、`--only-output-calls-starting-in-intervals`、`--sites-only-vcf-output` 和 `-imr`。`HaplotypeCaller` 有了 `--output-mode`。
+
+这一版没有做的：`HaplotypeCaller` 一次跑多个样本、`--bam-output`，以及标准注释以外的注释（`-A`、`-AX`、`AS_StandardAnnotation`）。遇到它们仍然会报错退出。
+
+顺带改正的地方，都很少见：
+
+- **`-ip` 和多个 `-L` 一起用。** 现在和 GATK 一样，先把每个 `-L` 各自向两边延长，再合并或取交集。只有 `-isr INTERSECTION` 和 `-ip` 同时用时，以前的区间会不同。
+- **`MarkDuplicates` 遇到同一个标签出现两次的 read。** 格式不允许这样写。GATK 这时会丢掉它后面的一部分标签，现在 gatkrs 也一样。
+- **`CombineGVCFs`** 在所有输入的头部都没有声明 `MIN_DP` 时，不再自己补上这一行。
+
+这四个命令又单独查了一遍，专门找以前的比对看不到的问题：先列出以前从没走到的代码，再逐个造数据走到，或对照 GATK 的源码确认。默认参数下没有发现不同。下面这些要改了参数或者输入特别才会碰到：
 
 - **`HaplotypeCaller` 改了参数时。** 随机组合约 40 个参数，改正了 4 处和 GATK 不同的地方：`--max-alternate-alleles` 或 `--max-genotype-count` 使同一起点的几个缺失只留下一个时的定相（`PGT`、`PID`、`PS` 和 `GT` 的先后）；因为这两个参数失去全部 ALT 的位点，GATK 按参考位点写出；`--reference-model-deletion-quality` 在找活跃区域时也要用到；`MLEAC` 和 `MLEAF` 里 `<NON_REF>` 那一项以前总是写 0（只在 `--heterozygosity 0.00001` 时见过不同）。改正后随机运行 400 次、约 100 万条记录，没有不同。
 - **`--max-genotype-count` 至少要是倍性加 1**，否则一个 ALT 都放不下。太小时开始就报错；GATK 是在第一个变异处停下，用 `-ERC GVCF` 时则一个变异都不写。
@@ -28,7 +62,7 @@ A whole real plant sample, called after the cut of long regions was corrected (s
 - **一对 read 在两条染色体上、又在文件里出现两次时，`MarkDuplicates` 会停下**，例如把同一个文件合并了两次。GATK 也会停下，以前 gatkrs 会继续并写出文件。
 - **损坏或过旧的索引。** `.bai` 或 `.csi` 指向文件里不可能有 read 的地方时会报错；索引比 BAM 或 CRAM 旧时会警告。`.bai` 没有校验码，所以有些损坏仍然看不出来，GATK 也一样。故意损坏输入、写满磁盘、限制内存或中途停掉，共 1,700 次运行，只有这样的索引，以及参考序列的碱基被改掉（哪个程序都看不出来），才会写出错误的结果。
 
-一个真实植物样本的全基因组，在改正了长区域的切口（见 0.1.9）以后重跑，每条染色体的记录都和 GATK 相同，其中变异 3,560 万个。其余各项都是用模拟数据和 GATK 4.7.0.0 比对的。
+一个真实植物样本的全基因组，在改正了长区域的切口（见 0.1.9）以后重跑，每条染色体的记录都和 GATK 相同，其中变异 3,560 万个。后面这一组各项是用模拟数据和 GATK 4.7.0.0 比对的。
 
 ## 0.1.9
 
