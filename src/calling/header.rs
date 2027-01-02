@@ -224,9 +224,6 @@ pub fn combine_gvcfs<'a>(
             header.lines.extend(merged(&metas)?);
         }
     }
-    for id in ["ALT=<ID=NON_REF", "FORMAT=<ID=MIN_DP", "INFO=<ID=END"] {
-        header.declare_missing(id);
-    }
     header.declare(&["FORMAT=<ID=AD"]);
     for name in STANDARD_ANNOTATIONS {
         header.declare(&[&format!("INFO=<ID={name}")]);

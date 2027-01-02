@@ -543,7 +543,7 @@ mod tests {
         let cfg = HcConfig::default();
         let contigs = [Contig::new("a", 1_000), Contig::new("b", 1_000)];
         let run = |order: &[(usize, i64)]| {
-            let shared = Shared::new(1, None, &[], &contigs, &cfg, None);
+            let shared = Shared::new(1, None, &[], &contigs, &cfg, None, None);
             let mut thinner = Thinner::new(shared.clone(), &cfg);
             for &(tid, start) in order {
                 thinner.decide(tid, vec![(start, 60)]);

@@ -4,8 +4,8 @@
 tests/fixtures/mark-duplicates holds three small simulated BAMs (from
 simulate_duplicates.py: one in coordinate and one in queryname order, and one
 with reads past 600 Mb on a reference of 700 Mb), three tiny ones from
-duplicates_edge_cases.py and, in
-expected.json, what GATK wrote for each case below: the number of records and
+duplicates_edge_cases.py, the first of all in two parts whose headers differ (lane1, lane2)
+and, in expected.json, what GATK wrote for each case below: the number of records and
 duplicates, SHA-256 sums of the header (VN and CL of MarkDuplicates' @PG line
 blanked) and of all record bytes, and the metrics file without its command
 line and date, or that GATK stopped with an error. The CRAM of
@@ -13,7 +13,7 @@ tests/fixtures/release-check is a case too.
 
 Usage:
     mark_duplicates_cases.py -- PROGRAM [ARG...]
-    mark_duplicates_cases.py --update --gatk path/to/gatk-4.7.0.0/gatk
+    mark_duplicates_cases.py --update --gatk path/to/gatk-4.7.0.0/gatk [--only NAME]...
 
 release_check.py runs these cases too. Exits 1 on a difference.
 """
@@ -48,11 +48,15 @@ CASES = [
     ("assume-queryname", "{f}/queryname.bam", ["-ASO", "queryname", "-PG_NAME", "null"]),
     ("lenient", "{f}/invalid-cigar.bam", ["--VALIDATION_STRINGENCY", "LENIENT"]),
     ("twice-near", "{f}/twice-near.bam", []),
+    ("lanes", "{f}/lane1.bam", ["-I", "{f}/lane2.bam"]),
+    ("lanes-tag-sets", "{f}/lane2.bam",
+     ["-I", "{f}/lane1.bam", "--TAG_DUPLICATE_SET_MEMBERS", "true", "--TAGGING_POLICY", "All"]),
     # GATK stops on these.
     ("twice", "{f}/twice.bam", []),
     ("unsorted-header", "{f}/unsorted-header.bam", []),
     ("strict", "{f}/invalid-cigar.bam", []),
     ("name-order", "{f}/name-order.bam", []),
+    ("lanes-of-two-orders", "{f}/lane1.bam", ["-I", "{f}/queryname.bam"]),
 ]
 
 
@@ -99,8 +103,13 @@ def compare(program, work):
     return total, different
 
 
-def update(gatk, work):
-    results = {case[0]: run([gatk], work, case) for case in CASES}
+def update(gatk, work, only=None):
+    results = {}
+    if only:
+        with open(f"{FIXTURE}/expected.json", encoding="utf-8") as f:
+            results = json.load(f)
+    results.update({case[0]: run([gatk], work, case) for case in CASES
+                    if not only or case[0] in only})
     with open(f"{FIXTURE}/expected.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(results, f, indent=1)
         f.write("\n")
@@ -110,6 +119,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--gatk")
+    ap.add_argument("--only", action="append", help="update this case")
     ap.add_argument("program", nargs="*")
     a = ap.parse_args()
     if a.update != bool(a.gatk) or a.update == bool(a.program):
@@ -117,7 +127,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="mark-duplicates-", dir=".") as work:
         work = os.path.basename(work)
         if a.update:
-            return update(a.gatk, work)
+            return update(a.gatk, work, a.only)
         total, different = compare(a.program, work)
     print(f"{total} records compared with GATK 4.7.0.0, {different} in cases that differ")
     sys.exit(1 if different else 0)

@@ -345,6 +345,11 @@ impl ReadFilterArgs {
                 "-XRF {name}: HaplotypeCaller needs this read filter as it is"
             ));
         }
+        // GATK stops with a NullPointerException.
+        let name = "IntervalOverlapReadFilter";
+        if self.inverted.iter().any(|x| x == name) {
+            return bad(format!("-XRF {name}: GATK cannot invert this read filter"));
+        }
         for (option, of) in &self.given {
             if !used().any(|x| x == of) && !own(of) {
                 return bad(format!("{option} needs -RF {of}"));

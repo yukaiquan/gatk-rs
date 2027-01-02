@@ -551,6 +551,9 @@ fn call_genotype(gl: &[f64], n: usize, kept: &[usize], ploidy: usize, non_ref: b
     }
 }
 
+/// A mapping quality that says that there is none.
+const NO_MAPQ: u8 = 255;
+
 /// What the reads of a site add up to.
 struct Annotations {
     /// Informative reads per written allele, <NON_REF> last if it is there.
@@ -563,7 +566,8 @@ struct Annotations {
     base_quality: [Vec<f64>; 2],
     read_position: [Vec<f64>; 2],
     depth: u32,
-    /// Sum of the squared mapping qualities.
+    /// Reads with a mapping quality, and the sum of its squares.
+    with_mq: u32,
     squared_mq: u64,
 }
 
@@ -577,13 +581,26 @@ impl Annotations {
             base_quality: Default::default(),
             read_position: Default::default(),
             depth: 0,
+            with_mq: 0,
             squared_mq: 0,
         }
     }
 
     fn add_depth(&mut self, r: &Read) {
         self.depth += 1;
-        self.squared_mq += u64::from(r.mapq) * u64::from(r.mapq);
+        if r.mapq != NO_MAPQ {
+            self.with_mq += 1;
+            self.squared_mq += u64::from(r.mapq) * u64::from(r.mapq);
+        }
+    }
+
+    /// The mean mapping quality of a VCF.
+    fn mq(&self) -> (String, String) {
+        let mq = match self.with_mq {
+            0 => "NaN".to_owned(),
+            n => java_fixed((self.squared_mq as f64 / f64::from(n)).sqrt(), 2),
+        };
+        ("MQ".to_owned(), mq)
     }
 
     /// Add a read with its likelihoods `v` given all alleles of the site and <NON_REF>.
@@ -619,6 +636,9 @@ impl Annotations {
         };
         let side = usize::from(best != 0);
         self.sb[2 * side + usize::from(r.is_reverse())] += 1;
+        if matches!(r.mapq, 0 | NO_MAPQ) {
+            return;
+        }
         self.mapping_quality[side].push(f64::from(r.mapq));
         self.base_quality[side].extend(read_index_at(r, span.0).map(|i| f64::from(r.qual[i])));
         self.read_position[side].extend(read_position(r, span.0, span.1));
@@ -653,7 +673,7 @@ impl Annotations {
         add("MQRankSum", rank_sum(&self.mapping_quality));
         add(
             "RAW_MQandDP",
-            depth.map(|n| format!("{},{n}", self.squared_mq)),
+            depth.map(|_| format!("{},{}", self.squared_mq, self.with_mq)),
         );
         add("ReadPosRankSum", rank_sum(&self.read_position));
         info
@@ -665,9 +685,8 @@ impl Annotations {
     fn quiet_info(&self, ploidy: usize) -> Vec<(String, String)> {
         let mut info = vec![("AN".to_owned(), ploidy.to_string())];
         if self.depth > 0 {
-            let mq = (self.squared_mq as f64 / f64::from(self.depth)).sqrt();
             info.push(("DP".to_owned(), self.depth.to_string()));
-            info.push(("MQ".to_owned(), java_fixed(mq, 2)));
+            info.push(self.mq());
         }
         info
     }
@@ -685,8 +704,7 @@ impl Annotations {
         for (key, value) in self.info(gt, ploidy, mle) {
             let value = match key.as_str() {
                 "RAW_MQandDP" => {
-                    let mq = (self.squared_mq as f64 / f64::from(self.depth)).sqrt();
-                    info.push(("MQ".to_owned(), java_fixed(mq, 2)));
+                    info.push(self.mq());
                     continue;
                 }
                 _ => value,
@@ -926,6 +944,7 @@ mod tests {
                 reads: &[],
                 likelihoods: &[],
                 aside: &[],
+                given: &[],
                 cfg: &cfg,
             };
             evidence.genotype_site(4, &mut vec![]).is_some()
@@ -954,6 +973,7 @@ mod tests {
             reads: &[],
             likelihoods: &[],
             aside: &[],
+            given: &[],
             cfg: &CallConfig::default(),
         };
         let (rec, _) = evidence.genotype_site(4, &mut vec![]).unwrap();

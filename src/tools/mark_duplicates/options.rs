@@ -339,7 +339,8 @@ mod tests {
         assert_eq!(o.tagging, Tagging::All);
         assert!(Options::parse(&args("-I a.bam -O b.bam -M m --BARCODE_TAG BX")).is_err());
         assert!(Options::parse(&args("-I a.bam -O b.bam -M m --BARCODE_TAG null")).is_ok());
-        assert!(Options::parse(&args("-I a.bam -I c.bam -O b.bam -M m")).is_err());
+        let two = Options::parse(&args("-I a.bam -I c.bam -O b.bam -M m")).unwrap();
+        assert_eq!(two.inputs.len(), 2);
         assert!(Options::parse(&args("-I a.bam -O b.sam -M m")).is_err());
         assert!(Options::parse(&args("-I a.bam -O b.bam -M m --what x")).is_err());
     }

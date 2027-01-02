@@ -684,5 +684,51 @@
  "name-order": {
   "records": 0,
   "fails": true
+ },
+ "lanes": {
+  "records": 1320,
+  "duplicates": 154,
+  "header_sha256": "4013988930014648192685048745000a50709a5a53e540f6fbf58324e7e38afa",
+  "records_sha256": "d3f3d15d62c88d15374f8413dd199a6a7485548de06ea43148035910425b32de",
+  "metrics": [
+   "",
+   "## METRICS CLASS\tpicard.sam.DuplicationMetrics",
+   "LIBRARY\tUNPAIRED_READS_EXAMINED\tREAD_PAIRS_EXAMINED\tSECONDARY_OR_SUPPLEMENTARY_RDS\tUNMAPPED_READS\tUNPAIRED_READ_DUPLICATES\tREAD_PAIR_DUPLICATES\tREAD_PAIR_OPTICAL_DUPLICATES\tPERCENT_DUPLICATION\tESTIMATED_LIBRARY_SIZE",
+   "Unknown Library\t53\t112\t9\t36\t20\t1\t0\t0.079422\t6234",
+   "libA\t118\t229\t26\t81\t78\t12\t1\t0.177083\t2286",
+   "libB\t51\t113\t8\t30\t24\t3\t0\t0.108303\t2090",
+   "",
+   "## HISTOGRAM\tjava.lang.Double",
+   "set_size\tall_sets\toptical_sets\tnon_optical_sets",
+   "1.0\t422\t0\t423",
+   "2.0\t16\t1\t15",
+   "",
+   ""
+  ]
+ },
+ "lanes-tag-sets": {
+  "records": 1320,
+  "duplicates": 154,
+  "header_sha256": "6e408c8e268ebf820b3527e87f9035c9cf4e775aa18cd670417edb02d4191796",
+  "records_sha256": "428501e1f218da404c0a0bd778b01cd200c12a84b9ffa28e10b635ec540c6b44",
+  "metrics": [
+   "",
+   "## METRICS CLASS\tpicard.sam.DuplicationMetrics",
+   "LIBRARY\tUNPAIRED_READS_EXAMINED\tREAD_PAIRS_EXAMINED\tSECONDARY_OR_SUPPLEMENTARY_RDS\tUNMAPPED_READS\tUNPAIRED_READ_DUPLICATES\tREAD_PAIR_DUPLICATES\tREAD_PAIR_OPTICAL_DUPLICATES\tPERCENT_DUPLICATION\tESTIMATED_LIBRARY_SIZE",
+   "Unknown Library\t53\t112\t9\t36\t20\t1\t0\t0.079422\t6234",
+   "libA\t118\t229\t26\t81\t78\t12\t1\t0.177083\t2286",
+   "libB\t51\t113\t8\t30\t24\t3\t0\t0.108303\t2090",
+   "",
+   "## HISTOGRAM\tjava.lang.Double",
+   "set_size\tall_sets\toptical_sets\tnon_optical_sets",
+   "1.0\t422\t0\t423",
+   "2.0\t16\t1\t15",
+   "",
+   ""
+  ]
+ },
+ "lanes-of-two-orders": {
+  "records": 0,
+  "fails": true
  }
 }

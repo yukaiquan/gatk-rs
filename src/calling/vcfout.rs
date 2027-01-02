@@ -582,6 +582,7 @@ mod tests {
         let shape = |within| Shape {
             sites_only: true,
             within: Some((within, [(0, 10, 20), (0, 20, 30), (1, 5, 9)].into())),
+            known: None,
         };
         let taken = |within, records: &[(usize, i64, i64)]| -> Vec<bool> {
             let shape = shape(within);
