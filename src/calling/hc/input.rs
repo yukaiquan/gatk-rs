@@ -1,6 +1,6 @@
 //! Reading the input: filters, crowded starts and what every worker knows of them.
 use super::HcConfig;
-use crate::calling::inputs::Inputs;
+use crate::calling::inputs::{Fetched, Inputs, Known};
 use crate::calling::io::{Contig, Error, Interval, Keep, ReadCache, Reference, Seen};
 use crate::calling::jmath::{GATK_SEED, JavaRandom};
 use crate::calling::progress::Progress;
@@ -15,9 +15,6 @@ pub(super) const READ_MARGIN: i64 = 1000;
 /// `max_reads_per_start` reads start.
 pub(super) type Kept = HashMap<(usize, i64), Vec<u32>>;
 
-/// Sorted, separate stretches [start, end) of each contig.
-type Shards = Vec<Vec<(i64, i64)>>;
-
 /// What every worker needs of the reads as a whole.
 #[derive(Clone)]
 pub(super) struct Shared {
@@ -28,6 +25,8 @@ pub(super) struct Shared {
     keep: Keep,
     /// One for each file.
     caches: Arc<[ReadCache]>,
+    /// The order of reads that are equal in several files.
+    known: Arc<Known>,
     pub progress: Option<Arc<Progress>>,
 }
 
@@ -43,18 +42,17 @@ impl Shared {
         progress: Option<Arc<Progress>>,
     ) -> Self {
         let padding = cfg.region.padding;
-        // Padded intervals by contig, sorted and joined; `None` for all reads.
-        let shards = intervals.map(|intervals| {
-            let mut by_contig: Shards = vec![Vec::new(); contigs.len()];
-            for &(tid, s, e) in intervals {
-                let (s, e) = (s - padding, e + padding);
-                match by_contig[tid].last_mut() {
-                    Some(last) if s <= last.1 => last.1 = last.1.max(e),
-                    _ => by_contig[tid].push((s, e)),
-                }
+        let mut stretches: Vec<Vec<(i64, i64)>> = match intervals {
+            Some(_) => vec![Vec::new(); contigs.len()],
+            None => contigs.iter().map(|c| vec![(0, c.len)]).collect(),
+        };
+        for &(tid, s, e) in intervals.unwrap_or_default() {
+            let (s, e) = ((s - padding).max(0), (e + padding).min(contigs[tid].len));
+            match stretches[tid].last_mut() {
+                Some(last) if s <= last.1 => last.1 = last.1.max(e),
+                _ => stretches[tid].push((s, e)),
             }
-            by_contig
-        });
+        }
         let min_mapq = cfg.min_mapq;
         // What is read for each span. Reads longer than most need more, which is then
         // read without the cache.
@@ -63,20 +61,21 @@ impl Shared {
             let (from, to) = (start - near, end + padding);
             (tid, from.max(0), to.min(contigs[tid].len))
         };
-        let seen: Seen = Arc::new(move |stretch| sees(&shards, stretch));
+        let seen = Arc::new(Seen(stretches));
         let sees = Arc::clone(&seen);
         Self {
             kept: Arc::default(),
             keep: Keep {
                 min_mapq,
                 read: Arc::new(move |r| {
-                    r.passes_default_filters(min_mapq) && sees((r.tid, r.start, r.end()))
+                    r.passes_default_filters(min_mapq) && sees.sees((r.tid, r.start, r.end()))
                 }),
                 seen: (files > 1).then_some(seen),
             },
             caches: (0..files)
                 .map(|_| ReadCache::new(spans.iter().map(reads)))
                 .collect(),
+            known: Arc::default(),
             progress,
         }
     }
@@ -85,16 +84,6 @@ impl Shared {
     pub fn release(&self, tid: usize, pos: i64) {
         self.caches.iter().for_each(|x| x.release(tid, pos));
     }
-}
-
-/// Whether GATK, reading only its padded intervals, sees a record of this stretch.
-fn sees(shards: &Option<Shards>, (tid, start, end): Interval) -> bool {
-    let Some(shards) = shards else {
-        return true;
-    };
-    let v = &shards[tid];
-    let i = v.partition_point(|&(_, e)| e <= start);
-    v.get(i).is_some_and(|&(s, _)| s < end)
 }
 
 /// Decides which reads stay at the crowded starts. GATK draws them from one
@@ -233,9 +222,31 @@ impl Ctx {
     }
 
     /// Reads overlapping [lo, hi) that pass the filters, in the order of GATK.
-    fn fetch(&mut self, tid: usize, lo: i64, hi: i64) -> Result<Vec<Arc<Read>>, Error> {
+    fn fetch(&mut self, tid: usize, lo: i64, hi: i64) -> Result<Fetched, Error> {
         let Shared { keep, caches, .. } = &self.shared;
         self.inputs.fetch((tid, lo, hi), keep, caches)
+    }
+
+    /// Puts the reads that are equal in rank in the order of GATK. They start at `tied`.
+    fn untie(&mut self, tid: usize, reads: &mut [Arc<Read>], tied: &[i64]) -> Result<(), Error> {
+        let (Some(&first), Some(&last)) = (tied.iter().min(), tied.iter().max()) else {
+            return Ok(());
+        };
+        let stretch = (tid, first, last + 1);
+        let Shared { keep, known, .. } = &self.shared;
+        let untied = self.inputs.untied(stretch, keep, known)?;
+        let mut groups: HashMap<i64, &mut [Arc<Read>]> = HashMap::new();
+        for group in reads.chunk_by_mut(|a, b| a.start == b.start) {
+            groups.insert(group[0].start, group);
+        }
+        for group in untied.chunk_by(|a, b| a.start == b.start) {
+            if let Some(own) = groups.get_mut(&group[0].start)
+                && own.len() == group.len()
+            {
+                own.clone_from_slice(group);
+            }
+        }
+        Ok(())
     }
 }
 
@@ -259,7 +270,10 @@ pub(super) fn load_reads(
     last: i64,
 ) -> Result<Loaded, Error> {
     let from = lo - READ_MARGIN;
-    let mut raw = ctx.fetch(tid, from, last)?;
+    let Fetched {
+        reads: mut raw,
+        mut tied,
+    } = ctx.fetch(tid, from, last)?;
     let max = cfg.max_reads_per_start;
     let mut out = Loaded {
         reads: Vec::new(),
@@ -275,13 +289,16 @@ pub(super) fn load_reads(
         starts.dedup();
         starts.retain(|&s| s < from);
         let rest = raw.split_off(raw.partition_point(|r| r.start < from));
-        raw = ctx.fetch(tid, starts[0], from)?;
+        let before = ctx.fetch(tid, starts[0], from)?;
+        raw = before.reads;
         raw.retain(|r| starts.binary_search(&r.start).is_ok());
         raw.extend(rest);
+        tied.extend(before.tied);
     }
     if cfg.call.variants_only.is_some() {
         out.marks = Marks::of(&raw, max, last);
     }
+    ctx.untie(tid, &mut raw, &tied)?;
     let kept = ctx.shared.kept.read().unwrap();
     let mut i = 0;
     while i < raw.len() {

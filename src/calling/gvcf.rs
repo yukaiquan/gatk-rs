@@ -48,6 +48,9 @@ pub struct Rec {
 }
 
 impl Rec {
+    pub fn line(&self) -> &[u8] {
+        &self.line
+    }
     /// The buffer that held the line, for reuse.
     pub fn into_line(self) -> Vec<u8> {
         self.line
@@ -222,9 +225,16 @@ fn empty_format<'a, I: Iterator<Item = &'a [u8]>>(
 /// Take the FORMAT keys that no sample gives a value for out of an output
 /// line: htsjdk writes only those that a genotype has.
 pub fn drop_empty_format(line: &mut Vec<u8>) {
+    drop_unused_format(line, b"");
+}
+
+/// The same, where the values in `hidden` count too. It has columns that are not
+/// written, each after a tab.
+pub fn drop_unused_format(line: &mut Vec<u8>, hidden: &[u8]) {
     let mut columns = line.split(|&b| b == b'\t').skip(8);
     let Some(format) = columns.next() else { return };
-    let empty = empty_format(format, || columns.clone());
+    let hidden = hidden.split(|&b| b == b'\t').skip(1);
+    let empty = empty_format(format, || columns.clone().chain(hidden.clone()));
     if !empty.contains(&true) {
         return;
     }

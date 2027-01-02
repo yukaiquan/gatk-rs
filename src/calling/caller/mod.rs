@@ -332,15 +332,21 @@ fn window_reads(reads: Vec<Read>, start: i64, end: i64, mapq: u8) -> (Vec<Read>,
     // common start. The likelihoods of a genotype are added up in this order.
     used.sort_by(read_coordinate_cmp);
     // Those aside are a set in GATK: a record that stands in the input twice counts once.
-    aside.sort_by(|a, b| read_coordinate_cmp(a, b).then(a.tags.cmp(&b.tags)));
-    aside.dedup_by(|a, b| {
-        read_coordinate_cmp(a, b).is_eq()
-            && a.tags == b.tags
-            && a.cigar[..] == b.cigar[..]
-            && a.seq == b.seq
-            && a.qual == b.qual
-    });
-    (used, aside)
+    aside.sort_by(read_coordinate_cmp);
+    let mut set: Vec<Read> = Vec::with_capacity(aside.len());
+    for read in aside {
+        let close = set.iter().rev();
+        let mut close = close.take_while(|x| read_coordinate_cmp(x, &read).is_eq());
+        if !close.any(|x| same_record(x, &read)) {
+            set.push(read);
+        }
+    }
+    (used, set)
+}
+
+/// Whether two reads that are equal in rank are equal in all else too.
+fn same_record(a: &Read, b: &Read) -> bool {
+    a.tags == b.tags && a.cigar[..] == b.cigar[..] && a.seq == b.seq && a.qual == b.qual
 }
 
 /// The log10 likelihood of each read given each haplotype. Reads that fit none of
@@ -591,5 +597,10 @@ mod tests {
         let reads = vec![read(1, 9), read(2, 9), read(1, 9), read(1, 60), read(1, 60)];
         let (used, aside) = window_reads(reads, 90, 150, 20);
         assert_eq!((used.len(), aside.len()), (2, 2));
+        // Also where one of the same rank but other qualities is between them.
+        let mut other = read(1, 9);
+        other.qual = vec![20; 40].into();
+        let (_, aside) = window_reads(vec![read(1, 9), other, read(1, 9)], 90, 150, 20);
+        assert_eq!(aside.len(), 2);
     }
 }

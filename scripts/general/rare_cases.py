@@ -14,6 +14,9 @@ headers GVCFs whose headers differ in wording, number of values and extra lines
 fields  GVCFs with haploid and diploid samples, samples in no order and lowercase
         alleles. GenotypeGVCFs also takes a GVCF of this and the last one
         directly, with the calls that are in it
+old     GVCFs with two records of a sample at one place and the `<*:DEL>` of GATK 3
+copies  one sample in two BAMs and a CRAM that have most reads in common, some of
+        them with other qualities
 vcf     VCFs as other programs write them, and calls with GQ 0; cohort.vcf.gz is
         a joint VCF of simulate_joint_vcf.py --records 150 --samples 5 --seed 5 --odd
 
@@ -60,6 +63,17 @@ CASES = [
      ["-R", "{}/ref.fa", "-V", "{}/fields-combined.g.vcf.gz"], ".vcf"),
     ("fields-called", "GenotypeGVCFs", "fields",
      ["-R", "{}/ref.fa", "-V", "{}/S3.g.vcf.gz", "-stand-call-conf", "0"], ".vcf"),
+    ("old-combined", "CombineGVCFs", "old",
+     ["-R", "{}/ref.fa", "-V", "{}/S0.g.vcf.gz", "-V", "{}/S1.g.vcf.gz", "-V", "{}/S2.g.vcf.gz"], ".g.vcf"),
+    ("old-joint", "GenotypeGVCFs", "old",
+     ["-R", "{}/ref.fa", "-V", "{}/old-combined.g.vcf.gz"], ".vcf"),
+    ("old-called", "GenotypeGVCFs", "old",
+     ["-R", "{}/ref.fa", "-V", "{}/S0.g.vcf.gz", "-stand-call-conf", "0"], ".vcf"),
+    ("old-all-sites", "GenotypeGVCFs", "old",
+     ["-R", "{}/ref.fa", "-V", "{}/old-combined.g.vcf.gz", "-all-sites"], ".vcf"),
+    ("copies", "HaplotypeCaller", "copies",
+     ["-R", "{}/ref.fa", "-I", "{}/a.bam", "-I", "{}/b.cram", "-I", "{}/c.bam", "-ERC", "GVCF",
+      "--max-reads-per-alignment-start", "10"], ".g.vcf"),
     ("select-snp", "SelectVariants", "vcf",
      ["-V", "{}/other.vcf.gz", "-select-type", "SNP", *PLAIN], ".vcf"),
     ("select-sample", "SelectVariants", "vcf",

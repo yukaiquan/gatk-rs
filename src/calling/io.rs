@@ -1,6 +1,7 @@
 //! Reference and alignment input for the calling pipeline (noodles-based).
 
 use super::bytes::Bytes;
+use super::cram_mates;
 use super::files::named;
 use super::inputs::{Found, Piece, Rank, Record};
 use super::read::{self, DEFAULT_INDEL_QUAL, IndelQual, Op, Read};
@@ -171,10 +172,29 @@ pub struct Keep {
     pub read: Arc<dyn Fn(&Read) -> bool + Send + Sync>,
     /// Only where the file is merged with others: whether GATK, reading only its
     /// intervals, comes across a record of this stretch.
-    pub seen: Option<Seen>,
+    pub seen: Option<Arc<Seen>>,
 }
 
-pub type Seen = Arc<dyn Fn(Interval) -> bool + Send + Sync>;
+/// What GATK reads of each contig: sorted, separate stretches [start, end).
+pub struct Seen(pub Vec<Vec<(i64, i64)>>);
+
+impl Seen {
+    /// Whether it comes across a record of this stretch.
+    pub fn sees(&self, (tid, start, end): Interval) -> bool {
+        let v = &self.0[tid];
+        let i = v.partition_point(|&(_, e)| e <= start);
+        v.get(i).is_some_and(|&(s, _)| s < end)
+    }
+
+    /// The first position that it reads on a contig, and the end of the last.
+    pub fn bounds(&self, tid: usize) -> (i64, i64) {
+        let v = &self.0[tid];
+        match (v.first(), v.last()) {
+            (Some(first), Some(last)) => (first.0, last.1),
+            _ => (0, 0),
+        }
+    }
+}
 
 impl Keep {
     /// Add a record to `out`. What the flags and the mapping quality turn down is not
@@ -187,16 +207,17 @@ impl Keep {
     ) -> io::Result<()> {
         let mut read = None;
         if self.may_take(rec)? && !out.skips(rec, header)? {
-            read = convert(rec, header)?
-                .filter(|r| (self.read)(r))
-                .map(Arc::new);
+            read = convert(rec, header)?.filter(|r| (self.read)(r));
+            if let (Some(read), Some(references)) = (&mut read, &out.references) {
+                add_edit_tags(read, rec, header, references)?;
+            }
         }
-        match (&self.seen, read) {
+        match (&self.seen, read.map(Arc::new)) {
             (None, read) => out.reads.extend(read),
             (Some(_), Some(read)) => out.records.push(((read.tid, read.start), Ok(read))),
             (Some(seen), None) => {
                 if let Some((stretch, rank)) = ranked(rec, header)?
-                    && seen(stretch)
+                    && seen.sees(stretch)
                 {
                     out.records.push(((stretch.0, stretch.1), Err(rank)));
                 }
@@ -231,6 +252,8 @@ fn mate<R: sam::alignment::Record>(
 struct Taken {
     /// From a CRAM, which does not have the bases of a read past the end of its contig.
     cram: bool,
+    /// For a CRAM that is merged with other files.
+    references: Option<fasta::Repository>,
     reads: Vec<Arc<Read>>,
     /// Instead of the reads, where the file is merged with others.
     records: Vec<Record>,
@@ -462,26 +485,40 @@ impl Cram {
         })
     }
 
+    /// The containers with reads that overlap an interval.
+    fn near(&self, (tid, start, end): Interval) -> Vec<Stored> {
+        let containers = self.containers.get(&tid).map_or(&[][..], |v| v);
+        let from = containers.partition_point(|x| x.reach <= start);
+        let near = containers[from..].iter().take_while(|x| x.first <= end);
+        near.filter(|x| x.last > start).copied().collect()
+    }
+
     /// The reads of the container at `offset`.
     fn container(&mut self, header: &sam::Header, offset: u64, keep: &Keep) -> io::Result<Piece> {
-        self.reader.get_mut().seek(SeekFrom::Start(offset))?;
-        let mut container = cram::io::reader::Container::default();
-        self.reader.read_container(&mut container)?;
-        let compression = container.compression_header()?;
         let mut out = Taken {
             cram: true,
             ..Taken::default()
         };
-        for slice in container.slices() {
-            let slice = slice?;
-            let (core, external) = slice.decode_blocks()?;
-            let records =
-                slice.records(&self.references, header, &compression, &core, &external)?;
-            for record in &records {
-                keep.take(&record, header, &mut out)?;
-            }
-        }
+        self.take(header, offset, keep, &mut out)?;
         Ok(out.piece())
+    }
+
+    fn take(
+        &mut self,
+        header: &sam::Header,
+        offset: u64,
+        keep: &Keep,
+        out: &mut Taken,
+    ) -> io::Result<()> {
+        self.reader.get_mut().seek(SeekFrom::Start(offset))?;
+        let mut container = cram::io::reader::Container::default();
+        self.reader.read_container(&mut container)?;
+        out.references = keep.seen.is_some().then(|| self.references.clone());
+        let take = |record: &cram_mates::Linked<cram::Record>| {
+            keep.take(record, header, out).map(|()| true)
+        };
+        cram_mates::each_record(&container, &self.references, header, take)?;
+        Ok(())
     }
 }
 
@@ -616,6 +653,32 @@ impl Alignments {
         })
     }
 
+    /// All records that overlap an interval, and maybe some before it, in the order of
+    /// the file.
+    pub(super) fn records(
+        &mut self,
+        (tid, start, end): Interval,
+        keep: &Keep,
+    ) -> Result<Vec<Record>, Error> {
+        let Some((_, map)) = self.header.reference_sequences().get_index(tid) else {
+            return Ok(Vec::new());
+        };
+        let interval = (tid, start, end.min(usize::from(map.length()) as i64));
+        let (header, mut out) = (&self.header, Taken::default());
+        match &mut self.inner {
+            Inner::Bam(reader) => bam_records(reader, header, interval, keep, &mut out)?,
+            Inner::Cram(cram) => {
+                out.cram = true;
+                for Stored { offset, .. } in cram.near(interval) {
+                    cram.take(header, offset, keep, &mut out)?;
+                }
+            }
+        }
+        let mut records = out.records;
+        records.retain(|x| x.0.0 == tid && x.0.1 < end);
+        Ok(records)
+    }
+
     /// Reads overlapping [start, end) on contig `tid` of the header that `keep`
     /// lets through, sorted by start.
     pub(super) fn fetch(
@@ -665,14 +728,10 @@ impl Alignments {
                 }
             }
             Inner::Cram(cram) => {
-                let containers = cram.containers.get(&tid).map_or(&[][..], |v| v);
-                let from = containers.partition_point(|x| x.reach <= start);
-                let near = containers[from..].iter().take_while(|x| x.first <= end);
-                let near: Vec<Stored> = near.filter(|x| x.last > start).copied().collect();
                 let mut before = None;
                 for Stored {
                     offset, end: last, ..
-                } in near
+                } in cram.near((tid, start, end))
                 {
                     let read = || {
                         cram.container(header, offset, keep).map_err(|e| -> Error {
@@ -693,13 +752,24 @@ impl Alignments {
 fn bam_reads(
     reader: &mut bam::io::IndexedReader<noodles::bgzf::io::Reader<File>>,
     header: &sam::Header,
-    (tid, start, end): Interval,
+    interval: Interval,
     keep: &Keep,
 ) -> Result<Piece, Error> {
     let mut out = Taken::default();
+    bam_records(reader, header, interval, keep, &mut out)?;
+    Ok(out.piece())
+}
+
+fn bam_records(
+    reader: &mut bam::io::IndexedReader<noodles::bgzf::io::Reader<File>>,
+    header: &sam::Header,
+    (tid, start, end): Interval,
+    keep: &Keep,
+    out: &mut Taken,
+) -> Result<(), Error> {
     let sequence = header.reference_sequences().get_index(tid);
     let Some((name, _)) = sequence.filter(|_| start < end) else {
-        return Ok(out.piece());
+        return Ok(());
     };
     let region = Region::new(
         name.clone(),
@@ -708,9 +778,9 @@ fn bam_reads(
     let mut query = reader.query(header, &region)?;
     let mut record = bam::Record::default();
     while query.read_record(&mut record)? != 0 {
-        keep.take(&record, header, &mut out)?;
+        keep.take(&record, header, out)?;
     }
-    Ok(out.piece())
+    Ok(())
 }
 
 /// noodles reads CRAM 3.0 and 3.1; older files fail later with an unclear checksum error.
@@ -832,7 +902,7 @@ fn convert<R: sam::alignment::Record>(rec: &R, header: &sam::Header) -> io::Resu
         tlen: rec.template_length()? as i64,
         hard_left,
         hard_right,
-        tags: tags.hash.finish(),
+        tags: tags.hash,
         indel_qual: tags.indel_qual(rec.sequence().len())?,
     }))
 }
@@ -861,13 +931,98 @@ fn hash_array(values: &Array<'_>, hash: &mut DefaultHasher) -> io::Result<()> {
     Ok(())
 }
 
+fn hash_tag(tag: &[u8], value: &Value<'_>) -> io::Result<u64> {
+    let mut hash = DefaultHasher::new();
+    hash.write(tag);
+    match value {
+        Value::Character(c) => hash.write_u8(*c),
+        Value::Float(x) => hash.write_u32(x.to_bits()),
+        Value::String(s) | Value::Hex(s) => hash.write(s),
+        Value::Array(values) => hash_array(values, &mut hash)?,
+        number => hash.write_i64(number.as_int().unwrap_or_default()),
+    }
+    Ok(hash.finish())
+}
+
+/// Gives a read from a CRAM the MD and NM that htsjdk works out where the CRAM does not
+/// have them, so that it is no copy of a read in a BAM that lacks them.
+fn add_edit_tags<R: sam::alignment::Record>(
+    read: &mut Read,
+    rec: &R,
+    header: &sam::Header,
+    references: &fasta::Repository,
+) -> io::Result<()> {
+    let (mut md, mut nm) = (true, true);
+    for field in rec.data().iter() {
+        match field?.0.as_ref() {
+            b"MD" => md = false,
+            b"NM" => nm = false,
+            _ => {}
+        }
+    }
+    let name = header.reference_sequences().get_index(read.tid);
+    let (true, Some((name, _))) = (md || nm, name) else {
+        return Ok(());
+    };
+    let Some(reference) = references.get(name)? else {
+        return Ok(());
+    };
+    let bases: &[u8] = reference.as_ref();
+    let (text, edits) = edits(read, bases.get(read.start as usize..).unwrap_or_default());
+    let mut add = |tag: &[u8], value| -> io::Result<()> {
+        read.tags = read.tags.wrapping_add(hash_tag(tag, &value)?);
+        Ok(())
+    };
+    if md {
+        add(b"MD", Value::String(text.as_bytes().into()))?;
+    }
+    if nm {
+        add(b"NM", Value::Int32(edits))?;
+    }
+    Ok(())
+}
+
+/// The MD and NM of a read on a `reference` from its start on.
+fn edits(read: &Read, reference: &[u8]) -> (String, i32) {
+    let (mut md, mut nm, mut same) = (String::new(), 0, 0);
+    let (mut at, mut i) = (0, 0);
+    let base = |at: usize| reference.get(at).map_or(b'N', u8::to_ascii_uppercase);
+    for &(op, n) in &read.cigar[..] {
+        let n = n as usize;
+        match op {
+            Op::I => nm += n as i32,
+            Op::D => {
+                md.push_str(&format!("{same}^"));
+                md.extend((at..at + n).map(|k| char::from(base(k))));
+                (nm, same) = (nm + n as i32, 0);
+            }
+            op if op.consumes_ref() && op.consumes_read() => {
+                for k in 0..n {
+                    let other = base(at + k);
+                    if read.seq[i + k].eq_ignore_ascii_case(&other) {
+                        same += 1;
+                    } else {
+                        md.push_str(&format!("{same}{}", char::from(other)));
+                        (nm, same) = (nm + 1, 0);
+                    }
+                }
+            }
+            _ => {}
+        }
+        at += if op.consumes_ref() { n } else { 0 };
+        i += if op.consumes_read() { n } else { 0 };
+    }
+    md.push_str(&same.to_string());
+    (md, nm)
+}
+
 /// The tags of a record that calling looks at.
 #[derive(Default)]
 struct Tags {
     insertion: Option<Vec<u8>>,
     deletion: Option<Vec<u8>>,
-    /// Of all tags and their values.
-    hash: DefaultHasher,
+    /// Of all tags and their values, in whatever order.
+    hash: u64,
 }
 
 impl Tags {
@@ -882,14 +1037,7 @@ impl Tags {
         };
         for field in rec.data().iter() {
             let (tag, value) = field?;
-            tags.hash.write(tag.as_ref());
-            match &value {
-                Value::Character(c) => tags.hash.write_u8(*c),
-                Value::Float(x) => tags.hash.write_u32(x.to_bits()),
-                Value::String(s) | Value::Hex(s) => tags.hash.write(s),
-                Value::Array(values) => hash_array(values, &mut tags.hash)?,
-                number => tags.hash.write_i64(number.as_int().unwrap_or_default()),
-            }
+            tags.hash = tags.hash.wrapping_add(hash_tag(tag.as_ref(), &value)?);
             match tag.as_ref() {
                 b"RG" => grouped = true,
                 b"BI" => tags.insertion = quals(value),
@@ -922,6 +1070,30 @@ impl Tags {
 #[cfg(test)]
 mod tests {
     use super::{check_cram_version, find_index, reaches_past_contig, sam};
+
+    #[test]
+    fn edits_are_written_as_htsjdk_writes_them() {
+        use super::{Op, Read, edits};
+        let text = |cigar: &[(Op, u32)], seq: &str, reference: &str| {
+            let read = Read {
+                cigar: cigar.to_vec().into(),
+                seq: seq.as_bytes().to_vec().into(),
+                ..Read::default()
+            };
+            edits(&read, reference.as_bytes())
+        };
+        assert_eq!(text(&[(Op::M, 4)], "ACGT", "acgt"), ("4".into(), 0));
+        assert_eq!(text(&[(Op::M, 4)], "TCGA", "ACGT"), ("0A2T0".into(), 2));
+        let mixed = [
+            (Op::S, 1),
+            (Op::M, 2),
+            (Op::I, 1),
+            (Op::M, 1),
+            (Op::D, 2),
+            (Op::M, 2),
+        ];
+        assert_eq!(text(&mixed, "GACTGAT", "ACGTTCT"), ("3^TT0C1".into(), 4));
+    }
 
     fn with_magic(name: &str, magic: &[u8]) -> std::path::PathBuf {
         let p = std::env::temp_dir().join(format!("gatkrs-{}-{name}", std::process::id()));

@@ -3,6 +3,7 @@
 //! BAM, since HTSJDK writes the output as BAM in either case.
 use super::header::{Header, latin1};
 use crate::Failure;
+use gatk_rust::calling::cram_mates::each_record;
 use noodles::{bam, cram, fasta, sam};
 use std::fs::File;
 use std::io::{self, BufReader, Read};
@@ -254,7 +255,7 @@ impl Input {
         let repository =
             fasta::Repository::new(fasta::repository::adapters::IndexedReader::new(fasta));
         let mut reader = cram::io::reader::Builder::default()
-            .set_reference_sequence_repository(repository)
+            .set_reference_sequence_repository(repository.clone())
             .build_from_path(path)
             .map_err(fail)?;
         let sam_header = reader.read_header().map_err(fail)?;
@@ -266,24 +267,38 @@ impl Input {
         visitor.header(Header::parse(&latin1(&text), binary)?)?;
         let mut encoder = bam::io::Writer::from(Vec::new());
         let mut contigs = Contigs::open(reference)?;
-        for result in reader.records(&sam_header) {
-            let record = result.map_err(|e| {
-                Failure::from(format!(
-                    "{}: CRAM decoding failed ({e}); check that -R is the reference it was written with",
-                    path.display()
-                ))
-            })?;
-            encoder.get_mut().clear();
-            sam::alignment::io::Write::write_alignment_record(&mut encoder, &sam_header, &record)
-                .map_err(fail)?;
-            let bytes = encoder.get_mut();
-            // HTSJDK gives unmapped reads of a CRAM mapping quality 0, not 255.
-            if u16::from_le_bytes([bytes[18], bytes[19]]) & super::record::FLAG_UNMAPPED != 0 {
-                bytes[13] = 0;
-            }
-            add_md_nm(bytes, &sam_header, &mut contigs)?;
-            if !visitor.record(&bytes[4..])? {
-                return Ok(());
+        let undecoded = |e: io::Error| {
+            Failure::from(format!(
+                "{}: CRAM decoding failed ({e}); check that -R is the reference it was written with",
+                path.display()
+            ))
+        };
+        let mut container = cram::io::reader::Container::default();
+        let mut going = true;
+        while going && reader.read_container(&mut container).map_err(undecoded)? != 0 {
+            let mut failure = None;
+            let decoded = each_record(&container, &repository, &sam_header, |record| {
+                encoder.get_mut().clear();
+                sam::alignment::io::Write::write_alignment_record(
+                    &mut encoder,
+                    &sam_header,
+                    record,
+                )?;
+                let bytes = encoder.get_mut();
+                // HTSJDK gives unmapped reads of a CRAM mapping quality 0, not 255.
+                if u16::from_le_bytes([bytes[18], bytes[19]]) & super::record::FLAG_UNMAPPED != 0 {
+                    bytes[13] = 0;
+                }
+                let seen = add_md_nm(bytes, &sam_header, &mut contigs)
+                    .and_then(|()| visitor.record(&bytes[4..]));
+                Ok::<_, io::Error>(seen.unwrap_or_else(|e| {
+                    failure = Some(e);
+                    false
+                }))
+            });
+            going = decoded.map_err(undecoded)?;
+            if let Some(failure) = failure {
+                return Err(failure);
             }
         }
         Ok(())

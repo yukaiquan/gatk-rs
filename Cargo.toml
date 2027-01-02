@@ -11,6 +11,7 @@ name = "gatkrs"
 path = "src/main.rs"
 
 [dependencies]
+bstr = { version = "=1.14.0", default-features = false }
 crc32fast = "=1.5.6"
 flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
 md5 = "=0.8.0"

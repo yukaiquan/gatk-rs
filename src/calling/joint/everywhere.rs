@@ -339,6 +339,8 @@ impl Worker {
     /// The position where a record starts, or one that [`Self::spanning`] made a
     /// record for.
     fn place(&mut self, rec: &Rec, kind: Kind, cfg: &JointConfig) -> Option<Genotyped> {
+        let changed = self.with_star(rec);
+        let rec = changed.as_ref().unwrap_or(rec);
         if rec.alts().all(|a| a == NON_REF) || site_depth(rec) <= 0 {
             return Some(Genotyped::Site {
                 tid: rec.tid,
@@ -661,9 +663,24 @@ fn as_given<'a>(rec: &'a Rec, all: &[usize], names: &mut Names) -> Vec<Quiet<'a>
             let hom_var = alt && called.all(|a| parse_int(a) == Some(first));
             let pgt = pgt.map(|v| if hom_var { b"1|1" } else { v });
             let value = |i: usize| text.split(|&b| b == b':').nth(i).filter(|v| *v != b".");
+            let ploidy = gt.map_or_else(|| ploidy_of(pl, n), gt_ploidy);
+            // Nothing is left of a sample without reads and with GQ 0 that is not called
+            // with an ALT, if its PLs are not all 0 (GATK `makeGenotypeCall`).
+            let says = pl.is_some_and(|v| v.iter().any(|b| matches!(b, b'1'..=b'9')));
+            let only = |x: u8| gt.is_none_or(|g| g.iter().all(|b| [x, b'/', b'|'].contains(b)));
+            let all_ref = only(b'0') || only(b'.');
+            let phased = gt.is_some_and(|g| g.contains(&b'|'));
+            let nothing = gq.and_then(parse_gq) == Some(0) && dp.and_then(parse_int) == Some(0);
+            if says && all_ref && nothing {
+                return Quiet {
+                    ploidy,
+                    phased,
+                    ..Quiet::default()
+                };
+            }
             Quiet {
-                ploidy: gt.map_or_else(|| ploidy_of(pl, n), gt_ploidy),
-                phased: gt.is_some_and(|g| g.contains(&b'|')),
+                ploidy,
+                phased,
                 depth: min_dp.or(dp).and_then(parse_int).unwrap_or(0),
                 gq: gq.and_then(parse_gq),
                 ad: alleles.map(|v| {
