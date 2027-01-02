@@ -5,12 +5,13 @@ mod rank_sum;
 mod site;
 pub mod trim;
 
-use super::align::{self, Event};
+use super::align;
 use super::genotype::AfPriors;
 use super::gkl::GklPairHmm;
+use super::gvcf::known::Event;
 use super::pileup::Region;
 use super::read::{DEFAULT_INDEL_QUAL, Read, flag};
-use super::{crew, gsw, pcr_error, realign, rta};
+use super::{crew, gsw, jmath, pcr_error, realign, rta};
 use site::Evidence;
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -113,6 +114,8 @@ pub struct VarRecord {
     pub phase: Option<Phase>,
     /// Whether `info` lacks the value of QD, which GATK draws at random.
     pub draws_qd: bool,
+    /// Below the confidence asked for: written only for an allele of `--alleles`.
+    pub low: bool,
 }
 
 /// Physical phasing fields of one record.
@@ -126,7 +129,7 @@ pub struct Phase {
 /// A candidate haplotype over the padded window, with its differences to the reference.
 struct Hap {
     seq: Vec<u8>,
-    events: Vec<Event>,
+    events: Vec<align::Event>,
     cigar: align::Cigar,
     /// Path score in the assembly graph ([`rta::AsmHap::score`]).
     score: f64,
@@ -147,15 +150,17 @@ pub struct CallResult {
 
 /// Call variants in an active region. `reads` are finalized reads (sorted by
 /// start) with their mapping qualities; `refs` holds the reference from `ref_lo`.
+/// The alleles `given` are called in any case.
 pub fn call_region(
     region: &Region,
     reads: &[Read],
     refs: &[u8],
     ref_lo: i64,
     cfg: &CallConfig,
+    given: &[Event],
     upstream: &mut Vec<(i64, i64)>,
 ) -> CallResult {
-    try_call(region, reads, refs, ref_lo, cfg, upstream).unwrap_or_default()
+    try_call(region, reads, refs, ref_lo, cfg, given, upstream).unwrap_or_default()
 }
 
 /// `None` when the region is to be written as reference.
@@ -165,6 +170,7 @@ fn try_call(
     refs: &[u8],
     ref_lo: i64,
     cfg: &CallConfig,
+    given: &[Event],
     upstream: &mut Vec<(i64, i64)>,
 ) -> Option<CallResult> {
     let bases = |start: i64, end: i64| &refs[(start - ref_lo) as usize..(end - ref_lo) as usize];
@@ -174,13 +180,15 @@ fn try_call(
     }
     let padded_ref = bases(region.padded_start, region.padded_end);
     let assembled = assemble(padded_ref, &reads, cfg);
-    if assembled.len() < 2 {
+    if assembled.len() < 2 && given.is_empty() {
         return None;
     }
-    let window = trim::trim_span(region, padded_ref, &assembled, &cfg.trim_padding)?;
+    let window = trim::trim_span(region, padded_ref, &assembled, given, &cfg.trim_padding)?;
     let (start, end) = window.padded;
     let window_ref = bases(start, end);
-    let (haps, ref_idx) = trimmed_haplotypes(&assembled, region.padded_start, &window, window_ref)?;
+    let (mut haps, ref_idx) =
+        trimmed_haplotypes(&assembled, region.padded_start, &window, window_ref)?;
+    insert_alleles(&mut haps, ref_idx, given, (start, window_ref), cfg);
     if haps.len() < 2 {
         return None;
     }
@@ -209,7 +217,7 @@ fn try_call(
     let mut sites: Vec<usize> = haps
         .iter()
         .flat_map(|h| h.events.iter().map(|e| e.pos))
-        .filter(|&p| (region.start..region.end).contains(&(start + p as i64)))
+        .filter(|&p| (window.variants.0..window.variants.1).contains(&(start + p as i64)))
         .collect();
     sites.sort_unstable();
     sites.dedup();
@@ -220,6 +228,7 @@ fn try_call(
         reads: &reads,
         likelihoods: &likelihoods,
         aside: &aside,
+        given,
         cfg,
     };
     let (mut records, phase_haps): (Vec<_>, Vec<_>) = sites
@@ -315,6 +324,76 @@ fn trimmed_haplotypes(
         })
         .collect();
     Some((haps, ref_idx))
+}
+
+/// GATK `AssemblyResultSet.addGivenAlleles`: for each event that no haplotype has, put it
+/// into the best ones. `window` is the reference of the haplotypes and where it starts.
+fn insert_alleles(
+    haps: &mut Vec<Hap>,
+    ref_idx: usize,
+    given: &[Event],
+    (start, reference): (i64, &[u8]),
+    cfg: &CallConfig,
+) {
+    const MOST: usize = 5;
+    if given.is_empty() {
+        return;
+    }
+    let is = |a: &align::Event, b: &Event| {
+        start + a.pos as i64 == b.start && a.ref_allele == b.reference && a.alt_allele == b.alt
+    };
+    let missing =
+        |x: &&Event| x.alt != b"*" && !haps.iter().any(|h| h.events.iter().any(|e| is(e, x)));
+    let missing: Vec<&Event> = given.iter().filter(missing).collect();
+    let mut best: Vec<usize> = (0..haps.len()).collect();
+    best.sort_by(|&a, &b| {
+        let first = (b == ref_idx).cmp(&(a == ref_idx));
+        first.then_with(|| jmath::compare(haps[b].score, haps[a].score))
+    });
+    best.truncate(MOST);
+    for x in missing {
+        for &base in &best {
+            let Some(seq) = with_event(&haps[base], x, start) else {
+                continue;
+            };
+            if haps.iter().any(|h| h.seq == seq) {
+                continue;
+            }
+            let params = cfg.assembly.hap_to_ref;
+            let cigar = gsw::calculate_cigar(reference, &seq, params, gsw::Overhang::Indel);
+            let Some(cigar) = cigar else { continue };
+            haps.push(Hap {
+                events: align::events(&cigar, reference, &seq),
+                seq,
+                cigar,
+                score: f64::NAN,
+            });
+        }
+    }
+}
+
+/// The bases of a haplotype with an event in them, if it has nothing else there.
+fn with_event(hap: &Hap, x: &Event, start: i64) -> Option<Vec<u8>> {
+    let at = usize::try_from(x.start - start).ok()?;
+    let end = at + x.reference.len();
+    if hap.events.iter().any(|e| e.pos < end && at < e.ref_end()) {
+        return None;
+    }
+    let (mut reference, mut read) = (0, 0);
+    for &(op, n) in &hap.cigar {
+        let n = n as usize;
+        if op.consumes_ref() && at < reference + n {
+            if !op.consumes_read() {
+                return None;
+            }
+            let at = read + at - reference;
+            let rest = hap.seq.get(at + x.reference.len()..)?;
+            return Some([&hap.seq[..at], &x.alt, rest].concat());
+        }
+        reference += if op.consumes_ref() { n } else { 0 };
+        read += if op.consumes_read() { n } else { 0 };
+    }
+    None
 }
 
 /// The reads clipped to the window: those to genotype with, and those that

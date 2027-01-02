@@ -206,8 +206,6 @@ const FALSE_ONLY: &[&str] = &[
     "--apply-bqd",
     "--apply-frd",
     "--force-active",
-    "--force-call-filtered-alleles",
-    "-genotype-filtered-alleles",
     "--use-filtered-reads-for-annotations",
     "--disable-optimizations",
     "--disable-spanning-event-genotyping",
@@ -636,6 +634,10 @@ pub fn haplotype_caller(args: &[String]) -> Result<(), Failure> {
                 cfg.threads = cli.num(key)?
             }
             "-ALIAS" | "--sample-name" => cfg.sample_name = Some(cli.value(key)?.to_owned()),
+            "--alleles" => cfg.alleles = Some(PathBuf::from(cli.value(key)?)),
+            "--force-call-filtered-alleles" | "-genotype-filtered-alleles" => {
+                cfg.filtered_alleles = cli.flag();
+            }
             // Reads, regions and the reference model.
             "--max-reads-per-alignment-start" => cfg.max_reads_per_start = cli.num(key)?,
             "-mbq" | "--min-base-quality-score" => mbq = cli.num(key)?,

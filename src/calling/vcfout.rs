@@ -465,6 +465,9 @@ pub fn join<T: ToString>(v: &[T], sep: &str) -> String {
 }
 
 pub fn format_qual(q: f64) -> String {
+    if q == f64::INFINITY {
+        return "Infinity".to_owned();
+    }
     let s = super::number::java_fixed(q, 2);
     s.strip_suffix(".00").map(str::to_string).unwrap_or(s)
 }
@@ -486,11 +489,12 @@ pub fn variant_line(name: &str, r: &VarRecord, ploidy: usize, gvcf: bool) -> Str
     let info: Vec<String> = r.info.iter().map(|(k, v)| format!("{k}={v}")).collect();
     let (keys, sample) = sample_columns(r, gt, gvcf);
     format!(
-        "{name}\t{}\t.\t{}\t{}\t{}\t.\t{}\t{}\t{}\n",
+        "{name}\t{}\t.\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
         r.pos + 1,
         String::from_utf8_lossy(&r.ref_allele),
         alts.join(","),
         format_qual(r.qual),
+        if r.low { "LowQual" } else { "." },
         info.join(";"),
         keys,
         sample
@@ -541,6 +545,7 @@ mod tests {
             sb: [0; 4],
             phase: None,
             draws_qd: false,
+            low: false,
         };
         let columns = |r: &VarRecord, gt: &str| {
             let (keys, values) = sample_columns(r, gt.into(), true);

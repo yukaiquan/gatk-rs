@@ -460,6 +460,7 @@ mod tests {
             sb: [3, 2, 3, 2],
             phase: None,
             draws_qd: false,
+            low: false,
         }
     }
 

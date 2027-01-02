@@ -1,4 +1,5 @@
 //! Cutting an active region down to its variants and the padding they need.
+use crate::calling::gvcf::known::Event as Given;
 use crate::calling::pileup::Region;
 use crate::calling::read::Op;
 use crate::calling::{align, gsw, rta};
@@ -31,11 +32,13 @@ impl Default for TrimPadding {
     }
 }
 
-/// GATK `AssemblyRegionTrimmer.trim`. `wref` covers the padded region.
+/// GATK `AssemblyRegionTrimmer.trim`, with the alleles `given` beside those assembled.
+/// `wref` covers the padded region.
 pub(super) fn trim_span(
     region: &Region,
     wref: &[u8],
     haps: &[rta::AsmHap],
+    given: &[Given],
     padding: &TrimPadding,
 ) -> Option<Window> {
     let (ps, pe) = (region.padded_start, region.padded_end);
@@ -47,6 +50,12 @@ pub(super) fn trim_span(
             if s < region.end && end >= region.start {
                 evs.push((s, end, e.ref_allele, e.alt_allele));
             }
+        }
+    }
+    for x in given {
+        let end = x.start + x.reference.len() as i64 - 1;
+        if x.start < region.end && end >= region.start {
+            evs.push((x.start, end, x.reference.clone(), x.alt.clone()));
         }
     }
     if evs.is_empty() {

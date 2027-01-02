@@ -21,6 +21,7 @@ mod variants;
 use super::caller::CallConfig;
 use super::files::{again, check_output, check_whole};
 use super::filters::Filters;
+use super::gvcf::known::GivenAlleles;
 use super::io::{Contig, Error, Interval};
 use super::pileup::{Partitioner, RefModelArgs, Region, RegionArgs};
 use super::progress::Progress;
@@ -54,6 +55,10 @@ pub struct HcConfig {
     /// Overlapping mates get their base qualities corrected
     /// (`--do-not-correct-overlapping-quality` off).
     pub correct_overlaps: bool,
+    /// `--alleles`, and whether its filtered records count
+    /// (`--force-call-filtered-alleles`).
+    pub alleles: Option<PathBuf>,
+    pub filtered_alleles: bool,
     /// `--sample-name`: the name written in place of the read group's.
     pub sample_name: Option<String>,
     /// `--add-output-vcf-command-line`.
@@ -83,6 +88,8 @@ impl Default for HcConfig {
         Self {
             ploidy: 2,
             filters: Filters::default(),
+            alleles: None,
+            filtered_alleles: false,
             max_reads_per_start: 50,
             min_tail_qual: 9,
             min_activity_bq: 10,
@@ -155,6 +162,8 @@ pub fn run(
         )
         .into());
     }
+    let read = |path| GivenAlleles::read(path, &contigs, cfg.filtered_alleles).map(Arc::new);
+    let given_alleles = cfg.alleles.as_deref().map(read).transpose()?;
     let command = cfg.command_line.then_some(command);
     let gvcf = cfg.call.variants_only.is_none().then(|| {
         let phasing = cfg.ploidy == 2 && cfg.call.phasing;
@@ -179,6 +188,7 @@ pub fn run(
         &contigs,
         cfg,
         progress.clone(),
+        given_alleles,
     );
     let threads = cfg.threads.max(1);
     let writer = writer.helped(threads).tracked(progress);

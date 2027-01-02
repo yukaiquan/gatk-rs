@@ -1,10 +1,10 @@
 //! Known variants, as GATK's `--dbsnp` takes them: a variant that is among them gets
 //! their ID and the flag `DB` (`VariantOverlapAnnotator`).
-use super::{Contigs, Index, Lines, digits, index_of, open_source, seeker};
+use super::{Contigs, Index, Lines, digits, index_of, open_source, parse_int, seeker};
 use crate::calling::files::check_whole;
 use crate::calling::header;
 use crate::calling::io::{Contig, Error};
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -18,12 +18,12 @@ struct Known {
     events: Vec<Event>,
 }
 
-/// A change of the reference: 1-based start, REF and ALT without what they share.
-#[derive(PartialEq)]
-struct Event {
-    start: i64,
-    reference: Vec<u8>,
-    alt: Vec<u8>,
+/// A change of the reference: start, REF and ALT without what they share at the end.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Event {
+    pub start: i64,
+    pub reference: Vec<u8>,
+    pub alt: Vec<u8>,
 }
 
 /// A file of known variants, asked for places that come in order.
@@ -38,51 +38,140 @@ pub struct KnownSites {
     held: BTreeMap<(usize, i64), Vec<Known>>,
 }
 
+/// Opens a VCF of sites and reads its header, which has to fit the `contigs`.
+fn open(path: &Path, contigs: &[Contig]) -> Result<(Lines, Arc<Contigs>), Error> {
+    check_whole(path)?;
+    let names: HashSet<&[u8]> = contigs.iter().map(|c| c.name.as_bytes()).collect();
+    let mut lines = Lines {
+        path: path.display().to_string(),
+        source: open_source(path, 1)?,
+    };
+    let (mut meta, mut buf) = (Vec::new(), Vec::new());
+    loop {
+        if !lines.read(&mut buf)? || !buf.starts_with(b"#") {
+            return Err(format!("{}: not a VCF: no #CHROM line", path.display()).into());
+        }
+        if !buf.starts_with(b"##") {
+            break;
+        }
+        meta.push(String::from_utf8_lossy(&buf).into_owned());
+    }
+    if let Some(own) = header::contigs(&meta).filter(|x| !x.is_empty()) {
+        let mut shared = (own.iter())
+            .filter(|x| names.contains(x.name.as_bytes()))
+            .peekable();
+        let path = path.display();
+        if shared.peek().is_none() {
+            return Err(format!("{path}: none of its contigs is in the reference").into());
+        }
+        let lengths: HashMap<&str, i64> = contigs.iter().map(|c| (&c.name[..], c.len)).collect();
+        for Contig { name, len, .. } in shared {
+            let there = lengths[&name[..]];
+            if there != *len {
+                return Err(format!(
+                    "{path}: contig {name} has {len} bases there and {there} in the reference"
+                )
+                .into());
+            }
+        }
+    }
+    Ok((lines, Contigs::new(contigs, &names)))
+}
+
+/// The alleles to call in any case (GATK `--alleles`), by contig, sorted.
+pub struct GivenAlleles(Vec<Vec<Given>>);
+
+/// A record: where it starts and ends, from 0 and exclusive, and its events.
+struct Given {
+    start: i64,
+    end: i64,
+    events: Vec<Event>,
+}
+
+impl GivenAlleles {
+    /// Filtered records count only if `all` do.
+    pub fn read(path: &Path, contigs: &[Contig], all: bool) -> Result<Self, Error> {
+        let (mut lines, names) = open(path, contigs)?;
+        let mut given: Vec<Vec<Given>> = contigs.iter().map(|_| Vec::new()).collect();
+        let mut buf = Vec::new();
+        while lines.read(&mut buf)? {
+            let bad = || -> Error {
+                let line = String::from_utf8_lossy(&buf);
+                format!("{}: not a VCF record: {line}", path.display()).into()
+            };
+            let columns: Vec<&[u8]> = buf.split(|&b| b == b'\t').take(7).collect();
+            let [name, pos, _, reference, alt, rest @ ..] = &columns[..] else {
+                if buf.is_empty() {
+                    continue;
+                }
+                return Err(bad());
+            };
+            let passed = rest.get(1).is_none_or(|x| matches!(*x, b"." | b"PASS"));
+            let Some(&tid) = names.by_name.get(*name) else {
+                continue;
+            };
+            let pos = parse_int(pos).ok_or_else(bad)?;
+            if !passed && !all {
+                continue;
+            }
+            let of_bases = |x: &[u8]| x == b"*" || x.iter().all(|b| b"ACGTNacgtn".contains(b));
+            if *alt != b"." && !alt.split(|&b| b == b',').all(of_bases) {
+                return Err(format!(
+                    "{}:{pos} in {}: only alleles made of bases can be given",
+                    String::from_utf8_lossy(name),
+                    path.display()
+                )
+                .into());
+            }
+            let start = pos - 1;
+            if given[tid].last().is_some_and(|x| x.start > start) {
+                return Err(format!("{}: not sorted", path.display()).into());
+            }
+            given[tid].push(Given {
+                start,
+                end: start + reference.len() as i64,
+                events: events(start, reference, alt, false),
+            });
+        }
+        Ok(Self(given))
+    }
+
+    /// The records that overlap [from, to).
+    fn over(&self, tid: usize, from: i64, to: i64) -> impl Iterator<Item = &Given> {
+        let all = &self.0[tid];
+        let all = &all[..all.partition_point(|x| x.start < to)];
+        // Alleles are short, compared to this.
+        let first = all.partition_point(|x| x.start < from - 100_000);
+        all[first..].iter().filter(move |x| x.end > from)
+    }
+
+    /// The positions within [from, to) that they cover, in order.
+    pub fn places(&self, tid: usize, from: i64, to: i64) -> Vec<i64> {
+        let spans = self.over(tid, from, to);
+        let mut places: Vec<i64> = spans
+            .flat_map(|x| x.start.max(from)..x.end.min(to))
+            .collect();
+        places.sort_unstable();
+        places.dedup();
+        places
+    }
+
+    /// The events from `first` on, of the records that overlap [from, to).
+    pub fn events(&self, tid: usize, (from, to): (i64, i64), first: i64) -> Vec<Event> {
+        let events = self.over(tid, from, to).flat_map(|x| &x.events);
+        events.filter(|x| x.start >= first).cloned().collect()
+    }
+}
+
 impl KnownSites {
     /// The places are on `contigs`.
     pub fn open(path: &Path, contigs: &[Contig]) -> Result<Self, Error> {
-        check_whole(path)?;
-        let names: HashSet<&[u8]> = contigs.iter().map(|c| c.name.as_bytes()).collect();
-        let mut lines = Lines {
-            path: path.display().to_string(),
-            source: open_source(path, 1)?,
-        };
-        let (mut meta, mut buf) = (Vec::new(), Vec::new());
-        loop {
-            if !lines.read(&mut buf)? || !buf.starts_with(b"#") {
-                return Err(format!("{}: not a VCF: no #CHROM line", path.display()).into());
-            }
-            if !buf.starts_with(b"##") {
-                break;
-            }
-            meta.push(String::from_utf8_lossy(&buf).into_owned());
-        }
-        if let Some(own) = header::contigs(&meta).filter(|x| !x.is_empty()) {
-            let shared: Vec<&Contig> = (own.iter())
-                .filter(|x| names.contains(x.name.as_bytes()))
-                .collect();
-            if shared.is_empty() {
-                let path = path.display();
-                return Err(format!("{path}: none of its contigs is in the reference").into());
-            }
-            for x in shared {
-                if let Some(y) = contigs.iter().find(|y| y.name == x.name && y.len != x.len) {
-                    return Err(format!(
-                        "{}: contig {} has {} bases there and {} in the reference",
-                        path.display(),
-                        x.name,
-                        x.len,
-                        y.len
-                    )
-                    .into());
-                }
-            }
-        }
+        let (lines, contigs) = open(path, contigs)?;
         let index = lines.seekable().then(|| index_of(path)).flatten();
         let mut all = Self {
             path: path.to_owned(),
             lines,
-            contigs: Contigs::new(contigs, &names),
+            contigs,
             index,
             tile: (0, 0, 0),
             held: BTreeMap::new(),
@@ -163,7 +252,7 @@ impl KnownSites {
         if known.is_empty() {
             return Ok(false);
         }
-        let own = events(pos, &line[c + 1..*d], &line[d + 1..*e]);
+        let own = events(pos, &line[c + 1..*d], &line[d + 1..*e], true);
         let shared = |x: &&Known| x.events.iter().any(|x| own.contains(x));
         let ids: Vec<&[u8]> = known.iter().filter(shared).map(|x| &x.id[..]).collect();
         if ids.is_empty() {
@@ -200,12 +289,13 @@ fn known(pos: i64, rest: &[u8]) -> Option<Known> {
     let filter = columns.nth(1).unwrap_or(b".").trim_ascii_end();
     matches!(filter, b"." | b"PASS").then(|| Known {
         id: id.to_vec(),
-        events: events(pos, reference, alt),
+        events: events(pos, reference, alt, true),
     })
 }
 
-/// `GATKVariantContextUtils.splitVariantContextToEvents`.
-fn events(start: i64, reference: &[u8], alts: &[u8]) -> Vec<Event> {
+/// `GATKVariantContextUtils.splitVariantContextToEvents`. With `left` several ALTs lose
+/// what they share with REF at their start too.
+fn events(start: i64, reference: &[u8], alts: &[u8], left: bool) -> Vec<Event> {
     if alts == b"." {
         return Vec::new();
     }
@@ -240,7 +330,7 @@ fn events(start: i64, reference: &[u8], alts: &[u8]) -> Vec<Event> {
             .take_while(|(x, y)| x == y);
         let tail = same.count().min(shorter - 1);
         let (r, a) = (&r[..r.len() - tail], &a[..a.len() - tail]);
-        let head = match several {
+        let head = match several && left {
             true => {
                 let same = r.iter().zip(a).take_while(|(x, y)| x == y).count();
                 same.min(r.len().min(a.len()) - 1)
