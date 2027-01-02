@@ -91,6 +91,14 @@ impl Dir {
         threads: usize,
         intervals: Option<Vec<(usize, i64, i64)>>,
     ) -> Vec<String> {
+        self.try_all_sites(inputs, threads, intervals).unwrap()
+    }
+    fn try_all_sites(
+        &self,
+        inputs: &[PathBuf],
+        threads: usize,
+        intervals: Option<Vec<(usize, i64, i64)>>,
+    ) -> Result<Vec<String>, Error> {
         let cfg = JointConfig {
             reference: self.0.join("ref.fa"),
             inputs: inputs.to_vec(),
@@ -104,8 +112,8 @@ impl Dir {
             progress: None,
             all_sites: true,
         };
-        run(&cfg, Some("GenotypeGVCFs")).unwrap();
-        self.records("all.vcf.gz")
+        run(&cfg, Some("GenotypeGVCFs"))?;
+        Ok(self.records("all.vcf.gz"))
     }
 }
 
@@ -615,7 +623,7 @@ fn all_sites_do_not_depend_on_the_way_to_them() {
             assert_eq!(d.combine(&inputs, "again.g.vcf", threads, None), merged);
         }
         let start = rnd(1500) as i64;
-        let some = vec![(0, start, start + 90), (1, start + 20, start + 400)];
+        let some = vec![(1, start, start + 90), (1, start + 120, start + 400)];
         for intervals in [None, Some(some)] {
             let want = d.all_sites(&[d.0.join("merged.g.vcf")], 1, intervals.clone());
             assert!(want.len() > if intervals.is_none() { 2_000 } else { 150 });
@@ -635,16 +643,26 @@ fn all_sites_do_not_depend_on_the_way_to_them() {
             let merged = [d.0.join("merged.g.vcf")];
             let got = d.all_sites(&merged, 4, intervals.clone());
             assert_eq!(differs(&got, &want), None, "round {round}");
-            let alone = d.all_sites(&inputs, 1, intervals.clone());
-            let got = d.all_sites(&inputs, 4, intervals.clone());
-            assert_eq!(differs(&got, &alone), None, "round {round}");
-            if intervals.is_none() {
-                assert_eq!(differs(&alone, &want), None, "round {round}");
-            } else {
-                // With -L the order of ALT alleles can be that of a merge with the
-                // same -L.
-                let other: Vec<_> = alone.iter().map(place).collect();
-                assert!(other == places, "round {round}");
+            // With -L as from a merge with the same -L.
+            let alone = match &intervals {
+                None => want,
+                Some(_) => {
+                    d.combine(&inputs, "part.g.vcf", 1, intervals.clone());
+                    d.all_sites(&[d.0.join("part.g.vcf")], 1, intervals.clone())
+                }
+            };
+            for threads in [1, 4] {
+                let got = d.all_sites(&inputs, threads, intervals.clone());
+                assert_eq!(differs(&got, &alone), None, "round {round}");
+            }
+            // An interval that cuts records, and one on the next contig.
+            let cut = Some(vec![(0, start, start + 90), (1, start + 20, start + 400)]);
+            d.combine(&inputs, "part.g.vcf", 1, cut.clone());
+            let want = d.try_all_sites(&[d.0.join("part.g.vcf")], 1, cut.clone());
+            let got = d.try_all_sites(&inputs, 2, cut);
+            match (got, want) {
+                (Ok(got), Ok(want)) => assert_eq!(differs(&got, &want), None, "round {round}"),
+                (got, want) => assert_eq!(got.is_ok(), want.is_ok(), "round {round}"),
             }
         }
     }

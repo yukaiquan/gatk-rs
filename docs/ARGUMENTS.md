@@ -140,7 +140,7 @@ Every command also takes `--arguments_file FILE`, as in GATK: the options in the
 | `--max-clipped-bases` | 1000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
 | `--max-effective-depth-adjustment-for-frd` | 0 | Not yet |
 | `--max-fragment-length` | 1000000 | Not yet: Option of a read filter; gatkrs has the default read filters only |
-| `--max-genotype-count` | 1024 | Yes, compared |
+| `--max-genotype-count` | 1024 | Yes, compared. At least the ploidy + 1 |
 | `--max-mnp-distance` `-mnp-dist` | 0 | Default only |
 | `--max-num-haplotypes-in-population` | 128 | Yes, compared |
 | `--max-prob-propagation-distance` | 50 | Yes, compared |

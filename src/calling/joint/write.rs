@@ -536,7 +536,11 @@ impl Tally {
         let mut push = |k: &'static str, v: String| info.push((k.as_bytes(), Some(v.into_bytes())));
         let some = |v: String| if v.is_empty() { ".".to_owned() } else { v };
         push("MLEAC", some(join(mle.iter().map(usize::to_string))));
-        let before = |&c: &usize| (c as f64 / self.an_before as f64).min(1.0);
+        // Java's `Math.min`, unlike Rust's, keeps the NaN of 0 / 0.
+        let before = |&c: &usize| match c as f64 / self.an_before as f64 {
+            share if share > 1.0 => 1.0,
+            share => share,
+        };
         let mleaf = mle.iter().map(before);
         push("MLEAF", some(join(mleaf.map(format_vcf_double))));
         if let Some(v) = rec.info(b"RAW_MQandDP") {

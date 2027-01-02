@@ -2,6 +2,34 @@
 
 The section of a version goes to the top of its [Release](https://github.com/yukaiquan/gatk-rs/releases) page.
 
+## 0.1.10
+
+GVCFs and joint VCFs made with 0.1.9 and the default options stay as they are. Only joint VCFs with all sites, made from several GVCFs at once with `-L` inside a contig, have other lines beside the ends of the interval now.
+
+`HaplotypeCaller`, `CombineGVCFs`, `GenotypeGVCFs` and `MarkDuplicates` were checked once more, for what earlier comparisons could not show: the code that none of them had reached was listed, and each part either run on data made for it or read beside GATK's. With the default options no difference was found. What was found takes other options or unusual input:
+
+- **`HaplotypeCaller` with changed options.** About 40 options were combined at random, and four differences from GATK corrected. They are the phasing (`PGT`, `PID`, `PS` and the order of `GT`) where `--max-alternate-alleles` or `--max-genotype-count` leaves one of several deletions that start together; sites that lose all alternate alleles to these options, which GATK writes as reference; `--reference-model-deletion-quality`, which also counts in finding active regions; and the entry of `<NON_REF>` in `MLEAC` and `MLEAF`, which was always 0 (seen with `--heterozygosity 0.00001` only). Afterwards 400 random runs with a million records have no difference.
+- **`--max-genotype-count` has to leave room for an alternate allele**, so it must be at least the ploidy + 1. A smaller value is an error at the start; GATK stops at the first variant, or calls none with `-ERC GVCF`.
+- **`GenotypeGVCFs -all-sites` with several files and `-L` inside a contig** wrote positions next to the ends of an interval otherwise than GATK does after `CombineGVCFs` with the same `-L`: some more at the end, and with another depth where a deletion reaches in from before the interval. Whole contigs were not affected, nor were runs without `-all-sites`. `MLEAF` of a site whose samples are all left without a genotype is now `NaN`, as in GATK.
+- **`MarkDuplicates` stops when a pair over two contigs is in the file twice**, as after merging a file with itself. GATK stops there too; gatkrs went on and wrote a file.
+- **Damaged or old indexes.** A `.bai` or `.csi` that points where its file can't have reads is an error, and an index older than its BAM or CRAM gives a warning. A `.bai` has no checksum, so that some damage still goes unnoticed, in GATK too. In 1,700 runs with an input damaged on purpose, a full disk, too little memory or a stop in the middle, only such an index and changed bases in the reference, which no program can notice, led to a wrong output.
+
+A whole real plant sample, called after the cut of long regions was corrected (see 0.1.9), has GATK's records on every chromosome, with 35.6 million variants among them. All else above was compared with GATK 4.7.0.0 on simulated data.
+
+### 中文
+
+用 0.1.9 和默认参数做的 GVCF、联合 VCF 都不变。只有一种情况例外：直接读多个 GVCF、写出全部位点（`-all-sites`）、`-L` 又只取染色体的一部分，这时区间两端附近的行会和以前不同。
+
+`HaplotypeCaller`、`CombineGVCFs`、`GenotypeGVCFs` 和 `MarkDuplicates` 又单独查了一遍，专门找以前的比对看不到的问题：先列出以前从没走到的代码，再逐个造数据走到，或对照 GATK 的源码确认。默认参数下没有发现不同。下面这些要改了参数或者输入特别才会碰到：
+
+- **`HaplotypeCaller` 改了参数时。** 随机组合约 40 个参数，改正了 4 处和 GATK 不同的地方：`--max-alternate-alleles` 或 `--max-genotype-count` 使同一起点的几个缺失只留下一个时的定相（`PGT`、`PID`、`PS` 和 `GT` 的先后）；因为这两个参数失去全部 ALT 的位点，GATK 按参考位点写出；`--reference-model-deletion-quality` 在找活跃区域时也要用到；`MLEAC` 和 `MLEAF` 里 `<NON_REF>` 那一项以前总是写 0（只在 `--heterozygosity 0.00001` 时见过不同）。改正后随机运行 400 次、约 100 万条记录，没有不同。
+- **`--max-genotype-count` 至少要是倍性加 1**，否则一个 ALT 都放不下。太小时开始就报错；GATK 是在第一个变异处停下，用 `-ERC GVCF` 时则一个变异都不写。
+- **`GenotypeGVCFs -all-sites` 直接读多个文件，`-L` 又只取染色体的一部分时**，区间两端附近的位点以前和 GATK 用同样的 `-L` 先合并再分型的结果不同：末尾会多写几个位点；有缺失从区间外伸进来时，深度也不同。整条染色体不受影响，不用 `-all-sites` 也不受影响。所有样本都没有基因型的位点，`MLEAF` 现在和 GATK 一样写 `NaN`。
+- **一对 read 在两条染色体上、又在文件里出现两次时，`MarkDuplicates` 会停下**，例如把同一个文件合并了两次。GATK 也会停下，以前 gatkrs 会继续并写出文件。
+- **损坏或过旧的索引。** `.bai` 或 `.csi` 指向文件里不可能有 read 的地方时会报错；索引比 BAM 或 CRAM 旧时会警告。`.bai` 没有校验码，所以有些损坏仍然看不出来，GATK 也一样。故意损坏输入、写满磁盘、限制内存或中途停掉，共 1,700 次运行，只有这样的索引，以及参考序列的碱基被改掉（哪个程序都看不出来），才会写出错误的结果。
+
+一个真实植物样本的全基因组，在改正了长区域的切口（见 0.1.9）以后重跑，每条染色体的记录都和 GATK 相同，其中变异 3,560 万个。其余各项都是用模拟数据和 GATK 4.7.0.0 比对的。
+
 ## 0.1.9
 
 GVCFs and joint VCFs made with 0.1.8 can be used further. In `HaplotypeCaller` a few rare differences from GATK are corrected (at the end of the list); only where every record has to be GATK's is it worth making a GVCF again. This version stops more often where input is incomplete, tells how far it is, and uses its threads in two cases where they stood idle.

@@ -504,7 +504,8 @@ fn clipped_spans<R: Borrow<Read>>(reads: &[R], lo: i64, hi: i64) -> Vec<(i64, i6
 
 /// Raw activity probability (GATK `isActive`) of the positions [lo, hi), whose
 /// bases are `refs`: position, probability and copies of those that are not all
-/// zero. When the alt bases next to soft clips average more than 6 high-quality
+/// zero. Bases at or below `min_bq` do not count and deletions have quality
+/// `deletion_qual`. When the alt bases next to soft clips average more than 6 high-quality
 /// (>28) soft-clipped bases per read, GATK spreads the probability over that many
 /// positions on each side, but its band-pass filter centres every copy on
 /// this position; the last value is that number of copies (2n+1).
@@ -513,12 +514,12 @@ pub fn activity<R: Borrow<Read>>(
     span: (i64, i64),
     refs: &[u8],
     ploidy: usize,
-    min_bq: u8,
+    (min_bq, deletion_qual): (u8, u8),
     priors: AfPriors,
 ) -> Vec<(i64, f64, u32)> {
     let counted = Counted {
         min_quality: min_bq,
-        deletion_quality: 30,
+        deletion_quality: deletion_qual,
         beside: true,
     };
     let mut clips: Vec<(usize, usize)> = Vec::new();
@@ -1557,7 +1558,7 @@ mod tests {
             let min_bq = [10, 0, 1, 30][rnd(4) as usize];
             let span = &refs[from as usize..to as usize];
             let priors = AfPriors::default();
-            let found = activity(&reads, (from, to), span, ploidy, min_bq, priors);
+            let found = activity(&reads, (from, to), span, ploidy, (min_bq, 30), priors);
             let wanted: Vec<(i64, f64, u32)> = (pile.covered())
                 .map(|(pos, elems)| {
                     let base = refs[pos as usize];
@@ -1641,7 +1642,7 @@ mod tests {
                 ..Read::default()
             })
             .collect();
-        let first = activity(&reads, (100, 101), b"A", 2, 10, AfPriors::default());
+        let first = activity(&reads, (100, 101), b"A", 2, (10, 30), AfPriors::default());
         assert_eq!(first[0].2, 2 * 15 + 1);
     }
 

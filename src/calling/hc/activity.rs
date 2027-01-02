@@ -44,8 +44,11 @@ pub(super) fn activity_job(
         });
     }
     let refs = ctx.reference.fetch(tid, lo, hi)?;
-    let (min_bq, priors) = (cfg.min_activity_bq, cfg.call.priors);
-    let out = pileup::activity(&reads, (lo, hi), &refs, cfg.ploidy, min_bq, priors);
+    // GATK's activity and its reference model are one object, with one
+    // --reference-model-deletion-quality.
+    let quals = (cfg.min_activity_bq, cfg.ref_model.deletion_qual);
+    let priors = cfg.call.priors;
+    let out = pileup::activity(&reads, (lo, hi), &refs, cfg.ploidy, quals, priors);
     Ok(Activity {
         loci: Some(out),
         crowded,

@@ -561,6 +561,8 @@ chr1  652  .  G  A  1638.95  .  AC=3;AF=0.500;AN=6;…;FS=0.000;…;MQ=60.00;…
 
 0.1.4 发布前逐段对照过 GATK 4.7.0.0 的源码，并用随机造的异常数据让两个程序各跑一遍。查到的差别都已改好，做成了 `scripts/general/rare_cases.py` 里的固定测试。0.1.4 之后又用同样的办法单独查了一遍 CombineGVCFs 和 GenotypeGVCFs。
 
+0.1.10 又单独查了一遍 HaplotypeCaller、CombineGVCFs、GenotypeGVCFs 和 MarkDuplicates：找出以前的比对从没走到的代码，逐个造数据走到，或对照源码确认，并随机组合参数比对。默认参数下的 GVCF 和联合 VCF 没有发现不同，改了参数才会碰到的几处都已对齐，见 [CHANGELOG](../CHANGELOG.md)。
+
 0.1.9 把剩下几处会写出不同记录的也对齐了：几个 `-I` 里有相同的 read、CRAM 里的配对信息、一个样本在同一位置有两条记录、很早的 GATK 写的 `<*:DEL>`。下面这些是两个程序停不停下不一样，或者和变异记录无关，没有改：
 
 | 情况 | GATK | gatkrs |
@@ -568,6 +570,7 @@ chr1  652  .  G  A  1638.95  .  AC=3;AF=0.500;AN=6;…;FS=0.000;…;MQ=60.00;…
 | 联合分型时，一个位点的所有样本都没有可用的似然（常见于把 `--max-alternate-alleles` 设得很小） | 报错停下 | 跳过这个位点 |
 | INFO 或 FORMAT 里有文件头没有声明的字段（三个检测命令） | 报错停下 | 继续 |
 | 同一个样本出现在 CombineGVCFs 的几个输入里 | 合成一列，位置重叠时只留其中一个文件的记录 | 报错停下；按染色体分开的 GVCF 请逐条染色体合并 |
+| `--max-genotype-count` 不大于倍性，一个 ALT 都放不下 | `-ERC NONE` 时在第一个变异处报错停下，输出 GVCF 时不写任何变异 | 开始时就报错 |
 | 一个 GVCF 里有两列同名样本，或记录没有按位置排序 | 继续，结果不可靠 | 报错停下 |
 | CombineGVCFs 的输入里有不带 `<NON_REF>` 的记录 | 继续，GenotypeGVCFs 可能报错 | 报错停下 |
 | GVCF 里有空行，或样本列的值比 FORMAT 的字段多 | 报错停下 | 继续 |

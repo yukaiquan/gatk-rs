@@ -8,6 +8,10 @@ invalid-cigar.bam    one read with a soft clip inside its CIGAR (GATK stops on
                      it, unless VALIDATION_STRINGENCY is LENIENT or SILENT)
 name-order.bam       SO:queryname, with r2 before r10 as samtools sorts names;
                      HTSJDK compares names character by character and stops
+twice.bam            a pair over two references that stands in the file twice
+                     with all its records, as after merging a file with itself;
+                     GATK stops where it looks for the second mates
+twice-near.bam       the same with a pair on one reference, which GATK takes
 
 Usage: duplicates_edge_cases.py OUT_DIR
 """
@@ -86,6 +90,11 @@ def main():
           reads + [record("x", 0, 0, 900, "20M5S25M")])
     write(f"{out}/name-order.bam", "@HD\tVN:1.6\tSO:queryname\n" + SQ + RG,
           pair("r2", 100, 300) + pair("r10", 100, 300))
+    header = "@HD\tVN:1.6\tSO:coordinate\n" + SQ + RG
+    write(f"{out}/twice.bam", header,
+          [record("far", 0x61, 0, 100, "50M", 1, 200)] * 2 +
+          [record("far", 0x91, 1, 200, "50M", 0, 100)] * 2)
+    write(f"{out}/twice-near.bam", header, [r for r in pair("near", 100, 300) for _ in range(2)])
 
 
 if __name__ == "__main__":

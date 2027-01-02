@@ -147,6 +147,8 @@ struct FirstPass<'a> {
     /// Pairs waiting for their second read: by the reference of that read,
     /// then read group and name.
     pending: HashMap<i32, HashMap<Vec<u8>, End>>,
+    /// A read that waits twice for a mate on the reference.
+    repeated: HashMap<i32, Vec<u8>>,
     buckets: BTreeMap<i32, Bucket>,
     /// In coordinate order, the reference being read.
     current: i32,
@@ -199,6 +201,7 @@ impl<'a> FirstPass<'a> {
             library_ids: BTreeMap::new(),
             next_library: 1,
             pending: HashMap::new(),
+            repeated: HashMap::new(),
             buckets: BTreeMap::new(),
             current: -1,
             key: Vec::new(),
@@ -278,20 +281,16 @@ impl<'a> FirstPass<'a> {
         group: Option<&[u8]>,
     ) -> Result<(), Failure> {
         let reference = record.reference();
-        if reference < 0 {
-            return Err(Failure::malformed(format!(
-                "read {} is mapped but has no reference",
-                String::from_utf8_lossy(record.name())
-            )));
-        }
-        if self.order == Order::Coordinate && reference != self.current {
-            if reference < self.current {
+        // Reads without a reference come last.
+        let place = if reference < 0 { i32::MAX } else { reference };
+        if self.order == Order::Coordinate && place != self.current {
+            if place < self.current {
                 return Err(Failure::malformed(
                     "the reads are not sorted by coordinate: a reference comes back after the next one began",
                 ));
             }
-            self.flush_through(reference - 1)?;
-            self.current = reference;
+            self.flush_through(place - 1)?;
+            self.current = place;
         }
         let index = if self.order == Order::Queryname {
             self.group_index
@@ -361,16 +360,47 @@ impl<'a> FirstPass<'a> {
             self.key.clear();
             self.key.extend_from_slice(g);
             self.key.extend_from_slice(record.name());
+            if let Some(twice) = self.repeated.get(&reference) {
+                return Err(Failure::malformed(format!(
+                    "a read whose mate is on {} is in the file twice (read group and name: {}); \
+                     GATK stops on it too (\"Value was put into PairInfoMap more than once\"). \
+                     The file may hold the same reads twice, for example after merging",
+                    usize::try_from(reference)
+                        .map_or("no reference", |r| header.sequences[r].name.as_str()),
+                    latin1(twice)
+                )));
+            }
+            let unplaced = || {
+                Failure::malformed(format!(
+                    "read {} or its mate is mapped but has no reference; GATK stops on it too",
+                    String::from_utf8_lossy(record.name())
+                ))
+            };
+            if self.order == Order::Queryname && reference < 0 {
+                return Err(unplaced());
+            }
             let found = self
                 .pending
                 .get_mut(&reference)
                 .and_then(|m| m.remove(self.key.as_slice()));
             match found {
                 None => {
-                    self.pending
+                    if self.order == Order::Queryname && end.reference2 < 0 {
+                        return Err(unplaced());
+                    }
+                    let before = self
+                        .pending
                         .entry(end.reference2)
                         .or_default()
                         .insert(self.key.clone(), end);
+                    // In coordinate order Picard keeps the ends whose mates
+                    // are on other references in files, and stops when it
+                    // loads one with a repeated key.
+                    if before.is_some() && self.order == Order::Coordinate {
+                        self.repeated
+                            .entry(end.reference2)
+                            .or_insert_with(|| self.key.clone());
+                    }
                 }
                 Some(mut pair) => {
                     self.complete(&mut pair, &end, flags, index, record);

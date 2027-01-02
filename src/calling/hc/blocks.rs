@@ -4,7 +4,7 @@ use super::HcConfig;
 use crate::calling::caller::VarRecord;
 use crate::calling::io::Error;
 use crate::calling::pileup::{RefSite, bare_site};
-use crate::calling::vcfout::{VcfWriter, join, push_number, variant_line};
+use crate::calling::vcfout::{VcfWriter, format_qual, join, push_number, variant_line};
 
 /// GATK `GVCFBlockCombiner.parsePartitions`: the GQ bands [lower, upper)
 /// that `--gvcf-gq-bands` (increasing upper bounds, at most 100) makes,
@@ -41,6 +41,8 @@ struct Block {
     band: i32,
     dps: Depths,
     pl: Vec<i32>,
+    /// QUAL of a called site without an alternate allele that it starts with.
+    qual: Option<f64>,
 }
 
 impl Block {
@@ -65,7 +67,12 @@ impl Block {
         push_number(line, self.start + 1);
         line.extend_from_slice(b"\t.\t");
         line.push(self.ref_base);
-        line.extend_from_slice(b"\t<NON_REF>\t.\t.\tEND=");
+        line.extend_from_slice(b"\t<NON_REF>\t");
+        match self.qual {
+            Some(qual) => line.extend_from_slice(format_qual(qual).as_bytes()),
+            None => line.push(b'.'),
+        }
+        line.extend_from_slice(b"\t.\tEND=");
         push_number(line, self.end + 1);
         line.extend_from_slice(if floor {
             b"\tGT:DP:GQ\t"
@@ -265,7 +272,7 @@ impl<'a> Builder<'a> {
             self.line(site.pos, site.pos + 1);
         } else if site.pos >= self.record_end {
             // GATK leaves out reference blocks under a variant record (a deletion).
-            self.add_sites(site.pos, 1, (site, pl), ref_base);
+            self.add_sites(site.pos, 1, (site, pl), ref_base, None);
         }
     }
 
@@ -283,13 +290,20 @@ impl<'a> Builder<'a> {
         // As in `add_ref`, nothing under a variant record.
         let under = (self.record_end - pos).max(0) as usize;
         if let Some(bases @ &[first, ..]) = bases.get(under..) {
-            self.add_sites(pos + under as i64, bases.len(), (&site, &pl), first);
+            self.add_sites(pos + under as i64, bases.len(), (&site, &pl), first, None);
         }
     }
 
     /// Add `n` positions from `pos` on that are all like `site`; the first has
-    /// the base `ref_base`.
-    fn add_sites(&mut self, pos: i64, n: usize, (site, pl): (&RefSite, &[i32]), ref_base: u8) {
+    /// the base `ref_base`. A block that starts here gets `qual`.
+    fn add_sites(
+        &mut self,
+        pos: i64,
+        n: usize,
+        (site, pl): (&RefSite, &[i32]),
+        ref_base: u8,
+        qual: Option<f64>,
+    ) {
         let end = pos + n as i64 - 1;
         let band = self.bands[site.gq.clamp(0, 99) as usize];
         if let Some(b) = self.piece.last.as_mut().filter(|b| b.takes(pos, band)) {
@@ -318,10 +332,25 @@ impl<'a> Builder<'a> {
             band,
             dps,
             pl: pls,
+            qual,
         });
     }
 
     pub fn add_var(&mut self, r: &VarRecord) {
+        if r.alts.is_empty() && !self.cfg.bp_resolution {
+            // GATK puts a record with <NON_REF> alone into a block.
+            if r.pos >= self.record_end {
+                let site = RefSite {
+                    pos: r.pos,
+                    dp: r.dp,
+                    gq: r.gq,
+                    ad: (0, 0),
+                };
+                let sites = (&site, &r.pl[..]);
+                self.add_sites(r.pos, 1, sites, r.ref_allele[0], Some(r.qual));
+            }
+            return;
+        }
         self.flush();
         let end = r.pos + r.ref_allele.len() as i64;
         // GATK remembers only the last record's end, even when an earlier
@@ -476,6 +505,34 @@ mod tests {
             .collect();
         assert_eq!(starts, ["11", "14", "15"]);
         assert!(text.contains("END=25\t"));
+    }
+
+    /// A called site that lost all its alternate alleles goes into a block, as in GATK.
+    #[test]
+    fn a_record_without_alternate_alleles_starts_a_block() {
+        let mut bare = record(11, b"C", b"G");
+        bare.alts.clear();
+        (bare.qual, bare.gt) = (0.0, vec![0, 0]);
+        (bare.pl, bare.gq) = (vec![0, 30, 300], 30);
+        let write = |bp: bool| {
+            let cfg = HcConfig {
+                bp_resolution: bp,
+                ..HcConfig::default()
+            };
+            let mut w = Builder::new("c", &cfg, 0);
+            w.add_ref(&site(10, 10, 99), &[0, 120, 1200], b'A');
+            w.add_var(&bare);
+            w.add_ref(&site(12, 10, 30), &[0, 30, 300], b'A');
+            let text = text(&format!("no-alt-{bp}"), [w.finish()]);
+            let columns = text.lines().map(|l| {
+                let c: Vec<&str> = l.split('\t').collect();
+                format!("{} {} {}", c[1], c[4], c[5])
+            });
+            columns.collect::<Vec<_>>()
+        };
+        assert_eq!(write(false), ["11 <NON_REF> .", "12 <NON_REF> 0"]);
+        let each = ["11 <NON_REF> .", "12 <NON_REF> 0", "13 <NON_REF> ."];
+        assert_eq!(write(true), each);
     }
 
     /// A stretch without reads added at once is written as position by position.

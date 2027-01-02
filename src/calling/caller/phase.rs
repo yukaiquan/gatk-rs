@@ -6,8 +6,9 @@ use std::collections::BTreeSet;
 pub(super) struct PhaseHaps {
     /// Haplotypes mapped to any output allele of the call.
     pub called: Vec<usize>,
-    /// Haplotypes carrying the call's one site-specific alternate allele
-    /// (empty when the call has none or several).
+    /// Haplotypes with an event here whose alternate allele reads like the call's one
+    /// site-specific alternate allele (empty when the call has none or several). GATK
+    /// doesn't look at the reference allele: a deletion of another length counts too.
     pub with_alt: Vec<usize>,
 }
 

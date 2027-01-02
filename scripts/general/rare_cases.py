@@ -17,6 +17,9 @@ fields  GVCFs with haploid and diploid samples, samples in no order and lowercas
 old     GVCFs with two records of a sample at one place and the `<*:DEL>` of GATK 3
 copies  one sample in two BAMs and a CRAM that have most reads in common, some of
         them with other qualities
+options a sample with SNPs and deletions of many lengths, called with options that
+        drop alleles, change the priors or the quality of deletions
+uncalled a GVCF with a site that is left without a genotype and a most likely count
 vcf     VCFs as other programs write them, and calls with GQ 0; cohort.vcf.gz is
         a joint VCF of simulate_joint_vcf.py --records 150 --samples 5 --seed 5 --odd
 
@@ -74,6 +77,15 @@ CASES = [
     ("copies", "HaplotypeCaller", "copies",
      ["-R", "{}/ref.fa", "-I", "{}/a.bam", "-I", "{}/b.cram", "-I", "{}/c.bam", "-ERC", "GVCF",
       "--max-reads-per-alignment-start", "10"], ".g.vcf"),
+    *((f"options-{name}", "HaplotypeCaller", "options",
+       ["-R", "{}/ref.fa", "-I", "{}/S1.bam", "-ERC", "GVCF", *options], ".g.vcf")
+      for name, options in (
+          ("genotypes", ["--max-genotype-count", "5"]),
+          ("alleles", ["--max-alternate-alleles", "1"]),
+          ("deletions", ["--reference-model-deletion-quality", "8"]),
+          ("prior", ["--heterozygosity", "0.00001", "--min-pruning", "1"]))),
+    ("uncalled-all-sites", "GenotypeGVCFs", "uncalled",
+     ["-R", "{}/ref.fa", "-V", "{}/S1.g.vcf.gz", "-all-sites", "-stand-call-conf", "0"], ".vcf"),
     ("select-snp", "SelectVariants", "vcf",
      ["-V", "{}/other.vcf.gz", "-select-type", "SNP", *PLAIN], ".vcf"),
     ("select-sample", "SelectVariants", "vcf",

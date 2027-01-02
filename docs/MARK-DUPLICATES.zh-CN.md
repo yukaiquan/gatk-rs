@@ -48,6 +48,7 @@ python3 scripts/general/mark_duplicates_cases.py -- target/release/gatkrs
 GATK 报错退出的地方，gatkrs 也报错退出，提示文字相同：
 
 - **格式错误的 read。** 默认 `--VALIDATION_STRINGENCY STRICT` 时，每条 read 都按 HTSJDK `SAMRecord.isValid` 的顺序做同样的检查，遇到第一个问题就退出：CIGAR 不合法、标记位互相矛盾（未比对上的次要比对、单端 read 带 mate 标记）、mate 字段不对、read group 不在头部、序列长度和 CIGAR 不符等。`LENIENT` 打印每个问题后继续，`SILENT` 不检查。参考序列编号超出头部时，三种模式都退出，和 GATK 一样。
+- **文件里重复出现的 read**，例如把同一个文件合并了两次。一对 read 在两条参考序列上时，GATK 会停下，提示 “Value was put into PairInfoMap more than once”，gatkrs 也停下并写出 read 的名字；0.1.9 及以前会继续。两条 read 在同一条参考序列上时，两个程序都继续。
 - **排序。** 输出按头部写的排序方式检查，和 HTSJDK 写文件时一样，所以头部写 `SO:queryname`、但 read 名按数字排（`r2` 在 `r10` 前面）的文件会用 HTSJDK 的提示退出。
 - **`-ASO`。** 输出头部采用假定的排序（`-ASO queryname` 写 `GO:query SO:unknown`，和 Picard 一样），只有按坐标排序的输出才写索引。
 

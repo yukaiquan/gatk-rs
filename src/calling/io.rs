@@ -435,6 +435,7 @@ impl Cram {
             fasta::Repository::new(fasta::repository::adapters::IndexedReader::new(fasta));
         let index = find_index(path, ".cram", &["crai"])
             .ok_or_else(|| no_index(path, "CRAM", "for S.cram: S.crai or S.cram.crai"))?;
+        warn_if_older(&index, path);
         let index =
             cram::crai::fs::read(&index).map_err(|e| format!("{}: {e}", index.display()))?;
         let reader = cram::io::indexed_reader::Builder::default()
@@ -583,6 +584,52 @@ fn no_index(path: &Path, kind: &str, names: &str) -> Error {
     format!("{path}: cannot find the index of this {kind} file ({names})").into()
 }
 
+/// Refuse an index that points where its file can't have reads. A `.bai` has no checksum,
+/// and reads that a damaged one doesn't lead to would be missed without a word.
+fn check_index<I>(index: &csi::binning_index::Index<I>, length: u64) -> io::Result<()>
+where
+    I: csi::binning_index::index::reference_sequence::Index,
+{
+    use csi::binning_index::BinningIndex as _;
+    let bins = (1u64 << (3 * (u32::from(index.depth()) + 1))) / 7;
+    for sequence in index.reference_sequences() {
+        for (&id, bin) in sequence.bins() {
+            let within = bin
+                .chunks()
+                .iter()
+                .all(|chunk| chunk.start() <= chunk.end() && chunk.end().compressed() <= length);
+            if id as u64 >= bins || !within {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "the index is damaged, or belongs to another file; make it again \
+                     (samtools index)",
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// An index that was made before its file was last written may belong to an earlier one.
+/// Copying can also do this to good files, so it is only said, as htsjdk does.
+fn warn_if_older(index: &Path, path: &Path) {
+    // Each thread opens the files.
+    static SAID: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+    let written = |path: &Path| std::fs::metadata(path)?.modified();
+    let (Ok(index_time), Ok(time)) = (written(index), written(path)) else {
+        return;
+    };
+    let mut said = SAID.lock().unwrap_or_else(|e| e.into_inner());
+    if index_time < time && !said.iter().any(|x| x == index) {
+        said.push(index.to_owned());
+        eprintln!(
+            "warning: {} is older than {}; if the file has changed since, make the index again",
+            index.display(),
+            path.display()
+        );
+    }
+}
+
 impl Alignments {
     pub fn open(path: &Path, reference: &Reference) -> Result<Self, Error> {
         let name = path.to_string_lossy().to_ascii_lowercase();
@@ -599,10 +646,18 @@ impl Alignments {
                 )
             })?;
             let builder = bam::io::indexed_reader::Builder::default();
+            let length = named(path, std::fs::metadata(path))?.len();
             let builder = match index.extension().is_some_and(|e| e == "bai") {
-                true => bam::bai::fs::read(&index).map(|i| builder.set_index(i)),
-                false => csi::fs::read(&index).map(|i| builder.set_index(i)),
+                true => bam::bai::fs::read(&index).and_then(|i| {
+                    check_index(&i, length)?;
+                    Ok(builder.set_index(i))
+                }),
+                false => csi::fs::read(&index).and_then(|i| {
+                    check_index(&i, length)?;
+                    Ok(builder.set_index(i))
+                }),
             };
+            warn_if_older(&index, path);
             let mut reader = builder
                 .map_err(|e| format!("{}: {e}", index.display()))?
                 .build_from_path(path)
@@ -1069,7 +1124,7 @@ impl Tags {
 
 #[cfg(test)]
 mod tests {
-    use super::{check_cram_version, find_index, reaches_past_contig, sam};
+    use super::{check_cram_version, check_index, find_index, reaches_past_contig, sam};
 
     #[test]
     fn edits_are_written_as_htsjdk_writes_them() {
@@ -1113,6 +1168,33 @@ mod tests {
             assert_eq!(check_cram_version(&p).is_ok(), ok, "{name}");
             std::fs::remove_file(p).unwrap();
         }
+    }
+
+    #[test]
+    fn an_index_that_cannot_be_right_is_refused() {
+        use noodles::bgzf::VirtualPosition;
+        use noodles::csi::binning_index::{
+            Index,
+            index::{
+                Header, ReferenceSequence,
+                reference_sequence::{Bin, bin::Chunk, index::LinearIndex},
+            },
+        };
+        let refused = |bin: usize, from: u64, to: u64| {
+            let at = |x: u64| VirtualPosition::try_from((x, 0)).unwrap();
+            let bins = [(bin, Bin::new(vec![Chunk::new(at(from), at(to))]))];
+            let of = ReferenceSequence::new(bins.into_iter().collect(), LinearIndex::new(), None);
+            let index = Index::<LinearIndex>::builder()
+                .set_header(Header::default())
+                .set_reference_sequences(vec![of])
+                .build();
+            check_index(&index, 1_000).is_err()
+        };
+        assert!(!refused(4_681, 100, 1_000));
+        assert!(!refused(37_448, 100, 100));
+        assert!(refused(37_449, 100, 200));
+        assert!(refused(4_681, 100, 1_001));
+        assert!(refused(4_681, 200, 100));
     }
 
     #[test]

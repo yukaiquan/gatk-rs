@@ -651,6 +651,28 @@
    ""
   ]
  },
+ "twice-near": {
+  "records": 4,
+  "duplicates": 0,
+  "header_sha256": "aab307ed746db7a6a9c995700ecc01e4c9c4448da26bea9db681f0b70315f59d",
+  "records_sha256": "521edd6d67850542c4cac7f236f0970e9944a85bdcc92bb3513583d45c0e4058",
+  "metrics": [
+   "",
+   "## METRICS CLASS\tpicard.sam.DuplicationMetrics",
+   "LIBRARY\tUNPAIRED_READS_EXAMINED\tREAD_PAIRS_EXAMINED\tSECONDARY_OR_SUPPLEMENTARY_RDS\tUNMAPPED_READS\tUNPAIRED_READ_DUPLICATES\tREAD_PAIR_DUPLICATES\tREAD_PAIR_OPTICAL_DUPLICATES\tPERCENT_DUPLICATION\tESTIMATED_LIBRARY_SIZE",
+   "L1\t0\t2\t0\t0\t0\t0\t0\t0\t",
+   "",
+   "## HISTOGRAM\tjava.lang.Double",
+   "set_size\tall_sets\tnon_optical_sets",
+   "1.0\t2\t2",
+   "",
+   ""
+  ]
+ },
+ "twice": {
+  "records": 0,
+  "fails": true
+ },
  "unsorted-header": {
   "records": 0,
   "fails": true

@@ -251,7 +251,7 @@ impl Evidence<'_> {
                     let events = &self.haps[*h].events;
                     events.iter().any(|e| e.pos == p && e.alt_allele == *alt)
                 };
-                called.iter().copied().filter(has).collect()
+                (0..self.haps.len()).filter(has).collect()
             }
             _ => Vec::new(),
         };
@@ -410,10 +410,14 @@ fn written_alleles(
         mle.push(af.mle_counts[i - 1]);
     }
     // <NON_REF>, which is always written, can make a site variant too. It also
-    // keeps one whose other alternate allele is only a deletion from upstream.
-    if monomorphic && af.log10_p_ref_by_allele[considered.len()] + 1e-10 >= 0.0 {
+    // keeps one whose other alternate allele is only a deletion from upstream, and
+    // one that lost all others to --max-alternate-alleles or --max-genotype-count
+    // (`noAllelesOrFirstAlleleIsNotNonRef`).
+    let own = !mle.is_empty();
+    if own && monomorphic && af.log10_p_ref_by_allele[considered.len()] + 1e-10 >= 0.0 {
         return None;
     }
+    mle.push(af.mle_counts[considered.len() - 1]);
     Some((kept, mle))
 }
 
@@ -533,6 +537,10 @@ impl Annotations {
             let top = v[..na].iter().copied().fold(f64::NEG_INFINITY, f64::max);
             non_ref_likelihood(written.iter().map(|&a| v[a]), top)
         };
+        // With the reference alone it is NaN, and no read is informative.
+        if self.non_ref && written.len() == 1 {
+            return;
+        }
         // AD looks at the written alleles only.
         if let Some(best) = informative_allele(written.iter().map(|&a| v[a]), non_ref) {
             self.ad[best] += 1;
@@ -550,7 +558,8 @@ impl Annotations {
         self.read_position[side].extend(read_position(r, span.0, span.1));
     }
 
-    /// The INFO field. `mle` has the most likely count of each alternate allele.
+    /// The INFO field. `mle` has the most likely count of each alternate allele, and of
+    /// <NON_REF> after them if it is there.
     fn info(&self, gt: &[usize], ploidy: usize, mle: &[usize]) -> Vec<(String, String)> {
         let mut info: Vec<(String, String)> = Vec::new();
         let mut add = |key: &str, value: Option<String>| {
@@ -562,13 +571,11 @@ impl Annotations {
         add("BaseQRankSum", rank_sum(&self.base_quality));
         add("DP", depth.map(|n| n.to_string()));
         add("ExcessHet", (ploidy == 2).then(|| excess_het(gt)).flatten());
-        // <NON_REF> comes last.
-        let counts: Vec<usize> = mle.iter().copied().chain([0]).collect();
         // MLEAF divides by the called chromosome count, 0 for a no-call.
         let called = if gt.is_empty() { 0.0 } else { ploidy as f64 };
-        let text: Vec<_> = counts.iter().map(|n| n.to_string()).collect();
+        let text: Vec<_> = mle.iter().map(|n| n.to_string()).collect();
         add("MLEAC", Some(text.join(",")));
-        let text: Vec<_> = counts
+        let text: Vec<_> = mle
             .iter()
             .map(|&n| {
                 // Java's `Math.min`, unlike Rust's, keeps the NaN of 0 / 0.
@@ -600,11 +607,6 @@ impl Annotations {
         let mut info = Vec::new();
         for (key, value) in self.info(gt, ploidy, mle) {
             let value = match key.as_str() {
-                // The entry for <NON_REF>, which is not there.
-                "MLEAC" | "MLEAF" => match value.rsplit_once(',') {
-                    Some((own, _)) => own.to_owned(),
-                    None => continue,
-                },
                 "RAW_MQandDP" => {
                     let mq = (self.squared_mq as f64 / f64::from(self.depth)).sqrt();
                     info.push(("MQ".to_owned(), java_fixed(mq, 2)));
